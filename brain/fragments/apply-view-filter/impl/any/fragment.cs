@@ -396,11 +396,12 @@ foreach (var onView in everyView)
 
         var cuttable = new List<string>();
         var notCuttable = new List<string>();
+        var cutNotRead = 0;   // not read is not "cannot be cut"
         foreach (var id in categoryIds)
         {
             Category category = null;
             try { category = Category.GetCategory(doc, id); } catch { category = null; }
-            if (category == null) continue;
+            if (category == null) { cutNotRead++; continue; }
             if (category.IsCuttable) cuttable.Add(category.Name); else notCuttable.Add(category.Name);
         }
 
@@ -429,7 +430,15 @@ foreach (var onView in everyView)
         var cutNote = "";
         if (setsCut(asked))
         {
-            if (cuttable.Count == 0)
+            if (cutNotRead > 0)
+            {
+                cutNote = string.Format("cut set, but {0} of this filter's {1} categories could not be read, so whether "
+                    + "it shows there is NOT KNOWN.{2}{3}", cutNotRead, categoryIds.Count,
+                    cuttable.Count == 0 ? "" : " It shows on " + string.Join(", ", cuttable) + ".",
+                    notCuttable.Count == 0 ? "" : " " + string.Join(", ", notCuttable) + " cannot be cut.");
+                findings.Add(cutNote);
+            }
+            else if (cuttable.Count == 0)
             {
                 // Taken OUT, not stamped. What the view already had stays in keep
                 // mode; the caller's cut values are dropped.
@@ -518,9 +527,12 @@ foreach (var onView in everyView)
             }
             else
             {
-                parts.Add(changed.Count == 0
-                    ? "NOTHING CHANGED - the filter already had exactly these settings on this view."
-                    : "Changed: " + string.Join("; ", changed) + ".");
+                var tickNotRead = getEnabled != null
+                    && (beforeEnabled == "could not be read" || afterEnabled == "could not be read");
+                parts.Add(changed.Count > 0 ? "Changed: " + string.Join("; ", changed) + "."
+                    : tickNotRead ? "No other setting changed - whether Enable Filter did is NOT KNOWN, because it could "
+                        + "not be read."
+                    : "NOTHING CHANGED - the filter already had exactly these settings on this view.");
             }
 
             if (kept.Count > 0)

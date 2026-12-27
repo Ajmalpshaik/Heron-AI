@@ -171,7 +171,9 @@ contract:
       role: result
       type: int
     # Each view, or filter on a view, that was left out of a call for several,
-    # with the reason. Empty for one filter on one view.
+    # with the reason. Empty for one filter on one view. The others are done -
+    # unless Revit itself raises an error when the change is kept: that takes the
+    # whole call back.
     - name: leftOut
       role: accounting
       type: IList<string>
