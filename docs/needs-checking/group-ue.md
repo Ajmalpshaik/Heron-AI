@@ -147,3 +147,12 @@ Companion and the Undo list were not looked at. For UE42 the owner pressed the b
 | UE45 | **Part, PASS.** The one behind closed; asked which Revits are open, the chat still named the one in front. That reply was not kept in the run's log: this is the note made while it ran | the banner; closing the last one |
 
 Nothing here signs or promotes anything.
+
+### Later run on Revit 2024, 2026-12-27 (third batch)
+
+Main `7e257f02e` or `71e31e6d1`, a scratch project, by hand through Heron. No proof: nothing is signed or
+promoted. A row not named here did not run.
+
+| ID | Result | Left |
+|---|---|---|
+| UE18 | **Part, PASS**, the second half: *attach all walls to the roof* sent nothing and said *NOT ON REVIT 2024 ... declared for 2025, 2026, 2027*; *these walls* with nothing selected was REFUSED | the first half, one wall selected, on a release that has the tool |

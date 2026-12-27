@@ -90,11 +90,12 @@ Nothing here signs or promotes anything.
 
 ### Later run on Revit 2024, 2026-12-27 (evening)
 
-Main `7e257f02e`, scratch projects. No proof: nothing is signed or promoted. A row not named here did not run.
+Main `7e257f02e` (UI2: or `71e31e6d1`), scratch projects. No proof: nothing is signed or promoted. A row not named here did not run.
 
 | ID | Result | Left |
 |---|---|---|
 | UI1 | **Part, PASS.** 9.5 mm on a Steel Sch 40 segment was refused, with 15 named as the nearest | 9.5 written as 9.525 - NOT RUN |
+| UI2 | **Part, FAIL.** A tray at 450 and a conduit at 53 were set and kept; **a conduit at 40 was kept, which is not a trade size** - being repaired in another session. A grouped duct and a free one were both sized. A 600x400 main made 250x150 under a 300x200 tap: the tap stayed and Revit added a transition at the elbow; going back removed it, no joint lost | the conduit size again after the repair; a pipe type with two segments, a borrowed duct |
 | UI3 | **Part.** A value typed `50%25` is read as *50%*, and the reply says so. The row itself was refused, because the wall was in a group | the value written on a wall |
 | UI7 | **PASS**, the two left: a folder and a bare name each read REFUSED | - |
 | UI10 | **NOT RUN** as the row means it: only an id of another category was tried | the row |

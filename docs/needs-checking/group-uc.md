@@ -191,3 +191,14 @@ made that one stale too. `python tools/prove-agent.py check` names them and says
 the older ones are [row 5b-2345](../fragment-issues/row-5b-2345.md). Each is proved and signed again by the owner.
 
 Nothing here signs or promotes anything.
+
+### Later run on Revit 2024, 2026-12-27 (third batch)
+
+Main `7e257f02e` or `71e31e6d1`, a scratch project, by hand through Heron. No proof: nothing is signed or
+promoted. A row not named here did not run.
+
+| ID | Result | Left |
+|---|---|---|
+| UC57 | **Part, PASS.** Mark contains *1* on doors: 15 found. *exactly*, a blank name and Family with *gt* were REFUSED with nothing scanned. One region: exact 1.1 s, by box 0.3 s, the same 12 | a workset, a turned link |
+| UC67 | **Part.** Timed: 8,002 detail lines deleted with `expectedCount` in 27.6 s; 5,000 without it in 10.7 s (3.4 and 2.1 ms each). **Stays open** ([issue #2145](https://github.com/Ajmalpshaik/Heron-AI/issues/2145)) | the view-filter report and the tall picture; the same count both ways |
+| UC70 | **PASS**, dry. *delete all the walls in the model* with 3 ducts selected: nothing was sent, and the tool was only offered with what it needs | - |

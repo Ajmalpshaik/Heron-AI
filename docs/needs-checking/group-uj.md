@@ -51,10 +51,19 @@ of them has run since: see below the table. A row not named here has not run.
 
 **Run again after the repair, the same day**, on `70c88d9d2`, Create Similar only. A wall with one door copied: the door was taken out
 again and the answer said so, 1 taken out. A duct at a typed place, and a wall along `runs`: made. No place given: refused in words.
-**The bending detail with no points has not been run again.**
+**The bending detail with no points was run again later the same day** - UJ4, in the third batch below.
 
 **UJ8 the same day**, on `a6412ea90`, a scratch project on Revit 2024.
 
 | ID | Result | Left |
 |---|---|---|
 | UJ8 | **Part, PASS.** An 8 m pinned wall with one cornice sweep put on it by hand, `runs` 5 m long: made, *1 wall sweep(s) or reveal(s) came with it*, and that it can be deleted. *NOT PINNED, and the original is*: Revit gives the copy back unpinned. An insulated duct by `at`: *with insulation that came with it*, *NOT CONNECTED, 2 open connector(s)*, System Type not the same. A bare duct: only *NOT CONNECTED*. A sloping duct with `runs`: refused in words, and told to use `at` | a door in a stacked wall; two doors in a wall whose location line is a face |
+
+### Later run on Revit 2024, 2026-12-27 (third batch)
+
+Main `7e257f02e` or `71e31e6d1`, a scratch project, by hand through Heron. No proof: nothing is signed or
+promoted. A row not named here did not run.
+
+| ID | Result | Left |
+|---|---|---|
+| UJ4 | **Part, PASS**, the run with no points that had not been made again: alone, the detail's middle was level with its bar (1997 against 2000 mm) and to its right; the next one went clear below; a second for the same bar was LEFT OUT | what the row asks beyond this and the earlier run |
