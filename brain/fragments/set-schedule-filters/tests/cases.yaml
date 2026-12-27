@@ -124,3 +124,39 @@ positive_version_3:
     expect: >
       ONE new rule on the Filter tab, the schedule counted once, rulesBefore
       and rulesAfter one line each. Version 2 added the same rule twice
+
+# VERSION 4 (row 5b-2590). NOT RUN in Revit - NEEDS-CHECKING Group UV. The C#
+# ran against a stand-in schedule in tests/test_schedule_filter_values.py.
+positive_version_4:
+  - given: >
+      a wall schedule, filterAction add, "Type | equals | Generic - 200mm";
+      then the same with Level, Family, and Family and Type
+    expect: >
+      only those walls, and appliedRules reading the name back. Version 3 was
+      refused in Revit's own words
+
+  - given: >
+      "Length | is greater than | 3000", then "Length | is less than | 3 m",
+      in a project in millimetres
+    expect: >
+      the walls on that side of it, and appliedRules with the number Revit
+      holds and its unit - never a figure in feet
+
+  - given: a rule the schedule has already, filterAction add
+    expect: >
+      alreadyThere names it by its number, appliedRules and rulesAfter empty,
+      and the outcome line reads NOTHING CHANGED
+
+negative_version_4:
+  - given: a type name nothing in the model has, and one two families share
+    expect: >
+      notPresent with the names near it; cannotFilterBy with both as
+      "family: type". The rules unchanged
+
+  - given: '"Type | is greater than | Generic - 200mm", and "Level | contains | 2"'
+    expect: >
+      cannotFilterBy, each saying what the column allows, before Revit is asked
+
+  - given: '"Length | equals | wide"'
+    expect: >
+      cannotFilterBy, showing how the column writes a number; nothing changed
