@@ -363,7 +363,7 @@ else
         // space rather than its extent, and a rotated view would crop to
         // something smaller than what was asked for - narrowing on one side,
         // which is exactly how this was spotted.
-        var corners = new List<XYZ>
+        var boxCorners = new List<XYZ>
         {
             new XYZ(minX, minY, minZ), new XYZ(maxX, minY, minZ),
             new XYZ(minX, maxY, minZ), new XYZ(maxX, maxY, minZ),
@@ -371,11 +371,11 @@ else
             new XYZ(minX, maxY, maxZ), new XYZ(maxX, maxY, maxZ)
         };
 
-        var first = toCrop.OfPoint(corners[0]);
+        var first = toCrop.OfPoint(boxCorners[0]);
         double cropMinX = first.X, cropMinY = first.Y;
         double cropMaxX = first.X, cropMaxY = first.Y;
 
-        foreach (var corner in corners)
+        foreach (var corner in boxCorners)
         {
             var local = toCrop.OfPoint(corner);
             if (local.X < cropMinX) cropMinX = local.X;
