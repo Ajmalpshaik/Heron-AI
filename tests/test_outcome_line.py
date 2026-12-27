@@ -434,6 +434,9 @@ class Stage(object):
             # the start of a case. Absent on the code before it was built.
             if getattr(runs, "TakenBack", None) is not None:
                 module._TAKEN_BACK = runs.TakenBack()
+        # Row 5b-2464: and which tools this chat ran in the chain - none.
+        if hasattr(module, "_CHAIN"):
+            module._CHAIN = type(module._CHAIN)()
         # D-161: a change names each request at random; pinned here like every
         # other state a call starts from, so two calls of one case differ only
         # in which face of the door was called.
@@ -2593,7 +2596,7 @@ def the_page_labels_what_the_body_said(stage, picked):
                               (None, "failed", "no answer")):
         told = []
         line_of("companion_apply", dict(reply) if reply else None,
-                lambda: told.append(module._apply_change(change, [("unused", "1")])))
+                lambda: told.append(module._apply_change(change, [])))
         got = told[0] if told else None
         check(isinstance(got, tuple) and len(got) == 2 and got[1] == want,
               "%s: the table is told %r - found %r"
@@ -2636,7 +2639,7 @@ def the_page_labels_what_the_body_said(stage, picked):
                               (error("revit_busy"), "failed", "Revit busy"),
                               (error("write_disabled"), "refused", "the Changes switch off")):
         got = line_of("companion_apply", reply,
-                      lambda: module._apply_change(change, [("unused", "1")]))
+                      lambda: module._apply_change(change, []))
         check(got == want, "the page's Apply, %s: its line says %r - found %r"
               % (what, want, got))
         got = line_of("companion_table_apply", reply, table_apply)

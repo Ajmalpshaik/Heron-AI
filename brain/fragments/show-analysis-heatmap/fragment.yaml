@@ -9,25 +9,64 @@ semantic-identity: "colour the model by how much, with a scale and a legend"
 kind: action
 domain: revit.views
 capability: SHOW_ANALYSIS_HEATMAP
+# VERSION 3 (2026-12-27, row 5b-2463). Until now nobody could run it: the
+# numbers could only be handed on under the name `values`, and no measuring
+# card leaves that. It now reads a named parameter itself, and takes what
+# MEASURE_MEP_VELOCITY and REPORT_DUCT_WEIGHT leave under their own names.
+# Every number is read before the view is touched. HOW IT PAINTS IS FROM
+# MEASUREMENT: its first run on Revit 2024 painted nothing, and what Revit does
+# with a face was taken apart there the same day. Then it painted: Group UN has
+# what was run on Revit 2024 and what was not.
+# THE COLOURS OUTLIVE A ROLL BACK, and a map cleared in a dry run was lost, so
+# `no-dry-run` below has Heron refuse one. Undo may leave the colours too:
+# `findings` says so, and earlierMap=clear takes them away.
+# BLUE IS THE LOWEST AND RED THE HIGHEST. Revit's own default runs the other way,
+# and the first maps did. A display style of the same name with other colours is
+# left alone and " - Heron" is added to ours.
+# WHAT THE VIEW DOES NOT SHOW IS LEFT OUT. A 3D view lists no room or space, so
+# there they are painted unless the section box leaves them outside.
+# THE PAINT STANDS 5 MM CLEAR of a flat face and of a straight round run, or
+# Revit draws both surfaces in one place and the colour shows in stripes. On a
+# bend it lies on the surface itself and may flicker; `findings` says so.
+# (Written here and not in the purpose, which the search reads: there it cost
+# "make a heat map of the duct lengths".)
 # VERSION 2 (2026-12-21): the first of the five silent failures below no longer
 # is one. The view's display style is read back, and when the view did not take
 # it - its template holds the setting, or it could not be made - `refused` says
 # the values are stored and nothing shows. Version 1 said only how many were
-# painted. Never run in Revit, version 1 or 2.
-version: 2
+# painted. Not tested in Revit, any version.
+version: 3
 source: OFFICIAL
 risk: MODIFY
+# One line, read by the server before it sends a dry run (heron_tools.dry_run_refusal).
+no-dry-run: "Revit keeps a heat map outside its undo: a dry run would leave its colours in the view, or lose a map it cleared. Ask for the change itself; earlierMap=clear takes the colours away."
 
 purpose: >
-  Paints a gradient over the model from a number per element - pipes by
-  pressure drop, spaces by airflow, ducts by velocity - using Revit's own
-  analysis display, which draws its own colour legend.
+  Paints a gradient over the elements in one view from a number each of them
+  has - pipes by pressure drop, spaces by airflow, ducts by velocity - with a
+  scale and Revit's own colour legend. A heat map.
 
   **THIS SHOWS HOW MUCH; THE OVERRIDE FRAGMENTS SHOW WHICH.** A graphic
   override gives one flat colour per bucket: 26 l/s and 260 l/s are both
   "blue", and there is no scale to read against. This interpolates between the
   smallest and largest value and puts a legend on the drawing, so it reads as
   an analysis rather than as a selection highlight.
+
+  **WHERE THE NUMBER COMES FROM - ONE OF TWO, NEVER BOTH.** A parameter by its
+  name, such as Length or Flow, read from each element and then from its type,
+  in the project's own unit; the legend is named after both. Or what an earlier
+  tool measured: MEASURE_MEP_VELOCITY and REPORT_DUCT_WEIGHT are painted by
+  running this straight after them.
+
+  **AN ELEMENT WITH NO NUMBER IS NAMED AND NOT PAINTED** - no such parameter,
+  empty, words, a Yes/No, two parameters of that name. Never as a zero, which
+  on a gradient is a real reading. A name nothing has is refused, with the
+  nearest names.
+
+  **A SECOND HEAT MAP** stands beside the first, and the answer says so.
+  `earlierMap` replaces it instead, or takes a heat map away.
+
+  It takes no dry run, and Undo may leave its colours in the view.
 
   **FIVE THINGS MAKE IT SHOW NOTHING AND NONE OF THEM ERRORS.** The view has to
   be told to USE the display style - creating one is not enough, and without
@@ -41,10 +80,6 @@ purpose: >
   colour, which reads as broken: that is reported rather than left to look like
   a failure.
 
-  **THE VALUES ARE THE CALLER'S.** Where the number comes from - a flow, a
-  pressure drop, an occupancy - is another fragment's answer. This paints
-  whatever it is given, which is why it works for any of them.
-
   ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
 
 contract:
@@ -52,28 +87,86 @@ contract:
     - name: doc
       type: Document
     - name: view
+      # The view to paint. A 3D view is what this is for; a plan and a section
+      # take one too. A view template is refused.
       type: View
       source: request
     - name: elements
+      # What a find left, else the selection. May be empty when a tool that
+      # measured hands on its own numbers, and when earlierMap is clear.
       type: IList<Element>
-    # The number per element, in whatever unit the legend should read in.
-    - name: values
-      type: IDictionary<ElementId, double>
-    # What the legend calls it - "Velocity (m/s)", "Airflow (l/s)".
-    - name: measurementName
+      optional: true
+    - name: parameterName
+      # The parameter to paint by, by its name in Revit: Length, Flow, Area.
+      # Read from the element, then from its type, in the project's own unit.
+      # Left out only when an earlier tool hands on what it measured.
       type: string
       source: request
+      optional: true
+      absent: ""
+    - name: values
+      # A number per element from an earlier tool, already in the unit the
+      # legend should read in. measurementName is then asked for.
+      type: IDictionary<ElementId, double>
+      optional: true
+    - name: velocity
+      # What MEASURE_MEP_VELOCITY leaves, in m/s.
+      type: IDictionary<ElementId, double>
+      optional: true
+    - name: weights
+      # What REPORT_DUCT_WEIGHT leaves, in kg.
+      type: IDictionary<ElementId, double>
+      optional: true
+    - name: measurementName
+      # What the legend calls it: "Airflow (L/s)". Left out, it is made from
+      # the parameter's name and its unit.
+      type: string
+      source: request
+      optional: true
+      absent: ""
+    - name: earlierMap
+      # What happens to a heat map Heron made in this view before. "keep" (left
+      # out) leaves it; "replace" takes it away and paints this one; "clear"
+      # takes it away and paints nothing. Revit clears a view's results all
+      # together, so with one somebody else made the last two are refused.
+      type: string
+      source: request
+      optional: true
+      absent: keep
   provides:
     - name: painted
       role: result
       type: int
+    - name: cleared
+      # Heat maps of Heron's taken away by earlierMap - something it DID.
+      role: result
+      type: int
+    - name: legend
+      # What the legend says and its two ends: "Length (mm): 450 to 6000 on 12
+      # element(s). Blue is the lowest and red the highest." It describes `painted` (D-52).
+      role: accounting
+      type: string
+    - name: leftOut
+      # Every element not painted, by name, and why. Never a thing it painted
+      # (D-52).
+      role: accounting
+      type: IList<string>
+    - name: earlierFound
+      # The results already in the view, and a display style this replaced.
+      role: accounting
+      type: string
+    - name: findings
+      # What to know about the paint itself: how many were left out and why, that
+      # Undo may leave it, that a bend may flicker, that a cut face shows none.
+      role: accounting
+      type: IList<string>
     - name: noFaces
-      # Elements the view draws as a line, which have no face to paint. Never
-      # a thing it painted (D-52).
+      # Elements the view does not show, or draws as a line, which have no face to
+      # paint. Never a thing it painted (D-52).
       role: accounting
       type: IList<ElementId>
     - name: noValue
-      # Elements with no value, so there is nothing to interpolate between the
+      # Elements with no number, so there is nothing to interpolate between the
       # smallest and the largest. Unlike COLOR_BY_PARAMETER these get no group
       # of their own - they are simply not painted. Never a thing it painted
       # (D-52).
@@ -101,7 +194,10 @@ compatibility-note: >
   schema, the field values and the analysis display style are unchanged 2020 to
   2027. This is the first fragment in the library to need the analysis
   namespace, which was added to the compile gate's list with the same rule the
-  rest of it follows - the executor has to supply exactly that set.
+  rest of it follows - the executor has to supply exactly that set. A
+  parameter's unit is asked of the running Revit by name, because Revit 2020
+  and 2021 on call it differently and the add-in compiles with no release
+  symbols (FRAGMENT-ISSUES 5b-181).
 
 # ROUTING - the same rows are in the fragments named here.
 #
@@ -123,3 +219,6 @@ utterances:
   - paint the pipes by pressure drop
   - i want a gradient with a legend
   - show how much not just which
+  - a gradient over the pipes by their pressure drop
+  - make a heat map of these ducts by their length
+  - clear the heat map from this view
