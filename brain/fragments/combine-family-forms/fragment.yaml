@@ -69,8 +69,8 @@ purpose: >
   came out bigger than its parts. Every solid named must be in the result, read
   back point by point: one Revit leaves out of the combination refuses the
   call, found by a trial combination taken back first. The refusal says WHICH
-  VOID will not cut, each tried alone, and where it nearly meets a solid's face
-  and by how much (version 5).
+  VOID will not cut, each tried alone, and what it nearly touches and by how
+  much (version 5).
 
   **A SOLID ALREADY IN A COMBINATION IS NAMED BY ITS COMBINATION.** Revit's
   remarks: a solid belongs to at most one, so naming a member would quietly
@@ -207,6 +207,6 @@ utterances:
   - join these family forms
   - unjoin these forms in the family
   # ADDED 2026-12-27 with version 5 (issue #2214).
-  - use these voids to cut the solid in the family
+  - use these voids to cut it
   # "which forms are joined in this family" MOVED 2026-12-03 to
   # REPORT_FAMILY_FORMS (row 158, issue #954).

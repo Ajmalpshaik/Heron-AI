@@ -52,17 +52,16 @@ purpose: >
   voltage, poles, apparentLoad, powerFactor, powerFactorState and
   loadClassification.
 
-  **A SETTING FOR ONE CONNECTOR HAS ITS NAME AND A COLON IN FRONT** (version
+  **A SETTING FOR ONE ALONE HAS ITS NAME AND A COLON IN FRONT** (version
   12, 2026-12-27, row 5b-2251) - "3130:flowDirection=In;
   3131:flowDirection=Out; system=Global". Before the colon goes an id, a
   plane's name, several with commas, or "all"; a setting with no colon is for
-  every connector `connectors` names, and `connectors` may be left out when
-  every setting names its own. Every connector's settings are checked before
-  any is written, and it is one step in Revit's Undo. Refused before anything
-  changes: one setting asked twice of one connector, and one family parameter
-  asked for two values. A connector named and given no setting is said, and
-  left as it is. A colon after the "=" is part of the value. NOT TESTED IN
-  REVIT.
+  all that `connectors` names, which may be left out when every setting names
+  its own. All settings are checked before any is written, and it is one step
+  in Revit's Undo. Refused before anything changes: one setting asked twice of
+  the same one, and one family parameter asked for two values. One named and
+  given no setting is said, and left as it is. A colon after the "=" is part
+  of the value. NOT TESTED IN REVIT.
 
   **AN ELECTRICAL VALUE IS A NUMBER, A FAMILY PARAMETER, OR BOTH** -
   "voltage=400 V; poles=3; apparentLoad=1.5 kVA; powerFactor=0.85" sets
@@ -612,5 +611,4 @@ utterances:
   # undeclared, reached LINK_FAMILY_PARAMETER on the model backend.
   - set this connector's parameter by its id
   # ADDED 2026-12-27 (row 5b-2251, version 12).
-  - set one connector of this family to In and the other to Out in one go
-  - set the flow direction of the connectors in this family
+  - set one connector to In and the other to Out in one go
