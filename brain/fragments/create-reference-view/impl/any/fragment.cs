@@ -14,8 +14,10 @@
 // a drawing that opens nothing.
 //
 // WHAT CAN POINT AT WHAT is Revit's own table, read from its API reference and
-// asked here first, so a refusal is in plain words. Where Revit still says no,
-// its own sentence is passed on.
+// asked here first, so a refusal is in plain words. For an ELEVATION its
+// reference gives no table - only that some views "cannot be referenced by
+// elevations" - so Revit is asked, its own sentence is passed on, and the
+// marker is taken back with the rest.
 
 var created = new List<ElementId>();
 var placed = "";
@@ -106,6 +108,11 @@ else
                 + "View on first.", referencedView.Name);
     }
 }
+
+string holder = null;
+if (refused.Length == 0 && doc.IsWorkshared
+    && WorksharingUtils.GetCheckoutStatus(doc, parentView.Id, out holder) == CheckoutStatus.OwnedByOtherUser)
+    refused = string.Format("'{0}' is borrowed by {1}, so no mark was drawn in it.", parentView.Name, holder);
 
 if (refused.Length == 0)
 {

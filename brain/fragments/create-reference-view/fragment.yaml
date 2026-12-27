@@ -22,12 +22,14 @@ purpose: >
   **It makes no view.** The section, callout and elevation tools make a new view
   with their mark; this one draws a mark to an existing one.
 
-  **What can open what is Revit's own rule, and it is said before anything is
-  drawn.** A reference section opens a section, a detail or a drafting view. A
+  **What can open what is Revit's own rule, and for a section and a callout it is
+  said before anything is drawn.** A reference section opens a section, a detail or a drafting view. A
   callout in a plan opens plans, flat details and drafting views; in a section,
   sections and details; in an elevation, elevations and details; and any of
   them opens a drafting view. A callout opens only a view whose crop is on. An
-  elevation mark goes in a floor, ceiling or structural plan.
+  elevation mark goes in a floor, ceiling or structural plan; which views it may
+  open Revit's reference does not list, so Revit is asked, and a no takes the mark
+  back.
 
   **The mark is read back.** Revit gives nothing back when it draws one, so the
   view is asked for its reference marks before and after; one that does not open

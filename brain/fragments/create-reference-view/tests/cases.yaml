@@ -27,8 +27,13 @@ negative:
   - given: kind "callout", start and end the same point
     expect: refused, no mark on the plan
 
-  - given: kind "elevation" in a section
-    expect: refused; no empty elevation mark left anywhere
+  - given: kind "elevation" in a section; then in a plan with a schedule as referencedView
+    expect: >
+      refused both times, the second in Revit's own words; no empty elevation
+      mark left anywhere
+
+  - given: a parent view another person has borrowed
+    expect: refused, naming who has it
 
 second_route:
   - REPORT_VIEW_REFERENCES on the new mark names the view it opens
