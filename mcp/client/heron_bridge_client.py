@@ -2296,8 +2296,9 @@ def excluded_release_refusal(root, name, revit_version):
 def newest_release(cards):
     """The newest Revit any tool under `cards` is declared for, or None.
 
-    Derived from the cards, never a year typed here: it decides only whether a
-    list ends because Heron's own releases end there or because the job does.
+    Derived from the cards, never a year typed here. A list that ends here ends
+    because Heron's own releases do, not the job; and a Revit newer than this is
+    one no card says anything about (`release_wall`).
     """
     years = [year for name in card_names(cards)
              for year in fragment_releases(os.path.join(card_folder(cards, name),
@@ -2316,12 +2317,19 @@ def release_wall(capability, releases, revit_version, newest=None, instead=None,
     errors. `heron_resolve` had the check; the doors that send did not.
 
     None when either release cannot be read, as there: it saves a wasted run,
-    it is no safety gate. `newest` is `newest_release`; without it the list is
-    given from and to. `instead` is the tool that does the job here, if known.
+    it is no safety gate. `newest` is `newest_release`; without it the list's
+    own end stands for it. `instead` is the tool that does the job here, if known.
+
+    A REVIT NEWER THAN EVERY CARD IS SENT TO, ALWAYS. Heron supports 2020 to the
+    latest and every release after it, and a card written before a release says
+    nothing about it: its silence is not a no. A no is a release below the
+    card's first, or one the cards know and this card leaves out. A card that
+    ended early, CREATE_TOPOSURFACE at 2023, is sent there too: one rule, and
+    what that release still has is Revit's to say, by the compile.
     """
     here = str(revit_version or "").strip()
     years = sorted(set(str(year) for year in releases or []))
-    if not here or not years or here in years:
+    if not here or not years or here in years or here > (newest or years[-1]):
         return None
     if years[-1] == newest and here < years[0]:
         where = "needs Revit %s or later" % years[0]

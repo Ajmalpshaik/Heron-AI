@@ -18,7 +18,7 @@ raw compile errors.
 
 WHAT IT HOLDS, against a stand-in Revit that remembers what it was asked:
   1. THE WORDS, with no server: from, only, from and to - and nothing said when
-     the release is one the card has, or when either cannot be read;
+     the release is one the card has, one newer than every card, or not read;
   2. EVERY DOOR - revit_change, revit_read, revit_show - refuses a tool that
      does not have the release and sends nothing, the outcome NOT RUN; one that
      has it, and a release that could not be read, are sent as before;
@@ -110,6 +110,13 @@ def words():
           and wall("A_TOOL", ["2024"], 2024, "2025") is None, "the release it has: nothing")
     check(wall("A_TOOL", None, "2024", "2025") is None and wall("A_TOOL", ["2025"], "", "2025") is None
           and wall("A_TOOL", ["2025"], None, "2025") is None, "a list or a release not read: nothing")
+    check(wall("A_TOOL", ["2020", "2027"], "2028", "2027") is None
+          and wall("A_TOOL", ["2020", "2027"], "2028") is None,
+          "a Revit newer than every card: nothing, so it is sent")
+    check(wall("A_TOOL", ["2020", "2025"], "2028", "2027") is None,
+          "and so for a card that ended early: no card speaks of that release")
+    check("works on Revit 2020 to 2025;" in wall("A_TOOL", ["2020", "2025"], "2027", "2027"),
+          "though a release the cards know, and that one leaves out, is refused")
     newest = bridge.newest_release(os.path.join(ROOT, "brain", "fragments"))
     check(newest == max(y for _c, _r, years in cards() for y in years),
           "the newest release is the cards' own (%s)" % newest)
@@ -138,7 +145,8 @@ def doors(server):
             call = getattr(server, door)
             # A release no card has: every tool of every door is on the wrong side of it.
             capability = next(c[0] for c in every if c[1] in risks and "2020" in c[2])
-            for release in ("2024", ""):
+            after = str(int(max(y for c in every for y in c[2])) + 1)
+            for release in ("2024", "", after):
                 revit = bind(release)
                 call(capability=capability)
                 check(len(revit.asked) == 1, "%s on Revit %s: %s is sent as before" % (
@@ -160,6 +168,15 @@ def doors(server):
                 wrong.append(capability)
         check(not wrong, "each of them is refused on 2024 by name%s"
               % ("" if not wrong else " - not: " + ", ".join(wrong)))
+
+        ended_early = [c[0] for c in every if c[1] == "MODIFY" and c[2] and max(c[2]) < "2024"]
+        for capability in ended_early:
+            revit = bind("2024")
+            said = str(server.revit_change(capability=capability))
+            check(not revit.asked and "works on Revit " in said, "%s, which ended early, is refused on 2024" % capability)
+            revit = bind(after)
+            server.revit_change(capability=capability)
+            check(len(revit.asked) == 1, "and sent on Revit %s, which no card speaks of" % after)
 
         print("3. Every step of a server job")
         later = newer[0][0]

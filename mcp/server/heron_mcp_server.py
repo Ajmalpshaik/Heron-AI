@@ -1311,8 +1311,9 @@ def _release_refusal(revit_version, capability, step=False):
     answered with compile errors.
 
     THE RELEASE IS THE BOUND SESSION'S, so it is asked after the binding and
-    never of another open Revit. No release, no cards, or a card whose `revit:`
-    cannot be read: None, and it is sent as before.
+    never of another open Revit. No release, no cards, a card whose `revit:`
+    cannot be read, or a Revit newer than every card: None, and it is sent as
+    before.
     """
     here = str(revit_version or "").strip()
     cards = _cards_providing(capability)
@@ -1322,13 +1323,15 @@ def _release_refusal(revit_version, capability, step=False):
                 for card in cards]
     if not all(declared) or any(here in releases for releases in declared):
         return None
+    name = str(capability).strip().upper()
+    years = [year for releases in declared for year in releases]
+    newest = bridge.newest_release(os.path.join(_repo_root(), "brain", "fragments"))
+    if not bridge.release_wall(name, years, here, newest):
+        return None         # newer than every card: sent, and no other tool is looked for
     instead = None
     for card in cards:
         instead = instead or brain.done_here_by(card["id"], here)
-    return bridge.release_wall(
-        str(capability).strip().upper(), [year for releases in declared for year in releases],
-        here, bridge.newest_release(os.path.join(_repo_root(), "brain", "fragments")),
-        instead, step=step)
+    return bridge.release_wall(name, years, here, newest, instead, step=step)
 
 
 def _expected_step(expect_from):
