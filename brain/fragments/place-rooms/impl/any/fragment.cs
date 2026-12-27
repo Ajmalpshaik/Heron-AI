@@ -213,10 +213,35 @@ Func<List<string>, List<string>, int, ICollection<string>, string, string> label
             + ", and two with one number cannot be told apart in a schedule. Nothing was placed";
     return null;
 };
+// Numbers on ones whose phase Revit does not give: whether they clash is not
+// known, so a match is a refusal in words and never a pass in silence.
+Func<List<string>, ICollection<string>, string, string> unsureProblem = (numbersGiven, unread, plural) =>
+{
+    var maybe = numbersGiven.Where(value => value.Length > 0 && unread.Contains(value)).ToList();
+    return maybe.Count == 0 ? null
+        : plural + " whose phase could not be read already have the number " + string.Join(", ", maybe)
+            + ", so whether it is free in this phase is not known. Give another number. Nothing was placed";
+};
 // ---- RUN ALONE: end
 var nameList = commaList(names);
 var numberList = commaList(numbers);
 string labelWhy = null;
+// VERSION 7. The phase a room or space already there is in: its own Phase Id,
+// else its Phase. InvalidElementId when Revit gives neither.
+Func<SpatialElement, ElementId> phaseOf = there =>
+{
+    foreach (var name in new[] { BuiltInParameter.ROOM_PHASE_ID, BuiltInParameter.ROOM_PHASE })
+    {
+        var held = there.get_Parameter(name);
+        if (held != null && held.StorageType == StorageType.ElementId && held.AsElementId() != ElementId.InvalidElementId)
+            return held.AsElementId();
+    }
+    return ElementId.InvalidElementId;
+};
+// The numbers already on the rooms or spaces of one phase.
+Func<ElementId, HashSet<string>> numbersIn = which => new HashSet<string>(new FilteredElementCollector(doc)
+    .OfCategory(wantSpaces ? BuiltInCategory.OST_MEPSpaces : BuiltInCategory.OST_Rooms)
+    .WhereElementIsNotElementType().OfType<SpatialElement>().Where(there => phaseOf(there) == which).Select(there => there.Number ?? ""));
 var planText = (areaPlanName ?? "").Trim();
 if (string.Equals(planText, "none", StringComparison.OrdinalIgnoreCase)) planText = "";
 
@@ -332,14 +357,8 @@ else if (pointProblem != null)
     refused = pointProblem + ". Nothing was placed";
 }
 else if ((nameList.Count > 0 || numberList.Count > 0)
-         && (labelWhy = labelProblem(nameList, numberList, chosen.Count,
-                new HashSet<string>(new FilteredElementCollector(doc)
-                    .OfCategory(wantSpaces ? BuiltInCategory.OST_MEPSpaces : BuiltInCategory.OST_Rooms)
-                    .WhereElementIsNotElementType().OfType<SpatialElement>()
-                    .Where(there => there.get_Parameter(BuiltInParameter.ROOM_PHASE_ID) != null
-                        && there.get_Parameter(BuiltInParameter.ROOM_PHASE_ID).AsElementId() == phase.Id)
-                    .Select(there => there.Number ?? "")),
-                wantSpaces ? "spaces" : "rooms")) != null)
+         && (labelWhy = labelProblem(nameList, numberList, chosen.Count, numbersIn(phase.Id), wantSpaces ? "spaces" : "rooms")
+                ?? unsureProblem(numberList, numbersIn(ElementId.InvalidElementId), wantSpaces ? "spaces" : "rooms")) != null)
 {
     // VERSION 7 - said before anything is placed.
     refused = labelWhy;

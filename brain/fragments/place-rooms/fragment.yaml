@@ -191,7 +191,8 @@ contract:
       optional: true
       absent: none
     # Numbers, the same way. For rooms and spaces one typed twice, or already on
-    # another of that kind in the phase, is refused.
+    # another of that kind in the phase - or on one whose phase cannot be read -
+    # is refused.
     # HISTORY. VERSION 3, from PLACE_AREAS, areas only. VERSION 7 (issue #2189):
     # rooms and spaces too.
     - name: numbers
