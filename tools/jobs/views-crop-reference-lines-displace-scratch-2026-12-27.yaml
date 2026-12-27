@@ -55,12 +55,14 @@ jobs:
     setup: [filter-elements-by-category]
     keep-chain: true
     expect: newLines
-    set:
+    setup-set:
       categoryName: Lines
+    negative-setup-set:
+      categoryName: Mechanical Equipment
+    set:
       convertTo: detail
       view: Level 1
     negative-set:
-      categoryName: Mechanical Equipment
       convertTo: detail
       view: Level 1
 
@@ -68,11 +70,13 @@ jobs:
     setup: [filter-elements-by-category]
     keep-chain: true
     expect: displaced
-    set:
+    setup-set:
       categoryName: Mechanical Equipment
+    negative-setup-set:
+      categoryName: Mechanical Equipment
+    set:
       view: "{3D}"
       offset: "0,0,3000"
     negative-set:
-      categoryName: Mechanical Equipment
       view: Level 1
       offset: "0,0,3000"

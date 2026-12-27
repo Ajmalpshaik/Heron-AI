@@ -35,7 +35,8 @@ Each is DRAFT and says so when it runs. The checks owed are [Group UG](docs/need
   Nothing in the model moves (#2222).
 - **Apply View Filter** takes several filters and several views in one go, with one Undo (#2168).
 - **Duplicate Views** gives the copy of a view template its name in the same job (#2167).
-- **Report View Filters** and **Report Category Overrides** read several views at once, and name a view that was not found (#2170).
+- **Report View Filters** reads several views at once and names a view that was not found. It and **Report Category Overrides**,
+  which reads one view, now take the view under either of the two names they used apart (#2170).
 - **Find Views**, **Select View Templates** and **Describe Elements** give a view's name and its id together (#2148).
 
 ### Repaired on 2026-12-26 (only partly run in Revit)
