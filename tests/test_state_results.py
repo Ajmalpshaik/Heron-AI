@@ -150,6 +150,10 @@ def the_library():
     print("3. The whole library")
     found, _problems = HF.load_all()
     wrong, marks, judged = [], [], 0
+    reads = [f.slug for f in found.values() if f.data.get("risk") in ("READ", "ANALYZE")
+             and any(isinstance(p, dict) and "state" in p for p in f.provides())]
+    check(not reads, "no card that reads carries the mark: there a filled result is the answer, "
+          "and revit_read asks the same rule - found %r" % reads)
     save = None
     for frag in found.values():
         provides = [p for p in frag.provides() if isinstance(p, dict) and p.get("name")]
