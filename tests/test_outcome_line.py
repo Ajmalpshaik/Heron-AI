@@ -93,6 +93,14 @@ WHAT IT PROVES
      stays refused. The add-in's own `chain_taken_back`, for what only Revit
      saw, is REFUSED at every door.
 
+  3f-2. `expect_from` KNOWS A TOOL BY ITS CAPABILITY'S NAME (issue #2165). At
+     every door FIND_VIEWS is sent to Revit as `find-views`, the name the
+     add-in's check knows, and what follows ` where ` is sent as typed. Read
+     from the cards, a local tool in use among them (D-248) - never made by
+     changing letters. A name no card has, a retired card's, or one two cards
+     share is sent as typed, for the add-in to refuse; so a wrong step is
+     still REFUSED.
+
   4. EVERY PATH, EXACTLY ONE LINE, IN ONE PLACE. Each case above and each
      further return of the three doors that could be forced: one line that
      starts `outcome: `, the SECOND line of the reply, its word in the table.
@@ -1657,6 +1665,120 @@ def nothing_taken_back_is_handed_on(stage, picked):
               "its own words are the reply - found %r" % (door, stated(said)))
 
 
+def expect_from_takes_the_capabilitys_name(stage, picked):
+    """Issue #2165: expect_from=FIND_VIEWS was refused, because the add-in knows
+    the step by its card's name, find-views. The server puts the one in place of
+    the other - and only when the cards leave no doubt which step is meant,
+    because expect_from is a safety check: a name in doubt goes as typed and is
+    refused there, as it was."""
+    print()
+    print("3f-2. expect_from knows a tool by its capability's name (#2165)")
+    module = stage.module
+    doors = (("revit_change", picked["change"], KEPT),
+             ("revit_read", picked["read"], READ_OK),
+             ("revit_show", picked["show"], READ_OK))
+
+    def expected(typed, reply=None):
+        """[what each door sent as expectChain for `typed`] and [its reply]."""
+        sent, said = [], []
+        for door, capability, ok in doors:
+            answer = dict(ok if reply is None else reply)
+            stage.fresh(answer, MODEL)
+            had, sys.stderr = sys.stderr, io.StringIO()
+            try:
+                said.append(getattr(module, door)(capability=capability, expect_from=typed))
+            except Exception as exc:                            # noqa: BLE001
+                said.append("(%s raised %s: %s)" % (door, type(exc).__name__, exc))
+            finally:
+                sys.stderr = had
+            _op, args, _idem = stage.revit.asked[-1] if stage.revit.asked else ("", {}, None)
+            sent.append("a reset" if "chain" in args else args.get("expectChain"))
+        return sent, said
+
+    def goes_as(typed, wanted, why):
+        sent, _said = expected(typed)
+        check(sent == [wanted] * len(doors), "%s - %r is sent as %r at the three doors, "
+              "found %r" % (why, typed, wanted, sent))
+
+    goes_as("FIND_VIEWS", "find-views", "the capability's name")
+    goes_as("  find_views ", "find-views", "in small letters, with blanks round it")
+    goes_as("FIND_VIEWS where nameContains=My_View; viewType=FloorPlan",
+            "find-views where nameContains=My_View; viewType=FloorPlan",
+            "what it ran with stays exactly as typed")
+    goes_as("FIND_VIEWS WHERE nameContains=A where B",
+            "find-views WHERE nameContains=A where B", "cut at the first where, as the add-in cuts")
+    goes_as("find-views", "find-views", "the fragment's own name, as before")
+    goes_as("Find-Views where viewType=Section", "Find-Views where viewType=Section",
+            "and in capitals, which the add-in ignores")
+
+    # IN DOUBT, IT GOES AS TYPED.
+    goes_as("NO_SUCH_TOOL", "NO_SUCH_TOOL", "a name no card has")
+    goes_as("FIND VIEWS", "FIND VIEWS", "words that are no name")
+    goes_as("where viewType=Section", "where viewType=Section", "no name before the where")
+    retired = next(((seen["capability"], name) for name, seen in cards()
+                    if seen.get("heron-status") == "DEPRECATED"), (None, None))
+    check(bool(retired[0]), "the library holds a retired card - %s" % (retired[1],))
+    goes_as(retired[0], retired[0], "a retired card's name")
+
+    # A WRONG STEP IS STILL REFUSED, by the add-in, and reads REFUSED here.
+    wrong = ("This request expects values left by 'find-views', but what is carried was left "
+             "by 'find-sheets'. NOTHING WAS BOUND and no fragment ran.")
+    sent, said = expected("FIND_VIEWS", error("chain_mismatch", wrong))
+    check(sent == ["find-views"] * 3 and all(stated(one) == "REFUSED"
+                                             and "NOTHING WAS BOUND" in one for one in said),
+          "a step that is not the one named is still REFUSED at the three doors, asked by the "
+          "card's name - found %r" % [stated(one) for one in said])
+    # THE WORDS A PERSON READS KEEP THE NAME THEY TYPED.
+    _sent, said = expected("FIND_VIEWS", error("unknown_outcome"))
+    check(all("Run FIND_VIEWS again" in one for one in said[1:]),
+          "a lost answer says to run again what was named, as it was named")
+
+    # LOCAL TOOLS (D-248), FROM A FOLDER OF THIS TEST'S OWN, read as the run
+    # itself reads them. The names are odd on purpose: a card's folder is its
+    # capability's name in small letters today (heron_fragment.folder_for), and
+    # nothing here may lean on that.
+    import heron_local_tools as LOCAL
+    library = os.path.join(ROOT, "brain", "fragments")
+    base = tempfile.mkdtemp(prefix="heron-expected-step-")
+    had = os.environ.get("HERON_LOCAL_TOOLS")
+
+    def local(folder, capability, status="DRAFT", based_on=None):
+        at = os.path.join(base, folder)
+        os.makedirs(at)
+        with io.open(os.path.join(at, "fragment.yaml"), "w", encoding="utf-8") as fh:
+            fh.write("heron-status: %s\nid: FRG-SCRATCH-%s\ncapability: %s\nversion: 1\n"
+                     % (status, folder, capability))
+        with io.open(os.path.join(at, LOCAL.STAMP), "w", encoding="utf-8") as fh:
+            json.dump({"based-on": based_on or LOCAL.fingerprint(os.path.join(library, folder))},
+                      fh)
+
+    try:
+        local("a-new-step", "SCRATCH_STEP")
+        local("find-views", "SCRATCH_STAND_IN")
+        local(retired[1], retired[0])
+        local("one-of-two", "SCRATCH_TWICE")
+        local("two-of-two", "SCRATCH_TWICE")
+        local("find-sheets", "SCRATCH_OLD_COPY", based_on="another card")
+        os.environ["HERON_LOCAL_TOOLS"] = base
+        for capability, folder, why in (
+                ("SCRATCH_STEP", "a-new-step", "a NEW local tool whose folder is not its name"),
+                ("SCRATCH_STAND_IN", "find-views", "a local tool standing in for a card"),
+                (retired[0], retired[1], "a local tool standing in for a RETIRED card")):
+            ran = (module._fragment_for(capability) or (None,))[0]
+            check(ran == folder, "%s runs from %r - found %r" % (why, folder, ran))
+            goes_as(capability, folder, "%s: the card the run itself reads" % why)
+        goes_as("FIND_VIEWS", "FIND_VIEWS",
+                "the name of a card a local tool now stands in front of, under another name")
+        goes_as("SCRATCH_TWICE", "SCRATCH_TWICE", "a name two cards share")
+        goes_as("SCRATCH_OLD_COPY", "SCRATCH_OLD_COPY", "a local copy that stepped aside")
+    finally:
+        if had is None:
+            os.environ.pop("HERON_LOCAL_TOOLS", None)
+        else:
+            os.environ["HERON_LOCAL_TOOLS"] = had
+        shutil.rmtree(base, ignore_errors=True)
+
+
 def a_long_dictionary_stops_where_the_record_holds_it(stage):
     """Row 5b-2267 (issue #2022): a delete of 2,213 elements printed every id
     on its own line, and its outcome and what it refused were lost in them."""
@@ -3031,6 +3153,7 @@ def main():
         model_text_is_data(stage, picked)
         the_dry_runs_small_print(stage, picked)
         nothing_taken_back_is_handed_on(stage, picked)
+        expect_from_takes_the_capabilitys_name(stage, picked)
         a_long_dictionary_stops_where_the_record_holds_it(stage)
         every_path_one_line(cases, replies, core)
         additive(stage, cases, replies, core)

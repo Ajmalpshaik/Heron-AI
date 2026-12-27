@@ -475,7 +475,7 @@ def main():
         except Exception as exc:                            # noqa: BLE001
             return ["(it raised %s: %s)" % (type(exc).__name__, exc)]
 
-    space = lift(server, ["_fragment_for"] + BY_ID + ["_contract_lines"],
+    space = lift(server, ["_cards_providing", "_fragment_for"] + BY_ID + ["_contract_lines"],
                  {"os": os, "io": io, "sys": sys, "bridge": CLIENT,
                   "_repo_root": lambda: ROOT})
     check(space is not None,
