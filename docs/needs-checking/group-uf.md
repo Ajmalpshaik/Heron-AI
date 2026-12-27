@@ -85,10 +85,10 @@ The same scratch model, cards from branch `session/FIXREV-20261227` at `bb6abf2e
 
 | ID | Result | Left |
 |---|---|---|
-| UF17 | **PASS.** Parted at the semicolons, *Store, cold* kept its comma, and point 3 is in `notNamed` | - |
+| UF17 | **PASS.** Parted at the semicolons, *Store, cold* kept its comma, and point 3 is in `notNamed`. At `1bfe18654`, one name for three points: 3 made, *No name was given for point(s) 2, 3* | a point Revit refuses beside points without a name: Revit took every point tried, so only the test covers it |
 | UF18 | **PASS.** REFUSED | - |
 | UF19 | **Part.** `MOVE_ELEMENTS` and `MOVE_WALL_ENDS`: **PASS**, the group and its id named, no pin. `DISALLOW_JOIN` version 3 named the group but still ended with Revit's words about a pin and listed the wall in `wasPinned`: repaired as version 4. That, from the branch at `82e791a1c`: **PASS**, the wall in a group REFUSED with the group's id and no word of a pin; a pinned wall in no group: kept | the floor in a group; a pinned wall on `MOVE_ELEMENTS` and `MOVE_WALL_ENDS` version 2 |
-| UF23 | **Part, PASS**, from the branch at `82e791a1c`: the crossing profile REFUSED naming edges 1 and 3; an open zigzag of 3 edges made and read back | the profile through a corner and the one going back over itself, both added since |
+| UF23 | **Part, PASS**, from the branch at `82e791a1c`: the crossing profile REFUSED naming edges 1 and 3; an open zigzag of 3 edges made and read back. At `1bfe18654`: a corner on an edge that is not its own REFUSED, naming corner 5 and edge 1; an edge folding back REFUSED; a closed profile REFUSED in the words it had before; an open profile of two edges kept | the crossing profile on the code as it now stands, which the test covers |
 | UF24 | **Part, PASS**, from the branch at `82e791a1c`: an unknown fascia type reads REFUSED | a real type on version 3 |
 | UF20 | **PASS** both ways | - |
 | UF21 | **Part, PASS.** The corner is named, with what to do | shorter as well as longer; after `DISALLOW_JOIN` |
