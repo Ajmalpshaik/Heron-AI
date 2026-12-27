@@ -13,13 +13,21 @@
 // already open in this Revit is used as it is and left open.
 //
 // INSERT VIEWS FROM FILE. Each drafting view or legend named is copied with
-// the document-to-document copy, which brings the view EMPTY; then the
-// elements the source view owns are copied view to view into the new one.
-// TRANSFER_VIEWS_BETWEEN_DOCUMENTS found both halves are needed; it is PROVEN
-// and not called (its source must be an open document found by title).
+// the document-to-document copy. The new view is then READ: when nothing is
+// drawn in it, what is drawn in the source view is copied view to view into it.
+// TRANSFER_VIEWS_BETWEEN_DOCUMENTS does the same with the same lines; it is not
+// called (its source must be an open document found by title).
 //
-// INSERT 2D ELEMENTS FROM FILE. With `into`, the elements the ONE view named
-// owns are copied view to view into that view here, at the same coordinates -
+// VERSION 3 (2026-12-27, row 5b-2441) - ONE VIEW NAMED IS ONE VIEW HERE, WITH
+// ITS CONTENTS ONCE. Version 2 handed over everything the source view owns, and
+// that holds an element with no category that brings a second view: on Revit
+// 2024 one drafting view came as two, and so did a legend, which has its
+// contents with the first copy already. Each view stands in a SubTransaction of
+// its own now; a second view, contents twice, or contents Revit refuses, take
+// that view back and it is named - version 2 left it here empty.
+//
+// INSERT 2D ELEMENTS FROM FILE. With `into`, what is drawn in the ONE view named
+// is copied view to view into that view here, at the same coordinates -
 // Revit's own command places them at the cursor; MOVE_ELEMENTS moves them on.
 //
 // A TYPE NAME ALREADY HERE. Revit asks its "Duplicate Types" question
@@ -32,8 +40,8 @@
 // and the report says so. Each view is still copied on its own, a refusal
 // names that view in Revit's words, and the rest go on.
 //
-// READ BACK. Each view here is counted again after the copy - the elements it
-// owns - and set beside what the file's view held. A shortfall is named.
+// READ BACK. Each view here is counted again after the copy - what is drawn in
+// it - and set beside what the file's view shows. A shortfall is named.
 
 var copied = new List<string>();
 var newViews = new List<ElementId>();
@@ -54,19 +62,6 @@ foreach (var part in (viewNames ?? "").Split(';'))
     var name = part.Trim();
     if (name.Length > 0 && !wanted.Contains(name)) wanted.Add(name);
 }
-
-Func<Document, View, List<ElementId>> ownedBy = (d, v) =>
-{
-    var ids = new List<ElementId>();
-    foreach (var element in new FilteredElementCollector(d, v.Id).WhereElementIsNotElementType())
-    {
-        if (element == null || element.Id == v.Id) continue;
-        ElementId owner = null;
-        try { owner = element.OwnerViewId; } catch (Exception) { owner = null; }
-        if (owner != null && owner == v.Id) ids.Add(element.Id);
-    }
-    return ids;
-};
 
 if (doc.IsFamilyDocument)
     refused = "The document in front is a family. Views are inserted from a file into a project. NOTHING WAS COPIED.";
@@ -183,7 +178,8 @@ try
             if (byName.TryGetValue(name, out view)) found.Add(view);
             else if (otherKind.TryGetValue(name, out kind))
                 notFound.Add(name + " (a " + kind + " view, not a drafting view or legend)");
-            else notFound.Add(name + " (no view of that name in the file)");
+            else notFound.Add(name + " (no view of that name in the file"
+                + (name.Contains(",") ? "; between two names goes \";\", not a comma)" : ")"));
         }
         if (found.Count == 0)
             refused = "None of the " + wanted.Count + " view(s) named is a drafting view or legend in \"" + source.Title + "\". "
@@ -192,82 +188,281 @@ try
 
     var options = new CopyPasteOptions();
     options.SetDuplicateTypeNamesHandler(duplicateTypes);
+
+    // ---- SAME IN BOTH CARDS (TRANSFER_VIEWS_BETWEEN_DOCUMENTS and INSERT_VIEWS_FROM_FILE): begin
+    // Every view and reference plane here before anything is copied.
+    var viewsHere = new HashSet<ElementId>();
+    var planesHere = new HashSet<ElementId>();
+    Func<List<View>> newViewsHere = () =>
+        new FilteredElementCollector(doc).OfClass(typeof(View)).Where(e => !viewsHere.Contains(e.Id)).Cast<View>().ToList();
+    Func<List<ElementId>> newPlanesHere = () =>
+        new FilteredElementCollector(doc).OfClass(typeof(ReferencePlane)).Select(e => e.Id).Where(id => !planesHere.Contains(id)).ToList();
+    Action settle = () =>
+    {
+        foreach (var one in newViewsHere()) viewsHere.Add(one.Id);
+        foreach (var id in newPlanesHere()) planesHere.Add(id);
+    };
+    settle();
+
+    // WHAT REVIT KEEPS FOR A VIEW ITSELF, never drawn by anybody. A mark that
+    // points at another view is in the same category as a view's own viewer,
+    // and copying it would bring that other view.
+    var helperKinds = new HashSet<ElementId>();
+    helperKinds.Add(new ElementId(BuiltInCategory.OST_Views));
+    helperKinds.Add(new ElementId(BuiltInCategory.OST_Viewers));
+    helperKinds.Add(new ElementId(BuiltInCategory.OST_Viewports));
+    helperKinds.Add(new ElementId(BuiltInCategory.OST_IOSSketchGrid));
+
+    // What is DRAWN in a view: owned by it, with a category, and neither a view
+    // nor a helper of one. OWNED IS NOT ENOUGH: on Revit 2024 a view owns one
+    // element with no category, and copying that one brings a second view.
+    // Things drawn that may carry no category are taken by class. A reference
+    // plane drawn there comes too, owned or not. The rest goes into `left`, by
+    // category, so that nothing is dropped in silence.
+    Func<Document, View, IDictionary<string, int>, List<Element>> drawnIn = (d, v, left) =>
+    {
+        var found2D = new List<Element>();
+        foreach (var element in new FilteredElementCollector(d, v.Id).WhereElementIsNotElementType())
+        {
+            if (element == null || element.Id == v.Id) continue;
+
+            ElementId owner = null;
+            try { owner = element.OwnerViewId; } catch { }
+            Category category = null;
+            try { category = element.Category; } catch { }
+
+            bool helper = element is View || element is Viewport ||
+                          (category != null && helperKinds.Contains(category.Id));
+            bool owned = owner != null && owner == v.Id;
+            bool ownedByNone = owner == null || owner == ElementId.InvalidElementId;
+            bool drawnClass = element is CurveElement || element is TextElement || element is Dimension ||
+                              element is FilledRegion || element is Group || element is BaseArray ||
+                              element is ImportInstance || element is FamilyInstance || element is ReferencePlane;
+
+            if (!helper && ((owned && (category != null || drawnClass)) ||
+                            (ownedByNone && element is ReferencePlane)))
+            {
+                found2D.Add(element);
+                continue;
+            }
+
+            string what = category != null ? category.Name : element.GetType().Name + " with no category";
+            int soFar;
+            left.TryGetValue(what, out soFar);
+            left[what] = soFar + 1;
+        }
+        return found2D;
+    };
+
+    // By category, WITHOUT the reference planes: a view just copied does not
+    // show the planes that came with it (Revit 2024), so those are counted as
+    // new ones in the project instead, and like is compared with like.
+    Func<List<Element>, Dictionary<string, int>> kindsOf = elements2D =>
+    {
+        var kinds = new Dictionary<string, int>();
+        foreach (var element in elements2D)
+        {
+            if (element is ReferencePlane) continue;
+            string what = element.Category != null ? element.Category.Name : element.GetType().Name;
+            int soFar;
+            kinds.TryGetValue(what, out soFar);
+            kinds[what] = soFar + 1;
+        }
+        return kinds;
+    };
+    Func<IDictionary<string, int>, string> counted = kinds => kinds.Count == 0 ? "nothing"
+        : string.Join(", ", kinds.OrderBy(k => k.Key, StringComparer.Ordinal).Select(k => k.Value.ToString() + " x " + k.Key).ToArray());
+    Func<IDictionary<string, int>, string, int> many = (kinds, what) => { int number; kinds.TryGetValue(what, out number); return number; };
+
+    int drawnThere = 0;
+    int drawnHere = 0;
+    var leftOut = new Dictionary<string, int>();
+    var alongside = new List<string>();
+
+    // WHAT IS DRAWN IN `there`, INTO `here`. Returns null when it is all right,
+    // or why the copy has to be taken back - the caller's SubTransaction does
+    // that. A new view is READ first: on Revit 2024 a legend arrives with its
+    // contents and a drafting view arrives empty, so the contents are handed
+    // over only when nothing is there, and never by the kind of view. What
+    // Regenerate throws goes past the caller: a model Revit could not rebuild is
+    // not read or changed again.
+    Func<View, View, bool, string> bringDrawn = (there, here, isNew) =>
+    {
+        string nothingLeft = isNew ? ", so no empty view was left: " : ", so nothing was copied: ";
+        drawnThere = 0;
+        drawnHere = 0;
+        alongside.Clear();
+
+        var leftOfThis = new Dictionary<string, int>();
+        List<Element> contents;
+        Dictionary<string, int> kindsThere;
+        try
+        {
+            contents = drawnIn(source, there, leftOfThis);
+            kindsThere = kindsOf(contents);
+        }
+        catch (Exception ex) { return "its contents could not be read" + nothingLeft + ex.Message; }
+        int planesThere = contents.Count(e => e is ReferencePlane);
+        drawnThere = contents.Count;
+
+        doc.Regenerate();
+        Dictionary<string, int> kindsHere;
+        try { kindsHere = kindsOf(drawnIn(doc, here, new Dictionary<string, int>())); }
+        catch (Exception ex) { return "what is drawn in the view here could not be read" + nothingLeft + ex.Message; }
+        var already = isNew ? new Dictionary<string, int>() : kindsHere;
+        int planesNew = newPlanesHere().Count;
+
+        bool handedOver = contents.Count > 0 && (!isNew || (kindsHere.Count == 0 && planesNew == 0));
+        if (handedOver)
+        {
+            try
+            {
+                ElementTransformUtils.CopyElements(
+                    there, contents.Select(e => e.Id).ToList(), here, Transform.Identity, options);
+            }
+            catch (Exception ex) { return "its contents were refused" + nothingLeft + ex.Message; }
+            doc.Regenerate();
+            try { kindsHere = kindsOf(drawnIn(doc, here, new Dictionary<string, int>())); }
+            catch (Exception ex) { return "what is drawn in the view here could not be read" + nothingLeft + ex.Message; }
+            planesNew = newPlanesHere().Count;
+        }
+
+        // ONE VIEW ASKED FOR IS ONE VIEW HERE. A view template that came along
+        // with its view is no second copy, and is named.
+        var second = new List<string>();
+        foreach (var extra in newViewsHere())
+        {
+            if (extra.Id == here.Id) continue;
+            if (extra.IsTemplate) alongside.Add("'" + extra.Name + "' (a view template)");
+            else second.Add("'" + extra.Name + "'");
+        }
+        if (second.Count > 0)
+            return "taken back, nothing of it is left: the copy brought " + second.Count + " more view(s), " +
+                   string.Join(", ", second.ToArray()) + ", with " +
+                   (handedOver ? counted(kindsThere) : "the view alone");
+
+        // ONCE, AND WHOLE. More than the source is the contents twice, one lying
+        // on the other, which no picture shows. Part of it with the view is not
+        // filled up by guessing at the rest.
+        var gained = kindsHere.Keys.Where(k => many(kindsHere, k) > many(already, k))
+                              .ToDictionary(k => k, k => many(kindsHere, k) - many(already, k));
+        drawnHere = gained.Values.Sum() + planesNew;
+        bool more = gained.Any(k => k.Value > many(kindsThere, k.Key)) || (handedOver && planesNew > planesThere);
+        bool fewer = kindsThere.Any(k => k.Value > many(gained, k.Key));
+        if (more || (fewer && !handedOver))
+            return "taken back, nothing of it is left: " + drawnHere + " drawn element(s) came for the " + drawnThere +
+                   " in '" + source.Title + "' - came " + counted(gained) + " and " + planesNew + " reference plane(s), there " +
+                   counted(kindsThere) + " and " + planesThere + " reference plane(s)";
+
+        foreach (var pair in leftOfThis) leftOut[pair.Key] = many(leftOut, pair.Key) + pair.Value;
+        return null;
+    };
+    Func<string> leftBehind = () =>
+        "Not copied, because Revit keeps them for the view itself or they point at another view: " + counted(leftOut) + ".";
+    // ---- SAME IN BOTH CARDS: end
+
     if (refused.Length == 0 && targetView != null)
     {
         // ---- Insert 2D Elements from File ----
         var view = found[0];
-        var contents = ownedBy(source, view);
-        if (contents.Count == 0)
+        if (drawnIn(source, view, new Dictionary<string, int>()).Count == 0)
             refused = "\"" + view.Name + "\" in \"" + source.Title + "\" has nothing drawn in it. NOTHING WAS COPIED.";
         else
         {
-            var before = ownedBy(doc, targetView).Count;
-            try
+            var moving = new SubTransaction(doc);
+            moving.Start();
+            string wrong;
+            try { wrong = bringDrawn(view, targetView, false); }
+            catch { try { moving.RollBack(); } catch { } throw; }
+            if (wrong != null)
             {
-                ElementTransformUtils.CopyElements(view, contents, targetView, Transform.Identity, options);
-                doc.Regenerate();
-                var arrived = ownedBy(doc, targetView).Count - before;
-                elementsCopied += arrived;
-                copied.Add(targetView.Name + " (" + arrived + " of " + contents.Count + " element(s) from \"" + view.Name + "\")");
-                if (arrived < contents.Count)
-                    findings.Add("\"" + targetView.Name + "\" gained " + arrived + " element(s) for the " + contents.Count
-                        + " \"" + view.Name + "\" holds - look before keeping.");
+                moving.RollBack();
+                clashed.Add(view.Name + " into " + targetView.Name + " - " + wrong);
             }
-            catch (Exception ex)
+            else
             {
-                clashed.Add(view.Name + " into " + targetView.Name + " - Revit refused: " + ex.Message);
+                moving.Commit();
+                elementsCopied += drawnHere;
+                copied.Add(targetView.Name + " (" + drawnHere + " of " + drawnThere + " element(s) from \"" + view.Name + "\")");
+                if (drawnHere < drawnThere)
+                    findings.Add("\"" + targetView.Name + "\" gained " + drawnHere + " element(s) for the " + drawnThere
+                        + " \"" + view.Name + "\" holds - look before keeping.");
             }
         }
     }
     else if (refused.Length == 0)
     {
-        // ---- Insert Views from File: the view, then what it owns ----
+        // ---- Insert Views from File: the view, then what is drawn in it ----
+        // A name is unique in its own type, so a legend and a drafting view of
+        // one name do not meet.
+        var namesHere = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var element in new FilteredElementCollector(doc).OfClass(typeof(View)))
+        {
+            var present = element as View;
+            try { if (present != null && !present.IsTemplate) namesHere.Add(present.ViewType + "/" + present.Name); } catch { }
+        }
+        // REVIT OPENS A DRAFTING VIEW IT COPIED, once the change is kept (seen
+        // on Revit 2024), so the view in front cannot be read here.
         foreach (var view in found)
         {
             var name = view.Name;
             View landed = null;
+            var moving = new SubTransaction(doc);
+            moving.Start();
             try
             {
                 var arrived = ElementTransformUtils.CopyElements(source, new List<ElementId> { view.Id }, doc,
                     Transform.Identity, options);
                 foreach (var id in arrived)
                 {
-                    landed = doc.GetElement(id) as View;
-                    if (landed != null) break;
+                    // The view, not a template that came with it.
+                    var one = doc.GetElement(id) as View;
+                    if (one != null && !one.IsTemplate && one.ViewType == view.ViewType) { landed = one; break; }
                 }
             }
             catch (Exception ex)
             {
+                moving.RollBack();
                 clashed.Add(name + " - Revit refused the view: " + ex.Message);
                 continue;
             }
-            if (landed == null) { clashed.Add(name + " - Revit's copy came back without a view"); continue; }
-            newViews.Add(landed.Id);
-
-            var contents = ownedBy(source, view);
-            var got = 0;
-            if (contents.Count > 0)
+            if (landed == null)
             {
-                try
-                {
-                    ElementTransformUtils.CopyElements(view, contents, landed, Transform.Identity, options);
-                    doc.Regenerate();
-                    got = ownedBy(doc, landed).Count;
-                }
-                catch (Exception ex)
-                {
-                    clashed.Add(name + " - the view arrived EMPTY: Revit refused its contents: " + ex.Message);
-                }
+                moving.RollBack();
+                clashed.Add(name + " - Revit's copy came back without the view, so it was taken back");
+                continue;
             }
-            elementsCopied += got;
-            copied.Add(landed.Name + " (" + got + " of " + contents.Count + " element(s))");
-            if (landed.Name != name)
-                findings.Add("\"" + name + "\" arrived as \"" + landed.Name + "\" - a view of that name is already here.");
-            if (got < contents.Count)
-                findings.Add("\"" + landed.Name + "\" holds " + got + " element(s) for the " + contents.Count
+
+            string wrong;
+            try { wrong = bringDrawn(view, landed, true); }
+            catch { try { moving.RollBack(); } catch { } throw; }
+            if (wrong != null)
+            {
+                moving.RollBack();
+                clashed.Add(name + " - " + wrong);
+                continue;
+            }
+
+            var nameHere = landed.Name;
+            moving.Commit();
+            settle();
+            newViews.Add(landed.Id);
+            elementsCopied += drawnHere;
+            copied.Add(nameHere + " (" + drawnHere + " of " + drawnThere + " element(s))");
+            if (nameHere != name)
+                findings.Add("'" + name + "' is called '" + nameHere + "' here"
+                    + (namesHere.Contains(view.ViewType + "/" + name)
+                        ? ": a view of that name was here already, so this is one more copy."
+                        : ": Revit gave it that name."));
+            namesHere.Add(view.ViewType + "/" + nameHere);
+            if (alongside.Count > 0)
+                findings.Add("With '" + nameHere + "' came " + string.Join(", ", alongside.ToArray()) + ".");
+            if (drawnHere < drawnThere)
+                findings.Add("\"" + nameHere + "\" holds " + drawnHere + " element(s) for the " + drawnThere
                     + " the file's view holds - look before keeping.");
         }
     }
+    if (leftOut.Count > 0) findings.Add(leftBehind());
 }
 finally
 {
@@ -279,7 +474,7 @@ finally
 }
 
 if (refused.Length == 0 && copied.Count == 0)
-    refused = "Revit refused every view named - each is in clashed with its words. NOTHING WAS COPIED.";
+    refused = "No view named could be copied - each is in clashed with the reason. NOTHING WAS COPIED.";
 
 report = refused.Length > 0 ? refused
     : (targetView != null
@@ -287,7 +482,7 @@ report = refused.Length > 0 ? refused
         : "Inserted " + newViews.Count + " view(s) with " + elementsCopied + " element(s)")
       + " from \"" + System.IO.Path.GetFileName(path) + "\""
       + (notFound.Count > 0 ? "; " + notFound.Count + " name(s) not found" : "")
-      + (clashed.Count > 0 ? "; " + clashed.Count + " refused by Revit, each named" : "")
+      + (clashed.Count > 0 ? "; " + clashed.Count + " not copied, each named with the reason" : "")
       + (openedHere ? "; the file was closed without saving" : "") + ".";
 var typesAnswer = duplicateTypes == null ? "not asked" : duplicateTypes.ToString();
 if (typesAnswer != "not asked")

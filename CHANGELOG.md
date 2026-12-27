@@ -145,6 +145,16 @@ The checks, and what was seen, are [Group UM](docs/needs-checking/group-um.md). 
   railing with no host whole when it is asked for a reset. **Read Ceiling Grid** says when it was given something that is not a
   ceiling. **Delete Elements** lists twenty ids and how many more, not thousands (#2398).
 
+### Views copied from another project, 27 December 2026 (run in part in Revit 2024)
+
+Both tools are DRAFT. The checks owed are [Group UL](docs/needs-checking/group-ul.md).
+
+- **Transfer Views Between Documents** and **Insert Views From File**: one drafting view or legend asked for is one view here, with
+  what is drawn in it once. Before, Revit 2024 brought a second view. A copy that still brings two, or its contents twice, is
+  taken back and named (#2381).
+- **Transfer Views Between Documents** gives the name each view has here, and says when one of that name was here already. A kind of
+  view it does not copy is refused, with the four it does (#2382).
+
 ### Repaired on 2026-12-26 (only partly run in Revit)
 
 A round of repairs to faults that people and earlier checks had filed, with a few more on 27 December. **Part of it ran in Revit
