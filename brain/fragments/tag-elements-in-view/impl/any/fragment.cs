@@ -519,10 +519,10 @@ Func<Element, bool> hasOne = element =>
 var inOrder = elements.OrderBy(e => e is Room || e is Space || e is Zone ? 1 : 0).ToList();
 
 // VERSION 10: WHAT THIS VIEW SHOWS, asked once and before any tag is made. A
-// dependent view answers for its own crop. An assembly or a beam system is shown
-// when one of its members is: whether Revit lists the thing itself has not been
-// seen. An element of another model is not judged here - its id means nothing in
-// this view's list.
+// dependent view answers for its own crop. An assembly, a beam system or a
+// reinforcement system is shown when one of its members is: whether Revit lists
+// the thing itself has not been seen. An element of another model is not judged
+// here - its id means nothing in this view's list.
 var shownHere = new HashSet<ElementId>(
     new FilteredElementCollector(doc, view.Id).WhereElementIsNotElementType().ToElementIds());
 Func<Element, bool> isShown = element =>
@@ -531,10 +531,13 @@ Func<Element, bool> isShown = element =>
     try
     {
         if (element.Document == null || !element.Document.Equals(doc)) return true;
-        var assembly = element as AssemblyInstance;
-        if (assembly != null) return assembly.GetMemberIds().Any(id => shownHere.Contains(id));
-        var beams = element as BeamSystem;
-        if (beams != null) return beams.GetBeamIds().Any(id => shownHere.Contains(id));
+        IEnumerable<ElementId> members = null;
+        if (element is AssemblyInstance) members = ((AssemblyInstance)element).GetMemberIds();
+        else if (element is BeamSystem) members = ((BeamSystem)element).GetBeamIds();
+        else if (element is AreaReinforcement) members = ((AreaReinforcement)element).GetRebarInSystemIds();
+        else if (element is PathReinforcement) members = ((PathReinforcement)element).GetRebarInSystemIds();
+        else if (element is FabricArea) members = ((FabricArea)element).GetFabricSheetElementIds();
+        if (members != null) return members.Any(id => shownHere.Contains(id));
     }
     catch (Exception) { }
     return false;
