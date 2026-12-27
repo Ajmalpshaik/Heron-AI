@@ -144,6 +144,15 @@ negative:
       back. Run once with a pin made by a setup step and once with a pin SAVED in
       the scratch model
 
+  - given: >
+      VERSION 12, in a PROJECT: a wall inside a Revit group, a wall with a pin, and
+      a free wall, moved by an offset
+    expect: >
+      NOT RUN. The free one moved. The one in the group in `blocked` and in
+      `heldInGroup`, the answer saying it is in a group and the group's id, and not
+      in `pinned`; the pinned one in `pinned` as before. Version 11 called both
+      pinned (Revit 2024, 2026-12-27)
+
   # VERSION 6 (2026-12-01) - row 5b-2054. NOT RUN. NEEDS-CHECKING QS11. The
   # reason is for a family form that did not move, and for nothing else.
   - given: the two free extrusions, offset 100,0,0 - sideways, as QS2 moved them on version 4
@@ -211,8 +220,8 @@ negative:
       moved = 2, and the 2 group members in `blocked` BY ID. This is the case
       the fragment exists for: Revit moves nothing and reports no error, so a
       version that trusted the call would say "moved 4" with two ducts exactly
-      where they started. They are NOT pinned, so a pinned-check does not catch
-      them
+      where they started. Nobody pinned them, though Revit 2024 reads a member of a
+      group as pinned (version 12)
 
   - given: an element attached to something that limits how far it can go
     expect: >

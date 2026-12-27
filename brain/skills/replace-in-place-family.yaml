@@ -379,7 +379,7 @@ purpose: |
         `notReproduced` names what differs. It never deletes the old tags; a
         second run makes none.
   2. Or re-tag from the TAGS lines of Stage 1's record.
-     -> TAG_ELEMENTS_IN_VIEW (PROVEN): view, tagTypeId the old tag's own type,
+     -> TAG_ELEMENTS_IN_VIEW (DRAFT): view, tagTypeId the old tag's own type,
         tagTypeHintId= none, leader none or straight as the old tag had,
         minLengthMm=0 and leaderOffsetMm=0. A new one already carrying a tag
         of that type in the view is skipped.

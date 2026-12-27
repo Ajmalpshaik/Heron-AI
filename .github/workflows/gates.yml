@@ -578,6 +578,9 @@ jobs:
           #   test_outcome_line.py     the three doors, which are functions of
           #                            the server, against a stand-in Revit
           #                            (docs/04 8.12)
+          #   test_release_wall.py     a tool for another Revit release refused
+          #                            by each door before anything is sent,
+          #                            against a stand-in Revit (row 5b-2436)
           #   test_served_claims.py    what the server serves against what it
           #                            claims
           #   test_show_switch.py      revit_show switching the window in front
@@ -585,6 +588,9 @@ jobs:
           #                            Revit (row 5b-2281)
           #   test_sheet_list_tool.py  the chat's heron_sheet_list tool (docs/48
           #                            s5 item 7); the reader is test_sheet_list.py's
+          #   test_what_a_reply_names.py  the server's own line on a value that
+          #                            cannot be typed (row 5b-2437); the rest
+          #                            of it needs no server
           #
           # One that comes back 0 from the bare sweep no longer needs the SDK:
           # take it off this list in the same change, as below.
@@ -633,9 +639,11 @@ jobs:
             test_mcp_serves.py \
             test_mcp_stdio.py \
             test_outcome_line.py \
+            test_release_wall.py \
             test_served_claims.py \
             test_show_switch.py \
             test_sheet_list_tool.py \
+            test_what_a_reply_names.py \
             | sort > "$RUNNER_TEMP/needs-mcp-sdk.txt"
 
           # Empty today; a suite added here is named above with its reason.

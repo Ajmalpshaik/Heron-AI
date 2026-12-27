@@ -17,6 +17,14 @@ capability: SHOW_ANALYSIS_HEATMAP
 # MEASUREMENT: its first run on Revit 2024 painted nothing, and what Revit does
 # with a face was taken apart there the same day. The way it paints now has not
 # been run as this card.
+# THE COLOURS OUTLIVE A DRY RUN: Revit keeps them outside the model, and a roll
+# back leaves them in the view. `findings` says so, and earlierMap=clear takes
+# them away. A map cleared in a dry run may not come back.
+# THE PAINT STANDS 5 MM CLEAR of a flat face and of a straight round run, or
+# Revit draws both surfaces in one place and the colour shows in stripes. On a
+# bend it lies on the surface itself and may flicker; `findings` says so.
+# (Written here and not in the purpose, which the search reads: there it cost
+# "make a heat map of the duct lengths".)
 # VERSION 2 (2026-12-21): the first of the five silent failures below no longer
 # is one. The view's display style is read back, and when the view did not take
 # it - its template holds the setting, or it could not be made - `refused` says
@@ -51,14 +59,7 @@ purpose: >
   **A SECOND HEAT MAP** stands beside the first, and the answer says so.
   `earlierMap` replaces it instead, or takes a heat map away.
 
-  **THE COLOURS OUTLIVE A DRY RUN.** Revit keeps them outside the model, and a
-  roll back leaves them in the view (measured on Revit 2024). `findings` says
-  so, and `earlierMap: clear` takes them away. A map cleared in a dry run may
-  not come back.
-
-  **THE PAINT STANDS 5 MM CLEAR** of a flat face and of a straight round run, or
-  Revit draws both surfaces in one place and the colour shows in stripes. On a
-  bend it lies on the surface itself and may flicker; `findings` says so.
+  A dry run may leave its colours in the view, or lose a heat map it cleared.
 
   **FIVE THINGS MAKE IT SHOW NOTHING AND NONE OF THEM ERRORS.** The view has to
   be told to USE the display style - creating one is not enough, and without

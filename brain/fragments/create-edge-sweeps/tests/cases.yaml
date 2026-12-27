@@ -24,7 +24,8 @@ negative:
 
   - given: typeName "No Such Fascia"
     expect: >
-      refused naming the fascia types the project has, nothing made
+      refused naming the fascia types the project has, nothing made; version 3 -
+      the outcome line reads REFUSED, where version 2's read NOTHING CHANGED
 
 second_route:
   - a 3D view - the fascia along the eaves, the slab edge round the floor

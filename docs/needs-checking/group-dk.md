@@ -61,3 +61,16 @@ release proof (D-131) or a look in Revit. Ask to Keep **on** for DK3 to DK6 so R
 | DK5 | Join a third wall to the end of one Level 1 wall. Select the first wall: *"Straighten this wall onto the axis."* - **Keep** | the joined wall's end | write down whether it followed; the answer says the join may carry it | the joined wall left with a gap and the answer silent about joins |
 | DK6 | A floor whose sketch has one line slightly off. Edit its boundary, select that sketch line, finish, then select the floor: *"Straighten the floor's sketch lines onto the axis."* | the answer; the floor | the line named in `notStraightened` as inside a sketch; nothing changed | the sketch line turned |
 | DK7 | Revit 2027, the same model rebuilt or upgraded: `... --release 2027 --session <pid>` (same file), then `review straighten-off-axis-lines@2027`. Revit 2020 is the proof's own release - nothing to run | the report | the same answers as DK2 | any difference - record it |
+
+### Run on Revit 2024, 2026-12-27
+
+Cards from main `dba1e2284`, on a new scratch model that was not saved as proof of anything; not workshared. Run by the session that had Revit open and
+reported to the one that wrote this page, which had none. A row not named here did not run.
+
+| ID | Result | Left |
+|---|---|---|
+| DK2 | **Part, PASS**, not the job file: a wall 0.019 degrees off straightened and read back; one on its axis and one 32 degrees off left alone | the job file, and the warnings after it |
+| DK4 | **Part, PASS**, a detail line and a room separation line | a grid, a reference plane, an area boundary line |
+| DK5 | **Part, written down:** the joined wall's end followed | whether the answer says the join may carry it |
+
+Nothing here signs or promotes anything.

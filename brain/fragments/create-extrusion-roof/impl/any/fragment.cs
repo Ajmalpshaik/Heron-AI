@@ -43,9 +43,10 @@
 // north), and the report says which side it went.
 //
 // REVIT'S OWN REFUSAL IS REPORTED, NEVER SWALLOWED. A profile Revit will not
-// extrude - one that crosses itself - throws with Revit's own words, the host
-// rolls the whole call back and nothing is kept, the plane drawn along a grid
-// included.
+// extrude throws with Revit's own words, the host rolls the whole call back and
+// nothing is kept, the plane drawn along a grid included. Straight edges that
+// cross, touch or go back over one another are refused here first: Revit 2024
+// takes edges that cross (version 3).
 //
 // READ BACK. The new roof's type, level, Extrusion Start and End, its
 // profile's edge count and the height of its top above the level are read off
@@ -196,6 +197,54 @@ for (var i = 0; problem == null && i + 1 < points.Count; i++)
 if (problem == null && apart(points[0], points[points.Count - 1]) <= shortest)
     problem = "The profile ends where it starts, at " + said(points[0]) + ". A roof by extrusion is sketched as an "
         + "OPEN line - Revit refuses a closed one. Leave off the last point.";
+
+// VERSION 3 (2026-12-27): Revit 2024 TOOK a profile that crosses itself and made a
+// roof whose slabs cross, so it is refused here, naming the edges or the corner.
+// ---- RUN ALONE: begin (tests/test_wall_floor_room_tools.py)
+// Why a profile meets itself, or null. Edge i goes from corner i to corner i + 1;
+// `mids[i]` is null for a straight one. Straight edges only: whether an arc
+// crosses is left to Revit. `clear` is how near counts as touching.
+Func<List<double[]>, List<double[]>, double, Func<double[], string>, string> meetsItself = (ends, mids, clear, shown) =>
+{
+    // How far r is off the line p-q, to its left as plus; and how far up it from p.
+    Func<double[], double[], double> length = (p, q) =>
+        Math.Sqrt((q[0] - p[0]) * (q[0] - p[0]) + (q[1] - p[1]) * (q[1] - p[1]));
+    Func<double[], double[], double[], double> off = (p, q, r) =>
+        ((q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0])) / length(p, q);
+    Func<double[], double[], double[], double> upTo = (p, q, r) =>
+        ((q[0] - p[0]) * (r[0] - p[0]) + (q[1] - p[1]) * (r[1] - p[1])) / length(p, q);
+    Func<double, double, bool> bothSides = (x, y) => (x > clear && y < -clear) || (x < -clear && y > clear);
+    Func<int, string> edge = n => "edge " + (n + 1) + ", from " + shown(ends[n]) + " to " + shown(ends[n + 1]);
+    var rule = ". A roof profile is one line that never crosses, touches or goes back over itself.";
+    for (var i = 0; i + 1 < ends.Count; i++)
+    {
+        if (mids[i] != null) continue;
+        // The next edge goes back over this one: on its line, the opposite way.
+        if (i + 2 < ends.Count && mids[i + 1] == null && Math.Abs(off(ends[i], ends[i + 1], ends[i + 2])) <= clear
+            && upTo(ends[i], ends[i + 1], ends[i + 2]) < length(ends[i], ends[i + 1]))
+            return "The profile goes back over itself: " + edge(i + 1) + ", lies on " + edge(i) + rule;
+        for (var j = i + 2; j + 1 < ends.Count; j++)
+            if (mids[j] == null && bothSides(off(ends[i], ends[i + 1], ends[j]), off(ends[i], ends[i + 1], ends[j + 1]))
+                && bothSides(off(ends[j], ends[j + 1], ends[i]), off(ends[j], ends[j + 1], ends[i + 1])))
+                return "The profile crosses itself: " + edge(i) + ", crosses " + edge(j) + rule;
+    }
+    // A corner on an edge that is not one of its own two.
+    for (var i = 0; i + 1 < ends.Count; i++)
+        for (var k = 0; mids[i] == null && k < ends.Count; k++)
+        {
+            if (k == i || k == i + 1) continue;
+            var reach = upTo(ends[i], ends[i + 1], ends[k]);
+            var gap = reach < 0 ? length(ends[i], ends[k])
+                : reach > length(ends[i], ends[i + 1]) ? length(ends[i + 1], ends[k])
+                : Math.Abs(off(ends[i], ends[i + 1], ends[k]));
+            if (gap <= clear)
+                return "The profile touches itself: corner " + (k + 1) + ", at " + shown(ends[k]) + ", lies on " + edge(i)
+                    + rule;
+        }
+    return null;
+};
+// ---- RUN ALONE: end
+if (problem == null) problem = meetsItself(points, through, halfMillimetre, said);
 
 // ---- what was named ---------------------------------------------------------
 

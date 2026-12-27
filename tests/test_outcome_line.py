@@ -1786,7 +1786,7 @@ def a_long_dictionary_stops_where_the_record_holds_it(stage):
     """Row 5b-2267 (issue #2022): a delete of 2,213 elements printed every id
     on its own line, and its outcome and what it refused were lost in them."""
     print()
-    print("3g. A long dictionary stops at 100 where a run record holds it all")
+    print("3g. A long dictionary stops at 100, and says where the rest is")
     module = stage.module
     if module._fragment_for("DELETE_ELEMENTS") is None:
         check(False, "the library still has DELETE_ELEMENTS")
@@ -1839,12 +1839,19 @@ def a_long_dictionary_stops_where_the_record_holds_it(stage):
     check(len(reply["providesEntries"]["deletedWhat"]) == 2213,
           "and the reply's own entries are not touched")
     whole, _reply = said()
-    check(printed(whole, 700000, 2213) == 2213 and "every one is in the run record" not in whole,
-          "NEGATIVE: with no run record named, every one is printed - found %d"
+    # Until 2026-12-27 a reply with no record was printed whole. Row 5b-2443: a
+    # read of 2,102 elements then answered with 266,412 characters.
+    # Past 100 it goes on while the table is under 15,000 characters.
+    unkept = "of 2213 are shown, and no run record holds the rest"
+    check(100 < printed(whole, 700000, 2213) < 600 and unkept in whole
+          and "every one is in the run record" not in whole,
+          "with no run record named it stops too, and never points at one - found %d"
           % printed(whole, 700000, 2213))
+    check(why in whole and printed(whole, 900000, 150) == 150,
+          "and what was refused is still printed whole")
     whole, _reply = said(run="../elsewhere")
-    check(printed(whole, 700000, 2213) == 2213,
-          "NEGATIVE: a name that is no run record's stops nothing")
+    check(unkept in whole and "elsewhere" not in whole,
+          "NEGATIVE: a name that is no run record's is not pointed at")
 
     def lines(provides, entries, record):
         try:
@@ -2552,7 +2559,7 @@ def the_page_labels_what_the_body_said(stage, picked):
                               (None, "failed", "no answer")):
         told = []
         line_of("companion_apply", dict(reply) if reply else None,
-                lambda: told.append(module._apply_change(change, [("unused", "1")])))
+                lambda: told.append(module._apply_change(change, [])))
         got = told[0] if told else None
         check(isinstance(got, tuple) and len(got) == 2 and got[1] == want,
               "%s: the table is told %r - found %r"
@@ -2595,7 +2602,7 @@ def the_page_labels_what_the_body_said(stage, picked):
                               (error("revit_busy"), "failed", "Revit busy"),
                               (error("write_disabled"), "refused", "the Changes switch off")):
         got = line_of("companion_apply", reply,
-                      lambda: module._apply_change(change, [("unused", "1")]))
+                      lambda: module._apply_change(change, []))
         check(got == want, "the page's Apply, %s: its line says %r - found %r"
               % (what, want, got))
         got = line_of("companion_table_apply", reply, table_apply)

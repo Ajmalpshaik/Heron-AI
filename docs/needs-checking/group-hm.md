@@ -76,3 +76,14 @@ metric template) in `%TEMP%\heron-work\kerala-hm-proof` - `HM wall test` and `HM
 | HM5 | **Signed.** `heron_validate.py draft` from each `runs/<fragment>.json` (positive = the kept run, D-120; negative = HM4), read for contrast - positive `created 1`, negative `created 0` / `(null)` with the refusal - then `accept --by "Ajmal PS"` and the `heron-status: PROVEN` edit, both from one script the owner's terminal ran. Fingerprints `65352cd44f07b61e` (wall) and `afec7d7a9549e170` (floor); `check-signatures` no longer lists either as STALE |
 | HM6 | Covered on 2020 by HM2 to HM4 above - the proof's own release is 2020. The job file was not run |
 | **Owed** | **The 2022-and-later floor call (`Floor.Create`, CurveLoop) has not run with an arc** - a `proof.releases` entry for 2024 (HM2 to HM4 on `test projject`, D-131). HM7 not run. Storefront's panels on the arc not looked at. No second route was written into either proof; the two measurements above were taken by PROVEN readers and are recorded only here |
+
+### Run on Revit 2024, 2026-12-27
+
+Cards from main `dba1e2284`, on a new scratch model that was not saved as proof of anything; not workshared. Run by the session that had Revit open and
+reported to the one that wrote this page, which had none. A row not named here did not run.
+
+| ID | Result | Left |
+|---|---|---|
+| HM7 | **Part, PASS.** A storefront wall on an arc was drawn: flat panels between vertical mullions | a type with no grid, and grid lines added to it |
+
+Nothing here signs or promotes anything.

@@ -185,6 +185,7 @@ from heron_server_core import (                             # noqa: E402
 # here or not, so each is still this module's to read, as it was.
 from heron_fragment_values import (                         # noqa: E402,F401
     _values_array, _values_refusal, _ignored_lines, _never_read_lines,
+    _only_from_a_step_lines,
     RUN_AGAIN, RUN_DISCARDED, RUN_KEPT, RUN_LEFT_OUTSIDE, RUN_SENT_OUT, RUN_UNKNOWN,
     _provides_lines, _card_constants)
 from heron_pinned_model import (                            # noqa: E402,F401
@@ -1344,6 +1345,42 @@ def _chain_ran(folder, expect_from, failure):
         _CHAIN.ran(folder, bool((expect_from or "").strip()), failure is None)
 
 
+def _release_refusal(revit_version, capability, step=False):
+    """
+    What the user is told when no card for this capability is declared for the
+    Revit this call would go to, or None - row 5b-2436.
+
+    ASKED BY EVERY DOOR THAT SENDS A CARD - revit_change and each step of a
+    server job, revit_read, revit_show - and so by a saved command and the
+    Companion page, which call those bodies (`_through`), and of a local tool
+    too (D-248: `_cards_providing` reads the card the run would). `heron_resolve`
+    always checked it; a capability NAMED here went out unchecked, and Revit
+    answered with compile errors.
+
+    THE RELEASE IS THE BOUND SESSION'S, so it is asked after the binding and
+    never of another open Revit. No release, no cards, a card whose `revit:`
+    cannot be read, or a Revit newer than every card: None, and it is sent as
+    before.
+    """
+    here = str(revit_version or "").strip()
+    cards = _cards_providing(capability)
+    if not here or not cards:
+        return None
+    declared = [bridge.fragment_releases(os.path.join(card["folder"], "fragment.yaml"))
+                for card in cards]
+    if not all(declared) or any(here in releases for releases in declared):
+        return None
+    name = str(capability).strip().upper()
+    years = [year for releases in declared for year in releases]
+    newest = bridge.newest_release(os.path.join(_repo_root(), "brain", "fragments"))
+    if not bridge.release_wall(name, years, here, newest):
+        return None         # newer than every card: sent, and no other tool is looked for
+    instead = None
+    for card in cards:
+        instead = instead or brain.done_here_by(card["id"], here)
+    return bridge.release_wall(name, years, here, newest, instead, step=step)
+
+
 def _expected_step(expect_from):
     """
     `expect_from` as the add-in is asked it: the step's CAPABILITY name, which
@@ -2298,6 +2335,18 @@ def revit_change(capability: str = "", values: str = "",
         _outcome(NOT_RUN)
         return _ended("refused", str(unbound))
 
+    # A TOOL FOR ANOTHER REVIT IS REFUSED HERE, NOT BY REVIT'S COMPILER (row
+    # 5b-2436) - this tool, and every step a server job runs with it.
+    wrong_release = _release_refusal(session.revit_version, capability)
+    for step_capability, _values, _requires in steps or ():
+        wrong_release = wrong_release or _release_refusal(
+            session.revit_version, step_capability, step=True)
+    if wrong_release:
+        session.close()
+        # NOT RUN: Heron has nothing for this Revit, and nothing was sent.
+        _outcome(NOT_RUN)
+        return _ended("refused", wrong_release)
+
     # THE PINNED MODEL IS NOT THE ONE IN FRONT - said BEFORE the write, once
     # for each pair of models (issue #1031). A chat's own call only: the
     # Commands panel and the Companion page are the modeller's own clicks in
@@ -2568,10 +2617,10 @@ def revit_change(capability: str = "", values: str = "",
     # PRINTED (row 5b-2113): read from the script this door sent.
     fixed = _card_constants(source, bridge.card_path(root, folder,
                                                  "fragment.yaml"))
-    # AND A LONG DICTIONARY STOPS AT ITS FIRST ENTRIES, only where this reply
-    # names the run record that holds them all, and never a refusal (row 5b-2267).
+    # AND A LONG DICTIONARY STOPS AT ITS FIRST ENTRIES, never a refusal, and says
+    # where the rest is when this reply names a run record (rows 5b-2267, 5b-2443).
     record = reply.get("run") if runs.is_run_id(reply.get("run")) else None
-    refusals = [name for name in shown or () if runs.names_refusal(name, declared)]
+    refusals = _refusals_in({"provides": shown}, folder)
     # EVERY NUMBER THE CARD GIVES A UNIT FOR, IN mm, m2 OR m3 (row 5b-1158).
     lines.extend(_provides_lines(shown, reply.get("providesEntries"), reply.get("providesItems"),
                                  fixed, brain.result_units(folder), record=record,
@@ -3996,6 +4045,15 @@ def revit_read(capability: str = "", values: str = "",
         _outcome(NOT_RUN)
         return _ended("refused", str(unbound))
 
+    # A TOOL FOR ANOTHER REVIT IS REFUSED HERE, NOT BY REVIT'S COMPILER (row
+    # 5b-2436), as revit_change does.
+    wrong_release = _release_refusal(session.revit_version, capability)
+    if wrong_release:
+        session.close()
+        # NOT RUN: Heron has nothing for this Revit, and nothing was sent.
+        _outcome(NOT_RUN)
+        return _ended("refused", wrong_release)
+
     # NO "apply", EVER, AND NOTHING FOR ONE TO KEEP. run_fragment_read opens no
     # transaction, and the add-in counts the model around it - that pair is
     # this door's guarantee, since Revit's refusal alone once let an element
@@ -4122,7 +4180,8 @@ def revit_read(capability: str = "", values: str = "",
     # EVERY NUMBER THE CARD GIVES A UNIT FOR, IN mm, m2 OR m3 (row 5b-1158).
     left = _provides_lines(reply.get("provides"), reply.get("providesEntries"), reply.get("providesItems"),
                            units=brain.result_units(folder),
-                           constants=_card_constants(source, card))
+                           constants=_card_constants(source, card),
+                           whole=_refusals_in(reply, folder))
     lines.extend(left or ["", "  It left nothing behind to report."])
 
     lines.append("")
@@ -4278,6 +4337,15 @@ def revit_show(capability: str = "", values: str = "", expect_from: str = "",
         _outcome(NOT_RUN)
         return _ended("refused", str(unbound))
 
+    # A TOOL FOR ANOTHER REVIT IS REFUSED HERE, NOT BY REVIT'S COMPILER (row
+    # 5b-2436), as revit_change does.
+    wrong_release = _release_refusal(session.revit_version, capability)
+    if wrong_release:
+        session.close()
+        # NOT RUN: Heron has nothing for this Revit, and nothing was sent.
+        _outcome(NOT_RUN)
+        return _ended("refused", wrong_release)
+
     # NO "apply", EVER. run_fragment_show opens no transaction and is counted
     # around, exactly as run_fragment_read is, and that pair is the whole of
     # this door's guarantee (row 5b-350).
@@ -4415,7 +4483,8 @@ def revit_show(capability: str = "", values: str = "", expect_from: str = "",
     # EVERY NUMBER THE CARD GIVES A UNIT FOR, IN mm, m2 OR m3 (row 5b-1158).
     left = _provides_lines(reply.get("provides"), reply.get("providesEntries"), reply.get("providesItems"),
                            units=brain.result_units(folder),
-                           constants=_card_constants(source, card))
+                           constants=_card_constants(source, card),
+                           whole=_refusals_in(reply, folder))
     lines.extend(left or ["", "  It left nothing behind to report."])
 
     lines.append("")
@@ -6483,6 +6552,13 @@ def _by_id_lines(needs):
     return []
 
 
+def _refusals_in(reply, folder):
+    """The names in this reply that say what was refused, which are printed
+    whole however long they are (rows 5b-1160 and 5b-2267)."""
+    declared = brain.refusal_names(folder)
+    return [name for name in reply.get("provides") or () if runs.names_refusal(name, declared)]
+
+
 def _what_to_type(failure, capability):
     """
     The contract block, under a refusal for values the caller left out - or "".
@@ -6506,7 +6582,18 @@ def _what_to_type(failure, capability):
         if folder is None:
             return ""
         needs = bridge.fragment_needs(bridge.card_path(_repo_root(), folder, "fragment.yaml"))
-        lines = _by_id_lines(needs)
+        # AND ONLY FOR AN INPUT THE REFUSAL NAMES (row 5b-2437): elements that
+        # were given, beside a map that was not, got the by-id line about the
+        # elements and not a word about the map.
+        said = getattr(failure, "message", None) or ""
+        cards = os.path.join(_repo_root(), "brain", "fragments")
+        lines = _only_from_a_step_lines(
+            needs, said, [bridge.card_path(_repo_root(), name, "fragment.yaml")
+                          for name in bridge.card_names(cards)]) if said else []
+        by_id = _by_id_lines([need for need in needs or [] if not said
+                              or "'%s'" % (need or {}).get("name") in said
+                              or "'%s (" % (need or {}).get("name") in said])
+        lines = lines + by_id
         return ("\n" + "\n".join(lines)) if lines else ""
     if code != "needs_request_values":
         return ""
