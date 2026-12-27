@@ -54,7 +54,7 @@
 // a space, an area or a zone is also taken as shown on the plan of its own
 // level: whether that collector gives them back when their category draws
 // nothing has not been seen in Revit, and dropping them would undo version 2.
-// Something this view holds a tag on is tagged, shown or not, as before. A space
+// Something this view shows a tag on is tagged, as before. A space
 // of a lower level whose height reaches the plan is shown there too, and counted:
 // seen on Revit 2024, three of them on one plan.
 //
@@ -175,13 +175,14 @@ foreach (var element in elements)
 {
     if (element == null) continue;
 
-    if (tagged.Contains(element.Id))
+    if (withShownTag.Contains(element.Id)) alreadyTagged.Add(element.Id);
+    else if (!shownHere.Contains(element.Id) && !onThisPlan(element)) notShown++;
+    else if (tagged.Contains(element.Id))
     {
         alreadyTagged.Add(element.Id);
-        if (!withShownTag.Contains(element.Id)) hiddenTags++;
+        hiddenTags++;
     }
-    else if (shownHere.Contains(element.Id) || onThisPlan(element)) remaining.Add(element);
-    else notShown++;
+    else remaining.Add(element);
 }
 }
 
@@ -189,7 +190,7 @@ findings.Add(string.Format("{0} shown in '{1}' without a tag; {2} already tagged
     alreadyTagged.Count,
     notShown > 0 ? string.Format("; {0} not shown in this view and not counted", notShown) : ""));
 if (hiddenTags > 0)
-    findings.Add(string.Format("{0} of those already tagged carry a tag that '{1}' does not show - the tag or the "
-        + "element itself is hidden, turned off or on another floor - so nobody sees it on the drawing", hiddenTags, view.Name));
+    findings.Add(string.Format("{0} of those already tagged carry a tag that '{1}' does not show - its category is "
+        + "turned off there or it was hidden - so they look untagged on the drawing", hiddenTags, view.Name));
 
 elements = remaining;

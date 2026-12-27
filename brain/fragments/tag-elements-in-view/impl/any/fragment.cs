@@ -819,20 +819,22 @@ foreach (var element in refused == "" ? inOrder : new List<Element>())
         continue;
     }
 
+    // VERSION 10: NOT SHOWN HERE - another floor, cut away, hidden. A tag on it
+    // would belong to this view and never be seen. First, so that one holding such
+    // a tag from version 9 reads as not shown; one whose tag the view does show
+    // is tagged.
+    if (!isShown(element) && !(hostsOfShownTags.Contains(element.Id) && hasOne(element)))
+    {
+        notShown.Add(element.Id);
+        continue;
+    }
+
     // ALREADY TAGGED, by the rule above this loop.
     if (hasOne(element))
     {
         alreadyTagged++;
         skipped.Add(element.Id);
         if (!hostsOfShownTags.Contains(element.Id)) hiddenTags++;
-        continue;
-    }
-
-    // VERSION 10: NOT SHOWN HERE - another floor, cut away, hidden. A tag on it
-    // would belong to this view and never be seen.
-    if (!isShown(element))
-    {
-        notShown.Add(element.Id);
         continue;
     }
 
@@ -1180,9 +1182,9 @@ else if (notShown.Count > 0)
     findings.Add(string.Format("{0} not shown in '{1}', so not tagged there - another floor, cut away or hidden. The ids "
         + "are in notShown", notShown.Count, view.Name));
 if (hiddenTags > 0)
-    findings.Add(string.Format("{0} of those already tagged carry a tag that '{1}' does not show - the tag or the "
-        + "element itself is hidden, turned off or on another floor - so nobody sees it on the drawing. No second tag was put "
-        + "on them", hiddenTags, view.Name));
+    findings.Add(string.Format("{0} of those already tagged carry a tag that '{1}' does not show - its category is "
+        + "turned off there or it was hidden - so they look untagged on the drawing. No second tag was put on them",
+        hiddenTags, view.Name));
 if (notReached.Count > 0)
     findings.Add(string.Format("STOPPED IN TIME: {0} tag(s) placed and kept, and {1} element(s) not reached - this stops "
         + "making tags after {2} seconds, before Heron's own time limit takes the whole job back. Give the same call "

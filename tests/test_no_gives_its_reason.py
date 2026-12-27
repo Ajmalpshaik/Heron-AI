@@ -162,13 +162,21 @@ def the_word():
     check("notReached" in stopped["provides"]
           and KEPT_NOTHING(stopped, load("tag-elements-in-view").provides()) is None,
           "tag-elements-in-view: stopped in time with tags placed is KEPT")
+    # Rows 5b-2542 and 5b-2544: nothing given is shown in the view.
+    for name in ("tag-elements-in-view", "place-reinforcement-symbols"):
+        none = reply(name, notShown="12 item(s) [101, ...]", refused="None of the 12 given is shown there.")
+        check("notShown" in none["provides"] and KEPT_NOTHING(none, load(name).provides()) == "REFUSED",
+              "%s: nothing given is shown in the view reads REFUSED" % name)
+        some = reply(name, notShown="12 item(s) [101, ...]")
+        check(KEPT_NOTHING(some, load(name).provides()) == "NOTHING CHANGED",
+              "%s: the rest already marked reads NOTHING CHANGED" % name)
 
 
 # name: (version, [must be in the code], [must NOT be in the code], [outputs])
 RULES = {
-    "find-untagged-elements": (3, ["else if (shownHere.Contains(element.Id) || onThisPlan(element)) remaining.Add(element); "
-                                   "else notShown++;", "not shown in this view and not counted"],
-                               ["else remaining.Add(element);"], ["notShown", "findings"]),
+    "find-untagged-elements": (4, ["else if (!shownHere.Contains(element.Id) && !onThisPlan(element)) notShown++; "
+                                   "else if (tagged.Contains(element.Id))", "not shown in this view and not counted"],
+                               [], ["notShown", "hiddenTags", "findings"]),
     "split-mep-run": (3, ["it is only {3} mm long", "catch (Exception notBroken)", "\"Revit refused it: \" + revitSaid"],
                       [], ["findings"]),
     "read-space-loads": (5, ["GetAreaVolumeSettings(doc).ComputeVolumes", "space.Volume",
@@ -273,8 +281,9 @@ def the_tags():
     check(0 <= loop.find("if (hasOne(element))") < loop.find("IndependentTag.Create("),
           "an element handed in twice is tagged once")
     shown = text.find("var shownHere = new HashSet<ElementId>(")
-    left_out = text.find("if (!isShown(element)) { notShown.Add(element.Id); continue; }")
+    left_out = text.find("if (!isShown(element) && !(hostsOfShownTags.Contains(element.Id) && hasOne(element))) { notShown.Add(element.Id);")
     check(0 < shown < left_out < text.find("planned.Add("), "what the view does not show is never planned a tag")
+    check(0 < left_out < text.find("hiddenTags++"), "a tag on what the view does not show does not make it tagged there")
     check(text.count("var shownHere = new HashSet<ElementId>(") == 1 and shown < text.find("in refused =="),
           "and the view is asked once, before the elements")
     check("notShown.Count == inOrder.Count) refused =" in text, "none shown is refused")
