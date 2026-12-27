@@ -233,7 +233,7 @@ compatibility-note: >
 # rows moved here.
 #
 # ROUTING - repeated in APPLY_VIEW_TEMPLATE, CREATE_PLAN_VIEW, CREATE_3D_VIEW,
-# PLACE_VIEW_ON_SHEET, CREATE_DRAFTING_VIEW, RENAME_ELEMENTS and
+# PLACE_VIEW_ON_SHEET, CREATE_DRAFTING_VIEW, EDIT_TEXT_VALUES and
 # CREATE_VIEW_TEMPLATE_FROM_VIEW.
 #
 #   "duplicate this view"            -> here

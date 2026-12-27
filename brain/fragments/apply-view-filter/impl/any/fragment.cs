@@ -249,7 +249,7 @@ else
 FillPatternElement solid = null;
 if (refusal == null && (solidSurface || solidCut))
 {
-    // FOUND BY WHAT IT IS, never by an id - the same lookup SET_CATEGORY_SOLID_FILL
+    // FOUND BY WHAT IT IS, never by an id - the same lookup SET_CATEGORY_GRAPHICS
     // and the add-in's parser make. A drafting pattern, because every override
     // pattern slot says it must be one.
     solid = new FilteredElementCollector(doc).OfClass(typeof(FillPatternElement))
