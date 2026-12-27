@@ -16,6 +16,12 @@ positive:
   - given: a plan whose crop region is switched off and hidden, angle "-22.5"
     expect: turned, and the crop still off and still hidden afterwards
 
+  - given: a plan whose crop has an edited shape (not a rectangle), and a callout of a plan
+    expect: >
+      NOT KNOWN which way these go - the shape is not read. Either the whole
+      shape turns with the view, or the view is left out and stands as before.
+      WRITE DOWN which, for each
+
   - given: two plans in one call, one of them following a scope box
     expect: >
       the other turned; that one in leftOut naming the scope box. One Undo takes

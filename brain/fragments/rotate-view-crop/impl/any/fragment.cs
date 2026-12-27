@@ -18,8 +18,9 @@
 // or everything done to that view is taken back and it is named. So the wrong
 // element can never be left turned, whatever the search found.
 //
-// PLANS ONLY. A section or an elevation looks along its own mark: turn the mark
-// (ROTATE_ELEMENTS). A 3D view is turned by its camera (SET_VIEW_CAMERA).
+// PLANS ONLY. A section or an elevation looks along its own mark: turn the mark.
+// A 3D view is turned by its camera. Neither is named a tool here: no card has
+// been seen to do either.
 
 var rotated = 0;
 var rotatedViews = new List<ElementId>();
@@ -90,8 +91,8 @@ if (refused.Length == 0)
             leftOut.Add(string.Format("{0} is not a plan ({1}). {2}", label, planView.ViewType,
                 planView.ViewType == ViewType.Section || planView.ViewType == ViewType.Elevation
                     || planView.ViewType == ViewType.Detail
-                    ? "It looks along its own mark: turn the mark instead, with ROTATE_ELEMENTS"
-                    : planView.ViewType == ViewType.ThreeD ? "A 3D view is turned by its camera, with SET_VIEW_CAMERA"
+                    ? "It looks along its own mark: turn the mark instead, in a plan that shows it"
+                    : planView.ViewType == ViewType.ThreeD ? "A 3D view is turned by its camera, not by its crop"
                     : "It has no crop region that turns"));
             continue;
         }

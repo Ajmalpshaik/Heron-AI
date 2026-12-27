@@ -102,7 +102,6 @@ compatibility-note: >
 #   "crop the view around these"          -> SET_VIEW_CROP
 #   "turn the crop on"                    -> SET_CROP_BOX_SETTINGS
 #   "rotate this duct 90 degrees"         -> ROTATE_ELEMENTS
-#   "turn the 3d view"                    -> SET_VIEW_CAMERA
 
 utterances:
   - rotate the crop region of this view
