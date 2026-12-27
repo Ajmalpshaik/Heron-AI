@@ -189,3 +189,12 @@ signed or promoted. A row not named here did not run.
 | ID | Result | Left |
 |---|---|---|
 | UE11 | **PASS.** *threw while running: Attempted to divide by zero*, NOT ANSWERED, and the crash count of the gap report went up by one | - |
+
+### Later run on Revit 2024, 2026-12-28 (eighth batch)
+
+Main `f8e4d65a5`, a scratch model made from one of Autodesk's samples. Nothing is
+signed or promoted. A row not named here did not run.
+
+| ID | Result | Left |
+|---|---|---|
+| UE54 | **FAIL.** Energy and mechanical settings, the second value refused by Revit: the first is put back and the words are right, but the outcome reads **KEPT** and must read REFUSED. Another session repairs it and records it | the outcome word, on the repair |

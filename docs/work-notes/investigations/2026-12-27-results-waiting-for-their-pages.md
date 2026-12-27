@@ -30,6 +30,17 @@ Its page came in with pull request #2401, after this branch last took main. Bran
 | UM6 | **Part.** A wall as the CAD file: nothing made and `LIST_CAD_LAYER_NAMES` named, but the outcome reads NOTHING CHANGED, not REFUSED ([issue #2325](https://github.com/Ajmalpshaik/Heron-AI/issues/2325)) | the outcome word |
 | UM11 | NOT RUN: a Variable layer, split regions and a sweep - no tool makes them, it needs a hand | all three |
 
+## Group UL, eighth batch
+
+Its page came in with pull request #2386, after this branch last took main. Run on 2026-12-28, main
+`f8e4d65a5`. Its two findings are with the session that repairs UE54.
+
+| ID | Result | Left |
+|---|---|---|
+| UL3 | **PASS**, the legends: sent twice, *Symbols* then *Symbols1*, *was here already*, 91 of 91 each | - (strike the row) |
+| UL5 | **Run.** One new view with 2 of 2 lines; the mark stays behind, named only *1 x Views*; the other view does not come. **A line hidden with Hide in View does not come, and the reply does not say so** | the reply's words |
+| UL6 | **PASS.** A closed file, 3 views twice, the new names, a comma refused with the sentence about `;`, the file unchanged and not open after. A name not found gives no list of the views the file has | - (strike the row) |
+
 ## Runs with no check row of their own
 
 All Revit 2024, 2026-12-27. The commit is not named for every one of these.
@@ -53,6 +64,9 @@ All Revit 2024, 2026-12-27. The commit is not named for every one of these.
 - `CONNECT_AIR_TERMINALS` v6, three diffusers and a duct: two taken back with the distance Revit would
   move them and *needs a drop*, one with no duct in range. PASS for the refusals; a good tap NOT RUN.
 - `PLACE_ADAPTIVE_POINTS` v2: a point on the template's own refused, three placed: PASS.
+- **Slow or long reads on the HVAC copy** (`831bc8597`): `REPORT_FAMILY_TABLES_IN_PROJECT` 31.2 s;
+  `REPORT_SPACE_ENVELOPE` 807,915 characters and `REPORT_MODEL_GEOMETRY` 2,983,916, both passed to the
+  session whose repair is pull request #2402.
 - `PLACE_FABRIC_SHEET` v1: no type and a duct refused, a sheet placed on a slab. **FAIL:** a point far
   outside the slab read KEPT with 3 modified - passed to another session, which holds the repair.
 

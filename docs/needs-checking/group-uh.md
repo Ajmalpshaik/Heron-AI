@@ -41,7 +41,7 @@ first; UH17 needs Revit 2020.
 | **UH11** | **An extrusion made shorter.** A solid from 0 to 100, cut by a void, with a material. `end=by -0.1`; then `start=150 end=250` | Properties shows 99.9, then 150 and 250. The id, the material and the cut are as they were. One Undo a call. A connector on that end is named as moved with it, or as not read. `end=0.5 mm` is taken. Write down whether the void, a 2D nested part or a connector is said as not read on every call: then the answer never says that the cuts and joins are the same. |
 | **UH12** | **A blend and a revolve.** The blend's `end=1' 6"`; the revolve's `end=180` | Second End 457.2 mm. Half a turn. |
 | **UH13** | **An end that something holds.** An extrusion whose end is locked to a plane; one whose Extrusion End is linked to a parameter; one with a labelled dimension on its end face | **Must refuse:** each, naming what holds it, and neither the form nor the plane has moved. |
-| **UH14** | **What it must leave alone.** A sweep; a form in a group; a start equal to the end; `end=+50`; `end=0.15` on a form 100 deep; an extrusion and a sweep named together | **Must refuse:** each with its own reason. In the last, the extrusion is not changed either. |
+| ~~**UH14**~~ | **What it must leave alone.** A sweep; a form in a group; a start equal to the end; `end=+50`; `end=0.15` on a form 100 deep; an extrusion and a sweep named together | **Must refuse:** each with its own reason. In the last, the extrusion is not changed either. |
 | **UH15** | **A revolve's flat end locked to a plane.** `end=180` | **Must refuse**, before anything is changed, naming the lock and the plane. A revolve locked anywhere else is refused too, and the reply says that which face was not read: write down whether that is in the way of ordinary work. |
 | **UH16** | **Another form that follows.** Two extrusions, a face of the second locked to the end of the first. Change the first | The second is named as changed too, or the call fails and nothing is kept. |
 | | *What the run of 2026-12-27 and the review after it changed* | |
@@ -111,3 +111,13 @@ signed or promoted. A row not named here did not run.
 | UH6 | **Part, PASS.** *In* on one connector, *Out* on the other and *Preset* on both, read back; *Out* and *In* asked of one connector refused | one Undo |
 | UH8 | **PASS**, the refusal: two ends of 100 with no end named refused, and *base* taken | - |
 | UH14 | **Part, PASS.** `end=0.15` on a form 100 deep refused with *write 0.15 mm* | a form in a group |
+
+### Later run on Revit 2024, 2026-12-28 (eighth batch)
+
+Main `f8e4d65a5`, a scratch model made from one of Autodesk's samples. Nothing is
+signed or promoted. A row not named here did not run.
+
+| ID | Result | Left |
+|---|---|---|
+| UH14 | **PASS**, the rest: a form in a group is refused (*is in a group or an array. Edit the group by hand, or ungroup it first*), also when named beside a free form, which is not changed either | - |
+| UH16 | **Not run.** No tool locks a form's face to another form's face, so this check is for the owner's hands | all of it, by hand |
