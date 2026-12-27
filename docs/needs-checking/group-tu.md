@@ -67,3 +67,14 @@ promoted. A row not named here did not run.
 | TU7 | **PASS** (commit not named): a pipe insulation type on an insulated duct was refused and the old one kept; a good one replaced it. The words hold a literal `\r\n` | - |
 | TU13 | **Part, PASS** (commit not named): a beam system at 0 refused, at 1000 made 3; a segment with *hello* refused with no new schedule left | the property line, the alarm check valve |
 | TU14 | **PASS**, `831bc8597`: by shared coordinates refused with Revit's reason and nothing left; origin to origin linked | - |
+
+### Later run on Revit 2024, 2026-12-27 (fifth batch)
+
+Main `831bc8597` unless a row names another head, a scratch project, by hand through Heron. No proof:
+nothing is signed or promoted. A row not named here did not run.
+
+| ID | Result | Left |
+|---|---|---|
+| TU4 | **Part, PASS.** A linked, not open project is never the source: 5 tools refused, naming the open ones; from a second project, like names were left as they were | like names of two open projects (a third such project is needed), project parameters (a shared parameter file) |
+| TU12 | **Part, PASS**, the second half: PVC rules copied; *Segments, Elbows* only; an unknown source refused; a pipe type as the source for a duct refused by its kind | a fitting the target refuses |
+| TU16 | **FAIL**, the heat map: `SHOW_ANALYSIS_HEATMAP` after `READ_ELEMENT_PARAMETERS` was rolled back with a cast error; no card hands it a table of numbers, so a modeller can never run it. Another session takes it up | the heat map, on the repair |

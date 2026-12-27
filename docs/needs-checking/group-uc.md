@@ -53,7 +53,7 @@ below is trusted. Its rows are not repeated here. Each tool's full cases are in 
 | | *Making and changing tools* | |
 | **UC23** | **Place Adaptive Components** version 2: two groups of points, one good and one Revit will not take | One instance; the element count rises by one; the refused group is named with Revit's reason. **Must refuse or stay silent:** only the bad group: nothing is left behind. |
 | **UC24** | **Set Element Level** version 5 (#2186): a floor to another level | The same height in a section. **Must refuse or stay silent:** an element with no level, with the reason. |
-| **UC25** | **Flip Elements** version 5 (#2158): a work-plane part, `flipWorkPlane` only | It flips. **Must refuse or stay silent:** nothing asked. |
+| ~~**UC25**~~ | **Flip Elements** version 5 (#2158): a work-plane part, `flipWorkPlane` only | It flips. **Must refuse or stay silent:** nothing asked. |
 | **UC26** | **Place Hosted Family** version 6 (#2172): a door in a straight wall | Placed. **Must refuse or stay silent:** a point on a curved wall; the reply names the wall and says it is curved. |
 | **UC27** | **Mirror, Change Type, Attach Walls**: walls mirrored in place, and a floor; a curtain panel to a wall type; detach an attached wall | The walls are counted and the floor is in `notChecked`; the new panel's id is named; the wall is freed at that end only. **Must refuse or stay silent:** two equal points; a type of another category; a wall with nothing attached. |
 | **UC28** | **Railings** (`EDIT_RAILING`, `SET_RAILING_TYPE`): a good edit. Then flip a free railing and, in the same call, give it a host that cannot carry a railing. Then two railings, one of them free, with `reset` and a new type. Then `topRailHeightMm=1100` with a `handrailSide`, on a type with no handrail | The good edit is kept. Of the two, the one on a host is changed and the free one is not. **Must refuse or stay silent:** the railing with the wrong host is not flipped either, and the reply names the host; the type keeps its old top rail height, or with `duplicateAs` no copy is left; the reply says which value and why. |
@@ -224,3 +224,20 @@ promoted. A row not named here did not run.
 | UC63 | **PASS**, `831bc8597`. Chat A drew 9,000 lines (11 s); chat B's read and change were refused in 0.3 s, *in use by another chat ... at the latest in about 3 minutes*, NOT RUN | - |
 | UC71 | **PASS**, `831bc8597`. An area boundary drawn twice in one plan, and in Gross Building and Rentable: both times all 8 were in `notCompared`, *Revit does not say of which area scheme*, and nothing was handed on | - |
 | UC72 | **PASS**, `831bc8597`. 2,102 diffusers, 1,050 pairs, 1.5 s: 550 extras NOT LOOKED AT, the limit of 1,000 said, the oldest kept; two tagged younger ones were kept, not handed on. The reply was 266,412 characters; another session records that as its own row (its item 9) | - |
+
+### Later run on Revit 2024, 2026-12-27 (fifth batch)
+
+Main `831bc8597` unless a row names another head, a scratch project, by hand through Heron. No proof:
+nothing is signed or promoted. A row not named here did not run.
+
+| ID | Result | Left |
+|---|---|---|
+| UC25 | **PASS.** Nothing asked was refused; a diffuser and a desk *cannot flip its work plane*; a face-based receptacle was flipped and read back | - |
+| UC30 | **FAIL** on one part: `REPLACE_MATERIAL` loses a wall's core boundaries; another session repairs it and records its own row (its item 13). Passed: a room named twice gave one floor, *777* was refused by name, a curtain line 2003 beside 2000 was skipped, a segment was removed, again refused, and restored, 2 layers of one material were changed and again NOTHING CHANGED, path reinforcement refused on a non-structural slab and made on a structural one. A second floor by a second call: [row 5b-2461](../fragment-issues/row-5b-2461.md) | the property line needs Revit 2027 (on main a compile error there; one plain sentence on `784d114c9`) |
+| UC36 | **Part, PASS.** The rooms used were said, name and number targets optional, an element in no room named and not written | the values against version 4 |
+| UC42 | **Part.** The flow check and the system read ran with 0 findings and no abbreviation; the openings audit was refused for want of `openings` | two wrong joints, an abbreviation, the openings audit - NOT RUN |
+| UC43 | **Part, PASS**, the assembly: a good assembly's views were made with a part list. Two identical assemblies share one type and name, as Revit does | the unfinished assembly |
+| UC45 | **PASS.** Three plans in one call by two rules: 9 runs, 9 dimensions; again 0, *already dimensioned in this view to a wall*. The rule that matches nothing is in the fourth batch | - |
+| UC52 | **FAIL** on one part: a solid that vanished in trial 4 was not said; another session repairs it and records its own row (its item 14). Passed: tiny half-circle arcs drawn in an extrusion, blend and sweep path, a 0.63 mm arc refused by name, locks 2 new, then 1 new and 2 already, then NOTHING CHANGED, a plane with no face refused, 5 flex trials with the values back | the region arc (no region type in the family), the nested part |
+| UC59 | **Part.** `FIND_CLASHES` on a pipe clear of the new wall said *through nothing*; `COMPARE_ELEMENTS` on nine ran | a clashing pipe, the overlapping wall pairs, the Navisworks file, one ceiling over three rooms |
+| UC62 | **Part.** Groups: 7 types and 2 assemblies listed | workshared, unused types, phases |

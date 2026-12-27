@@ -44,3 +44,12 @@ not named here did not run.
 | TZ2 | **Part, PASS.** `edit-panel-schedule` v1: a spare on an empty slot and spaces on 2 to 4, kept; a slot in use and a word it does not know REFUSED, nothing changed. What removing and moving did is being repaired in another session and is not written here | moving a real circuit - the panel had no distribution system; the schedule look |
 
 Nothing here signs or promotes anything.
+
+### Later run on Revit 2024, 2026-12-27 (fifth batch)
+
+Main `831bc8597` unless a row names another head, a scratch project, by hand through Heron. No proof:
+nothing is signed or promoted. A row not named here did not run.
+
+| ID | Result | Left |
+|---|---|---|
+| TZ1 | **Part, PASS**, the positive: By Linked View and back By Host View, each naming what it was; *nope* refused | the template negative; the dialog |
