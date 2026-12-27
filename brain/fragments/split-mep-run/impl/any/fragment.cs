@@ -1,5 +1,12 @@
 // NOT STANDALONE. Assumes `doc`, `elements` and `distanceMm` are in scope;
-// leaves `created`, `refused` and `notMepCurve` behind.
+// leaves `created`, `refused`, `notMepCurve` and `findings` behind.
+//
+// VERSION 3 (row 5b-2502): EVERY RUN NOT SPLIT HAS A SENTENCE. Versions 1 and 2
+// put the id in `refused` and nothing else, so a distance longer than the run
+// read REFUSED with a number and no reason. `findings` now says why, in the
+// modeller's millimetres, with the run's own length - and Revit's own words
+// when Revit declined. A break Revit THROWS on is caught for that run alone,
+// where it used to stop the whole call.
 //
 // ASSUMES AN OPEN TRANSACTION (Golden Rule 16) and does not open one.
 //
@@ -49,6 +56,10 @@ Func<Element, XYZ, List<Connector>> connectorsNear = (element2, where) =>
 };
 var refused = new List<ElementId>();
 var notMepCurve = new List<ElementId>();
+var findings = new List<string>();
+
+// Feet to the millimetres the modeller typed, to a tenth.
+Func<double, string> asMm = feet => Math.Round(feet * 304.8, 1).ToString(System.Globalization.CultureInfo.InvariantCulture);
 
 foreach (var element in elements)
 {
@@ -60,10 +71,18 @@ foreach (var element in elements)
     // Cable tray and conduit land here, and so does everything else. They are
     // MEPCurves that Revit gives no break for, so this is the honest place for
     // them - not `refused`, which would suggest the split was attempted.
+    // They are said by category at the end: a thousand walls are one sentence.
     if (!isDuct && !isPipe) { notMepCurve.Add(element.Id); continue; }
 
+    var kindName = isDuct ? "Duct" : "Pipe";
+
     var location = element.Location as LocationCurve;
-    if (location == null || location.Curve == null) { notMepCurve.Add(element.Id); continue; }
+    if (location == null || location.Curve == null)
+    {
+        notMepCurve.Add(element.Id);
+        findings.Add(string.Format("{0} {1} has no centre line to measure along, so it was not split", kindName, element.Id));
+        continue;
+    }
 
     var curve = location.Curve;
     var length = curve.Length;
@@ -74,6 +93,13 @@ foreach (var element in elements)
     if (distance <= 1.0 / 304.8 || distance >= length - 1.0 / 304.8)
     {
         refused.Add(element.Id);
+        findings.Add(string.Format(
+            distance <= 1.0 / 304.8
+                ? "{0} {1} was not split: {2} mm from its start is at the start itself. It is {3} mm long, so give a distance between 0 and {3} mm"
+                : distance > length + 1.0 / 304.8
+                    ? "{0} {1} was not split: it is only {3} mm long, and the split was asked for {2} mm from its start. Give a distance below {3} mm"
+                    : "{0} {1} was not split: {2} mm from its start is at its far end. It is {3} mm long, so give a distance below {3} mm",
+            kindName, element.Id, asMm(distance), asMm(length)));
         continue;
     }
 
@@ -81,9 +107,16 @@ foreach (var element in elements)
     // than a straight line between its ends.
     var at = curve.Evaluate(distance / length, true);
 
-    var newId = isDuct
-        ? MechanicalUtils.BreakCurve(doc, element.Id, at)
-        : PlumbingUtils.BreakCurve(doc, element.Id, at);
+    // Revit's own words when it throws, kept for the sentence below.
+    ElementId newId = null;
+    var revitSaid = "";
+    try
+    {
+        newId = isDuct
+            ? MechanicalUtils.BreakCurve(doc, element.Id, at)
+            : PlumbingUtils.BreakCurve(doc, element.Id, at);
+    }
+    catch (Exception notBroken) { revitSaid = notBroken.Message; }
 
     // InvalidElementId comes back when Revit declined the break - a run inside
     // a group, one owned by somebody else, one whose connectors will not
@@ -91,6 +124,11 @@ foreach (var element in elements)
     if (newId == null || newId == ElementId.InvalidElementId)
     {
         refused.Add(element.Id);
+        findings.Add(string.Format("{0} {1} ({2} mm long) was not split at {3} mm: {4}",
+            kindName, element.Id, asMm(length), asMm(distance),
+            revitSaid.Length > 0
+                ? "Revit refused it: " + revitSaid
+                : "Revit declined the break and gave no reason. A run inside a group, or one another user owns, is the usual one"));
         continue;
     }
 
@@ -140,12 +178,23 @@ foreach (var element in elements)
     if (alreadyJoined) { halvesJoined.Add(element.Id); continue; }
 
     bool nowJoined = false;
+    var openBecause = "";
     if (first != null && second != null)
     {
         try { first.ConnectTo(second); nowJoined = first.IsConnected; }
-        catch { nowJoined = false; }
+        catch (Exception notJoined) { nowJoined = false; openBecause = ": " + notJoined.Message; }
     }
 
     if (nowJoined) halvesJoined.Add(element.Id);
-    else halvesLeftOpen.Add(element.Id);
+    else
+    {
+        halvesLeftOpen.Add(element.Id);
+        findings.Add(string.Format("{0} {1} was split, and its two halves are NOT joined to each other - the run is open at the cut{2}",
+            kindName, element.Id, openBecause));
+    }
 }
+
+foreach (var kindGiven in elements.Where(e => e != null && !(e is Duct) && !(e is Pipe))
+    .GroupBy(e => e.Category != null ? e.Category.Name : e.GetType().Name))
+    findings.Add(string.Format("{0} of what was given {1} not a duct or a pipe but {2}: Revit splits ducts and pipes and nothing else",
+        kindGiven.Count(), kindGiven.Count() == 1 ? "is" : "are", kindGiven.Key));

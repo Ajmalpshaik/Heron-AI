@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-SYS-030
 heron-step: 14
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,7 +9,7 @@ semantic-identity: "cut this duct or pipe in two at a measured distance along it
 kind: action
 domain: revit.mep
 capability: SPLIT_MEP_RUN
-version: 2
+version: 3
 source: OFFICIAL
 risk: MODIFY
 
@@ -65,11 +65,18 @@ contract:
       role: accounting
       type: IList<ElementId>
     - name: refused
-      # Why it declined, in the user's words - the evidence it looked and
-      # said no. Never a thing it FOUND, so it must not count toward
-      # "did this come back empty" (D-52).
+      # The runs it did not split - the evidence it looked and said no. Never
+      # a thing it FOUND, so it must not count toward "did this come back
+      # empty" (D-52). WHY is in `findings`, one sentence for each.
       role: accounting
       type: IList<ElementId>
+    # VERSION 3 (row 5b-2502): until now a refusal was an id and no reason.
+    - name: findings
+      # One sentence for each run not split - its length in mm and the
+      # distance asked, or Revit's own words - and for each split run whose
+      # halves would not join.
+      role: accounting
+      type: IList<string>
     - name: notMepCurve
       # Handed in but not duct or pipe. Revit exposes a break for those two
       # and for nothing else, so a wall or a floor is named rather than
@@ -77,6 +84,11 @@ contract:
       role: accounting
       type: IList<ElementId>
 
+proof-held: >
+  version 2's proof below no longer matches the code: version 3 (row
+  5b-2502) added a sentence for every run not split and caught a break Revit
+  throws on. What is split, and how the halves are joined, is version 2's.
+  Version 3 is owed NEEDS-CHECKING Group UR before it is signed and promoted.
 proof:
   date: '2026-09-09'
   by: Ajmal PS
@@ -129,9 +141,9 @@ compatibility-note: >
 #      them two. Version 2 joins the halves plain (`ConnectTo`), which is the
 #      joint that was seen to merge.
 #
-# Neither has been reproduced here. A NOTE ONLY: the fragment is PROVEN, and
-# joining with a union instead would change its code and make the proof
-# stale, so that change is left for a decision rather than made in passing.
+# Neither has been reproduced here. A NOTE ONLY: joining with a union instead
+# would change what a split leaves in the model, so that change is left for a
+# decision rather than made in passing.
 # Until then, after a split: check each takeoff on the run is still there,
 # and check the two halves are still two after the next edit to either.
 # NEEDS-CHECKING AJ3.
