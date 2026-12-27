@@ -69,7 +69,47 @@ positive:
       its row ends "cut applies to Walls". Version 7 said "cut not applicable -
       none of its categories can be cut" of every saved set
 
+  # VERSION 9 (2026-12-27, issue #2170). Each FAILS on version 8, which read a
+  # comma as part of the name, knew only `viewName`, and had no `refused`.
+  - given: VERSION 9. view "Plan A, Plan B" - two floor plans carrying the same filters
+    expect: >
+      filterSettings has both Filters tabs, Plan A's first, and `refused` is empty.
+      viewName "Plan A, Plan B" and "Plan A; Plan B" give the same answer
+
+  - given: >
+      VERSION 9. A plan really called "Plan A, North" beside a plan called
+      "Plan A"; view "Plan A, North", then "Plan A, North, Plan A"
+    expect: >
+      the first reads the ONE plan whose name holds the comma, as version 8 did;
+      the second reads both - the longest run that is a name comes first
+
+  - given: VERSION 9. view "Plan A, No Such Plan"
+    expect: >
+      Plan A's Filters tab, and FIRST in findings that no view or view template is
+      called 'No Such Plan'. `refused` is empty - one view was read
+
+  - given: VERSION 9. view the element id of a view, as FIND_VIEWS prints it in viewNames
+    expect: that view's Filters tab
+
+  - given: >
+      VERSION 9. view "Floor Plan: Level 1"
+    expect: >
+      the same answer as "FloorPlan: Level 1"
+
 negative:
+  - given: >
+      VERSION 9 (issue #2170). view "No Such Plan, Nor This One" on a project that
+      also has a filter on no view
+    expect: >
+      outcome REFUSED. `refused` names the text and says it was tried as one name
+      and as 2 names; unusedFilters, filterSettings and every other result empty.
+      Version 8 answered ANSWERED, with the project's unused filters beside it
+
+  - given: VERSION 9. No view named at all
+    expect: >
+      the project-wide report of version 8, `refused` empty, and one line more, last
+      in findings: no view was named, so this is the whole project
+
   - given: version 5 - onlyCategory "Duct Accesories" (misspelt)
     expect: >
       the first finding says no category is called that, and no filter is

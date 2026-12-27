@@ -115,7 +115,21 @@ positive:
       model section, and a view that follows it not coloured. Ticked: no such
       line, and that view coloured
 
+  - given: >
+      VERSION 10 (issue #2170). viewName "FloorPlan: Plan A", `view` left out -
+      then `view` "FloorPlan: Plan A", viewName left out
+    expect: the same answer twice, `refused` empty. Version 9 refused the first
+
 negative:
+  - given: >
+      VERSION 10 (issue #2170). viewName "Plan A" on a project where a floor plan
+      and a ceiling plan are both called Plan A; then "No Such Plan"; then neither
+      `view` nor viewName
+    expect: >
+      outcome REFUSED three times: the first names both views with their ids and
+      asks which; the second says no view is called that; the third asks for a
+      view. Every result empty - never the category report of a view nobody chose
+
   - given: >
       VERSION 9. `view` a view template with NOTHING overridden at category
       level, allCategories left out

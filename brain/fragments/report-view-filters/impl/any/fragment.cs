@@ -1,7 +1,23 @@
-// NOT STANDALONE. Assumes `doc` and `viewName` are in scope; leaves
-// `findings`, `unusedFilters`, `filterCount`, `filterSettings`, `disabled`,
-// `hidden`, `blankOverride`, `nothingToActOn`, `templateOwned` and
-// `skippedViews` behind.
+// NOT STANDALONE. Assumes `doc`, `view` and `viewName` (both text), `onlyCategory`,
+// `nameContains` and `detail` are in scope; leaves `findings`, `unusedFilters`,
+// `filterCount`, `filterSettings`, `disabled`, `hidden`, `blankOverride`,
+// `nothingToActOn`, `templateOwned`, `skippedViews` and `refused` behind.
+//
+// VERSION 9 (2026-12-27, issue #2170) - SEVERAL VIEWS WITH A COMMA, AND A READ
+// OF NOTHING IS SAID TO BE ONE. "Plan A, Plan B" was taken as ONE name, nothing
+// was read, and the answer still counted as one because the project's unused
+// filters came back beside it.
+//   * A piece between semicolons is tried AS ONE NAME FIRST, so every text that
+//     worked in version 8 is read as it was. Only a piece that names nothing is
+//     cut at its commas, the longest run that is a name first - a Revit view
+//     name may hold a comma, never a semicolon.
+//   * `view` is the same input as `viewName`, under the name the other view
+//     tools use. Both given, both are read, each view text once.
+//   * A name may be a view's element id, and "Floor Plan: Level 1" is read as
+//     "FloorPlan: Level 1".
+//   * When views were named and NOT ONE was found, `refused` says so, and every
+//     result is left empty - the project's own list too, which nobody asked for.
+//     One found and one not is an answer, and the one not found is said first.
 //
 // VERSION 8 (2026-12-26, issue #2160) - A FILTER THAT HIDES IS NOT EMPTY. One
 // applied with Visibility off and no colour was told twice: as hiding what it
@@ -112,7 +128,7 @@
 // projection and cut lines and patterns with their colours and Visible ticks,
 // transparency, halftone - read off the view, which is the read half of
 // APPLY_VIEW_FILTER. ONE STRING, because a list reaches the reply cut to three
-// items of sixty characters and this list IS the answer. Blank `viewName`
+// items of sixty characters and this list IS the answer. No view named
 // leaves it empty and the report is what it always was.
 //
 // ENABLE FILTER IS READ BY NAME, the same way APPLY_VIEW_FILTER sets it: it
@@ -202,23 +218,23 @@ var usedNotListed = 0;
 // on every view that follows it, so it is IN USE - see the header.
 var views = new List<View>();
 var templates = new List<View>();
-foreach (var view in new FilteredElementCollector(doc).OfClass(typeof(View)).Cast<View>())
+foreach (var eachView in new FilteredElementCollector(doc).OfClass(typeof(View)).Cast<View>())
 {
-    if (view == null) continue;
-    if (view.IsTemplate) { templates.Add(view); continue; }
-    if (view.ViewType == ViewType.Schedule || view.ViewType == ViewType.DrawingSheet) continue;
-    views.Add(view);
+    if (eachView == null) continue;
+    if (eachView.IsTemplate) { templates.Add(eachView); continue; }
+    if (eachView.ViewType == ViewType.Schedule || eachView.ViewType == ViewType.DrawingSheet) continue;
+    views.Add(eachView);
 }
 
 // How many views follow each template, and which templates a view type names
 // as the default for new views - the two ways FIND_PURGEABLE_ELEMENTS counts a
 // template as in use.
 var followers = new Dictionary<ElementId, int>();
-foreach (var view in views)
+foreach (var eachView in views)
 {
     try
     {
-        var templateId = view.ViewTemplateId;
+        var templateId = eachView.ViewTemplateId;
         if (templateId == null || templateId == ElementId.InvalidElementId) continue;
         int count;
         followers.TryGetValue(templateId, out count);
@@ -249,10 +265,10 @@ foreach (var filter in listed)
             : "an unfamiliar kind of filter";
 
     var usedIn = new List<string>();
-    foreach (var view in views)
+    foreach (var eachView in views)
     {
         // One guard per view. See the header.
-        try { if (view.IsFilterApplied(filter.Id)) usedIn.Add(view.Name); }
+        try { if (eachView.IsFilterApplied(filter.Id)) usedIn.Add(eachView.Name); }
         catch { }
     }
 
@@ -322,7 +338,63 @@ findings.InsertRange(0, narrowNotes);
 
 // ---- the Filters tab of the views named ------------------------------------
 
-var asked = (viewName ?? "").Split(';').Select(n => n.Trim()).Where(n => n.Length > 0).ToList();
+// VERSION 9: `view` and `viewName` are one input under two names. Every piece
+// between semicolons, once.
+var refused = "";
+var pieces = new List<string>();
+foreach (var typedText in new[] { view, viewName })
+    foreach (var piece in (typedText ?? "").Split(';').Select(n => n.Trim()).Where(n => n.Length > 0))
+        if (!pieces.Contains(piece, StringComparer.OrdinalIgnoreCase)) pieces.Add(piece);
+
+// "Floor Plan: Level 1" -> "FloorPlan: Level 1". Only the word before the first
+// colon loses its spaces; the name after it is left alone.
+Func<string, string> typedAs = text =>
+{
+    var mark = text.IndexOf(':');
+    return mark <= 0 ? text : text.Substring(0, mark).Replace(" ", "") + ": " + text.Substring(mark + 1).Trim();
+};
+// Whether a text names a view or a view template at all - the same tests the
+// loop below reads by.
+Func<string, bool> namesSomething = text => text == "*"
+    || views.Any(v => string.Equals(v.Name, text, StringComparison.OrdinalIgnoreCase)
+        || string.Equals(v.ViewType + ": " + v.Name, typedAs(text), StringComparison.OrdinalIgnoreCase)
+        || v.Id.ToString() == text)
+    || templates.Any(t => string.Equals(t.Name, text, StringComparison.OrdinalIgnoreCase)
+        || string.Equals("View template: " + t.Name, text, StringComparison.OrdinalIgnoreCase)
+        || t.Id.ToString() == text);
+
+var asked = new List<string>();
+var readBothWays = new HashSet<string>();   // one name AND cut at its commas, and neither is a view
+foreach (var piece in pieces)
+{
+    var parts = piece.Split(',');
+    if (parts.Length == 1 || namesSomething(piece)) { asked.Add(piece); continue; }
+    var cut = new List<string>();
+    var anyNamed = false;
+    for (var at = 0; at < parts.Length;)
+    {
+        var taken = 1;
+        for (var length = parts.Length - at; length >= 1; length--)
+        {
+            var joined = string.Join(",", parts.Skip(at).Take(length)).Trim();
+            if (joined.Length == 0 || !namesSomething(joined)) continue;
+            taken = length;
+            anyNamed = true;
+            break;
+        }
+        var one = string.Join(",", parts.Skip(at).Take(taken)).Trim();
+        if (one.Length > 0) cut.Add(one);
+        at += taken;
+    }
+    if (!anyNamed) { readBothWays.Add(piece); asked.Add(piece); continue; }
+    foreach (var one in cut)
+        if (!asked.Contains(one, StringComparer.OrdinalIgnoreCase)) asked.Add(one);
+}
+var anyViewFound = false;
+// Said last, so the report itself reads as it always did.
+if (asked.Count == 0)
+    findings.Add("No view was named, so this is the filters of the whole project. Name one or more views or view "
+        + "templates to read what each filter does there.");
 
 if (asked.Count > 0)
 {
@@ -556,7 +628,7 @@ if (asked.Count > 0)
         var matched = new List<View>();
         // VERSION 6: one count for the every-view pass, however often "*" is typed.
         if (everyView) skippedViews = 0;
-        foreach (var view in views)
+        foreach (var eachView in views)
         {
             if (everyView)
             {
@@ -564,19 +636,19 @@ if (asked.Count > 0)
                 // the view could carry a filter at all. The project and system
                 // browsers throw here on every model (the header above), and a
                 // view that takes no graphic override has no filter to miss.
-                try { if (view.GetFilters().Count > 0) matched.Add(view); }
+                try { if (eachView.GetFilters().Count > 0) matched.Add(eachView); }
                 catch
                 {
                     var acceptsOverrides = false;
-                    try { acceptsOverrides = view.AreGraphicsOverridesAllowed(); } catch { }
+                    try { acceptsOverrides = eachView.AreGraphicsOverridesAllowed(); } catch { }
                     if (acceptsOverrides) skippedViews++;
                 }
                 continue;
             }
-            var typed = view.ViewType + ": " + view.Name;
-            if (string.Equals(view.Name, name, StringComparison.OrdinalIgnoreCase)
-                || string.Equals(typed, name, StringComparison.OrdinalIgnoreCase))
-                matched.Add(view);
+            var typed = eachView.ViewType + ": " + eachView.Name;
+            if (string.Equals(eachView.Name, name, StringComparison.OrdinalIgnoreCase)
+                || string.Equals(typed, typedAs(name), StringComparison.OrdinalIgnoreCase))
+                matched.Add(eachView);
         }
 
         // VERSION 7 (row 5b-2356): A VIEW TEMPLATE MAY BE NAMED. Its filters are
@@ -592,6 +664,11 @@ if (asked.Count > 0)
                     || string.Equals("View template: " + template.Name, name, StringComparison.OrdinalIgnoreCase))
                     matched.Add(template);
 
+        // VERSION 9: no view or template by that name - then an element id.
+        if (!everyView && matched.Count == 0)
+            matched.AddRange(views.Concat(templates).Where(v => v.Id.ToString() == name));
+        if (everyView || matched.Count > 0) anyViewFound = true;
+
         // NOTHING FOUND LEAVES filterSettings EMPTY and says why in findings,
         // so an answer with nothing in it reads as empty rather than as a
         // sentence - the same rule for a missing view, a view with no filter
@@ -606,36 +683,38 @@ if (asked.Count > 0)
                         + "Revit would not give their filter list, so whether they carry one is not known.",
                         skippedViews))
                 : string.Format("No view or view template called '{0}' - type it as the Project Browser shows it, "
-                    + "or as 'FloorPlan: {0}'. Nothing was read for it.", name));
+                    + "or as 'FloorPlan: {0}'. Nothing was read for it.{1}", name, !readBothWays.Contains(name) ? ""
+                        : " It was tried as one name and as " + name.Split(',').Count(p => p.Trim().Length > 0)
+                            + " names cut at the commas, and no view or view template answers to either."));
             continue;
         }
 
-        foreach (var view in matched)
+        foreach (var eachView in matched)
         {
-            var what = view.IsTemplate ? "View template" : "View";
+            var what = eachView.IsTemplate ? "View template" : "View";
             // A VIEW THAT TAKES NO OVERRIDE AT ALL (version 3) is said to be
             // one - "0 filters" on a schedule is true and useless.
             var overridesAllowed = true;
-            try { overridesAllowed = view.AreGraphicsOverridesAllowed(); } catch { }
+            try { overridesAllowed = eachView.AreGraphicsOverridesAllowed(); } catch { }
             if (!overridesAllowed)
             {
                 readNotes.Add(string.Format("{2} '{0}' ({1}) does not accept graphic overrides at all, so no filter "
-                    + "can apply there - not the same as a view with no filters.", view.Name, view.ViewType, what));
+                    + "can apply there - not the same as a view with no filters.", eachView.Name, eachView.ViewType, what));
                 continue;
             }
 
             ICollection<ElementId> onView = null;
-            try { onView = view.GetFilters(); }
+            try { onView = eachView.GetFilters(); }
             catch (Exception ex)
             {
                 readNotes.Add(string.Format("{3} '{0}' ({1}) cannot carry filters: {2}",
-                    view.Name, view.ViewType, ex.Message, what));
+                    eachView.Name, eachView.ViewType, ex.Message, what));
                 continue;
             }
 
             if (onView.Count == 0)
             {
-                readNotes.Add(string.Format("{2} '{0}' ({1}) carries no filters.", view.Name, view.ViewType, what));
+                readNotes.Add(string.Format("{2} '{0}' ({1}) carries no filters.", eachView.Name, eachView.ViewType, what));
                 continue;
             }
 
@@ -644,7 +723,7 @@ if (asked.Count > 0)
             var orderKnown = false;
             try
             {
-                var inOrder = getOrdered == null ? null : getOrdered.Invoke(view, null) as IEnumerable<ElementId>;
+                var inOrder = getOrdered == null ? null : getOrdered.Invoke(eachView, null) as IEnumerable<ElementId>;
                 if (inOrder != null) { ordered.AddRange(inOrder); orderKnown = true; }
             }
             catch (Exception) { ordered.Clear(); orderKnown = false; }
@@ -658,12 +737,12 @@ if (asked.Count > 0)
 
             var head = string.Format("{5} '{0}' ({1}): {2} filter(s){4}, {3}. Where two filters set the same thing "
                 + "on the same element, the one HIGHER in this list wins. {6}",
-                view.Name, view.ViewType, onView.Count,
+                eachView.Name, eachView.ViewType, onView.Count,
                 orderKnown ? "in the order Visibility/Graphics lists them"
                     : "in the order Revit returns them - this release cannot give the dialog's order",
                 narrowing.Count == 0 ? "" : string.Format(" - showing the {0}{1}, each with its place in the whole list",
                     shown.Count, narrowText), what,
-                view.IsTemplate
+                eachView.IsTemplate
                     ? "A template draws nothing itself, so what each filter catches is read on a view that follows it."
                     : "'catches' counts host elements this view draws - a filter also acts on linked models drawn By "
                         + "Host View, which are not counted.");
@@ -673,14 +752,14 @@ if (asked.Count > 0)
 
             // VERSION 7: whether the views that follow this template take its
             // filters, and how many follow it.
-            if (view.IsTemplate)
+            if (eachView.IsTemplate)
             {
                 int following;
-                followers.TryGetValue(view.Id, out following);
+                followers.TryGetValue(eachView.Id, out following);
                 head += string.Format(" {0} view(s) follow it.", following);
                 try
                 {
-                    if (new HashSet<ElementId>(view.GetNonControlledTemplateParameterIds())
+                    if (new HashSet<ElementId>(eachView.GetNonControlledTemplateParameterIds())
                         .Contains(new ElementId(BuiltInParameter.VIS_GRAPHICS_FILTERS)))
                         head += " Its V/G Overrides Filters box is UNTICKED, so a view that follows it keeps its own "
                             + "filters and none of these reach it.";
@@ -696,7 +775,7 @@ if (asked.Count > 0)
             // "not stick", so it is said once, at the top of the view.
             try
             {
-                if (!view.IsTemplate && view.ViewTemplateId != ElementId.InvalidElementId)
+                if (!eachView.IsTemplate && eachView.ViewTemplateId != ElementId.InvalidElementId)
                 {
                     // VERSION 5 (row 5b-1854): the include list is read FROM
                     // THE TEMPLATE. Revit's reference says it is the parameters
@@ -704,7 +783,7 @@ if (asked.Count > 0)
                     // template" - a property of the template. Version 4 read it
                     // off the view, whose own list means nothing here, so the
                     // verdict could be wrong either way.
-                    var template = doc.GetElement(view.ViewTemplateId);
+                    var template = doc.GetElement(eachView.ViewTemplateId);
                     var templateView = template as View;
                     if (templateView == null) throw new InvalidOperationException("its view template could not be found");
                     var own = new HashSet<ElementId>(templateView.GetNonControlledTemplateParameterIds());
@@ -716,14 +795,14 @@ if (asked.Count > 0)
                         templateOwned = true;
                         findings.Add(string.Format("The view template '{0}' owns the filters on '{1}'. Anything "
                             + "changed there is discarded when the template reasserts - change it ON THE TEMPLATE.",
-                            template == null ? "?" : template.Name, view.Name));
+                            template == null ? "?" : template.Name, eachView.Name));
                     }
                 }
             }
             catch (Exception thrown)
             {
                 findings.Add(string.Format("Whether the view template of '{0}' controls its filters could not be "
-                    + "read - Revit says: {1}", view.Name, (thrown.InnerException ?? thrown).Message));
+                    + "read - Revit says: {1}", eachView.Name, (thrown.InnerException ?? thrown).Message));
             }
 
             if (getEnabled == null) head += " Revit 2020 has no Enable Filter tick; every filter here is in effect.";
@@ -738,33 +817,33 @@ if (asked.Count > 0)
                 var label = filter == null ? "filter " + id : filter.Name;
                 try
                 {
-                    var s = view.GetFilterOverrides(id);
+                    var s = eachView.GetFilterOverrides(id);
                     var parts = new List<string>();
 
                     if (getEnabled != null)
                     {
                         try
                         {
-                            var enabled = (bool)getEnabled.Invoke(view, new object[] { id });
+                            var enabled = (bool)getEnabled.Invoke(eachView, new object[] { id });
                             parts.Add("Enable Filter " + (enabled ? "ON" : "OFF"));
                             // DO-NOTHING 1 (version 3): listed, greyed, doing nothing.
                             if (!enabled)
                             {
                                 if (!disabled.Contains(id)) disabled.Add(id);
                                 findings.Add(string.Format("'{0}' is APPLIED BUT SWITCHED OFF on '{1}'. It is in the "
-                                    + "list and it does nothing.", label, view.Name));
+                                    + "list and it does nothing.", label, eachView.Name));
                             }
                         }
                         catch { parts.Add("Enable Filter could not be read"); }
                     }
-                    var visible = view.GetFilterVisibility(id);
+                    var visible = eachView.GetFilterVisibility(id);
                     parts.Add("Visibility " + (visible ? "ON" : "OFF (what it matches is HIDDEN)"));
                     // DO-NOTHING 2 (version 3): it HIDES rather than colours.
                     if (!visible)
                     {
                         if (!hidden.Contains(id)) hidden.Add(id);
                         findings.Add(string.Format("'{0}' has its VISIBILITY off on '{1}', so everything it matches "
-                            + "is hidden there rather than coloured.", label, view.Name));
+                            + "is hidden there rather than coloured.", label, eachView.Name));
                     }
                     // DO-NOTHING 3 (version 3): an EMPTY override. VERSION 8
                     // (issue #2160): only while Visibility is on - one that is
@@ -775,7 +854,7 @@ if (asked.Count > 0)
                         if (!blankOverride.Contains(id)) blankOverride.Add(id);
                         findings.Add(string.Format("'{0}' has an EMPTY override on '{1}' - nothing is set on it. Adding "
                             + "a filter without setting one leaves exactly this, and it looks identical to having no "
-                            + "filter.", label, view.Name));
+                            + "filter.", label, eachView.Name));
                     }
                     parts.Add("Projection/Surface Lines: " + lines(patternName(s.ProjectionLinePatternId),
                         rgb(s.ProjectionLineColor), s.ProjectionLineWeight));
@@ -812,10 +891,10 @@ if (asked.Count > 0)
                         try
                         {
                             if (categoryIds.Count == 0) parts.Insert(2, "catches 0 - it has no categories");
-                            else if (view.IsTemplate) parts.Insert(2, "catches not counted - a template draws nothing");
+                            else if (eachView.IsTemplate) parts.Insert(2, "catches not counted - a template draws nothing");
                             else
                             {
-                                var caught = new FilteredElementCollector(doc, view.Id)
+                                var caught = new FilteredElementCollector(doc, eachView.Id)
                                     .WherePasses(new ElementMulticategoryFilter(categoryIds))
                                     .WhereElementIsNotElementType();
                                 if (held != null) caught = caught.WherePasses(held);
@@ -831,7 +910,7 @@ if (asked.Count > 0)
                             foreach (var categoryId in categoryIds)
                             {
                                 var categoryHidden = false;
-                                try { categoryHidden = view.GetCategoryHidden(categoryId); } catch { }
+                                try { categoryHidden = eachView.GetCategoryHidden(categoryId); } catch { }
                                 if (!categoryHidden) { anyDrawn = true; break; }
                             }
                             if (!anyDrawn)
@@ -839,20 +918,20 @@ if (asked.Count > 0)
                                 if (!nothingToActOn.Contains(id)) nothingToActOn.Add(id);
                                 findings.Add(string.Format("'{0}' has every one of its categories switched off in '{1}', "
                                     + "so it has nothing to act on. The rule is fine; the category visibility is what is "
-                                    + "hiding the result.", label, view.Name));
+                                    + "hiding the result.", label, eachView.Name));
                             }
                         }
                     }
                     else if (asSet != null)
                     {
                         var members = asSet.GetElementIds();
-                        if (drawnHere == null && !view.IsTemplate)
+                        if (drawnHere == null && !eachView.IsTemplate)
                         {
                             drawnHere = new HashSet<ElementId>();
-                            try { foreach (var drawnId in new FilteredElementCollector(doc, view.Id).ToElementIds()) drawnHere.Add(drawnId); }
+                            try { foreach (var drawnId in new FilteredElementCollector(doc, eachView.Id).ToElementIds()) drawnHere.Add(drawnId); }
                             catch (Exception) { }
                         }
-                        parts.Insert(0, view.IsTemplate
+                        parts.Insert(0, eachView.IsTemplate
                             ? string.Format("a saved set of {0} element(s); catches not counted - a template draws nothing",
                                 members.Count)
                             : string.Format("a saved set of {0} element(s); catches {1} host element(s) drawn here",
@@ -906,6 +985,16 @@ if (asked.Count > 0)
         }
     }
 
+    // VERSION 9 (issue #2170): views were named and not one was found, so nothing
+    // was answered. The project-wide list goes too: beside this it read as the
+    // answer, and the outcome said ANSWERED.
+    if (!anyViewFound)
+    {
+        refused = string.Join(" ", readNotes) + " NO VIEW WAS READ. Leave the view out for the filters of the "
+            + "whole project.";
+        findings.Clear();
+        unusedFilters.Clear();
+    }
     findings.InsertRange(0, readNotes);
     filterSettings = string.Join("\n", blocks);
 }

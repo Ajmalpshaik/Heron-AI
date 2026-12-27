@@ -78,10 +78,10 @@ purpose: |
           file's time is read back after it.
   1. WHAT IS THERE - READ.
      * revit_levels for the levels by name.
-     -> FIND_VIEWS (PROVEN) with viewType Floor Plan, then Reflected Ceiling
+     -> FIND_VIEWS (DRAFT) with viewType Floor Plan, then Reflected Ceiling
         Plan, for the plans each level already has - a level made through
         the API has none.
-     -> SELECT_VIEW_TEMPLATES (PROVEN) with usage=all for the templates by
+     -> SELECT_VIEW_TEMPLATES (DRAFT) with usage=all for the templates by
         name.
      -> SELECT_SCOPE_BOXES (PROVEN) for the scope boxes by name.
      * A plan a level already has is not made again.
@@ -122,7 +122,7 @@ purpose: |
   STAGE 2 - DEPENDENTS AND SCOPE BOXES
   5. DEPENDENT VIEWS, when asked for - BEFORE any scope box goes on, step 6
      says why. For each parent plan and each part:
-     -> FIND_VIEWS (PROVEN) narrowed to that ONE plan by nameContains, then
+     -> FIND_VIEWS (DRAFT) narrowed to that ONE plan by nameContains, then
      -> DUPLICATE_VIEWS (DRAFT) with duplicateOption=AsDependent and
         newName the name the modeller gave that part, expect_from naming the
         find.
@@ -150,7 +150,7 @@ purpose: |
 
   STAGE 3 - VERIFY - THE CHECK IS THE PROOF
   7. THE CHECK - the calls not failing is not.
-     -> FIND_VIEWS (PROVEN) again for the plans by level and by type, and
+     -> FIND_VIEWS (DRAFT) again for the plans by level and by type, and
         with withoutTemplate for any plan no template holds.
      * revit_views for a view on no sheet and what governs each.
      -> READ_MODEL_WARNINGS (DRAFT) for anything the views added.

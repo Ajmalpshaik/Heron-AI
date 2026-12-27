@@ -27,6 +27,19 @@ positive:
       only templates whose name carries Mechanical AND which something uses.
       Both narrowings apply; neither silently replaces the other
 
+  - given: VERSION 2 (issue #2148). usage "all" on a project with templates of several view types
+    expect: >
+      templateNames has one line for each template in elements, in the same
+      order: the id, the template's own name, its view type and what uses it.
+      FILTER_ELEMENTS_BY_ID with one of those ids selects the template of that
+      name. FAILS on version 1, which has no templateNames
+
+  - given: VERSION 2. usage "all" on a project with more than 100 view templates
+    expect: >
+      templateNames has 100 lines and not one more, the FIRST finding says how
+      many are not listed and how to ask for fewer, and elements and found hold
+      every template
+
 negative:
   - given: usage "usde" - a typo for "used"
     expect: >

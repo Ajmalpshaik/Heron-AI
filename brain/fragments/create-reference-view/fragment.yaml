@@ -1,0 +1,120 @@
+heron-agent: HERON-REVIT-VIE-013
+heron-step: 17
+heron-status: DRAFT
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-VIEW-184
+semantic-identity: "draw a reference section, reference callout or reference elevation that opens a view already there"
+kind: action
+domain: revit.views
+capability: CREATE_REFERENCE_VIEW
+version: 1
+source: OFFICIAL
+risk: MODIFY
+
+purpose: >
+  Draws a mark that opens a view the project ALREADY HAS - a reference section, a
+  reference callout or a reference elevation, as with *Reference Other View*
+  ticked in Revit. The usual use is a typical detail on a drafting view, marked
+  on every plan or section it applies to.
+
+  **It makes no view.** The section, callout and elevation tools make a new view
+  with their mark; this one draws a mark to an existing one.
+
+  **What can open what is Revit's own rule, and for a section and a callout it is
+  said before anything is drawn.** A reference section opens a section, a detail or a drafting view. A
+  callout in a plan opens plans, flat details and drafting views; in a section,
+  sections and details; in an elevation, elevations and details; and any of
+  them opens a drafting view. A callout opens only a view whose crop is on. An
+  elevation mark goes in a floor, ceiling or structural plan; which views it may
+  open Revit's reference does not list, so Revit is asked, and a no takes the mark
+  back.
+
+  **The mark is read back.** Revit gives nothing back when it draws one, so the
+  view is asked for its reference marks before and after; one that does not open
+  the view named is taken back, an elevation's mark with it.
+
+  Which way a reference elevation's arrow points is not chosen here: Revit's
+  reference does not say which side is which. The answer says so.
+
+  ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    # section, callout or elevation.
+    - name: kind
+      type: string
+      source: request
+    # The view the mark is drawn in.
+    - name: parentView
+      type: View
+      source: request
+    # The view the mark opens. It must be in this project already.
+    - name: referencedView
+      type: View
+      source: request
+    # In MILLIMETRES, "12000,4500,0": the section line's head, one corner of the
+    # callout, or where the elevation mark goes.
+    - name: start
+      type: string
+      source: request
+    # In MILLIMETRES: the section line's tail, or the callout's opposite corner.
+    # Not used for an elevation. Two points that would be under 1 mm apart on the
+    # sheet are refused: metres were typed.
+    - name: end
+      type: string
+      source: request
+      optional: true
+      absent: ""
+  provides:
+    - name: created
+      # The reference mark, one id.
+      role: result
+      type: IList<ElementId>
+    - name: placed
+      # One sentence: the mark, the view it is in and the view it opens, read back.
+      role: accounting
+      type: string
+    - name: refused
+      # Why nothing was drawn. Empty otherwise.
+      role: accounting
+      type: string
+
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. `ViewSection.CreateReferenceSection`,
+  `CreateReferenceCallout`, `ElevationMarker.CreateReferenceElevationMarker`,
+  `CreateReferenceElevation`, `View.GetReferenceSections`, `GetReferenceCallouts`,
+  `GetReferenceElevations` and `ReferenceableViewUtils.GetReferencedViewId` are in
+  the 2020, 2024, 2026 and 2027 references with the same arguments. Not tested in
+  Revit on any release.
+
+# WHY A NEW CARD (issue #2220). Compared with CREATE_CALLOUT (its viewName names the
+# NEW view, so an existing one would have two meanings), CREATE_SECTION_VIEW (cuts
+# through elements, no points and no view to open), CREATE_WALL_ELEVATION and
+# CREATE_ROOM_ELEVATIONS (make views), and REPOINT_VIEW_REFERENCE (changes what an
+# EXISTING mark opens). The three kinds are one card because the inputs are one:
+# where the mark goes, and the view it opens.
+#
+# ROUTING
+#
+#   "reference section to this drafting view" -> here
+#   "create a section through this"           -> CREATE_SECTION_VIEW
+#   "create a callout"                        -> CREATE_CALLOUT
+#   "make these section marks open the new views" -> REPOINT_VIEW_REFERENCE
+#   "what view does this section open"        -> REPORT_VIEW_REFERENCES
+#   "create a drafting view"                  -> CREATE_DRAFTING_VIEW
+
+utterances:
+  - create a reference section that points to an existing drafting view
+  - make a reference callout to this drafting view
+  - place a reference elevation that points to an existing elevation
+  - draw a section that references another view
+  - draw a callout with reference other view ticked
+  - mark this typical detail on the plan with a reference callout

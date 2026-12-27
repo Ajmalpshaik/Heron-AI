@@ -142,3 +142,6 @@ utterances:
   # A name in quotes stays in the ranking only where a card writes it, and no
   # card wrote this one.
   - untick Crop Region Visible on these views
+  # ADDED 2026-12-27 (issue #2191): ROTATE_VIEW_CROP names a view's crop region
+  # too, and "turn off" beside it reached that card.
+  - turn off the crop region of this view
