@@ -489,10 +489,12 @@ READS = [
     ("does this pipe type use tees or taps", "REPORT_ROUTING_PREFERENCES"),
     ("do these pipes branch with tees or with taps", "REPORT_ROUTING_PREFERENCES"),
     # Issue #2303: each reached a write, by the words between the quotes -
-    # DELETE_ELEMENTS, REMOVE_MEP_INSULATION, CENTER_VIEWPORTS_ON_SHEETS and
-    # APPLY_VIEW_TEMPLATE.
-    ('is there a view called "Delete Later"', "FIND_VIEWS"),
+    # MOVE_ELEMENTS, REMOVE_MEP_INSULATION, DELETE_ELEMENTS,
+    # CENTER_VIEWPORTS_ON_SHEETS and APPLY_VIEW_TEMPLATE.
+    # The first two by the quote rule alone: no card line was added for them.
+    ('find the view named "move this duct"', "FIND_VIEWS"),
     ('select the ducts whose Comments say "remove insulation"', "SELECT_BY_PARAMETER_VALUE"),
+    ('is there a view called "Delete Later"', "FIND_VIEWS"),
     ('what is on the sheet "move this duct"', "LIST_VIEWS_ON_SHEET"),
     ('which views use the view template "Riser 3 Rooms"', "FIND_VIEWS"),
     # And what is left once the quoted words are out must not reach a write
