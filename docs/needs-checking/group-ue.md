@@ -13,9 +13,10 @@
 
 **Why:** pull requests [#2270](https://github.com/Ajmalpshaik/Heron-AI/pull/2270), [#2281](https://github.com/Ajmalpshaik/Heron-AI/pull/2281),
 [#2284](https://github.com/Ajmalpshaik/Heron-AI/pull/2284), [#2285](https://github.com/Ajmalpshaik/Heron-AI/pull/2285), [#2286](https://github.com/Ajmalpshaik/Heron-AI/pull/2286),
-[#2293](https://github.com/Ajmalpshaik/Heron-AI/pull/2293), [#2294](https://github.com/Ajmalpshaik/Heron-AI/pull/2294) and
-[#2296](https://github.com/Ajmalpshaik/Heron-AI/pull/2296) were merged after [Group UC](group-uc.md) was written. What they changed in a check that
-is already in Group UC is in that row: UC7, UC8, UC28, UC37, UC41 and UC76.
+[#2293](https://github.com/Ajmalpshaik/Heron-AI/pull/2293), [#2294](https://github.com/Ajmalpshaik/Heron-AI/pull/2294),
+[#2296](https://github.com/Ajmalpshaik/Heron-AI/pull/2296), [#2299](https://github.com/Ajmalpshaik/Heron-AI/pull/2299), [#2301](https://github.com/Ajmalpshaik/Heron-AI/pull/2301) and
+[#2302](https://github.com/Ajmalpshaik/Heron-AI/pull/2302) were merged after [Group UC](group-uc.md) was written. What they changed in a check that
+is already in Group UC is in that row: UC7, UC8, UC28, UC30, UC37, UC41 and UC76.
 
 **What has been checked, and where:** without Revit only. The code compiles, the suites named in the rows run its rules, and the
 windows were drawn on Windows outside Revit. **Nothing here has run in Revit, and nothing here is a proof.**
@@ -38,7 +39,7 @@ Changes off. [Group UB](group-ub.md) comes before any delete.
 | **UE8** | **A command saved again while it is open.** Open a saved command and type a value. The chat saves the same command with one more question. Then it is saved with nothing changed | The new question appears, the typed value stays, and Run uses both. Saved unchanged: the typing is not disturbed. |
 | **UE9** | **Narrow panes.** Dock Commands and Activity as narrow as they go | The words beside CHANGES wrap, the scroll bar is thin, and Select, Zoom and Undo show the ring. |
 | | *A tool that says no* | |
-| **UE10** | **Find Duplicates with a tolerance of 600 mm** | *refused: ...* in the tool's own words, the banner *The tool refused - see the chat*, nothing kept, and the gap report counts it as declined, not as a crash. |
+| **UE10** | **Find Duplicates with a tolerance of 600 mm.** Then `CREATE_MEP_RUNS` with a round duct type and a run of one point, `d250: 0,0,2700` ([row 5b-2374](../fragment-issues/row-5b-2374.md)) | *refused: ...* in the tool's own words, the banner *The tool refused - see the chat*, nothing kept, and the gap report counts it as declined, not as a crash. The same for the run: it names run 1, says that a run needs at least two points, and nothing is drawn. |
 | **UE11** | **A real crash.** A small tool of your own that divides by zero | **Must not change:** it still says *threw while running*, and the gap report counts it. |
 | **UE12** | **A tool that presses a button.** A small tool that looks up Revit's `ID_VIEW_ZOOM_FIT` and posts it; then the same with the id of the Heron button | First: it runs. **Must refuse:** the second is refused before anything is pressed, and nothing connects. |
 | **UE13** | **Heron's own Undo**, and `open-render-dialog` | Both work as before. |
@@ -64,7 +65,13 @@ Changes off. [Group UB](group-ub.md) comes before any delete.
 | **UE29** | **Ten different tools** ([row 5b-1110](../fragment-issues/section-5b-rows-1101-1125.md)). *Revit 2020 or 2024, and one of 2025 to 2027.* Read the line the add-in's log writes for each job (PC4 in [Group PC](group-pc.md)). Then two of the ten again | The memory added by each new tool is far below the 208 to 235 MB of before, and the two run again give the same answers. The log has no line that says Heron keeps compiled tools whole in memory. If it has one, write down the compiler it names: then the memory does not fall on that Revit. **Must refuse:** a tool that does not compile still says so. |
 | **UE30** | **A tool with an optional view**: with the view given, then without | Both answers are right, and the second run's line says 0 compiled scripts added. |
 | | *Tools, from the later requests* | |
-| **UE31** | **The three fabrication tools** ([row 5b-2352](../fragment-issues/row-5b-2352.md)): Design to Fabrication, the PCF export and the connection check. *The oldest and the newest Revit there is, with a fabrication service loaded* | They run and answer as before. **Must refuse:** an ordinary pipe given to the PCF export. |
+| **UE31** | **The four fabrication tools** ([row 5b-2352](../fragment-issues/row-5b-2352.md)): Design to Fabrication, the PCF export, the connection check, and Change Fabrication Service Size version 2 - first another loaded service, then another size of the straights, arranged as in [Group MH](group-mh.md). *The oldest and the newest Revit there is, with a fabrication service loaded* | They run and answer as before; each part reads back on the new service, then at the new size. **Must refuse:** an ordinary pipe given to the PCF export; a service that is not loaded - nothing changes and the loaded ones are listed. |
 | **UE32** | **The material of each form** (#2210). `REPORT_FAMILY_FORMS` in a family with four forms: a solid By Category, one with a named material, one linked to a material parameter, and a void. Then change the material of the current type | Each solid's line gives its material, and the third names the parameter it is linked to. After the change only that one is different. The void's line has no word about a material. |
+| | *Which model an answer comes from, what UE19 to UE24 leave out* ([row 5b-2389](../fragment-issues/row-5b-2389.md)) | |
+| **UE33** | **What goes by the view on the screen.** In the Companion, load the settings of the open view and colour the open view: with the chat's model in front, then with another one in front. Then Select by Category with that other one in front, and look at Heron's banner in Revit | With its own model in front both work. **Must refuse:** both, with another model in front, and nothing is coloured there. The banner says *Bring that model to the front first*, not that the model is not open. |
+| **UE34** | **A copy of the project in front.** *Revit 2024 or later.* The chat works on a saved project; open a copy of its file too. Ask for sheets with both open and the copy in front, then with the first one closed. Then ask for a change | Both open: the sheets of the chat's own file. The first one closed: the copy answers, because a copy carries the same id; that was so before. **Must refuse:** the change, with *No open model saved at*. |
+| **UE35** | **An older add-in with this chat.** *Before the new add-in is installed, or on a test PC with 0.5.0.* Two projects open: ask for sheets with the chat's model in front, then with the other one in front | The first answers. **Must refuse:** the second, as before; it is never shown as the chat's model. |
+| | *On the Windows PC, nothing run in a model* | |
+| **UE36** | **Two saved proving jobs** ([row 5b-2350](../fragment-issues/row-5b-2350.md)): `python tools/batch-prove.py <file> --dry-run` on `tools/jobs/create-wall-elevation-2026-10-14.yaml` and on `tools/jobs/snowdon-flow-direction.yaml`. A dry run only asks a connected Revit whether it is there | Each says `WOULD RUN`, with the live set-up step in the command it shows. If one is refused, write down its reason. **Must refuse:** nothing is run or changed in Revit. |
 
 Nothing here signs or promotes anything.
