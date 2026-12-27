@@ -613,5 +613,4 @@ utterances:
   - set this connector's parameter by its id
   # ADDED 2026-12-27 (row 5b-2251, version 12).
   - set one connector of this family to In and the other to Out in one go
-  - give each connector of this family its own flow direction
   - set the flow direction of the connectors in this family

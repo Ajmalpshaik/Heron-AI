@@ -306,7 +306,8 @@ Func<string, string> profiled = text => formAndProfiles(text).Item1 + "/" + form
 
 
 def fragment(card):
-    return REGION.read(os.path.join(REGION.ROOT, "brain", "fragments", card, "impl", "any", "fragment.cs"))
+    path = os.path.join(REGION.ROOT, "brain", "fragments", card, "impl", "any", "fragment.cs")
+    return REGION.read(path) if os.path.exists(path) else ""
 
 
 def main():
