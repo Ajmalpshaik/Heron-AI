@@ -47,11 +47,14 @@ tests hold, and nothing else is known of the repairs but what the results at the
 |---|---|---|
 | UK1 | A spare, then a space, put in slot 9 and taken out | All four KEPT. Revit took a **locked** spare and a locked space out as they stood, with no unlock. The Undo was not looked at |
 | UK2 | The spare in slot 9 moved to slot 11, which was empty | **ROLLED BACK**: Revit would not move it while it was locked, and the unlock had been compiled on no release (row 5b-2435, repaired since). **Run again after the repair: KEPT**, and the spare then taken out of slot 11 |
-| UK3 | *unlock* and *lock* on the spare in slot 11, after the repair | Both KEPT. A second *unlock*: ROLLED BACK and an empty report; the report is repaired since. **A real circuit, locked or not: NOT RUN** |
+| UK3 | *unlock* and *lock* on the spare in slot 11, after the repair | Both KEPT. A second *unlock* and a second *lock*: ROLLED BACK, with *NOTHING CHANGED, SO NOTHING WAS KEPT*, and the report says *was unlocked already, left as it is*, or *locked*. As asked. **A real circuit, locked or not: NOT RUN** |
 | UK4 | A name no panel has, with one panel's name blank | Refused: *none that carries a name*, and the one panel with a schedule and no name, by its id. As asked |
 | UK5 | *always*, *straight*, *yes*, *no* on one element | REFUSED with nothing tagged; a leader; a leader; none. As asked |
 | UK6 | The building type and the duct separator, already so, then another | NOTHING CHANGED, then KEPT, on both cards. As asked |
 | UK7 | The tag's own plan in front, then another | *Has no extent in the plan* both times; the wall beside it pictured both times. `REPORT_BOUNDING_BOX` finds no box on the tag. A tag with no text: NOT RUN |
-| UK10 | One *Generic - 150mm* wall | *Slanted* and *Vertical* KEPT; *sloping* and *Tapered* refused, naming those two, the only ones that wall has; the location line KEPT. As asked. The reply still printed the colour list, repaired since |
+| UK10 | One *Generic - 150mm* wall | *Slanted* and *Vertical* KEPT; *sloping* and *Tapered* refused, naming those two, the only ones that wall has; the location line KEPT. As asked. The reply prints no colour list |
+| UK8 | `ATTACH_WALLS`, `CREATE_RADIAL_DIMENSION`, `SET_SHEET_COLLECTION`, `RUN_HEATING_COOLING_LOADS`, and tools that work on 2024 | The first three *needs Revit 2025 or later*, the last *2027 or later*, *this is Revit 2024. Nothing was sent*, each NOT RUN. The others ran as before. `revit_read` and `revit_show` refused `ATTACH_WALLS` for changing the model, before its release was asked. **NOT RUN:** a reading tool that starts at 2025, and a second Revit open beside it |
+| UK9 | A map typed for `SHOW_ANALYSIS_HEATMAP`; `GROUP_AND_COUNT` with nothing before it | Both *'values' cannot be typed*; the first that no tool that only reads leaves it, the second names `READ_ELEMENT_PARAMETERS`. No word on element ids. As asked |
+| UK11 | The project where version 3 printed a number | *folders Discipline > Family and Type*; the sheets *(none - a flat list)*. As asked. **Another browser organisation: NOT RUN** |
 
 Nothing here signs or promotes anything.
