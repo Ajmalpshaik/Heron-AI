@@ -14,49 +14,64 @@ source: OFFICIAL
 risk: READ
 
 purpose: >
-  Answers "which sheets" for everything that acts on sheets - renumbering,
-  revisions, placing views, batch export to PDF or DWG. The sheet half of the
-  spine FIND_VIEWS is the view half of (D-45).
+  Finds sheets by sheet number or by sheet name, and says whether there is one
+  of that name - "the M-series", "the ground floor sheets", a sheet named in
+  full. Each is read back as the drawing list has it: number, name and how many
+  views it holds, EMPTY for none. Also the sheets of one issue, by a revision's
+  number, description or date, and a typed list of numbers matched whole.
+  Placeholder sheets are listed apart: they can hold no view. A sheet view
+  template is not a sheet. A sheet list schedule is found with the views, not
+  here. It only reads.
 
-  Matches on EITHER the sheet number or the sheet name, because both are what
-  people say. "The M-series" is a number; "the ground floor sheets" is a name.
-  A filter that only reads the number answers half the requests and returns a
-  confident zero for the other half.
-
-  PLACEHOLDER SHEETS ARE RETURNED, AND REPORTED SEPARATELY BY ID. A placeholder
-  is a real sheet with a number and a name, carrying no titleblock, that cannot
-  hold a view. The two things that act on sheets want opposite treatment: a
-  renumbering or revision job MUST see them or it silently renumbers some of the
-  set, while placing a viewport or exporting to PDF cannot use one at all.
-
-  Silent omission is the worse failure of the two, so nothing is dropped here -
-  the ids are handed over and the action decides.
-
-  **"THE DRAWING LIST" IS AMBIGUOUS AND BOTH ANSWERS ARE RIGHT.** In Revit a
-  sheet list IS a schedule, so that sentence can mean either the sheets
-  themselves or the schedule that lists them:
-
-  | What you meant | Use |
-  |---|---|
-  | The sheets — to place views on, renumber, export | **this fragment** |
-  | The schedule that lists them — to add a column, export to CSV | `FIND_VIEWS`, viewType Schedule |
-
-  `FIND_VIEWS` carries the same table, identically. An action that excludes them
-  does so visibly; a filter that had already removed them would leave a
-  renumbering job reporting success over an incomplete set, which is this
-  repository's defining failure and the reason FIND_VIEWS counts what it skips.
-
-  **VERSION 2 reads each sheet back as the drawing list.** One `findings` row
-  per sheet - its number, its name and how many views are on it - with EMPTY
-  on a sheet that holds none and PLACEHOLDER on one that cannot. A sheet VIEW
-  TEMPLATE is not a sheet and is left out.
-
-  **VERSION 3 picks the sheets of an issue.** By one revision - its Seq., its
-  description or its date - carried ANYWHERE on the sheet, not only as the
-  latest; a description that fits two revisions is refused and both are named.
-  And by a typed list of sheet numbers matched WHOLE: "179, 180" never picks
-  1790, where the part-match above would. Numbers that name no sheet, listed
-  sheets without the revision and sheets Revit would not read are each said.
+# PURPOSE AS IT READ UNTIL 2026-12-27, kept word for word as the record (row
+# 5b-2402, issue #2320). The search reads every word of a purpose, and in this
+# one the sheet and its name were a few words in some four hundred: "is there a
+# sheet named ..." reached SET_SHEET_COLLECTION, a write. Nothing the card does
+# changed; only where its notes live.
+#
+#   Answers "which sheets" for everything that acts on sheets - renumbering,
+#   revisions, placing views, batch export to PDF or DWG. The sheet half of the
+#   spine FIND_VIEWS is the view half of (D-45).
+#
+#   Matches on EITHER the sheet number or the sheet name, because both are what
+#   people say. "The M-series" is a number; "the ground floor sheets" is a name.
+#   A filter that only reads the number answers half the requests and returns a
+#   confident zero for the other half.
+#
+#   PLACEHOLDER SHEETS ARE RETURNED, AND REPORTED SEPARATELY BY ID. A placeholder
+#   is a real sheet with a number and a name, carrying no titleblock, that cannot
+#   hold a view. The two things that act on sheets want opposite treatment: a
+#   renumbering or revision job MUST see them or it silently renumbers some of the
+#   set, while placing a viewport or exporting to PDF cannot use one at all.
+#
+#   Silent omission is the worse failure of the two, so nothing is dropped here -
+#   the ids are handed over and the action decides.
+#
+#   **"THE DRAWING LIST" IS AMBIGUOUS AND BOTH ANSWERS ARE RIGHT.** In Revit a
+#   sheet list IS a schedule, so that sentence can mean either the sheets
+#   themselves or the schedule that lists them:
+#
+#   | What you meant | Use |
+#   |---|---|
+#   | The sheets — to place views on, renumber, export | **this fragment** |
+#   | The schedule that lists them — to add a column, export to CSV | `FIND_VIEWS`, viewType Schedule |
+#
+#   `FIND_VIEWS` carries the same table, identically. An action that excludes them
+#   does so visibly; a filter that had already removed them would leave a
+#   renumbering job reporting success over an incomplete set, which is this
+#   repository's defining failure and the reason FIND_VIEWS counts what it skips.
+#
+#   **VERSION 2 reads each sheet back as the drawing list.** One `findings` row
+#   per sheet - its number, its name and how many views are on it - with EMPTY
+#   on a sheet that holds none and PLACEHOLDER on one that cannot. A sheet VIEW
+#   TEMPLATE is not a sheet and is left out.
+#
+#   **VERSION 3 picks the sheets of an issue.** By one revision - its Seq., its
+#   description or its date - carried ANYWHERE on the sheet, not only as the
+#   latest; a description that fits two revisions is refused and both are named.
+#   And by a typed list of sheet numbers matched WHOLE: "179, 180" never picks
+#   1790, where the part-match above would. Numbers that name no sheet, listed
+#   sheets without the revision and sheets Revit would not read are each said.
 
 contract:
   needs:

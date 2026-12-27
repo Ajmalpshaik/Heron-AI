@@ -41,7 +41,7 @@ A round of repairs to faults that people and earlier checks had filed, with a fe
 2024 on 26 and 27 December**; Groups [UB](docs/needs-checking/group-ub.md), [UC](docs/needs-checking/group-uc.md) and
 [UE](docs/needs-checking/group-ue.md) hold what was seen and what is still owed. Those runs prove no tool. **Not run in Revit:** any
 other release than 2024, a shared model, and what was merged after those runs: the two lines below on what nobody can pick by
-hand and on Zoom, the one on the report of family size tables, and the two on a refused formula and a refused size table. The installer's checks are
+hand and on Zoom, the one on the report of family size tables, the two on a refused formula and a refused size table, and the one on naming the step before. The installer's checks are
 [Group UD](docs/needs-checking/group-ud.md). A tool whose code moved is DRAFT again and still runs.
 
 **Installing and removing**
@@ -138,6 +138,8 @@ hand and on Zoom, the one on the report of family size tables, and the two on a 
 - **When a size table import is refused**, the reply and the run record say REFUSED, with the reason, whether or not the family had a
   table. So do a new pipe segment, dimensions on rooms, flips and a snap to a grid that could not be done as asked.
 - **A tool can no longer press Heron's own ribbon button.** Revit's commands and other add-ins' buttons work as before.
+- **When one step works on what the step before it found**, the chat can name that step by the tool's own name, such as `FIND_VIEWS`.
+  Before, only `find-views` was taken and the call had to be sent again. A step that is not the one named is still refused.
 - **A lookup that has to wait** no longer says the chat is just starting when it is not.
 - **The gap report** no longer counts a refusal as a fault in Heron, whether Revit or Heron said no. It and `heron_diagnose` may
   show a warning they did not show before: about 20 codes that nothing sorted are now sorted as faults or as not sure. The
@@ -237,6 +239,9 @@ hand and on Zoom, the one on the report of family size tables, and the two on a 
     name in quotes now find a wrong tool, and are on the open list.
   - *Change these walls to another type* finds the tool that changes a type, *use tees not taps for this pipe type* the one that
     sets the routing, and *turn off "Crop Region Visible"* the one that has that setting.
+  - *Is there a sheet named ...*, *pick the walls* (or the pipes) *with the Comments ...* and *put ... into the Mark of the selected
+    doors* find the right tool, and so does *count all elements in the model by category*. Asking how a link is displayed, how many
+    systems there are or which families are loaded finds a report, not a tool that changes the model.
 - **Eleven sentences that sounded like the whole model** but worked only on your selection no longer start a tool by themselves.
   The tools now say that they work on what is selected.
 - **What Heron says about its switches and about Ctrl+Z:** the Group Policy text and Heron's explanations say that your own

@@ -1818,7 +1818,7 @@ Other ways to ask: *"why will the filter not take this parameter"* · *"can this
 
 **What it does:** how each view displays a linked model - by host view, by linked view or custom.
 
-Lists the views that show a Revit link By Linked View or Custom rather than By Host View, and the linked view each borrows - the Revit Links tab of Visibility/Graphics across every view.
+Says how a Revit link is displayed in each view, as the Revit Links tab of Visibility/Graphics has it: lists the views that show the link By Linked View or Custom rather than By Host View, and the linked view each one borrows.
 
 | | |
 |---|---|

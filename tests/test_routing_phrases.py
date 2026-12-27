@@ -321,6 +321,14 @@ CHANGES = [
     # Right on main too, and held: a name of Revit's own in quotes still counts.
     ('untick "Room Bounding" on the structural link', "SET_LINK_ROOM_BOUNDING",
      "issue #2303: the quoted words are the job"),
+    # 2026-12-27, frozen first in routing-sentences-2026-12-27-words3.yaml and
+    # declared on no card.
+    ('put "check pipe slope on site" into the Mark of the selected doors',
+     "WRITE_ELEMENT_PARAMETERS", "5b-2402, issue #2320: answered PLACE_HOSTED_FAMILY"),
+    # Right on main too, and held: SELECT_BY_PARAMETER_VALUE's new words took it
+    # until WRITE_ELEMENT_PARAMETERS had a line about the Comments beside them.
+    ('set the Comments of the selected ducts to "Insulate before ceiling"', "WRITE_ELEMENT_PARAMETERS",
+     "5b-2402: the write beside the new words of the select"),
 ]
 
 _WORDS = "2026-12-26: a read on main b508d5c6, a write once the write beside it was reworded"
@@ -417,6 +425,14 @@ QUESTIONS = [
     ("which rooms are called Store", "5b-2189: answered PLACE_ROOMS"),
     ("list the rooms that have no name", "5b-2189: answered CENTER_ROOM_TAGS"),
     ("what is room 101 called", "5b-2189: answered DIMENSION_ROOMS"),
+    # 5b-2349 (issue #956), 2026-12-27: declared on no card. The whole model's
+    # systems and families are the fixed reads revit_systems and revit_families,
+    # which the search does not hold, so what is held is that no change answers.
+    ("how many systems are there", "5b-2349: answered RUN_SYSTEMS_ANALYSIS"),
+    ("list the loaded families", "5b-2349: answered SET_FAMILY_SWEEP_PROFILE"),
+    ("which diffusers are on the wrong air system",
+     "5b-2349: right on main, and CREATE_MEP_SYSTEM with the new line of READ_MEP_SYSTEM "
+     "under its old, longer purpose"),
 ]
 
 # A GUARD THE OWNER CLOSED AS BY DESIGN, printed NOT ASKED and never counted
@@ -511,6 +527,22 @@ READS = [
     # And what is left once the quoted words are out must not reach a write
     # either: EXPORT_PARAMETERS_TO_CSV, before the card said it.
     ('which elements have the Comments "move this duct"', "SELECT_BY_PARAMETER_VALUE"),
+    # 2026-12-27, rows 5b-2402 and 5b-2349 and issue #2147, frozen first in
+    # routing-sentences-2026-12-27-words3.yaml. On main ba438924 they answered
+    # SET_SHEET_COLLECTION, ATTACH_WALLS, CAP_OPEN_PIPE_ENDS and
+    # SET_LINK_DISPLAY, all writes, and FILTER_ELEMENTS_BY_CATEGORY.
+    ('is there a sheet named "Riser 3 Rooms"', "FIND_SHEETS"),
+    ('pick the walls with the Comments "move this duct"', "SELECT_BY_PARAMETER_VALUE"),
+    ("pick the pipes with the Comments 'rotate valve'", "SELECT_BY_PARAMETER_VALUE"),
+    ("how is the link displayed in this view", "REPORT_LINKED_VIEW_USAGE"),
+    ("count all elements in the model by category", "REPORT_MODEL_DASHBOARD"),
+    # Right on main too, and held: the new words above moved each of them in a
+    # trial, until a line beside them held it.
+    ("select grid line 4 by its name", "SELECT_BY_PARAMETER_VALUE"),
+    ("select the level named Level 4", "SELECT_BY_PARAMETER_VALUE"),
+    ("select level 2", "SELECT_BY_PARAMETER_VALUE"),
+    ("select all walls of type Curtain Wall", "SELECT_BY_PARAMETER_VALUE"),
+    ("which sheets show these dampers", "FIND_VIEWS_SHOWING_ELEMENT"),
 ]
 
 NO_TOOL = []
