@@ -37,7 +37,9 @@ moved the wanted way and none the wrong way. **Nothing here has run in Revit.**
 **Where:** any release, the add-in from `main` once this merges (`python tools/heron-ready.py`). A **scratch copy**
 of any project - never a working model. Both cards are READ and open no transaction. Job file:
 [`tools/jobs/datum-extents-material-users-2026-12-03.yaml`](../../tools/jobs/datum-extents-material-users-2026-12-03.yaml)
-- fill in the grid ids and the section name once RT1's arrangement is made.
+- it holds the material read's job; the grid read's job had blanks for two grid ids and a section, RT1 and RT2 were
+run without it, and it is kept in
+[`tools/jobs/archive/jobs-that-cannot-run-2026-12-27.yaml`](../../tools/jobs/archive/jobs-that-cannot-run-2026-12-27.yaml).
 
 | ID | Do this | Pass looks like |
 |---|---|---|

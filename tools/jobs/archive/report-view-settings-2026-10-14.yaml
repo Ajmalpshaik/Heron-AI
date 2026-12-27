@@ -1,3 +1,4 @@
+# In archive/ since 2026-12-27 (row 5b-2219): its sheet name was never filled in, and nothing is owed on it.
 # RETIRED 2026-12-09 (row 5b-2198): report-view-settings is PROVEN, so a plain run of this file
 # says ALREADY and sends nothing. EC14 is settled by the card's proof; its second half is by hand, in the Ready to run block of docs/needs-checking/group-ec.md.
 #
@@ -5,8 +6,8 @@
 # written 2026-10-14 - NEEDS-CHECKING Group EC, row EC14. NOT RUN - written in
 # a cloud session with no Revit.
 #
-#     python tools/batch-prove.py tools/jobs/report-view-settings-2026-10-14.yaml --dry-run
-#     python tools/batch-prove.py tools/jobs/report-view-settings-2026-10-14.yaml
+#     python tools/batch-prove.py tools/jobs/archive/report-view-settings-2026-10-14.yaml --dry-run
+#     python tools/batch-prove.py tools/jobs/archive/report-view-settings-2026-10-14.yaml
 #
 # READ: nothing is changed, so no transaction and no write switch.
 #

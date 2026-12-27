@@ -28,7 +28,9 @@ what is not known, is [FRAGMENT-ISSUES rows 5b-1497 and 5b-1498](../fragment-iss
 **What is done and what is not.** Both cards compile on all eight releases, 2020 to 2027, with the whole library
 (`tools/check-fragments-compile.py`, 2026-11-11, the owner's PC). **Nothing here has run in Revit.** The batch
 half is [`tools/jobs/family-2d-link-angle-ne-2026-11-11.yaml`](../../tools/jobs/family-2d-link-angle-ne-2026-11-11.yaml),
-read back by `--dry-run` as 9 WOULD RUN; its ids are placeholders NE0 fills in. Each job writes its run record to
+read back by `--dry-run` as 9 WOULD RUN; three of them held blanks for the ids of NE0, and since 2026-12-27 those
+three (NE1, NE2, NE3) are in [`tools/jobs/archive/jobs-that-cannot-run-2026-12-27.yaml`](../../tools/jobs/archive/jobs-that-cannot-run-2026-12-27.yaml),
+which no run names: NE1 and NE2 passed, and NE3's last leg has its own command below. Each job writes its run record to
 one file per fragment, so run them one at a time (or read each record before the next) when they are run.
 
 **The model - a SAVED scratch family, never the owner's own families** (not the KDF diffuser, not
@@ -54,7 +56,7 @@ region "polygon 300,80 600,0 300,-80" (`DRAW_FAMILY_FILLED_REGION`) and a model 
 the origin to about X 600, Y 346 (30 degrees from "Center (Front/Back)"), named "Arrow Slope" in Properties, not
 pinned; and a second, from the origin to about X 580, Y -155 (-15 degrees), named "Arrow Low", not pinned, with an
 Angle "Spread Angle" = 45. Record the UniqueId of the extrusion, the symbolic line, the detail line, the filled region, the model
-text, "Box Left" and the level "Ref. Level", and write them into the job file - the connector is named by category. Save.
+text, "Box Left" and the level "Ref. Level", and write them down - the connector is named by category. Save.
 
 | # | Run | Look for |
 |---|---|---|

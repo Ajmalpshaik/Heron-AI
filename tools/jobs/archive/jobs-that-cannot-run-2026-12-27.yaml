@@ -1,0 +1,198 @@
+# Jobs that can never run as they are written, kept as the record of their round.
+#
+# NO RUN NAMES THIS FILE. `batch-prove` refuses every job here, or says ALREADY where the card is proven.
+# Each job was cut whole from the file named above it on 2026-12-27 (rows 5b-2219 and 5b-2350, issue #1911):
+# it holds a blank that only a model could fill, or it is arranged by a retired card that no live card
+# replaces with the same values. No value was made up. The one thing added is the `in:`, `write:` and
+# `setup:` a job took from its own file's defaults. Nothing was run in Revit.
+#
+# To prove one of these cards again, write a NEW job with the model's own values.
+
+model: "the scratch models of each round - the comment above each job names its file"
+
+jobs:
+  # --- from datum-extents-material-users-2026-12-03.yaml
+  - fragment: report-datum-extents
+    expect: twoD
+    setup: [filter-elements-by-id, set-selection]
+    setup-set: {elementIds: "<grid A id>, <grid B id>"}
+    negative-setup-set: {elementIds: "<grid A id>, <grid B id>"}
+    set: {view: "Level 1"}
+    negative-set:
+      # The SAME grids, a DIFFERENT VIEW where nothing was set 2D: twoD must
+      # come back 0, because a 2D end belongs to the one view it was set in.
+      view: "<a section grid A crosses>"
+
+  # --- from family-2d-link-angle-ne-2026-11-11.yaml
+  # NE1 - version 3's positive and negative, re-proved: a form by id.
+  - fragment: link-family-parameter
+    in: "Heron Link Angle Test"
+    write: true
+    expect: changed
+    set:
+      forms: "<NE0: the extrusion's UniqueId>"
+      links: "Visible=Show Handle"
+    negative-set:
+      forms: "<NE0: the extrusion's UniqueId>, <NE0: reference plane Box Left's UniqueId>"
+      links: "Visible=Show Handle"
+    note: >
+      NE1. Positive: changed 1, matched 1, linkReport "Extrusion id N:
+      Visible not linked -> Show Handle". Negative: refused naming Box Left as
+      none of the kinds linked by id, and the extrusion NOT linked either.
+
+  # NE2 - the new ability: a symbolic line and a filled region.
+  - fragment: link-family-parameter
+    in: "Heron Link Angle Test"
+    write: true
+    expect: changed
+    set:
+      forms: "<NE0: the symbolic line's UniqueId>, <NE0: the filled region's UniqueId>"
+      links: "Visible=Show Arrow"
+    negative-set:
+      forms: "<NE0: the symbolic line's UniqueId>"
+      links: "Visible=Arrow Length"
+    note: >
+      NE2. Positive: changed 2, "Symbolic Line id N: Visible not linked ->
+      Show Arrow || Filled Region id M: ...". Negative: Arrow Length is a
+      LENGTH - refused naming both kinds, nothing linked.
+
+  # NE3 - the new ability: a detail line and model text.
+  - fragment: link-family-parameter
+    in: "Heron Link Angle Test"
+    write: true
+    expect: changed
+    set:
+      forms: "<NE0: the detail line's UniqueId>, <NE0: the model text's UniqueId>"
+      links: "Visible=Show Arrow"
+    negative-set:
+      forms: "<NE0: the symbolic line's UniqueId>, <NE0: level Ref. Level's UniqueId>"
+      links: "Visible=Show Arrow"
+    note: >
+      NE3. Positive: changed 2, "Detail Line id N" and "Model Text id M".
+      Negative: the level refused by name, the symbolic line NOT linked.
+
+  # --- from offset-insert-views-systems-analysis-mo-2026-11-03.yaml
+  - fragment: insert-views-from-file
+    write: true
+    setup: []
+    in: "Heron MO Insert"
+    expect: newViews
+    set:
+      filePath: "C:/Users/<you>/AppData/Local/Temp/heron-work/Heron MO Source.rvt"
+      viewNames: "MO Detail; MO Legend"
+    negative-set:
+      filePath: "C:/Users/<you>/AppData/Local/Temp/heron-work/Heron MO Source.rvt"
+      viewNames: "Level 1"
+    note: >
+      MO3. Write the real path in both before running. RUN THE NEGATIVE
+      FIRST. Negative - "Level 1", a floor plan in the file: newViews empty,
+      notFound "Level 1 (a FloorPlan view, ...)", NOTHING WAS COPIED, Heron
+      MO Source not left open. Positive: newViews 2, copied "MO Detail (4 of
+      4 element(s))" and "MO Legend (2 of 2 element(s))", "the file was
+      closed without saving"; its file time on disk unchanged. RECORD whether
+      the legend component arrived (row 5b-1459). Rolled back.
+
+  # --- from c4-heron-c3-test-2026-09-23.yaml
+  # AJ6. find-clashes is READ, but its second set is `against=selected`, so the
+  # chain puts the six walls into Revit's selection first and then builds the
+  # batch from the chain: --keep-chain makes the fragment take the chain's
+  # `elements` (the batch) while `selected` reads Revit's selection (the walls).
+  #
+  # POSITIVE: Ducts and Model Groups in the plan - the two AJ1 ducts (clear), the
+  # duct pushed through the AJ5 room's west wall (clashing) and group 926493
+  # (Revit's intersection test refuses a group: notChecked, never clear).
+  #
+  # NEGATIVE: Air Terminals in the plan instead - eight diffusers, none of them
+  # touching a wall. Nothing may clash.
+  - fragment: find-clashes
+    write: false
+    keep-chain: true
+    expect: clashing
+    setup:
+      # NOT CHANGED 2026-12-21, so it is refused: both retired steps became ONE card, and one card run twice in
+      # a chain is given the same values twice.
+      - select-by-category-name
+      - set-selection
+      - select-by-categories
+    setup-set:
+      categoryName: Walls
+      categories: "Ducts, Model Groups"
+      inViewOnly: "1 - Mech"
+    negative-setup-set:
+      categoryName: Walls
+      categories: Air Terminals
+      inViewOnly: "1 - Mech"
+    set:
+      against: selected
+    negative-set:
+      against: selected
+
+  # --- from revit2020-scratch-round5-2026-10-18.yaml
+  - fragment: report-mirrored-instances
+    in: "Project2"
+    write: true
+    expect: mirrored
+    # NOT CHANGED 2026-12-21, so it is refused: the live card takes ONE way of naming a category, and here
+    # the chain's `categoryName` and the fragment's own `categories` differ on the negative leg.
+    setup: [select-by-category-name, set-selection, mirror-elements]
+    set: {categoryName: "Furniture", inViewOnly: "FloorPlan: Level 1", planeFrom: "5000,0,0", planeTo: "5000,6000,0", asCopy: false, categories: "Furniture"}
+    negative-set: {categoryName: "Furniture", inViewOnly: "FloorPlan: Level 1", planeFrom: "5000,0,0", planeTo: "5000,6000,0", asCopy: false, categories: "Walls"}
+
+  - fragment: report-areas
+    in: "Project2"
+    write: true
+    # NOT CHANGED 2026-12-27, so it is refused: the two retired steps became CREATE_ROOM_SEPARATION_LINES and
+    # PLACE_ROOMS, and BOTH take a value called `points` - the lines' run in one, the areas' places in the
+    # other - while the steps of a write run on ONE set of values.
+    setup: [create-area-plan, create-area-boundary-lines, place-areas]
+    expect: schemeTotalsM2
+    set: {level: "Level 1", areaSchemeName: "Gross Building", viewName: "Heron Area Plan", areaPlanName: "Heron Area Plan", traceWalls: "outside", loopsMm: "", pointsMm: "2500,3000", names: "Office", numbers: "A1", schemeNameContains: "Gross", listEachArea: true}
+    negative-set: {level: "Level 1", areaSchemeName: "Gross Building", viewName: "Heron Area Plan", areaPlanName: "Heron Area Plan", traceWalls: "outside", loopsMm: "", pointsMm: "2500,3000", names: "Office", numbers: "A1", schemeNameContains: "ZZZ NO SUCH SCHEME", listEachArea: true}
+
+  # --- from revit2020-scratch-round6-2026-10-18.yaml
+  - fragment: report-areas
+    in: "Project2"
+    write: true
+    # NOT CHANGED 2026-12-27, so it is refused: the two retired steps became CREATE_ROOM_SEPARATION_LINES and
+    # PLACE_ROOMS, and BOTH take a value called `points` - the lines' run in one, the areas' places in the
+    # other - while the steps of a write run on ONE set of values.
+    setup:
+    - create-area-plan
+    - create-area-boundary-lines
+    - place-areas
+    expect: schemeTotalsM2
+    set:
+      level: Level 1
+      areaSchemeName: Gross Building
+      viewName: Heron Area Plan
+      areaPlanName: Heron Area Plan
+      traceWalls: outside
+      loopsMm: ''
+      pointsMm: 2500,3000
+      names: Office
+      numbers: A1
+      schemeNameContains: Gross
+      listEachArea: true
+    negative-set:
+      level: Level 1
+      areaSchemeName: Gross Building
+      viewName: Heron Area Plan
+      areaPlanName: Heron Area Plan
+      traceWalls: outside
+      loopsMm: ''
+      pointsMm: 2500,3000
+      names: Office
+      numbers: A1
+      schemeNameContains: ZZZ NO SUCH SCHEME
+      listEachArea: true
+
+  # --- from revit2020-scratch-round7-2026-10-18.yaml
+  - fragment: select-unenclosed-rooms
+    in: "Project1"
+    # NOT CHANGED 2026-12-27, so it is refused: the retired step became PLACE_ROOMS, which must be told the
+    # phase as well, and this job names none - the model's own phase has to be read when a round runs it.
+    setup: [place-room-at-point]
+    write: true
+    expect: elements
+    set: {level: "Level 1", points: "30000,30000,0", asSpace: false, includeRooms: true, includeSpaces: false, includeAreas: false}
+    negative-set: {level: "Level 1", points: "30000,30000,0", asSpace: false, includeRooms: false, includeSpaces: true, includeAreas: false}
