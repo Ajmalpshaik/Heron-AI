@@ -56,6 +56,34 @@ The checks owed are [Group UK](docs/needs-checking/group-uk.md).
   266,000 characters. A table of .NET type names is not printed (#2387).
 - Revit's reason for a refusal is printed without the code's own tail, *Parameter name: desiredViewId* (#2389).
 
+### A refusal says why, 27 December 2026 (partly run on Revit 2024)
+
+Found in a run on Revit 2024. Four of these tools were proved and are DRAFT again until they are proved again. The checks owed are
+[Group UR](docs/needs-checking/group-ur.md); 23 more tools with the same fault are listed in #2424.
+
+- **What a view does not show is no longer counted as missing a tag there** (`FIND_UNTAGGED_ELEMENTS`), nor is a category that is turned off there. Every duct of a model asked
+  about one plan came back as 1,016 without a tag; the ones on other floors are now a number of their own (#2416).
+- **A duct or pipe that is not split says why** (`SPLIT_MEP_RUN`), with its length and the distance asked (#2417).
+- **Spaces with no load are told the one real reason** (`READ_SPACE_LOADS`), once, with the count. Loads never calculated had been
+  read as volumes turned off (#2418).
+- What is handed in to be duplicated and is no view is named, and refused (`DUPLICATE_VIEWS`) (#2419).
+- Spaces nobody gave a zone are counted as in no zone, not in one called *Default* (`COUNT_BY_SPATIAL_CONTAINER`) (#2420).
+- A match word the system search does not know is refused, not answered with 0 (`SELECT_BY_MEP_SYSTEM`) (#2421).
+- **Sheets asked for with no title block are refused, with the title blocks the project has** (`CREATE_SHEETS`) (#2422).
+- **A pipe insulation type on ducts is refused once, before anything is written**, naming the types ducts take
+  (`SET_MEP_INSULATION`) (#2423).
+- **Tagging a full plan reads everything first and stops in time** (`TAG_ELEMENTS_IN_VIEW`). After 30 seconds it keeps what it
+  tagged and says how many are left; the same call again goes on. 191 ducts of one plan took six calls, none tagged twice; the time is
+  Revit's own, up to a second for each tag (#2415).
+- A structural or reinforcement setting that is already so reads NOTHING CHANGED, not KEPT (`SET_STRUCTURAL_SETTINGS`,
+  `SET_REINFORCEMENT_SETTINGS`) (#2429, #2430).
+- **Checking many valves or many units no longer opens the whole model for each one** (`CHECK_VALVE_ACCESSIBILITY`,
+  `CHECK_EQUIPMENT_CLEARANCE`). 126 valves had run past the time limit with no answer; 100 now take 2 seconds (#2431).
+- **Only what the view shows is tagged** (`TAG_ELEMENTS_IN_VIEW`). Given every duct of a model for one plan, it had put tags on ducts of
+  other floors that nobody could see. They are left alone and counted now, and a call where nothing given is shown is refused. The
+  reinforcement symbols (`PLACE_REINFORCEMENT_SYMBOLS`) do the same, not run in Revit yet; six more tools are listed in #2451. A 3D view that is not locked is refused in plain words (#2449).
+- **A tag the view hides counts as a tag** in `FIND_UNTAGGED_ELEMENTS` too, and both tools say how many are hidden (#2450).
+
 ### New view tools and options, 27 December 2026 (partly run on Revit 2024)
 
 Each is DRAFT and says so when it runs. The checks owed are [Group UG](docs/needs-checking/group-ug.md).

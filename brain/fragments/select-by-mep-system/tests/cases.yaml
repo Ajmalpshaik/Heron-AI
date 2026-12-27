@@ -40,6 +40,13 @@ negative:
       refused, and told what the two choices mean. Not a default to either -
       name and type answer different questions and both look plausible
 
+  - given: version 3 (row 5b-2506) - matchOn "classification", systemText "Supply Air"
+    expect: >
+      `refused` names the word, says matchOn knows name and type, and says
+      Revit's System Classification is a third field not read here. Nothing is
+      searched, `elements` is empty, and it is never read as type. Version 2
+      gave a finding and read as an answer. "System Type" typed in full IS type
+
   - given: >
       a model where every duct has a system NAME, matched on TYPE with a string
       that appears in the names but not the types

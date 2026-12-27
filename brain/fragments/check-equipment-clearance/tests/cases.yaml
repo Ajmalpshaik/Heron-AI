@@ -23,6 +23,17 @@ positive:
       "15 thing(s) inside the access zone", twelve named "and 3 more". Version 2
       said 12
 
+  # VERSION 4 (row 5b-2512). RAN on Revit 2024, 2026-12-27, on 12 units, without
+  # and with links: the same text, 4.9 s to 1.5 s and 17.3 s to 0.8 s -
+  # NEEDS-CHECKING Group UR, UR17.
+  - given: >
+      VERSION 4 - every unit of a model, one of them turned off the project axes,
+      with version 3 and then with version 4; once more with includeLinks true
+      and a link placed turned
+    expect: >
+      every line of `findings` and `linkedMatches` the same both times, in less
+      time
+
   # D-59, added 2026-09-28 with version 2. NOT RUN.
   - given: >
       an AHU in this MEP model placed with a linked structural column inside

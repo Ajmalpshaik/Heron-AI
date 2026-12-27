@@ -1,9 +1,9 @@
 // NOT STANDALONE. Assumes `doc`, `matchOn`, `systemText` and `includeLinks`
-// are in scope; leaves `elements`, `withoutSystem`, `findings`,
+// are in scope; leaves `elements`, `withoutSystem`, `findings`, `refused`,
 // `linksSearched` and `linkedMatches` behind.
 //
 // NAME AND TYPE ARE DIFFERENT QUESTIONS AND THE CALLER SAYS WHICH. The type is
-// the classification - Supply Air, Domestic Cold Water, or the project's short
+// the System Type - Supply Air, Domestic Cold Water, or the project's short
 // code. The name is the particular run - SA 1, DXS 2. Several named systems
 // share one type, which is the exact difference somebody is checking.
 //
@@ -88,15 +88,31 @@ if (includeLinks)
 var how = string.IsNullOrEmpty(matchOn) ? "" : matchOn.Trim().ToLowerInvariant();
 var needle = string.IsNullOrEmpty(systemText) ? "" : systemText.Trim();
 
+// VERSION 3 (row 5b-2506). A QUESTION THIS CANNOT ASK IS REFUSED, NOT ANSWERED.
+// "classification" was a finding beside 0 elements and read as an answer. It is
+// Revit's own System Classification, a third field this does not read, so it is
+// refused by name and never taken for the System Type.
+var refused = "";
+if (how == "system name") how = "name";
+if (how == "system type") how = "type";
+
 if (how != "name" && how != "type")
 {
-    findings.Add("Say whether to match the system NAME - one run, like 'DXS 1' - or the system TYPE, "
-        + "the classification every run of that kind shares. Several named systems share one type, so "
-        + "the two answer different questions and neither is a safe guess");
+    refused = (how.Length == 0
+            ? "NOTHING WAS SEARCHED: matchOn was left empty. "
+            : "NOTHING WAS SEARCHED: matchOn '" + matchOn.Trim() + "' is not one of the two words this knows. ")
+        + "Type matchOn=name for the System Name - one run, like 'DXS 1' - or matchOn=type for the System "
+        + "Type every run of that kind shares, like 'Supply Air'. Several named systems share one type, so "
+        + "the two answer different questions and neither is a safe guess"
+        + (how.Contains("classification")
+            ? ". Revit's System Classification is a third field and is not read here"
+            : "");
+    findings.Add(refused);
 }
 else if (needle.Length == 0)
 {
-    findings.Add("No system text was given - say which system name or system type to look for");
+    refused = "NOTHING WAS SEARCHED: systemText was left empty - say which system name or system type to look for";
+    findings.Add(refused);
 }
 else
 {
@@ -156,7 +172,7 @@ else
 
     if (withoutSystem > 0)
         findings.Add("A duct or pipe on no system is usually one that is not actually connected. "
-            + "FIND_SYSTEM_ISLANDS and TRACE_CONNECTIVITY are what diagnose that; it is counted here, "
+            + "TRACE_CONNECTIVITY is what diagnoses that; it is counted here, "
             + "not explained here");
 
     if (leaked > 0)

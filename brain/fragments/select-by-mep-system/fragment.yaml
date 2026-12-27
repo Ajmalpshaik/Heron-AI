@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-SYS-030
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,7 +9,7 @@ semantic-identity: "every duct and pipe on one system, or on one kind of system"
 kind: filter
 domain: revit.mep
 capability: SELECT_BY_MEP_SYSTEM
-version: 2
+version: 3
 source: OFFICIAL
 risk: READ
 
@@ -19,7 +19,7 @@ purpose: >
   fragment can act on.
 
   **System NAME and system TYPE are different questions, and this fragment
-  makes the caller say which.** The type is the classification: Supply Air,
+  makes the caller say which.** The type is the System Type: Supply Air,
   Domestic Cold Water, or whatever short code the project renamed it to. The
   name is the particular run: `SA 1`, `DXS 2`. Several separately named systems
   share one type, which is exactly the difference somebody is checking when
@@ -89,6 +89,12 @@ contract:
       type: int
     - name: findings
       type: IList<string>
+    # VERSION 3 (row 5b-2506): a word matchOn does not know - "classification",
+    # Revit's third field, which this does not read - or no systemText. It was
+    # a finding only, so nothing found read as an answer.
+    - name: refused
+      role: accounting
+      type: string
     - name: linksSearched
       # D-59's second field, and the one that does the work: how many
       # linked DOCUMENTS were actually read - a file placed twice is one.
@@ -104,6 +110,11 @@ contract:
       role: accounting
       type: IList<string>
 
+proof-held: >
+  version 2's proof below no longer matches the code: version 3 (row
+  5b-2506) refuses a matchOn it does not know, or an empty systemText, where
+  it answered with a finding. What a name or a type matches is version 2's.
+  Version 3 is owed NEEDS-CHECKING Group UR before it is signed and promoted.
 proof:
   date: '2026-10-18'
   by: Ajmal PS

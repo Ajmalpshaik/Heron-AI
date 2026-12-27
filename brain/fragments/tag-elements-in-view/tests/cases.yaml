@@ -80,7 +80,47 @@ positive:
       tagged 3 and leadersDrawn 3 each time, a straight leader on every tag.
       Version 7 answered tagged 3, leadersDrawn 0 - it read "yes" as none
 
+  # VERSION 9 (row 5b-2500). NEEDS-CHECKING Group UR. The first case RAN on Revit
+  # 2024, 2026-12-27: 191 ducts of one plan, 46 tagged in 31.4 s, six calls in all.
+  - given: >
+      VERSION 9. every untagged duct of a full floor plan, more than 30
+      seconds of tags; then the SAME call again until notReached is empty
+    expect: >
+      the first call is KEPT, `findings` opens with STOPPED IN TIME and the two
+      counts, and tagged + notReached + the rest is what was handed in. Each
+      call after leaves out what is tagged and goes on. No duct has two tags.
+      Version 8 ran on to Heron's limit
+
+  - given: VERSION 9. NOT RUN. three untagged ducts, tagged with version 8, undone, and tagged with version 9
+    expect: the same tag type and the same head points both times, and typeCorrections the same
+
+  - given: VERSION 9. NOT RUN. ducts tagged, Duct Tags then turned off in the view, the same call again
+    expect: tagged 0 and every duct in `skipped`. Version 8 put a second tag on each
+
+  # VERSION 10 (row 5b-2542) - NEEDS-CHECKING Group UR, UR18.
+  - given: >
+      VERSION 10. RAN on Revit 2024, 2026-12-28, but for the second time. every
+      duct of the model, asked about one plan whose own ducts are untagged; then
+      once more when they are all tagged
+    expect: >
+      only ducts the plan shows are tagged, `notShown` holds the others and a
+      finding gives the number; the second time tagged 0. Version 9 placed 19
+      tags on ducts of other floors and said nothing
+
+  - given: VERSION 10. NOT RUN. rooms of the plan's own level, with ducts of another floor
+    expect: the rooms tagged as version 9 did, the ducts in `notShown`
+
 negative:
+  - given: VERSION 10. RAN on Revit 2024, 2026-12-28. two ducts, view a 3D view that is not locked
+    expect: >
+      nothing tagged and the outcome REFUSED before any element is looked at,
+      saying to lock the view with Save Orientation and Lock View. Revit's own
+      words are "The 3D view ownerDBViewId is not locked."
+  - given: VERSION 10. RAN on Revit 2024, 2026-12-28. two ducts that are on another floor
+    expect: >
+      nothing tagged and the outcome REFUSED: "None of the N element(s) given is
+      shown in ..."
+
   - given: >
       VERSION 8. NOT RUN. the same ducts, untagged, leader = always
     expect: >
