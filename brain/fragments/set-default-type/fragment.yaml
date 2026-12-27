@@ -114,11 +114,12 @@ compatibility-note: >
 #   "change the type of these ducts"              -> CHANGE_ELEMENT_TYPE
 #   "set the default view template"               -> SET_DEFAULT_VIEW_TEMPLATE
 #
-# These sentences were written by the agent that made the card on 2026-12-27,
-# but for the first, which is issue #2223's.
+# These sentences were written by the agent that made the card on 2026-12-27.
+# EACH POINTS AT WHAT IS SELECTED, on purpose. Every value here may be left out,
+# so a declared sentence runs at once: "set the default duct type", issue
+# #2223's own, would have taken the type of a WALL if one was selected. It is
+# found by rank, and then the type and the category are asked for.
 utterances:
-  - set the default duct type
-  - make this the default pipe type
-  - change the default wall type
-  - set the default type for doors
   - make this type the one Revit starts with
+  - make this type the default
+  - use the type of this one as the default type from now on

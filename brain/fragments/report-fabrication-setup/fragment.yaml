@@ -184,3 +184,8 @@ compatibility-note: >
 utterances:
   - which fabrication configuration and services are loaded
   - list the fabrication services and their buttons
+  # ADDED 2026-12-27 with LOAD_FABRICATION_SERVICES (issue #2226), whose words
+  # took questions this card answers: the report says of each service whether a
+  # part uses it.
+  - which fabrication services does this project use
+  - which fabrication services have no parts yet
