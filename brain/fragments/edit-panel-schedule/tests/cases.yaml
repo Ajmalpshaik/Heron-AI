@@ -34,11 +34,11 @@ positive:
   # VERSION 2 (rows 5b-2424 and 5b-2425). Each FAILS on version 1, which
   # answered "is locked in the schedule - unlock it first" for every one.
   - given: >
-      NOT RUN. edit = remove spare, slots = 9, a spare Revit locked when it was
-      assigned (Revit 2023 or later)
+      Seen on Revit 2024, 2026-12-27; no other release run. edit = remove spare,
+      slots = 9, a spare Revit locked when it was assigned
     expect: >
-      changed 1, "slot 9: was spare, locked, so it was unlocked first, now
-      empty", and the schedule view shows slot 9 empty. The same with a space
+      changed 1, "slot 9: was spare, locked, now empty", with no unlock, and the
+      schedule view shows slot 9 empty. The same with a space
 
   - given: >
       NOT RUN. edit = move, slots = slot 9, toSlot = 11, slot 9 a locked spare

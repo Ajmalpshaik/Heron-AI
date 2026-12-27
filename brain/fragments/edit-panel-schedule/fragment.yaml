@@ -10,9 +10,10 @@ kind: action
 domain: revit.mep
 capability: EDIT_PANEL_SCHEDULE
 # Version 2 (2026-12-27, rows 5b-2424 and 5b-2425, seen on Revit 2024): Revit
-# locks every spare and space it assigns, so version 1 could neither remove nor
-# move one it had put in. Named by its slot, it is unlocked first now, in one
-# step that is taken back whole when any part fails; a moved one is locked again.
+# locks every spare and space it assigns, and version 1 refused every locked slot,
+# so it could neither remove nor move one it had put in. Revit 2024 removes one
+# as it stands (seen the same day); it would not move one, so that is unlocked,
+# moved and locked again in one step, taken back whole when any part fails.
 # A locked CIRCUIT is still refused, and "unlock" and "lock" are edits of their
 # own (Revit 2023 and later). A panel with a schedule and a blank Panel Name is
 # counted, not left out. A call written for version 1 answers as it did.
@@ -49,9 +50,9 @@ purpose: >
   A panel with no panel schedule is refused. A slot in use is never written
   over, a slot that is not a spare is never removed as one, and a locked or
   grouped circuit is not moved. A spare or space Revit locked when it was
-  assigned is unlocked for its own removal or move, and the reply says so. A
-  move that would shift any other circuit is rolled back whole. Every slot is
-  read back.
+  assigned is removed as it stands, and unlocked for its own move and locked
+  again, and the reply says so. A move that would shift any other circuit is
+  rolled back whole. Every slot is read back.
 
 contract:
   needs:
@@ -82,7 +83,7 @@ contract:
   provides:
     - name: changed
       # Slots, or the one circuit, that read back changed. Unlocking a spare to
-      # remove or move it is part of that one change, never counted apart.
+      # move it is part of that one change, never counted apart.
       role: result
       type: int
     - name: report
@@ -108,10 +109,12 @@ compatibility-note: >
   IsSlotLocked, IsSlotGrouped, GetCellsBySlotNumber, GetSlotNumberByCell,
   GetCircuitByCell and GetPanel, and PanelScheduleData.NumberOfSlots, are 2020
   to 2027 with one signature each (tools/api-surface --members, 2026-12-21).
-  SetLockSlot is 2023 to 2027: before that a locked spare is removed or moved as
-  it stands, and what Revit answers is said, and "unlock" and "lock" are refused
-  in words. Ids are compared as ElementIds, never as numbers. NOT SEEN IN REVIT:
-  version 2's unlocking and locking.
+  SetLockSlot is 2023 to 2027, so the releases without it are named in the #if -
+  the add-in hands over no REVIT2023_OR_GREATER. Before 2023 a locked spare is
+  moved as it stands, and what Revit answers is said, and "unlock" and "lock" are
+  refused in words. A locked one is removed as it stands on every release: seen on
+  2024, not on another. Ids are compared as ElementIds, never as numbers. NOT SEEN
+  IN REVIT: version 2's unlocking and locking.
 
 # ROUTING.
 #

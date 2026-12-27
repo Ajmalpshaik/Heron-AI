@@ -7,12 +7,12 @@
 > exactly as it was seen there. Written by
 > [`tools/split-needs-checking.py`](../../tools/split-needs-checking.py).
 
-## Group UK - what a run on Revit 2024 found on 2026-12-27, repaired - NOT RUN SINCE
+## Group UK - what a run on Revit 2024 found on 2026-12-27, repaired - PARTLY RUN ON REVIT 2024 (2026-12-27)
 
 **Tracked as GitHub issue [#2367](https://github.com/Ajmalpshaik/Heron-AI/issues/2367) since 2026-12-27** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 **Why:** each of these was seen in a real Revit 2024 and repaired the same day with no Revit. The code compiles and the
-tests hold, and nothing else is known of the repairs. **Not tested in Revit, and nothing here is a proof.**
+tests hold, and nothing else is known of the repairs but what the results at the end say. **Nothing here is a proof.**
 
 **Where:** **a new scratch model only, never a real job model.** Revit 2024 first. UK1 and UK2 once more on a release before
 2023, where Revit has no call that unlocks a slot.
@@ -22,7 +22,7 @@ tests hold, and nothing else is known of the repairs. **Not tested in Revit, and
 | ID | Do this | Pass looks like |
 |---|---|---|
 | | *EDIT_PANEL_SCHEDULE version 2* ([row 5b-2424](../fragment-issues/row-5b-2424.md), [row 5b-2425](../fragment-issues/row-5b-2425.md)) | |
-| **UK1** | **A spare put in and taken out.** `revit_change` `EDIT_PANEL_SCHEDULE`, `panelName=[LP-1]`, `edit=add spare`, `slots=[9]`; the same with `edit=remove spare`. Then `edit=add space` and `edit=remove space` on that slot. Then one Undo | Removed: *slot 9: was spare, locked, so it was unlocked first, now empty*, and the schedule shows the slot empty. The space the same. One Undo brings the last one back, **locked as it was**: look at the lock in the schedule. |
+| **UK1** | **A spare put in and taken out.** `revit_change` `EDIT_PANEL_SCHEDULE`, `panelName=[LP-1]`, `edit=add spare`, `slots=[9]`; the same with `edit=remove spare`. Then `edit=add space` and `edit=remove space` on that slot. Then one Undo | Removed: *slot 9: was spare, locked, now empty*, and the schedule shows the slot empty. The space the same. One Undo brings the last one back, **locked as it was**: look at the lock in the schedule. |
 | **UK2** | **A spare and a space moved.** Put a spare in slot 9, then `edit=move`, `slots=slot [9]`, `toSlot=[11]`. The same with a space | *The spare in slot 9: was in slot 9, now in slot 11*, unlocked for the move and locked again. Slot 9 is empty, slot 11 is a spare **and shows locked**, every other circuit is where it was. **Write down** whether Revit kept the lock on the empty slot, and what Revit says if it will not move a spare at all. |
 | **UK3** | **A circuit somebody locked.** Lock a circuit by hand in the schedule, then `edit=move`, `slots=[5]`, `toSlot=[11]`; then `edit=unlock`, `slots=[5]`; the move again; then `edit=lock`, `slots=[11]`; then the lock again. Once with a three-pole circuit, one of its slots named | **Must refuse** the first: it names slot 5 and says to unlock it first, and the circuit is still there and still locked. The unlock, the move and the lock each count 1. The second lock counts 0 and says it was locked already, and the outcome reads NOTHING CHANGED. Three poles: any other slot that locked with it is named. |
 | **UK4** | **A panel with no name.** Blank the *Panel Name* of a panel that has a schedule, then `edit=add spare`, `slots=first free` with `panelName=[a name no panel has]` | **Must refuse:** the names there are, then *1 panel(s) with a schedule carry no Panel Name (ids ...)* with that panel's id. Never *none* alone. |
@@ -32,5 +32,20 @@ tests hold, and nothing else is known of the repairs. **Not tested in Revit, and
 | **UK6** | **A setting that is already so.** `revit_change` `SET_ENERGY_SETTINGS`, `settings=building type=[the one it has]`; then another type; then `SET_MECHANICAL_SETTINGS`, `settings=duct connector separator=[the one it has]`; then another. Put both back | Already so: the outcome reads NOTHING CHANGED, not KEPT. Changed: KEPT. Before and after are still printed. |
 | | *revit_view_image* ([row 5b-2428](../fragment-issues/row-5b-2428.md)), nothing repaired: a look for the cause | |
 | **UK7** | **A picture round a tag.** Tag a duct in a plan. `revit_view_image`, `view=[the plan]`, `around=[the tag's id]`: with that plan open in front, then closed, then with a tag that prints no text | Write down which of the three says *has no extent in the plan*. |
+| | *A tool for another Revit release, named directly* ([row 5b-2436](../fragment-issues/row-5b-2436.md)) | |
+| **UK8** | On Revit 2024: `revit_change` `ATTACH_WALLS`, `CREATE_RADIAL_DIMENSION`, `SET_SHEET_COLLECTION`, `RUN_HEATING_COOLING_LOADS`; `revit_read` and `revit_show` with any tool that starts at 2025; then any tool that works on 2024. Once with a second Revit of another release open beside the one in use | **Must refuse** each: *ATTACH_WALLS needs Revit 2025 or later; this is Revit 2024. Nothing was sent.* No compile error anywhere, and the outcome reads NOT RUN. The tool for 2024 runs as before. With two open, the release said is the one in use. |
+| | *WRITE_ELEMENT_PARAMETERS version 12* ([row 5b-2438](../fragment-issues/row-5b-2438.md)) | |
+| **UK10** | **A list parameter with a choice the wall may not have.** One ordinary *Generic - 150mm* wall: `parameterName=Cross-Section`, `value=Slanted`; Undo; `value=sloping`; `value=Tapered`; then `parameterName=Location Line`, `value=Core Centerline` | *Slanted* is KEPT and Properties shows it. **Must refuse:** *sloping*, naming the choices, and *Tapered*, in Revit's own words. The location line is KEPT as before. **If *Slanted* is still rolled back over a tapered cross-section, a rolled-back step does not drop the failure: write that down, it decides the next repair.** |
+
+### Results - Revit 2024, 2026-12-27, a scratch project
+
+| Check | What was done | What came back |
+|---|---|---|
+| UK1 | A spare, then a space, put in slot 9 and taken out | All four KEPT. Revit took a **locked** spare and a locked space out as they stood, with no unlock. The Undo was not looked at |
+| UK2 | The spare in slot 9 moved to slot 11, which was empty | **ROLLED BACK**: Revit would not move it while it was locked, and the unlock had been compiled on no release (row 5b-2435, repaired since). Not run again |
+| UK3 | *lock* and *unlock* | Refused, for the same reason. Not run again |
+| UK4 | A name no panel has | Refused, naming the one panel that has a schedule. The blank Panel Name itself: not run |
+| UK5 | *always*, *straight*, *yes*, *no* on one element | REFUSED with nothing tagged; a leader; a leader; none. As asked |
+| UK6 | The building type and the duct separator, already so, then another | NOTHING CHANGED, then KEPT, on both cards. As asked |
 
 Nothing here signs or promotes anything.

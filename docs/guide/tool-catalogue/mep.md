@@ -1159,7 +1159,7 @@ Other ways to ask: *"take this terminal out of the system"* · *"add these sprin
 
 **What it does:** assign or remove spares and spaces in a panel schedule, or move a circuit to another slot of its panel.
 
-Edits the slots of one panel's schedule: assigns spares or spaces to the slot numbers given or to every empty slot, removes them, or moves a circuit to another slot of the same panel. It also locks or unlocks the slots named. A panel with no panel schedule is refused. A slot in use is never written over, a slot that is not a spare is never removed as one, and a locked or grouped circuit is not moved. A spare or space Revit locked when it was assigned is unlocked for its own removal or move, and the reply says so. A move that would shift any other circuit is rolled back whole. Every slot is read back.
+Edits the slots of one panel's schedule: assigns spares or spaces to the slot numbers given or to every empty slot, removes them, or moves a circuit to another slot of the same panel. It also locks or unlocks the slots named. A panel with no panel schedule is refused. A slot in use is never written over, a slot that is not a spare is never removed as one, and a locked or grouped circuit is not moved. A spare or space Revit locked when it was assigned is removed as it stands, and unlocked for its own move and locked again, and the reply says so. A move that would shift any other circuit is rolled back whole. Every slot is read back.
 
 | | |
 |---|---|

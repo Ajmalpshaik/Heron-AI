@@ -26,14 +26,18 @@
 //
 // VERSION 2 (2026-12-27) - REVIT LOCKS EVERY SPARE AND SPACE IT ASSIGNS. So
 // version 1's "is locked - unlock it first" met every spare this very card had
-// put in, and none could be taken out or moved. A spare or space NAMED BY ITS
-// SLOT is unlocked, then removed or moved, in a step of its own that is taken
-// back whole when any part of it fails; a moved one is locked again. A locked
-// CIRCUIT is somebody's own lock: it is still refused, and the reply says how to
-// unlock it - "unlock" and "lock" are edits of their own.
+// put in, and none could be taken out or moved.
+//   REMOVING NEEDS NO UNLOCK: Revit 2024 removes a locked spare or space as it
+//   stands (measured 2026-12-27) - only this card's own check was in the way.
+//   MOVING: Revit 2024 would not move one while it was locked, so it is unlocked,
+//   moved and locked again in a step of its own, taken back whole when any part
+//   fails. Whether it moves once unlocked is NOT SEEN IN REVIT.
+// A locked CIRCUIT is somebody's own lock: it is still refused, and the reply
+// says how to unlock it - "unlock" and "lock" are edits of their own.
 //
-// THE CALL THAT UNLOCKS, SetLockSlot, IS REVIT 2023 AND LATER. On 2020 to 2022
-// a locked spare is tried as it stands, and what Revit answers is said.
+// THE CALL THAT UNLOCKS, SetLockSlot, IS REVIT 2023 AND LATER. The add-in hands a
+// fragment no REVIT2023_OR_GREATER, so the releases WITHOUT it are named: under
+// that name the call was compiled on no release at all (row 5b-2435).
 //
 // AND A PANEL WHOSE PANEL NAME IS BLANK IS COUNTED, never left out: version 1
 // answered "The ones with a schedule: none" while one had a schedule.
@@ -65,7 +69,7 @@ else stop("'" + (edit ?? "") + "' is not something a panel schedule does. Say \"
 var locking = mode == "unlock" || mode == "lock";
 
 // WHETHER THIS REVIT CAN LOCK AND UNLOCK A SLOT THROUGH ITS API AT ALL.
-#if REVIT2023_OR_GREATER
+#if !(REVIT2020 || REVIT2021 || REVIT2022)
 var canLock = true;
 #else
 var canLock = false;
@@ -198,22 +202,6 @@ Func<int, string> stateOf = slot =>
 
 Func<int, bool> lockedAt = slot => cellsOf(slot).Any(cell => schedule.IsSlotLocked(cell[0], cell[1]));
 
-// Locks or unlocks one slot and reads it back: "" when it reads as asked, or why not.
-Func<int, bool, string> setLock = (slot, on) =>
-{
-#if REVIT2023_OR_GREATER
-    try
-    {
-        var cell = cellsOf(slot)[0];
-        schedule.SetLockSlot(cell[0], cell[1], on);
-    }
-    catch (Exception ex) { return "Revit refused - " + ex.Message; }
-    return lockedAt(slot) == on ? "" : "it still reads " + (on ? "unlocked" : "locked");
-#else
-    return "this release of Revit has no call for it";
-#endif
-};
-
 // A model that would not regenerate is never worked on further: the whole call stops.
 Action<string> settle = doing =>
 {
@@ -223,6 +211,23 @@ Action<string> settle = doing =>
         throw new InvalidOperationException("Revit could not update the model after " + doing + ": " + ex.Message
             + " NOTHING from this call was kept.");
     }
+};
+
+// Locks or unlocks one slot and reads it back: "" when it reads as asked, or why not.
+Func<int, bool, string> setLock = (slot, on) =>
+{
+#if !(REVIT2020 || REVIT2021 || REVIT2022)
+    try
+    {
+        var cell = cellsOf(slot)[0];
+        schedule.SetLockSlot(cell[0], cell[1], on);
+    }
+    catch (Exception ex) { return "Revit refused - " + ex.Message; }
+    settle((on ? "locking" : "unlocking") + " slot " + slot);
+    return lockedAt(slot) == on ? "" : "it still reads " + (on ? "unlocked" : "locked");
+#else
+    return "this release of Revit has no call for it";
+#endif
 };
 
 // ---- Spares and spaces, and locks -------------------------------------------------
@@ -335,24 +340,20 @@ if (go && mode != "move")
             }
             var cell = cellsOf(slot)[0];
             var wasLocked = !adding && lockedAt(slot);
-            // ONE SLOT IS ONE STEP: unlocked, taken out and read back - or, when any
-            // part of that fails, all of it taken back, the lock with it.
+            // ONE SLOT IS ONE STEP: edited and read back, or taken back whole. A
+            // locked one is taken out as it stands: Revit 2024 does that.
             using (var step = new SubTransaction(doc))
             {
                 step.Start();
-                var why = wasLocked && canLock ? setLock(slot, false) : "";
-                if (why != "") why = "it is locked and could not be unlocked: " + why + ".";
-                else
+                var why = "";
+                try
                 {
-                    try
-                    {
-                        if (mode == "add spare") schedule.AddSpare(cell[0], cell[1]);
-                        else if (mode == "add space") schedule.AddSpace(cell[0], cell[1]);
-                        else if (mode == "remove spare") schedule.RemoveSpare(cell[0], cell[1]);
-                        else schedule.RemoveSpace(cell[0], cell[1]);
-                    }
-                    catch (Exception ex) { why = "Revit refused - " + ex.Message; }
+                    if (mode == "add spare") schedule.AddSpare(cell[0], cell[1]);
+                    else if (mode == "add space") schedule.AddSpace(cell[0], cell[1]);
+                    else if (mode == "remove spare") schedule.RemoveSpare(cell[0], cell[1]);
+                    else schedule.RemoveSpace(cell[0], cell[1]);
                 }
+                catch (Exception ex) { why = "Revit refused - " + ex.Message; }
                 var after = "";
                 if (why == "")
                 {
@@ -364,8 +365,7 @@ if (go && mode != "move")
                 {
                     step.Commit();
                     changed++;
-                    rows.Add("slot " + slot + ": was " + before + (wasLocked ? (canLock ? ", locked, so it was unlocked first" : ", locked") : "")
-                        + ", now " + after);
+                    rows.Add("slot " + slot + ": was " + before + (wasLocked ? ", locked" : "") + ", now " + after);
                 }
                 else
                 {
@@ -374,7 +374,8 @@ if (go && mode != "move")
                         throw new InvalidOperationException("Slot " + slot + ": " + why + " And it does not read as it did before ("
                             + before + (wasLocked ? ", locked" : "") + "). NOTHING from this call was kept.");
                     refused.Add("Slot " + slot + ": " + why + " Left as it was" + (wasLocked
-                        ? ", still locked. By hand: " + byHand + ", then remove it." : "."));
+                        ? ", still locked. " + (canLock ? "Ask with edit \"unlock\" first, then remove it - or by hand: " : "By hand: ")
+                            + byHand + ", then remove it." : "."));
                 }
             }
         }

@@ -144,18 +144,19 @@ def main():
           "a move that shifted another circuit is rolled back")
     # VERSION 2 (rows 5b-2424 and 5b-2425, Revit 2024 on 2026-12-27).
     removing = text[text.find("if (go && !locking)"):text.find('if (go && mode == "move")')]
-    check(before(removing, "new SubTransaction(doc)", "setLock(slot, false)")
-          and before(removing, "setLock(slot, false)", ".RemoveSpare("),
-          "a locked spare is unlocked and then removed, inside a step of its own")
+    check(before(removing, "new SubTransaction(doc)", ".RemoveSpare(") and "setLock(" not in removing
+          and "is locked in the schedule" not in removing,
+          "a locked spare is removed as it stands, which Revit 2024 does, inside a step of its own")
     check(re.search(r"step\.RollBack\(\);\s*if \(stateOf\(slot\) != before[^;]*;\s*refused\.Add\(", removing) is not None,
-          "a removal that failed takes the unlocking back with it")
+          "a removal that failed is taken back and read again")
     moving = text[text.find('if (go && mode == "move")'):]
     check(before(moving, "wasLocked && !filler", "setLock(start, false)")
           and before(moving, "setLock(start, false)", ".MoveSlotTo(")
           and before(moving, ".MoveSlotTo(", "setLock(destination, true)"),
           "a locked circuit is refused; a locked spare is unlocked, moved and locked again")
     check('ask again with edit \\"unlock\\"' in moving, "a locked circuit's refusal says how to unlock it")
-    check(re.search(r"#if REVIT2023_OR_GREATER[^#]*SetLockSlot\([^#]*#else", text) is not None
+    # A symbol the add-in hands over: it has no REVIT2023_OR_GREATER (row 5b-2435).
+    check(re.search(r"#if !\(REVIT2020 \|\| REVIT2021 \|\| REVIT2022\)[^#]*SetLockSlot\([^#]*#else", text) is not None
           and len(re.findall(r"\.SetLockSlot\(", text)) == 1,
           "the unlocking call is compiled only where Revit has it, 2023 and later")
     check("unnamed.Count" in text and "carry no Panel Name (ids " in text,
