@@ -30,8 +30,13 @@ var refused = "";
 var back = (putBack ?? "").Trim().ToLowerInvariant();
 if (back == "no" || back == "false" || back == "none") back = "";
 if (back == "yes" || back == "true") back = "these";
+// An element of a linked model has an id of ITS model: used here it would name
+// some other element of this one. So it is set aside before any id is read.
+Func<Element, bool> isOurs = e => e.Document != null && e.Document.Equals(doc);
 var handed = elements == null ? new List<Element>()
-    : elements.Where(e => e != null).GroupBy(e => e.Id).Select(g => g.First()).ToList();
+    : elements.Where(e => e != null && isOurs(e)).GroupBy(e => e.Id).Select(g => g.First()).ToList();
+if (elements != null && elements.Any(e => e != null && !isOurs(e)))
+    leftOut.Add(string.Format("{0} element(s) are inside a linked model", elements.Count(e => e != null && !isOurs(e))));
 var far = offset ?? XYZ.Zero;
 var tiny = 0.01 / 304.8;
 Func<XYZ, string> inMm = v => string.Join(", ", new[] { v.X, v.Y, v.Z }.Select(n => Math.Round(n * 304.8, 1)
@@ -48,7 +53,8 @@ else if (back.Length > 0 && back != "these" && back != "all")
 else if (back.Length > 0 && far.GetLength() > tiny)
     refused = "Say an offset or putBack, not both. Nothing was changed.";
 else if (back != "all" && handed.Count == 0)
-    refused = "No element was handed in, so nothing was changed.";
+    refused = leftOut.Count > 0 ? "Nothing was changed: " + leftOut[0] + ", and no other was handed in."
+        : "No element was handed in, so nothing was changed.";
 else if (back.Length == 0 && far.GetLength() <= tiny)
     refused = "The offset is zero, so nothing would move. Say how far, in millimetres, such as 0,0,3000 - or putBack "
         + "to put displaced elements back.";

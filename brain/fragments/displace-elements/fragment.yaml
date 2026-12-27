@@ -31,9 +31,10 @@ purpose: >
   An element that is displaced in one set with others is left out and named,
   because the whole set would move. So is one Revit does not displace.
 
-  **Putting back** takes the elements handed in, or every displaced element in the
-  view. The path lines Revit can draw from a displaced
-  element to its real place need an edge picked by hand, so they are not made here.
+  **Putting back** (`putBack`) takes the elements handed in, or every displaced
+  element in the view. An element inside a linked model is left out. The path lines Revit can draw from a
+  displaced element to its real place need an edge picked by hand, so they are not
+  made here.
 
   ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
 
@@ -100,7 +101,7 @@ compatibility-note: >
 # WHY A NEW CARD (issue #2222). Compared with MOVE_ELEMENTS, which moves the
 # elements in the MODEL - a displace option there would put a drawing trick one
 # word away from a real move; SET_VIEW_SECTION_BOX, which crops a 3D view; and
-# SET_VIEW_CAMERA, which turns one.
+# CREATE_3D_VIEW, which makes one.
 #
 # ROUTING
 #

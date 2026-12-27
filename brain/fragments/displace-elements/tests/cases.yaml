@@ -24,6 +24,11 @@ negative:
   - given: one of two pumps displaced as one set, a new offset
     expect: left out, saying it is displaced together with 1 other element
 
+  - given: an element of a linked model handed in, alone and beside a pump
+    expect: >
+      alone, refused; beside the pump, only the pump is displaced. No other
+      element of this model moves in the view - its id is of another model
+
   - given: offset left out and putBack left out; then both given
     expect: refused each time, saying what to give
 
