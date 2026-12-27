@@ -43,7 +43,7 @@ purpose: >
   Each one is read back - view, bar, type and place - and one that did not come out
   right is taken back alone, with its reason. But an error Revit shows when the job is
   kept takes them all back. It makes no bending detail type: the project's own is used,
-  and named when there are several. Not tested in Revit.
+  and named when there are several. Not proven: only partly run, in Revit 2024.
 
 contract:
   needs:
@@ -63,12 +63,12 @@ contract:
       optional: true
       absent: none
     # Where the MIDDLE of each detail goes, one point for each bar in the order they
-    # were given, in MILLIMETRES. Left out: to the right of each bar.
+    # were given, in MILLIMETRES. Left out: to the right of each bar. No `absent:`
+    # here: left out is an empty list, and a word would be read as a point.
     - name: points
       type: IList<XYZ>
       source: request
       optional: true
-      absent: none
     # Which bar of a set the detail is drawn from, 1 for the first. Left out: the
     # first one that is there. Naming one adds a second detail to a set that has one.
     - name: barNumber

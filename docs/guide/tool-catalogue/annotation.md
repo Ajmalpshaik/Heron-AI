@@ -660,14 +660,14 @@ Other ways to ask: *"put a multi-rebar tag with a dimension line on this rebar s
 
 **What it does:** place the rebar bending detail of these bars in a view - the bent shape of the bar drawn beside it with its leg lengths.
 
-Places Revit's rebar bending detail for the selected bars in a plan, a section or an elevation: the bent shape of the bar with its leg lengths. REVIT 2024 AND LATER - the API has no bending detail before that. A rebar set gets ONE detail, drawn from its first bar or from the one named. Each goes to the right of its bar, clear of the other bending details, or at the point given. One that has a detail in the view already is left alone, unless a bar is named. Each one is read back - view, bar, type and place - and one that did not come out right is taken back alone, with its reason. But an error Revit shows when the job is kept takes them all back. It makes no bending detail type: the project's own is used, and named when there are several. Not tested in Revit.
+Places Revit's rebar bending detail for the selected bars in a plan, a section or an elevation: the bent shape of the bar with its leg lengths. REVIT 2024 AND LATER - the API has no bending detail before that. A rebar set gets ONE detail, drawn from its first bar or from the one named. Each goes to the right of its bar, clear of the other bending details, or at the point given. One that has a detail in the view already is left alone, unless a bar is named. Each one is read back - view, bar, type and place - and one that did not come out right is taken back alone, with its reason. But an error Revit shows when the job is kept takes them all back. It makes no bending detail type: the project's own is used, and named when there are several. Not proven: only partly run, in Revit 2024.
 
 | | |
 |---|---|
 | **Kind** | Changes the model (`MODIFY`) |
 | **Reached by** | asking in a Claude chat |
 | **Works on** | what is selected in Revit: elements |
-| **You say** | **view** - a view, by name - resolved BY NAME in Revit; a name matching twice is refused<br>**detail type** - text; optional, left out means *none*<br>**points** - points - MILLIMETRES, "x,y,z"; several separated by semicolons - "0,0,0; 5000,0,0"; optional, left out means *none*<br>**bar number** - text; optional, left out means *none*<br>**rotation degrees** - a number - digits only - 250 or 250.5, not 250mm; optional, left out means *0* |
+| **You say** | **view** - a view, by name - resolved BY NAME in Revit; a name matching twice is refused<br>**detail type** - text; optional, left out means *none*<br>**points** - points - MILLIMETRES, "x,y,z"; several separated by semicolons - "0,0,0; 5000,0,0"; optional<br>**bar number** - text; optional, left out means *none*<br>**rotation degrees** - a number - digits only - 250 or 250.5, not 250mm; optional, left out means *0* |
 | **You get** | placed, findings |
 | **Built for Revit** | 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | none |
