@@ -15,8 +15,8 @@ capability: PLACE_FLOW_ARROWS
 # ends, never towards a branch off its side. Found reading the code, NOT RUN in
 # Revit.
 # VERSION 3 (2026-12-27, row 5b-2486): the arrow type is activated only when a
-# run is found that takes an arrow, so a call that places none changes nothing.
-# NOT RUN in Revit.
+# run is found that takes an arrow, so a call that places none changes nothing,
+# and `findings` (new) says why an element took none. An arrow placed: NOT RUN.
 version: 3
 source: OFFICIAL
 risk: MODIFY
@@ -100,6 +100,11 @@ contract:
       # "did this come back empty" (D-52).
       role: accounting
       type: string
+    - name: findings
+      # VERSION 3. One sentence for each kind of element that took no arrow -
+      # not a run, no flow direction, straight at the reader - and what to do.
+      role: accounting
+      type: IList<string>
 
 revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
 runtime: [net472, net48, net8.0-windows, net10.0-windows]

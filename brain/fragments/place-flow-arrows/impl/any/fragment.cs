@@ -1,6 +1,6 @@
 // NOT STANDALONE. Assumes `doc`, `view`, `elements`, `arrowFamilyName`,
 // `arrowTypeName` and `spacingMm` are in scope, and leaves `placed`,
-// `noDirection`, `tooVertical`, `notPlaced` and `refused` behind.
+// `noDirection`, `tooVertical`, `notPlaced`, `refused` and `findings` behind.
 //
 // ASSUMES AN OPEN TRANSACTION (Golden Rule 16). A view of arrows, one undo.
 //
@@ -47,6 +47,8 @@ var tooVertical = new List<ElementId>();
 string refused = "";
 string notPlaced = "";
 var why = new List<string>();
+// VERSION 3: what was left alone, and what the modeller does about it, in words.
+var findings = new List<string>();
 
 double spacing = spacingMm * MmToFeet;
 
@@ -82,13 +84,14 @@ else if (spacing <= 0)
 
 if (refused.Length == 0)
 {
+    int notARun = 0;
     foreach (var element in elements)
     {
         if (element == null) continue;
 
         var location = element.Location as LocationCurve;
         Line run = location != null ? location.Curve as Line : null;
-        if (run == null) { noDirection.Add(element.Id); continue; }
+        if (run == null || !(element is MEPCurve)) { notARun++; noDirection.Add(element.Id); continue; }
 
         // Which way the flow goes, from the connectors.
         XYZ from = null, to = null;
@@ -182,6 +185,14 @@ if (refused.Length == 0)
         if (refusedHere > 0)
             why.Add(element.Id + ": " + refusedHere + " arrow(s) not placed - " + lastReason);
     }
+    if (notARun > 0)
+        findings.Add(notARun + " element(s) are not a straight duct, pipe, conduit or tray, so they take no flow arrow.");
+    if (noDirection.Count > notARun)
+        findings.Add((noDirection.Count - notARun) + " straight run(s) have no flow direction in Revit, so no arrow was "
+            + "drawn - which way it points would be a guess. Revit knows it once the run is connected, in one system, to "
+            + "the terminals or equipment that give and take the flow. The ids are in noDirection.");
+    if (tooVertical.Count > 0)
+        findings.Add(tooVertical.Count + " run(s) go straight towards or away from the reader in this view, so they take no arrow.");
     if (why.Count > 0)
         notPlaced = string.Join("; ", why.Take(20)) + (why.Count > 20 ? "; and " + (why.Count - 20) + " more run(s)" : "");
 }
