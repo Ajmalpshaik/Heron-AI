@@ -509,6 +509,11 @@ it back* (D-55's preview): nothing is kept, Revit asks no Keep or Discard, and n
   instead (`heron_run_records.TakenBack`); and the add-in refuses the same expectation itself,
   `chain_taken_back`, for a run only Revit saw end or a server older than the rule
   ([row 5b-1612](fragment-issues/row-5b-1612.md)).
+- **What this tool cannot read is refused before anything is sent** (2026-12-27, **not run in Revit**):
+  a named step that left nothing this tool takes, where the selection would have been used instead, or
+  text where numbers are read ([row 5b-2464](fragment-issues/row-5b-2464.md), `heron_chain_fit.py`);
+  elements typed for an input only a step or the selection fills, at any of the three doors; and on
+  `revit_change` a name the tool does not take ([row 5b-2465](fragment-issues/row-5b-2465.md)).
 
 **And a write's reply carries a read-back** ([D-156](decisions/D-156.md)): under the counts, each changed
 element's values old -> new - every element Revit counted as modified for a dry run, up to the add-in's

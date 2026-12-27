@@ -434,6 +434,9 @@ class Stage(object):
             # the start of a case. Absent on the code before it was built.
             if getattr(runs, "TakenBack", None) is not None:
                 module._TAKEN_BACK = runs.TakenBack()
+        # Row 5b-2464: and which tools this chat ran in the chain - none.
+        if hasattr(module, "_CHAIN"):
+            module._CHAIN = type(module._CHAIN)()
         # D-161: a change names each request at random; pinned here like every
         # other state a call starts from, so two calls of one case differ only
         # in which face of the door was called.

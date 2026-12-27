@@ -46,7 +46,9 @@ contract:
     - name: doc
       type: Document
     - name: fixtures
+      # What a find left, else the selection (row 5b-2433).
       type: IList<Element>
+      binds: elements
     - name: requiredServices
       type: IList<string>
       source: request
