@@ -90,7 +90,7 @@ purpose: |
   STAGE 2 - MOVE THE STRETCH
   3. Break the run at the two distances, move the stretch by the offset, and
      draw the two legs.
-     -> OFFSET_MEP_SECTION (PROVEN), with `run`, startMm, endMm, offsetMm
+     -> OFFSET_MEP_SECTION (DRAFT), with `run`, startMm, endMm, offsetMm
         and angleDegrees: it breaks, moves and draws, and makes NO elbow.
         Its `runs` hands the five pieces on. The far ends stay where they
         were, joined to what they were joined to.

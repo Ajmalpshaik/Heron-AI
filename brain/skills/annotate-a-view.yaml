@@ -165,7 +165,7 @@ purpose: |
         only when both are handed in together, and one category a call
         never moved them (FRAGMENT-ISSUES row 5b-1652, NR1 - 40 of 42
         overlaps left were a diffuser tag over a duct tag). Then
-     -> ARRANGE_TAGS (PROVEN) with view and expect_from naming that filter.
+     -> ARRANGE_TAGS (DRAFT) with view and expect_from naming that filter.
         Since its version 4 it spaces each tag by its own size, never one
         median for all. It moves only tags that clash, each as little as it
         can, and a tag whose leader is already bent stays where it is while the
