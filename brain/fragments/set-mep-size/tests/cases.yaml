@@ -17,8 +17,16 @@ positive:
       and the second from 65 mm, one pipe of it at 50, diameter 80
     expect: >
       sized = 1 at 80 mm with the pipe on the second segment - or, if Revit stays
-      on the first one, refused, back at 50 mm, and the finding says both. Never
+      on the first one, refused, rolled back to 50 mm with its fittings as they
+      were, any other pipe of the call still set, and the finding says both. Never
       sized with the pipe left on a segment that has no 80
+
+  # VERSION 3, 2026-12-27. NOT RUN.
+  - given: a copper pipe whose segment lists 9.525 mm, diameter 9.5; then a flexible pipe, diameter 50
+    expect: >
+      the pipe holds 9.525, not 9.5, and the reply says so; asked for 9.525 again
+      it is already that size. The flexible pipe is set, and the reply says there
+      was no list to check it against
 
   - given: 4 rectangular ducts, width 400 mm and height 250 mm, both in the type's size table
     expect: >

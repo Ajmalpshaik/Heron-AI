@@ -83,8 +83,10 @@ var diameterParams = new[] { BuiltInParameter.RBS_CURVE_DIAMETER_PARAM, BuiltInP
 // Why a run did not take the size, and what each snapped one became.
 var findings = new List<string>();
 var alreadyThatSize = 0;
-Func<double, string> mm = feet => Math.Round(feet * MillimetresPerFoot, 1)
-    .ToString("0.#", System.Globalization.CultureInfo.InvariantCulture);
+var alreadyIds = new List<ElementId>();
+// Three places, so a size printed here - 9.525 - can be typed back and matches.
+Func<double, string> mm = feet => Math.Round(feet * MillimetresPerFoot, 3)
+    .ToString("0.###", System.Globalization.CultureInfo.InvariantCulture);
 Func<Element, string> label = e => (e.Category == null ? "element" : e.Category.Name) + " " + e.Id;
 
 // VERSION 3 (2026-12-27, row 5b-2409, issue #2330).
@@ -96,14 +98,19 @@ Func<Element, string> label = e => (e.Category == null ? "element" : e.Category.
 // before the write: in the pipe's own segment and in every segment its pipe
 // type's routing rules name, because Revit may change the segment with the
 // size. In none of them - the pipe is left as it is, refused by name. In one -
-// it is written, and the segment the pipe has AFTERWARDS is asked again: one
-// that does not list the size either has the old diameter put back.
+// THE SEGMENT'S OWN SIZE IS WRITTEN, never the number typed: 9.5 is the 9.525
+// the segment lists, and 9.5 on the pipe would be a size of nobody's. Then the
+// segment the pipe has AFTERWARDS is asked again. When one does not list the
+// size, the whole write is rolled back and made again without that pipe - Revit
+// takes its own work back, fittings included, which writing the old number
+// would not.
 //
 // ONE REFUSED, THE OTHERS SET - true for a run refused here. An error Revit
 // posts itself when the job is kept takes every run back with it.
 //
 // Only a pipe has such a list to ask. A duct, a cable tray and a conduit go on
-// as in version 2, and a pipe whose list cannot be read is written and said.
+// as in version 2, and a pipe whose list cannot be read is written and said -
+// as is a flexible pipe, which has no segment.
 Func<Element, List<PipeSegment>> segmentsOf = e =>
 {
     var found = new List<PipeSegment>();
@@ -144,8 +151,12 @@ Func<PipeSegment, List<double>> sizesOf = segment =>
     return sizes;
 };
 // ---- RUN ALONE: begin
-Func<List<double>, double, bool> lists = (sizes, asked) =>
-    sizes.Any(size => Math.Abs(size - asked) * MillimetresPerFoot < 0.05);
+// The size the list holds for the one asked - the nearest within 0.05 mm - or
+// zero when it holds none.
+Func<List<double>, double, double> listedSize = (sizes, asked) =>
+    sizes.Where(size => Math.Abs(size - asked) * MillimetresPerFoot < 0.05)
+        .OrderBy(size => Math.Abs(size - asked)).FirstOrDefault();
+Func<List<double>, double, bool> lists = (sizes, asked) => listedSize(sizes, asked) > 0;
 // ---- RUN ALONE: end
 // "'Copper - L' has no 47 mm size - its nearest are 38.1 and 50.8 mm"
 Func<PipeSegment, double, string> hasNo = (segment, asked) =>
@@ -171,10 +182,13 @@ Func<Element, double, string> segmentSays = (e, asked) =>
     }
     catch (Exception) { return ""; }
 };
-// What a diameter was before it was written, so one that ends on a segment
-// without the size can be put back.
-var pendingWas = new List<double>();
+// What is to be written, decided before anything is: the run, the parameter,
+// the size, its name, and what it holds now.
+var plan = new List<Tuple<Element, BuiltInParameter, double, string, double>>();
 var sizeNotChecked = new List<string>();
+var flexNotChecked = new List<string>();
+// "9.5 mm is the segment's own 9.525 mm" - once for each size.
+var written = new List<string>();
 var ownerNotRead = new List<string>();
 
 // VERSION 3: UNDER 1 mm IS METRES TYPED FOR MILLIMETRES. No run is that small,
@@ -271,19 +285,30 @@ foreach (var element in tooSmall.Count > 0 ? new List<Element>() : elements)
 
         touched = true;
         var was = numericValue(parameter);
-        if (Math.Abs(was - request.Item3) > 1e-9) allAlready = false;
+        var toWrite = request.Item3;
 
         // VERSION 3: a pipe size no segment of its pipe type lists is not
         // written at all.
+        if (element is FlexPipe && request.Item1 == "diameter") flexNotChecked.Add(label(element));
         if (element is Pipe && request.Item1 == "diameter")
         {
             var segments = segmentsOf(element);
             var readable = segments.Where(segment => segment != null && sizesOf(segment) != null).ToList();
-            var listed = readable.Any(segment => lists(sizesOf(segment), request.Item3));
+            // The pipe's own segment is the first.
+            var holder = readable.FirstOrDefault(segment => lists(sizesOf(segment), request.Item3));
+            if (holder != null)
+            {
+                toWrite = listedSize(sizesOf(holder), request.Item3);
+                if (mm(toWrite) != mm(request.Item3))
+                {
+                    var said = mm(request.Item3) + " mm is the " + mm(toWrite) + " mm of '" + holder.Name + "', so that is the size Revit was given";
+                    if (!written.Contains(said)) written.Add(said);
+                }
+            }
             // Not read is not "not listed": it is written, and said.
-            if (!listed && (readable.Count == 0 || readable.Count < segments.Count))
+            else if (readable.Count == 0 || readable.Count < segments.Count)
                 sizeNotChecked.Add(label(element));
-            else if (!listed)
+            else
             {
                 if (!refused.Contains(element.Id)) refused.Add(element.Id);
                 findings.Add(label(element) + ": diameter " + mm(request.Item3) + " mm not set, it stays " + mm(was)
@@ -296,24 +321,8 @@ foreach (var element in tooSmall.Count > 0 ? new List<Element>() : elements)
             }
         }
 
-        string why = null;
-        try { if (!parameter.Set(request.Item3)) why = "Revit would not take it"; }
-        catch (Exception failure) { why = "Revit refused it - " + failure.Message; }
-        if (why != null)
-        {
-            if (!refused.Contains(element.Id)) refused.Add(element.Id);
-            findings.Add(label(element) + ": " + request.Item1 + " " + mm(request.Item3) + " mm not set, it stays "
-                + mm(was) + " mm: " + why + segmentSays(element, request.Item3));
-            continue;
-        }
-
-        // Read BEFORE the regeneration: this is the value Revit took, and it is
-        // the only moment it is available.
-        pending.Add(element);
-        pendingParam.Add(held);
-        pendingAsked.Add(numericValue(parameter));
-        pendingName.Add(request.Item1);
-        pendingWas.Add(was);
+        if (Math.Abs(was - toWrite) > 1e-9) allAlready = false;
+        plan.Add(Tuple.Create(element, held, toWrite, request.Item1, was));
     }
 
     if (!touched && missed.Count > 0)
@@ -321,56 +330,96 @@ foreach (var element in tooSmall.Count > 0 ? new List<Element>() : elements)
         notApplicable.Add(element.Id);
         findings.Add(label(element) + ": not applicable - " + string.Join(", and ", missed));
     }
-    else if (touched && allAlready && !refused.Contains(element.Id)) alreadyThatSize++;
+    else if (touched && allAlready) alreadyIds.Add(element.Id);
 }
+
+// VERSION 3: WRITTEN IN A STEP OF ITS OWN, ROLLED BACK WHEN IT WENT WRONG. A
+// pipe Revit left on a segment that does not list the size - a rule of its type
+// does, and Revit did not go over to that one - is taken out of the plan, and
+// the rest is written again. Each round leaves out at least one, so it ends.
+var takenBack = new Dictionary<int, string>();
+for (var again = plan.Count > 0; again;)
+{
+    again = false;
+    pending.Clear();
+    pendingParam.Clear();
+    pendingAsked.Clear();
+    pendingName.Clear();
+    var pendingStep = new List<int>();
+    var notTaken = new List<Tuple<ElementId, string>>();
+    using (var attempt = new SubTransaction(doc))
+    {
+        attempt.Start();
+        for (var n = 0; n < plan.Count; n++)
+        {
+            if (takenBack.ContainsKey(n)) continue;
+            var step = plan[n];
+            var parameter = step.Item1.get_Parameter(step.Item2);
+            string why = null;
+            try { if (parameter == null || !parameter.Set(step.Item3)) why = "Revit would not take it"; }
+            catch (Exception failure) { why = "Revit refused it - " + failure.Message; }
+            if (why != null)
+            {
+                notTaken.Add(Tuple.Create(step.Item1.Id, label(step.Item1) + ": " + step.Item4 + " " + mm(step.Item3)
+                    + " mm not set, it stays " + mm(step.Item5) + " mm: " + why + segmentSays(step.Item1, step.Item3)));
+                continue;
+            }
+
+            // Read BEFORE the regeneration: this is the value Revit took, and it is
+            // the only moment it is available.
+            pending.Add(step.Item1);
+            pendingParam.Add(step.Item2);
+            pendingAsked.Add(numericValue(parameter));
+            pendingName.Add(step.Item4);
+            pendingStep.Add(n);
+        }
+
+        // ONE regeneration for the whole batch. The snap is applied to everything
+        // pending, and regenerating inside the loop turns a 400-element resize into
+        // 400 model updates.
+        if (pending.Count > 0) doc.Regenerate();
+
+        for (var i = 0; i < pending.Count; i++)
+        {
+            var pipe = pending[i] as Pipe;
+            if (pipe == null || pendingName[i] != "diameter") continue;
+            var holds = pipe.get_Parameter(pendingParam[i]);
+            var says = holds == null ? "" : segmentSays(pipe, numericValue(holds));
+            if (says == "") continue;
+            takenBack[pendingStep[i]] = says;
+            again = true;
+        }
+        if (again) attempt.RollBack();
+        else attempt.Commit();
+    }
+    if (again) continue;
+    foreach (var one in notTaken)
+    {
+        if (!refused.Contains(one.Item1)) refused.Add(one.Item1);
+        findings.Add(one.Item2);
+    }
+}
+foreach (var n in takenBack.Keys.OrderBy(key => key))
+{
+    var step = plan[n];
+    var holds = step.Item1.get_Parameter(step.Item2);
+    if (!refused.Contains(step.Item1.Id)) refused.Add(step.Item1.Id);
+    findings.Add(label(step.Item1) + ": diameter " + mm(step.Item3) + " mm was asked and Revit left the pipe on a segment "
+        + "without it" + takenBack[n] + ". That was rolled back - it "
+        + (holds == null ? "could not be read back" : "holds " + mm(numericValue(holds)) + " mm, as before"));
+}
+foreach (var said in written) findings.Add(said);
+alreadyThatSize = alreadyIds.Count(id => !refused.Contains(id));
 
 if (pending.Count > 0)
 {
-    // ONE regeneration for the whole batch. The snap is applied to everything
-    // pending, and regenerating inside the loop turns a 400-element resize into
-    // 400 model updates.
-    doc.Regenerate();
-
     // An element with both a width and a height appears twice, so a snap on
     // either must not count the element as sized. Collected first, decided after.
     var snappedIds = new List<ElementId>();
     var okIds = new List<ElementId>();
 
-    // VERSION 3: a pipe that kept the size on a segment that does not list it -
-    // a rule of its type does, and Revit did not go over to that one. The old
-    // diameter goes back, all of them before one more regeneration.
-    var putBack = new List<int>();
-    var putBackWhy = new List<string>();
     for (var i = 0; i < pending.Count; i++)
     {
-        var pipe = pending[i] as Pipe;
-        if (pipe == null || pendingName[i] != "diameter") continue;
-        var held = pipe.get_Parameter(pendingParam[i]);
-        if (held == null) continue;
-        var kept = numericValue(held);
-        var says = segmentSays(pipe, kept);
-        if (says == "") continue;
-        string trouble = null;
-        try { if (!held.Set(pendingWas[i])) trouble = "Revit would not take the old size back"; }
-        catch (Exception failure) { trouble = "Revit refused the old size - " + failure.Message; }
-        putBack.Add(i);
-        putBackWhy.Add(says + (trouble == null ? "" : ". " + trouble));
-    }
-    if (putBack.Count > 0) doc.Regenerate();
-    for (var k = 0; k < putBack.Count; k++)
-    {
-        var i = putBack[k];
-        var held = pending[i].get_Parameter(pendingParam[i]);
-        if (!refused.Contains(pending[i].Id)) refused.Add(pending[i].Id);
-        findings.Add(label(pending[i]) + ": diameter " + mm(pendingAsked[i]) + " mm was asked and Revit left the pipe on a "
-            + "segment without it" + putBackWhy[k] + ". It "
-            + (held == null ? "could not be read back" : "holds " + mm(numericValue(held)) + " mm now, and held "
-                + mm(pendingWas[i]) + " mm before"));
-    }
-
-    for (var i = 0; i < pending.Count; i++)
-    {
-        if (putBack.Contains(i)) continue;
         var parameter = pending[i].get_Parameter(pendingParam[i]);
 
         if (parameter == null)
@@ -431,5 +480,9 @@ if (sizeNotChecked.Count > 0)
     findings.Add(sizeNotChecked.Count + " pipe(s) were set without being checked against a segment, because their size "
         + "list could not be read: " + string.Join(", ", sizeNotChecked.Take(10))
         + (sizeNotChecked.Count > 10 ? " and " + (sizeNotChecked.Count - 10) + " more" : ""));
+if (flexNotChecked.Count > 0)
+    findings.Add(flexNotChecked.Count + " flexible pipe(s) were given the size with no list to check it against - a flexible pipe has "
+        + "no pipe segment: " + string.Join(", ", flexNotChecked.Take(10))
+        + (flexNotChecked.Count > 10 ? " and " + (flexNotChecked.Count - 10) + " more" : ""));
 if (alreadyThatSize > 0)
     findings.Add(alreadyThatSize + " of the runs given were already that size, so nothing changed on them.");
