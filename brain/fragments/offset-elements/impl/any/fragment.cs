@@ -1,7 +1,8 @@
 // NOT STANDALONE. Assumes `elements` and `distance` are in scope; leaves
 // `offset`, `notLinear`, `refused` and `findings` behind.
 //
-// ASSUMES AN OPEN TRANSACTION (Golden Rule 16). `distance` is internal FEET.
+// ASSUMES AN OPEN TRANSACTION (Golden Rule 16). `distance` is in MILLIMETRES,
+// converted below (D-71).
 //
 // THIS IS A PLAN OFFSET. The offset direction is fixed to the world vertical,
 // which means the run moves sideways within a horizontal plane - the normal
