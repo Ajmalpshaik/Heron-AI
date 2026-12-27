@@ -2,8 +2,19 @@
 // `tagTypeId`, `leader`, `minLengthMm` and `leaderOffsetMm` are in scope, and
 // leaves `tagged`, `alreadyTagged`, `skipped`, `typeCorrections`,
 // `notTagged`, `notTaggedWhy`, `tagTypesUsed`, `newTags`, `mismatched`,
-// `unplaced`, `notEnclosed`, `otherLevel`, `notReached`, `refused` and
-// `findings` behind.
+// `unplaced`, `notEnclosed`, `otherLevel`, `notReached`, `notShown`, `refused`
+// and `findings` behind.
+//
+// VERSION 10 (2026-12-27, row 5b-2542) - ONLY WHAT THE VIEW SHOWS IS TAGGED.
+// Handed all 1,063 ducts of a model for one plan, version 9 placed and kept 19
+// tags on ducts of other floors: tags that belong to the plan, that nobody can
+// see there, and not a word about it. Revit makes such a tag without complaint,
+// so what the view shows is asked once, before any tag, and the rest is left
+// alone, counted in `notShown` and said; when the view shows none of what was
+// handed in, the call is refused. Rooms, spaces and zones keep the rule they
+// have, the plan of their own level, and an element of another model is left to
+// what happened to it before. An element whose tag this view hides is still
+// tagged, and the answer now says so, because it looks bare on the drawing.
 //
 // VERSION 9 (2026-12-27, row 5b-2500) - READ FIRST, TAG AFTER, AND STOP IN TIME.
 // 34 tags on a plan of 152 ducts took 48.7 seconds on Revit 2024, and Heron
@@ -11,14 +22,14 @@
 // then was the next element read, so the model had just changed each time it was
 // read. Now everything is read before the first ordinary tag is made; the tags
 // are made one after another; and the types are read back once and put right
-// with one call for each type. WHERE THE TIME WENT HAS NOT BEEN MEASURED: Revit's
-// own work for each tag may be most of it, and nothing here can shorten that. So
-// after 30 seconds no further tag is made: what was tagged is KEPT, `notReached`
-// holds the rest, and the same call again tags them. A call that takes more than
-// 10 seconds says how long each part took. Which type, which point and which
-// leader are version 8's. A tag this view owns and does not show counts as a tag
-// already there - the view's own list leaves it out, and a second call would
-// have put another on top of it.
+// with one call for each type. THE TIME IS REVIT'S OWN, for making each tag:
+// measured on Revit 2024 the same day, 0 seconds reading and 30 making 46 tags,
+// and nothing here can shorten that. So after 30 seconds no further tag is made:
+// what was tagged is KEPT, `notReached` holds the rest, and the same call again
+// tags them. A call that takes more than 10 seconds says how long each part took.
+// Which type, which point and which leader are version 8's. A tag this view owns
+// and does not show counts as a tag already there - the view's own list leaves
+// it out, and a second call would have put another on top of it.
 //
 // VERSION 7 (2026-11-01) - TAG_ROOMS MERGED IN, on the owner's instruction.
 // ROOMS, MEP SPACES AND HVAC ZONES ARE TAGGED HERE NOW, each with its OWN kind
@@ -109,6 +120,7 @@ const long MostMs = 30000;
 var started = Environment.TickCount;
 Func<long> elapsedMs = () => (long)unchecked((uint)(Environment.TickCount - started));
 var notReached = new List<ElementId>();
+var notShown = new List<ElementId>();
 
 // WHY EACH ONE IN `notTagged` IS THERE, one line per reason with a count.
 // Version 3 handed back bare ids: six doors came back "notTagged 6" with
@@ -301,21 +313,28 @@ Action<ElementId, ElementId> heldTag = (hostId, typeId) =>
 };
 // VERSION 9: what the view shows, AND what it owns and does not show - a tag
 // whose category is turned off, or that was hidden by hand, is still there.
-foreach (var existing in new FilteredElementCollector(doc, view.Id)
-                             .OfClass(typeof(IndependentTag))
-                             .Cast<IndependentTag>().ToList()
-                             .Concat(new FilteredElementCollector(doc)
-                                         .OfClass(typeof(IndependentTag))
-                                         .WherePasses(new ElementOwnerViewFilter(view.Id))
-                                         .Cast<IndependentTag>().ToList()))
+var hostsOfShownTags = new HashSet<ElementId>();
+foreach (var tagIsShown in new[] { true, false })
 {
-    var existingType = existing.GetTypeId();
+    var ownTags = tagIsShown
+        ? new FilteredElementCollector(doc, view.Id).OfClass(typeof(IndependentTag))
+        : new FilteredElementCollector(doc).OfClass(typeof(IndependentTag))
+              .WherePasses(new ElementOwnerViewFilter(view.Id));
+    foreach (var existing in ownTags.Cast<IndependentTag>())
+    {
+        var existingType = existing.GetTypeId();
+        var hostIds = new List<ElementId>();
 #if REVIT2020 || REVIT2021
-    heldTag(existing.TaggedLocalElementId, existingType);
+        hostIds.Add(existing.TaggedLocalElementId);
 #else
-    foreach (var hostId in existing.GetTaggedLocalElementIds())
-        heldTag(hostId, existingType);
+        hostIds.AddRange(existing.GetTaggedLocalElementIds());
 #endif
+        foreach (var hostId in hostIds)
+        {
+            heldTag(hostId, existingType);
+            if (tagIsShown && hostId != null) hostsOfShownTags.Add(hostId);
+        }
+    }
 }
 
 // THE EXACT TYPE (version 6, from TAG_ELEMENTS). `none` binds
@@ -498,6 +517,29 @@ Func<Element, bool> hasOne = element =>
 // ROOMS, SPACES AND ZONES LAST: they are tagged inside this loop, and nothing
 // else is to be read after a tag was made. The rest keep the order given.
 var inOrder = elements.OrderBy(e => e is Room || e is Space || e is Zone ? 1 : 0).ToList();
+
+// VERSION 10: WHAT THIS VIEW SHOWS, asked once and before any tag is made. A
+// dependent view answers for its own crop. An assembly or a beam system is shown
+// when one of its members is: whether Revit lists the thing itself has not been
+// seen. An element of another model is not judged here - its id means nothing in
+// this view's list.
+var shownHere = new HashSet<ElementId>(
+    new FilteredElementCollector(doc, view.Id).WhereElementIsNotElementType().ToElementIds());
+Func<Element, bool> isShown = element =>
+{
+    if (shownHere.Contains(element.Id)) return true;
+    try
+    {
+        if (element.Document == null || !element.Document.Equals(doc)) return true;
+        var assembly = element as AssemblyInstance;
+        if (assembly != null) return assembly.GetMemberIds().Any(id => shownHere.Contains(id));
+        var beams = element as BeamSystem;
+        if (beams != null) return beams.GetBeamIds().Any(id => shownHere.Contains(id));
+    }
+    catch (Exception) { }
+    return false;
+};
+int hiddenTags = 0;
 
 // VERSION 8: refused is refused - no element is looked at.
 foreach (var element in refused == "" ? inOrder : new List<Element>())
@@ -779,6 +821,15 @@ foreach (var element in refused == "" ? inOrder : new List<Element>())
     {
         alreadyTagged++;
         skipped.Add(element.Id);
+        if (!hostsOfShownTags.Contains(element.Id)) hiddenTags++;
+        continue;
+    }
+
+    // VERSION 10: NOT SHOWN HERE - another floor, cut away, hidden. A tag on it
+    // would belong to this view and never be seen.
+    if (!isShown(element))
+    {
+        notShown.Add(element.Id);
         continue;
     }
 
@@ -1119,6 +1170,16 @@ foreach (var one in madeHere)
 }
 var allMs = elapsedMs();
 
+if (notShown.Count > 0 && notShown.Count == inOrder.Count)
+    refused = string.Format("None of the {0} element(s) given is shown in '{1}', so nothing was tagged. A tag there would "
+        + "belong to that view and never be seen. Name the view that shows them", notShown.Count, view.Name);
+else if (notShown.Count > 0)
+    findings.Add(string.Format("{0} not shown in '{1}', so not tagged there - another floor, cut away or hidden. The ids "
+        + "are in notShown", notShown.Count, view.Name));
+if (hiddenTags > 0)
+    findings.Add(string.Format("{0} of those already tagged carry a tag that '{1}' does not show - the tag or the "
+        + "element itself is hidden, turned off or on another floor - so nobody sees it on the drawing. No second tag was put "
+        + "on them", hiddenTags, view.Name));
 if (notReached.Count > 0)
     findings.Add(string.Format("STOPPED IN TIME: {0} tag(s) placed and kept, and {1} element(s) not reached - this stops "
         + "making tags after {2} seconds, before Heron's own time limit takes the whole job back. Give the same call "

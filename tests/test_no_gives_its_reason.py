@@ -272,6 +272,18 @@ def the_tags():
           "what is left is named, for rooms, spaces and zones too")
     check(0 <= loop.find("if (hasOne(element))") < loop.find("IndependentTag.Create("),
           "an element handed in twice is tagged once")
+    shown = text.find("var shownHere = new HashSet<ElementId>(")
+    left_out = text.find("if (!isShown(element)) { notShown.Add(element.Id); continue; }")
+    check(0 < shown < left_out < text.find("planned.Add("), "what the view does not show is never planned a tag")
+    check(text.count("var shownHere = new HashSet<ElementId>(") == 1 and shown < text.find("in refused =="),
+          "and the view is asked once, before the elements")
+    check("notShown.Count == inOrder.Count) refused =" in text, "none shown is refused")
+    check(0 < text.find("spatialTagged++;") < left_out,
+          "rooms, spaces and zones keep their own rule, before it")
+    find = code("find-untagged-elements")
+    for name, body in (("tag-elements-in-view", text), ("find-untagged-elements", find)):
+        check("new ElementOwnerViewFilter(view.Id)" in body and "hiddenTags++" in body,
+              "%s: a tag the view hides counts as a tag, and is said" % name)
 
 
 def the_zones():
