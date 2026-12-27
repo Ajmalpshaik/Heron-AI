@@ -1,0 +1,123 @@
+heron-agent: HERON-REVIT-FAM-012
+heron-step: 17
+heron-status: DRAFT
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-ELE-177
+semantic-identity: "the type a tool starts with - make this one the default for its category"
+kind: action
+domain: revit.elements
+capability: SET_DEFAULT_TYPE
+version: 1
+source: OFFICIAL
+risk: MODIFY
+
+# WHY IT EXISTS - a comment, not `purpose`, because `purpose` is searched.
+# Issue #2223: "set the default duct type" reached DRAW_MEP_FROM_CAD, a write for
+# another job. No card called Document.SetDefaultElementTypeId or
+# SetDefaultFamilyTypeId.
+#
+# WRITTEN NEW, NOT WIDENED - the near cards read first:
+#   CHANGE_ELEMENT_TYPE         changes elements that are there; this changes none.
+#   SET_DEFAULT_VIEW_TEMPLATE   writes a property of a VIEW TYPE, from views.
+#   DRAW_MEP_FROM_CAD           draws; its type is for its own run.
+purpose: >
+  Sets the default type - the one Revit starts with the next time that kind of
+  thing is placed: the duct type, pipe type, wall type, door, tag, text or
+  dimension style. The type is named, or taken from one selected element. A
+  name that fits several types, or none, is refused with the choices. Elements
+  already placed keep their type. The old default and the new one come back,
+  read from Revit.
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    # The selection, used only when typeName is left out: one element, or
+    # several of one type - "make this the default".
+    - name: elements
+      type: IList<Element>
+      optional: true
+    # The type as the Type Selector shows it - "Default" - or Family: Type -
+    # "Round Duct: Taps" - or its id. Left out, the selection says it. One type
+    # a call; for doors and windows, two calls.
+    - name: typeName
+      type: string
+      source: request
+      optional: true
+      absent: none
+    # The category or the system family, when the name alone is in several -
+    # "Pipes", "Round Duct", "Duct Tags". With no type named and nothing
+    # selected, the reply lists the types to choose from.
+    - name: category
+      type: string
+      source: request
+      optional: true
+      absent: none
+    # Only when the reply says one type can be the default in several places,
+    # as a railing type can - then the place, as the reply spells it.
+    - name: defaultFor
+      type: string
+      source: request
+      optional: true
+      absent: none
+  provides:
+    - name: changed
+      role: result
+      type: bool
+    - name: newDefault
+      # Family: Type and id, as Revit holds it after the change.
+      role: result
+      type: string
+    - name: oldDefault
+      # What was there before, the same way - "none" when Revit held none
+      # (D-52).
+      role: accounting
+      type: string
+    - name: defaultKind
+      # The place the default is kept: a category, or Revit's own name for a
+      # system family's kind, such as DuctType (D-52).
+      role: accounting
+      type: string
+    - name: choices
+      # The types or places to choose from after a refusal, one string so none
+      # is cut off. Up to sixty (D-52).
+      role: accounting
+      type: string
+    - name: refused
+      # Why nothing was changed, in the modeller's words. Null when it ran.
+      # `refusal` so the reply prints it every time (D-52, row 5b-1505).
+      role: refusal
+      type: string
+    - name: findings
+      type: IList<string>
+
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. Document.SetDefaultElementTypeId and
+  SetDefaultFamilyTypeId, with their Get and Is...Valid calls, are the same in
+  the API documents of 2020 and 2027. The kinds of system type are more in later
+  releases, so they are read from the running Revit and none is named. NOT SEEN
+  IN REVIT: not one case has been run (D-30). Two things to look at there:
+  whether Revit calls one type valid for several kinds, which is refused with
+  the places named; and whether picking another type by hand in the Type
+  Selector moves the default again.
+
+# ROUTING.
+#
+#   "set the default duct type"                   -> here
+#   "change the type of these ducts"              -> CHANGE_ELEMENT_TYPE
+#   "set the default view template"               -> SET_DEFAULT_VIEW_TEMPLATE
+#
+# These sentences were written by the agent that made the card on 2026-12-27,
+# but for the first, which is issue #2223's.
+utterances:
+  - set the default duct type
+  - make this the default pipe type
+  - change the default wall type
+  - set the default type for doors
+  - make this type the one Revit starts with

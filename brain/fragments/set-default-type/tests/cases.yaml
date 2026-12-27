@@ -1,0 +1,61 @@
+# SET_DEFAULT_TYPE - built 2026-12-27, issue #2223. D-30: the negative case is
+# what catches "succeeded and did nothing".
+#
+# NOT RUN: not one case below has been run in a Revit.
+#
+# THE ARRANGEMENT: a scratch project from the mechanical template with two round
+# duct types, "Taps" and "Tees", two door types of one loaded family, and two
+# basic wall types. One duct of type Taps drawn.
+
+positive:
+  - given: >
+      NOT RUN. typeName = "Tees", category = "Round Duct"
+    expect: >
+      changed true, oldDefault and newDefault each a duct type with its id,
+      defaultKind DuctType; the Duct tool started by hand shows Round Duct Tees;
+      the duct drawn before is still Taps; one Ctrl+Z puts the old default back
+
+  - given: >
+      NOT RUN. one door placed and selected, typeName left out
+    expect: >
+      changed true, defaultKind Doors, newDefault that door's type; the Door tool
+      starts with it
+
+  - given: >
+      NOT RUN. the same call again
+    expect: >
+      changed false, "is already the default"; nothing new in the undo list
+
+negative:
+  - given: >
+      NOT RUN. typeName = "Tees" with a rectangular duct type also called Tees
+    expect: >
+      refused "2 types are called", choices naming both with their family and
+      id, the default as it was
+
+  - given: >
+      NOT RUN. typeName = "No Such Type", category = "Doors"
+    expect: >
+      refused "There is no type called", choices listing the door types, the
+      default as it was
+
+  - given: >
+      NOT RUN. category = "Doors" alone, nothing selected
+    expect: >
+      refused, asking which, with the door types listed
+
+  - given: >
+      NOT RUN. two walls of different types selected
+    expect: >
+      refused, naming both types, the default wall type as it was
+
+  - given: >
+      NOT RUN. a railing type
+    expect: >
+      whatever Revit really does, recorded: set in the one place it fits, or
+      refused naming the places to choose from
+
+second_route:
+  - >
+    start the Duct tool by hand after the first case and read the Type Selector -
+    the type Revit offers, seen without this card
