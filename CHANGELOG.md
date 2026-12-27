@@ -58,6 +58,12 @@ Found in a run on Revit 2024. Four of these tools were proved and are DRAFT agai
 - **Sheets asked for with no title block are refused, with the title blocks the project has** (`CREATE_SHEETS`) (#2422).
 - **A pipe insulation type on ducts is refused once, before anything is written**, naming the types ducts take
   (`SET_MEP_INSULATION`) (#2423).
+- **Tagging a full plan reads everything first and stops in time** (`TAG_ELEMENTS_IN_VIEW`). After 30 seconds it keeps what it
+  tagged and says how many are left; the same call again goes on. How much faster it is has not been measured (#2415).
+- A structural or reinforcement setting that is already so reads NOTHING CHANGED, not KEPT (`SET_STRUCTURAL_SETTINGS`,
+  `SET_REINFORCEMENT_SETTINGS`) (#2429, #2430).
+- **Checking many valves or many units no longer opens the whole model for each one** (`CHECK_VALVE_ACCESSIBILITY`,
+  `CHECK_EQUIPMENT_CLEARANCE`). 126 valves had run past the time limit with no answer (#2431).
 
 ### New view tools and options, 27 December 2026 (partly run on Revit 2024)
 

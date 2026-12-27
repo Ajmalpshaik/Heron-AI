@@ -2784,7 +2784,7 @@ Other ways to ask: *"show them again"* · *"bring back what I hid"*
 
 ### Tag elements in view
 
-**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet.
+**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 7's and no longer matches the code: version 8 (row 5b-2426) refuses a leader word it does not know, and version 9 (row 5b-2500) reads everything before it tags, stops in time and counts a tag that is not shown. Version 9 is owed NEEDS-CHECKING Group UR before it is signed and promoted.
 
 **What it does:** tag a mixed set of elements in one view, each with the right tag family, without double-tagging.
 

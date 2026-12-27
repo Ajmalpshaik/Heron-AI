@@ -8,12 +8,14 @@
 # See docs/29-metadata-standard.md
 
 """
-Eight tools a modeller meets on a services job: a "no" gives its reason, a
-question the tool cannot ask reads REFUSED, and a count holds only what it says.
+Thirteen tools a modeller meets on a services job: a "no" gives its reason, a
+question the tool cannot ask reads REFUSED, a count holds only what it says, a
+setting already so is no change, tagging a full plan stops in time, and a check
+of many valves does not open the whole model for each.
 
     python tests/test_no_gives_its_reason.py
 
-WHY IT EXISTS - rows 5b-2501 to 5b-2508, all seen on Revit 2024's HVAC sample on
+WHY IT EXISTS - rows 5b-2500 to 5b-2512 but 2509, all seen on Revit 2024's HVAC sample on
 2026-12-27. A duct split past its end gave an id and no reason; sheets asked for
 with no title block read NOTHING CHANGED; a whole model's ducts were counted as
 missing a tag on one plan.
@@ -26,6 +28,10 @@ WHAT IT CHECKS
   3. NO WORKING TABLE IN THE ANSWER: what a card leaves at the top of its script
      is printed, so the tables named here are declared inside a block.
   4. NOBODY IS STILL PROVEN on the proof of older code.
+  5. TAGGING: everything is read before the first tag, nothing between two tags,
+     and the clock stops it with what was tagged kept (row 5b-2500).
+  6. WHAT STANDS IN A ZONE: the boxes are compared before any solid is, in this
+     model and in a link, and the ceiling ray is made once (row 5b-2512).
 
 WHAT IT CANNOT DO
 Run a card. What Revit does with any of these is NEEDS REAL REVIT - Group UR.
@@ -144,6 +150,18 @@ def the_word():
     check(said is not None and "classification" in said, "select-by-mep-system: a word it does not know is no answer")
     made = reply("create-sheets", created="1 item(s) [101]", refused="")
     check(KEPT_NOTHING(made, load("create-sheets").provides()) is None, "create-sheets: a sheet made stays KEPT")
+    # Rows 5b-2510 and 5b-2511: the state of every setting is no sign of a change.
+    for name in ("set-structural-settings", "set-reinforcement-settings"):
+        has = load(name).provides()
+        so = {"before": "a setting: yes", "after": "a setting: yes"}
+        check(KEPT_NOTHING(reply(name, **so), has) == "NOTHING CHANGED", "%s, already so: NOTHING CHANGED" % name)
+        check(KEPT_NOTHING(reply(name, refused="No setting is called that.", **so), has) == "REFUSED",
+              "%s, a setting it does not have: REFUSED" % name)
+        check(KEPT_NOTHING(reply(name, changed="1", **so), has) is None, "%s, one setting changed: KEPT" % name)
+    stopped = reply("tag-elements-in-view", tagged="40", notReached="60 item(s) [101, ...]")
+    check("notReached" in stopped["provides"]
+          and KEPT_NOTHING(stopped, load("tag-elements-in-view").provides()) is None,
+          "tag-elements-in-view: stopped in time with tags placed is KEPT")
 
 
 # name: (version, [must be in the code], [must NOT be in the code], [outputs])
@@ -165,6 +183,13 @@ RULES = {
                       ["refused = new List<ElementId>()"], []),
     "set-mep-insulation": (4, ["typeGiven is DuctInsulationType", "typeGiven is PipeInsulationType",
                                "if (isDuct ? !typeFitsDucts : !typeFitsPipes)", "take one of: "], [], []),
+    "check-valve-accessibility": (4, ["insideOf(doc, zone)", "insideOf(linkDocs[i], moved)",
+                                      "if (upward == null && ceilingIds.Count > 0)",
+                                      "if (upwardInLinks == null)"], ["var intersector = new"], []),
+    "check-equipment-clearance": (4, ["insideOf(doc, zone)", "insideOf(linkDocs[i], moved)"], [], []),
+    "tag-elements-in-view": (9, ["const long MostMs = 30000;", "ElementOwnerViewFilter(view.Id)", "STOPPED IN TIME: ",
+                                 "Element.ChangeTypeId(doc, sameType"],
+                             ["made.ChangeTypeId(chosenTypeId)"], ["notReached"]),
 }
 
 
@@ -213,7 +238,9 @@ def the_answer():
     for name, inside, still in (
             ("find-untagged-elements", ["tags", "tagged", "shownHere"], "remaining"),
             ("count-by-spatial-container", ["boxCache", "storeyCache", "systemZonesIn"], "groupNames"),
-            ("read-space-loads", ["withoutLoad"], "noLoad")):
+            ("read-space-loads", ["withoutLoad"], "noLoad"),
+            ("set-mep-insulation", ["typeGiven", "typeFitsDucts", "ductSideLeft", "typeSaid"], "thickness"),
+            ("tag-elements-in-view", ["planned", "madeHere", "wrongType", "corrected"], "started")):
         top = at_the_top(name)
         check(still in top, "%s: `%s` is read at the top, so the reader sees the card" % (name, still))
         for table in inside:
@@ -227,10 +254,45 @@ def the_proofs():
         check(frag.status != "PROVEN" or not frag.proof_is_stale(), "%s is %s" % (name, frag.status))
 
 
+def the_tags():
+    print("5. Tagging reads first, tags after, and stops in time")
+    text = code("tag-elements-in-view")
+    start, end = text.find("foreach (var plan in planned)"), text.find("var placedMs = elapsedMs();")
+    check(0 < start < end, "the tags are made in a loop of their own")
+    loop = text[start:end] if 0 < start < end else ""
+    check("IndependentTag.Create(" in loop, "and an ordinary tag is made there")
+    check(text.rfind("get_BoundingBox(") < start and text.rfind("ownPoint(") < start,
+          "every extent and point is read before it")
+    for slow in ("GetTypeId", "ChangeTypeId", "Activate()", "FilteredElementCollector", "GetElement(", "Location"):
+        check(loop != "" and slow not in loop, "nothing between two tags asks for %s" % slow)
+    clock = loop.find("elapsedMs() > MostMs")
+    check(0 < clock < loop.find("IndependentTag.Create("), "the clock is looked at before each tag")
+    check("Count > 0 && elapsedMs() > MostMs" in loop, "and never before the first, so a call always gets on")
+    check(len(re.findall(r"Count > 0 && elapsedMs\(\) > MostMs\) \{ notReached\.Add\(element\.Id\); continue; \}", text)) == 2,
+          "what is left is named, for rooms, spaces and zones too")
+    check(0 <= loop.find("if (hasOne(element))") < loop.find("IndependentTag.Create("),
+          "an element handed in twice is tagged once")
+
+
+def the_zones():
+    print("6. The boxes are compared before any solid is")
+    for name in ("check-valve-accessibility", "check-equipment-clearance"):
+        text = code(name)
+        check(text.count("new ElementIntersectsSolidFilter(") == 1, "%s: a solid is asked about in one place" % name)
+        quick = text.find("new BoundingBoxIntersectsFilter(new Outline(low - spare, high + spare))")
+        check(0 < quick < text.find("new ElementIntersectsSolidFilter("), "%s: and the boxes go first" % name)
+    valves = code("check-valve-accessibility")
+    check(valves.count("new ReferenceIntersector(") == 2
+          and 0 < valves.find("ReferenceIntersector upward = null;") < valves.find("foreach (var accessory in accessories)"),
+          "check-valve-accessibility: the two rays outlive the valve they were made for")
+
+
 the_word()
 the_code()
 the_answer()
 the_proofs()
+the_tags()
+the_zones()
 
 print()
 if failures:

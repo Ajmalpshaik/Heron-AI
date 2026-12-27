@@ -133,7 +133,7 @@ Other ways to ask: *"are the diffusers in the ceiling"* · *"check the devices b
 
 ### Check equipment clearance
 
-**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet.
+**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 2's and no longer matches the code: version 3 changed what counts as the unit's own and how a turned unit is measured, and version 4 (row 5b-2512) asks Revit only about what stands near the unit. Version 4 is owed NEEDS-CHECKING Group UR before it is signed and promoted.
 
 **What it does:** is the maintenance space round this equipment clear.
 
@@ -429,7 +429,7 @@ Other ways to ask: *"will these sit properly against the ceiling"* · *"which of
 
 ### Check valve accessibility
 
-**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet.
+**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 2's and no longer matches the code: version 3 left out the insulation on the valve's own pipe, and version 4 (row 5b-2512) asks Revit only about what stands near the valve. Version 4 is owed NEEDS-CHECKING Group UR before it is signed and promoted.
 
 **What it does:** can these valves and dampers actually be reached and operated.
 
