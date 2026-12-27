@@ -29,6 +29,8 @@ WHAT IT HOLDS
   4. A CARD'S NO UNDER ANOTHER NAME (row 5b-2408): a text output declared
      `role: refusal` is read as `refused` is, by the role and never by the name.
      The cards that say it so are named here, each read in its C#.
+  5. A SETTING ALREADY SO: the two settings cards that hand back every setting
+     before and after read NOTHING CHANGED when no value moved (row 5b-2427).
 
 tests/test_outcome_line.py holds the same through the door and in the run record.
 """
@@ -278,11 +280,31 @@ def a_no_by_its_role():
           "a refused import into a family that has a table, 9 rows before and 9 after: REFUSED")
 
 
+def already_so():
+    print("5. A setting asked for that is already so (row 5b-2427)")
+    # Seen on Revit 2024, 2026-12-27: "Every setting asked for is already so, so
+    # nothing was changed", under KEPT. The two cards hand back every setting
+    # before and after, whatever they did, and called both a result.
+    found, _problems = HF.load_all()
+    cards = dict((f.data.get("capability"), f) for f in found.values())
+    for name in ("SET_ENERGY_SETTINGS", "SET_MECHANICAL_SETTINGS"):
+        provides = [p for p in cards[name].provides() if p.get("name")]
+        same = dict((p["name"], nothing_of(p.get("type"))) for p in provides)
+        same.update(before="building type office", after="building type office", refused="(null)")
+        check(word(provides, same) == "NOTHING CHANGED",
+              "%s, already so: NOTHING CHANGED - said %r" % (name, word(provides, same)))
+        check(word(provides, dict(same, after="", refused=NO)) == "REFUSED",
+              "%s, refused by Revit: REFUSED" % name)
+        check(word(provides, dict(same, after="building type school", changed="1")) is None,
+              "%s, one setting changed: KEPT" % name)
+
+
 def main():
     card_checker()
     the_rule()
     the_library()
     a_no_by_its_role()
+    already_so()
     print()
     if FAILURES:
         print("FAILED  %d check(s):" % len(FAILURES))
