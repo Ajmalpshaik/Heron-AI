@@ -273,6 +273,14 @@ if (nameTheTemplate)
     }
 }
 
+// After a failed rebuild the model may not even be read: the whole call stops.
+var rebuildFailed = false;
+Action rebuild = () =>
+{
+    try { doc.Regenerate(); }
+    catch (Exception) { rebuildFailed = true; throw; }
+};
+
 foreach (var source in templatesToCopy)
 {
     if (nameTheTemplate)
@@ -290,9 +298,9 @@ foreach (var source in templatesToCopy)
                     refused = string.Format("Copying the template '{0}' gave back no view template", source.Name);
                 else
                 {
-                    doc.Regenerate();
+                    rebuild();
                     named.Name = wantedName;
-                    doc.Regenerate();
+                    rebuild();
                     var readBack = named.Name;
                     if (string.Equals(readBack, wantedName, StringComparison.Ordinal))
                     {
@@ -308,6 +316,9 @@ foreach (var source in templatesToCopy)
             }
             catch (Exception ex)
             {
+                if (rebuildFailed)
+                    throw new InvalidOperationException("Revit could not rebuild the model after the view template was "
+                        + "copied, so the whole call was stopped and no copy is kept.", ex);
                 refused = string.Format("Revit would not make the copy of '{0}' under the name '{1}': {2}", source.Name,
                     wantedName, ex.Message);
             }
