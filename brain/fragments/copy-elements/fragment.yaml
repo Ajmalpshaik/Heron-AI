@@ -123,7 +123,11 @@ capability: COPY_ELEMENTS
 # VERSION 7 (2026-12-28, row 5b-2459) - A COPY TURNED ROUND A POINT IS READ BACK.
 # Version 6 counted one when Revit took the move and the turn. Where each is to
 # stand is now worked out first and read after a regeneration; one that stands
-# elsewhere takes the whole call back. The offset and the level paths are as they were.
+# elsewhere takes the whole call back. The offset path is as it was.
+# AND TURNED BEFORE IT IS BROUGHT BACK (row 5b-2534), round a point and onto levels: the
+# copy came back onto its original first, could join it there, and was dragged when it
+# turned, so one wall four times as a square failed. A wall's end drawn along its own line
+# where two walls meet, by no more than their two widths, is Revit's corner and not a miss.
 version: 7
 source: OFFICIAL
 risk: MODIFY

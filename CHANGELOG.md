@@ -73,6 +73,8 @@ Each tool named here is DRAFT and says so when it runs. The checks owed are [Gro
   HELD* with no trial marked (#2459).
 - **"Copy these ducts 500 mm to the right" now copies them.** It had reached the tool that moves the ducts themselves. The move tool's own words
   are as they were (#2394).
+- **One wall copied round a point can close into a square or a ring of joined walls** (`COPY_ELEMENTS`). Each copy is now turned before it is brought
+  to its place, also when a copy onto levels is turned (#2483).
 - **A view copied from another project says how many elements were hidden in it and stayed behind**, and a view name the file has not
   got is answered with the names it has (#2455).
 

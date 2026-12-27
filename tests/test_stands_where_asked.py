@@ -331,6 +331,13 @@ namespace HeronStands
                 traySays(tray, mm(300), "width", new List<string> { "id 1" }), traySays(tray, mm(310), "width", new List<string> { "id 1" }),
                 traySays(null, mm(310), "width", new List<string> { "id 1" }) };
         }
+        // A wall that runs along X, off its place by the first two numbers, in mm.
+        public static string[] Corner()
+        {
+//%corner%
+            Func<double, double, double, string> off = (x, y, give) => endMiss(x, y, 1, 0, give).ToString("0", System.Globalization.CultureInfo.InvariantCulture);
+            return new[] { off(100, 0, 400), off(-100, 0, 400), off(100, 0, 0), off(500, 0, 400), off(100, 30, 400), off(6000, 6000, 400) };
+        }
     }
 
     public static class Program
@@ -391,6 +398,7 @@ namespace HeronStands
                         same = doc.Said() == before, kept = doc.Kept, putBack = doc.PutBack,
                         marks = string.Join(",", given.Select(e => { var mark = e.LookupParameter("Mark"); return mark == null ? "" : mark.Text; }).ToArray()) }));
                 }
+            Console.WriteLine(JsonSerializer.Serialize(Alone.Corner()));
             Console.WriteLine(JsonSerializer.Serialize(Alone.Height()));
             Console.WriteLine(JsonSerializer.Serialize(Alone.Sizes()));
             return 0;
@@ -448,6 +456,8 @@ def build_and_run(tfm, work):
     text = text.replace("//%sizes%", alone("create-mep-runs") if "hasNoSize" in alone("create-mep-runs") else
                         'Func<string, List<double>, double, string> hasNoSize = (a, b, c) => ""; Func<List<double>, double, double> listedSize'
                         ' = (a, b) => 0; Func<List<double>, double, string, List<string>, string> traySays = (a, b, c, d) => "";')
+    text = text.replace("//%corner%", alone("copy-elements")
+                        or "Func<double, double, double, double, double, double> endMiss = (a, b, c, d, e) => -1;")
     with io.open(os.path.join(work, "Program.cs"), "w", encoding="utf-8") as fh:
         fh.write(text)
     with io.open(os.path.join(work, "HeronDelete.csproj"), "w", encoding="utf-8") as fh:
@@ -466,7 +476,7 @@ def build_and_run(tfm, work):
     ran = subprocess.run(["dotnet", os.path.join(out, "HeronDelete.dll"), os.path.join(work, "cases.json")],
                          stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     lines = (ran.stdout or b"").decode("utf-8", "replace").splitlines()
-    if ran.returncode != 0 or len(lines) != len(CASES) + 2:
+    if ran.returncode != 0 or len(lines) != len(CASES) + 3:
         print("\n".join("    " + line for line in lines[-25:]))
         return None
     return [json.loads(line) for line in lines]
@@ -492,6 +502,12 @@ def main():
         missing = [words for words in WRITTEN[card] if words not in code(card)]
         check(not missing, "%s: reads back, and says why - missing %r" % (card, missing))
     check("(pinned)" not in code("rotate-elements"), "rotate-elements no longer calls every refusal pinned")
+
+    # Row 5b-2534: a copy brought back first stood on its original, joined it, and was dragged by the turn.
+    copying = code("copy-elements")
+    for where, turn, back in (("round a point", "RotateElements(doc, standsAlone, sweepAxisAside,", "MoveElements(doc, standsAlone, new XYZ(-sweepAside, 0, 0))"),
+                              ("onto levels", "RotateElements(doc, ownIds, axisAside,", "MoveElements(doc, ownIds, new XYZ(-aside, 0, 0))")):
+        check(0 < copying.find(turn) < copying.find(back), "copy-elements, %s: turned while it stands aside, and only then brought back" % where)
 
     tfm = RUNNER._tfm()
     if tfm is None:
@@ -522,6 +538,8 @@ def main():
                           "its Elevation from Level is read-only - this family stays on its level",
                           "its Offset does not hold a length"],
           "place-family-instances: a height that is there and read-only is not called missing (row 5b-2448) - %r" % answers[-2])
+    check(answers[-3] == ["0", "0", "100", "500", "30", "8485"],
+          "copy-elements: a wall's end drawn along its line to a corner is no miss; sideways, too far, or with no corner it is - %r" % answers[-3])
     sizes = answers[-1]
     check(sizes[:3] == ["'RMC' has no 40 mm size - its nearest are 35 and 41 mm", "'RMC' has no 10 mm size - its nearest is 21 mm",
                         "'RMC' has no 60 mm size - its nearest is 41 mm"], "create-mep-runs: the nearest sizes are named (row 5b-2449) - %r" % sizes[:3])
