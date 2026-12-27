@@ -37,7 +37,11 @@ groups:
   - how many systems are there
   - list the loaded families
   - which sheets are in the Tender collection
-  - how is the link displayed in this view
+  # Frozen as not-a-write only; the set of 2026-12-26 (-words) already names the
+  # card that reads it, so this one says the same. Corrected before any card was
+  # changed.
+  - say: how is the link displayed in this view
+    expect: want REPORT_LINKED_VIEW_USAGE
   - which slots are spare on panel LP-1
 - group: 'held out: a sheet asked for by its name'
   expect: want FIND_SHEETS
