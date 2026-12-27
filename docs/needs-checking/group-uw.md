@@ -8,6 +8,8 @@
 
 ## Group UW - a picture of a family's parts shows only those parts, and a pick inside a link is named - BUILT, NOT RUN IN REVIT (2026-12-28)
 
+**Tracked as GitHub issue [#2481](https://github.com/Ajmalpshaik/Heron-AI/issues/2481) since 2026-12-28** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+
 **Why:** [row 5b-2610](../fragment-issues/row-5b-2610.md), issue [#2208](https://github.com/Ajmalpshaik/Heron-AI/issues/2208): on
 Revit 2024 a family's connectors and the parts round the one asked for were named as hidden and were drawn. And
 [row 5b-2612](../fragment-issues/row-5b-2612.md): a door picked inside a link was answered *Nothing is selected in Revit*. Both
