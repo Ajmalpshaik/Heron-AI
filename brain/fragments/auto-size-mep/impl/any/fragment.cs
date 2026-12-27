@@ -155,15 +155,32 @@ else
         break;
     }
 
-    foreach (var element in elements)
+    // EVERY FLOW, SIZE AND LINING IS READ HERE, BEFORE THE FIRST WRITE (version 3,
+    // row 5b-2527). Revit works the system out again after a size changes, and
+    // until it has, the ducts still to come read another flow or none. Read one by
+    // one in the loop below, eight ducts that all carried air came back as 3 sized
+    // and 5 with NO FLOW. Nought where the duct has no such number.
+    Func<Element, BuiltInParameter, double> numberOf = (one, which) =>
+    {
+        var parameter = one.get_Parameter(which);
+        return parameter != null && parameter.HasValue ? parameter.AsDouble() : 0.0;
+    };
+    var starts = elements.Where(one => one != null).Select(one => new
+    {
+        element = one,
+        flow = numberOf(one, BuiltInParameter.RBS_DUCT_FLOW_PARAM) * cubicMetresPerCubicFoot,
+        lining = liningOf(one),
+        diameter = numberOf(one, BuiltInParameter.RBS_CURVE_DIAMETER_PARAM) * mmPerFoot,
+        width = numberOf(one, BuiltInParameter.RBS_CURVE_WIDTH_PARAM) * mmPerFoot,
+        height = numberOf(one, BuiltInParameter.RBS_CURVE_HEIGHT_PARAM) * mmPerFoot
+    }).ToList();
+
+    foreach (var start in starts)
     {
         if (!unitsAgree) break;
-        if (element == null) continue;
 
-        var flowParameter = element.get_Parameter(BuiltInParameter.RBS_DUCT_FLOW_PARAM);
-        if (flowParameter == null || !flowParameter.HasValue) { noFlow.Add(element.Id); continue; }
-
-        var flow = flowParameter.AsDouble() * cubicMetresPerCubicFoot;
+        var element = start.element;
+        var flow = start.flow;
         if (flow <= 1e-9) { noFlow.Add(element.Id); continue; }
 
         var neededArea = flow / targetVelocity;
@@ -175,7 +192,7 @@ else
         var isRound = diameter != null && diameter.HasValue && (width == null || !width.HasValue);
 
         // The lining, off both sides of the size and back on both (version 3).
-        var lining = liningOf(element);
+        var lining = start.lining;
         if (lining < 0.0)
         {
             refused.Add(string.Format("{0}: its lining could not be read, so the free size it needs is not known - "
@@ -199,7 +216,7 @@ else
                     continue;
                 }
 
-                var was = diameter.AsDouble() * mmPerFoot;
+                var was = start.diameter;
                 diameter.Set(pick / mmPerFoot);
                 doc.Regenerate();
 
@@ -220,8 +237,8 @@ else
             }
             else if (width != null && height != null && width.HasValue && height.HasValue)
             {
-                var wasW = width.AsDouble() * mmPerFoot;
-                var wasH = height.AsDouble() * mmPerFoot;
+                var wasW = start.width;
+                var wasH = start.height;
                 var neededAreaMm = neededArea * 1e6;
 
                 var newW = wasW;

@@ -22,6 +22,12 @@ risk: MODIFY
 # Seen on MEASURE_MEP_VELOCITY in Revit 2024 and read in this card's code; NOT
 # RUN in Revit. A duct with no lining gets version 2's size and words.
 #
+# AND EVERY FLOW IS READ BEFORE THE FIRST WRITE (row 5b-2527). Until version 3
+# each duct's flow was read after the ducts before it were resized, when Revit
+# had not worked the system out again: eight ducts that all carried air came back
+# as 3 sized and 5 with NO FLOW (Revit 2024, 2026-12-27). Now the flows, sizes and
+# linings are read first, and `noFlow` holds only what had none at the start.
+#
 # NOT REPAIRED, row 5b-2522: an OVAL duct is still sized as if it were a
 # rectangle, so its size comes out a little small.
 

@@ -29,6 +29,14 @@ positive:
       m/s; the last finding says the size written is the outside. Revit's own
       Velocity on both agrees once the system has calculated
 
+  - given: >
+      VERSION 3 (row 5b-2527) - NOT RUN. Several joined ducts of one system, all
+      with a flow, in one call
+    expect: >
+      every one sized and `noFlow` empty. On Revit 2024 the code before this
+      sized 3 of 8 and called the other 5 no flow, because their flows were read
+      after the first ones had been resized
+
 negative:
   - given: >
       VERSION 3 (row 5b-2521) - NOT RUN. The same two ducts with no lining, and
