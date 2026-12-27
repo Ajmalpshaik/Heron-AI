@@ -66,6 +66,12 @@ except KN1's arrangement and KN6's one run. The job file is
 | **KN6** | *Kept, through `try-once`, on the modeller's yes.* KN3's positive on the saved local, Workset1 active | Keep or Discard. Kept: the status bar reads Mechanical - the second route - and the same run again returns `alreadyActive` true. **Discarded: record what the status bar reads** - that is KN4's question again, through the Keep or Discard box |
 | **KN7** | *Revit 2020.* KN1 and KN3 again | The same answers. Nothing the card calls changed between releases |
 
+**Idle run 2026-12-07, Revit 2024 (build 24.3.50.51, add-in 0.2.0.0), session 18416, on a modeller's practice model (12,515 elements before and after; its file name holds personal data, so it is not written here), a workshared local whose user worksets are Workset1 and Shared Levels and Grids. `set-active-workset` version 1; every run rolled back.** Nothing above is struck: this was not the KN1 model.
+
+- **KN3's pair, in this model's names: PASS** (batch-prove; the positive ran first, not the negative). Positive, `worksetName` *Shared Levels and Grids*: `changed` true, `activeBefore` *"Workset1"*, `activeAfter` *"Shared Levels and Grids"*, `refused` empty. Negative, *shared levels and grids*: `changed` false, refused by name with *did you mean "Shared Levels and Grids"?*.
+- **KN4's question: a rollback did NOT put the active workset back.** The negative, run straight after the positive was rolled back, read `activeBefore` *"Shared Levels and Grids"*, not Workset1. Seen a second time going back: `worksetName` *Workset1*, rolled back, and the run after it read `activeBefore` *"Workset1"*. Read from the card's own answers; the status bar was not looked at.
+- KN5 to KN7 were not run.
+
 ### Ready to run (2026-12-09)
 
 Prepared by session J12 in a cloud session with no Revit - nothing here has run, nothing is struck.
