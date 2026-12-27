@@ -63,6 +63,6 @@ tests hold, and nothing else is known of the repairs but what the results at the
 | UK9 | A map typed for `SHOW_ANALYSIS_HEATMAP`; `GROUP_AND_COUNT` with nothing before it | Both *'values' cannot be typed*; the first that no tool that only reads leaves it, the second names `READ_ELEMENT_PARAMETERS`. No word on element ids. As asked |
 | UK11 | The project where version 3 printed a number | *folders Discipline > Family and Type*; the sheets *(none - a flat list)*. As asked. **Another browser organisation: NOT RUN** |
 | UK12 | `FIND_DUPLICATE_ELEMENTS` on 2,107 air terminals; `READ_ELEMENT_PARAMETERS` on 60 and on 150 | 44,266 characters, 266,412 before: `readSoFar` not printed, `endsKnown` cut at 1,312 of 2,100, the lists at 100. 60 of 60 and 150 of 150 values. As asked |
-| UK13 | A refused insulation type; a two-line text whose second line is *Parameter name: Flow*; a refused reference; a refused fabric sheet | The first clean, the text read back whole. The last two clean in `findings`, with the tail still in a table's keys and in `skipped`: repaired since, **the repair NOT RUN** |
+| UK13 | A refused insulation type; a two-line text whose second line is *Parameter name: Flow*; a refused reference; a refused fabric sheet | The first clean, the text read back whole. The last two clean in `findings`, with the tail still in a table's keys and in `skipped`. **Run again after the repair:** no *Parameter name:* anywhere in either reply. As asked |
 
 Nothing here signs or promotes anything.
