@@ -20,7 +20,12 @@ capability: DUPLICATE_VIEWS
 # has, or one Revit does not allow, is refused with NOTHING copied. Several
 # copies in one call keep the names Revit gives them, and the answer says so.
 # Without `newName` nothing changed. DRAFT until it is run.
-version: 5
+#
+# VERSION 6 (2026-12-27, row 5b-2504) - WHAT IS NOT DUPLICATED SAYS WHY. A duct
+# handed in answered "1 not duplicated" and no more. What is not a view is named
+# with its category and id, a view Revit will not copy says why, and a call with
+# no view in it at all is refused. What is copied did not move.
+version: 6
 source: OFFICIAL
 risk: MODIFY
 
@@ -159,8 +164,11 @@ contract:
       # back or refused, a legend's note, and the first-legend sentence.
       type: IList<string>
     - name: refused
-      # VERSION 5 (issue #2167). Why a view template was not copied - none by
-      # that name, or the new name is taken or not allowed. Empty otherwise.
+      # Why nothing was copied at all: no view template by that name, the new
+      # name taken or not allowed, NOTHING HANDED IN IS A VIEW, or a
+      # duplicateOption that is none of the three. Empty otherwise.
+      # HISTORY. VERSION 5 (issue #2167) for the template; the last two are
+      # version 6 (row 5b-2504).
       role: accounting
       type: string
 
@@ -171,6 +179,8 @@ proof-held: >
   the finding names EDIT_TEXT_VALUES - issue #2166 (D-30). Version 5 names the
   copy of one view template in the same job - DRAFT until the name is read in
   Revit after Keep, and a name already in use copies nothing - issue #2167.
+  Version 6 says why each thing was not duplicated, and refuses a call that
+  holds no view (row 5b-2504) - owed NEEDS-CHECKING Group UR.
 
 proof:
   date: '2026-11-02'

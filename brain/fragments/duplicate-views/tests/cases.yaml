@@ -119,6 +119,16 @@ negative:
   - given: an element that is not a view at all, e.g. a duct
     expect: its id in notDuplicated, no exception, other views unaffected
 
+  - given: VERSION 6 (row 5b-2504). One duct and nothing else, option "Duplicate"
+    expect: >
+      REFUSED. `refused` says nothing handed in is a view, and names the duct by
+      its category, its name and its id. Version 5 said "1 not duplicated" only
+
+  - given: VERSION 6. The same duct with one plan beside it, option "Duplicate"
+    expect: >
+      the plan duplicated, `refused` empty, and a finding that names the duct
+      and says it is not a view
+
   - given: VERSION 2. A view template handed in with two plans, option "Duplicate"
     expect: >
       the template's id in notDuplicated and no copy of it made; the two plans
