@@ -363,7 +363,9 @@ negative_id_alone:
   - given: <a wall's id>|Comments|A;<the same id>|Comments|B
     expect: written 0; "Comments is given twice for it"; Comments as it was
   - given: a shared model, <an element another user has borrowed>|Comments|A
-    expect: written 0; stale names that user; nothing asked of Revit
+    expect: >
+      written 0; stale names that user; nothing asked of Revit. Should Revit not
+      say who holds it, findings names the id as not read - never as free
 
 # VERSION 14 (issue #2192) - a list value by the word Properties shows. NOT RUN.
 positive_list_word:

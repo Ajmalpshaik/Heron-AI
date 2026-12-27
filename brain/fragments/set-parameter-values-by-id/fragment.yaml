@@ -259,8 +259,9 @@ capability: SET_PARAMETER_VALUES_BY_ID
 # the model, so one value on one element needs no table read first. The full
 # row, a CSV and a key are version 12's run. An id alone can name another
 # element than the one meant and nothing here can tell, so the reply gives the
-# category, the name and the old value of each beside the new one. Not tested
-# in Revit.
+# category, the name and the old value of each beside the new one. One another
+# user has borrowed is refused; where that cannot be read, `findings` names the
+# id. Not tested in Revit.
 #
 # VERSION 14 (2026-12-27, issue #2192) - A LIST VALUE BY ITS WORD. A wall type's
 # Function or a wall's Structural Usage is a whole number Revit shows as a word,

@@ -22,10 +22,12 @@ capability: SET_MEP_SIZE
 # with no wall thickness, and version 2 said `sized 1` and nothing else. The
 # pipe's segment and the segments its pipe type's rules name are now asked
 # before the write. A size in one of them is set as before. Ducts, trays and
-# conduits are as in version 2, but for two things every run gets: a size under
-# 1 mm - metres typed for millimetres - stops the call with nothing touched,
-# and a run that is joined at fewer places afterwards is named. Not tested in
-# Revit.
+# conduits are as in version 2, but for three things every run gets: a size
+# under 1 mm - metres typed for millimetres - stops the call with nothing
+# touched; a run another user has borrowed is left out and named; and a run that
+# is joined at fewer places afterwards is named. A run in a model group is not
+# looked for: what Revit does with one is not known (NEEDS-CHECKING UI2). Not
+# tested in Revit.
 version: 3
 source: OFFICIAL
 risk: MODIFY

@@ -77,6 +77,16 @@ negative:
       sized = 0, the duct in `refused` and its size as it was; the reply says
       sizes are in millimetres. 6 on a 6 mm copper pipe is still set
 
+  - given: a shared model, two ducts, one of them borrowed by another user
+    expect: >
+      sized = 1, the borrowed one in `refused` with that user named and its size
+      as it was
+
+  - given: one duct inside a model group and one outside it
+    expect: >
+      whatever Revit really does, recorded - the group's run refused by name, or
+      an error at the end that takes both back
+
   - given: >
       a duct between two elbows, with one tap along it, set to a size smaller
       than the tap

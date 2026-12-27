@@ -224,6 +224,9 @@ size = code("set-mep-size")
 check(in_order(size, "segmentsOf(element)", "lists(sizesOf(segment), request.Item3)", "continue;",
                "parameter.Set(request.Item3)", "doc.Regenerate();", "segmentSays(pipe, kept)", "held.Set(pendingWas[i])"),
       "SET_MEP_SIZE asks the segments before the write, and again after it, and puts the old size back (#2330)")
+check(in_order(size, "CheckoutStatus.OwnedByOtherUser", "ownerNotRead.Add(", "refused.Add(element.Id)", "continue;",
+               "parameter.Set(request.Item3)"),
+      "SET_MEP_SIZE leaves out a run another user has borrowed before the write, and says when it could not ask")
 check(in_order(size, "joinsBefore[element.Id] = joinsOf(element)", "parameter.Set(request.Item3)", "after < before",
                "joinsNotRead"),
       "SET_MEP_SIZE counts a run's joins before and after, and says when it could not")

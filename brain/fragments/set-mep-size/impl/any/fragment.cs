@@ -175,6 +175,7 @@ Func<Element, double, string> segmentSays = (e, asked) =>
 // without the size can be put back.
 var pendingWas = new List<double>();
 var sizeNotChecked = new List<string>();
+var ownerNotRead = new List<string>();
 
 // VERSION 3: UNDER 1 mm IS METRES TYPED FOR MILLIMETRES. No run is that small,
 // so 0.4 is a 400 mm duct asked for in the wrong unit, and nothing is touched.
@@ -211,6 +212,27 @@ foreach (var element in elements)
 foreach (var element in tooSmall.Count > 0 ? new List<Element>() : elements)
 {
     if (element == null) continue;
+
+    // VERSION 3: a run another user has borrowed is left out before the write.
+    // An error Revit posts for it at the end would take every run back.
+    if (doc.IsWorkshared)
+    {
+        string borrower = null;
+        try
+        {
+            string owner;
+            if (WorksharingUtils.GetCheckoutStatus(doc, element.Id, out owner) == CheckoutStatus.OwnedByOtherUser)
+                borrower = string.IsNullOrEmpty(owner) ? "another user" : owner;
+        }
+        catch (Exception) { ownerNotRead.Add(label(element)); }
+        if (borrower != null)
+        {
+            if (!refused.Contains(element.Id)) refused.Add(element.Id);
+            findings.Add(label(element) + ": left as it was - it is borrowed by " + borrower
+                + ". They relinquish it, then ask again");
+            continue;
+        }
+    }
 
     // VERSION 2: each size with the parameters that can hold it.
     var wanted = new List<Tuple<string, BuiltInParameter[], double>>();
@@ -402,6 +424,9 @@ if (pending.Count > 0)
     if (joinsNotRead > 0)
         findings.Add("Whether " + joinsNotRead + " of the runs are still joined to their neighbours could not be read");
 }
+if (ownerNotRead.Count > 0)
+    findings.Add("Whether another user has it borrowed could not be read for " + ownerNotRead.Count + " run(s): "
+        + string.Join(", ", ownerNotRead.Take(10)) + (ownerNotRead.Count > 10 ? " and " + (ownerNotRead.Count - 10) + " more" : ""));
 if (sizeNotChecked.Count > 0)
     findings.Add(sizeNotChecked.Count + " pipe(s) were set without being checked against a segment, because their size "
         + "list could not be read: " + string.Join(", ", sizeNotChecked.Take(10))
