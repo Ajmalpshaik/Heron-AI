@@ -65,7 +65,24 @@ positive:
       its boxes listed, offTitleBlockCount 0 for it, and the sheet named in
       notChecked - never passed as clean
 
+  # VERSION 3 (2026-12-27, row 5b-2523). Seen on Revit 2024 (Group US, US5 to
+  # US7), but for the legend by name.
+  - given: >
+      (version 3) a project of 26 sheets just opened, both inputs left out,
+      timeLimitSeconds 5
+    expect: >
+      an answer soon after 5 seconds: some sheets read, sheetsNotRead the rest,
+      notRead naming each, sheetRead "N of 26 sheets - STOPPED before the rest"
+      and the first finding STOPPED. No sheet given in part. Asked again it goes
+      further, and with nothing left out it gives version 2's answer
+
+  - given: (version 3) the same project just opened, viewName a legend on two sheets
+    expect: both sheets named, sheetsRead 26, and quicker than every sheet
+
 negative:
+  - given: (version 3) timeLimitSeconds 4, or 3601
+    expect: outcome NOT ANSWERED with "NOTHING was read", before any view is drawn
+
   - given: >
       the same model, sheetNumber M-108 - a sheet made on the test copy with
       M-105's title block and NOTHING placed on it (NEEDS-CHECKING row AW2's

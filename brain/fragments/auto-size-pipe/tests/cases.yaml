@@ -24,6 +24,14 @@ positive:
       asked for. Version 1 took 50 and ran at 1.33 times it; typed the other
       way round it also quoted the wrong bore
 
+  # VERSION 3 (2026-12-27, row 5b-2528). Seen on Revit 2024 (Group US, US13);
+  # version 2 gave the same there. A dry run: what a kept one does to the flow of
+  # pipes is not known (row 5b-2529).
+  - given: several joined pipes of one system, all with a flow, in one call
+    expect: >
+      every one sized and `noFlow` empty: each flow is read before the first pipe
+      is resized. On ducts, Revit 2024 gave no flow for the ones still to come
+
   - given: >
       the same 40 pipes with boresMm left empty
     expect: >

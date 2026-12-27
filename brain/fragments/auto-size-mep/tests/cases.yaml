@@ -20,7 +20,41 @@ positive:
       unit in the quotes), and the duct sized to 400 mm exactly as version 1
       sized it; `refused` empty
 
+  - given: >
+      VERSION 3 (row 5b-2521) - NOT RUN with these sizes; two other lined ducts
+      were sized right on Revit 2024 (Group US, US4), Revit's own Velocity after
+      it not read. A 300x100 duct and a 200 round one, 25 mm of lining each, 330.4 L/s, target 5 m/s, width held, sizes every 50
+    expect: >
+      300x350 and 350 round, where version 2 wrote 300x250 and 300. Each row
+      says "lined 25 mm" and its free size, 250x300 and 300, at 4.4 and 4.7
+      m/s; the last finding says the size written is the outside. Revit's own
+      Velocity on both agrees once the system has calculated
+
+  - given: >
+      VERSION 3 (row 5b-2527) - seen on Revit 2024 (Group US, US12). Several
+      joined ducts of one system, all with a flow, in one call
+    expect: >
+      every one sized and `noFlow` empty. On Revit 2024 the code before this
+      sized 3 of 8 and called the other 5 no flow, because their flows were read
+      after the first ones had been resized
+
+  - given: >
+      VERSION 3 (row 5b-2529) - the first seen on Revit 2024 (Group US, US14).
+      Any duct that is sized; then ducts of which none is
+    expect: >
+      one finding says that Revit works the flow out again after this is kept,
+      for some sizes gives none, and that Undo brings it back. With nothing
+      sized it is not there
+
 negative:
+  - given: >
+      VERSION 3 (row 5b-2521) - the third NOT RUN; a duct with no lining gave
+      version 2's size and words on Revit 2024 (US4). The same two ducts with no
+      lining, and a lined duct whose held side is 50 mm
+    expect: >
+      version 2's sizes and words for the first two. The third REFUSED by its
+      id - the lining leaves no free area - and still at its old size
+
   - given: the UNIT CHECK line in the report
     expect: >
       the L/s figure agreeing with what Revit shows for the same duct. THIS IS

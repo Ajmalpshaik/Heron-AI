@@ -19,7 +19,15 @@ capability: AUTO_SIZE_PIPE
 # BORE is big enough is taken; the row says that bore. With no bores nothing
 # changes. Found reading the code, NOT RUN in Revit; the proof kept below is
 # version 1's (D-30).
-version: 2
+#
+# VERSION 3 (2026-12-27, row 5b-2528) - EVERY FLOW IS READ BEFORE THE FIRST WRITE.
+# Each pipe's flow was read after the pipes before it were resized. On ducts
+# Revit 2024 then gave another flow or none for the ones still to come, and
+# AUTO_SIZE_MEP left 5 of 8 unsized as NO FLOW (row 5b-2527). This card had the
+# same loop. The flows and the sizes are now read first, and `noFlow` holds only
+# what had none at the start. Run on Revit 2024 the same day as a dry run (Group
+# US): version 2 gave the same answer there, so that call did not show the fault.
+version: 3
 source: OFFICIAL
 risk: MODIFY
 

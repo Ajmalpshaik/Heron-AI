@@ -9,12 +9,22 @@ semantic-identity: "how fast is the air moving in these ducts"
 kind: action
 domain: revit.mep
 capability: MEASURE_MEP_VELOCITY
+# VERSION 3 (2026-12-27, FRAGMENT-ISSUES row 5b-2520): a LINED duct is measured on
+# its free size. The Width, Height and Diameter Revit keeps are the outside of
+# the lining, so version 2 read a lined 14x4 in at 9.144 m/s where Revit says
+# 20.950, missed it in `overLimit`, and put all 77 lined ducts of a sample in
+# `disagrees` with no reason (Revit 2024). New: `lined`, `notMeasured` for a duct
+# whose lining leaves no free area or could not be read, and `findings` in plain
+# sentences. A duct with no lining keeps version 2's figure to the last digit.
+# Version 3 ran on Revit 2024 on 2026-12-27, all but the oval: NEEDS-CHECKING
+# Group US. No proof is signed.
+#
 # VERSION 2 (2026-12-21): an OVAL duct has its own area - a flat oval, straight
 # sides and half-round ends. Version 1 gave it width x height, so its velocity
 # read a tenth too low on a 600x300 and it came back in `disagrees` as if resized.
 # Found reading the code, NOT RUN in Revit. The proof below is version 1's, of
 # ducts that agreed with Revit's own velocity.
-version: 2
+version: 3
 source: OFFICIAL
 risk: READ
 
@@ -71,6 +81,21 @@ contract:
       # The evidence it looked, never a thing it found (D-52).
       role: accounting
       type: IList<ElementId>
+    - name: lined
+      # VERSION 3. The ducts in `velocity` that carry a lining, so theirs is the
+      # speed in the free size inside it.
+      role: accounting
+      type: IList<ElementId>
+    - name: notMeasured
+      # VERSION 3. Ducts that have a flow and a size and were still given no
+      # speed: the lining leaves no free area, or could not be read. `findings`
+      # says which. Never counted as unlined, and not in `noFlow`.
+      role: accounting
+      type: IList<ElementId>
+    - name: findings
+      # VERSION 3. How many are lined, what a disagreement means, and each duct
+      # with no speed to give. Empty when none of that is so.
+      type: IList<string>
 
 proof:
   date: '2026-09-08'
@@ -101,6 +126,13 @@ compatibility-note: >
   `RBS_CURVE_DIAMETER_PARAM` built-in parameters are unchanged 2020 to 2027.
   Every conversion here is arithmetic rather than `UnitUtils` (D-20), so
   2021's unit API rewrite does not reach this code.
+  VERSION 3 adds `RBS_REFERENCE_LINING_THICKNESS`,
+  `InsulationLiningBase.GetLiningIds`, `InsulationLiningBase.Thickness` and
+  `DuctLining`, there with one signature 2020 to 2027 - the card compiles
+  against all eight. Three built-in parameters are called "Lining Thickness";
+  this one stands beside Free Size and Overall Size. That a duct carries it is
+  for Revit to show (Group US), and the lining elements are asked when it does
+  not.
 
 # ROUTING - repeated in SET_MEP_SIZE.
 #

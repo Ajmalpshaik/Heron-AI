@@ -4,6 +4,18 @@
 //
 // ASSUMES AN OPEN TRANSACTION (Golden Rule 16). `targetVelocity` is m/s.
 //
+// VERSION 3 (2026-12-27, FRAGMENT-ISSUES row 5b-2521) - A LINED DUCT IS SIZED ON
+// THE AIR IT HAS. The size Revit holds, and the size written here, are the
+// OUTSIDE of the lining. Version 2 took them for the air's own, so on a lined
+// duct it picked a size too small and gave a speed too low for it. Now the free
+// size needed is worked out and the lining added on both sides, that is snapped
+// up to the next size given, and the speed said is the one inside the lining.
+// The aspect stays the outside one: it is about fitting and making the duct. A
+// held side that is all lining, or a lining that cannot be read, refuses that
+// duct before anything is written on it. Without a lining 0.0 is added and taken
+// off, so every size and every word is version 2's. How the lining is found is
+// MEASURE_MEP_VELOCITY's rule, in the same words.
+//
 // ===========================================================================
 // THE UNIT ASSUMPTION IS PRINTED BEFORE ANYTHING IS WRITTEN.
 // ===========================================================================
@@ -67,6 +79,33 @@ Func<List<double>, double, double> nextSizeUp = (sizes, needMm) =>
     return -1.0;
 };
 
+// VERSION 3: how thick the lining is, in Revit's feet - 0.0 with none, and -1.0
+// where there may be one and it could not be read.
+Func<Element, double> liningOf = one =>
+{
+    var own = one.get_Parameter(BuiltInParameter.RBS_REFERENCE_LINING_THICKNESS);
+    if (own != null && own.HasValue && own.StorageType == StorageType.Double && own.AsDouble() > 0.0)
+        return own.AsDouble();
+
+    ICollection<ElementId> layers;
+    // Revit lines ducts, fittings and accessories, and refuses the question for
+    // anything else - a flex duct. A DUCT that would not answer is not "none".
+    try { layers = InsulationLiningBase.GetLiningIds(one.Document, one.Id); }
+    catch (Exception) { return one is Duct ? -1.0 : 0.0; }
+    if (layers == null) return 0.0;
+
+    var thick = 0.0;
+    foreach (var id in layers)
+    {
+        var layer = one.Document.GetElement(id) as DuctLining;
+        if (layer == null) continue;
+        try { thick += layer.Thickness; }
+        catch (Exception) { return -1.0; }
+    }
+    return thick;
+};
+var linedSized = 0;
+
 if (targetVelocity <= 0)
 {
     findings.Add("A target velocity is needed and there is no default worth trusting - a main at 7 m/s "
@@ -116,15 +155,32 @@ else
         break;
     }
 
-    foreach (var element in elements)
+    // EVERY FLOW, SIZE AND LINING IS READ HERE, BEFORE THE FIRST WRITE (version 3,
+    // row 5b-2527). Revit works the system out again after a size changes, and
+    // until it has, the ducts still to come read another flow or none. Read one by
+    // one in the loop below, eight ducts that all carried air came back as 3 sized
+    // and 5 with NO FLOW. Nought where the duct has no such number.
+    Func<Element, BuiltInParameter, double> numberOf = (one, which) =>
+    {
+        var parameter = one.get_Parameter(which);
+        return parameter != null && parameter.HasValue ? parameter.AsDouble() : 0.0;
+    };
+    var starts = elements.Where(one => one != null).Select(one => new
+    {
+        element = one,
+        flow = numberOf(one, BuiltInParameter.RBS_DUCT_FLOW_PARAM) * cubicMetresPerCubicFoot,
+        lining = liningOf(one),
+        diameter = numberOf(one, BuiltInParameter.RBS_CURVE_DIAMETER_PARAM) * mmPerFoot,
+        width = numberOf(one, BuiltInParameter.RBS_CURVE_WIDTH_PARAM) * mmPerFoot,
+        height = numberOf(one, BuiltInParameter.RBS_CURVE_HEIGHT_PARAM) * mmPerFoot
+    }).ToList();
+
+    foreach (var start in starts)
     {
         if (!unitsAgree) break;
-        if (element == null) continue;
 
-        var flowParameter = element.get_Parameter(BuiltInParameter.RBS_DUCT_FLOW_PARAM);
-        if (flowParameter == null || !flowParameter.HasValue) { noFlow.Add(element.Id); continue; }
-
-        var flow = flowParameter.AsDouble() * cubicMetresPerCubicFoot;
+        var element = start.element;
+        var flow = start.flow;
         if (flow <= 1e-9) { noFlow.Add(element.Id); continue; }
 
         var neededArea = flow / targetVelocity;
@@ -135,20 +191,32 @@ else
 
         var isRound = diameter != null && diameter.HasValue && (width == null || !width.HasValue);
 
+        // The lining, off both sides of the size and back on both (version 3).
+        var lining = start.lining;
+        if (lining < 0.0)
+        {
+            refused.Add(string.Format("{0}: its lining could not be read, so the free size it needs is not known - "
+                + "NOT sized", element.Id));
+            continue;
+        }
+        var bothSides = 2.0 * lining * mmPerFoot;
+        var ofLining = lining > 0.0
+            ? string.Format(" with its {0:0.#} mm of lining on both sides", lining * mmPerFoot) : "";
+
         try
         {
             if (isRound)
             {
-                var neededMm = Math.Sqrt(4.0 * neededArea / Math.PI) * 1000.0;
+                var neededMm = Math.Sqrt(4.0 * neededArea / Math.PI) * 1000.0 + bothSides;
                 var pick = nextSizeUp(round, neededMm);
                 if (pick < 0)
                 {
-                    refused.Add(string.Format("{0}: needs {1:0} mm diameter, past the largest size given",
-                        element.Id, neededMm));
+                    refused.Add(string.Format("{0}: needs {1:0} mm diameter{2}, past the largest size given",
+                        element.Id, neededMm, ofLining));
                     continue;
                 }
 
-                var was = diameter.AsDouble() * mmPerFoot;
+                var was = start.diameter;
                 diameter.Set(pick / mmPerFoot);
                 doc.Regenerate();
 
@@ -156,30 +224,42 @@ else
                 // returns success while doing it - the whole reason SET_MEP_SIZE
                 // exists as its own capability.
                 var got = diameter.AsDouble() * mmPerFoot;
-                var velocity = flow / (Math.PI * Math.Pow(got / 1000.0, 2) / 4.0);
+                var free = got - bothSides;
+                var velocity = flow / (Math.PI * Math.Pow(free / 1000.0, 2) / 4.0);
 
                 sized++;
-                findings.Add(string.Format("{0}: {1:0} -> {2:0} mm round, {3:0.0} L/s at {4:0.0} m/s{5}",
+                if (lining > 0.0) linedSized++;
+                findings.Add(string.Format("{0}: {1:0} -> {2:0} mm round, {3:0.0} L/s at {4:0.0} m/s{5}{6}",
                     element.Id, was, got, flow * 1000.0, velocity,
+                    lining > 0.0 ? string.Format(", lined {0:0.#} mm, free size {1:0}", lining * mmPerFoot, free) : "",
                     Math.Abs(got - pick) > 0.5
                         ? string.Format("  [asked {0:0}, the type gave {1:0}]", pick, got) : ""));
             }
             else if (width != null && height != null && width.HasValue && height.HasValue)
             {
-                var wasW = width.AsDouble() * mmPerFoot;
-                var wasH = height.AsDouble() * mmPerFoot;
+                var wasW = start.width;
+                var wasH = start.height;
                 var neededAreaMm = neededArea * 1e6;
 
                 var newW = wasW;
                 var newH = wasH;
 
+                if (lining > 0.0 && (holdWidth ? wasW : wasH) - bothSides <= 0.0)
+                {
+                    refused.Add(string.Format("{0}: {1:0} mm {2} is held, and its {3:0.#} mm of lining on both sides "
+                        + "leaves no free area in that - NOT sized", element.Id, holdWidth ? wasW : wasH,
+                        holdWidth ? "wide" : "high", lining * mmPerFoot));
+                    continue;
+                }
+
                 if (holdWidth)
                 {
-                    var pick = nextSizeUp(rect, neededAreaMm / Math.Max(wasW, 1.0));
+                    var neededMm = neededAreaMm / Math.Max(wasW - bothSides, 1.0) + bothSides;
+                    var pick = nextSizeUp(rect, neededMm);
                     if (pick < 0)
                     {
-                        refused.Add(string.Format("{0}: needs {1:0} mm high at {2:0} wide, past the "
-                            + "largest size given", element.Id, neededAreaMm / Math.Max(wasW, 1.0), wasW));
+                        refused.Add(string.Format("{0}: needs {1:0} mm high at {2:0} wide{3}, past the "
+                            + "largest size given", element.Id, neededMm, wasW, ofLining));
                         continue;
                     }
                     newH = pick;
@@ -187,11 +267,12 @@ else
                 }
                 else
                 {
-                    var pick = nextSizeUp(rect, neededAreaMm / Math.Max(wasH, 1.0));
+                    var neededMm = neededAreaMm / Math.Max(wasH - bothSides, 1.0) + bothSides;
+                    var pick = nextSizeUp(rect, neededMm);
                     if (pick < 0)
                     {
-                        refused.Add(string.Format("{0}: needs {1:0} mm wide at {2:0} high, past the "
-                            + "largest size given", element.Id, neededAreaMm / Math.Max(wasH, 1.0), wasH));
+                        refused.Add(string.Format("{0}: needs {1:0} mm wide at {2:0} high{3}, past the "
+                            + "largest size given", element.Id, neededMm, wasH, ofLining));
                         continue;
                     }
                     newW = pick;
@@ -202,13 +283,18 @@ else
 
                 var gotW = width.AsDouble() * mmPerFoot;
                 var gotH = height.AsDouble() * mmPerFoot;
-                var velocity = flow / ((gotW / 1000.0) * (gotH / 1000.0));
+                var freeW = gotW - bothSides;
+                var freeH = gotH - bothSides;
+                var velocity = flow / ((freeW / 1000.0) * (freeH / 1000.0));
                 var aspect = Math.Max(gotW, gotH) / Math.Max(1.0, Math.Min(gotW, gotH));
 
                 sized++;
+                if (lining > 0.0) linedSized++;
                 findings.Add(string.Format(
-                    "{0}: {1:0}x{2:0} -> {3:0}x{4:0} mm, {5:0.0} L/s at {6:0.0} m/s, aspect {7:0.0}:1{8}",
+                    "{0}: {1:0}x{2:0} -> {3:0}x{4:0} mm, {5:0.0} L/s at {6:0.0} m/s, aspect {7:0.0}:1{8}{9}",
                     element.Id, wasW, wasH, gotW, gotH, flow * 1000.0, velocity, aspect,
+                    lining > 0.0 ? string.Format(", lined {0:0.#} mm, free size {1:0}x{2:0}", lining * mmPerFoot, freeW, freeH)
+                        : "",
                     aspect > 4.0 ? "  [FLAT - over 4:1, and hard to fit or fabricate]" : ""));
             }
             else
@@ -230,4 +316,16 @@ else
         findings.Add(string.Format("{0} duct(s) sized at {1:0.0} m/s. {2} carried NO FLOW and were left "
             + "alone - if that is most of them, the system is not connected and sizing is not the problem",
             sized, targetVelocity, noFlow.Count));
+    if (linedSized > 0)
+        findings.Add(string.Format("{0} of them are LINED. The size written is the OUTSIDE of the duct, as Revit keeps "
+            + "it: the free size the air needs, and the lining on both sides. The speed is the one inside the lining",
+            linedSized));
+
+    // THE FLOW AFTERWARDS (version 3, row 5b-2529). Revit 2024 can leave a whole duct
+    // system with no flow after a resize, and a second run then passes those ducts
+    // over. It still shows the old flow here and works it out again only once the job
+    // is kept, so this is said, never measured. The same words as SET_MEP_SIZE.
+    if (sized > 0)
+        findings.Add("Revit works the flow out again after this is kept, and for some sizes gives none. Read the flow "
+            + "before you size again; if it is gone, Undo brings it back.");
 }
