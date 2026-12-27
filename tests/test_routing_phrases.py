@@ -491,7 +491,7 @@ READS = [
     # Issue #2303: each reached a write, by the words between the quotes -
     # MOVE_ELEMENTS, REMOVE_MEP_INSULATION, DELETE_ELEMENTS,
     # CENTER_VIEWPORTS_ON_SHEETS and APPLY_VIEW_TEMPLATE.
-    # The first two by the quote rule alone: no card line was added for them.
+    # The first two by the quote rule alone: neither needed a card line.
     ('find the view named "move this duct"', "FIND_VIEWS"),
     ('select the ducts whose Comments say "remove insulation"', "SELECT_BY_PARAMETER_VALUE"),
     ('is there a view called "Delete Later"', "FIND_VIEWS"),
