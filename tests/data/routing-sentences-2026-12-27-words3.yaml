@@ -1,0 +1,116 @@
+# ROUTING SENTENCES FROZEN 2026-12-27, BEFORE ANY CARD WAS CHANGED - session
+# WORDS3: plain sentences that still find a wrong tool first. Issues #2320
+# (FRAGMENT-ISSUES row 5b-2402), #2147, #2219 and row 5b-2349 of issue #956.
+#
+# Kinds, kept in groups of their own:
+#   issue, row  the sentences the issues and rows name, word for word
+#   held out    other wordings of the same requests, written before any card was
+#               read for this round's edits. No card line is chosen on them, and
+#               none is declared on a card
+#   stays       sentences beside those ones that must NOT leave their tool
+#
+# Names between quotes are made up. "not-a-write" only: no tool reads a sheet's
+# collection or a panel's spare slots yet (Q-134), and the systems and the
+# loaded families are read by tools the search does not hold (row 5b-2349).
+#
+# Read by tools/score-routing.py --sentences. Never reworded to buy back a rank.
+groups:
+- group: 'issue 2320, row 5b-2402'
+  sentences:
+  - say: is there a sheet named "Riser 3 Rooms"
+    expect: want FIND_SHEETS
+  - say: pick the walls with the Comments "move this duct"
+    expect: want SELECT_BY_PARAMETER_VALUE
+  - say: pick the pipes with the Comments 'rotate valve'
+    expect: want SELECT_BY_PARAMETER_VALUE
+  - say: put "check pipe slope on site" into the Mark of the selected doors
+    expect: want WRITE_ELEMENT_PARAMETERS
+- group: 'issues 2147 and 2219, the last sentence of each'
+  sentences:
+  - say: count all elements in the model by category
+    expect: want REPORT_MODEL_DASHBOARD
+  - say: this duct type must use taps and not tees
+    expect: want SET_ROUTING_PREFERENCE
+- group: 'issue 956, row 5b-2349'
+  expect: not-a-write
+  sentences:
+  - how many systems are there
+  - list the loaded families
+  - which sheets are in the Tender collection
+  - how is the link displayed in this view
+  - which slots are spare on panel LP-1
+- group: 'held out: a sheet asked for by its name'
+  expect: want FIND_SHEETS
+  sentences:
+  - is there a sheet called "Delete Later"
+  - do we have a sheet named "Plant Room Pipework"
+  - find the sheet named "move this duct"
+  - look for the sheet with the title "Rotate Valve Detail"
+  - does a sheet with the name "Roof Duct Details" exist
+- group: 'held out: elements picked by the text of a parameter'
+  expect: want SELECT_BY_PARAMETER_VALUE
+  sentences:
+  - pick the ducts with the Comments "to be moved"
+  - pick the doors with the Mark "hang later"
+  - pick the cable trays that have the Comments "raise by 200"
+  - pick every pipe with "cap the end" in its Comments
+  - highlight the walls with the Comments "attach to roof"
+  - pick the columns whose Comments are "check load"
+- group: 'held out: a text put into a parameter'
+  expect: want WRITE_ELEMENT_PARAMETERS
+  sentences:
+  - put "supply by others" into the Comments of the selected windows
+  - put "FD-01" into the Mark of these doors
+  - put 'connect to riser' in the Comments of the selected ducts
+  - enter "check size on site" in the Comments of the selected walls
+  - put the text "hold" into the Mark of the selected equipment
+- group: 'held out: the whole model counted'
+  expect: want REPORT_MODEL_DASHBOARD
+  sentences:
+  - count every element in the project by category
+  - count all the elements of the model per category
+  - total number of elements in this model for each category
+  - count of all model elements grouped by category
+- group: 'held out: taps or tees asked for'
+  expect: want SET_ROUTING_PREFERENCE
+  sentences:
+  - this pipe type must use tees and not taps
+  - this duct type should use taps instead of tees
+  - the duct type has to branch with taps, not tees
+  - these duct types must use tees and never taps
+- group: 'held out: questions near row 5b-2349'
+  expect: not-a-write
+  sentences:
+  - how many piping systems are there in the model
+  - how many systems do we have
+  - what families are loaded
+  - show me all the loaded families
+  - what sheets are in the Issue collection
+  - is the link shown by host view here
+  - how is the structural link shown in this view
+  - which circuits are free on panel DB-2
+- group: 'stays: the reads'
+  sentences:
+  - {say: does this duct type use taps or tees, expect: want REPORT_ROUTING_PREFERENCES}
+  - {say: must this duct type use taps, expect: not-a-write}
+  - {say: which junction does this duct type use, expect: not-a-write}
+  - {say: get all the ducts in the model, expect: want FILTER_ELEMENTS_BY_CATEGORY}
+  - {say: count the doors in the model, expect: want COUNT_ELEMENTS}
+  - {say: how many elements are on each level, expect: not-a-write}
+  - {say: what is written in the Comments of these walls, expect: want READ_ELEMENT_PARAMETERS}
+  - {say: which sheet is this view on, expect: not-a-write}
+  - {say: what views are on this sheet, expect: want LIST_VIEWS_ON_SHEET}
+- group: 'stays: the changes'
+  sentences:
+  - {say: put these sheets in the collection Tender, expect: want SET_SHEET_COLLECTION}
+  - {say: rename this sheet to Roof Plan, expect: neutral}
+  - {say: make a new sheet named Roof Plan, expect: want CREATE_SHEETS}
+  - {say: attach the selected walls to the roof, expect: want ATTACH_WALLS}
+  - {say: put end caps on the open pipes, expect: want CAP_OPEN_PIPE_ENDS}
+  - {say: put a door in the selected wall, expect: want PLACE_HOSTED_FAMILY}
+  - {say: place doors in these walls, expect: want PLACE_HOSTED_FAMILY}
+  - {say: load the door family from the library, expect: want LOAD_FAMILY}
+  - {say: put the selected ducts on another system, expect: neutral}
+  - {say: show the link by host view in this view, expect: want SET_LINK_DISPLAY}
+  - {say: move the circuit to the spare slot on this panel, expect: neutral}
+  - {say: put the tags of the selected doors on the left, expect: neutral}
