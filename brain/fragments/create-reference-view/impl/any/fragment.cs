@@ -172,19 +172,42 @@ if (refused.Length == 0)
             rebuild();
 
             // ---- which one is new, and what does it open -----------------------
-            var fresh = marks().Where(id => !before.Contains(id)).ToList();
+            // One entry for each mark, holding every id Revit gives that mark.
+            var fresh = marks().Where(id => !before.Contains(id)).Select(id => new List<ElementId> { id }).ToList();
             if (marker != null)
             {
+                // An elevation is seen two ways: in the plan's list, and on the
+                // side of the marker just made. The marker's own id and the id on
+                // that side are ONE mark. So is the only new one in the list when
+                // the marker holds one view - another id for the same thing.
+                var own = new List<ElementId> { marker.Id };
                 var onMarker = marker.GetViewId(slot);
-                if (onMarker != null && onMarker != ElementId.InvalidElementId && !fresh.Contains(onMarker))
-                    fresh.Add(onMarker);
+                if (onMarker != null && onMarker != ElementId.InvalidElementId) own.Insert(0, onMarker);
+                var same = fresh.Where(ids => own.Contains(ids[0])).ToList();
+                if (same.Count == 0 && fresh.Count == 1 && marker.CurrentViewCount == 1) same = fresh.ToList();
+                foreach (var one in same) fresh.Remove(one);
+                fresh.Insert(0, same.SelectMany(ids => ids).Concat(own).Distinct().ToList());
             }
             var opens = new List<ElementId>();
             var notRead = new List<string>();
-            foreach (var id in fresh)
+            foreach (var ids in fresh)
             {
-                try { if (ReferenceableViewUtils.GetReferencedViewId(doc, id) == referencedView.Id) opens.Add(id); }
-                catch (Exception) { notRead.Add("id " + id); }   // named in the answer, never passed over
+                var right = false;
+                var other = false;
+                foreach (var id in ids)
+                {
+                    // The side of a marker may answer with the opened view itself.
+                    if (id == referencedView.Id) { right = true; continue; }
+                    try
+                    {
+                        var opened = ReferenceableViewUtils.GetReferencedViewId(doc, id);
+                        if (opened == referencedView.Id) right = true;
+                        else if (opened != null && opened != ElementId.InvalidElementId) other = true;
+                    }
+                    catch (Exception) { }   // no id of this mark answered: named just below, never passed over
+                }
+                if (right && !other) opens.Add(ids.FirstOrDefault(id => id != referencedView.Id) ?? ids[0]);
+                else if (!right && !other) notRead.Add("id " + ids[0]);
             }
             if (opens.Count != 1)
                 refused = string.Format("Revit left {0} new mark(s) in '{1}' that open '{2}' where one was asked for, so "

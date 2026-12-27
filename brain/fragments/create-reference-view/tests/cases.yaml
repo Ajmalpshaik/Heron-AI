@@ -13,7 +13,9 @@ positive:
       one elevation mark at the point that opens that elevation, and the answer
       saying Heron did not choose which way its arrow points. FIRST CASE TO RUN
       of this kind: how Revit lists a reference elevation is read from its
-      reference, never seen
+      reference, never seen. Revit may give the one mark two ids - the plan's list
+      and the marker's side. It must count as ONE: never "left 2 new mark(s)",
+      and no NOT READ line for a mark that opens the right view
 
 negative:
   - given: kind "section", referencedView a floor plan
