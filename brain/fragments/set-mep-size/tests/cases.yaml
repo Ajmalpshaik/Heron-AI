@@ -14,12 +14,26 @@ positive:
       outcome reads NOTHING CHANGED - version 4 (row 5b-2457). Version 3 counted
       it in sized and read KEPT
 
-  # VERSION 4, 2026-12-27, row 5b-2456. The conduit run on Revit 2024 (Group UM, UM1); the tray NOT RUN.
+  # VERSION 4, 2026-12-27, row 5b-2456. The conduit run on Revit 2024 (Group UM, UM1); the tray too (Group US, US11).
   - given: an RMC conduit at 21 mm, diameter 41, a trade size its standard lists; then a cable tray, width 310
     expect: >
       the conduit sized = 1 at 41 mm, Outside Diameter in Properties following it.
       The tray is set to 310 though Cable Tray Settings may not list it: Revit's
       tray list is one for the whole project, so it is not a refusal
+
+  # VERSION 5, 2026-12-28, row 5b-2529. Seen on Revit 2024 (Group US, US14).
+  - given: one supply duct with a flow, set to another size; then one pipe
+    expect: >
+      sized = 1 both times. For the duct one finding says that Revit works the
+      flow out again after this is kept, and that Undo brings it back. For the
+      pipe it is not there
+
+  # VERSION 5, 2026-12-27, row 5b-2525. Seen on Revit 2024 (Group US, US11). Version 4 said nothing of the size.
+  - given: one cable tray, width 310, which Cable Tray Settings > Size does not list; then a width it does list
+    expect: >
+      sized = 1 both times. The first says "'Cable Tray Settings > Size' has no
+      310 mm size" with the nearest two and the tray's id. The second says nothing
+      of the list
 
   # VERSION 3, 2026-12-27, row 5b-2409. NOT RUN.
   - given: >

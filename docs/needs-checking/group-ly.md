@@ -90,3 +90,11 @@ reported to the one that wrote this page, which had none. A row not named here d
 | LY5 | **Part, PASS.** One wall alone, *sideways*, and ends whose joining is disallowed: each REFUSED. After the L was mitred, a third wall at that corner read *already Miter* | the beam's cutback; the wall under `set-framing-end-extension` |
 
 Nothing here signs or promotes anything.
+
+### Later run on Revit 2024, 2026-12-27 (evening)
+
+Main `7e257f02e`, a scratch project. No proof: nothing is signed or promoted.
+
+| ID | Result | Left |
+|---|---|---|
+| LY5 | **Part, PASS.** A wall handed to `SET_FRAMING_END_EXTENSION`: REFUSED, *not structural framing* | the beam's cutback |

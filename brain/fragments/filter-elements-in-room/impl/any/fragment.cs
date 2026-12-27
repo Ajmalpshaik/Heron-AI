@@ -60,6 +60,11 @@
 // the room's own floor, level or storey would not read: version 3 then took the
 // storey to have no top, and elements of the storeys above came in. `findings`
 // says it, and says of a room that is not placed why everything is outside.
+//
+// VERSION 5 (2026-12-27, row 5b-2526): it says why of a room that is PLACED and
+// has no area too. Version 4 put all 9 elements outside a room that was not
+// enclosed with no word of it (Revit 2024). What is inside and outside is as
+// version 4 had it.
 
 var inside = new List<Element>();
 var outside = new List<ElementId>();
@@ -113,6 +118,31 @@ catch (Exception) { voidNotRead.Add("floor height"); }
 if (!floorKnown && voidNotRead.Count == 0)
     findings.Add("This room or space is NOT PLACED - it has no extent and no location - so nothing can be in it: "
         + "every element with a point is outside for that reason, and one with no point is in `noPoint`.");
+// VERSION 5: PLACED, AND REVIT GIVES IT NO AREA. With no closed boundary round
+// it the room is not enclosed; with one, another room already fills it. An area
+// Revit would not give is not an area of nought, and is not said to be.
+var noArea = false;
+try { noArea = room.Area <= 0.0; }
+catch (Exception) { noArea = false; }
+if (floorKnown && noArea)
+{
+    var closedLoops = 0;
+    try
+    {
+        var around = room.GetBoundarySegments(new SpatialElementBoundaryOptions());
+        closedLoops = around == null ? 0 : around.Count;
+    }
+    catch (Exception) { closedLoops = -1; }
+    findings.Add(closedLoops <= 0
+        ? "This room or space is NOT ENCLOSED - it is placed, and nothing closes round it"
+            + (closedLoops < 0 ? " (or another room already fills the same walls: Revit would not give its boundary)" : "")
+            + " - so Revit gives it no area and no volume, and nothing can be in it: every element with a point is "
+            + "outside for that reason. Look at the walls round it: a gap between two of them, a wall with Room "
+            + "Bounding off, or a room separation line that is missing or stops short."
+        : "This room or space has NO AREA although a boundary closes round it. That is what Revit calls REDUNDANT: "
+            + "another room already fills the same walls. Nothing can be in this one, so every element with a point is "
+            + "outside for that reason. Ask about the other room, or delete or move this one.");
+}
 double storeyTop = -1.0;      // a height above floorZ; -1: no top
 try
 {

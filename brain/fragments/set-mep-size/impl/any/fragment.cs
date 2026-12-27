@@ -119,7 +119,8 @@ Func<Element, string> label = e => (e.Category == null ? "element" : e.Category.
 // A CABLE TRAY IS NOT REFUSED, and that is Revit's own shape rather than a gap:
 // Cable Tray Settings > Size is ONE list of single numbers for every tray, with
 // no type or standard to it, a list to pick widths and heights from. A duct's
-// list is the same kind. Both go on as in version 2.
+// list is the same kind. Both go on as in version 2. VERSION 5: a tray that then
+// holds a size not in that list is said, with the nearest two.
 //
 // A SIZE THE RUN HOLDS ALREADY IS NOT WRITTEN AGAIN. Written, it was counted in
 // `sized`, and the reply read KEPT over a finding that said nothing changed.
@@ -182,6 +183,18 @@ Func<string, List<double>, double, string> hasNoSize = (name, sizes, asked) =>
     return "'" + name + "' has no " + mm(asked) + " mm size - its nearest "
         + (near.Count == 1 ? "is " : "are ") + string.Join(" and ", near) + " mm";
 };
+// VERSION 5: one sentence on the cable trays that hold a size, or none where the
+// project's list has it. `sizes` null - the list was not read.
+Func<List<double>, double, string, List<string>, string> traySays = (sizes, asked, name, trays) =>
+{
+    if (trays.Count == 0 || (sizes != null && lists(sizes, asked))) return "";
+    var who = string.Join(", ", trays.Take(10)) + (trays.Count > 10 ? " and " + (trays.Count - 10) + " more" : "");
+    return sizes == null
+        ? "Whether " + mm(asked) + " mm is one of the project's cable tray sizes could not be read, so the " + name + " of "
+            + trays.Count + " cable tray(s) was not checked against them: " + who
+        : trays.Count + " cable tray(s) have a " + name + " of " + mm(asked) + " mm, which Revit keeps, but "
+            + hasNoSize("Cable Tray Settings > Size", sizes, asked) + ": " + who;
+};
 // ---- RUN ALONE: end
 Func<PipeSegment, double, string> hasNo = (segment, asked) => hasNoSize(segment.Name, sizesOf(segment), asked);
 
@@ -243,6 +256,8 @@ var standardNotChecked = new List<string>();
 // "9.5 mm is the segment's own 9.525 mm" - once for each size.
 var written = new List<string>();
 var ownerNotRead = new List<string>();
+// VERSION 5: every cable tray and the size asked of it.
+var trayAsked = new List<Tuple<Element, BuiltInParameter, double, string>>();
 
 // VERSION 3: UNDER 1 mm IS METRES TYPED FOR MILLIMETRES. No run is that small,
 // so 0.4 is a 400 mm duct asked for in the wrong unit, and nothing is touched.
@@ -400,6 +415,9 @@ foreach (var element in tooSmall.Count > 0 ? new List<Element>() : elements)
             }
         }
 
+        // VERSION 5: a tray's size is written as asked, and looked up at the end.
+        if (element is CableTray) trayAsked.Add(Tuple.Create(element, held, request.Item3, request.Item1));
+
         // VERSION 4: what it holds already is not written again - unless its own
         // segment does not list it, which the write below settles.
         if (Math.Abs(was - toWrite) <= 1e-9 && (request.Item1 != "diameter" || segmentSays(element, toWrite) == "")) continue;
@@ -555,6 +573,13 @@ if (pending.Count > 0)
     }
     if (joinsNotRead > 0)
         findings.Add("Whether " + joinsNotRead + " of the runs are still joined to their neighbours could not be read");
+
+    // VERSION 5 (row 5b-2529): THE FLOW. Revit 2024 can leave a whole duct system
+    // with no flow after a resize. It still shows the old flow here and works it out
+    // again only once the job is kept, so this is said, never measured.
+    if (pending.Any(e => e is Duct || e is FlexDuct))
+        findings.Add("Revit works the flow out again after this is kept, and for some sizes gives none. Read the flow "
+            + "before you size again; if it is gone, Undo brings it back.");
 }
 if (ownerNotRead.Count > 0)
     findings.Add("Whether another user has it borrowed could not be read for " + ownerNotRead.Count + " run(s): "
@@ -571,5 +596,33 @@ if (standardNotChecked.Count > 0)
     findings.Add(standardNotChecked.Count + " conduit(s) were set without being checked against a list of trade sizes, because "
         + "their conduit standard could not be read: " + string.Join(", ", standardNotChecked.Take(10))
         + (standardNotChecked.Count > 10 ? " and " + (standardNotChecked.Count - 10) + " more" : ""));
+// VERSION 5 (2026-12-27, row 5b-2525): A TRAY SIZE THE PROJECT DOES NOT LIST IS
+// SAID. Revit 2024 kept 310 and 320 mm, neither in its list, and version 4 said
+// nothing. Read off the trays as they are NOW, so one Revit refused or changed is
+// not named here - its own line above has it - and one that had it already is.
+if (trayAsked.Count > 0)
+{
+    List<double> traySizes = null;
+    try
+    {
+        traySizes = new List<double>();
+        foreach (MEPSize size in CableTraySizes.GetCableTraySizes(doc)) traySizes.Add(size.NominalDiameter);
+        traySizes.Sort();
+        if (traySizes.Count == 0) traySizes = null;
+    }
+    catch (Exception) { traySizes = null; }
+    foreach (var same in trayAsked.GroupBy(one => one.Item4 + mm(one.Item3)))
+    {
+        var holding = new List<string>();
+        foreach (var one in same)
+        {
+            var holds = one.Item1.get_Parameter(one.Item2);
+            if (holds != null && Math.Abs(numericValue(holds) - one.Item3) * MillimetresPerFoot < 0.05)
+                holding.Add(one.Item1.Id.ToString());
+        }
+        var says = traySays(traySizes, same.First().Item3, same.First().Item4, holding);
+        if (says != "") findings.Add(says);
+    }
+}
 if (alreadyThatSize > 0)
     findings.Add(alreadyThatSize + " of the runs given were already that size, so nothing changed on them.");

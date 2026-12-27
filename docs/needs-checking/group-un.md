@@ -78,11 +78,22 @@ on this code first: the refusals are the chat's server, not the add-in.
 | **UN3** | **After a tool that measured.** MEASURE_MEP_VELOCITY on ducts, then the heat map with `view=` alone and `expect_from="measure-mep-velocity"`. The same after REPORT_DUCT_WEIGHT | The legend reads *Velocity (m/s)*, then *Weight (kg)*, with the ends that tool gave. **Must refuse:** the same with `parameterName=Length` as well, naming both. |
 | **UN4** | **Values.** All the same length; an offset below zero; Comments holding `12.5` on one, words on one, nothing on one; a Yes/No parameter; `parameterName=Lenght` | One colour, and it says so; the scale starts at the negative number; one is painted and two are named with why. **Must refuse:** the Yes/No, and *Lenght* with *Length* among the nearest - and the project has no new Analysis Display Style. |
 | **UN5** | **A second map, and taking one away.** A second parameter over the first; the same with `earlierMap=replace`; then `earlierMap=clear`; then `clear` again | The first run says the earlier one is still there. After `replace` only the second shows. After `clear` no colour and no legend, and the view's Analysis Display Style is back to none. The last is refused: nothing to clear. |
-| **UN6** | **A dry run,** in a view with no map; then `earlierMap=clear` with `dry_run=true` on a view that has one | **Must refuse** both before anything is sent, saying that Revit keeps a heat map outside its undo. No colour, and the map is still there. |
+| ~~**UN6**~~ | **A dry run,** in a view with no map; then `earlierMap=clear` with `dry_run=true` on a view that has one | **Must refuse** both before anything is sent, saying that Revit keeps a heat map outside its undo. No colour, and the map is still there. |
 | **UN7** | **A view template that holds Analysis Display Style** | It says the values are stored and the view does not show them, and why. No colours, and it does not say that they are there. |
 | | *What an earlier tool left* | |
 | **UN8** | **What was found, not what is selected.** Select something else, then FILTER_ELEMENTS_BY_ID on two of the kind, then each with `expect_from="filter-elements-by-id"`: AUDIT_MEP_OPENINGS (openings), CHECK_VALVE_ACCESSIBILITY (valves), CHECK_EQUIPMENT_CLEARANCE (equipment), CHECK_CEILING_COORDINATION (devices), CHECK_FIXTURE_CONNECTIVITY (fixtures), SELECT_GROUP_MEMBERS (a group). Then each on a selection, with no `expect_from` | *inputs:* names two **from filter-elements-by-id**, and the answer is about those two. On the selection alone each works as it did. |
 | **UN9** | **Sleeves, and Revit 2020.** The same with CHECK_SLEEVE_SIZE. Then UN1 and UN3 on Revit 2020 | **Must refuse** the first, with nothing sent, and say SET_SELECTION; done as it says, it checks the two sleeves. On Revit 2020 the unit in the legend is right. |
 | **UN10** | **Nothing that fits.** With a duct selected: LIST_WORKSETS, then READ_ELEMENT_PARAMETERS with `expect_from="list-worksets"`. Then READ_ELEMENT_PARAMETERS on a find, and the heat map with `expect_from="read-element-parameters"` and `parameterName=Length`. Then a chain that works: a find, READ_ELEMENT_PARAMETERS, GROUP_AND_COUNT, each naming the one before | **Must refuse** the first two before Revit is asked; the second says that text cannot stand for numbers. The chain of three answers. |
 | | *What was typed* | |
-| **UN11** | **DUPLICATE_VIEWS** with `elements=` a view's name; then `elements=selected` with a view selected, as a dry run; then a dry run with `veiw=L2` typed | **Must refuse** the first and the last with nothing sent, saying how. The second is tried on the selected view. |
+| ~~**UN11**~~ | **DUPLICATE_VIEWS** with `elements=` a view's name; then `elements=selected` with a view selected, as a dry run; then a dry run with `veiw=L2` typed | **Must refuse** the first and the last with nothing sent, saying how. The second is tried on the selected view. |
+
+### Run on Revit 2024, 2026-12-28, main `da5dcaaa2`
+
+Nothing is signed or promoted.
+
+| ID | Result | Left |
+|---|---|---|
+| UN6 | **PASS**: a dry run of `earlierMap=clear` is refused; Undo is said, and *clear* works after it | - |
+| UN11 | **PASS**, the last part: `elements=selected` made 1 copy | - |
+| UN4 | **Part, PASS.** Equal values read *all one colour*. Fine pipes: 6 painted, red in the picture. The legend prints 4000.199995 | below zero |
+| UN7 | **Not caused**: a template made from a clean view did not hold the display style, and the colours and the legend show | a template that holds it |

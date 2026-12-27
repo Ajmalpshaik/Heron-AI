@@ -6,7 +6,21 @@ positive:
   - given: (version 2) the same duct, in a model where every view answers
     expect: the same views and sheets as version 1, viewsNotRead empty and no findings
 
+  # VERSION 3 (2026-12-27, row 5b-2524). Seen on Revit 2024 (Group US, US8); the
+  # legend NOT RUN.
+  - given: (version 3) 100 panels in a project just opened, timeLimitSeconds 5
+    expect: >
+      an answer soon after 5 seconds, onSheets as full as any of it, the views
+      not asked in viewsNotAsked and named in the first finding, nowhere EMPTY.
+      Asked again it goes further; with every view asked, version 2's answer
+
+  - given: (version 3) a text note in a legend that is on two sheets
+    expect: onSheets holds BOTH sheets. Version 2 gave one
+
 negative:
+  - given: (version 3) timeLimitSeconds 4, or 3601
+    expect: outcome NOT ANSWERED with "NOTHING was read", before any view is drawn
+
   - given: an element about to be deleted that appears on 4 ISSUED sheets
     expect: >
       onSheets names all 4 BEFORE the deletion. Revit gives no warning, and the
