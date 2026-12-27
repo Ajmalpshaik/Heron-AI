@@ -280,7 +280,7 @@ CHANGES = [
      "issue #2210: answered SELECT_BY_PARAMETER_VALUE"),
     # 2026-12-27, frozen before a card was reworded in
     # tests/data/routing-sentences-2026-12-26-words2.yaml. Each answer below is
-    # main ec8a8059's, on the lexical backend.
+    # main 7251c318's, on the lexical backend.
     ("delete all the ducts in the model", "DELETE_ELEMENTS",
      "issue #2147: answered SELECT_FROM_LINK - shown, never run by itself"),
     ("copy a door from one wall to another wall", "PLACE_HOSTED_FAMILY",
@@ -452,7 +452,7 @@ READS = [
     ("what is the preferred junction type of this duct type", "REPORT_ROUTING_PREFERENCES"),
     ("can I delete every element of this category safely", "REPORT_ELEMENT_DEPENDENCIES"),
     # 2026-12-27, the same frozen list as the last rows of CHANGES. On main
-    # ec8a8059 each of these answered a WRITE, but for the two that start with
+    # 7251c318 each of these answered a WRITE, but for the two that start with
     # "list", which answered a read that cannot say.
     ("count mechanical equipment by family and type", "GROUP_AND_COUNT"),
     ("pick all the air terminals", "FILTER_ELEMENTS_BY_CATEGORY"),
