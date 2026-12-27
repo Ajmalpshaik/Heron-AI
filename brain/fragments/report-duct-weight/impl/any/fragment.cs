@@ -1,7 +1,11 @@
 // NOT STANDALONE. Assumes `doc`, `elements`, `sizeBandsMm`, `thicknessMm` and
 // `densityKgPerM3` are in scope, and leaves `sheetAreas`, `weights`,
 // `bandUsed`, `shapeInferred`, `unsized`, `outsideBands`, `areaDifference`,
-// `areaChecked` and `flexDuct` behind.
+// `areaChecked`, `flexDuct`, `totalKg` and `findings` behind.
+//
+// VERSION 3 (2026-12-27, row 5b-2470): each weight is rounded to the gram, the
+// total is given, and one line says both in kg with what has no weight. The
+// total adds the weights as calculated, so the rounding does not add up in it.
 //
 // READ ONLY. Opens no transaction and needs none.
 //
@@ -46,6 +50,8 @@ var outsideBands = new List<ElementId>();
 var flexDuct = new List<ElementId>();
 double areaDifference = 0;
 int areaChecked = 0;
+double totalKg = 0;
+var findings = new List<string>();
 
 // A table whose two halves are different lengths is a caller mistake that
 // would otherwise show up as ducts silently falling outside every band. Only
@@ -155,7 +161,9 @@ foreach (var element in elements)
     double kilos = areaSquareMetres * (thicknessMm[band] / 1000.0) * densityKgPerM3;
 
     sheetAreas[element.Id] = areaSquareFeet;
-    weights[element.Id] = kilos;
+    // An element handed in twice is one duct: one weight, added once.
+    if (!weights.ContainsKey(element.Id)) totalKg += kilos;
+    weights[element.Id] = Math.Round(kilos, 3);
     bandUsed[element.Id] = shape + " up to " + sizeBandsMm[band].ToString("0.##") +
                            " mm -> " + thicknessMm[band].ToString("0.###") + " mm metal";
 
@@ -180,3 +188,14 @@ foreach (var element in elements)
 // is what distinguishes - a zero difference and no check are not the same
 // thing and must not read as agreement.
 if (revitArea > 0) areaDifference = comparableComputed / revitArea - 1.0;
+
+totalKg = Math.Round(totalKg, 2);
+{
+    var left = new List<string>();
+    if (outsideBands.Count > 0) left.Add(outsideBands.Count + " larger than every size band given");
+    if (unsized.Count > 0) left.Add(unsized.Count + " with no size or length to work from");
+    if (flexDuct.Count > 0) left.Add(flexDuct.Count + " flex duct, which is not sheet metal");
+    findings.Add(weights.Count + " duct(s) weigh " + totalKg.ToString("0.##",
+        System.Globalization.CultureInfo.InvariantCulture) + " kg in all. Fittings are not in it."
+        + (left.Count == 0 ? "" : " NOT WEIGHED: " + string.Join(", ", left) + "."));
+}
