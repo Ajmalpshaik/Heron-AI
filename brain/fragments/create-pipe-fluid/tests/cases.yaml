@@ -1,8 +1,10 @@
 # CREATE_PIPE_FLUID - built 2026-12-27, issue #2224. D-30: the negative case is
 # what catches "succeeded and did nothing".
 #
-# NOT PASSED: on 2026-12-27, Revit 2024, every call was refused over a row of
-# zeros in Revit's own glycol table. Repaired the same day; not run since.
+# RUN IN PART on Revit 2024, 2026-12-27. The first run was refused over a row of
+# zeros in Revit's own glycol table; repaired, and most of it held the same day.
+# What ran is in docs/needs-checking/group-ui.md, UI11 and UI12. No proof: a
+# case marked NOT RUN here has not been run as it is written here.
 #
 # THE ARRANGEMENT: a scratch project from the mechanical template, with the
 # fluids Revit ships. The numbers below are made up to be easy to read back.

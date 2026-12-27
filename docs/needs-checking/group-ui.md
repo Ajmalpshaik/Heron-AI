@@ -49,8 +49,8 @@ setting of Revit itself: write down the file Revit is on before, and put it back
 ### What ran on Revit 2024, 2026-12-27
 
 Run by an AI session through Heron at `f7b5dc643`, in a new scratch project made from Autodesk's
-*Default-Multi-Discipline_Metric* template. The repairs named here were made after it, and **none of them has run in
-Revit**.
+*Default-Multi-Discipline_Metric* template. The repairs named here were made after it; what
+ran of them is in the second table.
 
 | Check | What happened | Still owed |
 |---|---|---|
@@ -70,5 +70,20 @@ Revit**.
 | UI14 | **Part, PASS.** A project with no configuration was refused | a service with parts drawn in it; a name that is not there |
 | UI15 | NOT RUN | all of it |
 | UI16 | **FAIL, version 2.** It stopped with Revit's own *No configuration loaded yet.* and the outcome NOT ANSWERED. Repaired in version 3 | all of it |
+
+### The repairs, run on Revit 2024 the same day
+
+By the parent session through Heron, at `3ab97db35`, in a scratch model. Where a check is in both tables, what is owed is
+what this one says.
+
+| Check | What happened | Still owed |
+|---|---|---|
+| UI1 | **Part, PASS again.** 47 mm refused, with 40 and 50 as the nearest and the type's other segment named; 50 was so already; 65 set | 9.5 written as 9.525; a flexible pipe; a size only the second segment has; a pipe that is rolled back |
+| UI7 | **Part, PASS.** A path with no file and a text file that is none each read REFUSED | the outcome line for a folder and for a bare name |
+| UI9 | **The words, PASS.** On *Round Duct*: *It would become*, *HERON CANNOT KEEP IT YET*, rolled back, the default as before. A name that is not there was refused | keeping it, and the rest of the row, after [row 5b-2413](../fragment-issues/row-5b-2413.md) is decided |
+| UI11 | **Part, PASS.** A copy of Water has its 13 temperatures and Water's own numbers. 10 °C, 3 cP, 1040 and 20 °C, 2.5 cP, 1035 were read back as typed, then 30 °C was added to that fluid. In imperial, 50 °F, 1.307 cP and 62.4 lb/ft³ were read back | a look at the Mechanical Settings dialog: what was read back came through Heron; a copy of a glycol with rows of zeros |
+| UI12 | **Part, PASS.** A name in use, a row of two numbers, 0.003, a name with no numbers, and a copy of a fluid that is not there: each REFUSED with its own reason, none about a glycol | 68, 1.0, 62.4 with no units given |
+| UI14 | **Part, PASS again.** With no configuration it answered in words | as above |
+| UI16 | **First half, PASS.** With no configuration the report answers in words | the same report with one chosen |
 
 Nothing here signs or promotes anything.

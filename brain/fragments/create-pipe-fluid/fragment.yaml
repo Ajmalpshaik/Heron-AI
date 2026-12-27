@@ -101,16 +101,16 @@ tests: tests/
 compatibility-note: >
   FluidType.Create, AddTemperature and FluidTemperature are the same in the API
   documents of 2020, 2024 and 2027. The units are named the old way on 2020
-  (DisplayUnitType) and by UnitTypeId from 2021. NO FLUID HAS BEEN MADE IN REVIT
-  YET (D-30). The first run, on 2024 on 2026-12-27, was refused in every project
-  from the template: Revit's own glycol tables hold rows of zero, and the check
-  below took them for wrong units. They are passed over now, not run since. The
+  (DisplayUnitType) and by UnitTypeId from 2021. SEEN IN REVIT IN
+  PART, on 2024 on 2026-12-27, and not proven (D-30): a first run was refused in
+  every project from the template, because Revit's own glycol tables hold rows of
+  zero, and with those passed over fluids were made and read back as typed. The
   API documents do not say which units FluidTemperature takes; Revit's internal
-  ones are assumed, as everywhere else in the API. Before anything is written
+  ones are assumed, and what was read back is through the same units, so one
+  look at Mechanical Settings is still owed. Before anything is written
   each fluid already in the project is read the same way, and the job stops if
   one comes out as no fluid could be, or Water as water is not. A project whose
-  fluids hold no number has nothing to check by, and is refused. The first check
-  in Revit is still Water against Mechanical Settings.
+  fluids hold no number has nothing to check by, and is refused.
 
 # ROUTING.
 #

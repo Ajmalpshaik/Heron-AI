@@ -3,7 +3,8 @@
 #
 # RUN IN PART on Revit 2024, 2026-12-27: the refusals for no file, a file that is
 # not one, a folder and no full path held, and the old file stayed set. Their
-# outcome line said KEPT and is REFUSED now, not run since. The rest: NOT RUN.
+# outcome line said KEPT; repaired, and REFUSED was read the same day for the
+# first two. The rest: NOT RUN.
 #
 # THE ARRANGEMENT: a scratch project; two shared parameter files made by Revit
 # itself in a temporary folder, "A.txt" with three parameters and "B.txt" with

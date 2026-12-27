@@ -158,7 +158,7 @@ compatibility-note: >
   palettes from 2022 (PaletteCount, GetPaletteName, IsPaletteExcluded):
   #if REVIT2020 || REVIT2021. Lengths are feet x 304.8, said in mm. Seen in
   Revit once, 2024 on 2026-12-27, in a project with no configuration: version 2
-  stopped with Revit's own error. Version 3 has not been run.
+  stopped with Revit's own error. Version 3 answered in words.
 
 # ROUTING (2026-11-02) - the same rows are in CONVERT_TO_FABRICATION.
 #
