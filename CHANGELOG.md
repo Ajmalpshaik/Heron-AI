@@ -236,6 +236,22 @@ hand and on Zoom, the one on the report of family size tables, the two on a refu
 - **Find Duplicates** asks what goes with an element of 1,000 at the most, and says which it did not look at. Two area
   boundary lines are compared by their area scheme.
 
+### New pipe, duct and parameter tools, 27 December 2026 (not run in Revit)
+
+Each is DRAFT and says so when it runs. The checks owed are [Group UI](docs/needs-checking/group-ui.md).
+
+- **Set MEP Size** no longer gives a pipe a size its segment does not list: it is refused, with the nearest sizes named. A size
+  typed in metres is refused too, and a run that came apart is named (#2330).
+- **Set Parameter Values By Id** takes the element's id alone, and says which element it wrote on (#1995).
+- **A list value by its word:** the same tool takes *Interior* for a wall type's Function, as Properties shows it (#2192).
+- **Set which shared parameter file Revit uses** (`SET_SHARED_PARAMETER_FILE`, new). It stays set, for every project open in that
+  Revit, and Ctrl+Z does not take it back (#2163).
+- **Set the default type** (`SET_DEFAULT_TYPE`, new): the duct, pipe, wall, door, text or other type Revit starts with (#2223).
+- **Add a pipe fluid** (`CREATE_PIPE_FLUID`, new) with your own temperatures, viscosities and densities. Heron fills none in
+  (#2224).
+- **Load or unload fabrication services** by name (`LOAD_FABRICATION_SERVICES`, new). You still choose the configuration in Revit
+  (#2226).
+
 ### View filters and colours (2026-12-24, not run in Revit yet)
 
 - **Report View Filters** reads a view template by its name, and says how many views follow it.
