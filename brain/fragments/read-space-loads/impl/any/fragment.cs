@@ -51,9 +51,14 @@
 // either a deliberate decision or an analysis nobody re-ran, and reporting one
 // number without saying which hides the difference.
 //
-// A ZERO IS NOT A LOAD. It means the analysis has never been run, or the space
-// is unbounded and has no volume to load. Handing back "0 W" puts a
-// number-shaped non-answer in front of somebody sizing equipment.
+// A ZERO IS NOT A LOAD. Handing back "0 W" puts a number-shaped non-answer in
+// front of somebody sizing equipment.
+//
+// VERSION 5 (row 5b-2503) SAYS WHICH REASON IT IS. A space with no load was told
+// that volumes were off or the space unbounded, when both were fine and the
+// loads had never been calculated. The model's Area and Volume setting and the
+// space's own volume are now read, one reason is given, and spaces that share it
+// share one sentence with the count.
 
 var findings = new List<string>();
 var heatingW = new Dictionary<ElementId, double>();
@@ -122,6 +127,15 @@ if (Math.Abs(revitsWattsPerInternalLoad - wattsPerInternalLoad) > 1e-9 * wattsPe
     wattsPerInternalLoad = revitsWattsPerInternalLoad;
 }
 
+// VERSION 5 (row 5b-2503): whether this model computes volumes at all - null
+// when Revit would not say.
+bool? volumesComputed = null;
+try { volumesComputed = AreaVolumeSettings.GetAreaVolumeSettings(doc).ComputeVolumes; } catch (Exception) { }
+
+// The rows below are gathered inside this block, so they are not in the answer:
+// the reason, the space, its airflows, and whether it has any airflow.
+{
+var withoutLoad = new List<Tuple<string, string, string, bool>>();
 foreach (var element in elements)
 {
     if (element == null) continue;
@@ -186,12 +200,9 @@ foreach (var element in elements)
     // Found 2026-09-07 by running this against 16 spaces in Snowdon Towers: the
     // whole fragment died with Revit's own `Not Computed!`. That is what
     // DesignHeatingLoad and its siblings raise when the model's Areas and
-    // Volumes computation is off, or the space is unbounded.
-    //
-    // The bitter part is that the `noLoad` branch twenty lines below already
-    // says "the space is unbounded and has no volume to load" - the right
-    // answer, written, and never once printed, because the read threw before
-    // any value existed. A guard placed after the thing it guards against.
+    // Volumes computation is off, or the space is unbounded - or, seen on
+    // 2026-12-27 on 67 spaces of the same sample with volumes on and a volume
+    // each, when the loads were simply never calculated. Version 5 reads which.
     //
     // So the reads are guarded and a throw routes into that same `noLoad`
     // list, which is where it was always meant to end up. One space with
@@ -239,17 +250,40 @@ foreach (var element in elements)
     var anyFigure = (heat.HasValue && heat.Value > 1e-9) || (cool.HasValue && cool.Value > 1e-9)
         || (air.HasValue && air.Value > 1e-9);
 
-    // REFUSED, AND NOTHING ELSE TO REPORT: the answer version 2 gave whenever
-    // any figure threw, kept for the space that has no figure at all.
-    if (refusedAny && !anyFigure)
+    // NO FIGURE AT ALL, AND WHICH OF THE REASONS IT IS (version 5, row
+    // 5b-2503). Said after the loop, once for each reason. A figure Revit
+    // refused is not a zero, so a space it refused is told apart from one that
+    // holds zeros.
+    if (!anyFigure)
     {
         noLoad.Add(space.Id);
-        findings.Add(string.Format(
-            "{0}  - NO LOAD READABLE. Revit refused the figures, which it does when "
-            + "the model's Areas and Volumes computation is off or the space is "
-            + "unbounded. Turn on Area and Volume Computations, or bound the space, "
-            + "and ask again{1}",
-            label, flows));
+        var volume = figure(() => space.Volume);
+        // Every figure read, and each one 0: the dictionaries hold them, as before.
+        if (!refusedAny)
+        {
+            heatingW[space.Id] = 0.0;
+            coolingW[space.Id] = 0.0;
+            airflowLs[space.Id] = 0.0;
+            calculatedSupplyLs[space.Id] = 0.0;
+        }
+        var because =
+            volumesComputed == false
+                ? "this model's Area and Volume Computations are set to Areas only, so Revit has no volume to work a "
+                  + "load out from. Turn on Areas and Volumes, then calculate Heating and Cooling Loads (Analyze tab)"
+            : volume.HasValue && volume.Value <= 1e-9
+                ? "the space has an area and NO VOLUME, so there is nothing to work a load out from. Check its Upper "
+                  + "Limit and Limit Offset, and the ceiling, floor or roof above it"
+            : refusedAny && volumesComputed == true && volume.HasValue
+                ? "Heating and Cooling Loads have never been calculated here - areas and volumes are on and the space "
+                  + "has a volume. Calculate them (Analyze tab), or type design loads, and ask again"
+            : refusedAny
+                ? "Revit refused the figures. " + (volumesComputed.HasValue ? "" : "Whether areas and volumes are on could "
+                  + "not be read. ") + (volume.HasValue ? "" : "The space's volume could not be read. ")
+                  + "Heating and Cooling Loads may never have been calculated"
+                : "Revit holds 0 for every load and for the supply airflow: nothing was typed, and Heating and Cooling "
+                  + "Loads gave this space nothing";
+        withoutLoad.Add(Tuple.Create(because, label, flows,
+            typedSupply + typedReturn + typedExhaust + realSupply + realReturn + realExhaust > 1e-9));
         continue;
     }
 
@@ -259,17 +293,6 @@ foreach (var element in elements)
     if (calcAir.HasValue) calculatedSupplyLs[space.Id] = calcAir.Value * litresPerCubicFoot;
 
     var name = string.Format("{0} {1}", space.Number ?? "", space.Name ?? "").Trim();
-
-    // Everything zero is the "nothing has been run" case, and it is reported as
-    // that rather than as three zeroes.
-    if (!anyFigure)
-    {
-        noLoad.Add(space.Id);
-        findings.Add(string.Format(
-            "{0}  - NO LOAD. Either the heating and cooling analysis has never been "
-            + "run, or the space is unbounded and has no volume to load{1}", name, flows));
-        continue;
-    }
 
     // Every figure says where it came from. A design figure that disagrees with
     // the calculated one is either a decision or a stale analysis, and the row
@@ -293,7 +316,37 @@ foreach (var element in elements)
         flows,
         refusedAny
             ? ". Revit refused " + string.Join(", ", refusedNames.ToArray()) + " for this space - a calculated "
-              + "figure is not computed until Revit's own Heating and Cooling Loads analysis has run with Area "
-              + "and Volume Computations on - so only what could be read is reported"
+              + "figure is not computed until Revit's own Heating and Cooling Loads analysis has run"
+              + (volumesComputed == true ? "" : " with Area and Volume Computations on")
+              + " - so only what could be read is reported"
             : ""));
+}
+
+// VERSION 5: EACH REASON ONCE, WITH ITS COUNT - 67 spaces with one reason were
+// 67 copies of one sentence. The spaces are named when they are only some of
+// those read. A space whose airflow is typed, or served by terminals, still gets
+// its own line: that figure is not in the shared sentence.
+var spacesRead = specifiedSupplyLs.Count;
+foreach (var reason in withoutLoad.GroupBy(row => row.Item1))
+{
+    var rows = reason.ToList();
+    if (rows.Count == 1)
+    {
+        findings.Add(string.Format("{0}  - NO LOAD: {1}{2}", rows[0].Item2, reason.Key, rows[0].Item3));
+        continue;
+    }
+    var noFlow = rows.Count(row => !row.Item4);
+    findings.Add(string.Format("{0} - NO LOAD: {1}{2}{3}",
+        rows.Count == spacesRead ? "All " + rows.Count + " spaces" : rows.Count + " of " + spacesRead + " spaces",
+        reason.Key,
+        noFlow > 0
+            ? string.Format(". {0} of them also have no airflow, typed or from a terminal: zero against zero is not a "
+                + "balance, nobody has designed it", noFlow)
+            : "",
+        rows.Count == spacesRead ? ""
+            : ". They are " + string.Join(", ", rows.Take(40).Select(row => row.Item2))
+              + (rows.Count > 40 ? " and " + (rows.Count - 40) + " more" : "")));
+    foreach (var row in rows.Where(row => row.Item4))
+        findings.Add(string.Format("{0}  - no load{1}", row.Item2, row.Item3));
+}
 }
