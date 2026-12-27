@@ -105,6 +105,14 @@ positive:
       the same answer. One path serves every release, and 2024 is where an
       ElementId became 64-bit; nothing here reads one as a number
 
+  - given: >
+      VERSION 2 (issue #2190) - three curtain walls selected, two with three rows
+      and one with two; whichPanels "row 3", sameOnEach true
+    expect: >
+      row 3 changed on the two walls that have one. eachWall has three lines, the
+      third beginning "LEFT OUT" and saying Row 3 is not on that wall; its panels
+      are as they were. NOT RUN
+
 negative:
   - given: >
       THE JOB FILE'S NEGATIVE. The same arrangement and the SAME request, with
@@ -161,6 +169,11 @@ negative:
     expect: >
       refused "The selection reaches 2 curtain walls", naming both ids;
       changed 0. Rows and columns are counted on one wall
+
+  - given: VERSION 2 - the same two walls, sameOnEach true, panelTypeName "HERON NO SUCH PANEL"
+    expect: >
+      refused once, "No panel type called"; changed 0, eachWall empty, and neither
+      wall changed. NOT RUN
 
   - given: >
       panelTypeName "Curtain Wall: Curtain Wall 1" - a curtain wall type

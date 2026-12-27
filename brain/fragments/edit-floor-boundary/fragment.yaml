@@ -1,0 +1,128 @@
+heron-agent: HERON-REVIT-ELE-010
+heron-step: 17
+heron-status: DRAFT
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-GEO-087
+semantic-identity: "change the outline of an existing floor or ceiling - edit its boundary sketch to a new shape, keeping its id, type and height"
+kind: action
+domain: revit.geometry
+capability: EDIT_FLOOR_BOUNDARY
+version: 1
+source: OFFICIAL
+risk: MODIFY
+
+# WHY IT EXISTS - issue #2179, 2026-12-27. A ceiling's outline had to go round
+# two casings after it was made; the search offered CREATE_FLOOR, which makes
+# another one, and openings were cut in it instead.
+#
+# THE NEAREST CARDS, AND WHY THIS IS ITS OWN:
+#   CREATE_FLOOR     makes a floor, ceiling or roof on 2020 to 2027 inside
+#                    Heron's transaction. A sketch is edited only with none open,
+#                    and only from 2022, so one card cannot be both.
+#   CREATE_OPENING   cuts a hole and leaves the outline as it was.
+#   EDIT_SLAB_SHAPE  moves shape points up and down, never the outline.
+#   SHAPE_WALL_TOPS_TO_ROOF  the same way in, for a wall's profile.
+
+purpose: >
+  Gives a floor or a ceiling that is already in the model a new outline - Edit
+  Boundary with the corners typed. It keeps its id, type, level and height, and
+  the doors, lights, diffusers and openings that hang on it. Edges are straight
+  or arcs, or the outline is one circle.
+
+  Holes drawn in its sketch stay as they are, unless new ones are given or
+  `holes` is none. Openings cut later with the Opening tool are not part of the
+  outline and stay too.
+
+  Refused in words, before anything is touched: an outline that crosses itself,
+  or is under 300 mm both ways, as one typed in metres is;
+  one that would leave something hanging on it outside; a floor that slopes or
+  has shape points; one that is pinned, in a group, held by another user or in a
+  design option not being edited; and a roof.
+
+  Read back after Revit closes the sketch. Anything wrong and the whole call is
+  put back. Dimensions and tags on the old edges go with them, and are counted.
+  A span direction that changed is said. The new edges follow no wall, even where
+  the old ones were made with Pick Walls.
+
+  Revit 2022 and later: Revit 2020 and 2021 have no sketch editing for an
+  add-in, so there it is Edit Boundary by hand. Not tested in Revit.
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    - name: editScopeFailures
+      type: IFailuresPreprocessor
+      source: ambient
+    # The ONE floor or ceiling, from the selection. Not needed with `elementId`.
+    - name: elements
+      type: IList<Element>
+      optional: true
+    # Or its id as Revit shows it, digits only.
+    - name: elementId
+      type: string
+      source: request
+      optional: true
+      absent: ""
+    # The new outer edge, MILLIMETRES from the project's internal origin, in plan:
+    # corners "X,Y" with semicolons between, "arc MX,MY X,Y" for a curved edge (a
+    # point it passes through, then its end), or "circle CX,CY R" alone. It
+    # closes itself. A corner with a Z is taken, and the Z is not used.
+    - name: outline
+      type: string
+      source: request
+    # Left out or keep: the holes in its sketch stay. none: they are filled.
+    # Else the new holes, each written like the outline, with | between.
+    - name: holes
+      type: string
+      source: request
+      optional: true
+      absent: keep
+  provides:
+    - name: changed
+      # 1 when the outline was changed and read back, else 0.
+      role: result
+      type: int
+    - name: changedElement
+      role: result
+      type: ElementId
+    - name: report
+      # One line: its edges, its holes, its area before and after.
+      role: accounting
+      type: string
+    - name: refused
+      # Why nothing was changed, in plain words.
+      role: accounting
+      type: string
+    - name: findings
+      type: IList<string>
+
+revit: ["2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  Declared from 2022 because `Floor.SketchId`, `Ceiling.SketchId`,
+  `SketchEditScope` and `Sketch.GetAllElements` are all marked "since 2022" in
+  RevitAPI.xml, and 2020 and 2021 have nothing in their place. One path for every
+  release it claims, compiled on each. No ElementId is built from a number. The
+  steps are SHAPE_WALL_TOPS_TO_ROOF's, proved on a wall in Revit 2024; on a floor
+  or ceiling they have not been seen to run.
+
+# ROUTING
+#
+#   "change the outline of this floor", "edit the ceiling boundary" -> here
+#   "make a floor from these points"     -> CREATE_FLOOR
+#   "cut an opening in this ceiling"     -> CREATE_OPENING
+#   "raise this corner of the slab"      -> EDIT_SLAB_SHAPE
+
+utterances:
+  - change the outline of this floor
+  - edit the boundary of this ceiling
+  - give this existing slab a new shape
+  - edit the boundary sketch of an existing floor or ceiling
+  - change this floor's boundary to these points
+  - make this ceiling go round the columns
+  - redraw the edge of this slab

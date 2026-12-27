@@ -1,5 +1,5 @@
 // NOT STANDALONE. Assumes `doc`, `host`, `boundary`, `perpendicularFace`,
-// `shape` and `wallOpening`; leaves `created`, `openingId`, `built`, `refused`
+// `shape`, `wallOpening` and `hostId`; leaves `created`, `openingId`, `built`, `refused`
 // and `findings`.
 //
 // ASSUMES AN OPEN TRANSACTION (Golden Rule 16). Lengths are internal FEET.
@@ -14,9 +14,8 @@
 // (width, height and sill above the wall's base level, in millimetres; "along
 // 2500" puts its centre that far from the wall's start, else it is centred on
 // the wall and the findings say so), or from `boundary` points that are the
-// corners of one upright rectangle on the wall. A curved wall is REFUSED:
-// whether the wall call cuts one has not been checked, and refusing is the
-// safer rule. A curtain wall is refused by name. READ BACK from the opening's
+// corners of one upright rectangle on the wall. A curved wall was REFUSED
+// until version 7. A curtain wall is refused by name. READ BACK from the opening's
 // own rectangle - width, height and sill to a millimetre; one that does not
 // read back as asked is deleted again and the run refused, so nothing is left.
 //
@@ -50,6 +49,16 @@
 // VERSION 6 (2026-12-26, row 5b-2360): A LAST CORNER TAKEN ONTO THE FIRST IS SAID.
 // One nearer to it than Revit's shortest line, 0.78 mm, was moved there in
 // silence. What is cut is the same.
+//
+// VERSION 7 (2026-12-27, issues #2193 and #2171).
+//   `hostId` - the host by ONE typed id, or its unique id, so a run of openings
+//   needs no new selection for each. Matched as TEXT against each element's own
+//   Id.ToString(), as MEASURE_DISTANCE does, so no ElementId is built from a
+//   number (D-05). Given beside a different `host`, neither is cut.
+//   A CURVED WALL is cut by the same wall call when it follows an arc. Its
+//   distances are measured round the arc, on the wall's location line, and the
+//   same read-back decides: an opening that does not read as asked is deleted
+//   again. A straight wall's arithmetic is version 6's to the digit. NOT RUN.
 
 var created = ElementId.InvalidElementId;
 var findings = new List<string>();
@@ -66,7 +75,57 @@ var shapeGiven = shapeSaid.Length > 0 && !string.Equals(shapeSaid, "none", Strin
 var wallSaid = (wallOpening ?? "").Trim();
 var wallGiven = wallSaid.Length > 0 && !string.Equals(wallSaid, "none", StringComparison.OrdinalIgnoreCase);
 
-if (doc.IsFamilyDocument)
+// ---- VERSION 7: THE HOST BY ITS ID ------------------------------------------
+var hostIdSaid = (hostId ?? "").Trim();
+if (string.Equals(hostIdSaid, "none", StringComparison.OrdinalIgnoreCase)) hostIdSaid = "";
+// ---- RUN ALONE: begin (tests/test_wall_floor_room_tools.py)
+// "id" for digits as Revit shows them, "unique" for a unique id, else why not.
+Func<string, string> idKind = text =>
+{
+    if (text.All(c => c >= '0' && c <= '9')) return "id";
+    if (text.IndexOfAny(new[] { ',', ';', ' ', '\t' }) >= 0)
+        return "`hostId` takes ONE id and \"" + text + "\" is more than one. Cut one host at a time";
+    if (System.Text.RegularExpressions.Regex.IsMatch(text,
+            "^[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}-[0-9a-fA-F]{8}$")) return "unique";
+    return "\"" + text + "\" is not an element id. Type the id as Revit shows it - digits only, like 352516";
+};
+// ---- RUN ALONE: end
+string hostIdWhy = null;
+if (hostIdSaid.Length > 0)
+{
+    Element typedHost = null;
+    var kind = idKind(hostIdSaid);
+    if (kind == "id")
+    {
+        foreach (var candidate in new FilteredElementCollector(doc).WhereElementIsNotElementType())
+            if (candidate.Id.ToString() == hostIdSaid) { typedHost = candidate; break; }
+        if (typedHost == null)
+            foreach (var candidate in new FilteredElementCollector(doc).WhereElementIsElementType())
+                if (candidate.Id.ToString() == hostIdSaid) { typedHost = candidate; break; }
+    }
+    else if (kind == "unique")
+    {
+        try { typedHost = doc.GetElement(hostIdSaid); } catch { typedHost = null; }
+    }
+    else hostIdWhy = kind;
+
+    if (hostIdWhy == null && typedHost == null)
+        hostIdWhy = "No element with the id " + hostIdSaid + " is in this model. An element inside a link is not this "
+            + "model's to cut - open the linked model for that";
+    else if (hostIdWhy == null && typedHost is ElementType)
+        hostIdWhy = "The id " + hostIdSaid + " is a type, \"" + typedHost.Name + "\", not an element placed in the model";
+    else if (hostIdWhy == null && host != null && host.Id != typedHost.Id)
+        hostIdWhy = "`host` is the element with id " + host.Id + " and `hostId` says " + typedHost.Id
+            + " - two different elements. Give one of the two";
+    else if (hostIdWhy == null) host = typedHost;
+}
+
+if (hostIdWhy != null)
+{
+    refused = hostIdWhy + ". Nothing was cut";
+    findings.Add(refused);
+}
+else if (doc.IsFamilyDocument)
 {
     // ---- VERSION 3: THE TEMPLATE'S OWN WALL OR CEILING --------------------------
     // ---- RUN WITHOUT REVIT: begin (tests/test_small_arcs_shapes.py compiles the
@@ -543,6 +602,9 @@ else if (host is Wall)
     var shortestW = doc.Application.ShortCurveTolerance;
     var wallLocation = wall.Location as LocationCurve;
     var wallLine = wallLocation == null ? null : wallLocation.Curve as Line;
+    // VERSION 7: a wall that follows an arc.
+    var wallArc = wallLocation == null ? null : wallLocation.Curve as Arc;
+    if (wallArc != null && (!wallArc.IsBound || Math.Abs(wallArc.Normal.Z) < 0.9999)) wallArc = null;
     var wallLevel = doc.GetElement(wall.LevelId) as Level;
     var wallBox = wall.get_BoundingBox(null);
     var wallWords = "the wall \"" + wall.Name + "\"";
@@ -551,9 +613,9 @@ else if (host is Wall)
     if (wall.WallType != null && wall.WallType.Kind == WallKind.Curtain)
         wallProblems.Add(wallWords + " is a curtain wall, and Revit's wall opening does not cut one - a curtain "
             + "wall's panel is changed instead.");
-    else if (wallLine == null)
-        wallProblems.Add(wallWords + " is curved. Whether Revit's wall opening call cuts a curved wall has not been "
-            + "checked, so it is refused rather than tried.");
+    else if (wallLine == null && wallArc == null)
+        wallProblems.Add(wallWords + " follows neither a straight line nor an arc - an ellipse or a free curve - and "
+            + "this measures an opening along those two only. Cut it by hand with Architecture > Opening > Wall.");
     else if (wallLevel == null || wallBox == null)
         wallProblems.Add("The base level or the extent of " + wallWords + " could not be read.");
 
@@ -568,16 +630,57 @@ else if (host is Wall)
     var centred = false;
     XYZ start = null, along = null;
     var length = 0.0;
+    // Where a point is along the wall from its start and how far off its line,
+    // and the point at a distance along it. A straight wall's are version 6's
+    // own sums; an arc's go round the arc.
+    Func<XYZ, double[]> placeOf = null;
+    Func<double, double, XYZ> pointAt = null;
 
     if (wallProblems.Count == 0)
     {
-        var e0 = wallLine.GetEndPoint(0);
-        var e1 = wallLine.GetEndPoint(1);
+        var e0 = wallLocation.Curve.GetEndPoint(0);
+        var e1 = wallLocation.Curve.GetEndPoint(1);
         start = new XYZ(e0.X, e0.Y, 0);
         var run = new XYZ(e1.X - e0.X, e1.Y - e0.Y, 0);
-        length = run.GetLength();
-        along = run.Normalize();
-        var across = along.CrossProduct(XYZ.BasisZ);
+        if (wallArc == null)
+        {
+            length = run.GetLength();
+            along = run.Normalize();
+            var across = along.CrossProduct(XYZ.BasisZ);
+            placeOf = point =>
+            {
+                var offset = new XYZ(point.X - start.X, point.Y - start.Y, 0);
+                return new[] { offset.DotProduct(along), offset.DotProduct(across) };
+            };
+            pointAt = (t, z) => new XYZ(start.X + along.X * t, start.Y + along.Y * t, z);
+        }
+        else
+        {
+            length = wallArc.Length;
+            var centreX = wallArc.Center.X; var centreY = wallArc.Center.Y;
+            var startX = e0.X; var startY = e0.Y;
+            var radius = wallArc.Radius;
+            // Revit's arc runs anticlockwise about its own normal.
+            var turn = wallArc.Normal.Z > 0 ? 1.0 : -1.0;
+            // ---- RUN ALONE: begin
+            var startAngle = Math.Atan2(startY - centreY, startX - centreX);
+            Func<double, double, double[]> onArc = (x, y) =>
+            {
+                var angle = turn * (Math.Atan2(y - centreY, x - centreX) - startAngle);
+                while (angle < 0) angle += 2 * Math.PI;
+                while (angle >= 2 * Math.PI) angle -= 2 * Math.PI;
+                // Past the end, a point is measured from the end it is nearer to.
+                if (angle > (length / radius + 2 * Math.PI) / 2) angle -= 2 * Math.PI;
+                return new[] { angle * radius,
+                    Math.Sqrt((x - centreX) * (x - centreX) + (y - centreY) * (y - centreY)) - radius };
+            };
+            Func<double, double[]> arcAt = t => new[] {
+                centreX + radius * Math.Cos(startAngle + turn * t / radius),
+                centreY + radius * Math.Sin(startAngle + turn * t / radius) };
+            // ---- RUN ALONE: end
+            placeOf = point => onArc(point.X, point.Y);
+            pointAt = (t, z) => { var xy = arcAt(t); return new XYZ(xy[0], xy[1], z); };
+        }
         var floorAt = wallLevel.ProjectElevation;
 
         if (wallGiven)
@@ -614,15 +717,15 @@ else if (host is Wall)
             foreach (var point in boundary)
             {
                 if (point == null) { wallProblems.Add("A boundary point is missing."); break; }
-                var offset = new XYZ(point.X - start.X, point.Y - start.Y, 0);
-                if (Math.Abs(offset.DotProduct(across)) > wall.Width / 2 + oneMm)
+                var place = placeOf(point);
+                if (Math.Abs(place[1]) > wall.Width / 2 + oneMm)
                 {
-                    wallProblems.Add("A boundary point lies " + mmW(Math.Abs(offset.DotProduct(across)))
+                    wallProblems.Add("A boundary point lies " + mmW(Math.Abs(place[1]))
                         + " mm off the centre of " + wallWords + ", which is " + mmW(wall.Width) + " mm thick - "
                         + "the boundary is not on the wall.");
                     break;
                 }
-                ts.Add(offset.DotProduct(along));
+                ts.Add(place[0]);
                 zs.Add(point.Z);
             }
             if (wallProblems.Count == 0)
@@ -653,6 +756,10 @@ else if (host is Wall)
                 wallProblems.Add("The opening runs " + mmW(z0 - floorAt) + " to " + mmW(z1 - floorAt) + " mm above \""
                     + wallLevel.Name + "\", and " + wallWords + " runs " + mmW(wallBox.Min.Z - floorAt) + " to "
                     + mmW(wallBox.Max.Z - floorAt) + " mm - it would run off the wall's bottom or top.");
+            // Two corners half a circle apart do not say which way round.
+            if (wallArc != null && (t1 - t0) >= Math.PI * wallArc.Radius - oneMm)
+                wallProblems.Add("The opening runs half way round " + wallWords + " or more, and two corners do not say "
+                    + "which way round it goes. Cut it as two openings.");
         }
     }
 
@@ -663,8 +770,8 @@ else if (host is Wall)
     }
     else
     {
-        var pointStart = new XYZ(start.X + along.X * t0, start.Y + along.Y * t0, z0);
-        var pointEnd = new XYZ(start.X + along.X * t1, start.Y + along.Y * t1, z1);
+        var pointStart = pointAt(t0, z0);
+        var pointEnd = pointAt(t1, z1);
         Opening opening = null;
         try { opening = doc.Create.NewOpening(wall, pointStart, pointEnd); }
         catch (Exception ex)
@@ -689,8 +796,8 @@ else if (host is Wall)
                 miss = "the opening does not read back as a rectangle";
             else
             {
-                var ra = new XYZ(rect[0].X - start.X, rect[0].Y - start.Y, 0).DotProduct(along);
-                var rb = new XYZ(rect[1].X - start.X, rect[1].Y - start.Y, 0).DotProduct(along);
+                var ra = placeOf(rect[0])[0];
+                var rb = placeOf(rect[1])[0];
                 rt0 = Math.Min(ra, rb); rt1 = Math.Max(ra, rb);
                 rz0 = Math.Min(rect[0].Z, rect[1].Z); rz1 = Math.Max(rect[0].Z, rect[1].Z);
                 if (Math.Abs(rt0 - t0) > oneMm || Math.Abs(rt1 - t1) > oneMm
@@ -717,6 +824,9 @@ else if (host is Wall)
                 if (centred)
                     findings.Add("No place along the wall was given, so the opening is centred on the wall's "
                         + mmW(length) + " mm length - \"along 2500\" puts its centre 2500 mm from the start.");
+                if (wallArc != null)
+                    findings.Add("The wall is curved, so the width and the distance along it are measured round the "
+                        + "curve, on the wall's location line.");
                 findings.Add("The wall is now penetrated - check it in a section or elevation before relying on it.");
             }
         }

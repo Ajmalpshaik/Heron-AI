@@ -330,6 +330,17 @@ CHANGES = [
      "issue #2303: answered SET_VIEW_CROP, which sizes a crop"),
     ("use tees not taps for this pipe type", "SET_ROUTING_PREFERENCE",
      "issue #2219: answered REPORT_ROUTING_PREFERENCES"),
+    # 2026-12-27, frozen before a card was written in
+    # tests/data/routing-sentences-2026-12-27-build.yaml. Each answer below is
+    # main e8b4ba3d's, on the lexical backend, where no tool did the job yet.
+    ("trim these walls back to this wall", "MOVE_WALL_ENDS",
+     "issue #2229: answered ATTACH_WALLS"),
+    ("make this wall 4000 long and keep its start where it is", "MOVE_WALL_ENDS",
+     "issue #2178: answered CREATE_WALL, which draws another"),
+    ("edit the boundary sketch of an existing ceiling or floor to a new outline", "EDIT_FLOOR_BOUNDARY",
+     "issue #2179: answered CREATE_FLOOR, which makes another"),
+    ("edit this ceiling's boundary", "EDIT_FLOOR_BOUNDARY",
+     "issue #2179: its other words"),
     # Right on main too, and held: a name of Revit's own in quotes still counts.
     ('untick "Room Bounding" on the structural link', "SET_LINK_ROOM_BOUNDING",
      "issue #2303: the quoted words are the job"),

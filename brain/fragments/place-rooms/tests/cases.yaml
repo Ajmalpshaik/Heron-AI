@@ -117,8 +117,17 @@ negative:
     expect: refused - more names than points - nothing placed
   - given: placeKind area with a level named that is not the area plan's
     expect: refused, naming the area plan - nothing placed
-  - given: placeKind room, a phase named, points, and names "Office"
-    expect: refused - names go on areas here - nothing placed
+  # VERSION 7 (2026-12-27, issue #2189). Version 6 refused both of the first two.
+  - given: >
+      VERSION 7 - placeKind room, a level and a phase named, one point inside an
+      enclosed area, names "STORE", numbers "01"
+    expect: created 1, its Name STORE and its Number 01 in Properties. NOT RUN
+  - given: VERSION 7 - placeKind space, three points, names "Office,,Store", numbers "S1,S2,S3"
+    expect: created 3 - the first Office, the third Store, the second named by Revit; numbered S1, S2, S3. NOT RUN
+  - given: VERSION 7 - placeKind room, numbers "01" where a room of that phase has 01; and numbers "02,02"
+    expect: refused both times, naming the number - nothing placed. NOT RUN
+  - given: VERSION 7 - placeKind room, names "Office" and no points
+    expect: refused - names go on in the order of the points - nothing placed. NOT RUN
   - given: placeKind room with no phase named, after this version
     expect: refused - the phase is still required for rooms and spaces
 

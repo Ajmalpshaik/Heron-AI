@@ -1,5 +1,5 @@
 // NOT STANDALONE. Assumes `doc`, `level`, `wallType`, `points`, `height`,
-// `structural` and `baseOffset` are in scope; leaves `created`, `tooShort`,
+// `structural`, `baseOffset` and `noJoinAt` are in scope; leaves `created`, `tooShort`,
 // `refused` and `findings` behind.
 //
 // ASSUMES AN OPEN TRANSACTION (Golden Rule 16). Lengths are internal FEET.
@@ -50,6 +50,15 @@
 // VERSION 4 (row 5b-2341): A REFUSED WALL SAYS WHY. Version 3 counted it and
 // dropped what Revit said. One finding per reason now, naming where each wall
 // it is about would have run.
+//
+// VERSION 5 (issue #2173): THE ENDS CAN BE MADE NOT JOINED. A short wall that
+// stops against a curtain wall was rolled back - Revit joined the new end by
+// itself and could not keep the join. `noJoinAt` says where not to: "all" is
+// every end of every wall, "both" the two outer ends of the run, "start" and
+// "end" the one or the other. The end is closed to joins straight after
+// Wall.Create, before Revit works anything out again, and READ BACK. Left out,
+// not one call and not one word differs from version 4. A wall whose end Revit
+// would not close is taken away again: it is not the wall asked for.
 
 const double MillimetresPerFoot = 304.8;
 height = height / MillimetresPerFoot;
@@ -179,6 +188,31 @@ for (var i = 0; problem == null && i < through.Count; i++)
                 + "same place.";
 }
 
+// WHERE NOT TO JOIN. A word this does not know builds nothing: a wall joined
+// where somebody said not to is the very thing asked against.
+// ---- RUN ALONE: begin (tests/test_wall_floor_room_tools.py)
+var closed = (noJoinAt ?? "").Trim().ToLowerInvariant();
+if (closed == "all ends" || closed == "every end") closed = "all";
+if (closed == "both ends") closed = "both";
+if (closed == "none") closed = "";
+if (problem == null && closed != "" && closed != "all" && closed != "both" && closed != "start" && closed != "end")
+    problem = "noJoinAt is \"all\" (every end of every wall), \"both\" (the two outer ends of the run), "
+            + "\"start\" or \"end\" - \"" + noJoinAt.Trim() + "\" is none of them. Leave it out to let Revit "
+            + "join the ends as it does by itself.";
+// Whether wall `piece` of `pieces` in the run is closed at its end 0 or 1.
+Func<int, int, int, bool> closedAt = (piece, pieces, end) =>
+    closed == "all"
+    || (end == 0 && piece == 0 && (closed == "both" || closed == "start"))
+    || (end == 1 && piece == pieces - 1 && (closed == "both" || closed == "end"));
+// The run's outer end or ends asked for whose own wall is not among the ones
+// built, or "". The next wall's end is another place and is not closed for it.
+Func<ICollection<int>, int, string> endsNotThere = (built, pieces) => string.Join(" and ", new[] {
+    (closed == "both" || closed == "start") && !built.Contains(0) ? "start" : "",
+    (closed == "both" || closed == "end") && !built.Contains(pieces - 1) ? "end" : "" }.Where(e => e != ""));
+// ---- RUN ALONE: end
+var endsClosed = 0;
+var builtPieces = new HashSet<int>();
+
 // ---- the walls ---------------------------------------------------------------
 
 if (problem != null)
@@ -238,9 +272,38 @@ else
                                    m == null ? (Curve)Line.CreateBound(start, end)
                                              : Arc.Create(start, end, new XYZ(m.X, m.Y, z)),
                                    wallType.Id, level.Id, height, baseOffset, false, structural);
-            if (wall != null)
+            // THE ENDS ASKED FOR, closed to joins before Revit works anything
+            // out, and each read back.
+            string joinWhy = null;
+            var closedHere = 0;
+            for (var e = 0; wall != null && joinWhy == null && e <= 1; e++)
             {
+                if (!closedAt(i, corners.Count - 1, e)) continue;
+                var which = e == 0 ? "start" : "end";
+                try
+                {
+                    WallUtils.DisallowWallJoinAtEnd(wall, e);
+                    if (WallUtils.IsWallJoinAllowedAtEnd(wall, e))
+                        joinWhy = "Revit took \"do not join\" at its " + which + " and the end still reads as joining";
+                    else closedHere++;
+                }
+                catch (Exception notClosed)
+                {
+                    joinWhy = "Revit would not close its " + which + " to joins and said: " + notClosed.Message;
+                }
+            }
+
+            if (joinWhy != null)
+            {
+                // Not the wall asked for, so it is not left behind.
+                doc.Delete(wall.Id);
+                refuse(a, b, joinWhy + ". The wall was taken away again");
+            }
+            else if (wall != null)
+            {
+                endsClosed += closedHere;
                 created.Add(wall);
+                builtPieces.Add(i);
                 if (m != null) curved++;
                 var read = wall.get_Parameter(BuiltInParameter.WALL_BASE_OFFSET);
                 if (read != null) offsetsReadMm.Add(Math.Round(read.AsDouble() * MillimetresPerFoot, 1));
@@ -265,6 +328,19 @@ else
     if (arcs > 0)
         findings.Add(string.Format("{0} of them follow an arc, through the point given for it. A curved "
             + "wall's Length in Properties is measured along its arc", curved));
+
+    // Said only when it was asked for.
+    if (closed != "" && created.Count > 0)
+        findings.Add(string.Format("{0} wall end(s) are set NOT to join ({1}), read back off the walls. They stay "
+            + "that way until somebody allows the join again - DISALLOW_JOIN with allowJoin=true does it on a wall "
+            + "already there", endsClosed,
+            closed == "all" ? "every end of every wall"
+                : closed == "both" ? "the two outer ends of the run"
+                : "the run's " + closed));
+    var notThere = endsNotThere(builtPieces, corners.Count - 1);
+    if (created.Count > 0 && notThere != "")
+        findings.Add("The run's " + notThere + " was asked not to join, and the wall there was NOT built, so nothing is "
+            + "closed there. Where the run begins or stops now, Revit joins as it does by itself");
 
     // Said only when it is not version 2's answer - an offset asked for, or a
     // wall whose Base Offset did not read back as the one asked.

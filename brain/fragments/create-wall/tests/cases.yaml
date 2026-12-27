@@ -98,6 +98,20 @@ negative:
       refused 3 and one finding with Revit's own words and where the walls would have
       run. Version 3 gave the count alone. NOT RUN
 
+  - given: >
+      VERSION 5 (issue #2173) - a wall whose end touches a curtain wall, with
+      noJoinAt=end, and then the same wall with noJoinAt left out
+    expect: >
+      with noJoinAt=end the wall is built, its end is not joined to the curtain
+      wall, and the findings say 1 wall end is set not to join, read back off the
+      wall. Left out, the call answers as version 4 did - rolled back when Revit
+      cannot keep the join. NOT RUN
+
+  - given: VERSION 5 - noJoinAt="sideways"
+    expect: >
+      refused before anything is built - `created` empty, `refused` 1, and the
+      findings name the four words it takes. NOT RUN
+
 second_route:
   - For a base offset, the wall's Base Offset and Unconnected Height in Properties, and READ_ELEMENT_LEVEL's offsetMm and REPORT_BOUNDING_BOX's lowest corner on the same wall
   - Revit's own Architecture then Wall between the same two points, and the two compared in a section
