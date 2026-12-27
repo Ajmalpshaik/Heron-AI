@@ -40,8 +40,8 @@ positive:
 
   - given: a PINNED 8 m wall with one wall sweep put on it by hand, runs 5 m long
     expect: >
-      one wall 5 m long, pinned; eachNew says "pinned, as the original", and how many
-      sweeps came with it if Revit copied the sweep. The original is still pinned
+      one wall 5 m long; eachNew says "NOT PINNED, and the original is" (Revit 2024 gives
+      the copy back unpinned) and that one sweep came with it. The original is still pinned
 
   - given: a door in a stacked wall selected, at a place in the same stacked wall, twice
     expect: >
