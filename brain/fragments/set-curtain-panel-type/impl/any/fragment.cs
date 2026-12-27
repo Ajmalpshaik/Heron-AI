@@ -1,6 +1,7 @@
-// NOT STANDALONE. Assumes `doc`, `elements`, `panelTypeName` and `whichPanels`
-// are in scope; leaves `changed`, `differs`, `alreadyThatType`, `chosen`,
-// `skipped`, `layout`, `measured`, `refused` and `findings` behind.
+// NOT STANDALONE. Assumes `doc`, `elements`, `panelTypeName`, `whichPanels` and
+// `sameOnEach` are in scope; leaves `changed`, `differs`, `alreadyThatType`,
+// `chosen`, `skipped`, `layout`, `measured`, `eachWall`, `refused` and
+// `findings` behind.
 //
 // ASSUMES AN OPEN TRANSACTION (Golden Rule 16) and opens none. Lengths are
 // read off Revit in feet and printed in millimetres, / 304.8 the other way
@@ -281,6 +282,9 @@ var askedText = string.Join("; ", askedWords);
 //    here - "make these panels glazed" answered with "all" would.
 // ---------------------------------------------------------------------------
 Wall curtainWall = null;
+// VERSION 2 (issue #2190): every curtain wall selected, when the same is asked
+// for on each. One wall, or not asked: version 1's one wall.
+var everyWall = new List<Wall>();
 var leftAlone = new List<string>();
 if (refused.Length == 0)
 {
@@ -358,10 +362,15 @@ if (refused.Length == 0)
                     : string.Format(" {0} of them is a curtain SYSTEM's panel - rows and columns are "
                         + "counted on a curtain wall, and a curtain system is not done here yet.", onASystem));
     }
+    else if (reached.Count > 1 && sameOnEach)
+    {
+        everyWall.AddRange(reached);
+    }
     else if (reached.Count > 1)
     {
         refused = string.Format("The selection reaches {0} curtain walls ({1}). Rows and columns are "
-            + "counted on one wall, so select one and ask again. Nothing was changed", reached.Count,
+            + "counted on one wall, so select one and ask again - or ask for the same on each (sameOnEach "
+            + "true), counted on each wall in turn. Nothing was changed", reached.Count,
             string.Join(", ", reached.Select(w => "id " + w.Id)));
     }
     else
@@ -475,6 +484,49 @@ if (refused.Length == 0)
     }
 }
 
+// ---------------------------------------------------------------------------
+// VERSION 2 (issue #2190): THE SAME ON EACH, when it is asked for. Parts 4 and 5
+// are version 1's code for ONE wall, run once a wall - their indent is left as it
+// was, so what did not change can be seen not to have. Only the request being
+// read whole and found good lets it start. With several walls each has a
+// sub-transaction of its own: one that is refused, or that Revit will not finish,
+// is put back and named in `eachWall`, and the others are still done. With one
+// wall there is no sub-transaction, and it throws as version 1 did.
+// ---------------------------------------------------------------------------
+var onEach = refused.Length == 0 && everyWall.Count > 1;
+var eachWall = "";
+var wallLines = new List<string>();
+var layouts = new List<string>();
+var measures = new List<string>();
+var differsInAll = new List<string>();
+var skippedInAll = new List<string>();
+int changedInAll = 0, alreadyInAll = 0, chosenInAll = 0, wallsDone = 0, wallsLeftOut = 0;
+for (var turn = 0; turn < (onEach ? everyWall.Count : 1); turn++)
+{
+var stepOpen = false;
+var wallStep = onEach ? new SubTransaction(doc) : null;
+if (onEach)
+{
+    changed = 0;
+    alreadyThatType = 0;
+    chosen = 0;
+    differs.Clear();
+    skipped.Clear();
+    findings.Clear();
+    layout = "";
+    measured = "";
+    refused = "";
+    curtainWall = everyWall[turn];
+    var itsHolder = heldBy(curtainWall.Id);
+    if (itsHolder.Length > 0)
+        refused = string.Format("Curtain wall {0} is held by {1} in this shared model - they "
+            + "relinquish it, then ask again. Nothing was changed", curtainWall.Id, itsHolder);
+    else if (curtainWall.GroupId != ElementId.InvalidElementId)
+        refused = string.Format("Curtain wall {0} is in a group, and Revit changes a group's wall in "
+            + "Edit Group. Nothing was changed", curtainWall.Id);
+}
+try
+{
 // ---------------------------------------------------------------------------
 // 4. THE WALL, MEASURED: every cell, where its box sits, and the grid's lines
 //    by the way each one runs.
@@ -799,6 +851,7 @@ if (refused.Length == 0)
     var notSuitable = 0;
     var firstWords = "";
     var newIds = 0;
+    if (wallStep != null) { wallStep.Start(); stepOpen = true; }
     foreach (var i in order)
     {
         var cellNow = doc.GetElement(cellIds[i]);
@@ -938,7 +991,7 @@ if (refused.Length == 0)
             differs.Count, fullName(newType)));
     if (skipped.Count > 0)
         findings.Add(string.Format("{0} panel(s) skipped - see skipped", skipped.Count));
-    if (leftAlone.Count > 0)
+    if (leftAlone.Count > 0 && !onEach)
         findings.Add(string.Format("{0} selected element(s) are not on this wall and were left alone: {1}",
             leftAlone.Count, listed(leftAlone)));
     findings.Add("Rows count from the bottom, columns from the wall's start end" + startSide
@@ -947,4 +1000,79 @@ if (refused.Length == 0)
 else
 {
     findings.Add(refused);
+}
+
+// VERSION 2: this wall is done. A step Revit will not close is a wall not done.
+if (stepOpen)
+{
+    stepOpen = false;
+    if (wallStep.Commit() != TransactionStatus.Committed)
+        throw new InvalidOperationException("Revit would not keep the new panels. Nothing this call did is kept");
+}
+}
+catch (Exception failed) when (onEach)
+{
+    // This wall alone goes back; what was done on the others stays.
+    if (stepOpen && wallStep.HasStarted() && !wallStep.HasEnded()) wallStep.RollBack();
+    changed = 0;
+    alreadyThatType = 0;
+    differs.Clear();
+    skipped.Clear();
+    findings.Clear();
+    measured = "";
+    refused = failed.Message;
+    findings.Add(refused);
+}
+finally
+{
+    if (wallStep != null) wallStep.Dispose();
+}
+
+if (onEach)
+{
+    // ONE LINE OF RESULT FOR THIS WALL. The sentences above speak of the call;
+    // here they are about one wall of it.
+    var line = string.Join(". ", findings)
+        .Replace("Nothing this call did is kept", "Nothing was kept on this wall")
+        .Replace("Nothing was changed", "Nothing was changed on this wall");
+    if (refused.Length > 0) { wallsLeftOut++; line = "LEFT OUT, wall " + curtainWall.Id + ": " + line; }
+    else if (changed > 0) wallsDone++;
+    wallLines.Add(line);
+    if (layout.Length > 0) layouts.Add(layout);
+    if (measured.Length > 0) measures.Add(measured);
+    foreach (var at in differs) differsInAll.Add("wall " + curtainWall.Id + ", " + at);
+    foreach (var at in skipped) skippedInAll.Add("wall " + curtainWall.Id + ", " + at);
+    changedInAll += changed;
+    alreadyInAll += alreadyThatType;
+    chosenInAll += chosen;
+}
+}
+
+if (onEach)
+{
+    changed = changedInAll;
+    alreadyThatType = alreadyInAll;
+    chosen = chosenInAll;
+    differs.Clear();
+    differs.AddRange(differsInAll);
+    skipped.Clear();
+    skipped.AddRange(skippedInAll);
+    layout = string.Join(" || ", layouts);
+    measured = string.Join(" || ", measures);
+    eachWall = string.Join(" || ", wallLines);
+    refused = wallsLeftOut == everyWall.Count
+        ? string.Format("None of the {0} curtain walls could take the panels. Nothing was changed - {1}",
+            everyWall.Count, eachWall)
+        : "";
+    findings.Clear();
+    findings.Add(string.Format("The same on each of {0} curtain walls, rows and columns counted on each "
+        + "wall: panels changed on {1}, nothing to change on {2}, {3} left out. {4} panel(s) in all - see "
+        + "eachWall, one line a wall", everyWall.Count, wallsDone,
+        everyWall.Count - wallsDone - wallsLeftOut, wallsLeftOut, changed));
+    if (differs.Count > 0)
+        findings.Add(string.Format("{0} panel(s) took the call and do NOT show '{1}' - see differs",
+            differs.Count, fullName(newType)));
+    if (leftAlone.Count > 0)
+        findings.Add(string.Format("{0} selected element(s) are not curtain walls and were left alone: {1}",
+            leftAlone.Count, listed(leftAlone)));
 }

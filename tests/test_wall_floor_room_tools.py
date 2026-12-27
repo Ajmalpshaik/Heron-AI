@@ -259,6 +259,22 @@ def as_text():
     check(cs.count("did not take the number") == 2 and cs.count("did not take the name") == 2,
           "a name or number that does not read back undoes the call, for areas and for rooms")
 
+    print("ADD_CURTAIN_GRID_LINES and SET_CURTAIN_PANEL_TYPE (#2190)")
+    for name, write in (("add-curtain-grid-lines", "grid.AddGridLine(isU, through, false)"),
+                        ("set-curtain-panel-type", "changing.ChangePanelType(cellNow, newType)")):
+        card = held_back(name, 2)
+        cs = code(name)
+        check('- name: sameOnEach' in card and 'absent: "false"' in card,
+              name + ": the same on each has to be asked for")
+        check("- name: eachWall" in card, name + ": one line of result a wall is provided")
+        before(cs, "wallStep.Start();", write, name + ": a wall's own step opens before its first change")
+        check("catch (Exception failed) when (onEach)" in cs and "wallStep.RollBack();" in cs,
+              name + ": one wall that fails is put back alone, and with one wall the failure still stops the call")
+        check("var wallStep = onEach ? new SubTransaction(doc) : null;" in cs,
+              name + ": one wall runs with no step of its own, as it was proved")
+    before(code("add-curtain-grid-lines"), "requestWhy = refused;", "wallStep.Start();",
+           "add-curtain-grid-lines: a request that cannot be read is refused before any wall is touched")
+
 
 def main():
     lines, why = run(program())

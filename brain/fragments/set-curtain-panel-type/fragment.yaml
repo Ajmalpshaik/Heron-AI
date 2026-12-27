@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-ELE-010
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -13,7 +13,11 @@ capability: SET_CURTAIN_PANEL_TYPE
 # the time, until NEEDS-CHECKING Group JI proves it on a named model with its
 # negative case (D-30); revit_change refuses to keep a change from it until
 # then (D-117).
-version: 1
+# VERSION 2 (2026-12-27, issue #2190) - `sameOnEach`: several curtain walls, the
+# same row, column or cell on each, counted on each wall in turn. Left out, one
+# wall a call as version 1. NOT RUN in Revit, so DRAFT; the proof below is
+# version 1's.
+version: 2
 source: OFFICIAL
 risk: MODIFY
 
@@ -96,15 +100,16 @@ purpose: >
   curtain wall door, or a basic wall as a solid infill. Only those panels
   change - nothing else on the wall or its type. The answer says how the rows and
   columns were counted, what was skipped, and the wall's panels counted
-  before and after, read again off Revit.
+  before and after, read again off Revit. With `sameOnEach` it does the same on
+  every curtain wall selected, one line of result a wall.
 
 contract:
   needs:
     - name: doc
       type: Document
-    # THE CURTAIN WALL ITSELF, SELECTED - Tab to it in Revit. One wall a call:
-    # two curtain walls are refused, because rows and columns are counted on
-    # one wall. A SELECTION OF PANELS IS REFUSED, naming CHANGE_ELEMENT_TYPE:
+    # THE CURTAIN WALL ITSELF, SELECTED - Tab to it in Revit. One wall a call,
+    # because rows and columns are counted on one wall: two are refused unless
+    # `sameOnEach` is true. A SELECTION OF PANELS IS REFUSED, naming CHANGE_ELEMENT_TYPE:
     # panels the modeller picked are that card's job, and here a request meant
     # for them could reach the whole wall. A curtain system is not done here.
     - name: elements
@@ -125,6 +130,14 @@ contract:
     - name: whichPanels
       type: string
       source: request
+    # VERSION 2 (issue #2190). true: the same on EACH curtain wall selected, its
+    # rows and columns counted on it. A wall without that row or column, in a
+    # group, or held by another user is left out by name and the rest are done.
+    - name: sameOnEach
+      type: bool
+      source: request
+      optional: true
+      absent: "false"
   provides:
     - name: changed
       # Panels that now SHOW the new type, read off the element Revit hands
@@ -164,6 +177,11 @@ contract:
       # with a new id. Empty on a refusal made before the change.
       role: accounting
       type: string
+    - name: eachWall
+      # VERSION 2, with sameOnEach and several walls: one line a wall - what
+      # changed, or LEFT OUT and why. Empty with one wall.
+      role: accounting
+      type: string
     - name: refused
       # Why nothing was changed, in plain words - for a type name the model
       # does not have, WITH the names it has. Empty when the call ran.
@@ -171,6 +189,11 @@ contract:
       type: string
     - name: findings
       type: IList<string>
+
+proof-held: >
+  the proof below is version 1's and is kept as the record. Version 2 can do
+  the same on several walls, so its C# moved. It is DRAFT until one wall as
+  before, and three walls with one that lacks the row, are run in Revit (D-30).
 
 proof:
   date: '2026-11-02'
@@ -333,3 +356,5 @@ utterances:
   - change the bottom row of panels on this curtain wall to solid panels
   - put spandrel panels on every floor line
   - change panel type in the second column
+  # ADDED 2026-12-27, version 2 (issue #2190).
+  - change the top row of panels on each of these curtain walls
