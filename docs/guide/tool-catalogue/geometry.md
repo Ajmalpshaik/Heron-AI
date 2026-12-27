@@ -107,7 +107,7 @@ Duplicates every element at one offset and hands back the NEW elements, so the n
 4. In a Claude chat, ask in your own words, for example *"copy the terminals to the next room"*. Say the values under **You say** in the same sentence.
 5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
-Other ways to ask: *"duplicate these"* · *"make another row of them"*
+Other ways to ask: *"duplicate these"* · *"copy these so many mm to the right"*
 
 <a id="create-property-line"></a>
 

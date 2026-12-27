@@ -458,6 +458,13 @@ compatibility-note: >
 utterances:
   - copy the terminals to the next room
   - duplicate these
+  # ADDED 2026-12-28, row 5b-2450 (issue #2394): "copy these ducts 500 mm to the
+  # right" reached MOVE_ELEMENTS, a change to the originals. Nothing here had a
+  # distance and a direction. Measured on the whole routing set.
+  - copy these so many mm to the right
+  - duplicate these so many mm to the left
+  - copy the selected up so many mm
+  - make another of these to the right
   - make another row of them
   - copy them across
   - repeat this equipment
