@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-ELE-010
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,7 +9,10 @@ semantic-identity: "add grid lines to this one curtain wall - vertical or horizo
 kind: action
 domain: revit.elements
 capability: ADD_CURTAIN_GRID_LINES
-version: 1
+# VERSION 2 (2026-12-27, issue #2190) - `sameOnEach`: several curtain walls, the
+# same lines on each, measured on each wall in turn. Left out, one wall at a time
+# as version 1. NOT RUN in Revit, so DRAFT; the proof below is version 1's.
+version: 2
 source: OFFICIAL
 risk: MODIFY
 
@@ -30,7 +33,12 @@ purpose: >
   ASSUMPTION for the proof: what a later change to the type's own grid does
   to lines added here - kept, moved or dropped - has not been measured.
 
-  **ONE CURTAIN WALL AT A TIME.** Exactly one among what is handed in.
+  **ONE CURTAIN WALL AT A TIME, unless the same is asked for on each**
+  (`sameOnEach`, version 2). Then each wall is measured from its own start and
+  base and given the same lines; a wall that is curved, too short, in a group or
+  held by another user is left out by name and the rest are done. An error Revit
+  shows when the job is kept takes every wall back, and so does a rebuild that
+  fails. Without `sameOnEach`, exactly one among what is handed in.
   Anything else handed in that is not a curtain wall is named in `notCurtain`
   and left alone; two curtain walls are refused, so each position lands on
   the wall it was meant for. A basic or stacked wall alone is refused by
@@ -138,6 +146,13 @@ contract:
       source: request
       optional: true
       absent: none
+    # VERSION 2 (issue #2190). true: the same positions on EACH curtain wall
+    # handed in, measured wall by wall. Left out, two curtain walls are refused.
+    - name: sameOnEach
+      type: bool
+      source: request
+      optional: true
+      absent: "false"
   provides:
     - name: added
       # Grid lines this call added, each MEASURED in place after Revit rebuilt
@@ -169,12 +184,23 @@ contract:
       # is the evidence. Accounting: empty on a refusal.
       role: accounting
       type: string
+    - name: eachWall
+      # VERSION 2, with sameOnEach and several walls: one line a wall - what was
+      # added, or LEFT OUT and why. A STRING, because a reply cuts a list to three
+      # items. Empty with one wall.
+      role: accounting
+      type: string
     - name: refused
       # Why nothing was changed, in plain words. Empty when the call ran.
       role: accounting
       type: string
     - name: findings
       type: IList<string>
+
+proof-held: >
+  the proof below is version 1's and is kept as the record. Version 2 can put
+  the same lines on several walls, so its C# moved. It is DRAFT until one wall
+  as before, and three walls with one of them curved, are run in Revit (D-30).
 
 proof:
   date: '2026-11-02'
@@ -329,3 +355,5 @@ utterances:
   - add vertical grid lines at 900 and 2700 on just this wall
   - split this curtain wall into 4 equal bays with mullions
   - add a transom at 1100
+  # ADDED 2026-12-27, version 2 (issue #2190).
+  - add the same grid lines on each of these curtain walls

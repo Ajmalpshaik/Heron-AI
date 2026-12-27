@@ -3,6 +3,15 @@
 // leaves `created`, `refused`, `unbounded`, `untagged`, `pointsRefused`,
 // `refusedPoints` and `notKept` behind.
 //
+// VERSION 7 (2026-12-27, issue #2189) - ROOMS AND SPACES AT POINTS TAKE `names`
+// AND `numbers` TOO, in point order, by the rules areas have: an empty value
+// leaves Revit's, more values than points is refused, and one that does not read
+// back undoes the call. NEW, FOR ROOMS AND SPACES: a number typed twice, or one
+// a room of the same phase already has (a space's is checked against spaces), is
+// refused before anything is placed - Revit only warns of it. Without points they
+// are still refused: which area Revit fills first is its own. Areas, and a call
+// with no names or numbers, are version 6's.
+//
 // VERSION 6 (2026-12-21) - AN EMPTY NAME KEEPS ITS PLACE. `names` "Office,,Store"
 // for three areas says "leave the second as Revit has it", as the card
 // promises; versions 3 to 5 dropped the empty value, so Store went on the
@@ -58,7 +67,8 @@
 //   NEW FOR THE MERGE, THE SAFER SIDE: a name or a number that does not read
 //   back as given undoes the whole call (that card set them and did not look);
 //   a level named that is not the area plan's own is refused; names or
-//   numbers handed in for rooms or spaces are refused rather than ignored.
+//   numbers handed in for rooms or spaces were refused rather than ignored,
+//   until version 7 put them on.
 //
 // VERSION 2 (2026-11-01) - PLACE_ROOM_AT_POINT MERGED IN. As well as one in
 // every enclosed area, a room or a space can now go AT THE POINTS CHOSEN -
@@ -172,9 +182,10 @@ var kindsSaid = (wantSpaces ? 1 : 0) + (wantRooms ? 1 : 0) + (wantAreas ? 1 : 0)
 var level = levelId == null || levelId == ElementId.InvalidElementId ? null : doc.GetElement(levelId) as Level;
 var phase = phaseId == null || phaseId == ElementId.InvalidElementId ? null : doc.GetElement(phaseId) as Phase;
 
-// VERSION 3. Names and numbers in point order, for areas; "none" or empty is
-// none, which leaves Revit's. VERSION 6: an empty value between two commas is
+// VERSION 3. Names and numbers in point order; "none" or empty is none, which
+// leaves Revit's. VERSION 6: an empty value between two commas is
 // kept, so the values after it stay with their own points.
+// ---- RUN ALONE: begin (tests/test_wall_floor_room_tools.py)
 Func<string, List<string>> commaList = text =>
 {
     var whole = (text ?? "").Trim();
@@ -183,8 +194,54 @@ Func<string, List<string>> commaList = text =>
     while (each.Count > 0 && each[each.Count - 1].Length == 0) each.RemoveAt(each.Count - 1);
     return each;
 };
+// VERSION 7. Why these names and numbers cannot go on rooms or spaces at this
+// many points, or null. `used` holds the numbers already taken in the phase.
+Func<List<string>, List<string>, int, ICollection<string>, string, string> labelProblem =
+    (namesGiven, numbersGiven, count, used, plural) =>
+{
+    if (namesGiven.Count > count || numbersGiven.Count > count)
+        return string.Format("{0} point(s), {1} name(s) and {2} number(s) were given - names and numbers go on "
+            + "in point order, so there cannot be more of them than points. Nothing was placed",
+            count, namesGiven.Count, numbersGiven.Count);
+    var given = numbersGiven.Where(value => value.Length > 0).ToList();
+    var twice = given.GroupBy(value => value).Where(group => group.Count() > 1).Select(group => group.Key).ToList();
+    if (twice.Count > 0)
+        return "the number " + string.Join(", ", twice) + " was given more than once. Nothing was placed";
+    var taken = given.Where(value => used.Contains(value)).ToList();
+    if (taken.Count > 0)
+        return "other " + plural + " in this phase already have the number " + string.Join(", ", taken)
+            + ", and two with one number cannot be told apart in a schedule. Nothing was placed";
+    return null;
+};
+// Numbers on ones whose phase Revit does not give: whether they clash is not
+// known, so a match is a refusal in words and never a pass in silence.
+Func<List<string>, ICollection<string>, string, string> unsureProblem = (numbersGiven, unread, plural) =>
+{
+    var maybe = numbersGiven.Where(value => value.Length > 0 && unread.Contains(value)).ToList();
+    return maybe.Count == 0 ? null
+        : plural + " whose phase could not be read already have the number " + string.Join(", ", maybe)
+            + ", so whether it is free in this phase is not known. Give another number. Nothing was placed";
+};
+// ---- RUN ALONE: end
 var nameList = commaList(names);
 var numberList = commaList(numbers);
+string labelWhy = null;
+// VERSION 7. The phase a room or space already there is in: its own Phase Id,
+// else its Phase. InvalidElementId when Revit gives neither.
+Func<SpatialElement, ElementId> phaseOf = there =>
+{
+    foreach (var name in new[] { BuiltInParameter.ROOM_PHASE_ID, BuiltInParameter.ROOM_PHASE })
+    {
+        var held = there.get_Parameter(name);
+        if (held != null && held.StorageType == StorageType.ElementId && held.AsElementId() != ElementId.InvalidElementId)
+            return held.AsElementId();
+    }
+    return ElementId.InvalidElementId;
+};
+// The numbers already on the rooms or spaces of one phase.
+Func<ElementId, HashSet<string>> numbersIn = which => new HashSet<string>(new FilteredElementCollector(doc)
+    .OfCategory(wantSpaces ? BuiltInCategory.OST_MEPSpaces : BuiltInCategory.OST_Rooms)
+    .WhereElementIsNotElementType().OfType<SpatialElement>().Where(there => phaseOf(there) == which).Select(there => there.Number ?? ""));
 var planText = (areaPlanName ?? "").Trim();
 if (string.Equals(planText, "none", StringComparison.OrdinalIgnoreCase)) planText = "";
 
@@ -199,12 +256,13 @@ else if (kindsSaid > 1)
 {
     refused = "rooms, spaces and areas are placed separately - ask for one, then the other";
 }
-else if (!wantAreas && (nameList.Count > 0 || numberList.Count > 0))
+else if (!wantAreas && !atPoints && (nameList.Count > 0 || numberList.Count > 0))
 {
-    // VERSION 3. Names and numbers are placed on AREAS here, as PLACE_AREAS
-    // placed them; refused rather than silently dropped for rooms or spaces.
-    refused = "names and numbers are given to areas as they are placed; rooms and spaces are "
-            + "placed here without them. Nothing was placed";
+    // VERSION 7. In every area of a level Revit chooses the order, so which
+    // room a name would land on is not known.
+    refused = "names and numbers go on in the order of the POINTS, and none were given - in every area of a "
+            + "level Revit chooses which is made first. Give a point inside each room (points), or leave the "
+            + "names and numbers out. Nothing was placed";
 }
 else if (wantAreas)
 {
@@ -298,6 +356,13 @@ else if (pointProblem != null)
 {
     refused = pointProblem + ". Nothing was placed";
 }
+else if ((nameList.Count > 0 || numberList.Count > 0)
+         && (labelWhy = labelProblem(nameList, numberList, chosen.Count, numbersIn(phase.Id), wantSpaces ? "spaces" : "rooms")
+                ?? unsureProblem(numberList, numbersIn(ElementId.InvalidElementId), wantSpaces ? "spaces" : "rooms")) != null)
+{
+    // VERSION 7 - said before anything is placed.
+    refused = labelWhy;
+}
 else
 {
     if (atPoints)
@@ -305,6 +370,7 @@ else
         // VERSION 2, PLACE_ROOM_AT_POINT'S JOB - one at each point chosen.
         var one = new List<ElementId>();
         var wrongPhase = new List<string>();
+        var wrongLabel = new List<string>();
         for (var i = 0; i < chosen.Count; i++)
         {
             var where = new UV(chosen[i].X, chosen[i].Y);
@@ -342,7 +408,35 @@ else
                         other == null ? "none Revit names" : other.Name));
                 }
             }
+
+            // VERSION 7. Name and number by the POINT's own place in the list,
+            // so a point Revit refused does not move the ones after it.
+            var spatial = made as SpatialElement;
+            if (i < nameList.Count && nameList[i].Length > 0)
+            {
+                var named = made.get_Parameter(BuiltInParameter.ROOM_NAME);
+                if (named != null && !named.IsReadOnly) named.Set(nameList[i]);
+                if (named == null || named.AsString() != nameList[i])
+                    wrongLabel.Add(label + " did not take the name '" + nameList[i] + "'");
+            }
+            if (i < numberList.Count && numberList[i].Length > 0)
+            {
+                if (spatial != null) spatial.Number = numberList[i];
+                if (spatial == null || spatial.Number != numberList[i])
+                    wrongLabel.Add(label + " did not take the number '" + numberList[i] + "'");
+            }
         }
+        // A room left to Revit's own number can come out with one typed for
+        // another - the typed one went on after it.
+        if (numberList.Count > 0)
+            foreach (var clash in one.Select(id => doc.GetElement(id) as SpatialElement).Where(s => s != null)
+                         .GroupBy(s => s.Number).Where(group => group.Count() > 1))
+                wrongLabel.Add("the number '" + clash.Key + "' came out on " + clash.Count() + " of them, one of them "
+                    + "numbered by Revit - give every point a number");
+        if (wrongLabel.Count > 0)
+            throw new InvalidOperationException((wantSpaces ? "Spaces" : "Rooms") + " placed on '" + level.Name + "': "
+                + string.Join("; ", wrongLabel) + ". One named or numbered wrongly reports under the wrong name in "
+                + "every schedule, so nothing this call did is kept");
         if (wrongPhase.Count > 0)
             throw new InvalidOperationException(string.Format(
                 "Asked for rooms in phase '{0}': {1}. A room in the wrong phase reports on the wrong half of "

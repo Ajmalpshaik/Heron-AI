@@ -90,6 +90,15 @@ positive:
     expect: >
       the same answer. One path serves every release
 
+  - given: >
+      VERSION 2 (issue #2190) - three curtain walls with no grid lines, one 9000
+      long, one 6000 long and one CURVED, all selected; direction "vertical",
+      positions "900, 2700", sameOnEach true
+    expect: >
+      added 4. The 9000 and the 6000 wall each have lines at 900 and 2700 from
+      their own start. eachWall has three lines, the curved wall's beginning
+      "LEFT OUT" and saying it is curved; that wall has no new line. NOT RUN
+
 negative:
   - given: >
       THE JOB FILE'S NEGATIVE. The same arrangement and the SAME request,
@@ -134,6 +143,11 @@ negative:
       TWO curtain walls selected (draw two with CREATE_WALL by hand in a
       scratch copy, select both)
     expect: refused "2 curtain walls were given ... Select just the one"; added 0
+
+  - given: VERSION 2 - the same two walls with sameOnEach true and positions "1200mm"
+    expect: >
+      refused once, "is not a position ... digits only"; added 0, eachWall empty,
+      and neither wall has a new line. NOT RUN
 
   - given: >
       after the first case is KEPT through try-once, a SECOND curtain wall of

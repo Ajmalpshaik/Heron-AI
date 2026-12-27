@@ -28,7 +28,11 @@ capability: CREATE_OPENING
 # In `shape` one nearer the first than Revit's shortest curve was moved onto it
 # without a word. The same opening is cut; `findings`, and any refusal, say where
 # it was written and how far off. NOT RUN in any Revit.
-version: 6
+# VERSION 7 (2026-12-27, issues #2193 and #2171): `hostId` names the host by one
+# typed id, so a run of openings needs no new selection for each; and a wall that
+# follows an arc is cut by the wall's own call and read back, where version 6
+# refused it unchecked. A call without either is as in version 6. NOT RUN.
+version: 7
 source: OFFICIAL
 risk: MODIFY
 
@@ -41,8 +45,19 @@ purpose: >
   upright rectangle, `wallOpening` "1200 x 800 at 900": width, height and sill
   above the wall's base level, in millimetres, centred on the wall unless
   "along 2500" says where. Boundary points on a wall must be one rectangle's
-  corners. A curved or curtain wall is refused by name. Read back: its size
-  and sill, to a millimetre.
+  corners. A curtain wall is refused by name. Read back: its size and sill, to a
+  millimetre.
+
+  **A CURVED WALL (version 7, issue #2171)** that follows an arc is cut by the
+  same call, its width and place measured round the curve on the wall's location
+  line. Revit's API reference does not say whether that call takes one, and it
+  has not been tried in Revit: Revit's own refusal is passed on, and an opening
+  that does not read back as asked is deleted again. A wall along an ellipse or
+  a free curve is refused.
+
+  **THE HOST BY ITS ID (version 7, issue #2193)** - `hostId`, one id as Revit
+  shows it, or a unique id. Nothing needs selecting, so a dry run and then the
+  real one, or thirty openings in a row, are each one call.
 
   **A BEAM, BRACE OR COLUMN** (version 2, 2026-10-12, the gap fill) takes the
   framing opening: perpendicularFace true cuts through the web, false through
@@ -134,6 +149,14 @@ contract:
       source: request
       optional: true
       absent: none
+    # VERSION 7 (issue #2193). The host by ONE element id as Revit shows it, or
+    # its unique id, instead of `host` selected. Text, matched against each
+    # element's own id. With a different `host` beside it, refused.
+    - name: hostId
+      type: string
+      source: request
+      optional: true
+      absent: none
   provides:
     - name: created
       role: result
@@ -202,7 +225,9 @@ compatibility-note: >
   `Document.Create.NewOpening(Wall, XYZ, XYZ)`, with `Opening.IsRectBoundary`
   and `BoundaryRect`, `Wall.Width`, `WallType.Kind` and `Level.
   ProjectElevation` - each read the same 2020 through 2027 with
-  tools/api-surface --members on 2026-11-02. Not seen in Revit.
+  tools/api-surface --members on 2026-11-02. Not seen in Revit. Version 7 adds
+  no new cutting call: `Arc.Center`, `Radius` and `Normal`, a walk of the model's
+  ids as text and `Document.GetElement(String)`, the same on every release.
 
 # TRAP - OBSERVED ELSEWHERE, NOT YET PROVEN HERE. Added 2026-09-23.
 #
@@ -225,8 +250,10 @@ compatibility-note: >
 # VERSION 4 (2026-11-02) MADE THAT REPAIR WITHOUT WAITING: this card's own
 # proof, 2026-10-18, has the host-element call answering "The hostElement is
 # not a floor, ceiling or roof", so a wall now takes the wall's call. Whether
-# that call cuts a CURVED wall is not known from here - a curved wall is
-# refused until somebody checks (NEEDS-CHECKING LN).
+# that call cuts a CURVED wall was not known, and version 4 refused one. The API
+# reference still does not say (2020, 2024, 2026 and 2027 read 2026-12-27; 2027
+# names only a slanted stacked wall as refused), so version 7 tries it and reads
+# it back. If Revit refuses every curved wall, that is the answer to write here.
 
 # ROUTING - repeated in PROPOSE_MEP_OPENINGS and AUDIT_MEP_OPENINGS.
 #
@@ -291,3 +318,6 @@ utterances:
   - make the opening in the template wall
   # ...and CREATE_FAMILY_HOST_OPENING's semantic identity, which nothing else declares:
   - cut an opening in the template's own wall or ceiling, in a wall-based or ceiling-based family
+  # VERSION 7, 2026-12-27 - issues #2171 and #2193.
+  - cut an opening in this curved wall
+  - cut an opening in the element with this id
