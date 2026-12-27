@@ -251,6 +251,16 @@ def as_text():
     before(cs, "still = cameWith(made, before)", "Curve = Line.CreateBound(first, last)",
            "create-similar: a wall gets its new ends only when its doors are out")
     check(re.search(r"\bids\b[^;]*Contains\(id\)", cs) is None, "create-similar: the ids CopyElement gives back do not decide it")
+    before(cs, "wasPinned = made.Pinned", "made.Pinned = true", "create-similar: a pinned copy that got a new line is pinned again")
+    check("NOT PINNED, and the original is" in cs, "create-similar: and it says so when Revit will not")
+    check("e.IsConnected" in cs and "are NOT CONNECTED to any run" not in cs,
+          "create-similar: what it says of connections is read off the new one")
+    check("info.IsFixed" in cs and "came along. Delete them" in cs, "create-similar: a sweep put on by hand is told, one of the wall type is not")
+    check("came along with" in cs, "create-similar: insulation that came along is told")
+    check(cs.count("FindInserts(") == 1 and "GetStackedWallMemberIds()" in cs and "wholeWall(holder) != wall.Id" in cs,
+          "create-similar: a stacked wall is one wall, with what stands in every part of it")
+    check("apart(inMm(first), inMm(onLineOf(otherAt.Point, wall)))" in cs,
+          "create-similar: how near two doors are is measured along the wall, both of them")
     check("BuiltInParameter.ALL_MODEL_MARK, " in cs, "create-similar: a Mark is told and never written")
     check("new ElementId(" not in cs, "create-similar: no element id is built from a number")
 
@@ -270,6 +280,8 @@ def as_text():
                         ("Revit gave it another type", "its type"), ("made.OwnerViewId != view.Id", "its view")):
         before(cs, write, text, "bending detail: %s read after it is made" % shows)
     check(re.search(r"(?m)^(?!\s*//).*RebarBendingDetailType\.Create", cs) is None, "bending detail: no type is made")
+    check(re.search(r"try\s*\{\s*Func<int, double> length", cs) is not None and "could not be read (" in cs,
+          "bending detail: lengths that cannot be read do not put a good detail back")
     points = re.search(r"(?s)- name: points\n(.*?)(?=\n    #|\n    - name:|\n  \w)", card)
     check(points is not None and "optional: true" in points.group(1) and "absent:" not in points.group(1)
           and "points ?? new List<XYZ>()" in cs,

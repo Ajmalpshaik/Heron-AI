@@ -36,7 +36,17 @@ positive:
   - given: the insulated duct selected, at a place 2 m to the side
     expect: >
       one duct of the same size, length and offset; findings say it is not connected
-      and that its System Type is not the same. Its insulation comes along (Revit 2024)
+      and that its System Type is not the same, and that its insulation came along
+
+  - given: a PINNED 8 m wall with one wall sweep put on it by hand, runs 5 m long
+    expect: >
+      one wall 5 m long, pinned; eachNew says "pinned, as the original", and how many
+      sweeps came with it if Revit copied the sweep. The original is still pinned
+
+  - given: a door in a stacked wall selected, at a place in the same stacked wall, twice
+    expect: >
+      the first makes one door and names the stacked wall as the original's own; the
+      second makes none
 
 negative:
   - given: D1 selected, at="5000,2000" - no wall there

@@ -304,6 +304,19 @@ Func<XYZ, Wall, XYZ> onLineOf = (p, wall) =>
     var on = wall == null ? null : curveOf(wall).Project(new XYZ(p.X, p.Y, curveOf(wall).GetEndPoint(0).Z));
     return on == null ? p : new XYZ(on.XYZPoint.X, on.XYZPoint.Y, p.Z);
 };
+// A door in a stacked wall may name the one part it stands in as its host. The wall a
+// modeller sees is the whole one, and what stands in it is what stands in any part.
+Func<Element, ElementId> wholeWall = host =>
+{
+    var part = host as Wall;
+    return host == null ? ElementId.InvalidElementId : part != null && part.IsStackedWallMember ? part.StackedWallOwnerId : host.Id;
+};
+Func<Wall, List<ElementId>> insertsOf = wall =>
+{
+    var parts = new List<Wall> { wall };
+    if (wall.IsStackedWall) parts.AddRange(wall.GetStackedWallMemberIds().Select(id => doc.GetElement(id)).OfType<Wall>());
+    return parts.SelectMany(p => p.FindInserts(true, false, true, true)).Distinct().ToList();
+};
 Func<XYZ, XYZ, Wall, Element> alreadyThere = (first, last, wall) =>
 {
     var near = ApartMm / MillimetresPerFoot;
@@ -315,8 +328,7 @@ Func<XYZ, XYZ, Wall, Element> alreadyThere = (first, last, wall) =>
         {
             var spotThere = other.Location as LocationPoint;
             if (spotThere == null) continue;
-            if (wall != null && (!(other is FamilyInstance) || ((FamilyInstance)other).Host == null
-                || ((FamilyInstance)other).Host.Id != wall.Id)) continue;
+            if (wall != null && (!(other is FamilyInstance) || wholeWall(((FamilyInstance)other).Host) != wall.Id)) continue;
             if (onLineOf(spotThere.Point, wall).DistanceTo(first) < near) return other;
             continue;
         }
@@ -416,7 +428,7 @@ Func<double[], Tuple<Wall, XYZ>> wallAt = place =>
         if (on.Distance <= thick / 2 + WithinMm / MillimetresPerFoot) nearest.Add(found.Last());
     }
     if (nearest.Count > 0) found = nearest;
-    var same = found.FirstOrDefault(f => f.Item1.Id == instance.Host.Id);
+    var same = found.FirstOrDefault(f => f.Item1.Id == wholeWall(instance.Host));
     if (same != null) return same;
     if (found.Count == 1) return found[0];
     wallProblem = found.Count == 0
@@ -459,6 +471,28 @@ Func<Element, HashSet<ElementId>, List<Element>> cameWith = (made, before) =>
     return came.Where(e => !(e is FamilyInstance) || ((FamilyInstance)e).Host == null
         || !ids.Contains(((FamilyInstance)e).Host.Id)).ToList();
 };
+// Sweeps and reveals put on a wall by hand. The ones its type draws are its own.
+Func<List<ElementId>> sweepsNow = () => wallGiven == null ? new List<ElementId>()
+    : new FilteredElementCollector(doc).OfClass(typeof(WallSweep)).Cast<WallSweep>()
+        .Where(s => { var info = s.GetWallSweepInfo(); return info == null || !info.IsFixed; }).Select(s => s.Id).ToList();
+// The connectors something can be joined to; one that is only logical has no joint.
+Func<Element, List<Connector>> endsOf = e =>
+{
+    var run = e as MEPCurve;
+    var family = e as FamilyInstance;
+    var manager = run != null ? run.ConnectorManager : family != null && family.MEPModel != null ? family.MEPModel.ConnectorManager : null;
+    return manager == null ? new List<Connector>()
+        : manager.Connectors.Cast<Connector>().Where(c => (c.ConnectorType & ConnectorType.Physical) != 0).ToList();
+};
+// { insulations, linings } on it.
+Func<Element, Tuple<int, int>> skinsOf = e =>
+{
+    try
+    {
+        return Tuple.Create(InsulationLiningBase.GetInsulationIds(doc, e.Id).Count, InsulationLiningBase.GetLiningIds(doc, e.Id).Count);
+    }
+    catch (Exception) { return Tuple.Create(0, 0); }
+};
 var told = new List<string>();
 var left = new List<string>();
 var rebuildFailed = false;
@@ -468,6 +502,8 @@ Action rebuild = () =>
     catch (Exception) { rebuildFailed = true; throw; }
 };
 var takenOut = 0;
+var stripsCame = 0;
+var unjoined = 0;
 var unlikeNames = new HashSet<string>();
 var markSame = 0;
 var count = refused.Length > 0 ? 0 : (places != null ? places.Count : lines.Count);
@@ -505,6 +541,7 @@ for (var i = 0; i < count; i++)
             Element made = null;
             var said = new List<string>();
             var outOfThis = 0;
+            var stripsBefore = new HashSet<ElementId>(sweepsNow());
             step.Start();
 
             if (kind == "in a wall")
@@ -546,14 +583,14 @@ for (var i = 0; i < count; i++)
                 if (fresh.FacingFlipped != instance.FacingFlipped && fresh.CanFlipFacing) fresh.flipFacing();
                 rebuild();
                 var holder = fresh.Host as Wall;
-                if (holder == null || (holder.Id != wall.Id && holder.StackedWallOwnerId != wall.Id))
+                if (wholeWall(holder) != wall.Id)
                     throw new InvalidOperationException("Revit did not put it in the wall there (id " + wall.Id + ")");
                 if (fresh.HandFlipped != instance.HandFlipped || fresh.FacingFlipped != instance.FacingFlipped)
                     said.Add("IT DOES NOT OPEN THE SAME WAY as the original, and Revit would not turn it");
                 // ANOTHER OPENING IN THE SAME PLACE: side by side along the wall, by their
-                // widths, and at the same height.
+                // widths, both measured on the wall's own line, and at the same height.
                 var mine = bandOf(fresh);
-                foreach (var id in wall.FindInserts(true, false, true, true))
+                foreach (var id in insertsOf(wall))
                 {
                     if (id == fresh.Id) continue;
                     var other = doc.GetElement(id) as FamilyInstance;
@@ -565,12 +602,12 @@ for (var i = 0; i < count; i++)
                         said.Add("whether it is clear of id " + id + " in the same wall could not be measured");
                         continue;
                     }
-                    var between = apart(inMm(first), inMm(otherAt.Point)) / MillimetresPerFoot;
+                    var between = apart(inMm(first), inMm(onLineOf(otherAt.Point, wall))) / MillimetresPerFoot;
                     if (between < (width.Value + otherWidth.Value) / 2 - WithinMm / MillimetresPerFoot
                         && mine[0] < its[1] - WithinMm / MillimetresPerFoot && its[0] < mine[1] - WithinMm / MillimetresPerFoot)
                         throw new InvalidOperationException("it would stand in " + nameOf(other) + " in the same wall");
                 }
-                said.Add("in wall id " + wall.Id + (wall.Id == instance.Host.Id ? ", the original's own wall" : ""));
+                said.Add("in wall id " + wall.Id + (wall.Id == wholeWall(instance.Host) ? ", the original's own wall" : ""));
             }
             else
             {
@@ -604,9 +641,15 @@ for (var i = 0; i < count; i++)
                 }
                 if (lines != null)
                 {
-                    if (made.Pinned) made.Pinned = false;
+                    // A PINNED COPY takes no new line. It is pinned again after it.
+                    var wasPinned = made.Pinned;
+                    if (wasPinned) made.Pinned = false;
                     ((LocationCurve)made.Location).Curve = Line.CreateBound(first, last);
                     rebuild();
+                    if (wasPinned)
+                    {
+                        try { made.Pinned = true; } catch (Exception) { }
+                    }
                 }
                 if (instance != null && instance.Host != null && !(instance.Host is Level))
                 {
@@ -675,6 +718,33 @@ for (var i = 0; i < count; i++)
                     said.Add("ITS BOX OVERLAPS id " + string.Join(", ", inIt.Take(5).Select(e => e.Id.ToString())) + " of the same category");
             }
             if (made.Pinned) said.Add("pinned, as the original");
+            else if (original.Pinned) said.Add("NOT PINNED, and the original is");
+            // WHAT CAME WITH IT AND STAYS, read off the new one.
+            // In a try of its own: a new one that is right is never put back for a note about it.
+            var skins = skinsOf(made);
+            if (skins.Item1 + skins.Item2 > 0)
+                said.Add("with " + (skins.Item1 > 0 ? "insulation" : "") + (skins.Item1 > 0 && skins.Item2 > 0 ? " and " : "")
+                    + (skins.Item2 > 0 ? "lining" : "") + " that came with it");
+            var stripsOfThis = 0;
+            var open = false;
+            try
+            {
+                var strips = sweepsNow().Where(id => !stripsBefore.Contains(id)).ToList();
+                stripsOfThis = strips.Count;
+                if (strips.Count > 0)
+                    said.Add(strips.Count + " wall sweep(s) or reveal(s) came with it, id " + string.Join(", ", strips.Take(5)));
+                var ends = endsOf(made);
+                if (ends.Count > 0)
+                {
+                    var on = ends.Where(e => e.IsConnected).ToList();
+                    var to = on.SelectMany(e => e.AllRefs.Cast<Connector>()).Select(r => r.Owner).Where(o => o != null && o.Id != made.Id
+                        && !(o is MEPSystem) && !(o is InsulationLiningBase)).Select(o => o.Id.ToString()).Distinct().ToList();
+                    open = on.Count == 0;
+                    said.Add(open ? "NOT CONNECTED, " + ends.Count + " open connector(s)"
+                        : on.Count + " of " + ends.Count + " connector(s) connected" + (to.Count > 0 ? " to id " + string.Join(", ", to) : ""));
+                }
+            }
+            catch (Exception ex) { said.Add("its connectors or wall sweeps could not be read (" + ex.Message + ")"); }
             var optionNow = made.DesignOption == null ? "" : made.DesignOption.Name;
             var optionWas = original.DesignOption == null ? "" : original.DesignOption.Name;
             if (optionNow != optionWas)
@@ -685,6 +755,8 @@ for (var i = 0; i < count; i++)
             step.Commit();
             created.Add(made.Id);
             takenOut += outOfThis;
+            stripsCame += stripsOfThis;
+            if (open) unjoined++;
             // HOW FAR FROM THE ORIGINAL is said each time: one place typed in metres is a
             // real place, and only this number shows it.
             told.Add("id " + made.Id + " at " + label + ", " + apart(inMm(first), inMm(stands)).ToString("0", invariant)
@@ -721,35 +793,26 @@ else
         findings.Add(takenOut + " door(s), window(s), opening(s) or other hosted element(s) that Revit copied with it were taken out again.");
     if (notChecked.Length > 0) findings.Add(notChecked + ".");
 
-    // WHAT THE ORIGINAL HAS AND A NEW ONE DOES NOT.
+    // WHAT THE ORIGINAL HAS: what came along with it, and what did not.
     if (created.Count > 0)
     {
-        ConnectorSet connectors = null;
-        var pipeOrDuct = original as MEPCurve;
-        if (pipeOrDuct != null) connectors = pipeOrDuct.ConnectorManager == null ? null : pipeOrDuct.ConnectorManager.Connectors;
-        else if (instance != null && instance.MEPModel != null && instance.MEPModel.ConnectorManager != null)
-            connectors = instance.MEPModel.ConnectorManager.Connectors;
-        if (connectors != null && connectors.Size > 0)
-            findings.Add("The new one(s) are NOT CONNECTED to any run or system - a place says nothing about what to join.");
-        var covered = 0;
-        try
+        if (unjoined > 0)
+            findings.Add(unjoined + " new one(s) are NOT CONNECTED to anything - a place says nothing about what to join.");
+        var skinsWere = skinsOf(original);
+        if (skinsWere.Item1 + skinsWere.Item2 > 0)
         {
-            covered = InsulationLiningBase.GetInsulationIds(doc, original.Id).Count + InsulationLiningBase.GetLiningIds(doc, original.Id).Count;
-        }
-        catch (Exception) { }
-        if (covered > 0)
-        {
-            var bare = 0;
-            foreach (var id in created)
+            var bare = created.Count(id =>
             {
-                try
-                {
-                    if (InsulationLiningBase.GetInsulationIds(doc, id).Count + InsulationLiningBase.GetLiningIds(doc, id).Count == 0) bare++;
-                }
-                catch (Exception) { bare++; }
-            }
-            if (bare > 0) findings.Add("The original has insulation or lining and " + bare + " new one(s) have none. SET_MEP_INSULATION puts it on.");
+                var skinsNow = skinsOf(doc.GetElement(id));
+                return skinsWere.Item1 > 0 && skinsNow.Item1 == 0 || skinsWere.Item2 > 0 && skinsNow.Item2 == 0;
+            });
+            if (bare < created.Count)
+                findings.Add("The insulation or lining of the original came along with " + (created.Count - bare) + " new one(s).");
+            if (bare > 0)
+                findings.Add(bare + " new one(s) do not have all the insulation or lining of the original. SET_MEP_INSULATION puts it on.");
         }
+        if (stripsCame > 0)
+            findings.Add(stripsCame + " wall sweep(s) or reveal(s) put on the original by hand came along. Delete them if they are not wanted.");
         foreach (var end in new[] { BuiltInParameter.WALL_TOP_IS_ATTACHED, BuiltInParameter.WALL_BOTTOM_IS_ATTACHED })
         {
             var attached = wallGiven == null ? null : wallGiven.get_Parameter(end);

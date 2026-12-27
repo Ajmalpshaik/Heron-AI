@@ -251,12 +251,20 @@ else
                 if (positions > 1) said.Add("drawn from bar " + (index + 1) + " of " + positions);
                 if (one != null && positions > 1)
                 {
-                    Func<int, double> length = k => one.GetCenterlineCurves(false, false, false,
-                        MultiplanarOption.IncludeAllMultiplanarCurves, k).Sum(c => c.Length);
-                    var lengths = Enumerable.Range(0, positions).Where(k => there(k)).Select(k => length(k)).ToList();
-                    if (lengths.Max() - lengths.Min() > 1.0 / MillimetresPerFoot)
-                        said.Add("THE BARS OF THIS SET ARE NOT ALL ONE LENGTH (" + mm(lengths.Min()) + " to " + mm(lengths.Max())
-                            + " mm) - the detail's type says whether it gives one bar's lengths or the least and the most");
+                    // In a try of its own: a detail that is right is never put back for this note.
+                    try
+                    {
+                        Func<int, double> length = k => one.GetCenterlineCurves(false, false, false,
+                            MultiplanarOption.IncludeAllMultiplanarCurves, k).Sum(c => c.Length);
+                        var lengths = Enumerable.Range(0, positions).Where(k => there(k)).Select(k => length(k)).ToList();
+                        if (lengths.Max() - lengths.Min() > 1.0 / MillimetresPerFoot)
+                            said.Add("THE BARS OF THIS SET ARE NOT ALL ONE LENGTH (" + mm(lengths.Min()) + " to " + mm(lengths.Max())
+                                + " mm) - the detail's type says whether it gives one bar's lengths or the least and the most");
+                    }
+                    catch (Exception ex)
+                    {
+                        said.Add("whether the bars of this set are all one length could not be read (" + ex.Message + ")");
+                    }
                 }
 
                 step.Commit();
