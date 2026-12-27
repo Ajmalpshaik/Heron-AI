@@ -75,7 +75,7 @@ RULES = {
     "create-wall": (4, ["catch (Exception notBuilt)", "notBuilt.Message"],
                     ["catch { refused++; }"], []),
     "place-line-based-family": (3, ["catch (Exception notPlaced)", "notPlaced.Message"], ["PLACE_STRUCTURAL_FAMILY"], []),
-    "cope-framing": (2, ["Revit gives it no box", "Revit would not cope it", "it does not read back"],
+    "cope-framing": (3, ["Revit gives it no box", "Revit would not cope it", "it does not read back"],
                      ["if (box == null) continue;"], []),
     "merge-parts": (2, ["testFailed = ex.Message", "made no merged part", "!parts.Contains(element.Id)"], [], []),
     "offset-part-faces": (2, ["ex.Message"], [], []),
