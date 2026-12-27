@@ -5,7 +5,7 @@ heron-since: 0.1.0
 heron-layer: brain
 
 id: FRG-PAR-039
-semantic-identity: "point Revit at another shared parameter file, and leave it there"
+semantic-identity: "set another shared parameter file as the one in use, and leave it set"
 kind: action
 domain: revit.parameters
 capability: SET_SHARED_PARAMETER_FILE
@@ -28,11 +28,11 @@ risk: ADMIN
 # the Keep box or a dry run to take back: it is behind the owner's Admin switch
 # as a new family file is, and declares noGroupOpen (D-192) for the same reason.
 purpose: >
-  Changes the setting that tells Revit which shared parameter file to use, and
-  leaves it changed. The new one has to exist and be of that kind; anything
-  else is refused with the setting as it was. Says the old and the new. It
-  belongs to Revit and not to the model, so Undo does not take it back and it
-  holds for every project and family open in this Revit.
+  Changes the shared parameter file setting and leaves it changed. The new one
+  has to exist and be of that kind; anything else is refused with the setting
+  as it was. Says the old and the new. It is an application setting and not the
+  model's, so Undo does not take it back and it holds for every project and
+  family open.
 
 contract:
   needs:
@@ -100,6 +100,6 @@ compatibility-note: >
 utterances:
   - set the shared parameter file path
   - point Revit at another shared parameter file
-  - change which shared parameter file Revit uses
+  - change to another shared parameter file
   - use this shared parameter file from now on
   - switch the shared parameters file to another one

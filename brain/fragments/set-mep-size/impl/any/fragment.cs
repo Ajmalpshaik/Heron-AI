@@ -143,8 +143,10 @@ Func<PipeSegment, List<double>> sizesOf = segment =>
     sizesRead[segment.Id] = sizes;
     return sizes;
 };
+// ---- RUN ALONE: begin
 Func<List<double>, double, bool> lists = (sizes, asked) =>
     sizes.Any(size => Math.Abs(size - asked) * MillimetresPerFoot < 0.05);
+// ---- RUN ALONE: end
 // "'Copper - L' has no 47 mm size - its nearest are 38.1 and 50.8 mm"
 Func<PipeSegment, double, string> hasNo = (segment, asked) =>
 {
@@ -176,7 +178,9 @@ var sizeNotChecked = new List<string>();
 
 // VERSION 3: UNDER 1 mm IS METRES TYPED FOR MILLIMETRES. No run is that small,
 // so 0.4 is a 400 mm duct asked for in the wrong unit, and nothing is touched.
+// ---- RUN ALONE: begin
 var tooSmall = new[] { width, height, diameter }.Where(v => v > 0 && v * MillimetresPerFoot < 1).ToList();
+// ---- RUN ALONE: end
 if (tooSmall.Count > 0)
 {
     foreach (var element in elements) if (element != null) refused.Add(element.Id);

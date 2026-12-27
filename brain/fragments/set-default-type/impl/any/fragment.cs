@@ -34,6 +34,7 @@ var askedType = given(typeName);
 var askedCategory = given(category);
 var askedKind = given(defaultFor);
 
+// ---- RUN ALONE: begin
 Func<string, string> plain = text => new string((text ?? "").Where(char.IsLetterOrDigit)
     .Select(char.ToLowerInvariant).ToArray());
 // "duct type", "Ducts" and "duct" are one word here; "Duct Fittings" is not.
@@ -44,6 +45,7 @@ Func<string, string> word = text =>
     else if (said.EndsWith("type")) said = said.Substring(0, said.Length - 4);
     return said.EndsWith("s") ? said.Substring(0, said.Length - 1) : said;
 };
+// ---- RUN ALONE: end
 
 Func<ElementType, string> full = type =>
     (string.IsNullOrEmpty(type.FamilyName) ? "" : type.FamilyName + ": ") + type.Name;

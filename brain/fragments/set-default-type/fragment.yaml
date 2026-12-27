@@ -5,7 +5,7 @@ heron-since: 0.1.0
 heron-layer: brain
 
 id: FRG-ELE-177
-semantic-identity: "the type a tool starts with - make this one the default for its category"
+semantic-identity: "make this type the default one, that Revit starts with the next time"
 kind: action
 domain: revit.elements
 capability: SET_DEFAULT_TYPE
@@ -47,9 +47,10 @@ contract:
       source: request
       optional: true
       absent: none
-    # The category or the system family, when the name alone is in several -
-    # "Pipes", "Round Duct", "Duct Tags". With no type named and nothing
-    # selected, the reply lists the types to choose from.
+    # The category or the system family - "Pipes", "Round Duct", "Duct Tags".
+    # GIVE IT WHENEVER THE WORDS SAY ONE ("the default pipe type"): a selection
+    # of another category is then not taken for it. With no type named and
+    # nothing of it selected, the reply lists the types to choose from.
     - name: category
       type: string
       source: request

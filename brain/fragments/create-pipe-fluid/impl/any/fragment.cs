@@ -57,6 +57,7 @@ Func<double, int, double> fromRevit = (value, unit) => UnitUtils.ConvertFromInte
 
 // Why no fluid could be this, or null - asked in degrees C, cP and kg/m3.
 // Wide on purpose: cold helium to molten metal, steam to mercury.
+// ---- RUN ALONE: begin
 Func<double, double, double, string> senseless = (celsius, centipoise, density) =>
 {
     if (celsius <= -273.15 || celsius > 2000) return "no fluid is at that temperature";
@@ -66,6 +67,7 @@ Func<double, double, double, string> senseless = (celsius, centipoise, density) 
     if (density < 20 && centipoise > 0.2) return "a density that low is a gas, and that viscosity is a liquid's - was the density given in g/cm3?";
     return null;
 };
+// ---- RUN ALONE: end
 
 Func<FluidTemperature, string> rowText = t =>
     fromRevit(t.Temperature, 0).ToString("0.##", invariant) + (imperial ? " F" : " C") + ": "

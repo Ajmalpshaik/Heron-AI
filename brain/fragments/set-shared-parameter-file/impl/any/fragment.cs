@@ -35,8 +35,10 @@ catch (Exception ex)
 
 // A path from the drive or the server on. "C:file.txt" and "\folder" are
 // read against whatever folder Revit happens to be in.
+// ---- RUN ALONE: begin
 var fromTheRoot = asked.StartsWith(@"\\", StringComparison.Ordinal)
     || (asked.Length > 2 && char.IsLetter(asked[0]) && asked[1] == ':' && (asked[2] == '\\' || asked[2] == '/'));
+// ---- RUN ALONE: end
 
 if (refused == null)
 {
@@ -55,6 +57,7 @@ if (refused == null)
 {
     // Revit writes the file as UTF-16; one saved again from a text editor may
     // be another encoding, so the first bytes decide.
+    // ---- RUN ALONE: begin
     var hasMeta = false;
     string notRead = null;
     try
@@ -72,6 +75,7 @@ if (refused == null)
         }
     }
     catch (Exception ex) { notRead = ex.Message; }
+    // ---- RUN ALONE: end
 
     if (notRead != null)
         refused = "'" + asked + "' is there and could not be read (" + notRead + ").";
