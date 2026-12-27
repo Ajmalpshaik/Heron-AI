@@ -162,6 +162,17 @@ def main():
           "what the view does not show and what hangs on a line are found before the change (#2221)")
     check(code("displace-elements").count("staysBehind(") == 4,
           "each hosted part that does not go with its host is named (#2222)")
+    boundary = entry("set-view-crop", "needs", "boundary")
+    corners = entry("set-view-crop", "needs", "corners")
+    check(HF.need_may_be_empty(boundary) and HF.need_may_be_absent(corners)
+          and HF.need_source(corners) == "request" and corners["type"] == "IList<XYZ>",
+          "SET_VIEW_CROP: a loop is handed on, a shape is typed as its corners, and either may be left out")
+    check("typed as point" not in HF.need_notes(card_path("set-view-crop")).get("boundary", ""),
+          "and the note on `boundary` does not say it can be typed")
+    cs = code("set-view-crop")
+    check(in_order(cs, "ring.RemoveAt(ring.Count-1)", "ring.Count<3", "loopCurves.Add(Line.CreateBound(",
+                   "elseif(cornersWhy!=null)", "elseif(shapeAsked)", "view.CropBoxActive=true;"),
+          "wrong corners are refused before the crop is touched")
     cs = code("displace-elements")
     check(in_order(cs, "hanging=id=>", "GetAdditionalElementsToDisplace(doc,view,id)",
                    "host.FindInserts(true,false,true,true)", "hostedOn(id)", ".Distinct()", "staysBehind="),
