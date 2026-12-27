@@ -17,7 +17,7 @@ WHY THIS EXISTS
 ---------------
 Group DA's runs need a Revit PC, which is the slow and expensive place to find
 a typo in a profile. Every row the group's commands send - the rows files in
-`tools/jobs/family-forms-*.rows.txt`, DA1's job values, and the single-form
+`tools/jobs/family-forms-*.rows.txt`, DA1's job values, and the one-row
 calls DA4 writes out in `docs/needs-checking/group-da.md` - is read here by the
 code that will read it in Revit, and each refusal the group arranges is read
 for the words its row says it must answer with.
@@ -454,24 +454,21 @@ def da1_values():
 
 
 def da4_rows():
-    """DA4's single-form calls in group-da.md, each turned back into a row:
-    `--set` values joined as a row of CREATE_FAMILY_FORMS takes them."""
+    """DA4's ten one-row calls in group-da.md, each its `forms` value. (The
+    single-form cards they named until 2026-12-27 are retired, row 5b-2403.)"""
     text = io.open(GROUP, encoding="utf-8").read()
     rows = []
     for line in text.splitlines():
         if not COMMAND.match(line):
             continue
-        found = re.search(r" create-family-(extrusion|revolution) (.*)$", line)
-        if not found:
-            continue
-        values = [a or b for a, b in re.findall(r'--set (?:"([^"]*)"|(\S+))', found.group(2))]
-        kind = "extrusion" if found.group(1) == "extrusion" else "revolve"
-        rows.append("kind=%s %s" % (kind, " ".join(values)))
+        found = re.search(r' create-family-forms --set "forms=(kind=[^"]*)"', line)
+        if found:
+            rows.append(found.group(1))
     return rows
 
 
 def geometry(row):
-    """What a single-form call carries: everything but material and visibility."""
+    """What a one-row call of DA4 carries: everything but material and visibility."""
     return {k: row[k] for k in ("kind", "plane", "loops", "start", "end", "axis", "solid")}
 
 
@@ -627,8 +624,8 @@ def run(work, tfm):
     check(first == ["if (refused == null)"],
           "the build half opens with `if (refused == null)`, so a refused list builds nothing")
 
-    print("\nDA4 - the single-form calls written in group-da.md")
-    check(len(singles) == 10, "group-da.md writes out ten single-form calls (%d)" % len(singles))
+    print("\nDA4 - the one-row calls written in group-da.md")
+    check(len(singles) == 10, "group-da.md writes out ten one-row calls (%d)" % len(singles))
     ten = said["da2"]["rows"]
     for i in range(min(len(singles), len(ten))):
         answer = said["da4-%d" % (i + 1)]

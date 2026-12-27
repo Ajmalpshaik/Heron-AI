@@ -92,10 +92,14 @@ contract:
       # How many rows the table held before. Reported beside `rowsAfter`
       # because the import REPLACES, and a table that shrank is the failure
       # worth seeing.
+      # `state` on both counts (row 5b-2408): the family holds these rows
+      # whether the import took or was refused. `imported` says what was done.
       role: result
+      state: true
       type: int
     - name: rowsAfter
       role: result
+      state: true
       type: int
     - name: tableCreated
       # That the family had no lookup table at all and gained one. A bigger
@@ -107,7 +111,9 @@ contract:
       # header text that failed - empty when it did not. A string, because a
       # list entry is abbreviated before a reader sees it. Since version 2
       # also Heron's own refusal of a tableName the CSV file is not called.
-      role: accounting
+      # `refusal` (row 5b-2408): filled only where nothing was imported and
+      # the sub-transaction was rolled back, or never started.
+      role: refusal
       type: string
     - name: notAFamily
       # That the document in front is a project, not a family being edited.

@@ -26,6 +26,9 @@ WHAT IT HOLDS
      card says it did reads nothing. All in doubt stays KEPT.
   3. THE WHOLE LIBRARY: no card without the mark is told REFUSED past a filled
      result, and an answer already told NOTHING CHANGED still is.
+  4. A CARD'S NO UNDER ANOTHER NAME (row 5b-2408): a text output declared
+     `role: refusal` is read as `refused` is, by the role and never by the name.
+     The cards that say it so are named here, each read in its C#.
 
 tests/test_outcome_line.py holds the same through the door and in the run record.
 """
@@ -55,7 +58,7 @@ def the_rule_itself():
     with io.open(path, encoding="utf-8") as handle:
         tree = ast.parse(handle.read())
     wanted = ("NOTHING_CHANGED", "REFUSED", "kept_nothing", "_by_its_results",
-              "_refused_beside_its_state")
+              "_refused_beside_its_state", "_own_no")
     body = [node for node in tree.body
             if getattr(node, "name", None) in wanted
             or (isinstance(node, ast.Assign)
@@ -213,10 +216,73 @@ def the_library():
           "(row 5b-2289)")
 
 
+# EACH WAS READ IN ITS C# on 2026-12-27: `problem` is filled only where nothing
+# was changed. One more card here is one more to read, not a number to raise.
+SAY_NO_IN_PROBLEM = ["CREATE_PIPE_SEGMENT", "DIMENSION_ROOMS", "FLIP_ELEMENTS", "SNAP_TO_GRID",
+                     "WRITE_FAMILY_SIZE_TABLE"]
+# Where `problem` can stand beside work done, or it is not certain that it cannot.
+LEFT_ALONE = ["ACTIVATE_DOCUMENT", "EXPORT_MODEL_TO_NWC", "OPEN_FAMILY_FOR_EDITING"]
+
+
+def a_no_by_its_role():
+    print("4. A card's no under another name")
+    said = {"name": "problem", "role": "refusal", "type": "string"}
+    kept = {"name": "problem", "role": "accounting", "type": "string"}
+    done, flag = result("done", "int"), result("cleared", "bool")
+    values = {"done": "0", "cleared": "false", "problem": NO}
+    check(word([done, flag, said], values) == "REFUSED",
+          "a `problem` declared `role: refusal`, nothing done: REFUSED")
+    check(word([done, flag, kept], values) == "NOTHING CHANGED",
+          "the same `problem` declared bookkeeping reads as before - the role says it, not the name")
+    check(word([done, flag, said], dict(values, problem="")) == "NOTHING CHANGED",
+          "an empty one says no to nothing: NOTHING CHANGED")
+    check(word([done, flag, said], dict(values, done="1")) is None, "beside work done: KEPT")
+    check(word([done, flag, said], dict(values, cleared="true")) is None,
+          "beside a raised flag: KEPT, never REFUSED and never NOTHING CHANGED")
+    check(word([done, dict(said, type="IList<string>")],
+               {"done": "0", "problem": "1 item(s) [one]"}) == "NOTHING CHANGED",
+          "a LIST with that role is what was passed over, and reads as before")
+    check(word([done, dict(REFUSED), said], {"done": "0", "refused": "", "problem": NO})
+          == "NOTHING CHANGED", "a card with a `refused` is still read by that alone")
+    check(word([result("holds", "int", True), flag, said],
+               {"holds": "9", "cleared": "false", "problem": NO}) == "REFUSED",
+          "and it is believed past what the model holds, as `refused` is")
+
+    found, _problems = HF.load_all()
+    cards = dict((f.data.get("capability"), f) for f in found.values())
+    by_role = sorted(name for name, f in cards.items()
+                     if not any(p.get("name") == "refused" for p in f.provides())
+                     and any(p.get("role") == "refusal" and p.get("type") == "string"
+                             for p in f.provides()))
+    check(by_role == SAY_NO_IN_PROBLEM, "the cards that say no so are the ones read - found %r"
+          % by_role)
+    for name in SAY_NO_IN_PROBLEM + LEFT_ALONE:
+        provides = [p for p in cards[name].provides() if p.get("name")]
+        no = dict((p["name"], nothing_of(p.get("type"))) for p in provides)
+        no["problem"] = NO
+        want = "REFUSED" if name in SAY_NO_IN_PROBLEM else "NOTHING CHANGED"
+        check(word(provides, no) == want, "%s, its `problem` filled and nothing done: %s"
+              % (name, want))
+        if name in LEFT_ALONE:
+            continue
+        wrong = []
+        for p in provides:
+            if p.get("role") == "result" and p.get("state") is not True:
+                if word(provides, dict(no, **{p["name"]: filled(p.get("type"))})) is not None:
+                    wrong.append(p["name"])
+        check(not wrong, "%s: with any one thing done beside it, KEPT - found %r" % (name, wrong))
+    table = [p for p in cards["WRITE_FAMILY_SIZE_TABLE"].provides() if p.get("name")]
+    held = dict((p["name"], nothing_of(p.get("type"))) for p in table)
+    held.update(rowsBefore="9", rowsAfter="9", problem=NO)
+    check(word(table, held) == "REFUSED",
+          "a refused import into a family that has a table, 9 rows before and 9 after: REFUSED")
+
+
 def main():
     card_checker()
     the_rule()
     the_library()
+    a_no_by_its_role()
     print()
     if FAILURES:
         print("FAILED  %d check(s):" % len(FAILURES))

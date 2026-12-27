@@ -177,8 +177,9 @@ contract:
       type: IList<string>
     - name: problem
       # VERSION 5. That none of the four was asked for, so nothing was changed.
-      # Null when one was (D-52).
-      role: accounting
+      # Null when one was (D-52). `refusal` (row 5b-2408): no element is
+      # looked at when it is filled.
+      role: refusal
       type: string
 
 # WRITTEN ABOVE AN EARLIER PROOF, since replaced by the `proof:` block below -

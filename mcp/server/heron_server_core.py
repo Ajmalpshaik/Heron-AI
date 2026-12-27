@@ -676,8 +676,9 @@ def kept_nothing(reply, provides):
         leaves it KEPT.
 
     So a partial result - eleven pairs joined, the twelfth refused - is KEPT.
-    Then REFUSED when the card's own `refused` holds something, and
-    NOTHING_CHANGED when it does not.
+    Then REFUSED when the card's own no - its `refused`, or the text it
+    declares as its refusal (`_own_no`) - holds something, and NOTHING_CHANGED
+    when it does not.
 
     ONE FILLED RESULT DOES NOT STAND IN THE WAY OF A REFUSAL: one the card
     marks `state: true`, what the model holds whatever was done. Every other
@@ -711,6 +712,25 @@ def kept_nothing(reply, provides):
     return _by_its_results(reply, provides)
 
 
+def _own_no(declared):
+    """
+    The name of the output holding a card's own no to what was asked, or None.
+
+    `refused` where the card declares one. Else a TEXT output the card declares
+    `role: refusal` - row 5b-2408: WRITE_FAMILY_SIZE_TABLE gives Revit's reason
+    in `problem`, and a refused import never read REFUSED. BY THE ROLE, NEVER BY
+    THE NAME: `problem` also stands beside work that was done
+    (OPEN_FAMILY_FOR_EDITING writes a file first), so a card opts in once its
+    code has been read. A LIST is what was passed over on the way, never this.
+    """
+    if any(d["name"] == "refused" for d in declared):
+        return "refused"
+    for d in declared:
+        if d.get("role") == "refusal" and str(d.get("type") or "").strip().lower() == "string":
+            return d["name"]
+    return None
+
+
 def _by_its_results(reply, provides):
     """
     REFUSED, NOTHING_CHANGED or None, read off the card's own results alone -
@@ -720,7 +740,8 @@ def _by_its_results(reply, provides):
 
     None when the card declares no `role: result`, one did not come back, one
     holds something, or a value could not be judged. Else every result reads
-    zero, and the card's own `refused` decides: something in it is REFUSED.
+    zero, and the card's own no (`_own_no`) decides: something in it is REFUSED -
+    and beside a raised result flag, in a card that says it by role, None.
     A result holding something is passed over for REFUSED alone, and only as
     `_refused_beside_its_state` says.
     """
@@ -740,12 +761,17 @@ def _by_its_results(reply, provides):
         if not HV.looks_empty({"provides": dict((n, values[n]) for n in results)},
                               roles, results, strings):
             return REFUSED if _refused_beside_its_state(HV, declared, values) else None
-        refused = values.get("refused") if "refused" in roles else None
+        no = _own_no(declared)
+        refused = values.get(no) if no else None
         if refused is None:
             return NOTHING_CHANGED
-        as_text = str(dict((d["name"], d.get("type")) for d in declared).get("refused")
-                      or "").strip().lower() == "string"
-        said = (HV._as_found(refused) if as_text else HV._as_count(refused))
+        kinds = dict((d["name"], str(d.get("type") or "").strip().lower()) for d in declared)
+        said = (HV._as_found(refused) if kinds[no] == "string" else HV._as_count(refused))
+        # looks_empty COUNTS A FLAG AS NOTHING, and a raised one is something
+        # done: a no beside `imported true` is neither word.
+        if said and no != "refused" and any(
+                str(values[n]).strip().lower() != "false" for n in results if kinds[n] == "bool"):
+            return None
     except Exception:                                   # noqa: BLE001 - KEPT stands
         return None
     if said is None:
@@ -768,8 +794,8 @@ def _refused_beside_its_state(HV, declared, values):
     count is no sign of it: in another card the text is the thing made. So ALL
     of these, or the word stays KEPT:
 
-      * `refused` is declared TEXT and holds a sentence. A list or a count is
-        what was passed over on the way;
+      * the card's own no (`_own_no`) is declared TEXT and holds a sentence. A
+        list or a count is what was passed over on the way;
       * at least one result is not marked, and every one of those reads zero.
         One that cannot be read is not zero, an object's type name included;
       * every result that is a flag reads false. looks_empty counts a flag as
@@ -780,7 +806,8 @@ def _refused_beside_its_state(HV, declared, values):
     value, and is KEPT.
     """
     kinds = dict((d["name"], str(d.get("type") or "").strip().lower()) for d in declared)
-    if kinds.get("refused") != "string" or not HV._as_found(values.get("refused")):
+    no = _own_no(declared)
+    if kinds.get(no) != "string" or not HV._as_found(values.get(no)):
         return False
     results = [d for d in declared if d.get("role") == "result"]
     done = [d["name"] for d in results if d.get("state") is not True]

@@ -583,6 +583,29 @@ def build_cases(module, core):
              "refused": "Revit refused brace cutback. NOTHING WAS CHANGED.",
              "findings": "1 item(s) [Revit refused brace cutback]"}, **over))
 
+    # TWO CARDS THAT SAY NO IN `problem` AND HAVE NO `refused` (row 5b-2408).
+    # The values are what their C# leaves on a refusal: a size table refused
+    # has as many rows after as before.
+    TABLE = {"capability": "WRITE_FAMILY_SIZE_TABLE", "values": "csvPath=C:\\Temp\\Sizes.csv"}
+    PIPE = {"capability": "CREATE_PIPE_SEGMENT",
+            "values": "segmentName=Tube B\nmaterialName=Copper\ncopyFrom=Tube A\n"
+                      "nominalEqualsOd=true\nreplaceSizes=false"}
+
+    def table(changes=UNSEEN, **over):
+        return dict(KEPT, changes=changes, provides=dict(
+            {"imported": "false", "rowsBefore": "9", "rowsAfter": "9", "tableCreated": "false",
+             "problem": "InvalidColumnHeader; row 0, column 2, header text 'DN##', file "
+                        "'C:\\Temp\\Sizes.csv'", "notAFamily": "false",
+             "findings": "2 item(s) [NOTHING was imported; the table still has its 9 row(s)]"},
+            **over))
+
+    def pipe(changes=UNSEEN, **over):
+        return dict(KEPT, changes=changes, provides=dict(
+            {"createdId": "(null)", "sizesCopied": "0", "sizesAdded": "0", "relabelled": "0",
+             "alreadyThere": "0 item(s)", "nearMisses": "0 item(s)", "roughnessSet": "",
+             "scheduleCreated": "", "problem": "The material and schedule are already in use.",
+             "rejected": "0 item(s)", "findings": "2 item(s) [NOTHING was created]"}, **over))
+
     draft, _f = first_with("MODIFY", "DRAFT")
     read, _f = first_with("READ", "PROVEN")
     show, _f = first_with("EXECUTE", "PROVEN", shows)
@@ -705,6 +728,22 @@ def build_cases(module, core):
              SETTINGS, settings()),
         Case("settings changed, Revit raising no change event", C, "KEPT",
              SETTINGS, settings(refused="(null)", changed="1", after="cutback 3 mm")),
+        # ---- a card whose own no is its `problem`, declared `role: refusal`
+        Case("a size table import refused, the family having a table", C, "REFUSED",
+             TABLE, table()),
+        Case("a size table import refused, the family having none", C, "REFUSED",
+             TABLE, table(rowsBefore="0", rowsAfter="0")),
+        Case("the same refused import, but Revit counted a change", C, "KEPT",
+             TABLE, table(changes=COUNTED)),
+        Case("a size table really imported, Revit raising no change event", C, "KEPT",
+             TABLE, table(imported="true", rowsAfter="12", problem="")),
+        Case("a problem beside a table that WAS imported", C, "KEPT",
+             TABLE, table(imported="true")),
+        Case("a problem beside an import that left no row to count", C, "KEPT",
+             TABLE, table(imported="true", rowsBefore="0", rowsAfter="0")),
+        Case("a pipe segment Revit refused", C, "REFUSED", PIPE, pipe()),
+        Case("a problem beside a pipe segment that was made", C, "KEPT",
+             PIPE, pipe(createdId="1 item(s) [id 101]", sizesCopied="9")),
         Case("a change the modeller DISCARDED, the rollback confirmed", C,
              "ROLLED BACK", {"capability": change}, DISCARDED, kind="rollback"),
         Case("a Discard whose rollback Revit did not confirm", C,
@@ -2839,9 +2878,10 @@ def the_record_says_it_too(module, cases, picked):
 
     # And for the cards that mark what the model holds, the same word again.
     stated_cards = [c for c in cases if str(c.arguments.get("capability")) in
-                    ("SET_FAMILY_FORMULA", "SET_STRUCTURAL_SETTINGS")]
-    check(len(stated_cards) == 11, "the replies of the two cards that mark a `state` are among "
-          "the cases (%d)" % len(stated_cards))
+                    ("SET_FAMILY_FORMULA", "SET_STRUCTURAL_SETTINGS",
+                     "WRITE_FAMILY_SIZE_TABLE", "CREATE_PIPE_SEGMENT")]
+    check(len(stated_cards) == 19, "the replies of the cards that mark a `state`, or their own "
+          "no by its role, are among the cases (%d)" % len(stated_cards))
     for number, case in enumerate(stated_cards):
         held, _status = module._fragment_for(case.arguments["capability"])
         head = record("wf-20261227-000000-%04d-abcd" % (number + 1), held, case.reply)

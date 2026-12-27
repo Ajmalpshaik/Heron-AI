@@ -27,7 +27,7 @@ A round of repairs to faults that people and earlier checks had filed, with a fe
 2024 on 26 and 27 December**; Groups [UB](docs/needs-checking/group-ub.md), [UC](docs/needs-checking/group-uc.md) and
 [UE](docs/needs-checking/group-ue.md) hold what was seen and what is still owed. Those runs prove no tool. **Not run in Revit:** any
 other release than 2024, a shared model, and what was merged after those runs: the two lines below on what nobody can pick by
-hand and on Zoom, the one on the report of family size tables, and the one on a refused formula. The installer's checks are
+hand and on Zoom, the one on the report of family size tables, and the two on a refused formula and a refused size table. The installer's checks are
 [Group UD](docs/needs-checking/group-ud.md). A tool whose code moved is DRAFT again and still runs.
 
 **Installing and removing**
@@ -121,6 +121,8 @@ hand and on Zoom, the one on the report of family size tables, and the one on a 
 - **When Revit refuses a formula** on a family parameter that already has one, the reply and the run record now say REFUSED instead
   of KEPT. The energy, mechanical, structural and reinforcement settings tools say REFUSED too when Revit refuses a value and nothing
   was changed.
+- **When a size table import is refused**, the reply and the run record say REFUSED, with the reason, whether or not the family had a
+  table. So do a new pipe segment, dimensions on rooms, flips and a snap to a grid that could not be done as asked.
 - **A tool can no longer press Heron's own ribbon button.** Revit's commands and other add-ins' buttons work as before.
 - **A lookup that has to wait** no longer says the chat is just starting when it is not.
 - **The gap report** no longer counts a refusal as a fault in Heron, whether Revit or Heron said no. It and `heron_diagnose` may
