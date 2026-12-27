@@ -3,6 +3,19 @@
 // `filterCount`, `filterSettings`, `disabled`, `hidden`, `blankOverride`,
 // `nothingToActOn`, `templateOwned`, `skippedViews` and `refused` behind.
 //
+// VERSION 10 (2026-12-27, issue #2195) - EVERY VIEW IN BRIEF COUNTS NOTHING, AND
+// NO ANSWER COUNTS FOR EVER. What a filter catches is counted by asking Revit
+// what the view draws, and Revit works a view out the first time it is asked:
+// on a sample model of 30 views and 13 filters, "*" with detail brief took 17.9
+// seconds the first time and 0.4 after.
+//   * "*" in brief - asked for, or fallen back to past 25 filters - says
+//     "catches not counted (brief)". A view asked for BY NAME is counted as ever.
+//   * Counting stops 20 seconds into it; what is left says "catches not counted,
+//     time", and a finding says how many views and what to do. One view's own
+//     working out cannot be cut short, so an answer can run past that by one view.
+// No finding rests on the count: "nothing to act on" asks the view which
+// categories it hides.
+//
 // VERSION 9 (2026-12-27, issue #2170) - SEVERAL VIEWS WITH A COMMA, AND A READ
 // OF NOTHING IS SAID TO BE ONE. "Plan A, Plan B" was taken as ONE name, nothing
 // was read, and the answer still counted as one because the project's unused
@@ -622,6 +635,11 @@ if (asked.Count > 0)
     // Said FIRST in findings, because a reply shows only three of them and
     // an empty filterSettings with its reason fourth reads as no answer.
     var readNotes = new List<string>();
+    // VERSION 10: twenty seconds of counting, then the rest is said uncounted.
+    // Environment.TickCount, not Stopwatch, as REPORT_MODEL_GEOMETRY has it.
+    const int CountingMs = 20000;
+    var countingSince = Environment.TickCount;
+    var uncountedForTime = new List<string>();
     foreach (var name in asked)
     {
         var everyView = name == "*";
@@ -735,6 +753,17 @@ if (asked.Count > 0)
             var shown = ordered.Where(fid => kept(doc.GetElement(fid) as FilterElement)).ToList();
             var brief = detailWord == "brief" || (detailWord == "auto" && shown.Count > FullUpTo);
 
+            // VERSION 10: why this view's catches are not counted, or empty. Asked
+            // again before each count, so a slow view stops the ones after it.
+            Func<string> whyNotCounted = () =>
+            {
+                if (eachView.IsTemplate) return "catches not counted - a template draws nothing";
+                if (everyView && brief) return "catches not counted (brief)";
+                if (unchecked(Environment.TickCount - countingSince) < CountingMs) return "";
+                if (!uncountedForTime.Contains(eachView.Name)) uncountedForTime.Add(eachView.Name);
+                return "catches not counted, time";
+            };
+
             var head = string.Format("{5} '{0}' ({1}): {2} filter(s){4}, {3}. Where two filters set the same thing "
                 + "on the same element, the one HIGHER in this list wins. {6}",
                 eachView.Name, eachView.ViewType, onView.Count,
@@ -744,6 +773,7 @@ if (asked.Count > 0)
                     shown.Count, narrowText), what,
                 eachView.IsTemplate
                     ? "A template draws nothing itself, so what each filter catches is read on a view that follows it."
+                    : everyView && brief ? "What each filter catches is not counted for every view in brief - name the view for it."
                     : "'catches' counts host elements this view draws - a filter also acts on linked models drawn By "
                         + "Host View, which are not counted.");
             if (brief)
@@ -891,7 +921,7 @@ if (asked.Count > 0)
                         try
                         {
                             if (categoryIds.Count == 0) parts.Insert(2, "catches 0 - it has no categories");
-                            else if (eachView.IsTemplate) parts.Insert(2, "catches not counted - a template draws nothing");
+                            else if (whyNotCounted().Length > 0) parts.Insert(2, whyNotCounted());
                             else
                             {
                                 var caught = new FilteredElementCollector(doc, eachView.Id)
@@ -925,15 +955,16 @@ if (asked.Count > 0)
                     else if (asSet != null)
                     {
                         var members = asSet.GetElementIds();
-                        if (drawnHere == null && !eachView.IsTemplate)
+                        // What the view draws is read once, and used after that.
+                        var notCounted = drawnHere == null ? whyNotCounted() : "";
+                        if (drawnHere == null && notCounted.Length == 0)
                         {
                             drawnHere = new HashSet<ElementId>();
                             try { foreach (var drawnId in new FilteredElementCollector(doc, eachView.Id).ToElementIds()) drawnHere.Add(drawnId); }
                             catch (Exception) { }
                         }
-                        parts.Insert(0, eachView.IsTemplate
-                            ? string.Format("a saved set of {0} element(s); catches not counted - a template draws nothing",
-                                members.Count)
+                        parts.Insert(0, notCounted.Length > 0
+                            ? string.Format("a saved set of {0} element(s); {1}", members.Count, notCounted)
                             : string.Format("a saved set of {0} element(s); catches {1} host element(s) drawn here",
                                 members.Count, members.Count(member => drawnHere.Contains(member))));
                         // Its members' own categories, for the cut line below.
@@ -984,6 +1015,12 @@ if (asked.Count > 0)
             }
         }
     }
+
+    if (uncountedForTime.Count > 0)
+        readNotes.Add(string.Format("What each filter catches was not counted, or not all of it, on {0} view(s) - counting "
+            + "stopped after {1} seconds: {2}{3}. Name one of them to have it counted. Everything else was read.",
+            uncountedForTime.Count, CountingMs / 1000, string.Join(", ", uncountedForTime.Take(8)),
+            uncountedForTime.Count > 8 ? " and " + (uncountedForTime.Count - 8) + " more" : ""));
 
     // VERSION 9 (issue #2170): views were named and not one was found, so nothing
     // was answered. The project-wide list goes too: beside this it read as the
