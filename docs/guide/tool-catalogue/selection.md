@@ -521,9 +521,9 @@ Other ways to ask: *"select everything in this box"* · *"find elements within a
 
 **DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet.
 
-**What it does:** pick one loaded family by its name - the family itself, with its id, its types and how many are placed - ready to hand on to a delete.
+**What it does:** pick one loaded family by its name - the family itself, with its id, its types and whether any is placed - ready to hand on to a delete.
 
-Picks a loaded family by its name - the family itself, not its types and not what is placed from it - in a project or in the family that is open. One name, or several with semicolons between; its id does as well. Says for each its id, category, types and how many are placed, and hands it on, so a delete can follow. A name that is not loaded, or that two families have, picks nothing and lists the close ones. Changes nothing.
+Picks a loaded family by its name - the family itself, not its types and not what is placed from it - in a project or in the family that is open. One name, or several with semicolons between; its id does as well. Says for each its id, category, types and placed instances, and hands it on, so a delete can follow. A name that is not loaded, or that two families have, picks nothing and lists the close ones. Changes nothing.
 
 | | |
 |---|---|
