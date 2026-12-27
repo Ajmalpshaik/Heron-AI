@@ -12,7 +12,11 @@ capability: WRITE_ELEMENT_PARAMETERS
 # VERSION 11 (2026-12-26) - AN ELEMENT GIVEN TWICE IS WRITTEN AND COUNTED ONCE
 # (issue #2121). `written` counted it twice, so it could say more elements
 # than there are. NOT RUN.
-version: 11
+# VERSION 12 (2026-12-27, row 5b-2438) - THE CHOICES OF A LIST PARAMETER ARE READ
+# IN A STEP THAT IS ROLLED BACK. Measured on Revit 2024: an ordinary wall's
+# Cross-Section could be set to nothing, because reading the choices tried
+# 'Tapered' on it and the failure Revit posted took the whole job down. NOT RUN.
+version: 12
 source: OFFICIAL
 risk: MODIFY
 

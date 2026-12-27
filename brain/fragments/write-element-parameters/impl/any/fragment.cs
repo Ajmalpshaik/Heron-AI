@@ -3,6 +3,9 @@
 // `readOnly`, `absent`, `ambiguous`, `refused`, `alreadyThat`, `findings`,
 // `cleared` and `alreadyEmpty` behind.
 //
+// VERSION 12 (2026-12-27, row 5b-2438) - THE CHOICES OF A LIST PARAMETER ARE READ
+// IN A STEP THAT IS ROLLED BACK. See "A LIST PARAMETER" below.
+//
 // VERSION 11 (2026-12-26, issue #2121) - AN ELEMENT HANDED IN TWICE IS WRITTEN
 // AND COUNTED ONCE. `written` counted it twice, so it could say more elements
 // than there are.
@@ -665,9 +668,13 @@ Func<Parameter, string, Tuple<ElementId, string>> referenceByName = (p, text) =>
 // row 5b-1827), and Revit's API has no call that lists a parameter's choices.
 // So the choices are READ FROM THE PARAMETER ITSELF, once per parameter kind:
 // each whole number from 0 to 63 is set in turn, kept only where Revit then
-// HOLDS that number and shows a word for it, and the parameter is put back to
-// what it held before anything else is done - all inside the job's one
-// transaction, before its one regeneration, so it is one undo with the write.
+// HOLDS that number and shows a word for it - all inside a SubTransaction that
+// is ROLLED BACK (version 12, row 5b-2438), so the parameter holds again what it
+// held before anything else is done, and what Revit posted about a choice
+// nobody asked for should go with it. THAT LAST PART IS NOT MEASURED: whether a
+// rolled-back step drops a posted failure is Revit's, and Group UK says to look.
+// Then only the choice asked for is set, in the job's one transaction, and if
+// Revit refuses that one the reply is Revit's own words about it.
 //
 // ONLY A PARAMETER THAT SHOWS WORDS is read this way - one whose shown text is
 // not its number. A plain whole number that did not parse is refused as that,
@@ -719,21 +726,40 @@ Func<Parameter, string, Tuple<int?, string>> listChoice = null;
         if (!seen.TryGetValue(kindKey, out choices))
         {
             choices = new List<Tuple<int, string>>();
-            for (var n = 0; n <= 63; n++)
-            {
-                bool took;
-                try { took = p.Set(n) && p.AsInteger() == n; }
-                catch (Exception) { took = false; }
-                if (!took) continue;
-                string word;
-                try { word = p.AsValueString(); }
-                catch (Exception) { word = null; }
-                if (string.IsNullOrEmpty(word) || word.Trim() == n.ToString(System.Globalization.CultureInfo.InvariantCulture))
-                    continue;
-                choices.Add(Tuple.Create(n, word.Trim()));
-            }
+            // VERSION 12 (row 5b-2438): in a step of their own that is ROLLED
+            // BACK, never committed. Setting a choice this element may not have
+            // posts a Revit failure, and the failure stayed after the value was
+            // put back - so an ordinary wall's Cross-Section could be set to
+            // nothing at all, the whole job failing over 'Tapered', which
+            // nobody asked for.
             bool back;
-            try { back = p.Set(held) && p.AsInteger() == held; }
+            using (var reading = new SubTransaction(doc))
+            {
+                bool opened;
+                try { opened = reading.Start() == TransactionStatus.Started; }
+                catch (Exception) { opened = false; }
+                // Nothing was set yet, so there is nothing to put back.
+                if (!opened)
+                    return Tuple.Create((int?)null, "Revit would not start the step in which the choices of '"
+                        + parameterName + "' are read, so '" + askedWords + "' could not be matched to one");
+                for (var n = 0; n <= 63; n++)
+                {
+                    bool took;
+                    try { took = p.Set(n) && p.AsInteger() == n; }
+                    catch (Exception) { took = false; }
+                    if (!took) continue;
+                    string word;
+                    try { word = p.AsValueString(); }
+                    catch (Exception) { word = null; }
+                    if (string.IsNullOrEmpty(word) || word.Trim() == n.ToString(System.Globalization.CultureInfo.InvariantCulture))
+                        continue;
+                    choices.Add(Tuple.Create(n, word.Trim()));
+                }
+                try { back = reading.RollBack() == TransactionStatus.RolledBack; }
+                catch (Exception) { back = false; }
+            }
+            // Read again, not believed: it must hold what it held.
+            try { back = back && p.AsInteger() == held; }
             catch (Exception) { back = false; }
             if (!back)
                 return Tuple.Create((int?)null, "'" + parameterName + "' could not be put back to '" + shown
