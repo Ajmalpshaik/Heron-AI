@@ -51,7 +51,7 @@ capability: SET_MEP_SIZE
 # can leave a whole duct system with no flow after a resize is kept. The card
 # cannot see it, because Revit still shows the old flow until then, so where a duct
 # was resized one finding says to read the flow again and that Undo brings it back.
-# That sentence is NOT RUN.
+# Seen on Revit 2024 too (Group US).
 version: 5
 source: OFFICIAL
 risk: MODIFY

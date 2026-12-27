@@ -31,8 +31,8 @@ risk: MODIFY
 # whole duct system with no flow after a resize that was kept, and a second run
 # then passes those ducts over. Inside the job Revit still shows the old flow, so
 # the card cannot see it: where a duct was sized, one finding says to read the flow
-# again and that Undo brings it back. That sentence is NOT RUN; the rest ran on
-# Revit 2024 (Group US).
+# again and that Undo brings it back. Run on Revit 2024, all but an oval duct
+# (Group US). No proof is signed.
 #
 # NOT REPAIRED, row 5b-2522: an OVAL duct is still sized as if it were a
 # rectangle, so its size comes out a little small.

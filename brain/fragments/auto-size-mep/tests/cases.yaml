@@ -38,8 +38,8 @@ positive:
       after the first ones had been resized
 
   - given: >
-      VERSION 3 (row 5b-2529) - NOT RUN. Any duct that is sized; then ducts of
-      which none is
+      VERSION 3 (row 5b-2529) - the first seen on Revit 2024 (Group US, US14).
+      Any duct that is sized; then ducts of which none is
     expect: >
       one finding says that Revit works the flow out again after this is kept,
       for some sizes gives none, and that Undo brings it back. With nothing

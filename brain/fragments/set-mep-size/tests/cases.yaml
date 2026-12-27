@@ -21,7 +21,7 @@ positive:
       The tray is set to 310 though Cable Tray Settings may not list it: Revit's
       tray list is one for the whole project, so it is not a refusal
 
-  # VERSION 5, 2026-12-27, row 5b-2529. NOT RUN.
+  # VERSION 5, 2026-12-28, row 5b-2529. Seen on Revit 2024 (Group US, US14).
   - given: one supply duct with a flow, set to another size; then one pipe
     expect: >
       sized = 1 both times. For the duct one finding says that Revit works the
