@@ -13,9 +13,13 @@ capability: REPLACE_MATERIAL
 # changed on - version 1 counted every type it looked at, and said a type was
 # edited when nothing was - and a wall, floor, roof or ceiling type's own
 # material parameters are swapped beside its layers, as the purpose always said.
-version: 5
+version: 6
 source: OFFICIAL
 risk: MODIFY
+
+# VERSION 6 (2026-12-27) - a `leaveOut` that names nothing is said in `refused`, so
+# the answer reads REFUSED as on other cards. Seen on Revit 2024: it changed
+# nothing, as it should, and read NOTHING CHANGED.
 
 # VERSION 5 (2026-12-27, issue #2187) - `leaveOut`: the types behind the ids Revit
 # names, or types by name, are left alone and the rest is swapped. Left out, the
@@ -128,6 +132,11 @@ contract:
       # thing it changed (D-52).
       role: accounting
       type: IList<ElementId>
+    - name: refused
+      # VERSION 6: why nothing was looked at - a `leaveOut` that names nothing.
+      # Empty otherwise.
+      role: accounting
+      type: string
     - name: findings
       type: IList<string>
 

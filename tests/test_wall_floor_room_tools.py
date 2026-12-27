@@ -434,8 +434,10 @@ def as_text():
           "a wall along an arc is no longer refused unchecked")
 
     print("REPLACE_MATERIAL (#2187)")
-    card = held_back("replace-material", 5)
+    card = held_back("replace-material", 6)
     cs = code("replace-material")
+    check("- name: refused" in card and "refused = \"leaveOut could not be read as asked: \"" in cs
+          and "findings.Add(refused);" in cs, "a leaveOut that is not found is said as a refusal")
     before(cs, "if (sameMaterial || leaveOutWhy.Count > 0) break;", "host.SetCompoundStructure(structure)",
            "a leaveOut that is not found stops the swap before the first change")
     before(cs, "leftOut.Contains(typeElement.Id)) { leftOutElements++; continue; }", "SetCompoundStructure(structure)",

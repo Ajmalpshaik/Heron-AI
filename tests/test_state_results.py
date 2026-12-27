@@ -29,6 +29,7 @@ WHAT IT HOLDS
   4. A CARD'S NO UNDER ANOTHER NAME (row 5b-2408): a text output declared
      `role: refusal` is read as `refused` is, by the role and never by the name.
      The cards that say it so are named here, each read in its C#.
+  5. A NAME THAT IS NOT THERE: REPLACE_MATERIAL's `leaveOut`, through its card.
 
 tests/test_outcome_line.py holds the same through the door and in the run record.
 """
@@ -278,11 +279,26 @@ def a_no_by_its_role():
           "a refused import into a family that has a table, 9 rows before and 9 after: REFUSED")
 
 
+def a_wrong_name_is_refused():
+    print("5. A name that is not there is a refusal")
+    found, _problems = HF.load_all()
+    card = next(f for f in found.values() if f.data.get("capability") == "REPLACE_MATERIAL")
+    provides = [p for p in card.provides() if p.get("name")]
+    no = dict((p["name"], nothing_of(p.get("type"))) for p in provides)
+    no.update(refused="leaveOut could not be read as asked. NOTHING WAS CHANGED", findings=filled("IList<string>"))
+    check(word(provides, no) == "REFUSED",
+          "REPLACE_MATERIAL, a leaveOut nothing is called, nothing swapped: REFUSED (seen as "
+          "NOTHING CHANGED on Revit 2024, 2026-12-27)")
+    check(word(provides, dict(no, refused="")) == "NOTHING CHANGED",
+          "REPLACE_MATERIAL, a material nothing uses: NOTHING CHANGED, as before")
+
+
 def main():
     card_checker()
     the_rule()
     the_library()
     a_no_by_its_role()
+    a_wrong_name_is_refused()
     print()
     if FAILURES:
         print("FAILED  %d check(s):" % len(FAILURES))
