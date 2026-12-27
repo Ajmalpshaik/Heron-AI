@@ -562,6 +562,27 @@ def build_cases(module, core):
     UNSEEN = {"events": 0, "unreadable": 0, "witnessed": False, "total": 0}
     COUNTED = {"events": 3, "unreadable": 0, "witnessed": True, "total": 2}
     UNREAD = {"events": 2, "unreadable": 1, "witnessed": False, "total": 0}
+
+    # TWO REAL CARDS WHOSE RESULTS SAY WHAT THE MODEL HOLDS as well as what was
+    # done, named because `state: true` is a card's own word. The replies are the
+    # shape Revit 2024 gave on 2026-12-27, with made-up names and values.
+    FORMULA = {"capability": "SET_FAMILY_FORMULA",
+               "values": "parameterName=Leg Height\nformula=Leg Height + 10 mm"}
+    SETTINGS = {"capability": "SET_STRUCTURAL_SETTINGS", "values": "settings=brace cutback=3"}
+
+    def formula(changes=UNSEEN, **over):
+        return dict(KEPT, changes=changes, provides=dict(
+            {"formulaNow": "Height / 5", "valueNow": "150", "formulaSet": "0",
+             "cleared": "false", "notAFamily": "false",
+             "refused": "Revit refused the formula. Nothing was kept.",
+             "findings": "1 item(s) [Revit refused the formula]"}, **over))
+
+    def settings(changes=UNSEEN, **over):
+        return dict(KEPT, changes=changes, provides=dict(
+            {"before": "brace cutback 2.4 mm", "after": "", "changed": "0",
+             "refused": "Revit refused brace cutback. NOTHING WAS CHANGED.",
+             "findings": "1 item(s) [Revit refused brace cutback]"}, **over))
+
     draft, _f = first_with("MODIFY", "DRAFT")
     read, _f = first_with("READ", "PROVEN")
     show, _f = first_with("EXECUTE", "PROVEN", shows)
@@ -659,6 +680,31 @@ def build_cases(module, core):
              {"capability": nothing}, kept_with(False, True, UNREAD)),
         Case("a keep whose change report is an empty object", C, "KEPT",
              {"capability": nothing}, kept_with(False, False, {})),
+        # ---- a result a card marks `state: true` - what the model holds, whatever
+        # was done - never stands in the way of the card's own no, and never says
+        # that nothing changed. The real cards, with made-up values.
+        Case("a formula Revit refused, on a parameter that had one", C, "REFUSED",
+             FORMULA, formula()),
+        Case("the same refusal, but Revit counted a change", C, "KEPT",
+             FORMULA, formula(changes=COUNTED)),
+        Case("the same refusal, but a change event could not be read", C, "KEPT",
+             FORMULA, formula(changes=UNREAD)),
+        Case("a refusal beside a formula that was set (a partial result)", C, "KEPT",
+             FORMULA, formula(formulaSet="1")),
+        Case("a refusal beside a raised result flag", C, "KEPT",
+             FORMULA, formula(cleared="true")),
+        Case("a refusal beside a flag that says neither true nor false", C, "KEPT",
+             FORMULA, formula(cleared="(null)")),
+        Case("a refusal beside a count nobody can read", C, "KEPT",
+             FORMULA, formula(formulaSet="FamilyParameter")),
+        Case("a formula really set, Revit raising no change event", C, "KEPT",
+             FORMULA, formula(refused="(null)", formulaSet="1")),
+        Case("a formula really CLEARED, Revit raising no change event", C, "KEPT",
+             FORMULA, formula(refused="(null)", cleared="true", formulaNow="")),
+        Case("settings Revit refused, the old ones read back", C, "REFUSED",
+             SETTINGS, settings()),
+        Case("settings changed, Revit raising no change event", C, "KEPT",
+             SETTINGS, settings(refused="(null)", changed="1", after="cutback 3 mm")),
         Case("a change the modeller DISCARDED, the rollback confirmed", C,
              "ROLLED BACK", {"capability": change}, DISCARDED, kind="rollback"),
         Case("a Discard whose rollback Revit did not confirm", C,
@@ -2790,6 +2836,18 @@ def the_record_says_it_too(module, cases, picked):
     listed = module.heron_run_record()
     check("NOTHING CHANGED" in listed and "REFUSED" in listed,
           "and the list of newest records says the same words")
+
+    # And for the cards that mark what the model holds, the same word again.
+    stated_cards = [c for c in cases if str(c.arguments.get("capability")) in
+                    ("SET_FAMILY_FORMULA", "SET_STRUCTURAL_SETTINGS")]
+    check(len(stated_cards) == 11, "the replies of the two cards that mark a `state` are among "
+          "the cases (%d)" % len(stated_cards))
+    for number, case in enumerate(stated_cards):
+        held, _status = module._fragment_for(case.arguments["capability"])
+        head = record("wf-20261227-000000-%04d-abcd" % (number + 1), held, case.reply)
+        check(head.endswith("- KEPT.") if case.word == "KEPT"
+              else (case.word in head and "KEPT" not in head),
+              "%s: the record's opening line says %s - %r" % (case.name, case.word, head))
 
 
 def the_chat_is_told():

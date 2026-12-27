@@ -118,12 +118,17 @@ contract:
   provides:
     - name: formulaNow
       # The parameter's formula read back afterwards. Empty when it has none.
+      # After a refusal it is the one it still has, so it is what the family
+      # HOLDS and no sign that anything was set: `state`.
       role: result
+      state: true
       type: string
     - name: valueNow
       # What the formula gives in the family's current type, as Revit shows it:
       # a whole number for an Integer, Yes or No for a Yes/No (version 2).
+      # Filled after a refusal too, as `formulaNow` is.
       role: result
+      state: true
       type: string
     - name: formulaSet
       # 1 when a formula was asked for and the family, read back afterwards,
