@@ -5,6 +5,11 @@
 // ASSUMES AN OPEN TRANSACTION (Golden Rule 16). The angle is in RADIANS;
 // `pivot` and `axisLine` are MILLIMETRES, converted below (D-71).
 //
+// VERSION 5 (2026-12-28, row 5b-2509, issue #2424) - EACH ONE NOT TURNED SAYS
+// WHY. Version 4 called every refusal "pinned" and dropped what Revit said. A
+// pinned element is looked for first and not tried; any other refusal carries
+// Revit's own words.
+//
 // VERSION 4 (2026-11-16) - THE FINDINGS SAY THE TURN, in degrees and which
 // way, and the working remainder no longer prints as if it were the turn
 // (FRAGMENT-ISSUES row 5b-1708). Nothing about what is turned or how it is
@@ -216,6 +221,7 @@ else
         if (was != null) before[element.Id] = was;
     }
 
+    var why = new List<string>();
     var attempted = new List<Element>();
     foreach (var element in elements)
     {
@@ -235,6 +241,7 @@ else
                 {
                     // Nothing to turn it about, and this fragment will not invent one.
                     unverified.Add(element.Id);
+                    why.Add("id " + element.Id + " - it has no point of its own to turn about; give a pivot");
                     continue;
                 }
                 about = placed.Point;
@@ -244,16 +251,25 @@ else
             axis = Line.CreateBound(about, about + XYZ.BasisZ);
         }
 
+        // VERSION 5: a pinned element is not tried, and is named as pinned.
+        if (element.Pinned)
+        {
+            refused.Add(element.Id);
+            why.Add("id " + element.Id + " - it is pinned, so it was not tried");
+            continue;
+        }
         try
         {
             ElementTransformUtils.RotateElement(doc, element.Id, axis, angleRadians);
             attempted.Add(element);
         }
-        catch
+        catch (Exception failure)
         {
             // Revit would not turn it at all - KEPT APART from one that was
-            // accepted and did not move (version 2).
+            // accepted and did not move (version 2). VERSION 5: in Revit's words.
             refused.Add(element.Id);
+            why.Add("id " + element.Id + " - Revit would not turn it: "
+                + (failure.Message ?? "").Split('\n')[0].Trim().TrimEnd('.'));
         }
     }
 
@@ -283,7 +299,7 @@ else
     // not read as a turn made.
     findings.Add(string.Format(
         "Asked to turn {6}, about {1}: {0} turned, {2} accepted the call and did not move (a group "
-        + "member, or held by a constraint), {3} Revit would not turn at all (pinned), {4} could not be "
+        + "member, or held by a constraint), {3} not turned at all, {4} could not be "
         + "checked{5}",
         rotated,
         given != null ? "the axis given" : pivotPoint != null ? "a vertical axis through the pivot"
@@ -291,4 +307,7 @@ else
         blocked.Count, refused.Count, unverified.Count,
         given != null && pivotPoint != null ? ". The pivot is not used when an axis is given" : "",
         turnInWords(angleRadians, given == null)));
+    if (why.Count > 0)
+        findings.Add("NOT turned: " + string.Join("; ", why.Take(10))
+            + (why.Count > 10 ? "; and " + (why.Count - 10) + " more" : ""));
 }

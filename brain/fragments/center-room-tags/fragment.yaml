@@ -19,7 +19,10 @@ capability: CENTER_ROOM_TAGS
 # `refused`. Every room version 1 centred inside itself is centred the same.
 # Found reading the code, NOT RUN in Revit; the proof below is version 1's
 # (D-30).
-version: 2
+# VERSION 3 (2026-12-28, rows 5b-2459 and 5b-2509) - A REFUSED TAG SAYS WHY, in the
+# new `findings`, and a tag counts where it is read back at the middle of its room.
+# Version 2 gave the ids alone, and counted a tag wherever Revit left it. NOT RUN.
+version: 3
 source: OFFICIAL
 risk: MODIFY
 
@@ -95,6 +98,16 @@ contract:
       # "did this come back empty" (D-52).
       role: accounting
       type: IList<ElementId>
+    # VERSION 3. The reason for each id in `refused`.
+    - name: findings
+      role: accounting
+      type: IList<string>
+
+proof-held: >
+  the proof below is version 1's and is kept as the record. Versions 2 and 3
+  moved the C#. It is DRAFT until tags are centred, one of them pinned and one on
+  a room in an unloaded link, in Revit - FRAGMENT-ISSUES rows 5b-2459 and
+  5b-2509, issues #2391 and #2424 (D-30).
 
 proof:
   date: '2026-10-18'

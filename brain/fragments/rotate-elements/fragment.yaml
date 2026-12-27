@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-ELE-010
 heron-step: 14
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,7 +9,10 @@ semantic-identity: "turn these elements about a vertical axis, and check they re
 kind: action
 domain: revit.geometry
 capability: ROTATE_ELEMENTS
-version: 4
+# VERSION 5 (2026-12-28, row 5b-2509, issue #2424) - each element not turned says
+# why. Version 4 said "pinned" for every refusal, whatever Revit had said. A pinned
+# one is looked for first and not tried. NOT RUN.
+version: 5
 source: OFFICIAL
 risk: MODIFY
 
@@ -130,7 +133,8 @@ contract:
       role: accounting
       type: IList<ElementId>
     - name: refused
-      # VERSION 2. Elements Revit would not rotate at all - pinned. KEPT APART
+      # VERSION 2. Elements that were not rotated at all - pinned, or refused by
+      # Revit; `findings` says which (VERSION 5). KEPT APART
       # from `blocked`, which Revit accepted and did not move. Evidence, never
       # a result (D-52).
       role: accounting
@@ -142,6 +146,12 @@ contract:
     - name: findings
       # VERSION 2. The outcomes in a sentence, or why nothing was turned.
       type: IList<string>
+
+proof-held: >
+  the proof below is version 4's and is kept as the record. Version 5 says why
+  each element was not turned, so its C# moved. It is DRAFT until a free element
+  and a pinned one are turned in Revit - FRAGMENT-ISSUES row 5b-2509, issue
+  #2424 (D-30).
 
 proof:
   date: '2026-11-16'
