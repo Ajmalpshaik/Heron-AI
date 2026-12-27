@@ -113,10 +113,15 @@ check(in_order(text, "if(waysIn>1||waysOut>1){endsDisagree++;noDirection.Add(ele
 print("place-flow-arrows, never doubled (5b-2489)")
 check(in_order(text, "there.OwnerViewId!=view.Id", "there.Symbol.Id!=arrow.Id", "standing.Add(at);", "foreach(varelementinelements)"),
       "the arrows of this type the view holds are read before any is placed")
-check(in_order(text, "if(same>=0){alreadyThere++;continue;}", "arrow.Activate();", "NewFamilyInstance(point,arrow,"),
+check(in_order(text, "if(same>0){alreadyThere++;continue;}", "arrow.Activate();", "NewFamilyInstance(point,arrow,"),
       "one already at the point is left before anything is changed")
-check(in_order(text, "if(against>=0){pointsAgainst.Add(", "arrow.Activate();") and "arealreadythere" in text,
-      "one that points against the flow is named, never covered")
+check(in_order(text, "pointsAgainst.Add(standingIds[k]);", "if(against>0)continue;", "arrow.Activate();")
+      and "arealreadythere" in text, "one that points against the flow is named, never covered")
+look = text[text.find("for(intk=0;k<standing.Count;k++)"):text.find("if(same>0)")]
+check("agrees<-0.99" in look and "break;" not in look,
+      "every arrow at the point is looked at, so a right one never hides a turned one")
+check("if(same+against>1)crowded++;" in look and "doubled.Add(standingIds[k])" in look
+      and "point(s)holdmorethanonearrow" in text, "points that hold more than one are counted, the repeats named")
 check("!asked.Add(element.Id)" in text, "a run given twice is taken once")
 text = code("place-accessory-on-run")
 ready = "if(!accessorySymbol.IsActive){accessorySymbol.Activate();doc.Regenerate();}"

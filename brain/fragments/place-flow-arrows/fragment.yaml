@@ -26,8 +26,13 @@ capability: PLACE_FLOW_ARROWS
 # VERSION 5 (2026-12-27, row 5b-2489): NEVER DOUBLED. An arrow of the same type
 # already at the point in this view is left and counted in `alreadyThere` (new);
 # one that points against the flow is left and named in `pointsAgainst` (new).
-# Version 4 laid a second arrow on the first without a word. NOT RUN in Revit.
-version: 5
+# Version 4 laid a second arrow on the first without a word. Run on Revit 2024
+# the same day (Group UO, UO7); not a proof.
+# VERSION 6 (2026-12-27, row 5b-2489): every arrow at a point is looked at, so one
+# that points against the flow is named though a right one lies on it, and the
+# points that hold more than one are counted, the repeats named in `doubled`
+# (new). NOT RUN in Revit.
+version: 6
 source: OFFICIAL
 risk: MODIFY
 
@@ -96,6 +101,12 @@ contract:
     - name: pointsAgainst
       # VERSION 5. Arrows of this type already at the point that point against
       # the flow as it is now. Left as they were, for the modeller to judge.
+      role: accounting
+      type: IList<ElementId>
+    - name: doubled
+      # VERSION 6. Arrows of this type that only repeat another at the same
+      # point, pointing the same way. Left as they were, for the modeller to
+      # delete.
       role: accounting
       type: IList<ElementId>
     - name: noDirection

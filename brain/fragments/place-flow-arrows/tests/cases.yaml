@@ -45,6 +45,11 @@ negative:
       says so, and 0 added, 0 modified
   - given: an arrow of the type turned by hand to point the other way, then the same call
     expect: its id in `pointsAgainst` and a finding; nothing laid on it, nothing turned
+  # VERSION 6 (2026-12-27, row 5b-2489). NOT RUN.
+  - given: two arrows of the type on one point, one with the flow and one turned against it
+    expect: counted in `alreadyThere`, the turned one in `pointsAgainst`, and a finding that 1 point holds more than one
+  - given: two arrows of the type on one point, both with the flow
+    expect: one of the two in `doubled` and a finding; both left as they were
   # VERSION 4 (2026-12-27, row 5b-2487). NOT RUN.
   - given: a duct whose two ends both say In, with a branch between them
     expect: its id in `noDirection`, no arrow, and a finding that both ends say the same
