@@ -40,6 +40,10 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ADDIN = os.path.join(ROOT, "revit", "Heron.Revit.Addin")
 for part in (("mcp", "server"), ("mcp", "client"), ("brain",), ("tests", "support")):
     sys.path.insert(0, os.path.join(ROOT, *part))
+import scratch_audit                                            # noqa: E402
+
+# This run's audit lines go to a scratch folder, never the owner's real trail.
+scratch_audit.plant()
 
 FAILURES = []
 
@@ -130,6 +134,12 @@ def the_server():
             sys.modules[name] = types.ModuleType(name)
             sys.modules[name].__path__ = []
         sys.modules[sdk.__name__] = sdk
+        # AND WHAT COMES WITH IT: anyio, which only sends progress to a host, and
+        # pydantic, which only words a slash command. There is no host here.
+        for name in ("anyio", "anyio.from_thread", "pydantic"):
+            sys.modules[name] = types.ModuleType(name)
+        sys.modules["anyio"].from_thread = sys.modules["anyio.from_thread"]
+        sys.modules["pydantic"].Field = lambda *_args, **_named: None
     import heron_mcp_server
     return heron_mcp_server
 
@@ -412,7 +422,6 @@ def main():
     # NOTHING HERE MAY REACH A REVIT ON THIS PC, nor the owner's own records.
     home = tempfile.mkdtemp(prefix="heron-pinned-reads-")
     os.environ["HERON_KNOWLEDGE"] = home
-    os.environ["HERON_AUDIT"] = os.path.join(home, "audit")
     import live_revit_guard as GUARD
     import heron_bridge_client as bridge
     GUARD.Guard.around(bridge).install()
