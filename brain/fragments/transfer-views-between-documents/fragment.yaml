@@ -22,13 +22,15 @@ capability: TRANSFER_VIEWS_BETWEEN_DOCUMENTS
 # under the right name, and one whose contents could not be read is no longer
 # counted as copied. NOT RUN.
 #
-# VERSION 4 (2026-12-27, FRAGMENT-ISSUES rows 5b-2440 and 5b-2441): a drafting
-# view or a legend arrives ONCE. Version 3 also copied what Revit keeps for the
-# view itself, and that brought a second view: on Revit 2024 one drafting view
-# arrived as an empty one and one with its lines. Only what is drawn in the view
-# is copied now, a second view takes the copy back, and the reply gives the name
-# each view has here and how much is drawn in it. An unknown viewKind is refused
-# with the four kinds named. NOT RUN.
+# VERSION 4 (2026-12-27, FRAGMENT-ISSUES rows 5b-2441 and 5b-2442): a drafting
+# view or a legend arrives ONCE, with its contents ONCE. Version 3 also copied
+# what Revit keeps for the view itself, and that brought a second view: on Revit
+# 2024 one drafting view arrived as an empty one and one with its lines. It also
+# copied a legend's contents into a legend that had them already. Now the new
+# view is read first, only what is drawn is copied and only into an empty view,
+# a second view or contents twice take the copy back, and the reply gives the
+# name each view has here and how much is drawn in it. An unknown viewKind is
+# refused with the four kinds named.
 version: 4
 source: OFFICIAL
 risk: MODIFY
@@ -38,13 +40,14 @@ purpose: >
   project into this one - *"bring the standard schedules over from the
   template"*, *"copy the legends from last job"*.
 
-  **A VIEW COPIED BETWEEN DOCUMENTS ARRIVES EMPTY, AND THAT IS THE FACT THE
-  WHOLE THING TURNS ON.** The document-to-document copy takes the view SHELL:
-  right name, right type, nothing drawn in it. A drafting view or a legend
-  needs a SECOND copy - of the elements that view owns, into the new view -
-  and missing it produces a transfer that reports success and delivers blank
-  sheets. Schedules and view templates are definitions rather than drawn
-  content, so one copy is all they need.
+  **A VIEW COPIED BETWEEN DOCUMENTS CAN ARRIVE EMPTY, AND THAT IS THE FACT THE
+  WHOLE THING TURNS ON.** The document-to-document copy takes a drafting view's
+  SHELL: right name, right type, nothing drawn in it. It needs a SECOND copy -
+  of what is drawn in that view, into the new view - and missing it produces a
+  transfer that reports success and delivers blank sheets. A legend arrives
+  with its contents (Revit 2024), so the new view is read first and the second
+  copy is made only when it is empty. Schedules and view templates are
+  definitions rather than drawn content, so one copy is all they need.
 
   **BOTH PROJECTS MUST BE OPEN IN THE SAME REVIT.** The source is found by its
   title among the open documents. If it is not open, the open ones are listed
@@ -71,7 +74,10 @@ purpose: >
   and a mark that points at another view, stays behind and is named: copying one
   brings a second view with it. The views here are counted before and after, and
   a copy that brought a second one is taken back and said. What is drawn in the
-  new view is counted against the source; fewer is named in `weakened`. Only
+  new view is counted against the source: more, or only a part that came with
+  the view, takes the copy back with both counts said; fewer after the second
+  copy is named in `weakened`. Reference planes are counted as new ones in the
+  project, because a view just copied does not show them. Only
   what the source view SHOWS is copied: what is hidden in it is not. An error
   Revit raises when the change is kept takes the whole transfer back.
 
@@ -114,7 +120,8 @@ contract:
     - name: clashed
       # Views Revit would not copy, with its words, and, since version 3, a
       # legend or drafting view whose contents would not come - it is not left
-      # here empty. Since version 4 also one whose copy brought a second view.
+      # here empty. Since version 4 also one whose copy brought a second view,
+      # or its contents twice or in part.
       # Each was taken back. Never a view it copied (D-52).
       role: accounting
       type: IList<string>
@@ -144,7 +151,7 @@ proof-held: >
   behind, and version 4 brings each view once. It is DRAFT until a drafting view
   and a legend each arrive once with their contents, and one whose contents
   clash is refused with nothing left, in Revit - FRAGMENT-ISSUES rows 5b-2341
-  (issue #2121), 5b-2440 and 5b-2441 (D-30).
+  (issue #2121), 5b-2441 and 5b-2442 (D-30).
 
 proof:
   date: '2026-09-14'

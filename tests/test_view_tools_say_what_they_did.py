@@ -98,7 +98,7 @@ MOVED = {
     "list-revision-clouds": 2, "find-overlapping-lines": 2,
     "create-wall-elevation": 2, "create-plan-view": 3,
     "dimension-views-by-rules": 2, "create-room-elevations": 4,
-    "transfer-views-between-documents": 3, "create-assembly-views": 2,
+    "transfer-views-between-documents": 4, "create-assembly-views": 2,
     "export-views-to-fbx": 2, "refit-room-elevations": 3,
     "create-drafting-view": 2, "import-image": 2,
     "frame-elements-in-camera": 9,
@@ -316,8 +316,9 @@ def main():
     print("TRANSFER_VIEWS_BETWEEN_DOCUMENTS - no empty view is left (5b-2341)")
     cs = code("transfer-views-between-documents")
     check("catch{}if(contents.Count>0)" not in cs and cs.count("moving.RollBack();") == 4
-          and in_order(cs, "moving.Start();", "itscontentscouldnotberead",
-                       "itscontentswererefused", "moving.Commit();", "copied.Add(name);"),
+          and in_order(cs, "itscontentscouldnotberead",
+                       "itscontentswererefused", "moving.Start();", "bringDrawn(view,landed,true)",
+                       "moving.Commit();", "copied.Add(nameHere);"),
           "a view that comes without its contents is taken back, and said")
 
     print("CREATE_ASSEMBLY_VIEWS - a refusal has its reason (5b-2341)")

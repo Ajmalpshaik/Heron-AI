@@ -22,8 +22,8 @@ positive:
 negative:
   - given: a legend copied without its contents
     expect: >
-      NOT what this does. The document-to-document copy takes the shell only,
-      and the second copy is what carries the drawing
+      NOT what this does. When the document-to-document copy brought the shell
+      only, the second copy is what carries the drawing
 
   - given: a text type in this project with the same name as one in the source
     expect: >
@@ -79,7 +79,8 @@ negative:
       the view in `clashed` with "its contents were refused" and Revit's words,
       and NO view of that name in this project. Version 2 left it here empty
 
-  # VERSION 4 (rows 5b-2440 and 5b-2441). NOT RUN. Each fails on version 3.
+  # VERSION 4 (rows 5b-2441 and 5b-2442). Each fails on version 3. What of it
+  # ran in Revit is in NEEDS-CHECKING Group UL.
   - given: >
       version 4 - viewKind "drafting", one drafting view holding two detail
       lines
@@ -95,8 +96,9 @@ negative:
       version 4 - viewKind "legends", two legends holding lines, text,
       dimensions and reference planes
     expect: >
-      TWO new legends, with the reference planes and the dimensions in them, and
-      the same count read back as in the source. Version 3 left four
+      TWO new legends, with the reference planes and the dimensions, and the
+      same count read back as in the source - not twice as many, one lying on
+      the other. Version 3 left four
   - given: >
       version 4 - the same transfer sent twice, for each of the four kinds
     expect: >

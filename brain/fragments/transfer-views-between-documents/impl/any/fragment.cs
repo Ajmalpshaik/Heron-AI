@@ -4,12 +4,13 @@
 //
 // ASSUMES AN OPEN TRANSACTION (Golden Rule 16).
 //
-// THE COPY TAKES THE SHELL, NOT THE CONTENTS.
+// THE COPY TAKES THE SHELL, AND NOT ALWAYS THE CONTENTS.
 //
-// A drafting view or a legend arrives with the right name, the right type and
-// nothing drawn in it. Its contents are a SECOND copy - the elements that view
-// owns, into the new view. Miss that and the transfer reports success and
-// delivers blank views, which is discovered on a sheet.
+// A drafting view arrives with the right name, the right type and nothing drawn
+// in it. Its contents are a SECOND copy - what is drawn in that view, into the
+// new view. Miss that and the transfer reports success and delivers blank
+// views, which is discovered on a sheet. A legend arrives WITH its contents
+// (Revit 2024), and the second copy would put them there twice.
 //
 // Schedules and view templates are definitions rather than drawn content, so
 // one copy is the whole job for them.
@@ -36,15 +37,14 @@
 // SubTransaction of its own now; without its contents it is taken back, and
 // `clashed` says which of the two happened, in Revit's words.
 //
-// VERSION 4 (2026-12-27) - ONE VIEW ASKED FOR IS ONE VIEW HERE. Looking into a
-// view gives back more than what is drawn in it: Revit's own helpers of the
-// view come too - its viewport, its work plane grid, elements with no category.
-// Version 3 handed all of them to the second copy, and a helper brings its
-// VIEW with it: seen on Revit 2024, one drafting view with two lines arrived as
-// two, the first empty and the lines in the second. Now only what is DRAWN in
-// the view goes into the second copy, what was left out is named, and the views
-// here are counted before and after - a second view takes the copy back. The
-// name each view has HERE is read back, and so is how much is drawn in it.
+// VERSION 4 (2026-12-27, rows 5b-2441 and 5b-2442) - ONE VIEW ASKED FOR IS ONE
+// VIEW HERE, WITH ITS CONTENTS ONCE. Looking into a view gives back more than
+// what is drawn in it, and version 3 handed all of it to the second copy: on
+// Revit 2024 that brought the view a second time, the first empty and the lines
+// in the second. It also handed a legend contents it had already. Now only what
+// is DRAWN goes into the second copy, and only when the new view was read and
+// is empty; the views and the contents are counted, and a second view, or
+// contents twice, take the copy back. The name each view has HERE is read back.
 
 var copied = new List<string>();
 var clashed = new List<string>();
@@ -139,15 +139,30 @@ else
     if (wanted.Count == 0)
         refused = "Nothing of kind '" + viewKind + "' matched in '" + source.Title + "'.";
 
-    // Every view here before anything is copied, and the names of this kind.
-    var viewsHere = new HashSet<ElementId>();
+    // The names of this kind here before anything is copied.
     var namesHere = new HashSet<string>(StringComparer.Ordinal);
     foreach (var element in new FilteredElementCollector(doc).OfClass(typeof(View)))
     {
-        viewsHere.Add(element.Id);
         var present = element as View;
         try { if (present != null && ofKind(present)) namesHere.Add(present.Name ?? ""); } catch { }
     }
+
+    var options = new CopyPasteOptions();
+
+    // ---- SAME IN BOTH CARDS (TRANSFER_VIEWS_BETWEEN_DOCUMENTS and INSERT_VIEWS_FROM_FILE): begin
+    // Every view and reference plane here before anything is copied.
+    var viewsHere = new HashSet<ElementId>();
+    var planesHere = new HashSet<ElementId>();
+    Func<List<View>> newViewsHere = () =>
+        new FilteredElementCollector(doc).OfClass(typeof(View)).Where(e => !viewsHere.Contains(e.Id)).Cast<View>().ToList();
+    Func<List<ElementId>> newPlanesHere = () =>
+        new FilteredElementCollector(doc).OfClass(typeof(ReferencePlane)).Select(e => e.Id).Where(id => !planesHere.Contains(id)).ToList();
+    Action settle = () =>
+    {
+        foreach (var one in newViewsHere()) viewsHere.Add(one.Id);
+        foreach (var id in newPlanesHere()) planesHere.Add(id);
+    };
+    settle();
 
     // WHAT REVIT KEEPS FOR A VIEW ITSELF, never drawn by anybody. A mark that
     // points at another view is in the same category as a view's own viewer,
@@ -159,12 +174,14 @@ else
     helperKinds.Add(new ElementId(BuiltInCategory.OST_IOSSketchGrid));
 
     // What is DRAWN in a view: owned by it, with a category, and neither a view
-    // nor a helper of one. Things drawn that may carry no category are taken by
-    // class. A reference plane drawn there comes too, owned or not. The rest
-    // goes into `left`, by category, so that nothing is dropped in silence.
+    // nor a helper of one. OWNED IS NOT ENOUGH: on Revit 2024 a view owns one
+    // element with no category, and copying that one brings a second view.
+    // Things drawn that may carry no category are taken by class. A reference
+    // plane drawn there comes too, owned or not. The rest goes into `left`, by
+    // category, so that nothing is dropped in silence.
     Func<Document, View, IDictionary<string, int>, List<Element>> drawnIn = (d, v, left) =>
     {
-        var found = new List<Element>();
+        var found2D = new List<Element>();
         foreach (var element in new FilteredElementCollector(d, v.Id).WhereElementIsNotElementType())
         {
             if (element == null || element.Id == v.Id) continue;
@@ -185,22 +202,128 @@ else
             if (!helper && ((owned && (category != null || drawnClass)) ||
                             (ownedByNone && element is ReferencePlane)))
             {
-                found.Add(element);
+                found2D.Add(element);
                 continue;
             }
 
             string what = category != null ? category.Name : element.GetType().Name + " with no category";
-            int before;
-            left.TryGetValue(what, out before);
-            left[what] = before + 1;
+            int soFar;
+            left.TryGetValue(what, out soFar);
+            left[what] = soFar + 1;
         }
-        return found;
+        return found2D;
     };
-    Func<IDictionary<string, int>, string> counted = kinds =>
-        string.Join(", ", kinds.Select(k => k.Value.ToString() + " x " + k.Key).ToArray());
 
-    var options = new CopyPasteOptions();
+    // By category, WITHOUT the reference planes: a view just copied does not
+    // show the planes that came with it (Revit 2024), so those are counted as
+    // new ones in the project instead, and like is compared with like.
+    Func<List<Element>, Dictionary<string, int>> kindsOf = elements2D =>
+    {
+        var kinds = new Dictionary<string, int>();
+        foreach (var element in elements2D)
+        {
+            if (element is ReferencePlane) continue;
+            string what = element.Category != null ? element.Category.Name : element.GetType().Name;
+            int soFar;
+            kinds.TryGetValue(what, out soFar);
+            kinds[what] = soFar + 1;
+        }
+        return kinds;
+    };
+    Func<IDictionary<string, int>, string> counted = kinds => kinds.Count == 0 ? "nothing"
+        : string.Join(", ", kinds.OrderBy(k => k.Key, StringComparer.Ordinal).Select(k => k.Value.ToString() + " x " + k.Key).ToArray());
+    Func<IDictionary<string, int>, string, int> many = (kinds, what) => { int number; kinds.TryGetValue(what, out number); return number; };
+
+    int drawnThere = 0;
+    int drawnHere = 0;
     var leftOut = new Dictionary<string, int>();
+    var alongside = new List<string>();
+
+    // WHAT IS DRAWN IN `there`, INTO `here`. Returns null when it is all right,
+    // or why the copy has to be taken back - the caller's SubTransaction does
+    // that. A new view is READ first: on Revit 2024 a legend arrives with its
+    // contents and a drafting view arrives empty, so the contents are handed
+    // over only when nothing is there, and never by the kind of view. What
+    // Regenerate throws goes past the caller: a model Revit could not rebuild is
+    // not read or changed again.
+    Func<View, View, bool, string> bringDrawn = (there, here, isNew) =>
+    {
+        string nothingLeft = isNew ? ", so no empty view was left: " : ", so nothing was copied: ";
+        drawnThere = 0;
+        drawnHere = 0;
+        alongside.Clear();
+
+        var leftOfThis = new Dictionary<string, int>();
+        List<Element> contents;
+        Dictionary<string, int> kindsThere;
+        try
+        {
+            contents = drawnIn(source, there, leftOfThis);
+            kindsThere = kindsOf(contents);
+        }
+        catch (Exception ex) { return "its contents could not be read" + nothingLeft + ex.Message; }
+        int planesThere = contents.Count(e => e is ReferencePlane);
+        drawnThere = contents.Count;
+
+        doc.Regenerate();
+        Dictionary<string, int> kindsHere;
+        try { kindsHere = kindsOf(drawnIn(doc, here, new Dictionary<string, int>())); }
+        catch (Exception ex) { return "what is drawn in the view here could not be read" + nothingLeft + ex.Message; }
+        var already = isNew ? new Dictionary<string, int>() : kindsHere;
+        int planesNew = newPlanesHere().Count;
+
+        bool handedOver = contents.Count > 0 && (!isNew || (kindsHere.Count == 0 && planesNew == 0));
+        if (handedOver)
+        {
+            try
+            {
+                ElementTransformUtils.CopyElements(
+                    there, contents.Select(e => e.Id).ToList(), here, Transform.Identity, options);
+            }
+            catch (Exception ex) { return "its contents were refused" + nothingLeft + ex.Message; }
+            doc.Regenerate();
+            try { kindsHere = kindsOf(drawnIn(doc, here, new Dictionary<string, int>())); }
+            catch (Exception ex) { return "what is drawn in the view here could not be read" + nothingLeft + ex.Message; }
+            planesNew = newPlanesHere().Count;
+        }
+
+        // ONE VIEW ASKED FOR IS ONE VIEW HERE. A view template that came along
+        // with its view is no second copy, and is named.
+        var second = new List<string>();
+        foreach (var extra in newViewsHere())
+        {
+            if (extra.Id == here.Id) continue;
+            if (extra.IsTemplate) alongside.Add("'" + extra.Name + "' (a view template)");
+            else second.Add("'" + extra.Name + "'");
+        }
+        if (second.Count > 0)
+            return "taken back, nothing of it is left: the copy brought " + second.Count + " more view(s), " +
+                   string.Join(", ", second.ToArray()) + ", with " +
+                   (handedOver ? counted(kindsThere) : "the view alone");
+
+        // ONCE, AND WHOLE. More than the source is the contents twice, one lying
+        // on the other, which no picture shows. Part of it with the view is not
+        // filled up by guessing at the rest.
+        var gained = kindsHere.Keys.Where(k => many(kindsHere, k) > many(already, k))
+                              .ToDictionary(k => k, k => many(kindsHere, k) - many(already, k));
+        drawnHere = gained.Values.Sum() + planesNew;
+        bool more = gained.Any(k => k.Value > many(kindsThere, k.Key)) || (handedOver && planesNew > planesThere);
+        bool fewer = kindsThere.Any(k => k.Value > many(gained, k.Key));
+        if (more || (fewer && !handedOver))
+            return "taken back, nothing of it is left: " + drawnHere + " drawn element(s) came for the " + drawnThere +
+                   " in '" + source.Title + "' - came " + counted(gained) + " and " + planesNew + " reference plane(s), there " +
+                   counted(kindsThere) + " and " + planesThere + " reference plane(s)";
+
+        foreach (var pair in leftOfThis) leftOut[pair.Key] = many(leftOut, pair.Key) + pair.Value;
+        return null;
+    };
+    Func<string> leftBehind = () =>
+        "Not copied, because Revit keeps them for the view itself or they point at another view: " + counted(leftOut) + ".";
+    // ---- SAME IN BOTH CARDS: end
+
+    ElementId shownBefore = null;
+    try { if (doc.ActiveView != null) shownBefore = doc.ActiveView.Id; } catch { }
+    var madeHere = new HashSet<ElementId>();
 
     foreach (var view in wanted)
     {
@@ -241,102 +364,32 @@ else
             continue;
         }
 
-        // The contents, for the kinds that HAVE drawn content. Without this
-        // second copy the view arrives empty and the transfer looks done.
-        int drawnThere = 0;
-        int drawnHere = 0;
-        bool countedHere = false;
-        string handedOver = "nothing drawn in it";
-        var leftOfThis = new Dictionary<string, int>();
         if (drawnKind)
         {
-            var contents = new List<ElementId>();
-            try
-            {
-                var kindsThere = new Dictionary<string, int>();
-                foreach (var element in drawnIn(source, view, leftOfThis))
-                {
-                    contents.Add(element.Id);
-                    string what = element.Category != null ? element.Category.Name : element.GetType().Name;
-                    int before;
-                    kindsThere.TryGetValue(what, out before);
-                    kindsThere[what] = before + 1;
-                }
-                if (contents.Count > 0) handedOver = counted(kindsThere);
-            }
-            catch (Exception ex)
+            string wrong;
+            try { wrong = bringDrawn(view, landed, true); }
+            catch { try { moving.RollBack(); } catch { } throw; }
+            if (wrong != null)
             {
                 moving.RollBack();
-                clashed.Add(name + " (its contents could not be read, so no empty view was left: " + ex.Message + ")");
+                clashed.Add(name + " (" + wrong + ")");
                 continue;
             }
-            drawnThere = contents.Count;
-
-            if (contents.Count > 0)
-            {
-                try
-                {
-                    ElementTransformUtils.CopyElements(
-                        view, contents, landed, Transform.Identity, options);
-                }
-                catch (Exception ex)
-                {
-                    moving.RollBack();
-                    clashed.Add(name + " (its contents were refused, so no empty view was left: " + ex.Message + ")");
-                    continue;
-                }
-            }
-
-            // A model Revit could not rebuild is not read or changed after it:
-            // this ends the whole call, which is then rolled back.
-            try { doc.Regenerate(); }
-            catch { try { moving.RollBack(); } catch { } throw; }
         }
-
-        // ONE VIEW ASKED FOR IS ONE VIEW HERE. A view template that came along
-        // with its view, or a schedule another one needs, is no second copy and
-        // is named; a second DRAWN view is a copy nobody asked for.
-        var newHere = new List<ElementId>();
-        var second = new List<string>();
-        var alongside = new List<string>();
-        foreach (var element in new FilteredElementCollector(doc).OfClass(typeof(View)))
+        else
         {
-            if (viewsHere.Contains(element.Id)) continue;
-            newHere.Add(element.Id);
-            var extra = element as View;
-            if (extra == null || extra.Id == landed.Id) continue;
-            if (drawnKind && !extra.IsTemplate) second.Add("'" + extra.Name + "'");
-            else alongside.Add("'" + extra.Name + "'" + (extra.IsTemplate ? " (a view template)" : ""));
-        }
-        if (second.Count > 0)
-        {
-            moving.RollBack();
-            clashed.Add(name + " (taken back, nothing of it is left: the copy brought " + second.Count +
-                        " more view(s), " + string.Join(", ", second.ToArray()) + ", with " + handedOver + ")");
-            continue;
+            // A schedule or a template can bring another one it needs.
+            alongside.Clear();
+            foreach (var extra in newViewsHere())
+                if (extra.Id != landed.Id) alongside.Add("'" + extra.Name + "'" + (extra.IsTemplate ? " (a view template)" : ""));
         }
 
         string nameHere = name;
         try { nameHere = landed.Name ?? name; } catch { }
 
-        if (drawnKind)
-        {
-            try
-            {
-                drawnHere = drawnIn(doc, landed, new Dictionary<string, int>()).Count;
-                countedHere = true;
-            }
-            catch { countedHere = false; }
-        }
-
         moving.Commit();
-        foreach (var id in newHere) viewsHere.Add(id);
-        foreach (var pair in leftOfThis)
-        {
-            int before;
-            leftOut.TryGetValue(pair.Key, out before);
-            leftOut[pair.Key] = before + pair.Value;
-        }
+        settle();
+        madeHere.Add(landed.Id);
 
         // THE NAME IT HAS HERE. Revit never overwrites a view: a name already
         // used gets a number, and the copy is a second one.
@@ -351,19 +404,15 @@ else
 
         if (drawnKind)
         {
-            if (!countedHere)
-                findings.Add("'" + nameHere + "': what is drawn in it could not be read back. '" + source.Title +
-                             "' shows " + drawnThere + " element(s) in it - open both and look.");
-            else if (drawnHere < drawnThere)
+            if (drawnHere < drawnThere)
             {
                 weakened.Add(nameHere + " (" + drawnHere + " of " + drawnThere +
                              " drawn elements - open both and look)");
                 continue;
             }
-            else
-                findings.Add("'" + nameHere + "': " + drawnHere + " of " + drawnThere + " drawn element(s) read back" +
-                             (drawnHere > drawnThere ? " - more than the source shows, so look before keeping." :
-                              drawnThere == 0 ? " - it is empty in '" + source.Title + "' too." : "."));
+            findings.Add("'" + nameHere + "': " + drawnHere + " of " + drawnThere + " drawn element(s) read back" +
+                         (drawnHere > drawnThere ? " - more reference planes than the source shows." :
+                          drawnThere == 0 ? " - it is empty in '" + source.Title + "' too." : "."));
         }
 
         // A VIEW TEMPLATE'S VALUE IS THE FILTERS IT CARRIES, and they are
@@ -401,7 +450,12 @@ else
         copied.Add(nameHere);
     }
 
-    if (leftOut.Count > 0)
-        findings.Add("Not copied, because Revit keeps them for the view itself or they point at another view: " +
-                     counted(leftOut) + ".");
+    if (leftOut.Count > 0) findings.Add(leftBehind());
+    try
+    {
+        var shown = doc.ActiveView;
+        if (shown != null && shown.Id != shownBefore && madeHere.Contains(shown.Id))
+            findings.Add("Revit now shows '" + shown.Name + "'.");
+    }
+    catch { }
 }
