@@ -30,6 +30,8 @@ WHAT IT HOLDS
 tests/test_outcome_line.py holds the same through the door and in the run record.
 """
 
+import ast
+import io
 import os
 import sys
 
@@ -39,8 +41,31 @@ sys.path.insert(0, os.path.join(ROOT, "mcp", "server"))
 sys.path.insert(0, os.path.join(ROOT, "mcp", "client"))
 
 import heron_fragment as HF                                       # noqa: E402
-import heron_server_core as CORE                                  # noqa: E402
 
+
+
+def the_rule_itself():
+    """
+    `kept_nothing` and what it calls, READ out of heron_server_core and not
+    imported: that file needs the MCP SDK, which CI's sweep does not install.
+    Taken by name with every name they use, so one that moves is a NameError
+    here and never a check that quietly judges nothing.
+    """
+    path = os.path.join(ROOT, "mcp", "server", "heron_server_core.py")
+    with io.open(path, encoding="utf-8") as handle:
+        tree = ast.parse(handle.read())
+    wanted = ("NOTHING_CHANGED", "REFUSED", "kept_nothing", "_by_its_results",
+              "_refused_beside_its_state")
+    body = [node for node in tree.body
+            if getattr(node, "name", None) in wanted
+            or (isinstance(node, ast.Assign)
+                and any(getattr(one, "id", None) in wanted for one in node.targets))]
+    names = {"os": os, "sys": sys}
+    exec(compile(ast.Module(body=body, type_ignores=[]), path, "exec"), names)
+    return names["kept_nothing"]
+
+
+KEPT_NOTHING = the_rule_itself()
 FAILURES = []
 UNSEEN = {"events": 0, "unreadable": 0, "witnessed": False, "total": 0}
 NO = "Revit refused it. Nothing was kept."
@@ -85,7 +110,7 @@ def card_checker():
 
 
 def word(provides, values, changes=None):
-    return CORE.kept_nothing({"changes": changes or UNSEEN, "provides": values}, provides)
+    return KEPT_NOTHING({"changes": changes or UNSEEN, "provides": values}, provides)
 
 
 def the_rule():
