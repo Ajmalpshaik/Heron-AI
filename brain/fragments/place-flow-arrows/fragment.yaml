@@ -31,8 +31,13 @@ capability: PLACE_FLOW_ARROWS
 # VERSION 6 (2026-12-27, row 5b-2489): every arrow at a point is looked at, so one
 # that points against the flow is named though a right one lies on it, and the
 # points that hold more than one are counted, the repeats named in `doubled`
-# (new). NOT RUN in Revit.
-version: 6
+# (new). Run on Revit 2024 the same day (Group UO, UO7); not a proof.
+# VERSION 7 (2026-12-27, row 5b-2490): ONLY WHAT THE VIEW SHOWS. Version 6 given
+# the ducts of a whole building laid the arrows of every level in the one plan. A
+# run the view does not show is left out and named in `notShown` (new); none
+# shown is refused. Two runs one above the other share one arrow, and the places
+# that hold more than one are counted as places. NOT RUN in Revit.
+version: 7
 source: OFFICIAL
 risk: MODIFY
 
@@ -107,6 +112,11 @@ contract:
       # VERSION 6. Arrows of this type that only repeat another at the same
       # point, pointing the same way. Left as they were, for the modeller to
       # delete.
+      role: accounting
+      type: IList<ElementId>
+    - name: notShown
+      # VERSION 7. Runs given that this view does not show - another level, cut
+      # away, hidden - so they take no arrow in it.
       role: accounting
       type: IList<ElementId>
     - name: noDirection

@@ -37,7 +37,22 @@ positive:
     expect: >
       arrows on the second run only; the first run's counted in `alreadyThere`
 
+  # VERSION 7 (2026-12-27, row 5b-2490). NOT RUN.
+  - given: every duct of a building of several levels, and the plan of one level
+    expect: >
+      arrows only on the ducts that plan shows, no place with two, and one finding
+      with how many runs are not shown, their ids in `notShown`
+  - given: two shown ducts one above the other, flowing the same way
+    expect: one arrow at a point they share, and a finding that it stands for both
+
 negative:
+  # VERSION 7 (2026-12-27, row 5b-2490). NOT RUN.
+  - given: ducts of one level only, and the plan of another
+    expect: "`refused` naming the view, placed 0, and 0 modified"
+  - given: two shown ducts one above the other, flowing opposite ways
+    expect: >
+      one arrow at a point they share, a finding with the id of the run left
+      without; the same call again places none and names nothing in `pointsAgainst`
   # VERSION 5 (2026-12-27, row 5b-2489). NOT RUN.
   - given: the same call twice in the same view
     expect: >

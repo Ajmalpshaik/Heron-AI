@@ -89,6 +89,11 @@ def main():
     check(len(text) < 16500 and more is not None and int(more.group(2)) == len(whole)
           and int(more.group(1)) == 134 - len(whole) and len(whole) > 5,
           "a list of JSON rows stops where a table does: %d shown" % len(whole))
+    for total, said in ((100, "the rest is in the run record: heron_run_record run=run-1"),
+                        (134, "the first 100 are in the run record: heron_run_record run=run-1")):
+        text = printed({"spaceRows": "%d item(s) [a, b, c, ...]" % total}, {},
+                       {"spaceRows": numbered(spaces)}, record="run-1")
+        check(said in text, "of %d rows, 100 sent, it says what the run record holds" % total)
 
     print("2. The whole reply")
     tables = dict(("table%d" % k, dict((str(i), "connector %d" % i) for i in range(2100))) for k in range(10))
@@ -149,9 +154,9 @@ def main():
             words = dict((name, "two words, %s" % given[name]) for name in want)
             check(kinds(source, card, words) == [], "%s: a value of more than one word is printed" % folder)
         script = ('string shape = "Duct";\nvar picked = chosen.Name;\nvar tool = "Place it as Line; then ask";\n'
-                  "int n = 3;\nWall wall = null;\n")
+                  "int n = 3;\nWall wall = null;\nvar said = given as string;\n")
         missing = os.path.join(ROOT, "brain", "fragments", "duplicate-views", "fragment.yaml")
-        check(kinds(script, missing, {"shape": "Duct", "picked": "Duct", "tool": "Line", "n": "3",
+        check(kinds(script, missing, {"shape": "Duct", "picked": "Duct", "tool": "Line", "n": "3", "said": "Duct",
                                       "other": "Duct", "wall": "Wall"}) == ["wall"],
               "a text that happens to be such a word is never taken for one")
     text = printed({"shape": "Duct"})

@@ -866,7 +866,10 @@ def _provides_lines(provides, entries=None, items=None, constants=None, units=No
                     count = max(list_size(data[name]) or 0, len(whole))
                     if printed < len(whole):
                         lines.append("    ... and %d more: the first %d of %d are shown, to keep this "
-                                     "reply short%s" % (count - printed, printed, count, rest_is))
+                                     "reply short%s" % (count - printed, printed, count, rest_is
+                                                        if not record or count == len(whole) else
+                                                        " - the first %d are in the run record: "
+                                                        "heron_run_record run=%s" % (len(whole), record)))
                     elif count > len(whole):
                         lines.append("    ... and %d more: the first %d of %d are shown."
                                      % (count - len(whole), len(whole), count))
@@ -1036,7 +1039,8 @@ def _only_kinds(source, card_path, provides):
             continue        # a text, whatever its last words are
         if is_thing(made.group(1)) or (made.group(1) == "var" and (
                 re.match(r"^%s\s*\.\s*\w+$" % re.escape(value), given)
-                or re.search(r"\bas\s+[A-Za-z_][\w.]*\s*(?::\s*null\s*)?$", given))):
+                or any(is_thing(cast) for cast in
+                       re.findall(r"\bas\s+([A-Za-z_][\w.]*)\s*(?::\s*null\s*)?$", given)))):
             out.append(name)
     return sorted(out)
 

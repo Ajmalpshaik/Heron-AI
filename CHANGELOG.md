@@ -113,9 +113,10 @@ Each is DRAFT and says so when it runs. What ran and what is owed is [Group UO](
   (#2195).
 - **Place Hosted Family**, **Place Accessory on Run**, **Place Flow Arrows**, **Place Reinforcement Symbols** and **Place Span Direction
   Symbols** change nothing when they place nothing. Flow Arrows says why a run took no arrow,
-  one end that knows the flow direction is enough, and a second run does not lay arrows on the first ones.
+  one end that knows the flow direction is enough, a second run does not lay arrows on the first ones,
+  and a duct the view does not show gets none.
 - **A reply has a limit.** Past about 60,000 characters its tables and lists share the room and say what was left out; what was found, refused
-  or failed is never cut. One long text of data shows its start and which tool reads it whole, and a single element is no longer printed
+  or failed is never cut, a card's long `report` aside. One long text of data shows its start and which tool reads it whole, and a single element is no longer printed
   as its class (#2388).
 
 ### Create Similar and two rebar tools, 27 December 2026 (only partly run in Revit)

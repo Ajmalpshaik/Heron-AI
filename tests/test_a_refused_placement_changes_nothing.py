@@ -113,15 +113,28 @@ check(in_order(text, "if(waysIn>1||waysOut>1){endsDisagree++;noDirection.Add(ele
 print("place-flow-arrows, never doubled (5b-2489)")
 check(in_order(text, "there.OwnerViewId!=view.Id", "there.Symbol.Id!=arrow.Id", "standing.Add(at);", "foreach(varelementinelements)"),
       "the arrows of this type the view holds are read before any is placed")
-check(in_order(text, "if(same>0){alreadyThere++;continue;}", "arrow.Activate();", "NewFamilyInstance(point,arrow,"),
+check(in_order(text, "if(first>=0){", "alreadyThere++;continue;}", "arrow.Activate();", "NewFamilyInstance(point,arrow,"),
       "one already at the point is left before anything is changed")
-check(in_order(text, "pointsAgainst.Add(standingIds[k]);", "if(against>0)continue;", "arrow.Activate();")
+check(in_order(text, "if(facing.Count>0){blocked.Add(", "continue;}", "arrow.Activate();", "pointsAgainst.Add(standingIds[k]);")
       and "arealreadythere" in text, "one that points against the flow is named, never covered")
-look = text[text.find("for(intk=0;k<standing.Count;k++)"):text.find("if(same>0)")]
-check("agrees<-0.99" in look and "break;" not in look,
+look = text[text.find("for(intk=0;k<standing.Count;k++)"):text.find("if(first>=0)")]
+check("if(agrees<0)facing.Add(k);" in look and "break;" not in look,
       "every arrow at the point is looked at, so a right one never hides a turned one")
-check("if(same+against>1)crowded++;" in look and "doubled.Add(standingIds[k])" in look
-      and "point(s)holdmorethanonearrow" in text, "points that hold more than one are counted, the repeats named")
+check("doubled.Add(standingIds[k])" in look, "the repeats are named")
+
+print("place-flow-arrows, only what the view shows (5b-2490)")
+check(in_order(text, "newFilteredElementCollector(doc,view.Id)", "foreach(varelementinelements)",
+               "if(!listed.Contains(element.Id)){notShown.Add(element.Id);continue;}", "arrow.Activate();"),
+      "a run the view does not show is left out before anything is changed")
+check(in_order(text, "if(shown==0&&notShown.Count>0)refused=", "elseif(notShown.Count>0)findings.Add(notShown.Count+"),
+      "none shown is refused; some not shown is one counted finding")
+check(in_order(text, "placed++;", "right.Add(standing.Count);", "standing.Add(point);", "standingWays.Add(flat);",
+               "standingIds.Add(instance.Id);"), "an arrow just placed counts as standing for the next run")
+check("varcrowded=newHashSet<int>();" in text and "if(here>1)crowded.Add(lowest);" in look
+      and "crowded.Count+" in text and "place(s)inthisviewholdmorethanonearrow" in text,
+      "a place with more than one arrow is counted once, however many runs pass it")
+check("if(!right.Contains(k))pointsAgainst.Add(standingIds[k]);" in text,
+      "an arrow right for one run is not called wrong for the run over it that goes the other way")
 check("!asked.Add(element.Id)" in text, "a run given twice is taken once")
 text = code("place-accessory-on-run")
 ready = "if(!accessorySymbol.IsActive){accessorySymbol.Activate();doc.Regenerate();}"
