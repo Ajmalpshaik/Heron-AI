@@ -516,3 +516,14 @@ utterances:
   # reached EXPORT_PARAMETERS_TO_CSV. A second line saying "pick" or "show me"
   # was tried and taken back: it drew "set the Comments of ..." here.
   - which elements have this in their Comments
+  # ADDED 2026-12-27, row 5b-2402 (issue #2320): without the quoted text,
+  # picking the walls or the pipes with some Comments reached ATTACH_WALLS and
+  # CAP_OPEN_PIPE_ENDS, both writes. The first two bring them here. Alone they
+  # sent a grid line picked by its name to MOVE_CURTAIN_GRID_LINE, a write, and
+  # drew "set the Comments of ..." and a type's own comments here, so the grid
+  # line and the level below, and the last line of WRITE_ELEMENT_PARAMETERS, go
+  # with them. Each was taken out in turn: a right answer was lost every time.
+  - pick the pipes with this in the Comments
+  - pick the walls and pipes by their Comments
+  - pick the grid line with this number
+  - select one level by its name

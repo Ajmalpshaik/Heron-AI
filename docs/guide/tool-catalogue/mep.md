@@ -1515,7 +1515,7 @@ Other ways to ask: *"add a fabrication elbow from the Copper Plumbing service"*
 
 **What it does:** what system are these on - name, type and abbreviation.
 
-The system each element belongs to: the system name, the system type, and the abbreviation that ends up on the tag. **The system NAME and the system TYPE are different things and a modeller says "system" for both.** The type is Supply Air or Domestic Cold Water — the classification. The name is `SA 1` — the particular run. Two ducts can share a type and be on entirely separate systems, which is exactly the case somebody is checking when they ask. **An element with no system is a finding, not a blank.** A duct on no system is usually a duct that is not actually connected — which is the same defect `TRACE_CONNECTIVITY` exists for, arrived at from the data side rather than the geometry side. It is named, never left out.
+The system each element belongs to: the system name, the system type, and the abbreviation that ends up on the tag. The name and the type are two things, and a modeller says "system" for both: the type is Supply Air or Domestic Cold Water, the name is SA 1, one particular run. Two ducts can share a type and be on two different systems. An element on no system is listed apart: it is usually a duct or a pipe that is not connected. It only reads.
 
 | | |
 |---|---|

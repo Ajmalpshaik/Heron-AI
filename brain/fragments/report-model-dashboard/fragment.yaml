@@ -80,30 +80,37 @@ risk: READ
 # was counted on no level. Every other count is version 4's. Still DRAFT,
 # until Group OQ and the version 5 cases are run (D-30).
 purpose: >
-  Reads the open project once and counts what it holds, part by part, for the
-  Heron Companion's Model Dashboard: the placed model elements by category,
-  by level and by workset, and those on no level; the warnings grouped by
-  what they say, errors first; the views by type, which are on a sheet and
-  which have no view template; the sheets, the empty ones and the
-  placeholders; the loaded and in-place families and those with nothing
-  placed; the model and detail group types and the unused ones; each Revit
-  link file, loaded and pinned or not; the CAD files, linked or imported; and
-  the rooms and Spaces that are not placed or have no area. Given parameter
-  names, it also counts, per category, the elements where each one is filled
-  in, left empty, or not there at all. Given breakdowns, it groups the
-  elements of the categories each names for the Companion's boards, with a
-  total where one is asked.
+  Reads the open project once and counts what it holds, part by part: all the
+  placed model elements by category, by level and by workset, and those on no
+  level; the warnings grouped by what they say, errors first; the views by type,
+  which are on a sheet and which have no view template; the sheets, the empty
+  ones and the placeholders; the loaded and in-place families and those with
+  nothing placed; the model and detail group types and the unused ones; each
+  Revit link file, loaded and pinned or not; the CAD files, linked or imported;
+  and the rooms and Spaces that are not placed or have no area. Given parameter
+  names, it also counts, per category, the elements where each one is filled in,
+  left empty, or not there at all. Given breakdowns, it groups the elements of
+  the categories each names for the Companion's boards, with a total where one
+  is asked.
 
-  **Counts, never a verdict.** Nothing here calls a model clean, healthy or
+  Counts, never a verdict: nothing here calls a model clean, healthy or
   compliant, and there is no score. A part it could not read is said, never
-  shown as zero.
+  shown as zero. It changes nothing. A family document is not a project: only
+  its title is read.
 
-  **It changes nothing.** A family document is not a project: only its title
-  is read and every part says so.
-
-  **Why one string.** A fragment's list output reaches the caller as its first
-  three names (FRAGMENT-ISSUES 5b-195), so the dashboard crosses as one JSON
-  string, `dashboardJson`, format 1, as REPORT_SPACE_ENVELOPE's take-off does.
+# THE PURPOSE WAS CUT ON 2026-12-27 (issue #2147): the elements of the whole
+# model counted by category still reached FILTER_ELEMENTS_BY_CATEGORY, which
+# hands back the elements of the categories named. What left it, word for word:
+#
+#   "part by part, for the Heron Companion's Model Dashboard: the placed model
+#   elements by category"
+#
+#   "**It changes nothing.** A family document is not a project: only its title
+#   is read and every part says so."
+#
+#   "**Why one string.** A fragment's list output reaches the caller as its first
+#   three names (FRAGMENT-ISSUES 5b-195), so the dashboard crosses as one JSON
+#   string, `dashboardJson`, format 1, as REPORT_SPACE_ENVELOPE's take-off does."
 
 # THE SHAPE OF dashboardJson, FORMAT 1 - read by brain/heron_model_dashboard.py,
 # which is the other half of this contract. Element ids are digit strings.
@@ -496,3 +503,5 @@ utterances:
   - count everything in the model by category
   - what does this model contain
   - the element count of each category
+  # ADDED 2026-12-27 (issue #2147), with the shorter purpose above.
+  - count all the elements, category by category
