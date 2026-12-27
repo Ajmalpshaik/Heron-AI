@@ -3,7 +3,8 @@
 // scope; leaves `findings`, `blocked`, `unreadable`, `linksSearched` and
 // `linkedMatches` behind.
 //
-// READ ONLY. Opens no transaction and needs none. Clearances are internal FEET.
+// READ ONLY. Opens no transaction and needs none. The four clearances arrive in
+// MILLIMETRES and are divided below.
 //
 // THE ZONE IS DIRECTIONAL AND THAT IS THE WHOLE POINT. An air handling unit
 // needs a metre and a half in FRONT for coil withdrawal and 200 mm behind. A

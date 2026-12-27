@@ -30,7 +30,8 @@
 // version 2 serves all three. SLOPE_ROOF_EDGES still slopes a roof; nothing
 // here sets a pitch.
 //
-// ASSUMES AN OPEN TRANSACTION (Golden Rule 16). Lengths are internal FEET.
+// ASSUMES AN OPEN TRANSACTION (Golden Rule 16). The outline and
+// `heightAboveLevel` arrive in MILLIMETRES and are divided below.
 //
 // ===========================================================================
 // THE CREATION CALL IS DIFFERENT AT EACH END OF THE RANGE.

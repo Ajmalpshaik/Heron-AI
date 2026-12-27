@@ -42,7 +42,7 @@
 // share it". Six are named, all are counted, and the rest are given as a number.
 //
 // NESTED LINKS ARE NOT READ, AND THE ANSWER COUNTS THEM - see
-// SELECT_BY_CATEGORY_NAME, which carries the same rule. Only model elements
+// FILTER_ELEMENTS_BY_CATEGORY, which carries the same rule. Only model elements
 // are read from a link, never its views or sheets.
 
 var findings = new List<string>();

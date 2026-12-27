@@ -26,7 +26,7 @@ semantic-identity: "insert drafting views or legends from a Revit file on disk t
 #   COPY_ELEMENTS_BETWEEN_DOCUMENTS  model elements, by
 #     category or id, from an open document or a link; view-specific ones
 #     only as a family's labels. Not a file on disk, not a view's 2D content.
-#   DUPLICATE_VIEWS, CREATE_DRAFTING_VIEW, CREATE_LEGEND_VIEW  inside one
+#   DUPLICATE_VIEWS (a legend as well), CREATE_DRAFTING_VIEW  inside one
 #     model.
 #   COMPARE_MODELS, UPGRADE_FAMILY_FILES  the two cards that open a file on
 #     disk and close it again. UPGRADE_FAMILY_FILES' proof (2026-09-11) opened

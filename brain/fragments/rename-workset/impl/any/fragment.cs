@@ -3,7 +3,7 @@
 // ASSUMES AN OPEN TRANSACTION (Golden Rule 16).
 //
 // A WORKSET IS NOT AN ELEMENT. It lives in the workset table, not in the model,
-// which is why RENAME_ELEMENTS cannot reach it.
+// which is why EDIT_TEXT_VALUES cannot reach it.
 //
 // DELETING A WORKSET IS ABSENT FROM REVIT 2020 AND PRESENT FROM 2024 - read off
 // both reference assemblies, not assumed. So the delete call is reached BY
