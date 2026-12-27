@@ -138,7 +138,7 @@ purpose: |
   5. ROOM TAGS, one level at a time.
      -> FILTER_ELEMENTS_BY_CATEGORY (DRAFT) with category=Rooms and that
         levelId, then
-     -> TAG_ELEMENTS_IN_VIEW (PROVEN) in that level's plan with tagTypeId
+     -> TAG_ELEMENTS_IN_VIEW (DRAFT) in that level's plan with tagTypeId
         the room tag type named ("Room Tag With Area"), expect_from naming
         the filter. It tags rooms with Revit's own room tag, never an
         ordinary element tag.
@@ -150,7 +150,7 @@ purpose: |
   7. DOOR TAGS, one level at a time.
      -> FILTER_ELEMENTS_BY_CATEGORY (DRAFT) with category=Doors and that
         levelId, then
-     -> TAG_ELEMENTS_IN_VIEW (PROVEN) in that level's plan with
+     -> TAG_ELEMENTS_IN_VIEW (DRAFT) in that level's plan with
         tagTypeHintId the door tag type, tagTypeId=none, leader=none,
         minLengthMm=0 and leaderOffsetMm=0, expect_from naming the filter.
      * It reads the plan's own tags and never stacks a second on a door

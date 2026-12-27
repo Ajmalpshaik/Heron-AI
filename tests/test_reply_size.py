@@ -405,8 +405,8 @@ def formatter_and_measurement():
     check("System.Func" not in text and "Fire Protection Wet" not in text
           and "0.3048" not in text,
           "and none of their values is printed")
-    check("each holds code rather than data" in text and "3101, 3102" in text,
-          "onPlanes prints its keys, not a .NET type's name six times")
+    check(code_line and "onPlanes" in code_line[0] and "3101: " not in text,
+          "onPlanes, which holds a .NET type's name six times and nothing else, is on it too")
     check(text.count(ROWS_AFTER[0]) == 1,
           "the read-back is printed once - under connectorReport - not three times")
     check("[word for word connectorReport, printed in this reply]" in text,

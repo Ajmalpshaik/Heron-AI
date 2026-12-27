@@ -298,3 +298,24 @@ positive_version_11:
       three walls with one of them handed in twice, parameterName Comments
     expect: >
       written 3. Version 10 said 4
+
+# VERSION 12 (row 5b-2438). NOT RUN in Revit. Every Cross-Section here was rolled
+# back on version 11, with Revit's words about a tapered cross-section.
+positive_version_12:
+  - given: >
+      one ordinary basic wall whose type has no layer of variable thickness,
+      parameterName "Cross-Section", value "Slanted"
+    expect: >
+      written 1, Properties shows Cross-Section = Slanted, and Revit says
+      nothing about a tapered cross-section
+  - given: the same wall, parameterName "Location Line", value "Core Centerline"
+    expect: written 1, as on version 11
+negative_version_12:
+  - given: the same wall, parameterName "Cross-Section", value "sloping"
+    expect: >
+      written 0, refused naming the choices, and Cross-Section and the wall as
+      they were
+  - given: the same wall, parameterName "Cross-Section", value "Tapered"
+    expect: >
+      refused in Revit's own words, that the wall's type is not compatible with
+      the tapered cross-section, and nothing changed

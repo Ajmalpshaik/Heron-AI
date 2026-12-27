@@ -2111,6 +2111,10 @@ Step 6 is finished, and not before. At that point:
 
 **Its own file:** [`needs-checking/group-uj.md`](needs-checking/group-uj.md)
 
+## Group UK - what a run on Revit 2024 found on 2026-12-27, repaired - PARTLY RUN ON REVIT 2024 (2026-12-27)
+
+**Its own file:** [`needs-checking/group-uk.md`](needs-checking/group-uk.md)
+
 ## Group UM - answers that did not say what happened, and a material swap that lost the core, repaired on 2026-12-27 - PARTLY RUN ON REVIT 2024 (2026-12-27)
 
 **Its own file:** [`needs-checking/group-um.md`](needs-checking/group-um.md)
