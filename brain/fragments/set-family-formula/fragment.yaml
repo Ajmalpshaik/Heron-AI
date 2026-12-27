@@ -87,9 +87,8 @@ purpose: >
   formula, a semicolon between - "Neck Top = Height + Neck Depth; Neck Width =
   Width - 100 mm; Body Depth =", nothing after the equals sign clearing that one.
   All or nothing: one name that is wrong, or one formula Revit refuses, and none
-  is kept, the bad one named. Each is set after the ones it uses, and one Revit
-  refuses is tried again after the others. Every formula that uses one of them is
-  then worked out again and read back.
+  is kept, the bad one named. Each is set after the ones it uses, and what uses it
+  is worked out again.
 
   **A FORMULA NEEDS A TYPE TO HOLD ITS RESULT.** A new family has no type, and
   Revit refuses a formula there with "There is no valid family type" - reported
