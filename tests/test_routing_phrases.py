@@ -338,10 +338,10 @@ CHANGES = [
     ("put a freeform bar along this arc in the wall", "PLACE_FREE_FORM_REBAR",
      "issue #2228: no tool placed one"),
     # Right on main too, and held beside them.
-    ("put a second set 3 metres over", "COPY_ELEMENTS",
-     "issue #2230: a copy by a distance stays a copy"),
-    ("sketch a rebar along this line in the wall", "PLACE_REBAR",
-     "issue #2228: a bar in a plane stays PLACE_REBAR's"),
+    ("copy these walls onto the selected levels", "COPY_ELEMENTS",
+     "issue #2230: a copy onto levels stays a copy"),
+    ("divide this toposolid along this outline", "EDIT_TOPOSOLID",
+     "beside CREATE_FLOOR's new line about an outline"),
 ]
 
 _WORDS = "2026-12-26: a read on main b508d5c6, a write once the write beside it was reworded"
