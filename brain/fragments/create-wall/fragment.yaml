@@ -334,3 +334,8 @@ utterances:
   # ADDED 2026-12-27 (issue #2173, version 5).
   - draw a wall here and leave its ends not joined
   - create a wall that stops against a curtain wall
+  # ADDED 2026-12-27: a wall type by name and a level in one sentence reached
+  # SELECT_BY_PARAMETER_VALUE, a read, this card fifth. The general line brings
+  # it third; the sentence itself is declared, so it is found word for word.
+  - make walls of a named wall type on this level
+  - make walls with type Generic 200 on the ground level
