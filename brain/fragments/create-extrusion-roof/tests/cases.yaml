@@ -88,10 +88,10 @@ negative:
       the first positive's values with a profile that crosses itself, "0,0;
       6000,2000; 6000,0; 0,2000"
     expect: >
-      Revit refuses it and the call throws "Revit refused the roof profile on
-      a reference plane drawn along grid A ...: <Revit's words> NOTHING from
-      this call was kept."; neither roof nor plane in the model after. A roof
-      made from it is a finding for the author, never a pass
+      VERSION 3 (2026-12-27, NOT RUN): refused "The profile crosses itself: edge
+      1, from 0,0 to 6000,2000, crosses edge 3, from 6000,0 to 0,2000 ...
+      NOTHING WAS MADE."; no roof and no plane drawn. On version 2 Revit 2024
+      took it and made a roof whose slabs cross
 
   - given: a family open in front, any values
     expect: refused naming CREATE_FAMILY_FORMS, nothing made

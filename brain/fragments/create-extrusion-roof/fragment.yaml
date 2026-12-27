@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-ELE-010
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -65,7 +65,11 @@ capability: CREATE_EXTRUSION_ROOF
 # PROVEN AGAIN 2026-11-26: OU22 run as written on Revit 2020 (a fresh copy of the
 # MEP sample P1102 MEP is), (a) and (b), and the new proof signed by Ajmal PS on his
 # word; `proof-held` lifted. The proof below is that run's.
-version: 2
+# VERSION 3 (2026-12-27) - A PROFILE THAT CROSSES ITSELF IS REFUSED, naming the
+# two edges. Revit 2024 took "0,0; 6000,2000; 6000,0; 0,2000" and made a roof
+# whose slabs cross, where the card counted on Revit to refuse it. Straight edges
+# only; an arc that crosses is still left to Revit. The C# moved, so DRAFT.
+version: 3
 source: OFFICIAL
 risk: MODIFY
 
@@ -160,6 +164,11 @@ contract:
       type: string
     - name: findings
       type: IList<string>
+
+proof-held: >
+  the proof below is version 2's and is kept as the record. Version 3 refuses a
+  profile that crosses itself, so its C# moved. It is DRAFT until that refusal and
+  a good profile are run in Revit (D-30).
 
 proof:
   date: '2026-11-26'

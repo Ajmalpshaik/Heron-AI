@@ -43,9 +43,9 @@
 // north), and the report says which side it went.
 //
 // REVIT'S OWN REFUSAL IS REPORTED, NEVER SWALLOWED. A profile Revit will not
-// extrude - one that crosses itself - throws with Revit's own words, the host
-// rolls the whole call back and nothing is kept, the plane drawn along a grid
-// included.
+// extrude throws with Revit's own words, the host rolls the whole call back and
+// nothing is kept, the plane drawn along a grid included. Straight edges that
+// cross are refused here first: Revit 2024 takes them (version 3).
 //
 // READ BACK. The new roof's type, level, Extrusion Start and End, its
 // profile's edge count and the height of its top above the level are read off
@@ -196,6 +196,29 @@ for (var i = 0; problem == null && i + 1 < points.Count; i++)
 if (problem == null && apart(points[0], points[points.Count - 1]) <= shortest)
     problem = "The profile ends where it starts, at " + said(points[0]) + ". A roof by extrusion is sketched as an "
         + "OPEN line - Revit refuses a closed one. Leave off the last point.";
+
+// VERSION 3 (2026-12-27): Revit 2024 TOOK a profile that crosses itself and made a
+// roof whose slabs cross, so it is refused here, naming the two edges.
+// ---- RUN ALONE: begin (tests/test_wall_floor_room_tools.py)
+// True when the straight edges a-b and c-d cross, each one's ends more than
+// `clear` off the other's line. Edges that only touch are not crossing.
+Func<double[], double[], double[], double[], double, bool> crosses = (a, b, c, d, clear) =>
+{
+    Func<double[], double[], double[], double> off = (p, q, r) =>
+        ((q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]))
+        / Math.Sqrt((q[0] - p[0]) * (q[0] - p[0]) + (q[1] - p[1]) * (q[1] - p[1]));
+    Func<double, double, bool> bothSides = (x, y) => (x > clear && y < -clear) || (x < -clear && y > clear);
+    return bothSides(off(a, b, c), off(a, b, d)) && bothSides(off(c, d, a), off(c, d, b));
+};
+// ---- RUN ALONE: end
+// Straight edges only: whether an arc crosses is left to Revit.
+for (var i = 0; problem == null && i + 1 < points.Count; i++)
+    for (var j = i + 2; problem == null && j + 1 < points.Count; j++)
+        if (through[i] == null && through[j] == null
+            && crosses(points[i], points[i + 1], points[j], points[j + 1], halfMillimetre))
+            problem = "The profile crosses itself: edge " + (i + 1) + ", from " + said(points[i]) + " to "
+                + said(points[i + 1]) + ", crosses edge " + (j + 1) + ", from " + said(points[j]) + " to "
+                + said(points[j + 1]) + ". A roof profile is one line that never crosses itself.";
 
 // ---- what was named ---------------------------------------------------------
 

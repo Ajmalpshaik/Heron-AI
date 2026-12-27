@@ -378,6 +378,16 @@ for said, wanted, shows in [
     case("create-reference-view", "", 'plainWords("%s")' % said, wanted, "create-reference-view: " + shows)
 
 
+# A roof by extrusion: Revit 2024 took a profile that crosses itself.
+for four, wanted, shows in [
+        ("0,0; 6000,2000; 6000,0; 0,2000", "True", "the first and last edges of 0,0; 6000,2000; 6000,0; 0,2000 cross"),
+        ("0,0; 6000,2000; 12000,0; 18000,2000", "False", "two slopes side by side do not"),
+        ("0,0; 6000,0; 3000,0; 3000,2000", "False", "an edge that only touches another is left to Revit"),
+        ("0,0; 6000,0; 7000,-1000; 7000,1000", "False", "nor one that would cross only if it were longer")]:
+    case("create-extrusion-roof", "", "crosses(%s, 0.5).ToString()" % ", ".join(
+        "new double[] { %s }" % at.strip() for at in four.split(";")), wanted, "create-extrusion-roof: " + shows)
+
+
 def program():
     lines = ["using System;", "using System.Collections.Generic;", "using System.Linq;", "using System.Text;",
              "static class Run {", "static System.Globalization.CultureInfo inv = "
@@ -452,6 +462,15 @@ def as_text():
           "the id is matched as text; none is built from a number (D-05)")
     check("has not been checked" not in cs.replace("\"\n            + \"", ""),
           "a wall along an arc is no longer refused unchecked")
+
+    print("CREATE_EXTRUSION_ROOF and CREATE_EDGE_SWEEPS")
+    held_back("create-extrusion-roof", 3)
+    cs = code("create-extrusion-roof")
+    before(cs, "The profile crosses itself: edge ", "drawn = doc.Create.NewReferencePlane(",
+           "a profile that crosses itself is refused, naming both edges, before a plane is drawn")
+    card = held_back("create-edge-sweeps", 3)
+    check("- name: refused" in card and "var refused = refusal;" in code("create-edge-sweeps"),
+          "a type name the project has not got is said as a refusal")
 
     print("REPLACE_MATERIAL (#2187)")
     held_back("disallow-join", 4)

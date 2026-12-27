@@ -291,6 +291,15 @@ def a_wrong_name_is_refused():
           "NOTHING CHANGED on Revit 2024, 2026-12-27)")
     check(word(provides, dict(no, refused="")) == "NOTHING CHANGED",
           "REPLACE_MATERIAL, a material nothing uses: NOTHING CHANGED, as before")
+    card = next(f for f in found.values() if f.data.get("capability") == "CREATE_EDGE_SWEEPS")
+    provides = [p for p in card.provides() if p.get("name")]
+    no = dict((p["name"], nothing_of(p.get("type"))) for p in provides)
+    no.update(report="No fascia type is named so. NOTHING WAS MADE.", findings=filled("IList<string>"))
+    check(word(provides, dict(no, refused=no["report"])) == "REFUSED",
+          "CREATE_EDGE_SWEEPS, a type name the project has not got: REFUSED (seen as "
+          "NOTHING CHANGED on Revit 2024, 2026-12-27)")
+    check(word(provides, no) == "NOTHING CHANGED",
+          "CREATE_EDGE_SWEEPS, a wall handed in for a fascia: NOTHING CHANGED, as before")
 
 
 def main():
