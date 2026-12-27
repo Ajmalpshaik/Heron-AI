@@ -44,4 +44,24 @@ reported to the one that wrote this page, which had none. A row not named here d
 | TZ7 | Not run: the model has no energy model, and the reply says so | all of it |
 | TZ8 | **Part, PASS** on 2024. STL and OBJ written; STEP refused by name; a name already there refused | the two files opened; STEP on Revit 2025 |
 
+### Run on Revit 2024, 2026-12-27 (evening)
+
+Cards from main `dba1e2284`, on a scratch project, changes kept in it. Run by the session that had Revit open and
+written up by one that had none, from its replies. **No run here is a proof: nothing is signed or promoted.** A row
+not named here did not run.
+
+| ID | Result | Left |
+|---|---|---|
+| TZ1 | **Part, PASS.** `set-link-display` v1: By Linked View with no linked view named, with a view the link has not got, and a word it does not know, each REFUSED; By Host View on a view already so read NOTHING CHANGED | By Linked View itself (the link had no plan); the row's own negative, a template that holds the links; the dialog look |
+| TZ2 | **Part, PASS.** `edit-panel-schedule` v1: a spare on an empty slot and spaces on 2 to 4, kept; a slot in use and a word it does not know REFUSED, nothing changed. What removing and moving did is being repaired in another session and is not written here | moving a real circuit - the panel had no distribution system; the schedule look |
+
 Nothing here signs or promotes anything.
+
+### Later run on Revit 2024, 2026-12-27 (fifth batch)
+
+Main `831bc8597` unless a row names another head, a scratch project, by hand through Heron. No proof:
+nothing is signed or promoted. A row not named here did not run.
+
+| ID | Result | Left |
+|---|---|---|
+| TZ1 | **Part, PASS**, the positive: By Linked View and back By Host View, each naming what it was; *nope* refused | the template negative; the dialog |

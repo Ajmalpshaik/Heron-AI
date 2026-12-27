@@ -37,7 +37,7 @@ below is trusted. Its rows are not repeated here. Each tool's full cases are in 
 | **UC9** | **The undo words**: *Ask to Keep* on, *Ask to Delete* off, delete a view and keep it. Then save a model with a run that changes nothing, and export a sheet | The first reply says Undo may not bring the view back; the other two offer no Ctrl+Z. **Must refuse or stay silent:** the same delete as a dry run leaves the view there; a preview never says its change was kept. |
 | | *What a shared model or a file could lose* | |
 | **UC10** | **A region picture in a shared model** (#2169, #2209). A workshared sample or copy: press *Relinquish All Mine*, then `revit_view_image` of a small region that a grid crosses. Look at who owns that grid, and any dimension or mark that was hidden | The grid is left out and named with the shared-model reason; *Relinquish All Mine* finds nothing borrowed; the modeller's own view is unchanged. **Must refuse or stay silent:** a region round ids that do not exist: refused, and nothing is borrowed. |
-| **UC11** | **A family from an older release**, opened in the background with nothing changed: ask for save and close (row 5b-2266 and beside it). Then one with a real change | The changed one saves and closes. **Must refuse or stay silent:** the unchanged one says *NOT SAVED*: the file is still the old release and its window stays open. |
+| ~~**UC11**~~ | **A family from an older release**, opened in the background with nothing changed: ask for save and close (row 5b-2266 and beside it). Then one with a real change | The changed one saves and closes. **Must refuse or stay silent:** the unchanged one says *NOT SAVED*: the file is still the old release and its window stays open. |
 | **UC12** | **Rename Workset** version 3, please first among the writers: rename to a free name | `renamed` is true. **If it says refused although the name changed, the fix is wrong**: write it in [row 5b-2341](../fragment-issues/row-5b-2341.md). **Must refuse or stay silent:** a name already used. |
 | **UC13** | **Transfer tools** (views, materials, line styles, view filters, object styles) between two scratch projects: a legend with contents; a clash; object styles where the source has no material | The legend arrives with its contents; the missing material is said and the one here is kept. **Must refuse or stay silent:** a refused item says *NOT a name clash* with Revit's words, and no empty view is left. |
 | | *Heron keeps the switches (D-253, Proposed, and D-254, accepted 2026-12-27)* | |
@@ -52,16 +52,16 @@ below is trusted. Its rows are not repeated here. Each tool's full cases are in 
 | **UC22** | Run `open-render-dialog` in a Revit where a press of **Heron** brought Changes back | It works as before. |
 | | *Making and changing tools* | |
 | **UC23** | **Place Adaptive Components** version 2: two groups of points, one good and one Revit will not take | One instance; the element count rises by one; the refused group is named with Revit's reason. **Must refuse or stay silent:** only the bad group: nothing is left behind. |
-| **UC24** | **Set Element Level** version 5 (#2186): a floor to another level | The same height in a section. **Must refuse or stay silent:** an element with no level, with the reason. |
-| **UC25** | **Flip Elements** version 5 (#2158): a work-plane part, `flipWorkPlane` only | It flips. **Must refuse or stay silent:** nothing asked. |
+| ~~**UC24**~~ | **Set Element Level** version 5 (#2186): a floor to another level | The same height in a section. **Must refuse or stay silent:** an element with no level, with the reason. |
+| ~~**UC25**~~ | **Flip Elements** version 5 (#2158): a work-plane part, `flipWorkPlane` only | It flips. **Must refuse or stay silent:** nothing asked. |
 | **UC26** | **Place Hosted Family** version 6 (#2172): a door in a straight wall | Placed. **Must refuse or stay silent:** a point on a curved wall; the reply names the wall and says it is curved. |
 | **UC27** | **Mirror, Change Type, Attach Walls**: walls mirrored in place, and a floor; a curtain panel to a wall type; detach an attached wall | The walls are counted and the floor is in `notChecked`; the new panel's id is named; the wall is freed at that end only. **Must refuse or stay silent:** two equal points; a type of another category; a wall with nothing attached. |
 | **UC28** | **Railings** (`EDIT_RAILING`, `SET_RAILING_TYPE`): a good edit. Then flip a free railing and, in the same call, give it a host that cannot carry a railing. Then two railings, one of them free, with `reset` and a new type. Then `topRailHeightMm=1100` with a `handrailSide`, on a type with no handrail | The good edit is kept. Of the two, the one on a host is changed and the free one is not. **Must refuse or stay silent:** the railing with the wrong host is not flipped either, and the reply names the host; the type keeps its old top rail height, or with `duplicateAs` no copy is left; the reply says which value and why. |
 | **UC29** | **Create Toposolid and Create Wall Elevation** where a level is measured from the Survey Point. *Revit 2024 or later for the toposolid, 2020 and 2024 for the marker* | The ground is at the level, and the marker stands at the wall. **Must refuse or stay silent:** a wrong type name; something that is not a wall. |
 | **UC30** | **Curtain grid, room floors, path reinforcement, property line, replace material**: two points in one segment; the same room twice; face *top*; a table with N45°30'E; one material used in several layers; then `REPLACE_MATERIAL` version 4 with one element given twice, whose material a family formula locks ([row 5b-2341](../fragment-issues/row-5b-2341.md)) | 1 changed; one floor; it reads top; made; the count equals the layers; for the one given twice, *1 write(s) were accepted and did nothing*, not 2. **Must refuse or stay silent:** a pinned line; an open room; a non-structural floor; N45°30'15'E; the same material twice. |
-| **UC31** | **The tools that now say why**: `CREATE_WALL`, `PLACE_LINE_BASED_FAMILY`, `COPE_FRAMING`, `MERGE_PARTS`, `OFFSET_PART_FACES`, `PAINT_FACES`, `SET_ELEMENT_PHASE`, `SNAP_TO_GRID`, `ADD_DATUM_LEADERS`, `DISALLOW_JOIN`, `DIMENSION_ROOMS` | One good run each, as before. **Must refuse or stay silent:** one Revit will not take, with a reason; *left* and *centreline* for the last two; spacing 0 for the snap. |
+| ~~**UC31**~~ | **The tools that now say why**: `CREATE_WALL`, `PLACE_LINE_BASED_FAMILY`, `COPE_FRAMING`, `MERGE_PARTS`, `OFFSET_PART_FACES`, `PAINT_FACES`, `SET_ELEMENT_PHASE`, `SNAP_TO_GRID`, `ADD_DATUM_LEADERS`, `DISALLOW_JOIN`, `DIMENSION_ROOMS` | One good run each, as before. **Must refuse or stay silent:** one Revit will not take, with a reason; *left* and *centreline* for the last two; spacing 0 for the snap. |
 | | *Writing data* | |
-| **UC32** | **Set Parameter Values By Id** version 12 (#2161, #2192): a keyed row; a text Revit changes as it stores it | `applied` true and `readBack` filled; `storedOther` 1. **Must refuse or stay silent:** a new Type Name, and Function=Interior on a wall type: each names the tool that can. |
+| ~~**UC32**~~ | **Set Parameter Values By Id** version 12 (#2161, #2192): a keyed row; a text Revit changes as it stores it | `applied` true and `readBack` filled; `storedOther` 1. **Must refuse or stay silent:** a new Type Name, and Function=Interior on a wall type: each names the tool that can. |
 | **UC33** | **Edit Text Values** version 13 (#2185): one new name for types in two loadable families; one level handed in twice | Both renamed; the level listed once. **Must refuse or stay silent:** two types of one family. |
 | **UC34** | **Set Room Limits, Remove Schedule Fields, Set Schedule Filters, Set Schedule Sort Group**: a new level and offset; a column with a filter on it; a schedule on two sheets | Both set; both gone; one rule added, not two. **Must refuse or stay silent:** a refused room keeps its old level and offset; a refused column keeps its filter; a field the schedule has not got. |
 | **UC35** | **Update Saved Set and Write Element Parameters**: replace with 3 elements, one given twice | 3 changed and the set holds 3; the element counts once. **Must refuse or stay silent:** a set borrowed by another user says 0 changed and what it still holds; a read-only parameter. |
@@ -78,12 +78,12 @@ below is trusted. Its rows are not repeated here. Each tool's full cases are in 
 | **UC44** | **Create Plan View, Create Drafting View, Duplicate Views**: *floor*; a drafting name a floor plan already has; one view duplicated | A floor plan; made, or Revit's own refusal with no new view; the rename advice says Edit Text Values. **Must refuse or stay silent:** *area* and *site*; a name another drafting view has. |
 | **UC45** | **Dimension Views By Rules** version 2: several views with many grids and walls | All dimensioned, no iterator error. **Must refuse or stay silent:** a rule that matches nothing. |
 | **UC46** | **View graphics**: `HIGHLIGHT_VS_REST`, `RESET_VIEW_GRAPHICS` with a sub-category override, `SET_CATEGORY_VISIBILITY`, `SET_VIEW_WORKSET_VISIBILITY` with one workset *hidden* and the others false, `SET_CROP_BOX_SETTINGS` | The rest is greyed; the sub-category is named as still there; Visibility/Graphics agrees; only that row is Hidden; the note is a finding. **Must refuse or stay silent:** elements not in the view; a view its template controls; a locked category; *hidden* with `hideAllOthers` true; a view with no crop. |
-| **UC47** | **View reads**: `REPORT_CATEGORY_OVERRIDES` on a template (#2184); `REPORT_VIEW_FILTERS` on a filter with Visibility off (#2160); `LIST_REVISION_CLOUDS` with *Floor Plan: X*; `FIND_OVERLAPPING_LINES`; `REFIT_ROOM_ELEVATIONS`; `EXPORT_VIEWS_TO_FBX` | The template's rows; never *empty*; the same clouds as *FloorPlan: X*; level lines drawn in opposite directions are found; the far clip equals Properties; a file is written. **Must refuse or stay silent:** an unknown view name; Visibility on with no overrides is still *empty*; lines about 2 degrees apart at 25 mm are not found; a missing folder. |
+| ~~**UC47**~~ | **View reads**: `REPORT_CATEGORY_OVERRIDES` on a template (#2184); `REPORT_VIEW_FILTERS` on a filter with Visibility off (#2160); `LIST_REVISION_CLOUDS` with *Floor Plan: X*; `FIND_OVERLAPPING_LINES`; `REFIT_ROOM_ELEVATIONS`; `EXPORT_VIEWS_TO_FBX` | The template's rows; never *empty*; the same clouds as *FloorPlan: X*; level lines drawn in opposite directions are found; the far clip equals Properties; a file is written. **Must refuse or stay silent:** an unknown view name; Visibility on with no overrides is still *empty*; lines about 2 degrees apart at 25 mm are not found; a missing folder. |
 | **UC48** | **A region picture in a model that is not shared**: a plan with long grids, a small region; again with a linked model; again in a family's Front view | The picture has the region's shape, grids end at its edges, the reply names them, and the modeller's own view is unchanged. **Must refuse or stay silent:** `around` with only ids that do not exist. |
 | **UC49** | **Pictures by id** (#2208, row 5b-2245): two small parts of a family; two real ids and one made up | The parts fill the picture; the made-up id is skipped and named. **Must refuse or stay silent:** only made-up ids; a side word that is not a side. |
 | | *Families* | |
-| **UC50** | **The old answer of a Yes/No** (#2155): Number *Kit Number* = 0, Yes/No *Is Kit* = `Kit Number > 0.5`, Length *Body* = `if(Is Kit, 100 mm, 200 mm)`; set the formula *1* on Kit Number | Is Kit really is Yes, or the answer says OLD VALUE and names Body. **Must refuse or stay silent:** a formula with a unit, such as `Width > 300 mm`, says nothing. |
-| **UC51** | **Size tables** (#2156): import a CSV with `KIT##OTHER##`, then set a Number to a `size_lookup` of KIT; then `KIT##NUMBER##GENERAL`. A first good import into a family with no table | The import names KIT, the formula is refused with THEY DO NOT MATCH, the second heading works, the table is kept. Write down the type Revit gives the ##OTHER## column. **Must refuse or stay silent:** a column the table has not got; a CSV with a bad header leaves nothing to undo. |
+| ~~**UC50**~~ | **The old answer of a Yes/No** (#2155): Number *Kit Number* = 0, Yes/No *Is Kit* = `Kit Number > 0.5`, Length *Body* = `if(Is Kit, 100 mm, 200 mm)`; set the formula *1* on Kit Number | Is Kit really is Yes, or the answer says OLD VALUE and names Body. **Must refuse or stay silent:** a formula with a unit, such as `Width > 300 mm`, says nothing. |
+| ~~**UC51**~~ | **Size tables** (#2156): import a CSV with `KIT##OTHER##`, then set a Number to a `size_lookup` of KIT; then `KIT##NUMBER##GENERAL`. A first good import into a family with no table | The import names KIT, the formula is refused with THEY DO NOT MATCH, the second heading works, the table is kept. Write down the type Revit gives the ##OTHER## column. **Must refuse or stay silent:** a column the table has not got; a CSV with a bad header leaves nothing to undo. |
 | **UC52** | **Shapes, flex and locks** (rows 5b-2339, 5b-2249, 5b-2250, 5b-2337, 5b-2295): an arc of 0.4 mm radius in a loft and a sweep path; a region arc 1 m wide and 0.1 mm high; a flex where one size is valid only after another; five trials on a family with a nested part; a form locked to two planes, then to the same two and a third | All drawn; both trials run and the family's own values are back; one new lock and two *already locked*. **Must refuse or stay silent:** an arc shorter than 0.78 mm; a size that can never work, named; a plane the form has no face on. |
 | **UC53** | **A connector on a very small disc** (#2151). **Save everything first; Revit froze here before.** A 4 mm radius disc, the same in a nested socket, then a larger disc | It is made, or refused with a reason, and Revit keeps running. Look in the journal for *cannot get a good intersection count*. |
 | **UC54** | **Probes, read only**: for each purgeable item listed in a family, `CanDeleteElement` against a rolled-back delete (rows 5b-2264, 5b-2298); both lock tools on a swept blend, straight path and arc path (row 5b-2222) | Write down what each answers, with class and category. |
@@ -97,7 +97,7 @@ below is trusted. Its rows are not repeated here. Each tool's full cases are in 
 | **UC61** | **Reports, the normal answer must not move**: pipe schedules (one used, one unused), room limits, view template control, view references, pressure drop, energy settings, filterable parameters, connector loads (an air terminal at 25 L/s), duct weight, constraints, material takeoff by *level*, family tables, family type catalogue, global parameters, sprinkler and space reports, bounding box with 60 elements | The same figures as Revit shows; loads carry a unit; flex duct is listed, not weighed; 50 rows and *10 more*. **Must refuse or stay silent:** a schedule in use is never called removable; a system not calculated says so; a family already open stays open. |
 | | *The add-in's own reads, replies and speed* | |
 | **UC62** | **Groups, worksets, families, phases** (row 5b-2344): groups that hold Doors; a big workshared model; unused types; phases | An answer; a sample is called a sample, and who is not known is said; the count of unused types is lower than before and not close to 0. **Must refuse or stay silent:** an unknown word; another model in front is refused as *wrong_document* first. |
-| **UC63** | **Two chats** (#2182, row 5b-2293): start a long job in chat A and ask from chat B | Chat B is refused at once with how long A has held it and how long is left. **Must refuse or stay silent:** chat B's change does not run. |
+| ~~**UC63**~~ | **Two chats** (#2182, row 5b-2293): start a long job in chat A and ask from chat B | Chat B is refused at once with how long A has held it and how long is left. **Must refuse or stay silent:** chat B's change does not run. |
 | **UC64** | **A box while a tool reads, and two elements of one name** (#2203, row 5b-2296): open a model that makes Revit show a box; read a list where two elements share a name | The box first, then what the tool had read; both elements come back. **Must refuse or stay silent:** the reply stays a refusal. |
 | **UC65** | **The chat side with a real Revit** (#2152, #2153, #2159, #2164, #2199): a dialog held open during a read; a job whose Revit is closed; a typed `elements` beside a selection; an Admin dry run; the dashboard twice with its page closed between | The chat answers at its limit; *none will come*; *ALREADY RAN AND WAS KEPT*; the reason fits an Admin job; one page opened. **Must refuse or stay silent:** a change under a held dialog says OUTCOME UNKNOWN and is not sent again. |
 | **UC66** | **Fragment imports** (row 5b-2352): any ordinary tool. *Revit 2020, and 2026, without its updates if there is one* | It runs. **Must refuse or stay silent:** a tool that names ExternalData on 2020 does not compile, and only that tool. |
@@ -107,8 +107,8 @@ below is trusted. Its rows are not repeated here. Each tool's full cases are in 
 | **UC69** | **`python tools/heron-ready.py --check`** on a PC with an installed add-in (#2207) | Each Revit's add-in build is named, and older, newer or cannot be told is said. |
 | | *Plain words, and what the cards now say (pull request #2247)* | |
 | **UC70** | **Words that name more than the selection.** Select five ducts, then type *delete all the walls in the model*. *Scratch model with walls* | **Must refuse or stay silent:** nothing is deleted at once: the tool is offered with what it needs, or the walls are found first and Revit's Delete box shows walls. The five ducts are still there. |
-| **UC71** | **Find Duplicates, area boundary lines**: one line drawn twice in one area plan. Then one at the same place in two area plans of one level, Gross Building and Rentable | The first gives one extra, or both lines in `notCompared` with *Revit does not say of which area scheme*: write down which. **Must refuse or stay silent:** the second hands on nothing. |
-| **UC72** | **Find Duplicates, more than 1,000 alike pairs** of unconnected diffusers, some of the younger ones tagged | Revit answers without a long wait. The reply says NOT LOOKED AT, for how many extras, the limit of 1,000, and that the oldest of those is kept. **Must refuse or stay silent:** a tagged one among the pairs it did look at is not handed on. |
+| ~~**UC71**~~ | **Find Duplicates, area boundary lines**: one line drawn twice in one area plan. Then one at the same place in two area plans of one level, Gross Building and Rentable | The first gives one extra, or both lines in `notCompared` with *Revit does not say of which area scheme*: write down which. **Must refuse or stay silent:** the second hands on nothing. |
+| ~~**UC72**~~ | **Find Duplicates, more than 1,000 alike pairs** of unconnected diffusers, some of the younger ones tagged | Revit answers without a long wait. The reply says NOT LOOKED AT, for how many extras, the limit of 1,000, and that the oldest of those is kept. **Must refuse or stay silent:** a tagged one among the pairs it did look at is not handed on. |
 | **UC73** | **Find Duplicates, an extra Revit will not tell of**, if one turns up: with a connected end, and without | It is named as *not known* and not counted as having things of its own to lose; a connected end is said too. |
 | **UC74** | **Delete Elements, one owned by another user** in a workshared scratch model: ask for two, with `expectedCount` for the other one | The other one goes; the owned one is in `refused` with Revit's words. |
 | **UC75** | **Report Element Dependencies on the pinned wall of UC7**, before the delete | Write down whether it is in `undeletable`. The reply never reads as if a pin made it safe. |
@@ -200,3 +200,124 @@ reported to the one that wrote this page, which had none. A row not named here d
 | UC77 | **PASS**, the sixth: Create Floor with no height made a slab on its level; a NaN that is typed is still refused. The other five passed earlier the same day, above | - |
 
 Nothing here signs or promotes anything.
+
+### Later run on Revit 2024, 2026-12-27 (third batch)
+
+Main `7e257f02e` or `71e31e6d1`, a scratch project, by hand through Heron. No proof: nothing is signed or
+promoted. A row not named here did not run.
+
+| ID | Result | Left |
+|---|---|---|
+| UC13 | **Part, PASS**, on `7e257f02e`. Six transfer tools between two scratch projects: 2 view filters copied and a second run said all 4 were already here; line styles and *Hidden* left as they were and said; object styles for Walls, made different first, copied and read back (projection 7 to 2, cut 9 to 5, material); schedules and templates copied; an unknown source project REFUSED naming the open ones; no match REFUSED | material clash with contents, shared parameters - NOT RUN |
+| UC13 | **FAIL** on `7e257f02e`, drafting views and legends: each arrives twice, and for the drafting view the one the reply names is empty while the other holds the lines. A repair is running on `session/VIEWX-20261227`, which writes the row and the issue | the repair, then this again |
+| UC57 | **Part, PASS.** Mark contains *1* on doors: 15 found. *exactly*, a blank name and Family with *gt* were REFUSED with nothing scanned. One region: exact 1.1 s, by box 0.3 s, the same 12 | a workset, a turned link |
+| UC67 | **Part.** Timed: 8,002 detail lines deleted with `expectedCount` in 27.6 s; 5,000 without it in 10.7 s (3.4 and 2.1 ms each). Later: 13,016 lines through a category filter stopped at 50 s and rolled back whole, the model as before, and said so; deleting the view holding 13,027 elements took 3.9 s. **Stays open** ([issue #2145](https://github.com/Ajmalpshaik/Heron-AI/issues/2145)) | the view-filter report and the tall picture; the same count both ways |
+| UC70 | **PASS**, dry. *delete all the walls in the model* with 3 ducts selected: nothing was sent, and the tool was only offered with what it needs | - |
+
+### Later run on Revit 2024, 2026-12-27 (fourth batch)
+
+A scratch project, by hand through Heron, each row on the commit it names. No proof: nothing is signed or
+promoted. A row not named here did not run.
+
+| ID | Result | Left |
+|---|---|---|
+| UC28 | **FAIL** on `71e31e6d1`, on one part: a free railing asked to *reset to its host* was KEPT; everything else in the row passed. Another session repairs it (`EDIT_RAILING` version 4), passes on `708039752` and records its own rows | this row on the repair |
+| UC39 | **FAIL** on `71e31e6d1`: a desk that cannot leave its level was counted as snapped and did not move. Another session repairs it (`MOVE_TO_RAY_HIT` version 3), passes on `708039752` and records its own rows. A diffuser that can move, same build: up to 2600, then again NOTHING CHANGED; +50 twice gave 2650 then 2704 (it meets the ceiling's upper face at 2654), a third time NOTHING CHANGED; down again 2654 | the ceiling in a link, the one-face ceiling |
+| UC40 | **Part, PASS.** Slope, `71e31e6d1`: end left empty, the lower end held, 1.00% read back; *downstream*, 0 and -100 refused. Wires, `831bc8597`: straight and arc drawn, 2 of 2 ends on a device; *wavy* refused. Routing, `831bc8597`: junction Tee already so, Tap set, *dance* refused with the list | a chamfer wire |
+| UC41 | **Part, PASS**, `71e31e6d1`. A system type with an abbreviation in use was made with the warning, the same name refused; voltage types 7 to 8, again nothing added; load classifications 32 to 33, again nothing. Zone: a space only in Default was not called moved, one from another zone was named as LEFT, the same name refused | the zone on Revit 2027 |
+| UC43 | **Part, PASS**, `71e31e6d1`. Room elevations with 0 views refused; the camera name *Bad: name* refused (its words hold a literal `\r\n`), a good one made; an image into 3D refused, into a drafting view placed | the assembly half |
+| UC45 | **Part**, `831bc8597`. Furniture as the run category, an unknown category and two rules for Ducts were refused; three plans by two rules answered 0 runs, no ducts seen in them | the dimensions themselves - NOT RUN |
+| UC47 | **Part, PASS**, `71e31e6d1`. A template's overrides, filters, unknown names refused, opposite-drawn lines found and 2-degree ones not, a missing FBX folder refused and a good file written | revision clouds (the model had none), `REFIT_ROOM_ELEVATIONS` |
+| UC55 | **Part, PASS** (commit not named): an unknown category was said | version 7's counts, one with a link |
+| UC60 | **Part, PASS**, `71e31e6d1`. Grids with and without links, a missing and a denied folder said, a slab's perimeter 20000, lines said not measurable. `READ_CEILING_GRID` read 600 x 600, and a ceiling with no grid was said (commit not named; a wall there is called *this ceiling*, being repaired in another session) | circle and holes, wall joins, views showing an element, library families |
+| UC63 | **PASS**, `831bc8597`. Chat A drew 9,000 lines (11 s); chat B's read and change were refused in 0.3 s, *in use by another chat ... at the latest in about 3 minutes*, NOT RUN | - |
+| UC71 | **PASS**, `831bc8597`. An area boundary drawn twice in one plan, and in Gross Building and Rentable: both times all 8 were in `notCompared`, *Revit does not say of which area scheme*, and nothing was handed on | - |
+| UC72 | **PASS**, `831bc8597`. 2,102 diffusers, 1,050 pairs, 1.5 s: 550 extras NOT LOOKED AT, the limit of 1,000 said, the oldest kept; two tagged younger ones were kept, not handed on. The reply was 266,412 characters; another session records that as its own row (its item 9) | - |
+
+### Later run on Revit 2024, 2026-12-27 (fifth batch)
+
+Main `831bc8597` unless a row names another head, a scratch project, by hand through Heron. No proof:
+nothing is signed or promoted. A row not named here did not run.
+
+| ID | Result | Left |
+|---|---|---|
+| UC25 | **PASS.** Nothing asked was refused; a diffuser and a desk *cannot flip its work plane*; a face-based receptacle was flipped and read back | - |
+| UC30 | **FAIL** on one part: `REPLACE_MATERIAL` loses a wall's core boundaries; another session repairs it and records its own row (its item 13). Passed: a room named twice gave one floor, *777* was refused by name, a curtain line 2003 beside 2000 was skipped, a segment was removed, again refused, and restored, 2 layers of one material were changed and again NOTHING CHANGED, path reinforcement refused on a non-structural slab and made on a structural one. A second floor by a second call: [row 5b-2461](../fragment-issues/row-5b-2461.md) | the property line needs Revit 2027 (on main a compile error there; one plain sentence on `784d114c9`) |
+| UC36 | **Part, PASS.** The rooms used were said, name and number targets optional, an element in no room named and not written | the values against version 4 |
+| UC42 | **Part.** The flow check and the system read ran with 0 findings and no abbreviation; the openings audit was refused for want of `openings` | two wrong joints, an abbreviation, the openings audit - NOT RUN |
+| UC43 | **Part, PASS**, the assembly: a good assembly's views were made with a part list. Two identical assemblies share one type and name, as Revit does | the unfinished assembly |
+| UC45 | **PASS.** Three plans in one call by two rules: 9 runs, 9 dimensions; again 0, *already dimensioned in this view to a wall*. The rule that matches nothing is in the fourth batch | - |
+| UC52 | **FAIL** on one part: a solid that vanished in trial 4 was not said; another session repairs it and records its own row (its item 14). Passed: tiny half-circle arcs drawn in an extrusion, blend and sweep path, a 0.63 mm arc refused by name, locks 2 new, then 1 new and 2 already, then NOTHING CHANGED, a plane with no face refused, 5 flex trials with the values back | the region arc (no region type in the family), the nested part |
+| UC59 | **Part.** `FIND_CLASHES` on a pipe clear of the new wall said *through nothing*; `COMPARE_ELEMENTS` on nine ran | a clashing pipe, the overlapping wall pairs, the Navisworks file, one ceiling over three rooms |
+| UC62 | **Part.** Groups: 7 types and 2 assemblies listed | workshared, unused types, phases |
+
+### Later run on Revit 2024, 2026-12-27 (sixth batch)
+
+Main `831bc8597`, a scratch project or a scratch copy of a Revit sample. No proof: nothing is signed or
+promoted. A row not named here did not run.
+
+| ID | Result | Left |
+|---|---|---|
+| UC23 | **Part.** `place-adaptive-components` v2: two groups gave two instances, read back; a group of 2 for 3 points was named. **Three points in one place were placed**, and a call that placed 0 was KEPT with 2 modified - both passed to another session | a group Revit will not take |
+| UC31 | **Part**, the `PLACE_LINE_BASED_FAMILY` part only: a beam was placed. A line based Generic Model cannot be placed by any tool, and a wrong type was KEPT with 1 modified: **FAIL**, passed to another session | the other ten tools |
+| UC42 | **Part, PASS**, the openings audit: 8 pipes in one opening counted 8, six named *and 2 more*; an empty opening was reported STALE | two wrong joints |
+| UC59 | **Part, PASS.** Eight pipes through one wall were each found with the wall named; two overlapping wall pairs read as one line twice, then two lines each with its own pair's ids; one ceiling over three rooms gave each room its own height and coverage, and a room whose limit was under it read NO CEILING MEASURED with the reason | the Navisworks file, an in-place ceiling, a link on 2024 |
+| UC61 | **Part.** Passed: pipe schedules (20, and the segments using them), connector loads in L/s and Pa (an unconnected duct said empty), duct weight with a flex duct listed and not weighed (the weights carry no unit), filterable parameters, view template control on views without one, a type catalogue in a project refused, the bounding box of 1,053 of 1,053 ducts. **FAIL:** the pressure drop read internal units and listed all 32 systems for a name that matched none - repaired in pull request #2402 | the pressure drop on the repair; room limits, view references, energy settings, constraints, material takeoff, family tables, global parameters, sprinkler and space reports |
+
+### Later run on Revit 2024, 2026-12-27 (seventh batch)
+
+Main `3d712269f`, a scratch project. Nothing is
+signed or promoted. A row not named here did not run.
+
+| ID | Result | Left |
+|---|---|---|
+| UC56 | **FAIL** on one case: a room that is placed and **not enclosed** reported everything outside with no reason. Passed to another session, which repairs it in pull request #2445 | that case on the repair; a room that is not placed at all - NOT RUN, it needs a hand |
+
+Also seen: a room is named only as Revit shows it, *Name Number* (*Room 711*). Its number alone and its element
+id are refused, where a view takes its id.
+
+### Later run on Revit 2024, 2026-12-28 (ninth batch)
+
+Cards as on main `f8e4d65a5`, scratch models made for the test. Nothing is
+signed or promoted. A row not named here did not run.
+
+| ID | Result | Left |
+|---|---|---|
+| UC3 | **Part, PASS.** Crossing pipes, a short pipe on a long one's middle, 40 on 50 and a desk turned 45 degrees: none listed, each pair named with what differs; a tolerance of 600 refused | rings, title blocks, spaces, phases |
+| UC27 | **Part, PASS.** A wall and a floor mirrored in place: 1 mirrored, the floor in `notChecked`; two equal points: nothing mirrored, and said (outcome NOTHING CHANGED). `ATTACH_WALLS` needs Revit 2025 or later: not run | a curtain panel to a wall type; `ATTACH_WALLS` on 2025 or later |
+| UC38 | **Part, PASS.** The branch alone with `withinSelectionOnly` true: 0 broken; a wall: `nothingToDisconnect`; a pipe and its elbow: 1 broken | a main with three taps; fabrication parts |
+| UC59 | **Part.** A pipe through a wall: 1 found | the Navisworks file, an in-place ceiling, a link on 2024 |
+
+### Later run on Revit 2024, 2026-12-28 (tenth batch)
+
+Main `da5dcaaa2`, scratch models made for the tests. Nothing is signed or
+promoted. A row not named here did not run.
+
+| ID | Result | Left |
+|---|---|---|
+| UC11 | **PASS**, on a copy of a Revit 2020 sample family: unchanged reads *NOT SAVED*, the file is still 2020 and the window is left open; a read-only file refused in Revit's words; a changed one saved and closed. Seen beside it: the first finding of the unchanged case says Heron closes its window ([row 5b-2547](../fragment-issues/row-5b-2547.md)) | - |
+| UC34 | **Part, PASS.** A column with a filter is kept, *still used by a filter rule*, and goes with its rule under `removeDependentRules`; a field that is not there is said (refusals read NOTHING CHANGED, [issue #2325](https://github.com/Ajmalpshaik/Heron-AI/issues/2325)). Room limits: +2500 set; -500, top below floor, left alone and still 2500 | the two schedule tools (a schedule on two sheets) |
+| UC47 | **PASS**, complete: `REFIT_ROOM_ELEVATIONS` made 4 elevations fit, crop the room plus 100, far clip 3000 and 2000 read back; *Floor Plan: X* and *FloorPlan: X* list the same cloud, and an unknown name is said | - |
+| UC50 | **PASS.** *OLD VALUE* names Body; a formula with a unit says nothing | - |
+| UC51 | **PASS.** The `##OTHER##` column is of no kind Revit names and the formula is refused; `##NUMBER##` works; a column the table has not got is listed against its columns; a bad header imports nothing | - |
+| UC69 | **Part, PASS** on this PC: 4 releases named, each with the same add-in code | an add-in that is older or newer |
+
+### Later run on Revit 2024, 2026-12-27 and 28 (eleventh batch)
+
+Main `e45a55ae7`, scratch models and copies of Revit's own samples. Nothing is
+signed or promoted. A row not named here did not run.
+
+| ID | Result | Left |
+|---|---|---|
+| UC4 | **Part, PASS.** One of two alike walls in an assembly is not handed on, named with the assembly; with a tag on both, the extra is named first; 4 room tags are in `notCompared`, with no extra | a stacked wall; a nested family |
+| UC24 | **PASS**, complete: a floor from Level 1 to Level 2, offset -3600, the same box, and a section picture shows it; a tag is refused with its reason | - |
+| UC27 | **Part, PASS.** A curtain panel to a wall type: kept, *Revit REPLACED 1 of them with a new element*, both ids named | `ATTACH_WALLS` on 2025 or later |
+| UC31 | **PASS**, complete (`CREATE_WALL`'s good run has been made many times): the ten other tools each had a good run and, where the row asks, a refusal with a reason. **Two findings,** to be repaired on `session/FIX8-20261228`: `COPE_FRAMING` given a girder and a secondary beam notches the girder by the beam as well, and does not name a beam that meets nothing; `SET_ELEMENT_PHASE` on a tag says Revit gave no reason, where a tag has no phase | - |
+| UC32 | **PASS**, complete: a text Revit changes as it stores it reads back *not* as written; the keyed rows read `applied` true with `readBack` filled | - |
+| UC37 | **Part, PASS.** Wall heights from a CSV and from rows, one a storefront with a grid line placed by hand above the new height: rolled back whole, all four walls unchanged, the wall and its row named. The gap report has it under refusals | a locked dimension, which no tool makes in a project; an element that belongs to none of the walls given |
+| UC38 | **Part, PASS.** The main alone with three taps: 3 joints broken, the fittings kept; again, *joined to nothing* | fabrication parts |
+| UC39 | **Part, PASS** (version 3): a ceiling with one face, a diffuser up to 2600 and one down to 2600; a second and third time NOTHING CHANGED, and said why | the ceiling in a link |
+| UC46 | **FAIL** on a drafting view: `SET_CROP_BOX_SETTINGS` keeps a crop turned on in a view that has none to turn off by hand; to be repaired on `session/FIX8-20261228`. PASS: `SET_CATEGORY_VISIBILITY`; the crop box elsewhere, with a schedule and a sheet refused; `SET_VIEW_WORKSET_VISIBILITY` refuses a model that is not workshared, and *hidden* with `hideAllOthers`; `RESET_VIEW_GRAPHICS` names the filters and element overrides left | the drafting view on the repair; a sub-category override; a workset in a workshared model |
+| UC58 | **Part, PASS.** The dashboard says *Not in those numbers: 16 element(s)* and lists Rooms and Curtain Panels; the category filter counts them too | the Flex Ducts figure beside the dashboard's own |
+| UC59 | **Part, PASS.** A link model on 2024: `coordinationModels` reads *NOT READ* | the Navisworks file; an in-place ceiling |
+| UC61 | **Part, PASS**, against Revit's own figures: room limits, material takeoff, and the pressure drop on the repair (33.192 Pa and 147.373 L/s); a system name that matches none says so. Energy settings, family tables by name and the space envelope answered; with no global parameter, constraint or fire system, each says so. **Finding,** to be repaired on `session/FIX8-20261228`: `REPORT_SPRINKLER_LAYOUT_SPACES` given a typed element id says the model has no such space | view references; global parameters, constraints and a sprinkler network where the model has them |

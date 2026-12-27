@@ -30,7 +30,7 @@
 | **TX7** | `FLEX_FAMILY` version 6: the same size given twice in one try; a size the family cannot hold | The double is refused and named; the other says which size is out and by how much. **Positive:** two good sizes flex and go back |
 | **TX8** | `CHECK_FAMILY_STANDARDS` version 6 on a pipe fitting family: a tee whose branch points up, an angle valve, a flange, two forms that touch, a text parameter used in a schedule | The tee is named, the angle valve passes, the flange is checked, touching is not called *drawn twice*, the parameter is not called unused. **Negative:** a clean elbow passes |
 | **TX9** | `FIND_PURGEABLE_ELEMENTS` version 4 with `Family`; then *Famly* | Unused families are listed; the misspelt word is named as not read |
-| **TX10** | `WRITE_FAMILY_SIZE_TABLE` version 2: a table name that is not the CSV's own name | Refused before anything changes. **Positive:** the CSV's own name - imported and read back |
+| ~~**TX10**~~ | `WRITE_FAMILY_SIZE_TABLE` version 2: a table name that is not the CSV's own name | Refused before anything changes. **Positive:** the CSV's own name - imported and read back |
 | **TX11** | `REPORT_FAMILY_PARAMETERS` version 4 on Revit 2020 and 2024: a family with a Material parameter | It is said to be a Material |
 | **TX12** | `MOVE_ELEMENTS` version 11: a text note in a project, and a label in a titleblock family, to a point | Neither is moved by a guess; the note is sent to the annotation move, and the label is said to have no tool yet. **Positive:** a duct moves |
 | **TX13** | The fitting and door-window methods: an elbow whose first end faces +X, and a door leaf on a reference line; flex both | They follow the angle |
@@ -53,3 +53,23 @@ A scratch Mechanical Equipment family, on main `dba1e2284`. TX2 and TX3 again af
 TX8, TX10, TX11, TX12 and TX13 were not run.
 
 Nothing here signs or promotes anything.
+
+### Later run on Revit 2024, 2026-12-28 (tenth batch)
+
+Main `da5dcaaa2`, scratch models made for the tests. Nothing is signed or
+promoted. A row not named here did not run.
+
+| ID | Result | Left |
+|---|---|---|
+| TX10 | **PASS** | - |
+| TX11 | **Part, PASS** on 2024: the parameter is said to be a Material | Revit 2020 |
+| TX12 | **Part, PASS.** A text note is sent to `MOVE_ANNOTATION` | the title block label; a duct that moves |
+
+### Later run on Revit 2024, 2026-12-27 and 28 (eleventh batch)
+
+Main `e45a55ae7`, scratch models and copies of Revit's own samples. Nothing is
+signed or promoted. A row not named here did not run.
+
+| ID | Result | Left |
+|---|---|---|
+| TX5 | **Part, PASS.** `DRAW_FAMILY_DETAIL_LINES`: model lines in a 3D family are refused properly; its arcs need a project or a detail family | `CREATE_OPENING`; `DRAW_FAMILY_DETAIL_LINES` arcs |
