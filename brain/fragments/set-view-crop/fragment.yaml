@@ -33,7 +33,10 @@ capability: SET_VIEW_CROP
 # never filled from a step before, so making it typed would have ended that. A
 # refused shape is rolled back whole: put back by hand, the crop was as it had been
 # and Revit still counted the view as changed, so a refusal read KEPT.
-version: 4
+# VERSION 5 (2026-12-28, FRAGMENT-ISSUES row 5b-2570): a drafting view and a legend
+# are refused, on both roads. Revit prints them, so version 4 let them through and
+# turned cropping on in a view whose Properties have no crop to turn off. NOT RUN.
+version: 5
 source: OFFICIAL
 risk: MODIFY
 

@@ -2134,3 +2134,7 @@ Step 6 is finished, and not before. At that point:
 ## Group UR - refusals that say why, and counts that hold only what they say - PARTLY RUN ON REVIT 2024 (2026-12-27)
 
 **Its own file:** [`needs-checking/group-ur.md`](needs-checking/group-ur.md)
+
+## Group UU - what was not done is told as not done, with the real reason, repaired on 2026-12-28 - NOT RUN
+
+**Its own file:** [`needs-checking/group-uu.md`](needs-checking/group-uu.md)
