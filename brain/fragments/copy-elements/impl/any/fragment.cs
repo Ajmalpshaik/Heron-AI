@@ -582,6 +582,14 @@ if (levelsText.Length == 0)
         }
         var sweepAside = (sweepMaxX > sweepMinX ? sweepMaxX - sweepMinX : 0) + 1000000.0 / 304.8;
         var sweepAxis = Line.CreateBound(sweepCentre, sweepCentre + XYZ.BasisZ);
+        var sweepPlaces = new List<Tuple<ElementId, int, XYZ>>();     // the copy, its position, where it is to stand
+        var sweepUnread = 0;                                          // no point or line of its own to read
+        Func<Element, XYZ> sweepPointOf = element =>
+        {
+            var at = element.Location as LocationPoint;
+            var along = element.Location as LocationCurve;
+            return at != null ? at.Point : along != null && along.Curve != null && along.Curve.IsBound ? along.Curve.GetEndPoint(0) : null;
+        };
 
         for (var i = 1; i <= copiesEach; i++)
         {
@@ -607,6 +615,17 @@ if (levelsText.Length == 0)
                 standsAlone.Add(id);
             }
 
+            // VERSION 7 (2026-12-28, row 5b-2459): WHERE EACH COPY IS TO STAND,
+            // worked out from where it was made, and read back below.
+            var toItsPlace = Transform.CreateRotationAtPoint(XYZ.BasisZ, stepDegrees * i * Math.PI / 180.0, sweepCentre)
+                .Multiply(Transform.CreateTranslation(new XYZ(-sweepAside, 0, 0)));
+            foreach (var id in standsAlone)
+            {
+                var stood = sweepPointOf(doc.GetElement(id));
+                if (stood != null) sweepPlaces.Add(Tuple.Create(id, i, toItsPlace.OfPoint(stood)));
+                else sweepUnread++;
+            }
+
             try
             {
                 if (standsAlone.Count > 0)
@@ -625,6 +644,19 @@ if (levelsText.Length == 0)
         }
 
         doc.Regenerate();
+        // VERSION 7: a copy that is not where the turn puts it, in plan, takes the
+        // whole call back, as one Revit refuses to turn does.
+        foreach (var place in sweepPlaces)
+        {
+            var copy = doc.GetElement(place.Item1);
+            var stands = copy == null ? null : sweepPointOf(copy);
+            if (stands == null) continue;                             // gone: counted below
+            var miss = Math.Sqrt(Math.Pow(stands.X - place.Item3.X, 2) + Math.Pow(stands.Y - place.Item3.Y, 2)) * 304.8;
+            if (miss > 1.0)
+                throw new InvalidOperationException("Revit took the move of copy " + place.Item2 + " of " + copiesEach
+                    + " (" + worksetCategory(copy) + ") and it stands " + Math.Round(miss).ToString("0")
+                    + " mm from its place round the point. Nothing was kept - a copy left there would not be part of the ring.");
+        }
         var gone = copies.RemoveAll(id => doc.GetElement(id) == null);
         notCopied += gone;
         readBackWorksets();
@@ -639,7 +671,9 @@ if (levelsText.Length == 0)
                   + "occupied")
             + ". " + count + " position(s) " + stepDegrees.ToString("0.####", invariantText)
             + " deg apart, the originals the first and not moved; " + copies.Count + " copies made of "
-            + (source.Count * copiesEach) + " asked.";
+            + (source.Count * copiesEach) + " asked."
+            + (sweepUnread == 0 ? "" : " " + sweepUnread + " of them have no point or line of their own, so where they "
+                + "stand was not read back - look at them.");
     }
     else if (Math.Abs(turn) > 1e-12 || centreText.Length > 0)
     {

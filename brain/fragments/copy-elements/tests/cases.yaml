@@ -68,6 +68,11 @@ positive:
       and turnCentreMm= typed blank, which version 5 needed
 
 negative:
+  # VERSION 7 (2026-12-28, row 5b-2459). FAILS on version 6, which counted a copy
+  # once Revit had taken the move and the turn. NOT RUN.
+  - given: eight round a point, and one copy that Revit takes the turn of and leaves elsewhere
+    expect: the call fails naming the copy and how far from its place it stands; nothing is kept
+
   - given: an empty element list
     expect: >
       `copies` EMPTY and notCopied 0, reported as nothing to do rather than as

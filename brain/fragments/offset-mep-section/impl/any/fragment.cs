@@ -146,6 +146,13 @@ if (go)
 
         // Break at the far point first, then at the near point on whichever
         // piece still holds it.
+        //
+        // VERSION 2 (2026-12-28, row 5b-2459) - ALL FIVE PIECES ARE READ BACK, OR
+        // NOTHING STAYS. Version 1 reported the stretch moved from the call alone,
+        // and left the first break in where the second could not be made.
+        using (var attempt = new SubTransaction(doc))
+        {
+        attempt.Start();
         var firstNew = breakAt(run.Id, b);
         if (firstNew == null || firstNew == ElementId.InvalidElementId)
         {
@@ -165,9 +172,7 @@ if (go)
             if (secondNew == null || secondNew == ElementId.InvalidElementId)
             {
                 refused.Add(string.Format("{0} was broken at {1:0} mm and Revit would not break it again at "
-                    + "{2:0} mm. The first break stays - undo it, or SPLIT_MEP_RUN's halves are joined by "
-                    + "CONNECT_OPEN_ENDS.", run.Id, d2 * mm, d1 * mm));
-                foreach (var piece in pieces) runs.Add(piece);
+                    + "{2:0} mm, so the first break was taken back. Nothing was changed.", run.Id, d2 * mm, d1 * mm));
             }
             else
             {
@@ -228,6 +233,29 @@ if (go)
                 var legA = leg(a, aTop);
                 var legB = leg(bTop, b);
 
+                // WHERE EACH PIECE STANDS, against where it was sent.
+                doc.Regenerate();
+                var astray = new List<string>();
+                Action<string, Element, XYZ, XYZ> check = (what, piece, from, to) =>
+                {
+                    var l = lineOf(piece);
+                    var miss = l == null ? double.NaN : mm * Math.Min(
+                        Math.Max(l.GetEndPoint(0).DistanceTo(from), l.GetEndPoint(1).DistanceTo(to)),
+                        Math.Max(l.GetEndPoint(0).DistanceTo(to), l.GetEndPoint(1).DistanceTo(from)));
+                    if (!(miss <= 1.0))
+                        astray.Add(what + (double.IsNaN(miss) ? " could not be read" : string.Format(" stands {0:0} mm from its place", miss)));
+                };
+                check("the piece before it", startPiece, start, a);
+                check("the first leg", legA, a, aTop);
+                check("the stretch itself", middle, aTop, bTop);
+                check("the second leg", legB, bTop, b);
+                check("the piece after it", endPiece, b, end);
+
+                if (astray.Count > 0)
+                    refused.Add(string.Format("Revit took the move of {0} and it reads back wrong: {1}. All of it was "
+                        + "taken back, so nothing was changed.", run.Id, string.Join(", ", astray)));
+                else
+                {
                 runs.Add(startPiece); runs.Add(legA); runs.Add(middle); runs.Add(legB); runs.Add(endPiece);
 
                 findings.Add(string.Format("{0} {1}: the stretch from {2:0} to {3:0} mm along it moved {4} by "
@@ -240,7 +268,11 @@ if (go)
                     findings.Add("A RECTANGULAR LEG MAY BE TURNED: check the legs' width runs the same way as the "
                         + "duct's in a section before keeping this.");
                 findings.Add("Insulation and lining are not copied onto the legs - SET_MEP_INSULATION adds them.");
+                }
             }
+        }
+        if (runs.Count > 0) attempt.Commit();
+        else attempt.RollBack();
         }
     }
 }

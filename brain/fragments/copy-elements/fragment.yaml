@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-ELE-010
 heron-step: 14
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -119,7 +119,12 @@ capability: COPY_ELEMENTS
 # the 2026-11-02 proof ran, so its fingerprint still stands; the card is held
 # at DRAFT (`proof-held`, below) until NEEDS-CHECKING Group PJ runs an offset
 # copy with the three left out against the same copy with them typed blank.
-version: 6
+#
+# VERSION 7 (2026-12-28, row 5b-2459) - A COPY TURNED ROUND A POINT IS READ BACK.
+# Version 6 counted one when Revit took the move and the turn. Where each is to
+# stand is now worked out first and read after a regeneration; one that stands
+# elsewhere takes the whole call back. The offset and the level paths are as they were.
+version: 7
 source: OFFICIAL
 risk: MODIFY
 
@@ -301,16 +306,18 @@ contract:
       role: accounting
       type: double
 
-# HELD, NOT STALE (version 6). The proof below ran version 5's code, which
-# is version 6's code: only the contract moved. Promoting it again is the
-# owner's step once Group PJ has run.
-
 # WRITTEN ABOVE AN EARLIER PROOF, since replaced by the `proof:` block below -
 # read that block's own date and fingerprint, not this comment, for what ran.
 # VERSION 2's PROOF, KEPT AS A RECORD. Version 3 changed impl/, so its
 # fingerprint no longer described the code and the card was DRAFT at the time,
 # until Group GP proves version 3 (D-30). The version 2 code it ran is still
 # the path every call that leaves toWorkset out takes.
+proof-held: >
+  the proof below is version 6's and is kept as the record. Version 7 reads each
+  copy turned round a point back, so its C# moved. It is DRAFT until the copy by
+  an offset (NEEDS-CHECKING Group PJ) is run again and one round a point is run
+  in Revit - FRAGMENT-ISSUES row 5b-2459, issue #2391 (D-30).
+
 proof:
   date: '2026-11-26'
   by: Ajmal PS

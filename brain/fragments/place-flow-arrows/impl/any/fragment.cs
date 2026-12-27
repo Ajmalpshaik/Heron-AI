@@ -337,6 +337,27 @@ if (refused.Length == 0)
         if (refusedHere > 0)
             why.Add(element.Id + ": " + refusedHere + " arrow(s) not placed - " + lastReason);
     }
+
+    // VERSION 8 (2026-12-28, row 5b-2459): THE TURN IS READ, NOT TAKEN AS MADE. Each
+    // arrow placed is looked at after one regeneration; one that does not point with
+    // the flow is deleted again and named, as one Revit refuses to turn is.
+    if (placed > 0) doc.Regenerate();
+    int notTurned = 0;
+    for (int k = stoodBefore; k < standing.Count; k++)
+    {
+        double agrees = double.NaN;
+        try { agrees = ((FamilyInstance)doc.GetElement(standingIds[k])).GetTransform().BasisX.Normalize().DotProduct(standingWays[k]); }
+        catch (Exception) { }
+        if (agrees > 0.999) continue;
+        placed--;
+        notTurned++;
+        right.Remove(k);
+        try { doc.Delete(standingIds[k]); }
+        catch (Exception) { why.Add("arrow " + standingIds[k] + " points the wrong way and is STILL on the drawing - delete it"); }
+    }
+    if (notTurned > 0)
+        why.Add(notTurned + " arrow(s) read back pointing another way than the flow, though Revit took the turn, and were "
+            + "taken off again - look at the arrow family: its symbol must be free to turn in the view");
     // Against the flow of every run asked for that passes there. An arrow that is
     // right for one of them is not wrong, only not this other run's.
     foreach (int k in against.OrderBy(k => k)) if (!right.Contains(k)) pointsAgainst.Add(standingIds[k]);

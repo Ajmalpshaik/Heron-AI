@@ -104,7 +104,7 @@ RULES = {
                               "(shownElevationOf(columnTop.AsElementId())"],
                           ["newLevel.Elevation", "oldLevel.Elevation", "newTop.Elevation"], ["refusedWhy"]),
     "place-hosted-family": (7, ["the wall there is CURVED"], [], []),
-    "flip-elements": (5, ["nothingAsked", "NOTHING WAS CHANGED"], [], ["problem"]),
+    "flip-elements": (6, ["nothingAsked", "NOTHING WAS CHANGED"], [], ["problem"]),
     "mirror-elements": (3, ["notMirrored.Add(", "notChecked.Add(",
                             # row 5b-2375: said beside `degenerate`, which stays.
                             'degenerate = true; findings.Add("NOTHING WAS MIRRORED. The mirror line needs two '
