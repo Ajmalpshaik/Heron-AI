@@ -41,12 +41,12 @@ positive:
 
 negative:
   - given: >
-      version 4, NOT RUN - all spaces, and all rooms, asked about a plan with
-      their category turned off, some of them on the plan's own level
+      version 4 - all spaces, and all rooms, asked about a plan with their
+      category turned off, some of them on the plan's own level
     expect: >
       elements empty, every one in notShown, and a finding "Turned off in ...:
-      Spaces". With it on, 18 without a tag and 49 not shown; the version 4 run
-      on Revit 2024 on 2026-12-28 left 7 of them counted
+      Spaces". RAN on Revit 2024, 2026-12-28: 18 spaces without a tag and 49 not
+      shown with it on, 0 and 67 with it off; 32 rooms, then 0
   - given: version 3 - ducts that are all on another floor, asked about this plan
     expect: >
       elements empty, notShown is all of them, and the finding says 0 shown

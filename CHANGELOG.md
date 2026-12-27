@@ -68,8 +68,7 @@ Found in a run on Revit 2024. Four of these tools were proved and are DRAFT agai
 - **Only what the view shows is tagged** (`TAG_ELEMENTS_IN_VIEW`). Given every duct of a model for one plan, it had put tags on ducts of
   other floors that nobody could see. They are left alone and counted now, and a call where nothing given is shown is refused. The
   reinforcement symbols (`PLACE_REINFORCEMENT_SYMBOLS`) do the same, not run in Revit yet; six more tools are listed in #2451. A 3D view that is not locked is refused in plain words (#2449).
-- **A tag the view hides counts as a tag** in `FIND_UNTAGGED_ELEMENTS` too, and both tools say how many are hidden. A hidden
-  tag is not run in Revit yet (#2450).
+- **A tag the view hides counts as a tag** in `FIND_UNTAGGED_ELEMENTS` too, and both tools say how many are hidden (#2450).
 
 ### New view tools and options, 27 December 2026 (partly run on Revit 2024)
 

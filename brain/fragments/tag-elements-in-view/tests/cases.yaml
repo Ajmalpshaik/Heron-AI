@@ -97,10 +97,11 @@ positive:
   - given: VERSION 9. NOT RUN. ducts tagged, Duct Tags then turned off in the view, the same call again
     expect: tagged 0 and every duct in `skipped`. Version 8 put a second tag on each
 
-  # VERSION 10 (row 5b-2542). NOT RUN - NEEDS-CHECKING Group UR.
+  # VERSION 10 (row 5b-2542) - NEEDS-CHECKING Group UR, UR18.
   - given: >
-      VERSION 10. NOT RUN. every duct of the model, asked about one plan whose
-      own ducts are untagged; then once more when they are all tagged
+      VERSION 10. RAN on Revit 2024, 2026-12-28, but for the second time. every
+      duct of the model, asked about one plan whose own ducts are untagged; then
+      once more when they are all tagged
     expect: >
       only ducts the plan shows are tagged, `notShown` holds the others and a
       finding gives the number; the second time tagged 0. Version 9 placed 19
@@ -110,7 +111,7 @@ positive:
     expect: the rooms tagged as version 9 did, the ducts in `notShown`
 
 negative:
-  - given: VERSION 10. NOT RUN. two ducts, view a 3D view that is not locked
+  - given: VERSION 10. RAN on Revit 2024, 2026-12-28. two ducts, view a 3D view that is not locked
     expect: >
       nothing tagged and the outcome REFUSED before any element is looked at,
       saying to lock the view with Save Orientation and Lock View. Revit's own
