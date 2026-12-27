@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-SYS-030
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,9 +9,21 @@ semantic-identity: "size these ducts from the air they actually carry"
 kind: action
 domain: revit.mep
 capability: AUTO_SIZE_MEP
-version: 2
+version: 3
 source: OFFICIAL
 risk: MODIFY
+
+# VERSION 3 (2026-12-27, FRAGMENT-ISSUES row 5b-2521) - A LINED DUCT IS SIZED ON
+# ITS FREE SIZE, and back to DRAFT. The size Revit keeps is the outside of the
+# lining. Version 2 took it for the air's own, so it wrote a size too small on
+# every lined duct and a speed too low beside it. The size written is now the
+# free size needed plus the lining on both sides, snapped up as before. A held
+# side that is all lining, and a lining that cannot be read, refuse that duct.
+# Seen on MEASURE_MEP_VELOCITY in Revit 2024 and read in this card's code; NOT
+# RUN in Revit. A duct with no lining gets version 2's size and words.
+#
+# NOT REPAIRED, row 5b-2522: an OVAL duct is still sized as if it were a
+# rectangle, so its size comes out a little small.
 
 # VERSION 2 (2026-11-20, WN-2 - work note FRAGMENT-REVIEW-PLAN-CHATGPT-2026-09-07
 # C02, GitHub issue #1005) - THE UNIT CHECK STOPS THE RUN, and back to DRAFT.
@@ -103,6 +115,12 @@ contract:
       role: accounting
       type: IList<string>
 
+proof-held: >
+  the proof below is version 2's and is kept as the record. Version 3 sizes a
+  lined duct on its free size, so its C# moved. It is DRAFT until version 2's
+  cases and a lined duct are run in Revit on version 3 - FRAGMENT-ISSUES row
+  5b-2521, NEEDS-CHECKING Group US (D-30).
+
 proof:
   date: '2026-11-26'
   by: Ajmal PS
@@ -154,7 +172,9 @@ compatibility-note: >
   alone: UnitUtils.ConvertFromInternalUnits with DisplayUnitType.
   DUT_LITERS_PER_SECOND on Revit 2020 (#if REVIT2020) and UnitTypeId.
   LitersPerSecond from 2021 - both read off the 2020 and 2024 reference
-  assemblies on 2026-11-20 - in one adapter at the top of the file.
+  assemblies on 2026-11-20 - in one adapter at the top of the file. Version 3
+  reads the lining as MEASURE_MEP_VELOCITY version 3 does, with the same calls,
+  there with one signature 2020 through 2027.
 
 # THE UNIT ASSUMPTION IS PRINTED, SO A WRONG ONE CANNOT HIDE.
 #
@@ -178,8 +198,7 @@ compatibility-note: >
 # right while the run is broken. It was seen on pipe; whether a duct run does
 # the same is not known. Nothing in this repository has reproduced either.
 #
-# A NOTE ONLY. This fragment is PROVEN, and a change to its code would make
-# the proof stale. AUTO_SIZE_PIPE, which was DRAFT, now counts the open
+# A NOTE ONLY. AUTO_SIZE_PIPE, which was DRAFT, now counts the open
 # connectors before and after a resize; nothing here does yet. Until it does,
 # look at the joints of a CONNECTED run after sizing it. NEEDS-CHECKING AJ2.
 

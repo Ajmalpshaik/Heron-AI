@@ -20,7 +20,23 @@ positive:
       unit in the quotes), and the duct sized to 400 mm exactly as version 1
       sized it; `refused` empty
 
+  - given: >
+      VERSION 3 (row 5b-2521) - NOT RUN. A 300x100 duct and a 200 round one, 25
+      mm of lining each, 330.4 L/s, target 5 m/s, width held, sizes every 50
+    expect: >
+      300x350 and 350 round, where version 2 wrote 300x250 and 300. Each row
+      says "lined 25 mm" and its free size, 250x300 and 300, at 4.4 and 4.7
+      m/s; the last finding says the size written is the outside. Revit's own
+      Velocity on both agrees once the system has calculated
+
 negative:
+  - given: >
+      VERSION 3 (row 5b-2521) - NOT RUN. The same two ducts with no lining, and
+      a lined duct whose held side is 50 mm
+    expect: >
+      version 2's sizes and words for the first two. The third REFUSED by its
+      id - the lining leaves no free area - and still at its old size
+
   - given: the UNIT CHECK line in the report
     expect: >
       the L/s figure agreeing with what Revit shows for the same duct. THIS IS
