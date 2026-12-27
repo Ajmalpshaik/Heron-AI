@@ -10,14 +10,24 @@ an independent review, and they are merged one after another. The round's pull r
 `session-20261226`, which says at any time what is in main and what is open:
 `gh pr list --label session-20261226 --state all`.
 
-**In main, when this was written on 2026-12-27:** #2232 to #2248, #2260, #2268 to #2270, #2280, #2281, #2283 to #2287 and #2292 to #2296,
-and the pull request that carries this note. #2282 is in main too and does not carry the label.
+**In main, when this was written on 2026-12-27:** #2232 to #2248, #2260, #2268 to #2270, #2280, #2281, #2283 to #2287, #2292 to #2296 and #2298
+to #2302, and the pull request that carries this note. #2282 is in main too and does not carry the label.
+
+**The last four parts**
+
+| Part | Pull request | What it did |
+|---|---|---|
+| WORDS2 | [#2300](https://github.com/Ajmalpshaik/Heron-AI/pull/2300) | the words of 23 tool cards, so that plain sentences find the right tool; its rows say what is still wrong |
+| SMALL | [#2302](https://github.com/Ajmalpshaik/Heron-AI/pull/2302) | the installer's refusals shown whole, a fourth fabrication tool the compile check reads, 60 saved proving jobs, Replace Material |
+| REFUSE | [#2299](https://github.com/Ajmalpshaik/Heron-AI/pull/2299) | a tool's own no told as a refusal only where that is certain; the other stops stay faults on purpose |
+| PIN | [#2301](https://github.com/Ajmalpshaik/Heron-AI/pull/2301) | a list is read from the model the chat works on, not from the one in front |
+
+REFUSE and PIN changed the add-in, so **the add-in is built again from the newest main before it is installed.**
 
 **Not in main then**
 
 | Part | What | Why it waits |
 |---|---|---|
-| WORDS2 | the words that find a tool, and the tool catalogue | still running on `session/WORDS2-20261226`, no pull request yet |
 | REMEMBER | the switches always kept, its decision D-254 | [#2288](https://github.com/Ajmalpshaik/Heron-AI/pull/2288), a draft: **the owner decides** |
 | Two proofs | see *What waits for the owner* | each takes a proven tool back to DRAFT until a new run is signed |
 
@@ -47,6 +57,8 @@ after it has run in Revit, and no real install or uninstall was run.**
 - Where a section made "through this" cuts: [row 5b-2331](../../fragment-issues/row-5b-2331.md), issue
   [#2119](https://github.com/Ajmalpshaik/Heron-AI/issues/2119).
 - Whether an STL export that needs an updated Revit 2021 is accepted: [row 5b-2352](../../fragment-issues/row-5b-2352.md).
+- What *"check the room tags"* asks for: which rooms carry a tag, or where the tags sit. Until he says, it reaches a tool that moves
+  tags: [row 5b-2143](../../fragment-issues/row-5b-2143.md).
 - How many dashboard reads Heron keeps: [row 5b-2348](../../fragment-issues/row-5b-2348.md).
 - What the installer does with a build folder Windows will not open: [row 5b-2362](../../fragment-issues/row-5b-2362.md).
 - His yes before the new add-in is installed, with Revit closed.
@@ -59,13 +71,19 @@ after it has run in Revit, and no real install or uninstall was run.**
 
 **Left to repair, nothing waiting for the owner**
 
-- A list is read from the model in front, not from the chat's own: [row 5b-2389](../../fragment-issues/row-5b-2389.md).
-- The installer can show only the end of a long refusal: [row 5b-2393](../../fragment-issues/row-5b-2393.md).
-- Saved proving jobs that name a retired step or an old name: [row 5b-2350](../../fragment-issues/row-5b-2350.md).
-- A fifth fabrication tool the compile check cannot read: [row 5b-2352](../../fragment-issues/row-5b-2352.md).
+- **Sentences that no wording of a card can win.** They need the question flag, or a change in the search: whether a linked model
+  bounds rooms ([row 5b-1924](../../fragment-issues/row-5b-1924.md)), the four duct accessories ([row 5b-2174](../../fragment-issues/row-5b-2174.md)), a template's discipline ([row 5b-2217](../../fragment-issues/row-5b-2217.md)), and a copy of a view
+  given by two quoted names (issue [#2162](https://github.com/Ajmalpshaik/Heron-AI/issues/2162)).
+- **Two sentences that got a wrong report before get a wrong changing tool now**: *"change these walls to another type"*
+  (`WRITE_ELEMENT_PARAMETERS`) and *"put 'Level 3 riser' into the Comments of these pipes"* (`CAP_OPEN_PIPE_ENDS`). No card declares
+  them, so Heron shows the tool and does not start it.
+- **The other plain sentences still wrong** are in the state cells of rows 5b-1924 and 5b-2049, and in the text of [#2300](https://github.com/Ajmalpshaik/Heron-AI/pull/2300).
+- **Five saved proving jobs** whose old step has no live tool that takes the same values, and the blanks in others, filled when a
+  round runs that job: [row 5b-2350](../../fragment-issues/row-5b-2350.md).
 
-**Order from here:** WORDS2 is merged, the merged main is tested again, the owner says yes and closes Revit, install, then
-Groups UB, UC and UE with him on Revit 2024 and then 2020 - a sample or a scratch model, never a job.
+**Order from here:** the merged main is tested again; the add-in is built from it; the owner says yes and closes Revit; install; then
+Groups UB, UC and UE with him on Revit 2024 and then 2020 - a sample or a scratch model, never a job. UE35 comes before the install.
+Group UD is for a test PC, whenever there is one. #2288 and the two held proofs wait for his word and hold up none of this.
 
 **What to do better next time**
 
