@@ -160,7 +160,62 @@ def no_crop_of_its_own():
     version_is("set-view-crop", 5)
 
 
+def a_no_reads_refused():
+    """Row 5b-2571. The reason was made and no output the server reads held it."""
+    print("2. A call that did nothing, with a reason, reads REFUSED (row 5b-2571)")
+    why = "A reason in words."
+    # (card, its outputs as such a call leaves them, version, what fills the text)
+    for name, left, least, filled in (
+            ("create-floor", dict(problem=why, findings="1 item(s) [%s]" % why), 7,
+             "problem = created == ElementId.InvalidElementId ? string.Join"),
+            ("add-datum-leaders", dict(refusal=why, report=why, findings="1 item(s) [%s]" % why), 3,
+             "if (refusal == null && added == 0 && alreadyHad == 0 && tried.Count == 0 && lines.Count > 0) refusal ="),
+            ("offset-part-faces", dict(refusal=why, report=why, findings="1 item(s) [%s]" % why), 3,
+             "if (refusal == null && offsetCount == 0 && notKept == 0 && lines.Count > 0) refusal ="),
+            ("create-pipe-segment", dict(problem=why, alreadyThere="Copper", findings="1 item(s) [%s]" % why), 3,
+             "if (createdId == null && problem.Length == 0) problem ="),
+            ("set-routing-preference", dict(problem=why, typesTouched="1", findings="1 item(s) [%s]" % why), 5,
+             "if (rulesChanged == 0 && alreadyCorrect.Count == 0) {"),
+            ("place-hosted-family", dict(problem=why, noWall="1 item(s) [%s]" % why), 8,
+             "if (placed.Count == 0 && alreadyThere.Count == 0) {"),
+            ("remove-schedule-fields", dict(refused=why, notPresent="1 item(s) [Widht]"), 3,
+             "if (refused == null && removed == 0 && hidden == 0 && notPresent.Count + refusedInUse.Count > 0) { refused ="),
+            ("set-schedule-filters", dict(refused="1 item(s) [%s]" % why, notPresent="1 item(s) [%s]" % why), 4,
+             "if (filtered == 0 && refused.Count == 0 && afterLines.Count == 0 && !rulesLost) { refused.AddRange(notPresent);"),
+            ("disallow-join", dict(refused="1 item(s) [12]", unsupported="1 item(s) [12]", refusedWhy=why), 5,
+             "if (changed == 0 && refused.Count == 0) refused.AddRange(unsupported);")):
+        check(word(name, **left) == "REFUSED", "%s: such a reply reads %s" % (name, word(name, **left)))
+        check(tight(filled) in code(name), "%s: the reason is filled where nothing was done" % name)
+        version_is(name, least)
+
+
+def no_phase_of_its_own():
+    print("3. A kind with no phase of its own is told as that (row 5b-2572)")
+    text = code("set-element-phase")
+    check(in_order(text, "if (!element.HasPhases())", "this kind has no phase of its own", "continue;",
+                   "if (parameter.IsReadOnly)", "parameter.Set(phaseId)"),
+          "set-element-phase: asked of the element before anything is written")
+    check(tight('kind + ": Revit would not take the phase and gave no reason"') in text,
+          "set-element-phase: and what Revit still turns away with no reason is named by its category")
+    version_is("set-element-phase", 3)
+
+
+def a_space_by_the_id_revit_shows():
+    print("4. A Space is found by the id Revit shows (row 5b-2573)")
+    text = code("report-sprinkler-layout-spaces")
+    check(in_order(text, "asked.Split(';', ',')", "if (!key.All(char.IsDigit)) found = doc.GetElement(key);",
+                   "long.TryParse(key,", "int.TryParse(key,", "found = doc.GetElement(new ElementId(number));"),
+          "report-sprinkler-layout-spaces: digits are an element id, on every release, and a UniqueId reads as before")
+    check(in_order(text, "if (found == null)", "No Space or Room in this model has the id",
+                   "else if (!(found is Space || found is Room))", "is not a Space or a Room", "else takeRoom(found);"),
+          "report-sprinkler-layout-spaces: an element of another kind is said to be there, and what it is")
+    version_is("report-sprinkler-layout-spaces", 3)
+
+
 no_crop_of_its_own()
+a_no_reads_refused()
+no_phase_of_its_own()
+a_space_by_the_id_revit_shows()
 
 print()
 if failures:
