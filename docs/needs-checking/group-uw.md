@@ -13,16 +13,18 @@
 **Why:** [row 5b-2610](../fragment-issues/row-5b-2610.md), issue [#2208](https://github.com/Ajmalpshaik/Heron-AI/issues/2208): on
 Revit 2024 a family's connectors and the parts round the one asked for were named as hidden and were drawn. And
 [row 5b-2612](../fragment-issues/row-5b-2612.md): a door picked inside a link was answered *Nothing is selected in Revit*. Both
-repaired by a session with no Revit.
+repaired by a session with no Revit. [Row 5b-2614](../fragment-issues/row-5b-2614.md), a refusal that did not say which input was
+empty, is checked here too.
 
 **What was checked without Revit:** the add-in compiles for Revit 2020 to 2027; the rule for what may be said to be hidden runs in
-`tests/test_picture_fit.py`, and the words for a linked pick in `tests/test_binding_note.py`. **Nothing here is a proof.**
+`tests/test_picture_fit.py`, and the words for a linked pick and for an input's name in
+`tests/test_binding_note.py`. **Nothing here is a proof.**
 
 **First: this is add-in code.** Install this build with Revit closed. Until then the old add-in answers, and the checks below fail as
 they did before.
 
 **Where, UW1 to UW9:** a new scratch family, or a scratch copy, **never a job's family**: about twelve forms, one of them small, two
-nested parts, three connectors on faces away from the small form. **UW10 to UW13:** a scratch project with a linked model that has
+nested parts, three connectors on faces away from the small form. **UW10 to UW14:** a scratch project with a linked model that has
 doors. Nothing is saved. Revit 2024 first, then 2020, then 2027.
 
 | ID | Do this | Pass looks like |
@@ -42,3 +44,5 @@ doors. Nothing is saved. Revit 2024 first, then 2020, then 2027.
 | **UW11** | **One wall of this model and two doors of the link together.** COUNT_ELEMENTS; then DISPLACE_ELEMENTS as a dry run with only the door picked | It counts 1, and the inputs line says 2 elements in that link were left out. The dry run does nothing to the door, and its inputs line names it |
 | **UW12** | *Must not change, Revit 2024 and 2027:* **nothing selected at all**, then one wall of this model alone. COUNT_ELEMENTS | The old words, *Nothing is selected in Revit, and no earlier fragment in this session left a value of that name*; then 1, with no word about links |
 | **UW13** | **Revit 2020**, UW10 again; then nothing selected, still with the link; then nothing selected in a model with no link | The first two: it says Revit cannot tell Heron whether something inside a linked model is selected, and claims neither. **Write down** if a linked pick is counted as 1 element there: then Revit 2020 gives the link itself. Without a link: the old words |
+| | *Which input was empty* | |
+| **UW14** | **Two lists of points, one empty.** PLACE_HOSTED_FAMILY as a dry run with `points` typed and `toRoomAt=` empty; then `toRoomAt=1,2`; then both typed right | Refused twice: *'toRoomAt' was given empty: No points were given*, then *'toRoomAt':* and what is wrong with it. Never a word that `points` is missing. The third goes on as before |

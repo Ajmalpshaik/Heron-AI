@@ -1036,6 +1036,27 @@ namespace Heron.Revit.Addin
         }
 
         /// <summary>
+        /// A value's refusal with the INPUT it is about in front - row 5b-2614.
+        ///
+        /// A tool that takes two lists of points was answered "No points were
+        /// given" with its `points` typed in full: `toRoomAt` was the empty
+        /// one, and nothing said so. Points, lines, numbers, colours,
+        /// categories and names each word their own refusal, and most of them
+        /// never knew which input they were reading, so the name is put in
+        /// here, once, for every type. PROBLEM is kept word for word behind
+        /// it, and one that already names the input in quotes is left alone.
+        /// CARDSOWN is a value the card itself gave for one left out.
+        /// </summary>
+        internal static string WhichInput(string need, string given, bool cardsOwn, string problem)
+        {
+            if (string.IsNullOrEmpty(problem)) return problem;
+            if (problem.IndexOf("'" + need + "'", System.StringComparison.Ordinal) >= 0) return problem;
+            if (cardsOwn)
+                return "'" + need + "' was left out, and this tool's own default for it cannot be used: " + problem;
+            return "'" + need + "'" + ((given ?? "").Trim().Length == 0 ? " was given empty: " : ": ") + problem;
+        }
+
+        /// <summary>
         /// Why a list of elements was not filled when Revit's selection gave
         /// none of THIS model's elements - row 5b-2612.
         ///

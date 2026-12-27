@@ -21,9 +21,9 @@ DRAFT again until it is proved again; it still runs in a chat, saying DRAFT
 ([D-249](docs/decisions/D-249.md)). What was found and not repaired is in rows 5b-2328 to 5b-2352, each with
 its issue.
 
-### Pictures of family parts, and a pick inside a link, 28 December 2026 (not tested in Revit)
+### Pictures of family parts, a pick inside a link, and which input was empty, 28 December 2026 (not tested in Revit)
 
-Both are in the add-in: they work once this build is installed with Revit closed. The checks owed are
+All are in the add-in: they work once this build is installed with Revit closed. The checks owed are
 [Group UW](docs/needs-checking/group-uw.md).
 
 - **A picture of chosen parts of a family is framed on those parts again** (`revit_view_image`, with `elements` or with `around` in an
@@ -34,6 +34,8 @@ Both are in the add-in: they work once this build is installed with Revit closed
   that the tool takes only this model's own elements, and what can be done. With own and linked elements picked together the tool
   runs on its own ones, and the reply says the linked ones were left out (row 5b-2612). Revit 2020 to 2022 cannot tell Heron about
   such a pick, and there the reply says so.
+- **A value that is empty or wrong is named.** With two lists of points and one of them empty, the answer was *No points were given*. It
+  now says which: *'toRoomAt' was given empty*. The same for numbers, lines, colours, names and every other value (row 5b-2614).
 
 ### A heat map that runs, and an earlier tool's answer used as asked, 27 December 2026 (partly run on Revit 2024)
 

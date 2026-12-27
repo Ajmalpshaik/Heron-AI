@@ -868,6 +868,22 @@ def linked_picks_are_said(text):
     ]
 
 
+def refusals_name_the_input(text):
+    """ROW 5b-2614: the one place a caller's value is converted is the one place
+    its refusal is worded with the input's name - so no type can be missed.
+
+    -> [(ok, what)]"""
+    converts = text.count("FromRequest(givenText, type, name, target, selected,")
+    at = text.find("FromRequest(givenText, type, name, target, selected,")
+    after = text[at:at + 700] if at >= 0 else ""
+    return [
+        (converts == 1 and "HeronBindingNote.WhichInput(name, givenText, defaulted != null, problem)" in after,
+         "every value refused as typed names its input, whatever its type (row 5b-2614)"),
+        ('Json.Error("bad_request_value", problem)' not in text,
+         "and no refusal of a value goes out without it"),
+    ]
+
+
 def main():
     """Hand the fragment's own rule to the host, run the suite, and clear up."""
     block = part_names_block()
@@ -1010,7 +1026,8 @@ def _suite(handed, block):
 
     typed = (typed_ids_only_on_a_read(text) + one_id_is_a_list(text)
              + mixed_ids_are_recorded(text) + lists_split_by_one_rule(text)
-             + typed_numbers_are_real(text) + linked_picks_are_said(text))
+             + typed_numbers_are_real(text) + linked_picks_are_said(text)
+             + refusals_name_the_input(text))
     for ok_here, said_here in typed:
         print("  %s  %s" % ("ok  " if ok_here else "FAIL", said_here))
     typed_ok = all(ok_here for ok_here, _ in typed)

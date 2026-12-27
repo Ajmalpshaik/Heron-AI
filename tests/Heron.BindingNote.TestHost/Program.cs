@@ -330,6 +330,7 @@ namespace Heron.BindingNote.TestHost
             SetupFirst();
             SetupMadeTypes();
             PickedInsideALink();
+            TheInputIsNamed();
             LinkedRead();
 
             Console.WriteLine();
@@ -1369,6 +1370,40 @@ namespace Heron.BindingNote.TestHost
                   "a name with no record falls back to the chain's newest, as before");
             Check(by(null, "elements", null) == "the previous fragment",
                   "and with nothing recorded at all the words are the old ones");
+        }
+
+        /// <summary>
+        /// ROW 5b-2614, 2026-12-28: `points` typed and `toRoomAt` empty was
+        /// answered "No points were given". By reflection, as the two below:
+        /// on the code before the row the rule is missing and these fail as
+        /// checks. That the binder asks it is test_binding_note.py's to read.
+        /// </summary>
+        private static void TheInputIsNamed()
+        {
+            Console.WriteLine();
+            Console.WriteLine("A value's refusal names the input it is about (5b-2614)");
+
+            var rule = typeof(HeronBindingNote).GetMethod("WhichInput", BindingFlags.NonPublic | BindingFlags.Static);
+            Check(rule != null, "the binder has a rule that names the input");
+            Func<string, string, bool, string, string> say = (need, given, own, problem) =>
+                rule == null ? "" : (string)rule.Invoke(null, new object[] { need, given, own, problem }) ?? "";
+            const string points = "No points were given. Separate them with semicolons.";
+
+            Check(say("toRoomAt", "", false, points) == "'toRoomAt' was given empty: " + points,
+                  "an empty list says which input, and keeps the advice word for word");
+            Check(say("toRoomAt", "  ", false, points).StartsWith("'toRoomAt' was given empty: ", StringComparison.Ordinal),
+                  "and so does one of blanks only");
+            Check(say("count", "", false, "\"\" is not a whole number.") == "'count' was given empty: \"\" is not a whole number.",
+                  "an empty number the same");
+            Check(say("points", "1,2", false, "\"1,2\" is not a point.") == "'points': \"1,2\" is not a point.",
+                  "a value that is typed and wrong is named, and never called empty");
+            Check(say("points", ";", false, points) == "'points': " + points,
+                  "separators alone are not called empty either");
+            Check(say("host", "x", false, "'host' means one particular element.") == "'host' means one particular element.",
+                  "a refusal that names its input already is left as it is");
+            Check(say("which", "", true, points).IndexOf("given empty", StringComparison.Ordinal) < 0
+                  && say("which", "", true, points).StartsWith("'which' was left out", StringComparison.Ordinal),
+                  "the card's own default is never called something the caller gave");
         }
 
         /// <summary>

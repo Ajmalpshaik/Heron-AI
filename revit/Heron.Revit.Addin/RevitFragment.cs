@@ -6249,7 +6249,11 @@ namespace Heron.Revit.Addin
                         ? double.NaN
                         : FromRequest(givenText, type, name, target, selected,
                                       reading, out problem, takesSubcategories);
-                    if (problem != null) return Json.Error("bad_request_value", problem);
+                    if (problem != null)
+                    {
+                        return Json.Error("bad_request_value",
+                            HeronBindingNote.WhichInput(name, givenText, defaulted != null, problem));
+                    }
 
                     // D-145: A VALUE THAT IS THE CALLER'S ANSWER TO ONE REVIT
                     // DIALOG - `dialog:` beside it on the card. HeronDialogRule
