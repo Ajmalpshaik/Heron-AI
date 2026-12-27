@@ -48,7 +48,8 @@ namespace Heron.Revit.Addin
     /// Snowdon copy, with the owner's yes.
     ///
     /// LIFTED when OS13 shows Revit's rollback brings a deleted link back: a
-    /// decision of its own, then this file goes.
+    /// decision of its own, then this file goes - all but PickedInLinks, which
+    /// only reads what is picked inside a link, for BindNeeds (row 5b-2612).
     /// </summary>
     internal static partial class RevitFragment
     {
