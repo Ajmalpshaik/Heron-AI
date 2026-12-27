@@ -430,30 +430,29 @@ foreach (var onView in everyView)
         var cutNote = "";
         if (setsCut(asked))
         {
-            if (cutNotRead > 0)
-            {
-                cutNote = string.Format("cut set, but {0} of this filter's {1} categories could not be read, so whether "
-                    + "it shows there is NOT KNOWN.{2}{3}", cutNotRead, categoryIds.Count,
-                    cuttable.Count == 0 ? "" : " It shows on " + string.Join(", ", cuttable) + ".",
-                    notCuttable.Count == 0 ? "" : " " + string.Join(", ", notCuttable) + " cannot be cut.");
-                findings.Add(cutNote);
-            }
-            else if (cuttable.Count == 0)
+            if (cuttable.Count == 0)
             {
                 // Taken OUT, not stamped. What the view already had stays in keep
                 // mode; the caller's cut values are dropped.
                 cutFrom(wanted, baseline);
                 cutNote = categoryIds.Count == 0
                     ? "cut not applicable: this filter has no categories at all, so nothing it matches can be cut. The cut values given were NOT set."
+                    : cutNotRead > 0
+                    ? string.Format("{0} of this filter's {1} categories could not be read, so whether they can be cut is "
+                        + "NOT KNOWN{2}. The cut values given were NOT set.", cutNotRead, categoryIds.Count,
+                        notCuttable.Count == 0 ? "" : ", and " + string.Join(", ", notCuttable) + " cannot be")
                     : "cut not applicable to this filter's categories: " + string.Join(", ", notCuttable)
                       + ". None of them can be cut, so Revit greys the Cut Lines and Cut Patterns columns out "
                       + "for this filter. The cut values given were NOT set.";
                 findings.Add(cutNote);
             }
-            else if (notCuttable.Count > 0)
+            else if (notCuttable.Count > 0 || cutNotRead > 0)
             {
-                cutNote = "cut set; it shows only on " + string.Join(", ", cuttable) + ". "
-                    + string.Join(", ", notCuttable) + " cannot be cut, so it does nothing to them.";
+                cutNote = "cut set; it shows only on " + string.Join(", ", cuttable) + "."
+                    + (notCuttable.Count == 0 ? "" : " " + string.Join(", ", notCuttable)
+                        + " cannot be cut, so it does nothing to them.")
+                    + (cutNotRead == 0 ? "" : " " + cutNotRead + " more category(ies) could not be read, so there it is "
+                        + "NOT KNOWN.");
                 findings.Add(cutNote);
             }
         }
