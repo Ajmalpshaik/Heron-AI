@@ -9,6 +9,8 @@
 
 ## Group UF - the wall, floor, room, opening and curtain wall tools of 2026-12-27 - NOT RUN
 
+**Tracked as GitHub issue [#2337](https://github.com/Ajmalpshaik/Heron-AI/issues/2337) since 2026-12-27** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+
 **Why:** two new tools and six wider ones, written with no Revit. The code compiles on every release, and
 `tests/test_wall_floor_room_tools.py` runs the sums that need no Revit. **Nothing here has run in a model, and nothing here is a
 proof.**
