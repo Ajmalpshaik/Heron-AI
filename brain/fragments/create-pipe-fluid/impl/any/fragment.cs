@@ -14,7 +14,16 @@
 //
 // THE UNITS ARE REVIT'S TO CONVERT, not a factor typed here. And they are
 // checked against the project: each fluid already there is read the same way,
-// and if one of those comes out as no fluid could be, nothing is written.
+// and if one of those comes out as no fluid could be, nothing is written. Water
+// is held to water's own numbers, because everybody knows them.
+//
+// A ROW OF ZEROS SAYS NOTHING ABOUT THE UNITS. Revit's own glycol tables hold
+// rows with no viscosity and no density at the cold end (seen in Revit 2024,
+// 2026-12-27), so a row with neither is passed over - and with no other row in
+// the project there is nothing to check by, and nothing is written.
+//
+// WHAT WAS ASKED IS REFUSED FIRST, each thing by its own reason. The check of
+// the units comes last, straight before the first change.
 
 var findings = new List<string>();
 ElementId fluidId = ElementId.InvalidElementId;
@@ -64,9 +73,20 @@ Func<double, double, double, string> senseless = (celsius, centipoise, density) 
     if (centipoise < 0.003) return "that viscosity is below any fluid's - was it given in Pa.s? Give centipoise (1 Pa.s is 1000 cP)";
     if (centipoise > 1000000) return "that viscosity is far above any fluid a pipe carries. Give centipoise";
     if (density <= 0.001 || density > 25000) return "no fluid has that density";
-    if (density < 20 && centipoise > 0.2) return "a density that low is a gas, and that viscosity is a liquid's - was the density given in g/cm3?";
+    // Water in lb/ft3 is 62.4, and in g/cm3 it is 1.
+    if (density < 200 && centipoise > 0.2) return "a density that low is a gas's, and that viscosity is a liquid's - was the density given in lb/ft3 or g/cm3? "
+        + "Give kg/m3, or say units imperial for degrees F and lb/ft3";
+    // 3 cP typed as 0.003 Pa.s. A gas can be that thin, and a gas is light;
+    // liquid CO2 and the refrigerants are the thinnest liquids piped.
+    if ((density >= 1000 && centipoise < 0.1) || (density >= 600 && centipoise < 0.04))
+        return "a liquid that heavy is never that thin - was the viscosity given in Pa.s? Give centipoise (1 Pa.s is 1000 cP)";
     return null;
 };
+// A row Revit holds with neither number filled in.
+Func<double, double, bool> blank = (centipoise, density) => Math.Abs(centipoise) < 1e-12 && Math.Abs(density) < 1e-12;
+// Whether water could read this: 5 to 30 C is 1.52 to 0.80 cP and 1000 to 996 kg/m3.
+Func<double, double, double, bool> water = (celsius, centipoise, density) => celsius < 5 || celsius > 30
+    || (centipoise > 0.6 && centipoise < 1.7 && density > 980 && density < 1010);
 // ---- RUN ALONE: end
 
 Func<FluidTemperature, string> rowText = t =>
@@ -126,13 +146,6 @@ Func<string, FluidType> fluidCalled = text => fluids.FirstOrDefault(f => f.Name 
 Func<string> fluidNames = () => fluids.Count == 0 ? "none"
     : string.Join(", ", fluids.Select(f => f.Name).OrderBy(n => n).ToArray());
 
-if (refused == null)
-    foreach (var fluid in fluids)
-        foreach (var t in rowsOf(fluid))
-            if (refused == null && senseless(fromRevit(t.Temperature, 3), fromRevit(t.Viscosity, 1), fromRevit(t.Density, 4)) != null)
-                refused = "'" + fluid.Name + "', already in this project, reads " + rowText(t) + ", which no fluid is - so the units "
-                    + "this would write in cannot be trusted here. Nothing was changed; add the fluid in Mechanical Settings.";
-
 var target = refused == null ? fluidCalled(name) : null;
 FluidType basedOn = null;
 if (refused == null && target != null && !addToExisting)
@@ -171,8 +184,32 @@ if (refused == null && (target ?? basedOn) != null)
         }
     }
 
+// ------------------------------- the units, by the fluids Revit holds already
+var nothingToDo = target != null && toAdd.Count == 0;
+if (refused == null && !nothingToDo)
+{
+    var judged = 0;
+    foreach (var fluid in fluids)
+        foreach (var t in rowsOf(fluid))
+        {
+            var celsius = fromRevit(t.Temperature, 3);
+            var centipoise = fromRevit(t.Viscosity, 1);
+            var density = fromRevit(t.Density, 4);
+            if (refused != null || blank(centipoise, density)) continue;
+            judged++;
+            var isWater = string.Equals((fluid.Name ?? "").Trim(), "Water", StringComparison.OrdinalIgnoreCase);
+            if (senseless(celsius, centipoise, density) != null || (isWater && !water(celsius, centipoise, density)))
+                refused = "'" + fluid.Name + "', already in this project, reads " + rowText(t) + ", which "
+                    + (isWater ? "water is not" : "no fluid is") + " - so the units this would write in cannot be trusted here. "
+                    + "Nothing was changed; add the fluid in Mechanical Settings.";
+        }
+    if (refused == null && judged == 0)
+        refused = "No fluid in this project holds a viscosity and a density, so the units this would write in cannot be checked "
+            + "here. Nothing was changed; add the fluid in Mechanical Settings.";
+}
+
 // -------------------------------------------------------- make it, read it back
-if (refused == null && target != null && toAdd.Count == 0)
+if (refused == null && nothingToDo)
 {
     fluidId = target.Id;
     findings.Add("Nothing was changed - '" + target.Name + "' holds every temperature given already.");
@@ -220,6 +257,10 @@ else
             + temperaturesAdded + " temperature(s) added. Check heldNow against the maker's sheet.");
     else if (temperaturesAdded > 0)
         findings.Add(temperaturesAdded + " temperature(s) were added to '" + name + "'. Check heldNow against the maker's sheet.");
+    var blankRows = now == null ? 0 : rowsOf(now).Count(t => blank(t.Viscosity, t.Density));
+    if (blankRows > 0)
+        findings.Add(blankRows + " temperature(s) of '" + now.Name + "' hold no viscosity and no density in Revit. None was filled in: "
+            + "a pressure loss worked out at one of them means nothing.");
     if (created)
         findings.Add("No pipe system uses it yet - that is Fluid Type and Fluid Temperature in the system type's properties.");
 }
