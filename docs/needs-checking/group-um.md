@@ -33,6 +33,7 @@ elements are selected first.
 | **UM9** | **A wall is no ceiling.** `revit_read` `READ_CEILING_GRID` ([row 5b-2454](../fragment-issues/row-5b-2454.md)) with a wall | *is not a ceiling - it is in Walls* |
 | **UM10** | **Many ids.** `DELETE_ELEMENTS` ([row 5b-2455](../fragment-issues/row-5b-2455.md)), `dry_run`, on more than a hundred elements with a count of 1 | **Must refuse:** the count, the categories, twenty ids and *and N more*. Nothing is deleted |
 | **UM11** | **A swap that leaves the core.** `REPORT_COMPOUND_STRUCTURE`, `REPLACE_MATERIAL` ([row 5b-2458](../fragment-issues/row-5b-2458.md)), then the report again: a wall type with one core layer, a finish and then the core's own material; a floor with a finish; a roof whose insulation is ticked Variable and slopes; a wall type split into regions, with a reveal, and with a sweep that holds the old material | Only the material differs. The core starts and ends at the same layers, Variable is still ticked and the slope is as it was, the regions and the reveal are there. The sweep is named and left alone. **Write down** anything after *but Revit would not say* |
+| **UM12** | **A size that loses a solid.** `FLEX_FAMILY` ([row 5b-2462](../fragment-issues/row-5b-2462.md)) on a scratch family: an extrusion with its start and end on two parameters, `trials=EStart=0; EEnd=100 \| EStart=200; EEnd=200 \| EStart=500; EEnd=900`, with no backslash; the same with a second extrusion whose Visible follows a Yes/No parameter, off in one trial; then two types, one with both at 200, and `trials=types` | The second line starts *1 solid DISAPPEARS (Extrusion id ...)* and ends NOT HELD, and so does that type's; the summary begins with it. The other sizes hold, the hidden extrusion is not named, and every value is back |
 
 ### Run on Revit 2024, 2026-12-27
 
@@ -50,4 +51,5 @@ A scratch project, at `708039752`, and UM11 at `aeb215d78`.
 | UM8 | **PASS** |
 | UM9 | **PASS** |
 | UM10 | **PASS.** 124 walls, 4,211 characters for the whole reply |
-| UM11 | **Part, PASS.** Four wall types, their finish and one core layer, and a floor, its finish and its core: only the materials differ, the core stays, and the same swap again reads NOTHING CHANGED. No *would not say*. The sloped roof, the split regions and the sweep: NOT RUN |
+| UM11 | **Part, PASS.** Four wall types, their finish and one core layer, and a floor, its finish and its core: only the materials differ, the core stays, and the same swap again reads NOTHING CHANGED. No *would not say*. Two roofs whose shape was edited: core and volume as they were. A roof with a layer ticked Variable, the split regions and the sweep: NOT RUN |
+| UM12 | **NOT RUN** |
