@@ -281,6 +281,44 @@ def main():
                   ask(package(depends=[]))["unjudged"]),
           "which a package with no dependencies does not say")
 
+    # Row 5b-2348, the bytes themselves: what was measured over a dependency
+    # that arrived too is compared with the register, as the package's own is.
+    # `ask` hands it over only where the code takes it, so code from before it
+    # fails here rather than crashing.
+    takes = "measured_depends" in SUP.judge.__code__.co_varnames[
+        :SUP.judge.__code__.co_argcount]
+    check(takes, "what was measured over the dependencies can be handed in")
+
+    def with_bytes(found, **kw):
+        return ask(measured_depends=found, **kw) if takes else {
+            "install": None, "why": "", "unjudged": []}
+
+    answer = with_bytes({"geometry-helpers": "ffee"})
+    check(answer["install"] is True, "a dependency whose bytes match goes in")
+    check(not any("BYTES of what" in note for note in answer["unjudged"]),
+          "and nothing is said to be unmeasured")
+    for label, seen, gate in (("other bytes", "beef", "MODIFIED"),
+                              ("nothing measured for it", None, "NOT_MEASURED")):
+        answer = with_bytes({"geometry-helpers": seen})
+        check(answer["install"] is False
+              and answer.get("refused") == "DEPENDENCY_UNKNOWN"
+              and "geometry-helpers" in answer["why"] and gate in answer["why"],
+              "a dependency that arrived with %s refuses the package (%s)"
+              % (label, answer.get("refused")))
+    # NOTHING THAT GOES IN TODAY IS REFUSED: not handed in, it is as it was.
+    check(all(with_bytes(found) == good for found in (None, {}, "ffee")),
+          "with nothing handed in for the dependencies the answer is, word for "
+          "word, the one it was")
+    check(with_bytes({"something-else": "beef"}) == good,
+          "a hash for something the package does not depend on changes nothing")
+    both = register(**{"unit-tables": register()["geometry-helpers"]})
+    answer = with_bytes({"geometry-helpers": "ffee"}, register=both,
+                        what=package(depends=["geometry-helpers", "unit-tables"]))
+    check(answer["install"] is True
+          and any("BYTES of what it depends on (unit-tables)" in note
+                  for note in answer["unjudged"]),
+          "and of two dependencies only the one not measured is named so")
+
     print()
     print("7. Golden Rule 18 applies to everyone")
     check(good["first_run"] == "SANDBOX", "first_run is SANDBOX")

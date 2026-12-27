@@ -1217,33 +1217,17 @@ def revit_apply_move() -> str:
     return _ended("ok", "\n".join(lines))
 
 
-def _fragment_for(capability):
+def _cards_providing(wanted):
     """
-    (folder, status) for the fragment providing a capability, read from THE
-    FRAGMENT FILES rather than from the retrieval index.
-
-    Same reasoning as _proven_split: a provider and a status are facts about a
-    file, and the index is a rebuilt cache of those files which was stale once
-    already. This runs over a few hundred small files on a call that is about
-    to change somebody's model - speed is not the thing to optimise here.
-
-    MORE THAN ONE CARD FOR ONE CAPABILITY: THE ORDER `heron_resolve` CHOOSES
-    IN (row 5b-1131) - trust, then version newest first, then id - asked of
-    brain/heron_capability.py `order_providers`, over these files. Until
-    2026-11-21 this took the first folder in name order, whatever its status,
-    so `heron_resolve` could name one card and `revit_change` run another - a
-    DRAFT ahead of a PROVEN. One card needs no order, and no brain. With
-    several and the brain not there, NONE is chosen: a guess between two
-    cards is the defect this replaced. With several, a card whose `revit:`
-    does not claim the Revit in front is passed over for one that does.
+    Every card whose capability is `wanted`, as [{name, status, id, folder}],
+    in folder order - or None when the cards cannot be read. The one walk
+    `_fragment_for` runs a capability by and `_expected_step` names a step by,
+    so the two cannot read different cards.
     """
     folder_root = os.path.join(_repo_root(), "brain", "fragments")
-    if not os.path.isdir(folder_root):
-        return None, None
-
-    wanted = (capability or "").strip().upper()
-    if not wanted:
-        return None, None
+    wanted = (wanted or "").strip().upper()
+    if not wanted or not os.path.isdir(folder_root):
+        return []
 
     matches = []
     try:
@@ -1266,8 +1250,31 @@ def _fragment_for(capability):
                 matches.append({"name": name, "status": status, "id": fid or name,
                                 "folder": bridge.card_folder(folder_root, name)})
     except OSError:
-        return None, None
+        return None
+    return matches
 
+
+def _fragment_for(capability):
+    """
+    (folder, status) for the fragment providing a capability, read from THE
+    FRAGMENT FILES rather than from the retrieval index.
+
+    Same reasoning as _proven_split: a provider and a status are facts about a
+    file, and the index is a rebuilt cache of those files which was stale once
+    already. This runs over a few hundred small files on a call that is about
+    to change somebody's model - speed is not the thing to optimise here.
+
+    MORE THAN ONE CARD FOR ONE CAPABILITY: THE ORDER `heron_resolve` CHOOSES
+    IN (row 5b-1131) - trust, then version newest first, then id - asked of
+    brain/heron_capability.py `order_providers`, over these files. Until
+    2026-11-21 this took the first folder in name order, whatever its status,
+    so `heron_resolve` could name one card and `revit_change` run another - a
+    DRAFT ahead of a PROVEN. One card needs no order, and no brain. With
+    several and the brain not there, NONE is chosen: a guess between two
+    cards is the defect this replaced. With several, a card whose `revit:`
+    does not claim the Revit in front is passed over for one that does.
+    """
+    matches = _cards_providing(capability)
     if not matches:
         return None, None
     if len(matches) > 1:
@@ -1288,6 +1295,48 @@ def _fragment_for(capability):
         except brain.BrainUnavailable:
             return None, None
     return matches[0]["name"], matches[0]["status"]
+
+
+def _expected_step(expect_from):
+    """
+    `expect_from` as the add-in is asked it: the step's CAPABILITY name, which
+    is what a chat calls it by everywhere else, put as its card's name, which
+    is what the add-in knows it by (issue #2165 - expect_from=FIND_VIEWS was
+    refused beside a chain find-views had left). What follows " where " is sent
+    as typed.
+
+    THE CHECK IS NOT MOVED HERE AND NOT MADE LOOSER. The add-in still compares
+    the name with what is carried and refuses any other step. So a name is
+    changed only when the cards leave ONE answer: one card has that capability,
+    and it is not retired. A name no card has, a retired card's, one that two
+    cards share, or cards that cannot be read: the text goes as typed and is
+    refused in Revit, as it always was. Read from the cards the run itself
+    reads (`_cards_providing`, a local tool of D-248 among them), never made by
+    changing letters, and never guessed from what this chat ran last.
+    """
+    text = (expect_from or "").strip()
+    # CUT WHERE THE ADD-IN CUTS (RevitFragment.ChainDisagrees): the first one.
+    cut = re.search(" where ", text, re.IGNORECASE)
+    named = (text[:cut.start()] if cut else text).strip()
+    rest = text[cut.start():] if cut else ""
+    if not named:
+        return text
+
+    folder_root = os.path.join(_repo_root(), "brain", "fragments")
+    try:
+        if named.lower() in [name.lower() for name in bridge.card_names(folder_root)]:
+            return text
+    except OSError:
+        return text
+    cards = _cards_providing(named)
+    if not cards or len(cards) != 1:
+        return text
+    try:
+        if cards[0]["status"] in brain.retired_statuses():
+            return text
+    except brain.BrainUnavailable:
+        return text
+    return cards[0]["name"] + rest
 
 
 # A RETIRED CARD NAMES WHAT DOES ITS JOB NOW, and the answer says it (issue
@@ -2262,7 +2311,7 @@ def revit_change(capability: str = "", values: str = "",
     # nothing. The add-in refuses that pairing by name; this never sends it.
     if expect_from and expect_from.strip():
         args.pop("chain", None)
-        args["expectChain"] = expect_from.strip()
+        args["expectChain"] = _expected_step(expect_from)
 
     # NOT A LITERAL. `fragment_timeout` is derived from the add-in's own
     # deadline and floored at the 180 this line used to carry, so raising
@@ -3898,7 +3947,7 @@ def revit_read(capability: str = "", values: str = "",
     consumes = (expect_from or "").strip()
     if consumes:
         args.pop("chain", None)
-        args["expectChain"] = consumes
+        args["expectChain"] = _expected_step(consumes)
 
     # A read asked twice costs nothing - UNLESS it consumes the carried chain.
     # Running it replaces the chain, so a resend after a lost answer is refused
@@ -4158,7 +4207,7 @@ def revit_show(capability: str = "", values: str = "", expect_from: str = "",
     consumes = (expect_from or "").strip()
     if consumes:
         args.pop("chain", None)
-        args["expectChain"] = consumes
+        args["expectChain"] = _expected_step(consumes)
 
     # SAFE TO ASK TWICE unless it consumes the chain: selecting the same
     # elements again, or zooming to them again, leaves the screen as it was.

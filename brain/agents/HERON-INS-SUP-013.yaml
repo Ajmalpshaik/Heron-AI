@@ -40,6 +40,14 @@ input:
       The hash actually computed over the bytes that arrived, by whatever
       fetched them. This agent never sees the bytes - "unmodified" means
       the two strings it was given agree, and no stronger claim.
+  measured_depends:
+    type: map
+    required: false
+    description: >
+      The same, for what the package depends on: each dependency's id and
+      the hash computed over ITS bytes, where they arrived too. One that
+      does not match the register refuses the package. One not named here is
+      judged on its register entry alone, and the answer says so.
 
 output:
   install:
@@ -78,8 +86,9 @@ output:
     description: >
       Always non-empty on an install. That Golden Rule 18 still applies,
       that nobody read the code, how weak "unmodified" actually is, and -
-      where the package depends on others - that their bytes were not
-      measured: each was put through the same gate on its register entry.
+      where the package depends on others whose bytes were not handed in -
+      which were not measured: each was put through the same gate on its
+      register entry.
 
 allowed-tools: []
 

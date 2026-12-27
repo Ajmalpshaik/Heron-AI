@@ -66,7 +66,8 @@ def _door_chooser(repo, in_front=None):
     import heron_bridge_client as BRIDGE
     import io as _io
     text = TOOLS.server_text()
-    start = text.index("\ndef _fragment_for(")
+    # FROM THE WALK IT ASKS (`_cards_providing`, #2165) TO ITS OWN END.
+    start = text.index("\ndef _cards_providing(")
     end = text.index("\n# ", start)
     names = {"os": os, "io": _io, "brain": BRAIN, "bridge": BRIDGE,
              "_repo_root": lambda: repo,

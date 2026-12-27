@@ -117,13 +117,15 @@ def _outside(register, package_id):
     return found if isinstance(found, dict) else None
 
 
-def judge(package, register=None, approvers=None, measured=None):
+def judge(package, register=None, approvers=None, measured=None,
+          measured_depends=None):
     """
     {install, first_run, why} - or a refusal. Never a warning.
 
     `package` is what arrived, describing itself. `register`, `approvers`
     and `measured` all come from OUTSIDE it, and every check is the
-    package's claim against one of them.
+    package's claim against one of them. `measured_depends` is `measured`
+    for what it depends on, {id: hash}, where those bytes arrived too.
     """
     if not isinstance(package, dict):
         return {"install": False, "refused": "NO_IDENTITY",
@@ -281,14 +283,22 @@ def judge(package, register=None, approvers=None, measured=None):
     # AND BEING IN THE REGISTER IS NOT BEING APPROVED (row 5b-2348). The
     # sentence above was only a sentence: a dependency with an entry and no
     # approval in it went through. So each one is put through THIS function -
-    # one copy of the gate - on its register entry. Its bytes were not handed
-    # in, so the recorded hash stands in for the measured one: an entry with
-    # no hash is refused, and that nothing was measured is said below.
+    # one copy of the gate - on its register entry.
+    #
+    # ITS OWN BYTES, WHERE THEY WERE MEASURED (`measured_depends`): compared
+    # with the hash recorded for it, so a changed dependency refuses the
+    # package, and one measured as nothing is NOT_MEASURED. Where a dependency
+    # is not named there the recorded hash stands in for the measured one: an
+    # entry with no hash is refused, and that nothing was measured is said
+    # below. Refusing a package BECAUSE nobody measured what it depends on
+    # would turn away packages that go in today: that is the owner's to choose.
+    arrived = measured_depends if isinstance(measured_depends, dict) else {}
     unapproved = []
     for name in depends:
         gate = judge({"id": name, "version": "as registered"},
                      register=register, approvers=approvers,
-                     measured=_outside(register, name).get("hash"))
+                     measured=(arrived[name] if name in arrived else
+                               _outside(register, name).get("hash")))
         if not gate["install"]:
             unapproved.append("%s (%s: %s)" % (name, gate["refused"],
                                                gate["why"]))
@@ -299,6 +309,7 @@ def judge(package, register=None, approvers=None, measured=None):
                        % (package_id, "; ".join(unapproved)),
                 "proposal": "each dependency goes through this same gate, "
                             "or the package does not."}
+    unmeasured = [name for name in depends if name not in arrived]
 
     return {
         "install": True, "id": package_id, "version": version,
@@ -323,8 +334,8 @@ def judge(package, register=None, approvers=None, measured=None):
             "was given agree - no stronger claim than that.",
         ] + (["the BYTES of what it depends on (%s) were not measured here: "
               "each was checked on its register entry alone, and goes through "
-              "this gate itself when it arrives." % ", ".join(depends)]
-             if depends else [])
+              "this gate itself when it arrives." % ", ".join(unmeasured)]
+             if unmeasured else [])
         + (["%s calls itself %r, which is not on docs/00d s38's ladder at "
               "all. It changed nothing - the register's %s is the answer "
               "either way - and it is recorded rather than dropped."
