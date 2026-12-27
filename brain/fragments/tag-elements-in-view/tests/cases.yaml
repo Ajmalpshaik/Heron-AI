@@ -80,6 +80,22 @@ positive:
       tagged 3 and leadersDrawn 3 each time, a straight leader on every tag.
       Version 7 answered tagged 3, leadersDrawn 0 - it read "yes" as none
 
+  # VERSION 9 (row 5b-2500). NOT RUN - NEEDS-CHECKING Group UR.
+  - given: >
+      VERSION 9. NOT RUN. every untagged duct of a full floor plan, more than 30
+      seconds of tags; then the SAME call again until notReached is empty
+    expect: >
+      the first call is KEPT, `findings` opens with STOPPED IN TIME and the two
+      counts, and tagged + notReached + the rest is what was handed in. Each
+      call after leaves out what is tagged and goes on. No duct has two tags.
+      Version 8 ran on to Heron's limit
+
+  - given: VERSION 9. NOT RUN. three untagged ducts, tagged with version 8, undone, and tagged with version 9
+    expect: the same tag type and the same head points both times, and typeCorrections the same
+
+  - given: VERSION 9. NOT RUN. ducts tagged, Duct Tags then turned off in the view, the same call again
+    expect: tagged 0 and every duct in `skipped`. Version 8 put a second tag on each
+
 negative:
   - given: >
       VERSION 8. NOT RUN. the same ducts, untagged, leader = always

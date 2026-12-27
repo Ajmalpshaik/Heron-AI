@@ -80,7 +80,7 @@ def main():
     check(said is not None and all(w in said.group(0) for w in ("none", "straight", "L,", "NOTHING WAS TAGGED")),
           "and says the words there are")
     check(len(re.findall(r"foreach \(var element in elements\)", text)) == 0
-          and re.search(r'foreach \(var element in refused == "" \? elements : new List<Element>\(\)\)', text)
+          and re.search(r'foreach \(var element in refused == "" \? (?:elements|inOrder) : new List<Element>\(\)\)', text)
           is not None, "no element is looked at once it is refused")
 
     print("3. The door reads it as REFUSED")
