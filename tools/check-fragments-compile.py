@@ -301,6 +301,37 @@ def load_fragments():
     return found
 
 
+def handed_over():
+    """The symbols the add-in hands a fragment, read from its own source, or
+    None when that cannot be read. Never a second list."""
+    path = os.path.join(ROOT, "revit", "Heron.Revit.Addin", "HeronFragmentSymbols.cs")
+    try:
+        with io.open(path, encoding="utf-8") as handle:
+            return set(re.findall(r'symbols\.Add\("(\w+)"\)', handle.read())) or None
+    except (OSError, UnicodeDecodeError):
+        return None
+
+
+def unknown_symbols(fragments, known):
+    """["folder: line N, SYMBOL"] for each #if or #elif naming what is not handed over.
+
+    ROW 5b-2435. A symbol nobody defines is not a compile error: its branch is
+    left out on every release, so this gate said ok eight times over a call no
+    compiler had read, and Revit 2024 was told it had no such call.
+    """
+    found = []
+    for fragment in fragments:
+        with io.open(fragment["source"], encoding="utf-8") as handle:
+            for number, line in enumerate(handle, 1):
+                directive = re.match(r"\s*#\s*(?:if|elif)\b(.*)", line)
+                if not directive:
+                    continue
+                names = re.findall(r"[A-Za-z_]\w*", directive.group(1).split("//", 1)[0])
+                for name in sorted(set(names) - known - {"true", "false"}):
+                    found.append("%s: line %d, %s" % (fragment["folder"], number, name))
+    return found
+
+
 def not_there(out, names):
     """The NAMES whose probe the compiler said names nothing.
 
@@ -519,6 +550,21 @@ def main():
         print("No fragment claims Revit %s. Declared: %s"
               % (", ".join(unknown), ", ".join(declared)))
         return 2
+
+    # A BRANCH NO RELEASE COMPILES, before any of them is compiled (row 5b-2435).
+    known = handed_over()
+    if known is None:
+        print("NOT CHECKED: which symbols an #if may name - the add-in's own list,")
+        print("HeronFragmentSymbols.cs, could not be read.")
+        print()
+    strays = unknown_symbols(fragments, known) if known else []
+    if strays:
+        print("FAILED - an #if names a symbol the add-in never hands a fragment, so its")
+        print("branch is compiled on no release and nothing below would say so:")
+        for stray in strays:
+            print("    " + stray)
+        print("It hands over: %s." % ", ".join(sorted(known)))
+        return 1
 
     # LAST, AND ON PURPOSE. Everything above can be answered without an SDK -
     # an empty library and a release nobody claims are argument questions, and
