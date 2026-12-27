@@ -9,9 +9,18 @@ semantic-identity: "delete these elements from the model"
 kind: action
 domain: revit.elements
 capability: DELETE_ELEMENTS
-version: 9
+version: 10
 source: OFFICIAL
 risk: MODIFY
+
+# VERSION 10 (2026-12-27) - NO SENTENCE LISTS EVERY ID, still DRAFT. FRAGMENT-ISSUES
+# row 5b-2455: on Revit 2024 the count check's stop on 2,102 diffusers wrote 3,154
+# ids into one sentence, 28,748 characters. Every sentence of this card now gives
+# the count, the first twenty and "and N more"; the count and the categories are
+# as before. The refused ids and the detached walls are whole in `refused` and
+# `detachedWalls`; what else would go is not in this reply beyond the twenty. What
+# is deleted, and when it stops, is version 9's. Run in tests/test_delete_reply.py
+# on a stand-in model; NOT RUN IN REVIT.
 
 # VERSION 9 (2026-12-26) - WHAT IS PINNED IS SAID, still DRAFT. FRAGMENT-ISSUES
 # row 5b-2359 (issue #2249): this delete takes a pinned element on Revit 2020 to
@@ -245,7 +254,8 @@ contract:
     - name: refusedWhy
       # Version 5. Why the count check stopped the delete, in the modeller's
       # words: the count the yes named, Revit's own count, its list by
-      # category and every id beyond those asked for - or that the trial
+      # category and the ids beyond those asked for (version 10: the first
+      # twenty of them, and how many more) - or that the trial
       # could not start, so the count could not be checked. Nothing was
       # deleted. Version 6 (row 5b-2140): when it did not stop, each id
       # Revit would not delete, with what Revit said - its own message, or
@@ -316,7 +326,8 @@ proof-held: >
   the proof below is version 7's and is kept as the record. Version 8 changes
   what the reply says after a refusal - the count of what also went, the active
   view named, Revit's words made readable, and what may be why in a family - so its
-  C# moved. Version 9 also names what is pinned. It is DRAFT until those are run in
+  C# moved. Version 9 also names what is pinned, and version 10 lists twenty ids
+  at most in a sentence. It is DRAFT until those are run in
   Revit: the active view with other views, a refused element in a family - issues
   #2144 and #2149 - and a pinned element in the list, issue #2249 (D-30).
 
