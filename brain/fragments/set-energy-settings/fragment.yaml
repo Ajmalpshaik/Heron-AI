@@ -86,9 +86,10 @@ contract:
   provides:
     - name: before
       # Every setting this card reaches, read before the change - "Energy
-      # Settings - building type ...; ground plane ...; ...". Empty when
-      # refused.
+      # Settings - building type ...; ground plane ...; ...". Filled too
+      # when Revit refuses a value, so no sign of a change: `state`.
       role: result
+      state: true
       type: string
     - name: after
       # The same, read back after it.

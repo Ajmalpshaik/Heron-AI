@@ -678,6 +678,10 @@ def kept_nothing(reply, provides):
     So a partial result - eleven pairs joined, the twelfth refused - is KEPT.
     Then REFUSED when the card's own `refused` holds something, and
     NOTHING_CHANGED when it does not.
+
+    ONE FILLED RESULT DOES NOT STAND IN THE WAY OF A REFUSAL: one the card
+    marks `state: true`, what the model holds whatever was done. Every other
+    one still must read zero - see `_refused_beside_its_state`.
     """
     if not isinstance(reply, dict) or not isinstance(provides, list):
         return None
@@ -717,6 +721,8 @@ def _by_its_results(reply, provides):
     None when the card declares no `role: result`, one did not come back, one
     holds something, or a value could not be judged. Else every result reads
     zero, and the card's own `refused` decides: something in it is REFUSED.
+    A result holding something is passed over for REFUSED alone, and only as
+    `_refused_beside_its_state` says.
     """
     declared = [d for d in provides if isinstance(d, dict) and d.get("name")]
     roles = dict((d["name"], d.get("role")) for d in declared)
@@ -733,7 +739,7 @@ def _by_its_results(reply, provides):
     try:
         if not HV.looks_empty({"provides": dict((n, values[n]) for n in results)},
                               roles, results, strings):
-            return None
+            return REFUSED if _refused_beside_its_state(HV, declared, values) else None
         refused = values.get("refused") if "refused" in roles else None
         if refused is None:
             return NOTHING_CHANGED
@@ -745,6 +751,49 @@ def _by_its_results(reply, provides):
     if said is None:
         return None
     return REFUSED if said else NOTHING_CHANGED
+
+
+def _refused_beside_its_state(HV, declared, values):
+    """
+    True when a card said no, and the only results holding anything are ones it
+    marks `state: true` - what the model holds, read whether or not anything
+    was written.
+
+    Seen 2026-12-27 on Revit 2024: SET_FAMILY_FORMULA, refused by Revit on a
+    parameter that had a formula, hands back that formula and its value, so a
+    change that made nothing read KEPT - while the same refusal on a parameter
+    without one read REFUSED.
+
+    THE CARD SAYS WHICH VALUES THOSE ARE, never this code. Text beside a zero
+    count is no sign of it: in another card the text is the thing made. So ALL
+    of these, or the word stays KEPT:
+
+      * `refused` is declared TEXT and holds a sentence. A list or a count is
+        what was passed over on the way;
+      * at least one result is not marked, and every one of those reads zero.
+        One that cannot be read is not zero, an object's type name included;
+      * every result that is a flag reads false. looks_empty counts a flag as
+        nothing, and a raised one is something done.
+
+    NEVER NOTHING CHANGED: with no sentence saying no, a filled state stays in
+    the way as before. A formula really cleared leaves `cleared true` and a
+    value, and is KEPT.
+    """
+    kinds = dict((d["name"], str(d.get("type") or "").strip().lower()) for d in declared)
+    if kinds.get("refused") != "string" or not HV._as_found(values.get("refused")):
+        return False
+    results = [d for d in declared if d.get("role") == "result"]
+    done = [d["name"] for d in results if d.get("state") is not True]
+    if not done or len(done) == len(results):
+        return False
+    for name in done:
+        value = values[name]
+        if kinds[name] == "bool":
+            if str(value).strip().lower() != "false":
+                return False
+        elif (HV._as_found(value) if kinds[name] == "string" else HV._as_count(value)) != 0:
+            return False
+    return True
 
 
 def shown_refusal(reply, provides):

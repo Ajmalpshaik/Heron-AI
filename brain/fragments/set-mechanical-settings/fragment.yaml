@@ -104,8 +104,10 @@ contract:
     - name: before
       # Every setting this card reaches, read before the change - "Duct
       # Settings - ...; duct connector separator \"-\"; ... | Pipe Settings -
-      # ...". Empty when refused.
+      # ...". Filled too when Revit refuses a value, so no sign of a change:
+      # `state`.
       role: result
+      state: true
       type: string
     - name: after
       # The same, read back after it.

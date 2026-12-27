@@ -300,6 +300,17 @@ UNITS = {
 }
 
 
+# A RESULT THAT SAYS WHAT THE MODEL HOLDS - `state: true` on a `role: result`,
+# since 2026-12-27. SET_FAMILY_FORMULA answers with the formula the parameter
+# has whether it set one or Revit refused it, so "every result reads zero"
+# (D-168) was never met and a refusal that changed nothing read KEPT. Such a
+# value is still a result everywhere - a proof, the catalogue, the reply. ONE
+# place asks this: heron_server_core reading whether the card's own no changed
+# anything. It is a claim about the C#: mark only a value that can be filled
+# when nothing was written, beside another result that counts what was - never
+# the only sign of a change.
+
+
 def provide_unit(entry):
     """The `unit:` a provide declares, or None - never guessed."""
     unit = str((entry or {}).get("unit") or "").strip().lower()
@@ -1765,6 +1776,20 @@ def _check_contract_side(side, entries, problems, where):
                     "%s: contract.provides[%d] unit %r is not one of %s"
                     % (where, i, entry.get("unit"), ", ".join(sorted(UNITS))))
 
+        # `state` marks a result that says what the model HOLDS. Checked, because
+        # it lets a refusal be believed past a filled value: on the wrong side, on
+        # bookkeeping or misspelt, it would be read as a mark nobody made.
+        if "state" in entry:
+            if side != "provides" or entry.get("role") != "result":
+                problems.append(
+                    "%s: contract.%s[%d] has `state`, which only means something "
+                    "on a PROVIDE with `role: result`" % (where, side, i))
+            elif entry["state"] is not True:
+                problems.append(
+                    "%s: contract.provides[%d] state %r is not `true` - leave the "
+                    "key out of a result that says what was done"
+                    % (where, i, entry["state"]))
+
         # `binds` names the PROVIDED name that fills a need - see need_binds.
         # It is meaningless on the provides side: a provide IS the name.
         if entry.get("binds"):
@@ -1810,6 +1835,14 @@ def _check_contract_side(side, entries, problems, where):
                     "keyword. The generated code will not compile - rename it "
                     "(e.g. %sCount, or what it actually counts)"
                     % (where, side, i, name, name))
+
+    # A `state` HAS TO STAND BESIDE A RESULT THAT SAYS WHAT WAS DONE. With none,
+    # nothing on the card could tell a refusal from a change.
+    results = [e for e in entries if isinstance(e, dict) and e.get("role") == "result"]
+    if any(e.get("state") for e in results) and all(e.get("state") for e in results):
+        problems.append(
+            "%s: contract.%s marks every result `state` - one must say what was "
+            "DONE, or nothing tells a refusal from a change" % (where, side))
 
 
 def validate(frag):
