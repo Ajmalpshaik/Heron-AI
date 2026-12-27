@@ -17,7 +17,12 @@ capability: CHECK_EQUIPMENT_CLEARANCE
 # measured from its own geometry; (3) the number of things inside stopped at 12
 # and was printed as the count. Found reading the code, NOT RUN in Revit; the
 # proof kept below is version 2's (D-30).
-version: 3
+#
+# VERSION 4 (2026-12-27, row 5b-2512): every element's solid was asked about for
+# every unit, as in CHECK_VALVE_ACCESSIBILITY, where that ran past the limit on
+# Revit 2024. Now only what stands near the unit is, here and in a link. The
+# answers are meant to be version 3's to the letter.
+version: 4
 source: OFFICIAL
 risk: READ
 
@@ -136,6 +141,11 @@ contract:
       role: accounting
       type: IList<string>
 
+proof-held: >
+  the proof below is version 2's and no longer matches the code: version 3
+  changed what counts as the unit's own and how a turned unit is measured, and
+  version 4 (row 5b-2512) asks Revit only about what stands near the unit.
+  Version 4 is owed NEEDS-CHECKING Group UR before it is signed and promoted.
 proof:
   date: '2026-10-18'
   by: Ajmal PS
