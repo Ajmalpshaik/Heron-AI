@@ -67,6 +67,8 @@ the family - and prints the words of each refusal. It says nothing about what Re
   from a PROVEN fragment, and `create-family-forms` is DRAFT. A DRAFT's change is kept one way:
   `try-once` ([D-119](../decisions/D-119.md)) - the run, then Revit's Keep or Discard box, once per
   version kept.
+  *Note, 2026-12-27:* that was so until [D-249](../decisions/D-249.md), which keeps a DRAFT tool's change as
+  it keeps any other. `--write --apply` is not refused for its status now; `try-once` still works.
 - **DA4's two single-form tools are retired.** `create-family-extrusion` and `create-family-revolution` are
   both DEPRECATED - merged into `CREATE_FAMILY_FORMS` on 2026-11-01. **Such a command is not refused**, as this
   page said until 2026-12-27: since [D-249](../decisions/D-249.md) the command line runs the retired tool's old
