@@ -11,6 +11,8 @@ had Revit open; written up from its replies by one that had none.
 
 The status is the card's on the day. A tool is listed under the best thing it did. Not every tool sent
 that evening is listed: the ones another session is repairing are left to it.
+"First" is the evening's aim, not a claim about every name: the lists are cut from that stretch of the
+run, so they also hold tools used to arrange a case, some of which had run before.
 
 ## Read-only tools that answered
 

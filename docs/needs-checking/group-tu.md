@@ -21,20 +21,20 @@
 
 | ID | Do this | Pass looks like |
 |---|---|---|
-| **TU1** | `COMPARE_MODELS` version 3: scratch model A in front, B also open with one new wall NOT saved; compare A with B's file | B stays open and the wall is still there; the first line says B was compared as it stands |
+| ~~**TU1**~~ | `COMPARE_MODELS` version 3: scratch model A in front, B also open with one new wall NOT saved; compare A with B's file | B stays open and the wall is still there; the first line says B was compared as it stands |
 | **TU2** | `UPGRADE_FAMILY_FILES` version 2 (Publish): two family files of the same name in two folders, and one of them also in the destination | One is upgraded; the other, and the original in the destination, are left and named. **Positive:** two different names - both upgraded |
 | **TU3** | `ADD_PROJECT_PARAMETER` version 4 (Admin): a parameter bound as INSTANCE to Walls; ask for it as TYPE on Doors | Refused, and Walls still has it as instance. **Positive:** as instance on Doors - added, Walls unchanged |
 | **TU4** | The five transfer tools (line styles, materials, project parameters - Admin, view filters, views), and `TRANSFER_OBJECT_STYLES_BETWEEN_DOCUMENTS` version 3: two open projects with like names, one of them also linked | Part of the name alone is refused and names both; the full name copies from the right one; the linked model is never the source. Object styles: a category that is Solid in the source and dashed here ends Solid |
 | ~~**TU5**~~ | `REMOVE_VIEW_FILTER` version 2: a filter used only by a view template | It is not deleted; the template is named. **Positive:** a filter on one plain view is removed |
 | **TU6** | `SET_VIEW_WORKSET_VISIBILITY` version 3, workshared copy: a mistyped workset name with *hide the others* | Refused, nothing hidden. **Positive:** the right name - only that workset shows |
-| **TU7** | `SET_MEP_INSULATION` version 3: an insulated duct and an insulation type Revit refuses for it | The old insulation is still there and the refusal is said. **Positive:** a type it takes - replaced |
+| ~~**TU7**~~ | `SET_MEP_INSULATION` version 3: an insulated duct and an insulation type Revit refuses for it | The old insulation is still there and the refusal is said. **Positive:** a type it takes - replaced |
 | **TU8** | `FILLET_LINES` version 2: a radius too big for two lines | Refused and both lines as they were. **Positive:** two detail lines in a named style - filleted, still detail lines, same style |
 | **TU9** | `SET_VIEW_CROP` version 3: an uncropped plan and a crop shape Revit refuses | The plan is still uncropped. **Positive:** a rectangle crops it |
 | ~~**TU10**~~ | `SET_SCHEDULE_SORT_GROUP` version 3: a sorted schedule, ask for five sort fields | Refused, and its own sort is as it was. **Positive:** two fields - sorted by both |
 | **TU11** | `SET_PRINT_SETTINGS` version 2: only list the paper sizes, looking at the Print dialog before and after; then save under a name already taken | The dialog is the same; the taken name is refused before anything changes. **Positive:** A3 landscape under a new name - saved |
 | **TU12** | `COPY_ROUTING_PREFERENCES` version 2: copy between two pipe types; then from a type holding a fitting the target refuses | Both dialogs match; in the second, the target's own rules are as they were and the refusal is named |
 | **TU13** | `CREATE_BEAM_SYSTEM`, `CREATE_PROPERTY_LINE` (Revit 2027), `CREATE_PIPE_SEGMENT`, `PLACE_ACCESSORY_ON_RUN`, all version 2 or later: ask each for something Revit refuses (a spacing of 0; a start at *99000000000,0*; sizes *hello* with a new schedule name; an upright alarm check valve on a LEVEL pipe) | Nothing stays: no beam system, no line, no new schedule in Pipe Settings, and the pipe is not cut. **Positive:** a good value for each, and the valve on a riser drawn up and one drawn down |
-| **TU14** | `LINK_FILES` version 4: a Revit file that shares no coordinates, linked *by shared coordinates*, then origin to origin | The first is refused and leaves nothing in Manage Links; the second links |
+| ~~**TU14**~~ | `LINK_FILES` version 4: a Revit file that shares no coordinates, linked *by shared coordinates*, then origin to origin | The first is refused and leaves nothing in Manage Links; the second links |
 | **TU15** | `EDIT_TOPOSOLID` version 4, Revit 2025: an excavation that does not touch the ground | 0 edited, and it says it cannot cut it. **Positive:** one that does - cut |
 | **TU16** | `OFFSET_LINE_CHAIN` version 2 and `SHOW_ANALYSIS_HEATMAP` version 2: an offset Revit refuses; a 3D view whose template holds the display style | No stray line is left; the heat map says why nothing shows and where to set it. **Positive:** one good run of each |
 
@@ -54,3 +54,16 @@ promoted. A row not named here did not run.
 | TU11 | **Part, PASS.** Listing paper sizes changed nothing by Revit's count; a name already taken was REFUSED before anything was set | the Print dialog, looked at before and after |
 | TU12 | **Part, PASS.** 6 rules copied between two pipe types; an unknown source REFUSED | the second half, a fitting the target refuses |
 | TU16 | **Part, PASS**, the `OFFSET_LINE_CHAIN` half: an offset past the shape was refused by Revit with no stray line; 50 and 400 mm kept | the heat map, with another session |
+
+### Later run on Revit 2024, 2026-12-27 (fourth batch)
+
+A scratch project, by hand through Heron, each row on the commit it names. No proof: nothing is signed or
+promoted. A row not named here did not run.
+
+| ID | Result | Left |
+|---|---|---|
+| TU1 | **PASS**, `831bc8597`. B open with unsaved work was compared as it stands, left open, and that was said (22 s, 124 walls added) | - |
+| TU2 | **FAIL** on one part, `831bc8597`: a `Z.rfa` already in the destination was REPLACED (Revit kept `Z.0001.rfa`). The second file of one name was left and named, and a missing destination folder was refused. That is [row 5b-2420](../FRAGMENT-ISSUES.md), repaired in pull request #2360 | the re-test on the repair |
+| TU7 | **PASS** (commit not named): a pipe insulation type on an insulated duct was refused and the old one kept; a good one replaced it. The words hold a literal `\r\n` | - |
+| TU13 | **Part, PASS** (commit not named): a beam system at 0 refused, at 1000 made 3; a segment with *hello* refused with no new schedule left | the property line, the alarm check valve |
+| TU14 | **PASS**, `831bc8597`: by shared coordinates refused with Revit's reason and nothing left; origin to origin linked | - |

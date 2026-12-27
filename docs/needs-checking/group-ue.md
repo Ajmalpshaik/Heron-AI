@@ -156,3 +156,12 @@ promoted. A row not named here did not run.
 | ID | Result | Left |
 |---|---|---|
 | UE18 | **Part, PASS**, the second half: *attach all walls to the roof* sent nothing and said *NOT ON REVIT 2024 ... declared for 2025, 2026, 2027*; *these walls* with nothing selected was REFUSED | the first half, one wall selected, on a release that has the tool |
+
+### Later run on Revit 2024, 2026-12-27 (fourth batch)
+
+A scratch project, by hand through Heron, each row on the commit it names. No proof: nothing is signed or
+promoted. A row not named here did not run.
+
+| ID | Result | Left |
+|---|---|---|
+| UE18 | **Part** (commit not named), the first half: one wall selected, *attach these walls to that roof* went to `SHAPE_WALL_TOPS_TO_ROOF`, REFUSED *there is no roof above it*; nothing changed | the attach itself, on a release that has the tool |

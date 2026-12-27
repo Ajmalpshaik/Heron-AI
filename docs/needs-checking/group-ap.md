@@ -76,3 +76,4 @@ Cards from main `dba1e2284`, on a scratch project. No proof: nothing is signed o
 | ID | Result | Left |
 |---|---|---|
 | AP4 | **PASS** on what it settles. `create-floor` v6 (DRAFT) with `floorType` *Basic Roof: Generic - 300mm* (the row names 400mm), the default `{3D}` view in front, on L2: measured back 5000 x 4000 mm, base 3600 mm, the level's own height; kept. A plan in front gave the same. **A footprint roof does not need a plan view open** | - |
+| AP7 | **PASS**, on `7e257f02e`. `Spacing` on a duplicated curtain wall type: ambiguous, both names given, 0 written | - |
