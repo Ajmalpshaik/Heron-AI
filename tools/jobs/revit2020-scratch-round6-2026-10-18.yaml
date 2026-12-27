@@ -3,7 +3,7 @@ defaults:
   in: Project2
   write: true
   setup:
-  - select-by-category-name
+  - filter-elements-by-category
   - set-selection
   set:
     categoryName: Walls
@@ -38,6 +38,9 @@ jobs:
     names: Office
     numbers: A1
 - fragment: report-areas
+  # NOT CHANGED 2026-12-27, so it is refused: the two retired steps became CREATE_ROOM_SEPARATION_LINES and
+  # PLACE_ROOMS, and BOTH take a value called `points` - the lines' run in one, the areas' places in the
+  # other - while the steps of a write run on ONE set of values.
   setup:
   - create-area-plan
   - create-area-boundary-lines
@@ -139,7 +142,7 @@ jobs:
 - fragment: dimension-wall-openings
   expect: created
   setup:
-  - select-by-category-name
+  - filter-elements-by-category
   - set-selection
   - place-hosted-family
   set:
@@ -174,7 +177,7 @@ jobs:
   expect: created
   keep-chain: true
   setup:
-  - select-by-categories
+  - filter-elements-by-category
   setup-set:
     categories: Grids
     inViewOnly: 'FloorPlan: Level 1'
@@ -202,7 +205,7 @@ jobs:
     beamType: 'UB-Universal Beams: UB305x165x40'
     spacingMm: 1500
     directionEdge: 0
-- fragment: create-duct-runs
+- fragment: create-mep-runs
   setup: []
   expect: runsDrawn
   set:

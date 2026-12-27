@@ -41,7 +41,7 @@ defaults:
   write: false                    # all four are risk READ
   in: "Snowdon-scratch_ajmal.al"  # two models are open; do not follow the active one
   setup:
-    - select-by-category-name
+    - filter-elements-by-category
     - set-selection
   # THE NEGATIVE IS A DIFFERENT SELECTION, NOT A CLEARED ONE. Clearing it leaves
   # `elements` unbound and the executor refuses, which proves nothing (section 1d).

@@ -59,7 +59,7 @@ defaults:
   # stamp was checked afterwards.
   in: "Project1 work_ajmal.al"
   setup:
-    - select-by-category-name
+    - filter-elements-by-category
     - set-selection
 
 jobs:

@@ -41,7 +41,7 @@ model: Project1, Revit 2024 - floor plan "1 - Mech"
 
 defaults:
   setup:
-    - select-by-category-name
+    - filter-elements-by-category
     - set-selection
 
 jobs:

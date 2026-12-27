@@ -20,7 +20,7 @@
 #                         3000 mm, joined by unions. Nothing else that is a
 #                         conduit.
 #
-# THE ARRANGEMENT: each write takes its selection from select-by-category-name
+# THE ARRANGEMENT: each write takes its selection from filter-elements-by-category
 # and set-selection in "Level 1" - the run's pipes or conduits; their fittings
 # need not be selected. Each negative is the SAME run with a different value,
 # not an empty selection (fragment-proving, rules 3 and 5): a spacing no wider
@@ -37,7 +37,7 @@ jobs:
     expect: copies
     in: "parallel-lq"
     write: true
-    setup: [select-by-category-name, set-selection]
+    setup: [filter-elements-by-category, set-selection]
     set:
       categoryName: "Pipes"
       inViewOnly: "FloorPlan: Level 1"

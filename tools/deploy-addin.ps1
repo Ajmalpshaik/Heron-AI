@@ -100,6 +100,11 @@
     files. Harmless on a build made here; the case it is for is somebody who
     downloaded the repository as a zip.
 
+    WHY IT STOPPED IS ALSO ONE LINE, "Not finished: ..." - row 5b-2393. Every
+    refusal is a throw, and PowerShell folds the error it prints, so the
+    installer showed only the end of a sentence. The trap below writes the
+    whole reason on a line of its own first. The error is still thrown.
+
     ASCII ONLY. Windows PowerShell 5.1 reads a file with no BOM as ANSI, and
     tools\check-structure.py fails a non-ASCII .ps1 without one.
 #>
@@ -114,6 +119,39 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
+
+function Write-WhyItStopped {
+    <#
+    .SYNOPSIS
+        The reason on ONE line, which the installer reads by its first words
+        (PlainReason in WindowsAdapters.cs) - rows 5b-2387 and 5b-2393.
+    .NOTES
+        The build commands under a refusal are for a terminal and stay in the
+        error; the way to put a kept install back is the way out, and stays.
+    #>
+    param([string] $Message)
+
+    $said = @()
+    $building = $false
+    foreach ($line in ($Message -split "\r?\n")) {
+        $text = $line.Trim()
+        if ($text -like "dotnet *") {
+            $building = $true
+            if ($said.Count) { $said[-1] = $said[-1] -replace ':$', '.' }
+            continue
+        }
+        if ($building -and $text -like ".\tools\*") { continue }
+        $building = $false
+        if ($text) { $said += $text }
+    }
+    Write-Host "Not finished: $($said -join ' ')"
+}
+
+# EVERY STOP COMES THROUGH HERE - a throw below, one in HeronRevit.ps1, or an
+# error of Windows' own - so a refusal written tomorrow is told whole too.
+# `break` hands the same error on: the exit code and what a terminal shows stay.
+# One caught by a try below is not a stop, and does not come here.
+trap { Write-WhyItStopped $_.Exception.Message; break }
 
 $repoRoot = Split-Path -Parent $PSScriptRoot
 
@@ -490,9 +528,8 @@ if ($Remove) {
     # removal that did not finish is the whole install, and backing up what is
     # left of it would put a half in its place.
     #
-    # WHY IT DID NOT FINISH IS WRITTEN ON ONE LINE OF ITS OWN, "Not finished: ",
-    # before the throw. PowerShell folds an error at the width of a window, and
-    # the installer showed a person only the last piece of it. It reads that line.
+    # WHY IT DID NOT FINISH IS THROWN, and the trap at the top puts it on one
+    # line of its own, which is the one the installer shows.
     $left = Get-HeronLeftover -RevitVersion $RevitVersion -Folder $productFolder -Addin $productAddin -Assembly $productAssembly
     if ($left) {
         if ($left.Manifest) { Remove-Item -LiteralPath $left.Manifest -Force; Write-Host "Removed $($left.Manifest)" }
@@ -503,8 +540,7 @@ if ($Remove) {
             if (Test-Path -LiteralPath $file) { $held += Split-Path -Leaf $file }
         }
         if ($held.Count -gt 0) {
-            Write-Host "Not finished: $($held.Count) file(s) of '$productName' are still in $($left.Folder), because a program has them open: $($held -join ', '). Revit does not load them. Close that program, or restart Windows, then uninstall Heron again and it clears them."
-            throw "'$productName' is not fully removed. The line above says why."
+            throw "$($held.Count) file(s) of '$productName' are still in $($left.Folder), because a program has them open: $($held -join ', '). Revit does not load them. Close that program, or restart Windows, then uninstall Heron again and it clears them."
         }
 
         # Folders deepest first, and only the empty ones.
@@ -550,8 +586,7 @@ if ($Remove) {
     Remove-Item -LiteralPath $addinDir -Recurse -Force -ErrorAction SilentlyContinue
     if (Test-Path $addinDir) {
         $still = @(Get-ChildItem $addinDir -Recurse -File -Force | ForEach-Object { $_.Name })
-        Write-Host "Not finished: '$productName' is out of Revit $RevitVersion - its .addin file is gone, so its tab does not come back - but its folder $addinDir could not be deleted: a program has something in it open$(if ($still.Count) { ' (' + ($still -join ', ') + ')' }). Close that program, or restart Windows, then uninstall Heron again and it clears the folder."
-        throw "'$productName' is not fully removed. The line above says why."
+        throw "'$productName' is out of Revit $RevitVersion - its .addin file is gone, so its tab does not come back - but its folder $addinDir could not be deleted: a program has something in it open$(if ($still.Count) { ' (' + ($still -join ', ') + ')' }). Close that program, or restart Windows, then uninstall Heron again and it clears the folder."
     }
     Write-Host "Removed $addinDir"
     Write-Host ""

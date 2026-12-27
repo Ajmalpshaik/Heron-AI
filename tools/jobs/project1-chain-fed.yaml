@@ -13,7 +13,7 @@
 # the middle of every arrangement already written, and those proofs would
 # quietly begin testing something other than what they say.
 #
-# THE SETUP IS THREE STEPS AND THE ORDER MATTERS. `select-by-category-name`
+# THE SETUP IS THREE STEPS AND THE ORDER MATTERS. `filter-elements-by-category`
 # leaves `elements`; `set-selection` writes them into Revit's real selection;
 # `read-element-parameters` then reads one parameter off them and leaves
 # `values` in the chain. Only the FIRST setup step resets the chain, which is
@@ -48,7 +48,7 @@ defaults:
   # proofs. Project1 was active before this ran and the stamp was checked after.
   in: "Project1 work_ajmal.al"
   setup:
-    - select-by-category-name
+    - filter-elements-by-category
     - set-selection
     - read-element-parameters
 

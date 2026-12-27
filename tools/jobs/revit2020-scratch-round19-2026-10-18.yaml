@@ -34,6 +34,10 @@ jobs:
   - fragment: find-clashes
     write: false
     expect: clashes
-    setup: [select-by-category-name, set-selection]
-    set: {categoryName: "Ducts", inViewOnly: "Heron 3D", against: "", includeLinks: true, categories: "Walls", includeHost: false, compareParameter: "none"}
-    negative-set: {categoryName: "Ducts", inViewOnly: "Heron 3D", against: "", includeLinks: true, categories: "Furniture", includeHost: false, compareParameter: "none"}
+    setup: [filter-elements-by-category, set-selection]
+    # The chain has values of its own since 2026-12-27: `categories` is find-clashes' own, and the live set-up
+    # step takes ONE way of naming a category.
+    setup-set: {categoryName: "Ducts", inViewOnly: "Heron 3D"}
+    negative-setup-set: {categoryName: "Ducts", inViewOnly: "Heron 3D"}
+    set: {against: "", includeLinks: true, categories: "Walls", includeHost: false, compareParameter: "none"}
+    negative-set: {against: "", includeLinks: true, categories: "Furniture", includeHost: false, compareParameter: "none"}

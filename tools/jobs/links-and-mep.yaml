@@ -58,7 +58,7 @@ jobs:
 
   - fragment: rename-family
     setup:
-      - select-by-category-name
+      - filter-elements-by-category
       - set-selection
     set:
       categoryName: Air Terminals
@@ -77,7 +77,7 @@ jobs:
 
   - fragment: place-mep-fitting
     setup:
-      - select-by-category-name
+      - filter-elements-by-category
       - set-selection
     set:
       categoryName: Ducts

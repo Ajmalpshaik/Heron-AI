@@ -28,14 +28,19 @@ jobs:
   - fragment: report-parameter-inventory
     expect: sameNameTwice
     keep-chain: true
+    # select-by-family until 2026-12-27: that card is SELECT_BY_PARAMETER_VALUE with the parameter `Family`.
     setup:
-      - select-by-family
+      - select-by-parameter-value
     setup-set:
-      familyName: TRG_FAN_EXHAUST FAN
+      parameterName: Family
+      matchText: TRG_FAN_EXHAUST FAN
+      includeTypeParameters: "false"
       exactMatch: "true"
       categories: Mechanical Equipment
     negative-setup-set:
-      familyName: TCM_EAL_T001_ExhaustLouvre
+      parameterName: Family
+      matchText: TCM_EAL_T001_ExhaustLouvre
+      includeTypeParameters: "false"
       exactMatch: "true"
       categories: Air Terminals
     set:

@@ -9,7 +9,7 @@ jobs:
   - fragment: set-reference-plane-length
     expect: changed
     keep-chain: true
-    setup: [select-by-categories]
+    setup: [filter-elements-by-category]
     setup-set: {categories: "Reference Planes", inViewOnly: "FloorPlan: Ref. Level"}
     negative-setup-set: {categories: "Reference Planes", inViewOnly: "FloorPlan: Ref. Level"}
     set: {lengthMm: 5000}

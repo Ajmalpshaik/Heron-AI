@@ -61,7 +61,7 @@ jobs:
   - fragment: filter-elements-by-id
     expect: elements
     setup:
-      - select-by-category-name
+      - filter-elements-by-category
       - set-selection
     set:
       elementIds: selected
@@ -82,7 +82,7 @@ jobs:
     write: true
     expect: overridden
     setup:
-      - select-by-category-name
+      - filter-elements-by-category
       - set-selection
     set:
       view: "FloorPlan: M1"

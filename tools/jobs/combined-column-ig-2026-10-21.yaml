@@ -2,7 +2,7 @@
 # add-schedule-combined-field and the DEPRECATED setup step select-by-category-name,
 # so batch-prove refuses it. Use tools/jobs/j3-ig-combined-column-revit2024-2026-12-09.yaml
 # or j9-ig-combined-edit-revit2024-2026-12-09.yaml (run with --release 2024). Kept only so
-# the history of Group IG reads.
+# the history of Group IG reads. 2026-12-27: the set-up step has its live name now; the rest of this note stands.
 # The combined-column tools, version 2 - NEEDS-CHECKING Group IG, 2026-10-21.
 #
 #     python tools/batch-prove.py tools/jobs/combined-column-ig-2026-10-21.yaml --dry-run
@@ -30,7 +30,7 @@ model: Heron Combined Column (new scratch project, Revit 2020 metric template), 
 defaults:
   in: Heron Combined Column
   setup:
-    - select-by-category-name
+    - filter-elements-by-category
     - set-selection
   set:
     categoryName: Schedule Graphics

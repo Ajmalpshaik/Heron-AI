@@ -14,7 +14,7 @@
 # fragment that answered is one proved this morning - `group-and-count` through
 # the chain that `keep-chain` unblocked:
 #
-#     select-by-category-name -> set-selection -> read-element-parameters
+#     filter-elements-by-category -> set-selection -> read-element-parameters
 #       parameterName "Level", 17 Spaces in FloorPlan: L3
 #     groups 4 item(s) [[L3, 10], [Parking, 5], [L1 - Block 37, 1], ...]
 #
@@ -44,7 +44,7 @@ jobs:
   # answer about a real question, not a refusal and not a wrong category.
   - fragment: create-hvac-zone
     setup:
-      - select-by-category-name
+      - filter-elements-by-category
       - set-selection
     set:
       categoryName: Spaces
@@ -62,7 +62,7 @@ jobs:
 
   - fragment: stack-tags
     setup:
-      - select-by-category-name
+      - filter-elements-by-category
       - set-selection
     set:
       categoryName: "Duct Tags"

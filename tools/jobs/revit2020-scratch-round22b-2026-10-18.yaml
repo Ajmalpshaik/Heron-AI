@@ -7,6 +7,6 @@ defaults:
 jobs:
   - fragment: measure-ceiling-height
     expect: mainHeight
-    setup: [select-by-category-name, set-selection, set-room-limits]
+    setup: [filter-elements-by-category, set-selection, set-room-limits]
     set: {categoryName: "Rooms", inViewOnly: "FloorPlan: Level 1", upperLevel: "Level 2", limitOffset: 0, includeLinks: false}
     negative-set: {categoryName: "Walls", inViewOnly: "FloorPlan: Level 1", upperLevel: "Level 2", limitOffset: 0, includeLinks: false}

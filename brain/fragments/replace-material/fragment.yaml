@@ -13,9 +13,12 @@ capability: REPLACE_MATERIAL
 # changed on - version 1 counted every type it looked at, and said a type was
 # edited when nothing was - and a wall, floor, roof or ceiling type's own
 # material parameters are swapped beside its layers, as the purpose always said.
-version: 3
+version: 4
 source: OFFICIAL
 risk: MODIFY
+
+# VERSION 4 (2026-12-27) - an element handed in twice is done once. Only the count
+# of writes Revit accepted and did nothing with was too high (row 5b-2341).
 
 # VERSION 3 (2026-12-26) - `layersChanged` counts the layers that read back as
 # the new material, not the layers asked for, and a material replaced by itself
