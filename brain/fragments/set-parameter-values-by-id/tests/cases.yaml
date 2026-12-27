@@ -372,7 +372,8 @@ negative_id_alone:
       written 0; stale names that user; nothing asked of Revit. Should Revit not
       say who holds it, findings names the id as not read - never as free
 
-# VERSION 14 (issue #2192) - a list value by the word Properties shows. NOT RUN.
+# VERSION 14 (issue #2192) - a list value by the word Properties shows. Run in
+# part on Revit 2024, 2026-12-27: Group UI's UI4. No proof.
 positive_list_word:
   - given: key=Type Name|in=Walls|types=yes and one wall type's row with Function=Interior
     expect: >
