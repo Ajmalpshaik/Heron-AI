@@ -108,6 +108,6 @@ utterances:
   - rotate the crop region of this view
   - rotate this plan view by an angle
   - turn this plan view 30 degrees
-  - rotate the crop region of a plan view
+  - rotate these plan views by the same angle
   - match the rotation of one plan view to another
   - put the rotated plan view back straight

@@ -112,6 +112,6 @@ utterances:
   - create a reference section that points to an existing drafting view
   - make a reference callout to this drafting view
   - place a reference elevation that points to an existing elevation
-  - draw a section mark that references another view
+  - draw a section that references another view
   - draw a callout with reference other view ticked
   - mark this typical detail on the plan with a reference callout

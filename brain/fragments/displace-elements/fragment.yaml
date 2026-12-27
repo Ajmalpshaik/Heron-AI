@@ -27,13 +27,12 @@ purpose: >
   moves its elements together by one offset; an exploded view of several pieces is
   one call for each piece.
 
-  **What hangs on an element goes with it**, the door in a wall, and is counted.
+  **What hangs on an element goes with it**, a door with its host, and is counted.
   An element that is displaced in one set with others is left out and named,
-  because the whole set would move. So is a kind of element Revit does not
-  displace.
+  because the whole set would move. So is one Revit does not displace.
 
-  **Putting back**: `putBack` "these" for the elements handed in, "all" for every
-  displaced element of the view. The path lines Revit can draw from a displaced
+  **Putting back** takes the elements handed in, or every displaced element in the
+  view. The path lines Revit can draw from a displaced
   element to its real place need an edge picked by hand, so they are not made here.
 
   ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).

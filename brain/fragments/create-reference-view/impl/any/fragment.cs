@@ -176,8 +176,8 @@ if (refused.Length == 0)
         }
         catch (Exception thrown)
         {
-            refused = string.Format("Revit would not make the reference {0} in '{1}': {2} Nothing was kept.", typedKind,
-                parentView.Name, thrown.Message);
+            refused = string.Format("Revit would not make the reference {0} in '{1}': {2}. Nothing was kept.", typedKind,
+                parentView.Name, thrown.Message.TrimEnd('.'));
         }
         if (refused.Length > 0 && step.GetStatus() == TransactionStatus.Started) step.RollBack();
     }

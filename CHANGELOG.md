@@ -21,6 +21,23 @@ DRAFT again until it is proved again; it still runs in a chat, saying DRAFT
 ([D-249](docs/decisions/D-249.md)). What was found and not repaired is in rows 5b-2328 to 5b-2352, each with
 its issue.
 
+### New view tools and options, 27 December 2026 (not run in Revit)
+
+Each is DRAFT and says so when it runs. The checks owed are [Group UG](docs/needs-checking/group-ug.md).
+
+- **Turn a plan view's crop region** (`ROTATE_VIEW_CROP`, new): by an angle, to stand as another plan does, or back to square
+  (#2191).
+- **Draw a reference section, callout or elevation** (`CREATE_REFERENCE_VIEW`, new) that opens a view already in the project
+  (#2220).
+- **Convert model lines to detail lines, and back** (`CONVERT_LINES`, new). Separation lines and lines that carry a dimension or a
+  tag are left out by name (#2221).
+- **Make an exploded 3D view** (`DISPLACE_ELEMENTS`, new): elements are drawn away from where they are in one 3D view, and put back.
+  Nothing in the model moves (#2222).
+- **Apply View Filter** takes several filters and several views in one go, with one Undo (#2168).
+- **Duplicate Views** gives the copy of a view template its name in the same job (#2167).
+- **Report View Filters** and **Report Category Overrides** read several views at once, and name a view that was not found (#2170).
+- **Find Views**, **Select View Templates** and **Describe Elements** give a view's name and its id together (#2148).
+
 ### Repaired on 2026-12-26 (only partly run in Revit)
 
 A round of repairs to faults that people and earlier checks had filed, with a few more on 27 December. **Part of it ran in Revit

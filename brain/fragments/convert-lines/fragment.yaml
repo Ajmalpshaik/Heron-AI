@@ -15,8 +15,7 @@ risk: MODIFY
 
 purpose: >
   Turns model lines into detail lines of one view, or detail lines into model
-  lines - Revit's own *Convert Lines*. The lines handed in or selected, one or
-  many.
+  lines - Revit's own *Convert Lines*. One line or many.
 
   **The old lines go and new ones take their place**, so their ids change. A line
   with a dimension or a tag on it is left out and named, because that would go
@@ -35,8 +34,8 @@ purpose: >
   the view; a view with none is named, with the tool that sets it. A drafting
   view, a legend and a sheet show no model, so their lines stay detail lines.
 
-  Projects only - Revit converts no lines in a family. All of it or none: if a new
-  line is missing, everything is put back.
+  Projects only - Revit converts no lines in a family. If a new line is missing,
+  everything is put back.
 
   ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
 
@@ -106,6 +105,5 @@ compatibility-note: >
 utterances:
   - convert these model lines to detail lines
   - turn these detail lines into model lines
-  - change model lines to detail lines
   - convert detail lines to model lines
-  - make the selected lines detail lines instead of model lines
+  - make these detail lines instead of model lines

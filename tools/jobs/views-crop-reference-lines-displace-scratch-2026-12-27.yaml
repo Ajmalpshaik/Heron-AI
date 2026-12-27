@@ -1,0 +1,78 @@
+# The proof plan of rotate-view-crop (ROTATE_VIEW_CROP, FRG-VIEW-183),
+# create-reference-view (CREATE_REFERENCE_VIEW, FRG-VIEW-184), convert-lines
+# (CONVERT_LINES, FRG-VIEW-185) and displace-elements (DISPLACE_ELEMENTS,
+# FRG-VIEW-186), version 1 each, written 2026-12-27 with no Revit. NOT RUN.
+#
+#     python tools/batch-prove.py tools/jobs/views-crop-reference-lines-displace-scratch-2026-12-27.yaml --dry-run
+#
+# BEFORE IT, on a scratch model, by hand or with Heron, and KEPT: a floor plan
+# "Level 1" with its crop on and no scope box; a section "Section 1"; a drafting
+# view "Typical Detail"; three model lines on Level 1 and nothing else in the
+# Lines category; two pieces of mechanical equipment; the 3D view "{3D}".
+#
+# ROTATE_VIEW_CROP. POSITIVE: the plan by 30 degrees. NEGATIVE: the section,
+# which is turned by its mark; nothing turns.
+# CREATE_REFERENCE_VIEW. POSITIVE: a reference section on the plan to the
+# drafting view. NEGATIVE: the same to a plan, which a section cannot open.
+# CONVERT_LINES. POSITIVE: the three lines to detail. NEGATIVE: the equipment,
+# which holds no line.
+# DISPLACE_ELEMENTS. POSITIVE: the equipment 3 m up in the 3D view. NEGATIVE:
+# the same in the floor plan.
+#
+# BY HAND: every other case of Group UG, UG1 to UG14.
+
+model: a scratch model with those views, lines and equipment kept in it
+
+defaults:
+  write: true
+
+jobs:
+  - fragment: rotate-view-crop
+    expect: rotatedViews
+    set:
+      views: Level 1
+      angle: "30"
+    negative-set:
+      views: Section 1
+      angle: "30"
+
+  - fragment: create-reference-view
+    expect: created
+    set:
+      kind: section
+      parentView: Level 1
+      referencedView: Typical Detail
+      start: "0,0"
+      end: "3000,0"
+    negative-set:
+      kind: section
+      parentView: Section 1
+      referencedView: Level 1
+      start: "0,0"
+      end: "3000,0"
+
+  - fragment: convert-lines
+    setup: [filter-elements-by-category]
+    keep-chain: true
+    expect: newLines
+    set:
+      categoryName: Lines
+      convertTo: detail
+      view: Level 1
+    negative-set:
+      categoryName: Mechanical Equipment
+      convertTo: detail
+      view: Level 1
+
+  - fragment: displace-elements
+    setup: [filter-elements-by-category]
+    keep-chain: true
+    expect: displaced
+    set:
+      categoryName: Mechanical Equipment
+      view: "{3D}"
+      offset: "0,0,3000"
+    negative-set:
+      categoryName: Mechanical Equipment
+      view: Level 1
+      offset: "0,0,3000"

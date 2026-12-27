@@ -2629,4 +2629,4 @@ utterances:
   # reached COPY_VIEW_FILTERS, a write.
   - what filters are on these views
   - check the filters on these plans
-  - read the filters of several views at once
+  - what filters do these view templates carry

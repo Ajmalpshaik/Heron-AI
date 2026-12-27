@@ -33,5 +33,5 @@ negative:
     expect: refused each time before anything is touched
 
 second_route:
-  - count the lines of the view with SELECT_BY_CATEGORY_NAME before and after
+  - count the lines of the view with FILTER_ELEMENTS_BY_CATEGORY before and after
   - select one new line and read its Properties - "Detail Lines" or "Model Lines"

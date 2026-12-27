@@ -352,6 +352,9 @@ utterances:
   - is there any view called this
   - are there plans called this
   - which views use this view template
-  # ADDED 2026-12-27 (issue #2148, version 4): the id beside the name.
+  # ADDED 2026-12-27 (issue #2148, version 4): the id beside the name. The last
+  # keeps the views OF a template here, now that this card is DRAFT again and
+  # ranks a little lower.
   - view names with their element ids
   - give me the id of each view
+  - which views use the view template

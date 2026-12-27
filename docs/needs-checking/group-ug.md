@@ -1,0 +1,43 @@
+# Needs checking — Group UG
+
+> One group of [the register](../NEEDS-CHECKING.md), in its own file since 2026-12-27 so that it can be read
+> alone. **The register's rules, and every group's place in it, are on that page.** A new row
+> for this group goes in this file. [`tools/needs-checking-register.py`](../../tools/needs-checking-register.py)
+> reads it back into the register for every tool that reads the register, so a row here is seen
+> exactly as it was seen there. Written by
+> [`tools/split-needs-checking.py`](../../tools/split-needs-checking.py).
+
+## Group UG - the view, filter, crop, reference mark, line and exploded view tools of 2026-12-27 - NOT RUN
+
+**Why:** four new tools and seven wider ones, written with no Revit. The code compiles on every release, and nothing else is known
+of it. **Nothing here has run in a model, and nothing here is a proof.**
+
+**Where:** **a new scratch model only, never a real job model.** Revit 2024 first; UG14 needs Revit 2020. The proof plans of the four
+new tools are in
+[`tools/jobs/views-crop-reference-lines-displace-scratch-2026-12-27.yaml`](../../tools/jobs/views-crop-reference-lines-displace-scratch-2026-12-27.yaml).
+
+| ID | Do this | Pass looks like |
+|---|---|---|
+| | *FIND_VIEWS version 4, SELECT_VIEW_TEMPLATES version 2, DESCRIBE_ELEMENTS version 2* (#2148) | |
+| **UG1** | **A view's name and id together.** List the floor plans, then the view templates; select a viewport or a tag in a view and describe it | Each name stands beside its own id, and both are the ones Revit shows. The older answers read as before. |
+| | *REPORT_VIEW_FILTERS version 9, REPORT_CATEGORY_OVERRIDES version 10* (#2170) | |
+| **UG2** | **Several views in one call.** Two plans with different filters: `view=` both names with a comma; the same with `viewName=`; then a view whose own name holds a comma | Both views are reported, each under its name; the old input name works as the new one. **Must refuse:** two names that match nothing - each is said by name, never *no filters*. |
+| | *DUPLICATE_VIEWS version 5* (#2167) | |
+| **UG3** | **A view template copied and named.** One template with `newName=`; then a name another template has; then two templates with one name | First: one new template under that name, its settings those of the first. **Must refuse:** the name in use, and no copy is left. Third: two copies under Revit's own names, and it says the name was not used. |
+| | *APPLY_VIEW_FILTER version 5* (#2168) | |
+| **UG4** | **Several filters on several views.** Two filters on three views, one of them with a template that holds its filters; then one Undo | Four pairs are done and the third view is named with its template. One Undo takes all four away. |
+| **UG5** | **What must not change, and what must refuse.** One filter on one view, as version 4 was proved; then two filters with one name misspelt | First: the answer version 4 gave. **Must refuse:** the second - no view has a new filter. |
+| | *ROTATE_VIEW_CROP, new* (#2191) | |
+| **UG6** | **A plan's crop region turned.** A floor plan with its crop on: `angle=30`; then a second plan with `matchView=` the first; then `angle=straight`; then `angle=30` on a plan with its crop region hidden | The plan stands 30 degrees anti-clockwise, the elements did not move, the second stands the same way, then it is square again. Crop on or off and shown or hidden are as before. **Write down how the crop region was found**: this is the first thing to learn here. |
+| **UG7** | **What it must leave alone.** A dependent view, a plan with a scope box, a section, a 3D view, a view template; `angle=abc`; an angle and a view to match together | **Must refuse:** each with its own reason, and nothing turned. |
+| | *CREATE_REFERENCE_VIEW, new* (#2220) | |
+| **UG8** | **A reference section and a reference callout** in a plan to an existing drafting view; double-click each head | Each opens the drafting view. No new view in the Project Browser. |
+| **UG9** | **A reference elevation** in a plan to an existing elevation | One mark that opens it. Write down which way its arrow points, and what Revit lists for it. |
+| **UG10** | **What it must refuse.** A reference section to a floor plan; a callout to a plan with its crop off; an elevation mark in a section; two points at one place | **Must refuse:** each before anything is drawn. No empty elevation mark is left. |
+| | *CONVERT_LINES, new* (#2221) | |
+| **UG11** | **Model lines to detail lines and back.** Three model lines in a plan, one on a slope; then the detail lines back to model | The first way, they show in that plan only, and the sloped one is said to be drawn shorter. The line styles are the same, or the change is said. |
+| **UG12** | **What it must leave alone.** A room separation line, a model line with a dimension on it, a pinned one, one in a group; a detail line in a drafting view to model; a 3D view to detail | **Must refuse:** each with its own reason. The room is still closed and the dimension is still there. |
+| | *DISPLACE_ELEMENTS, new* (#2222) | |
+| **UG13** | **An exploded view.** Two pieces of equipment, `offset=0,0,3000` in a 3D view; the same with 5000; a wall with a door; then `putBack=these` for one and `putBack=all` | 3 m up, then 5 and not 8, in that view only; the door goes with its wall. Put back, each stands where it was and no element is gone. **Must refuse:** a floor plan as the view; no offset; an offset and `putBack` together. |
+| | *Revit 2020* | |
+| **UG14** | **The oldest release.** UG2, UG3 and UG4; `ROTATE_VIEW_CROP` with 30; a reference section; one model line to a detail line; one element displaced and put back. Then `ROTATE_VIEW_CROP` on a section | The first ones as on 2024. **Must refuse:** the last, naming the section mark as the thing to turn. |

@@ -306,3 +306,4 @@ utterances:
   # ADDED 2026-12-27 (issue #2168, version 5): several in one call.
   - put these filters on these view templates
   - apply these filters to several views at once
+  - add the filter to all of these views
