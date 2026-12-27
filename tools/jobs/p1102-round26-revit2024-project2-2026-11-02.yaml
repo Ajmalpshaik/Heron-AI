@@ -31,14 +31,14 @@ jobs:
       CREATE_GLOBAL_PARAMETER, the owner's Admin switch on.
 
   - fragment: find-clashes
-    setup: [create-wall, create-duct-runs]
+    setup: [create-wall, create-mep-runs]
     keep-chain: true
     expect: elements
     set: {level: "L1", wallType: "Basic Wall: Exterior - Brick on Mtl. Stud", points: "50000,-10000,0; 50000,10000,0", height: 3000, structural: false, systemType: "Supply Air", ductType: "Rectangular Duct: Default", runs: "400x200: 45000,0,1500; 55000,0,1500", against: "", includeLinks: false, categories: "Walls", includeHost: true, compareParameter: "none"}
     negative-set: {level: "L1", wallType: "Basic Wall: Exterior - Brick on Mtl. Stud", points: "50000,-10000,0; 50000,10000,0", height: 3000, structural: false, systemType: "Supply Air", ductType: "Rectangular Duct: Default", runs: "400x200: 45000,0,1500; 55000,0,1500", against: "", includeLinks: false, categories: "Planting", includeHost: true, compareParameter: "none"}
     note: >
       A wall and a duct run made in the same rolled-back run, crossing at x 50000 mm, clear of the
-      modeller's own walls; the ducts are handed on by CREATE_DUCT_RUNS' `elements`. With no
+      modeller's own walls; the ducts are handed on by CREATE_MEP_RUNS' `elements`. With no
       `against`, the result is version 3's `elements` - what the ducts pass through (the wall: 1) -
       not `clashes`, which counts only an `against` set (first run named the wrong one).
 

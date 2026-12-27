@@ -150,11 +150,13 @@ def run():
     # name one Revit has not got stops the whole tool there, plain links included.
     for card, named in (("convert-to-fabrication", "new DesignToFabricationConverter(doc)"),
                         ("export-fabrication-to-pcf", "FabricationUtils.ExportToPCF(doc, "),
-                        ("check-fabrication-connections", "FabricationUtils.ValidateConnectivity(doc, ")):
+                        ("check-fabrication-connections", "FabricationUtils.ValidateConnectivity(doc, "),
+                        ("change-fabrication-service-size", "new FabricationNetworkChangeService(doc)")):
         with io.open(os.path.join(ROOT, "brain", "fragments", card, "impl", "any",
                                   "fragment.cs"), encoding="utf-8") as fh:
             code = re.sub(r"(?m)^\s*//.*$", "", fh.read())
-        if named not in code or "System.Reflection" in code or ".GetType(" in code:
+        if named not in code or "System.Reflection" in code or ".GetType(" in code \
+                or "Activator." in code:
             failures.append("%s does not name Revit's fabrication part directly - no compile "
                             "check reads a name held in text" % card)
 

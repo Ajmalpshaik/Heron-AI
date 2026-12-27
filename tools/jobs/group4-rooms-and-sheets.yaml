@@ -47,7 +47,7 @@ jobs:
   - fragment: set-sheet-title-block
     write: true
     keep-chain: true
-    setup: [list-sheets]
+    setup: [find-sheets]
     set:
       symbol: "A1 metric"
     negative-set:
@@ -67,21 +67,27 @@ jobs:
 
   - fragment: describe-blank-parameters
     keep-chain: true
-    setup: [select-by-category-name, set-selection, read-element-parameters]
-    set:
+    setup: [filter-elements-by-category, set-selection, read-element-parameters]
+    # The chain has values of its own since 2026-12-27: `categories` from the defaults above reaches a job's
+    # `set:`, and the live set-up step takes ONE way of naming a category.
+    setup-set:
       categoryName: Walls
       inViewOnly: "{3D}"
       parameterNames: "Comments"
       parameterName: "Comments"
-    negative-set:
+    negative-setup-set:
       categoryName: Walls
       inViewOnly: "{3D}"
       parameterNames: "Comments"
       parameterName: "ZZZ NO SUCH PARAMETER"
+    set:
+      parameterName: "Comments"
+    negative-set:
+      parameterName: "ZZZ NO SUCH PARAMETER"
 
   - fragment: report-findings
     keep-chain: true
-    setup: [list-levels]
+    setup: [report-level-elevations]
     set:
       checkedCount: 2
       whatWasChecked: "the levels in this model"

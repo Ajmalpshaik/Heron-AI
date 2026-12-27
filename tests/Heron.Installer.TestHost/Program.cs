@@ -1320,6 +1320,16 @@ namespace Heron.Installer.TestHost
             Check(DeployScriptDeployer.PlainReason(folded) == "'X' is out of Revit 2024, but a program has b.dll open. " +
                   "Close that program, then uninstall Heron again and it clears the folder.",
                   "a removal that could not finish is told whole: " + DeployScriptDeployer.PlainReason(folded));
+            // EVERY REFUSAL SAYS WHY THAT WAY SINCE ROW 5b-2393 - here a second copy of
+            // the add-in, whose last printed line was "changed." and nothing else.
+            var second = "Revit 2024 already has another manifest that loads 'Heron AI': C:\\a\\Old.addin. Remove that manifest " +
+                         "and the folder it points to, then run this again. Nothing was changed.";
+            Check(DeployScriptDeployer.PlainReason("Not finished: " + second + "\r\nRevit 2024 already has another manifest that loads\r\n" +
+                  "At C:\\a\\deploy-addin.ps1:900 char:5\r\n+     throw\r\n    + FullyQualifiedErrorId : Revit 2024 already\r\n   changed.\r\n") == second,
+                  "any other refusal is told whole too, not only its end");
+            Check(DeployScriptDeployer.PlainReason("Not finished: Cannot install for Revit 2024: Revit 2024 is open. Close it and run this " +
+                  "again - a loaded assembly cannot be replaced.\r\n").StartsWith("That Revit is open."),
+                  "and one the window has its own sentence for still gets that sentence");
             Check(DeployScriptDeployer.PlainReason("") == "It stopped without saying why.",
                   "and an empty one says so");
 

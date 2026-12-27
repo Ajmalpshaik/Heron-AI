@@ -110,7 +110,7 @@ RULES = {
                             'degenerate = true; findings.Add("NOTHING WAS MIRRORED. The mirror line needs two '
                             'different points'], ["mirrored = ids.Count"],
                         ["notMirrored", "notChecked", "findings"]),
-    "replace-material": (3, ["layersChanged += took;", "sameMaterial"], ["layersChanged += touched;"], []),
+    "replace-material": (4, ["layersChanged += took;", "sameMaterial", "!seen.Add(element.Id)) continue;"], ["layersChanged += touched;"], []),
     "set-element-phase": (2, ["refusedWhy", "ex.Message"], [], ["refusedWhy"]),
     "add-datum-leaders": (2, ["no bubble shown at either end"], [], []),
     "dimension-rooms": (2, ["knownMode", "mode == \"finish\"", "refusedWhy +="], [], ["problem", "refusedWhy"]),

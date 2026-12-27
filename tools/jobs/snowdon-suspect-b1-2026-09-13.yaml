@@ -34,7 +34,7 @@ jobs:
   # ------------------------------------------------------------------ 1
   - fragment: hide-elements
     setup:
-      - select-by-category-name
+      - filter-elements-by-category
       - set-selection
     keep-chain: true
     set:

@@ -295,3 +295,7 @@ utterances:
   - what is room 12 called
   - what is the name of room 101
   - show the rooms with no name
+  # ADDED 2026-12-27, row 5b-2220 (issue #956): "what are the room names on
+  # level 2" reached SET_ROOM_LIMITS, a write.
+  - what are the names of the rooms
+  - what are the room names on this level

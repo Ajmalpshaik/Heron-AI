@@ -13,48 +13,66 @@ version: 3
 source: OFFICIAL
 risk: READ
 
+# THE LONG PURPOSE, KEPT WORD FOR WORD - moved out of `purpose` on 2026-12-27
+# (the owner's answer to Q-108, issue #1625; issue #2219): the search reads
+# `purpose`, and a long one spread this card so thin that "does this pipe type
+# use tees or taps", a question it answers, stood beside the write. What the
+# card does and its limits are in the short purpose below; the detail is here,
+# for whoever reads it.
+#
+# **VERSION 3 (row 5b-2273):** with nothing selected it reads every
+# pipe type and duct type in the model, and says so.
+#
+# **VERSION 2 (2026-12-11, issue #1995, row 5b-2237).** So that every change
+# SET_ROUTING_PREFERENCE version 3 makes can be
+# read back: each rule is numbered as that card's `ruleIndex` counts (0 is the
+# top row); a rule with several size windows shows them all, where version 1
+# showed only the last; the type's Preferred Junction Type (Tee or Tap) is
+# read; a gap between two rules' ranges is named, as the range outside them
+# was; and MechanicalJoints is called Flange, as the Routing Preferences
+# dialog calls it (row 5b-2237, issue #1994). It opens no
+# transaction.
+#
+# Reads the routing preferences table off a pipe or duct TYPE - which elbow,
+# tee, cross, transition, union and cap Revit will insert, and at which sizes.
+# The answer to *"why did it put THAT fitting in"*. It changes nothing.
+#
+# IT EXISTS BECAUSE THE QUESTION WAS BEING ANSWERED BY `CREATE_MEP_SYSTEM_TYPE`.
+# Measured before this batch, both *"report the routing preferences of this pipe
+# type"* and *"which fittings does this pipe type use"* resolved there - a
+# fragment that CREATES a system type, for a question about an existing one.
+#
+# **THE THING THAT MAKES A TYPE FAIL SILENTLY: A SIZE OUTSIDE EVERY RULE'S RANGE
+# GETS NO FITTING AT ALL.** Each rule carries a minimum and maximum size. Draw at
+# a size outside every window in a group and Revit inserts nothing - the run just
+# stays unconnected at that junction, **with no error and no warning.** That gap
+# is what this fragment is really for, so the covered size range per group is
+# reported explicitly rather than left to be worked out from a table of numbers.
+#
+# **A RULE POINTING AT AN UNLOADED FAMILY LOOKS LIKE A BUG AND IS NOT.** The rule
+# is fine; the family is gone from the project. Same visible symptom as an empty
+# group - no fitting appears - and a completely different fix, so the two are
+# reported separately.
+#
+# **AN EMPTY GROUP IS A REAL ANSWER.** A type with no cap rule cannot cap a run.
+# Reporting only the groups that have rules hides exactly the group somebody is
+# asking about when a run will not close.
+#
+# Routing preferences are invisible until something goes wrong, and then they are
+# the whole explanation. Checking one before drawing with a type you did not
+# build costs nothing; finding out afterwards costs a redraw.
 purpose: >
-  **VERSION 3 (row 5b-2273):** with nothing selected it reads every
-  pipe type and duct type in the model, and says so.
-
-  **VERSION 2 (2026-12-11, issue #1995, row 5b-2237).** So that every change
-  SET_ROUTING_PREFERENCE version 3 makes can be
-  read back: each rule is numbered as that card's `ruleIndex` counts (0 is the
-  top row); a rule with several size windows shows them all, where version 1
-  showed only the last; the type's Preferred Junction Type (Tee or Tap) is
-  read; a gap between two rules' ranges is named, as the range outside them
-  was; and MechanicalJoints is called Flange, as the Routing Preferences
-  dialog calls it (row 5b-2237, issue #1994). It opens no
-  transaction.
-
-  Reads the routing preferences table off a pipe or duct TYPE - which elbow,
-  tee, cross, transition, union and cap Revit will insert, and at which sizes.
-  The answer to *"why did it put THAT fitting in"*. It changes nothing.
-
-  IT EXISTS BECAUSE THE QUESTION WAS BEING ANSWERED BY `CREATE_MEP_SYSTEM_TYPE`.
-  Measured before this batch, both *"report the routing preferences of this pipe
-  type"* and *"which fittings does this pipe type use"* resolved there - a
-  fragment that CREATES a system type, for a question about an existing one.
-
-  **THE THING THAT MAKES A TYPE FAIL SILENTLY: A SIZE OUTSIDE EVERY RULE'S RANGE
-  GETS NO FITTING AT ALL.** Each rule carries a minimum and maximum size. Draw at
-  a size outside every window in a group and Revit inserts nothing - the run just
-  stays unconnected at that junction, **with no error and no warning.** That gap
-  is what this fragment is really for, so the covered size range per group is
-  reported explicitly rather than left to be worked out from a table of numbers.
-
-  **A RULE POINTING AT AN UNLOADED FAMILY LOOKS LIKE A BUG AND IS NOT.** The rule
-  is fine; the family is gone from the project. Same visible symptom as an empty
-  group - no fitting appears - and a completely different fix, so the two are
-  reported separately.
-
-  **AN EMPTY GROUP IS A REAL ANSWER.** A type with no cap rule cannot cap a run.
-  Reporting only the groups that have rules hides exactly the group somebody is
-  asking about when a run will not close.
-
-  Routing preferences are invisible until something goes wrong, and then they are
-  the whole explanation. Checking one before drawing with a type you did not
-  build costs nothing; finding out afterwards costs a redraw.
+  Reads the routing preferences of a pipe or duct type: which elbow, tee, tap,
+  cross, transition, union, flange and cap Revit will insert, and at which
+  sizes. It is the answer to "why did it put that elbow in". Every group of the
+  Routing Preferences dialog is shown in the dialog's own order, an empty one
+  too: each rule with its number, its part and its size ranges, the sizes the
+  group covers and any gap between them, and the type's Preferred Junction
+  Type. A size outside every rule's range gets nothing at all in Revit, with no
+  error and no warning, and that gap is what this finds; a rule whose family is
+  no longer loaded looks the same on screen and has a different repair, so it
+  is named apart. With nothing selected it reads every pipe type and duct type
+  in the model, and says so. It changes nothing.
 
 contract:
   needs:
@@ -219,3 +237,8 @@ utterances:
   # only the selection is read, so it promised more than the card does.)
   - show the routing preferences of the pipe types
   - what sizes does this type have fittings for
+  # ADDED 2026-12-27 (issue #2219): version 2 reads the Preferred Junction Type
+  # and no line here said so; asking which one a type has reached
+  # SET_ROUTING_PREFERENCE, a write.
+  - does this type branch with tees or taps
+  - what is the preferred junction type of this type

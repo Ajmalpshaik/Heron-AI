@@ -9,7 +9,7 @@
 
 """
 What an unfinished removal left is cleared by the next one, and nothing else is
-- row 5b-2387.
+- row 5b-2387. And every refusal of that script says why on one line - 5b-2393.
 
     python tests/test_leftover_removal.py
     python tests/test_leftover_removal.py --must-run    could not run = failed
@@ -23,6 +23,13 @@ this stops unless both answers are inside the scratch folder: the script itself
 takes the add-ins folder from Windows, not from a variable a test could set, so
 running it uncopied would remove the Heron of whoever runs this.
 
+EVERY REFUSAL ON ONE LINE (row 5b-2393). Windows PowerShell folds an error at the
+width of a window and the installer showed only its last piece. The refusals a
+removal or a rollback can meet are met here for real, and nothing in the scratch
+folder may move. THE SCRIPT IS NEVER ASKED TO INSTALL: the ones only an install
+meets are taken from its text and put through its own opening lines, which end
+before it looks for a product or a folder.
+
 Off Windows, or with no Windows PowerShell, nothing here runs and it says NOT
 RUN by name. With --must-run that is a failure - the Windows job passes it.
 """
@@ -32,6 +39,7 @@ from __future__ import print_function
 import io
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -132,6 +140,16 @@ class Pc(object):
     def why(self):
         """What the installer shows of a removal that stopped: one line, whole."""
         return ([line for line in self.lines if line.startswith("Not finished: ")] or [""])[0]
+
+    def refuses(self, *args):
+        """The script as asked: (exit code, the lines that say why, everything it said)."""
+        code, said = self.run("-File", os.path.join(self.root, "tools", "deploy-addin.ps1"), "-RevitVersion", RELEASE, *args)
+        return code, [line for line in self.lines if line.startswith("Not finished: ")], said
+
+    def stand_in(self, more):
+        """Put MORE over the shared script's functions, after the ones already there."""
+        with io.open(self.shared, "a", encoding="ascii") as handle:
+            handle.write("\n" + more + "\n")
 
     def ask(self, command):
         return self.run("-Command", ". '%s'; %s" % (self.shared, command))[1]
@@ -246,6 +264,97 @@ def cases(powershell):
               "  with the copy kept for -Rollback")
 
 
+def known_phrases():
+    """The words of the script the installer answers with a sentence of its own - PlainReason."""
+    with io.open(os.path.join(ROOT, "platform", "Heron.Installer", "WindowsAdapters.cs"), encoding="utf-8-sig") as handle:
+        body = handle.read().split("public static string PlainReason", 1)[1].split("const string NotFinished", 1)[0]
+    return re.findall(r'output\.Contains\("([^"]+)"\)', body)
+
+
+def refusals(powershell):
+    print()
+    print("6. what a removal or a rollback refuses is said whole, on one line, and nothing moves")
+
+    def refused(pc, what, args, start, end, has=(), watch=None):
+        before = files_in(watch or pc.folders)
+        code, why, said = pc.refuses(*args)
+        line = why[0][len("Not finished: "):] if why else ""
+        check(code != 0 and len(why) == 1 and line.startswith(start) and line.endswith(end)
+              and all(word in line for word in has),
+              "%s%s" % (what, "" if len(why) == 1 else " - %d line(s) say why, exit %d" % (len(why), code)))
+        check("dotnet" not in line, "  with no command for a developer on it")
+        check(files_in(watch or pc.folders) == before, "  and every file is where it was")
+        return line
+
+    bridge = ("-Product", "heron-bridge")
+    with Pc(powershell) as pc:
+        if not pc.is_scratch():
+            return check(False, "the copied script works in the scratch folder, and nowhere else")
+        pc.install()
+        refused(pc, "a product there is not", ("-Product", "no-such", "-Remove"),
+                "There is no Heron product called 'no-such'.", "heron-mep.")
+        refused(pc, "a tab that is only its pieces", ("-Product", "heron", "-Remove"), "'", "Deploy the pieces instead.")
+        refused(pc, "nothing kept to go back to", bridge + ("-Rollback",),
+                "Nothing to roll back to for Revit 2024.", "Build and deploy from source instead.")
+        pc.keep_copy()
+        os.remove(os.path.join(pc.kept, "replaced.json"))
+        refused(pc, "a kept copy that never finished", bridge + ("-Rollback",),
+                "The backup at ", "Build and deploy from source instead.", ["it holds no replaced.json"])
+        put(os.path.join(pc.kept, "replaced.json"), b'{"fileCount": 99}')
+        refused(pc, "a kept copy that is not whole", bridge + ("-Rollback",),
+                "The backup at ", "Build and deploy from source instead.", ["99 were kept"])
+        with open(pc.addin, "rb"):
+            refused(pc, "Windows' own words, for an .addin held open", bridge + ("-Remove",), "", "", ["Heron.addin"],
+                    pc.addins)    # a copy was kept first, as before every removal
+        pc.stand_in("function Get-RunningRevit { @([PSCustomObject]@{ Version = '%s'; ProcessId = 42; Path = '' }) }" % RELEASE)
+        for asked, verb in (("-Remove", "uninstall"), ("-Rollback", "roll back")):
+            refused(pc, "that Revit open (%s)" % verb, bridge + (asked,), "Cannot %s for Revit 2024: Revit 2024 is open" % verb,
+                    "would half-finish and look like it worked.", ["Close it and run this again"])
+        pc.stand_in("function Get-HeronFolder { throw 'The list is not there, so nothing was changed. Fetch it again.' }")
+        refused(pc, "the list of folders missing, which the other script says", bridge + ("-Remove",),
+                "The list is not there,", "Fetch it again.")
+        os.remove(os.path.join(pc.root, "platform", "heron-products.json"))
+        refused(pc, "the list of products missing", bridge + ("-Remove",), "The Heron product list is not at ", "fetch them again.")
+
+    print()
+    print("7. the refusals only an install meets, from the script's own text - never asked to install")
+    with io.open(os.path.join(ROOT, "tools", "deploy-addin.ps1"), encoding="ascii") as handle:
+        script = handle.read()
+    opening = script.split("$repoRoot = ", 1)[0]
+    thrown = [re.sub(r"\$\([^()]*(?:\([^()]*\)[^()]*)*\)|\$\{?\w+\}?", "(that)",
+                     text.replace("$rebuildLine", "dotnet build x.csproj")).replace("`n", "\n")
+              for text in re.findall(r'^\s*throw "((?:[^"]|`")*)"', script, re.M)]
+    thrown = [text for text in thrown if text != "(that)\n(that)"]
+    back = ".\\tools\\deploy-addin.ps1 -RevitVersion 2024 -Product heron-bridge -Rollback"
+    thrown.append("Rebuild first:\n  dotnet build x.csproj -c Release\nIt is kept; put it back with:\n  " + back)
+    check(len(thrown) > 20, "its refusals are read from its text (%d)" % len(thrown))
+    missing = [words for words in known_phrases() if not any(words in text for text in thrown)]
+    check(known_phrases() and not missing, "the words the installer knows are all in them%s"
+          % ("" if not missing else " - NOT: %s" % missing))
+    folder = tempfile.mkdtemp(prefix="heron-refusals-")
+    try:
+        probe = os.path.join(folder, "probe.ps1")
+        with io.open(probe, "w", encoding="ascii") as handle:
+            handle.write(opening + "\ntry { throw (Get-Content -Raw -LiteralPath $FromFolder) } catch { throw $_.Exception.Message }\n")
+        bad = []
+        for text in thrown:
+            put(os.path.join(folder, "said.txt"), text.encode("ascii"))
+            done = subprocess.run([powershell, "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", probe,
+                                   "-FromFolder", os.path.join(folder, "said.txt")],
+                                  stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=60)
+            why = [line for line in done.stdout.decode("utf-8", "replace").splitlines() if line.startswith("Not finished: ")]
+            first = " ".join(text.split("\n")[0].split())
+            whole = len(why) == 1 and why[0].startswith("Not finished: " + first[:-1]) and "dotnet" not in why[0] \
+                and why[0].endswith((".", back)) and (back in text) == (back in why[0]) \
+                and all((words in text) == (words in why[0]) for words in known_phrases())
+            if done.returncode == 0 or not whole or not done.stderr.strip():
+                bad.append(text[:60])
+        check(not bad, "each stops with an error, and is one whole line with the installer's words on it%s"
+              % ("" if not bad else " - %d NOT, the first: %s" % (len(bad), bad[0])))
+    finally:
+        shutil.rmtree(folder, ignore_errors=True)
+
+
 def main():
     must = "--must-run" in sys.argv
     powershell = shutil.which("powershell") if os.name == "nt" else None
@@ -254,13 +363,14 @@ def main():
         print("  NOT RUN - Windows PowerShell and a file Windows holds open are needed. Nothing was checked here.")
         return 1 if must else 0
     cases(powershell)
+    refusals(powershell)
     print()
     if FAILURES:
         print("FAILED  %d check(s)" % len(FAILURES))
         for line in FAILURES:
             print("  - %s" % line)
         return 1
-    print("PASS    what an unfinished removal left is cleared, and nothing else is")
+    print("PASS    what an unfinished removal left is cleared, nothing else is, and a refusal is told whole")
     return 0
 
 

@@ -11,6 +11,14 @@ retired name. On 2026-12-21 the files a check still names, and the files holding
 the live card - its `categoryName` and `inViewOnly` are the retired card's own, so only the step's name changed.
 Nothing was run in Revit for that. A file whose header says it is REPLACED or RETIRED was left as it was, and so
 was every file no check names: a dry run says why a job in one is refused, and names the card to use.
+**On 2026-12-27 the rest followed** (row [5b-2350](../../docs/fragment-issues/row-5b-2350.md)): every set-up step
+that is a retired card has the live card's name where it does the same thing with the values the job gives, and
+`create-duct-runs` is `create-mep-runs`, its name since 2026-11-02. A file whose header names another file as the
+one to run still says so. Five jobs could not follow, each in a file that also holds live jobs, and a line in the
+job says why: `find-clashes` in `c4-heron-c3-test-2026-09-23.yaml`, `report-mirrored-instances` and `report-areas`
+in `revit2020-scratch-round5-2026-10-18.yaml`, `report-areas` in `revit2020-scratch-round6-2026-10-18.yaml` and
+`select-unenclosed-rooms` in `revit2020-scratch-round7-2026-10-18.yaml`. Read, and asked of the dry run's own
+rules; nothing was run in Revit.
 **One rule of the live card to know:** it takes ONE way of naming a category, so a job whose own card takes
 `category` or `categories` gives the chain its `categoryName` in `setup-set:` and `negative-setup-set:`.
 
@@ -18,8 +26,9 @@ was every file no check names: a dry run says why a job in one is refused, and n
 [5b-2350](../../docs/fragment-issues/row-5b-2350.md)). `batch-prove` refuses each of their jobs and names the card
 to use instead; they are kept as the record of their round. A new file that comes to that state goes there too, with
 whatever names it. **What stays here though a dry run refuses it:** a retired card's job in a file that also holds a
-live card's job (the file is one round's record, and is not split), a job whose set-up step is the retired one (only
-the step's name is old), and a job with a blank for the modeller's own value (filled when that round is run).
+live card's job (the file is one round's record, and is not split), the jobs named above whose set-up step has no
+live card that takes the same values, and a job with a blank for the modeller's own value (filled when that round
+is run).
 
 ## The files of 2026-12-09 (J8) - owed Revit checks of issues #983, #984 and #985
 
@@ -383,7 +392,11 @@ a command line. A command here is the arrangement as far as the records go - rea
 
 ### Cards already covered by an earlier job file
 
-DRAFT cards whose group's own job file still matches the card. Nothing new was written for them.
+DRAFT cards whose group's own job file still matches the card. Nothing new was written for them. Two that stood
+here are DEPRECATED since: `check-datums-against-link` (its file is
+[in the archive](archive/check-datums-against-link-oj-2026-11-17.yaml); `report-level-elevations` does its job) and
+`connect-into-main` ([its file](flex-and-connect-into-lp-2026-11-02.yaml) also holds a live card's job;
+`connect-air-terminals` does its job). A card's own page says whether it is still DRAFT today.
 
 | Card | Group | File |
 |---|---|---|
@@ -394,8 +407,6 @@ DRAFT cards whose group's own job file still matches the card. Nothing new was w
 | `adjust-analytical-elements` | MG | [`analytical-elements-mg-revit2024-2026-11-14.yaml`](analytical-elements-mg-revit2024-2026-11-14.yaml) |
 | `assign-location-data` | ON | [`assign-location-data-v3-on-2026-11-19.yaml`](assign-location-data-v3-on-2026-11-19.yaml) |
 | `change-fabrication-service-size` | MH | [`fabrication-change-hangers-place-mh-2026-11-02.yaml`](fabrication-change-hangers-place-mh-2026-11-02.yaml) |
-| `check-datums-against-link` | OJ | [`check-datums-against-link-oj-2026-11-17.yaml`](archive/check-datums-against-link-oj-2026-11-17.yaml) |
-| `connect-into-main` | LP | [`flex-and-connect-into-lp-2026-11-02.yaml`](flex-and-connect-into-lp-2026-11-02.yaml) |
 | `convert-to-fabrication` | LO | [`fabrication-setup-and-convert-lo-2026-11-02.yaml`](fabrication-setup-and-convert-lo-2026-11-02.yaml) |
 | `create-arc-length-dimension` | MA | [`create-arc-length-dimension-ma-2026-11-02.yaml`](create-arc-length-dimension-ma-2026-11-02.yaml) |
 | `create-energy-model` | MM | [`mechanical-energy-gbxml-mm-2026-11-02.yaml`](mechanical-energy-gbxml-mm-2026-11-02.yaml) |

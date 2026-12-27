@@ -99,9 +99,14 @@ var typesEdited = 0;
 // every layer and parameter holding it as changed.
 var sameMaterial = findMaterial.Id == replaceMaterial.Id;
 
+// VERSION 4 (row 5b-2341): each element is done once, however often it is handed
+// in. A write Revit accepted and did nothing with leaves the old material there, so
+// a second visit tried it again and `refusals` counted one refusal as two.
+var seen = new HashSet<ElementId>();
+
 foreach (var element in elements)
 {
-    if (element == null) continue;
+    if (element == null || !seen.Add(element.Id)) continue;
     if (sameMaterial) break;
 
     var typeElement = doc.GetElement(element.GetTypeId());

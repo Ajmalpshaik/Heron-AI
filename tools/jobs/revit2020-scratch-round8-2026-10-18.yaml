@@ -7,7 +7,7 @@ defaults:
   in: "Project1"
   write: false
   setup:
-    - select-by-category-name
+    - filter-elements-by-category
     - set-selection
   set:
     categoryName: "Walls"

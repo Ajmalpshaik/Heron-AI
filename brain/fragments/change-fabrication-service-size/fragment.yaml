@@ -55,9 +55,13 @@ semantic-identity: "change these fabrication parts to another loaded service, or
 kind: action
 domain: revit.mep
 capability: CHANGE_FABRICATION_SERVICE_SIZE
-version: 1
+version: 2
 source: OFFICIAL
 risk: MODIFY
+
+# VERSION 2 (2026-12-27) - Revit's change service is NAMED DIRECTLY, so the
+# compile check reads it; version 1 looked it up by a name in text (row 5b-2352).
+# What it changes, refuses and says is the same.
 
 purpose: >
   Changes the fabrication parts handed in to another loaded fabrication
@@ -144,11 +148,10 @@ compatibility-note: >
   and InvalidSelection; FabricationPartSizeMap ServiceId, ProfileType,
   WidthDiameter, Depth, MappedServiceId, MappedProfileType,
   MappedWidthDiameter and MappedDepth are present 2020 through 2027 - read
-  with tools/api-surface --members on 2026-11-02. Both classes live in
-  Revit's Fabrication namespace, which the executor does not import, so they
-  are found beside FabricationPart and called by reflection; check-api-surface
-  matches names in code, not in strings, so those members were checked by
-  hand. FabricationService palettes are groups to 2021 (GroupCount,
+  with tools/api-surface --members on 2026-11-02. Both classes are in the
+  Fabrication part of the API, which the executor imports where the running
+  Revit has it - an add-in from before 2026-12-26 does not.
+  FabricationService palettes are groups to 2021 (GroupCount,
   GetGroupName, IsGroupExcluded) and palettes from 2022 (PaletteCount,
   GetPaletteName, IsPaletteExcluded): #if REVIT2020 || REVIT2021.
   FabricationConfiguration.GetFabricationConfiguration (parameter renamed doc

@@ -6,7 +6,7 @@ model: "Project1 (scratch, never saved), Revit 2020"
 defaults:
   in: "Project1"
   write: true
-  setup: [select-by-category-name, set-selection]
+  setup: [filter-elements-by-category, set-selection]
 jobs:
   - fragment: create-wires
     expect: wireIds

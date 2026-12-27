@@ -29,6 +29,8 @@ jobs:
     negative-set: {createdPhaseName: "Existing", demolishedPhaseName: "", categories: "Walls"}
 
   - fragment: select-unenclosed-rooms
+    # NOT CHANGED 2026-12-27, so it is refused: the retired step became PLACE_ROOMS, which must be told the
+    # phase as well, and this job names none - the model's own phase has to be read when a round runs it.
     setup: [place-room-at-point]
     write: true
     expect: elements
@@ -257,7 +259,7 @@ jobs:
     set: {boundaryMm: "0,0; 10000,0; 10000,6000; 0,6000", level: "Level 2", beamType: "UB-Universal Beams: UB305x165x40", spacingMm: 1500, directionEdge: 0}
     negative-set: {boundaryMm: "0,0; 10000,0", level: "Level 2", beamType: "UB-Universal Beams: UB305x165x40", spacingMm: 1500, directionEdge: 0}
 
-  - fragment: create-duct-runs
+  - fragment: create-mep-runs
     setup: []
     write: true
     expect: runsDrawn

@@ -5,7 +5,7 @@ heron-since: 0.1.0
 heron-layer: brain
 
 id: FRG-SHT-005
-semantic-identity: "every revision in the project and which sheets carry each one"
+semantic-identity: "every revision in the project, numeric or alphanumeric, and which sheets carry each one"
 
 # BACK TO DRAFT ON 2026-09-28, AND THE PROOF BLOCK BELOW WAS KEPT ON PURPOSE.
 # The code was widened to read the whole Sheet Issues/Revisions dialog, so the
@@ -334,3 +334,8 @@ utterances:
   # committed frozen set.
   - how are the revisions numbered
   - which numbering sequence is each revision on
+  # ADDED 2026-12-27, row 5b-1924: "is revision 4 numeric or alphanumeric"
+  # reached CREATE_REVISION_NUMBERING_SEQUENCE, a write. Each revision's
+  # numbering is in revisionTable.
+  - is this revision numeric or alphanumeric
+  - is a revision numeric or alphanumeric

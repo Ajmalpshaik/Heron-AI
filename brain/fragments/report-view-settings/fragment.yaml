@@ -324,6 +324,9 @@ utterances:
   # - tests/data/routing-sentences-2026-12-09-k11.yaml, lexical, main against
   # the branch, 0 bad moves. Not checked in Revit on a template named directly.
   - which discipline is the view template
+  # ADDED 2026-12-27, row 5b-2217: "is this plan mechanical or coordination
+  # discipline" reached SET_VIEW_PROPERTIES, a write.
+  - which discipline does each view template have
   #
   # "what scale is this view" IS NOT DECLARED, ON PURPOSE, as READ_VIEW_SCALE
   # did not declare it. Declared here the same day, it took seven of the ten
