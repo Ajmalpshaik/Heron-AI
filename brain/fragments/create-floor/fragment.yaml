@@ -414,3 +414,6 @@ utterances:
   # ("fix the remaining open rows in 956"). Footprint roofs in other words. At the END, so the eight the
   # re-ranker reads (D-134) are unchanged.
   - sketch a roof footprint on this level
+  # ADDED 2026-12-27. It reached EDIT_TOPOSOLID, this card third: a new floor,
+  # not a new edge on one that is there. At the END, for the same reason.
+  - draw a floor from this outline

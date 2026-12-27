@@ -65,7 +65,7 @@ var ambiguousNames = new List<string>();
 {
     var found = new List<Material>();
 
-    // ONLY THE NAMES A PATTERN MATCHES, when one is given (version 3) - "TRG_*".
+    // ONLY THE NAMES A PATTERN MATCHES, when one is given (version 3) - "ABC_*".
     // Left out it reads "all", and every material is listed as before.
     var pattern = (namePattern ?? "").Trim();
     System.Text.RegularExpressions.Regex wanted = null;

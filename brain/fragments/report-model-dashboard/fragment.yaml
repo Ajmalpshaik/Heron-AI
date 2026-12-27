@@ -447,8 +447,8 @@ compatibility-note: >
 #     the workset's own row says open false.
 #   * Linked models are not read: a link is a row of its own, never its
 #     contents. Rooms in an architect's link are not this model's rooms.
-#   * A family placed only inside another family reads unused, as in
-#     FIND_UNUSED_FAMILIES.
+#   * A family placed only inside another family reads unused, as it does in
+#     FIND_PURGEABLE_ELEMENTS' own count on Revit 2020 to 2023.
 #   * A room or Space with no area and a location may be not enclosed OR
 #     redundant - both read Area 0 here. Revit's warnings tell them apart.
 #   * fill (version 2) counts only the placed model elements - not types,

@@ -134,7 +134,7 @@ negative:
   # VERSION 4 (rows 5b-1113 and 5b-1118, issue #923, 2026-12-03). NOT RUN -
   # NEEDS-CHECKING Group RW, RW3 to RW5. Both rows were measured on Revit 2020
   # scratch models on 2026-10-18; these are the cases that re-prove them.
-  - given: placeKind rooms on a level CREATE_LEVEL made, which has no plan view
+  - given: placeKind rooms on a level CREATE_LEVELS made, which has no plan view
     expect: >
       refused naming the level and the fix - make a floor plan of it, then ask
       again - and nothing placed. Version 3 let Revit's exception out

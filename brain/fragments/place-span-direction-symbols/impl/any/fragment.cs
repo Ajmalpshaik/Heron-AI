@@ -156,7 +156,7 @@ if (refused.Length == 0)
 
     // A DEPENDENT VIEW SHARES ITS ANNOTATION with its primary and the primary's
     // other dependents, so a floor shown in any of them is shown here too.
-    // TAG_ROOMS' rule for tags, NOT yet seen for span symbols on a model.
+    // TAG_ELEMENTS_IN_VIEW's rule for tags, NOT yet seen for span symbols on a model.
     var viewsSharing = new HashSet<ElementId>();
     viewsSharing.Add(view.Id);
     try

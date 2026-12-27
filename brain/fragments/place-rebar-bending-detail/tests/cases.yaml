@@ -1,0 +1,55 @@
+# D-30: the negative case is what catches "succeeded and did nothing".
+#
+# THE ARRANGEMENT (NEEDS-CHECKING Group UJ): a scratch project only, saved, Revit
+# 2024 or later. A concrete beam and a wall. In the beam a set R1 of ten U-shaped
+# stirrups; in the wall one L-shaped bar R2; a section "Rebar Section" that shows
+# both; one bending detail type, made by placing a detail by hand once and deleting
+# the detail.
+
+positive:
+  - given: R1 and R2 selected, view "Rebar Section", nothing else
+    expect: >
+      two bending details in that section, each to the right of its bar and clear of
+      the other; eachBar names both, "drawn from bar 1 of 10" for R1, and the place of
+      each. In no other view
+
+  - given: R2 with one point 1000 mm above it, rotationDegrees 90
+    expect: >
+      one detail, its middle at that point within half a millimetre on paper, turned a
+      quarter turn
+
+  - given: R1 again with barNumber 5
+    expect: a second detail for R1, drawn from bar 5
+
+  - given: R1 again with nothing else
+    expect: none placed; leftOut says it has a bending detail in this view already
+
+negative:
+  - given: the beam selected and no bar
+    expect: >
+      placed empty; leftOut "not a bar or a set of bars"; no new element in the view.
+      THE FIRST CASE TO RUN
+
+  - given: R1 in a 3D view, then in a drafting view, then in a schedule
+    expect: refused each time, nothing placed
+
+  - given: R1 in a plan that does not show the beam
+    expect: none placed; leftOut says the view does not show it
+
+  - given: a model with no bending detail type
+    expect: refused, nothing placed and NO TYPE MADE
+
+  - given: two bending detail types and none named; then a name that is not loaded
+    expect: refused both times with the names it has
+
+  - given: R1 with barNumber 40
+    expect: none placed; leftOut "it has 10 bar position(s) and no bar 40"
+
+  - given: any run at all
+    expect: NO TRANSACTION OPENED. Undo is the caller's
+
+second_route:
+  - >
+    Revit's own Bending Detail button on R2 in a saved copy: the shape and the lengths
+    read the same as on Heron's
+  - Select the detail - Properties shows its type, and Revit lights the bar it belongs to

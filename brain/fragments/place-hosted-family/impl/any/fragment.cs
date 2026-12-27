@@ -161,7 +161,7 @@
 //     points again.
 //
 // NonStructural is passed deliberately - a door is not a structural member, and
-// PLACE_STRUCTURAL_FAMILY is where that decision belongs.
+// PLACE_FAMILY_INSTANCES is where that decision belongs.
 
 var placed = new List<ElementId>();
 var alreadyThere = new List<string>();
