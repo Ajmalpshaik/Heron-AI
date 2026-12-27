@@ -210,10 +210,9 @@ Func<List<double[]>, List<List<double[]>>, string> sizeWhy = (outer, inner) =>
     // A circle worked out from its points is a hair under its own diameter.
     const double Hair = 0.01;
     var whole = across(outer);
-    if (whole.Min() < 300 - Hair)
-        return "The whole outline is only " + said(whole) + (whole.Max() < 300 - Hair
-            ? ". It looks like METRES, and a point is in MILLIMETRES - 6 m is 6000"
-            : ". A floor or ceiling under 300 mm across is not made here; check the points, which are in MILLIMETRES");
+    // BOTH ways: a threshold of 150 by 900 is a real floor.
+    if (whole.Max() < 300 - Hair)
+        return "The whole outline is only " + said(whole) + ". It looks like METRES, and a point is in MILLIMETRES - 6 m is 6000";
     for (var i = 0; i < inner.Count; i++)
         if (across(inner[i]).Min() < 10 - Hair)
             return "Hole " + (i + 1) + " is only " + said(across(inner[i])) + ". A point is in MILLIMETRES - 3 m is 3000";

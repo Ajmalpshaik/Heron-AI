@@ -21,6 +21,8 @@ negative:
     expect: refused, "crosses or touches itself", before the floor is looked at
   - given: outline "0,0; 6,0; 6,4; 0,4"
     expect: refused, 6 x 4 mm, saying it looks like metres; nothing changed
+  - given: a small floor at a door, and an outline of 900 x 150
+    expect: changed 1 - under 300 one way only is a real threshold, so this one is NOT refused
   - given: a structural floor with its span direction set, and a new outline
     expect: >
       changed 1. The span direction is as before, or the answer says it changed,
