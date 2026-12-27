@@ -42,7 +42,7 @@ LOAD_FAMILY = os.path.join(ROOT, "brain", "fragments", "load-family")
 # and `app` are fields on the globals object and need no constant.
 CONSTANTS = ("EditScopeNeed", "FamilyLoadNeed", "NoTransactionNeed", "WaitsForModellerNeed",
              "SaveWhenKeptNeed", "SaveOtherWhenKeptNeed", "NoGroupNeed", "DuplicateTypesNeed",
-             "CloseWithoutSavingNeed")
+             "CloseWithoutSavingNeed", "UncountedNeed")
 
 # D-228 (issue #910): the copy that answers Revit's "Duplicate Types" question
 # with this project's types, through the ambient need the add-in supplies.

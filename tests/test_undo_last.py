@@ -180,13 +180,14 @@ def wiring():
           "and a keep the guard could not be told of makes every model refuse")
     run = NOTE.body_of(code, "public static string Run(")
     check(re.search(r"KeepAndWatch\(\s*group,\s*target,\s*watch,\s*described == null \? 0 : "
-                    r"described\.Total,\s*described != null && described\.Unreadable == 0,"
-                    r"\s*client\)", run) is not None
+                    r"described\.Total,\s*described != null && described\.Unreadable == 0"
+                    r"\s*&& !uncounted,\s*client\)", run) is not None
           and in_order(run, "var client = HeronConversation.ChatOf(",
                        "Json.ReadString(request, HeronConversation.EnvelopeField)",
                        "KeepAndWatch(group, target, watch,"),
           "a fragment job's keep passes Revit's own count - added, changed and deleted, "
-          "setup steps included - whether an event went unread, and the request's own "
+          "setup steps included - whether an event went unread or the card says Revit "
+          "counts nothing for it (D-256, Proposed), and the request's own "
           "conversation as the chat that kept it (Q-88)")
     move = NOTE.code_only(NOTE.read(MOVE) or "")
     check("RevitFragment.KeepAndWatch(group, doc, watch, reallyMoved + partly, true, chat)" in move

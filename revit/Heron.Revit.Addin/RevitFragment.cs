@@ -1545,6 +1545,12 @@ namespace Heron.Revit.Addin
                     // stopped is rolled back, and nobody is asked to keep it.
                     Func<bool> putBack = null;
 
+                    // D-256, PROPOSED: A SETTING REVIT COUNTS NO ELEMENT FOR - the
+                    // default type of a tool. The card declares it, and it stands
+                    // for this run only when the run says it changed something and
+                    // refused nothing.
+                    var uncounted = SaysUncounted(DeclaresNeed(needs, UncountedNeed), state);
+
                     // D-197: ASK TO DELETE OFF - A DRAFT'S ONE RUN IS KEPT WITH NO
                     // BOX, as the owner chose on 2026-11-23. Only the DRAFT's own
                     // box: a chat's keep while Ask to Keep is on is still asked
@@ -1564,7 +1570,7 @@ namespace Heron.Revit.Addin
                         // box never tells a publish that save is done already.
                         var waitsForKeep = SaveWaitsForKeep(globals.__heron, target);
                         answered = AskTheModeller(app, target, name, asking, sendsOut, changed,
-                                                  offerRest, askedAgain, waitsForKeep,
+                                                  offerRest, askedAgain, waitsForKeep, uncounted,
                                                   out refreshed, out putBack);
                         if (answered != null) apply = answered == Keep || answered == RestOfJob;
                         else nothingToAsk = true;
@@ -1580,8 +1586,11 @@ namespace Heron.Revit.Addin
                     // what it sent out is outside the model and Revit's count.
                     // A report that saw no event at all keeps as before - silence
                     // is not "nothing changed" (HeronChangeReport.Witnessed).
+                    // And not a setting Revit counts no element for, when the
+                    // card declares that and says it changed one (`uncounted`,
+                    // D-256, Proposed).
                     if (apply && !sendsOut && described != null && described.Witnessed
-                        && described.Total == 0)
+                        && described.Total == 0 && !uncounted)
                     {
                         apply = false;
                         keptNothing = true;
@@ -1639,7 +1648,9 @@ namespace Heron.Revit.Addin
                                    // (D-157): a job it counted nothing in left no
                                    // entry to undo.
                                    described == null ? 0 : described.Total,
-                                   described != null && described.Unreadable == 0,
+                                   // Nor one Revit counts nothing for (D-256): nobody
+                                   // knows yet whether its list has an entry for it.
+                                   described != null && described.Unreadable == 0 && !uncounted,
                                    // AND THE CHAT THAT KEPT IT (Q-88): only that
                                    // chat is sent Undo for it.
                                    client);
@@ -2287,6 +2298,7 @@ namespace Heron.Revit.Addin
                                              bool triedOnce, bool sendsOut,
                                              RevitChangedSet changed, bool offerRest,
                                              string askedAgain, string waitsForKeep,
+                                             bool uncounted,
                                              out bool refreshed, out Func<bool> putBack)
         {
             refreshed = false;
@@ -2297,8 +2309,9 @@ namespace Heron.Revit.Addin
             changed.End();
 
             // WHETHER TO ASK IS REVIT'S WHOLE COUNT - a view or a type made is a
-            // change too. What can be SHOWN is the narrower list below.
-            if (!triedOnce
+            // change too. What can be SHOWN is the narrower list below. A setting
+            // Revit counts no element for is a change as well (D-256).
+            if (!triedOnce && !uncounted
                 && !HeronKeepQuestion.Asks(changed.Added.Count, changed.Changed.Count,
                                            changed.Deleted))
             {
@@ -2393,6 +2406,7 @@ namespace Heron.Revit.Addin
                                                    addedShown, alteredShown,
                                                    isolatedIn != null, cameraBack != null),
                         sendsOut, triedOnce, refreshed, waitsForKeep)
+                        + (uncounted ? "\n\n" + HeronKeepQuestion.UncountedSentence : "")
                         + (string.IsNullOrEmpty(askedAgain) ? "" : "\n\n" + askedAgain),
                     AllowCancellation = true,
                     CommonButtons = TaskDialogCommonButtons.None,
@@ -2773,6 +2787,30 @@ namespace Heron.Revit.Addin
             return "'" + required + "' is " + (found ? (value == null ? "empty" : value.ToString().ToLowerInvariant())
                                                      : "not set by it")
                    + (why == null ? "" : "; it said: " + why);
+        }
+
+        /// <summary>
+        /// D-256, Proposed: did this run change a setting Revit counts no element
+        /// for? The run's own `changed` and `refused`, read as StepNotDone reads
+        /// a step's, and HeronChangeReport.Uncounted's rule. One that cannot be
+        /// read is no, and D-160 rolls the empty keep back as before.
+        /// </summary>
+        private static bool SaysUncounted(bool declared, IList<HeronScriptHost.Variable> state)
+        {
+            if (!declared || state == null) return false;
+            object changed = null;
+            object refused = null;
+            try
+            {
+                foreach (var variable in state)
+                {
+                    if (variable == null) continue;
+                    if (variable.Name == "changed") changed = variable.Value;
+                    else if (variable.Name == "refused") refused = variable.Value;
+                }
+            }
+            catch (Exception) { return false; }
+            return HeronChangeReport.Uncounted(declared, changed, refused);
         }
 
         /// <summary>A variable's value, or null if reading it throws.</summary>
@@ -6008,6 +6046,18 @@ namespace Heron.Revit.Addin
                     lines.Append("bool ").Append(name).Append(" = true;\n");
                     how.Add(name + " - run with no transaction group open in the model it is "
                             + "aimed at, which it changes nothing in (D-192)");
+                    continue;
+                }
+
+                // D-256, Proposed: the label that says what this changes is a
+                // setting Revit counts no element for. Bound as a constant for
+                // D-125's reason, and Run reads it with the run's own `changed`.
+                if (name == UncountedNeed)
+                {
+                    bound.Add(name);
+                    lines.Append("bool ").Append(name).Append(" = true;\n");
+                    how.Add(name + " - Revit counts no element for this setting, so it is kept "
+                            + "when the tool says it changed it (D-256)");
                     continue;
                 }
 
@@ -9983,6 +10033,15 @@ namespace Heron.Revit.Addin
         /// Measured as a read is, and refused if that model moved.
         /// </summary>
         private const string NoGroupNeed = "noGroupOpen";
+
+        /// <summary>
+        /// D-256, Proposed (row 5b-2413): the ambient need of a card that
+        /// changes a setting Revit counts no element for, such as the type a
+        /// tool starts with. D-160 rolls back a keep Revit counted nothing in;
+        /// with this, one is kept when the run says it changed something - see
+        /// SaysUncounted. The same name is in brain/heron_fragment.py's AMBIENT.
+        /// </summary>
+        private const string UncountedNeed = "changesUncounted";
 
         /// <summary>
         /// The ambient need that says a fragment waits for the modeller -

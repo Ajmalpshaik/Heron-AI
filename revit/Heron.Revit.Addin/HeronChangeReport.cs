@@ -345,6 +345,23 @@ namespace Heron.Revit.Addin
             }
         }
 
+        /// <summary>
+        /// Whether a run changed a setting Revit counts no element for - D-256,
+        /// Proposed (row 5b-2413): the default type of a tool. All three, or no:
+        /// the card declares it (`changesUncounted`), the run's own `changed` is
+        /// the bool true, and its `refused` is empty. "Revit counted nothing"
+        /// alone never says so - that is also what a change that did nothing
+        /// looks like, and D-160 rolls that back.
+        /// </summary>
+        internal static bool Uncounted(bool declared, object changed, object refused)
+        {
+            if (!declared || !(changed is bool) || !(bool)changed) return false;
+            var said = refused as string;
+            if (said != null) return said.Trim().Length == 0;
+            var list = refused as System.Collections.ICollection;
+            return refused == null || (list != null && list.Count == 0);
+        }
+
         /// <summary>The sealed report: both parts, read, and the two ways it can be written.</summary>
         internal sealed class Described
         {

@@ -68,6 +68,7 @@ namespace Heron.ChangeReport.TestHost
             Written();
             Witnessed();
             NoTransaction();
+            Uncounted();
             Vanished();
 
             Console.WriteLine();
@@ -405,6 +406,24 @@ namespace Heron.ChangeReport.TestHost
             seen.Committed(Names(Label), Ids("7"), None, None);
             Check(!seen.Describe(id => "Views").NothingCommittedOutside(true, false, true, false),
                   "nor when Revit reported a commit: its counts are the answer, as D-160 reads them");
+        }
+
+        // ------------------------------------------------------------------
+        private static void Uncounted()
+        {
+            // FRAGMENT-ISSUES row 5b-2413: a default type, always rolled back.
+            Console.WriteLine();
+            Console.WriteLine("11. a setting Revit counts no element for (row 5b-2413, D-256 Proposed)");
+            Check(HeronChangeReport.Uncounted(true, true, ""), "declared, changed, nothing refused: it is one");
+            Check(HeronChangeReport.Uncounted(true, true, null) && HeronChangeReport.Uncounted(true, true, None),
+                  "and with no `refused` at all, or an empty list");
+            Check(!HeronChangeReport.Uncounted(true, false, ""), "declared and not changed: no - D-160 rolls it back");
+            Check(!HeronChangeReport.Uncounted(false, true, ""), "changed and not declared: no");
+            Check(!HeronChangeReport.Uncounted(true, true, "Revit said no") && !HeronChangeReport.Uncounted(true, true, Ids("7")),
+                  "nor when it refused something, in words or as a list");
+            Check(!HeronChangeReport.Uncounted(true, null, "") && !HeronChangeReport.Uncounted(true, "true", "")
+                  && !HeronChangeReport.Uncounted(true, 1, "") && !HeronChangeReport.Uncounted(true, true, 0),
+                  "a `changed` that is not a bool, or a `refused` nobody can read, is no");
         }
     }
 }
