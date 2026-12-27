@@ -837,6 +837,37 @@ def cards_own_numbers_bind(text, HF):
     return found
 
 
+def linked_picks_are_said(text):
+    """ROW 5b-2612: the binder asks Revit what is picked inside a link, on the
+    document it reads the selection of, and only says it - nothing is bound.
+
+    -> [(ok, what)]"""
+    links = io.open(os.path.join(os.path.dirname(CALL_SITE), "RevitFragmentLinks.cs"),
+                    encoding="utf-8").read()
+    at = links.find("IDictionary<string, int> PickedInLinks(")
+    asks = links[at:links.find("DeleteCard = ", at)] if at >= 0 else ""
+    before, _, after = asks.partition("#else")
+    read = text.find("var ids = uidoc.Selection.GetElementIds();")
+    asked = text.find("pickedInLinks = PickedInLinks(uidoc, active, out linksNotAsked);")
+    uses = re.findall(r"\bpickedInLinks\b", text)
+    return [
+        (0 <= read < asked < text.find("var selectable = 0;"),
+         "what is picked in a link is asked where the selection is read (row 5b-2612)"),
+        ("? HeronBindingNote.NothingToTake(pickedInLinks, linksNotAsked)" in text
+         and "Nothing is selected in Revit" not in text,
+         "and the refusal's words come from the rule the host checks"),
+        # declared, filled, and handed to the three sentences: nowhere else
+        (len(uses) == 5 and text.count("HeronBindingNote.LinkedLeftOut(name, pickedInLinks)") == 2,
+         "a mix, and a tool that runs without a selection, say what was left out - and nothing is bound from it"),
+        ("#if REVIT2020 || REVIT2021 || REVIT2022" in before and "GetReferences" not in before
+         and "typeof(RevitLinkInstance)).Any()" in before
+         and "Selection.GetReferences()" in after and "LinkedElementId" in after,
+         "before Revit 2023 it is 'not asked', and only in a model that has a link"),
+        (re.search(r"catch \(Exception\)\s*\{[^}]*notAsked = true;", after) is not None,
+         "and a Revit that will not say is 'not asked' too, never 'none'"),
+    ]
+
+
 def main():
     """Hand the fragment's own rule to the host, run the suite, and clear up."""
     block = part_names_block()
@@ -979,7 +1010,7 @@ def _suite(handed, block):
 
     typed = (typed_ids_only_on_a_read(text) + one_id_is_a_list(text)
              + mixed_ids_are_recorded(text) + lists_split_by_one_rule(text)
-             + typed_numbers_are_real(text))
+             + typed_numbers_are_real(text) + linked_picks_are_said(text))
     for ok_here, said_here in typed:
         print("  %s  %s" % ("ok  " if ok_here else "FAIL", said_here))
     typed_ok = all(ok_here for ok_here, _ in typed)

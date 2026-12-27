@@ -9,6 +9,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Autodesk.Revit.DB;
+using Autodesk.Revit.UI;
 using Heron.Bridge;
 
 namespace Heron.Revit.Addin
@@ -51,6 +52,48 @@ namespace Heron.Revit.Addin
     /// </summary>
     internal static partial class RevitFragment
     {
+        /// <summary>
+        /// How many elements are picked inside each linked model, by the
+        /// link's name - row 5b-2612. Selection.GetReferences arrived at Revit
+        /// 2023; before it NOTASKED is true when the model has a link at all,
+        /// since the pick might then be in one, and never in a model without.
+        /// Read only to be said: nothing is bound from it. An element picked by
+        /// two of its faces is one.
+        /// </summary>
+        private static IDictionary<string, int> PickedInLinks(UIDocument uidoc, Document doc,
+                                                              out bool notAsked)
+        {
+            var found = new Dictionary<string, int>(StringComparer.Ordinal);
+            notAsked = false;
+            try
+            {
+#if REVIT2020 || REVIT2021 || REVIT2022
+                notAsked = new FilteredElementCollector(doc).OfClass(typeof(RevitLinkInstance)).Any();
+#else
+                var seen = new HashSet<string>(StringComparer.Ordinal);
+                foreach (var reference in uidoc.Selection.GetReferences())
+                {
+                    if (reference == null || reference.LinkedElementId == ElementId.InvalidElementId) continue;
+                    if (!seen.Add(reference.ElementId + "/" + reference.LinkedElementId)) continue;
+
+                    var link = doc.GetElement(reference.ElementId) as RevitLinkInstance;
+                    var linked = link == null ? null : link.GetLinkDocument();
+                    var name = linked != null ? linked.Title
+                             : link != null ? link.Name : "a linked model";
+                    int count;
+                    found[name] = found.TryGetValue(name, out count) ? count + 1 : 1;
+                }
+#endif
+            }
+            catch (Exception)
+            {
+                // Not known is not none: the words must not say that nothing is picked.
+                notAsked = true;
+                found.Clear();
+            }
+            return found;
+        }
+
         /// <summary>The one card a link removal is routed to (row 5b-1904).</summary>
         private const string DeleteCard = "delete-elements";
 

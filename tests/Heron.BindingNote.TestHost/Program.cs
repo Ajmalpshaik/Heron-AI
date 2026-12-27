@@ -329,6 +329,7 @@ namespace Heron.BindingNote.TestHost
             StoppedPartWay();
             SetupFirst();
             SetupMadeTypes();
+            PickedInsideALink();
             LinkedRead();
 
             Console.WriteLine();
@@ -1368,6 +1369,62 @@ namespace Heron.BindingNote.TestHost
                   "a name with no record falls back to the chain's newest, as before");
             Check(by(null, "elements", null) == "the previous fragment",
                   "and with nothing recorded at all the words are the old ones");
+        }
+
+        /// <summary>
+        /// ROW 5b-2612, 2026-12-28: a door picked inside a link was answered
+        /// "Nothing is selected in Revit" while the modeller sees it highlighted.
+        /// By reflection, as SetupMadeTypes: on the code before the row both
+        /// rules are missing and these fail as checks. That the binder asks
+        /// Revit and them is test_binding_note.py's to read.
+        /// </summary>
+        private static void PickedInsideALink()
+        {
+            Console.WriteLine();
+            Console.WriteLine("What is picked inside a link is said to be there (5b-2612)");
+
+            const BindingFlags Rule = BindingFlags.NonPublic | BindingFlags.Static;
+            var words = typeof(HeronBindingNote).GetMethod("NothingToTake", Rule);
+            Check(words != null, "the binder has words for a selection that gave no element of this model");
+            Func<IDictionary<string, int>, bool, string> say = (links, unasked) =>
+                words == null ? "" : (string)words.Invoke(null, new object[] { links, unasked }) ?? "";
+            const string old = "Nothing is selected in Revit, and no earlier fragment in this "
+                             + "session left a value of that name.";
+            var none = new Dictionary<string, int>();
+
+            Check(say(none, false) == old, "nothing selected at all: the old words, letter for letter");
+            Check(say(null, false) == old, "and with nothing to go by the same");
+
+            var door = say(new Dictionary<string, int> { { "Architecture", 1 } }, false);
+            Check(door.IndexOf("Nothing is selected", StringComparison.Ordinal) < 0
+                  && door.IndexOf("inside a linked model", StringComparison.Ordinal) >= 0
+                  && door.IndexOf("1 element in 'Architecture'", StringComparison.Ordinal) >= 0,
+                  "one linked door: never 'Nothing is selected', and how many in which model - got \"" + door + "\"");
+            Check(door.IndexOf("only what is in this model itself", StringComparison.Ordinal) >= 0
+                  && door.IndexOf("SELECT_FROM_LINK", StringComparison.Ordinal) >= 0
+                  && door.IndexOf("COPY_FROM_LINK", StringComparison.Ordinal) >= 0
+                  && door.IndexOf("with that model open", StringComparison.Ordinal) >= 0,
+                  "and what the tool takes, with the three things that can be done");
+
+            var two = new Dictionary<string, int> { { "Structure", 3 }, { "Architecture", 1 } };
+            Check(say(two, false).IndexOf("1 element in 'Architecture', 3 elements in 'Structure'",
+                                          StringComparison.Ordinal) >= 0,
+                  "two links: each with its own count, by name");
+
+            var unknown = say(none, true);
+            Check(unknown.IndexOf("Nothing is selected", StringComparison.Ordinal) < 0
+                  && unknown.IndexOf("cannot tell", StringComparison.Ordinal) >= 0
+                  && unknown.IndexOf("If you picked something inside a link", StringComparison.Ordinal) >= 0,
+                  "Revit cannot be asked: nothing is claimed about the links - got \"" + unknown + "\"");
+
+            var note = typeof(HeronBindingNote).GetMethod("LinkedLeftOut", Rule);
+            Check(note != null, "the binder has a line for the linked part of a mixed selection");
+            Func<IDictionary<string, int>, string> left = links =>
+                note == null ? "" : (string)note.Invoke(null, new object[] { "elements", links });
+            Check((left(two) ?? "").StartsWith("elements - left out of the selection", StringComparison.Ordinal)
+                  && (left(two) ?? "").IndexOf("3 elements in 'Structure'", StringComparison.Ordinal) >= 0,
+                  "own and linked together: the linked ones are said to be left out");
+            Check(left(none) == null && left(null) == null, "and with none linked the note has no such line");
         }
 
         /// <summary>

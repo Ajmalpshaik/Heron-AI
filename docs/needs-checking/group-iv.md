@@ -106,6 +106,10 @@ with empty space above and left - that call's box reaches the slab over the duct
 pictured by code this change never reaches, so it is that row's, not this one's; no earlier picture of the same
 call was kept to compare it with.
 
+**Revit 2024, 2026-12-28: IV7 FAILED** in another scratch family. The connectors are not hidden there, and the picture is fitted to
+them. Repaired in code, not tested in Revit: [row 5b-2610](../fragment-issues/row-5b-2610.md). [Group UV](group-uv.md) takes IV7's
+place, and Revit 2020 is asked again there.
+
 ### Ready to run (2026-12-09)
 
 *Written in a cloud session with no Revit (J10, issue #987). Nothing here was run.* IV7 - *not needed to close the row.* Chat runs; `capture_view` is the add-in's own.

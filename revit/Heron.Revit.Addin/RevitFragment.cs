@@ -5910,6 +5910,11 @@ namespace Heron.Revit.Addin
             // its ids then looked up there by number. Document.Equals is what
             // InDocument already asks, 2020 to 2027.
             IList<ElementId> selected = null;
+            // AND WHAT IS PICKED INSIDE A LINK, which GetElementIds leaves out
+            // (row 5b-2612). Only ever SAID, never bound: those ids belong to
+            // another document.
+            IDictionary<string, int> pickedInLinks = null;
+            var linksNotAsked = false;
             if (uidoc != null)
             {
                 try
@@ -5919,6 +5924,7 @@ namespace Heron.Revit.Addin
                     {
                         var ids = uidoc.Selection.GetElementIds();
                         if (ids != null && ids.Count > 0) selected = new List<ElementId>(ids);
+                        pickedInLinks = PickedInLinks(uidoc, active, out linksNotAsked);
                     }
                 }
                 catch { selected = null; }
@@ -6334,6 +6340,8 @@ namespace Heron.Revit.Addin
                 {
                     value = selected;
                     origin = "from the selection";
+                    var leftOut = HeronBindingNote.LinkedLeftOut(name, pickedInLinks);
+                    if (leftOut != null) how.Add(leftOut);
                     if (typesMade > 0)
                         how.Add(HeronBindingNote.SelectionOverTypes(name,
                             HeronBindingNote.LeftBy(chain.MadeBy, "created", chain.By), typesMade));
@@ -6394,6 +6402,13 @@ namespace Heron.Revit.Addin
                         globals.__heron.Remove(name);   // an earlier step's of the same name
                         lines.Append(HeronBindingNote.Line(type, name, emptyWord));
                         how.Add(name + " not given - none (optional)");
+                        // Row 5b-2612: the card runs without it, so the pick the
+                        // modeller sees highlighted is named here or nowhere.
+                        if (selected == null && selectable == 1 && IsElementList(type))
+                        {
+                            var unused = HeronBindingNote.LinkedLeftOut(name, pickedInLinks);
+                            if (unused != null) how.Add(unused);
+                        }
                         continue;
                     }
 
@@ -6520,8 +6535,7 @@ namespace Heron.Revit.Addin
             if (unmet.Count > 0)
             {
                 var why = selected == null
-                    ? "Nothing is selected in Revit, and no earlier fragment in this " +
-                      "session left a value of that name."
+                    ? HeronBindingNote.NothingToTake(pickedInLinks, linksNotAsked)
                     : (selectable > 1
                         ? "There is a selection, but this fragment needs " + selectable +
                           " separate sets of elements and one selection cannot say which " +
