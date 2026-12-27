@@ -91,7 +91,7 @@ def entry(slug, side, name):
 # Each card whose C# moved, and the version that carries the move. PROVEN again
 # only on a proof that fits the code; until then DRAFT, with the reason held.
 MOVED = {
-    "duplicate-views": 4, "report-category-overrides": 10,
+    "duplicate-views": 5, "report-category-overrides": 10,
     "report-view-filters": 9, "highlight-vs-rest": 2,
     "reset-view-graphics": 2, "set-category-visibility": 2,
     "set-view-workset-visibility": 3, "set-crop-box-settings": 2,
@@ -118,6 +118,10 @@ def main():
     cs = code("duplicate-views")
     check("RENAME_ELEMENTS" not in cs and cs.count("EDIT_TEXT_VALUES") == 2,
           "both findings name EDIT_TEXT_VALUES, neither RENAME_ELEMENTS")
+    check(in_order(cs, "nameTheTemplate=wantedName.Length>0&&templatesToCopy.Count==1&&plainViews.Count==0;",
+                   "templatesToCopy.Clear();", "newSubTransaction(doc)", "CopyElements(", "named.Name=wantedName;",
+                   "step.Commit();", "step.RollBack();"),
+          "one template copied is named in the same job, or taken back (#2167)")
 
     print("REPORT_CATEGORY_OVERRIDES - a view template is read (#2184)")
     cs = code("report-category-overrides")

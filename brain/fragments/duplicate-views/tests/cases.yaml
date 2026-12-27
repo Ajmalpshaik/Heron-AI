@@ -30,8 +30,8 @@ positive:
       templateCopyIds 1 id, copyName whatever suffix Revit chose ('Mechanical
       Plan1') READ BACK, the copy a template carrying the source's scale and
       detail level (Manage > View Templates), the source unchanged, and a
-      finding that the copy is renamed by EDIT_TEXT_VALUES, field Name, after
-      the commit.
+      finding that EDIT_TEXT_VALUES, field Name, renames it after the commit, or
+      newName names it in the same call (version 5).
       FAILS on version 2, which could not copy a template at all
 
   - given: VERSION 3. A view template and two plans, duplicateOption "Duplicate", copyTemplates true
@@ -39,7 +39,32 @@ positive:
       the two plans duplicated AND the template copied through CopyElements,
       its id in templateCopyIds. FAILS on version 2, which refused the template
 
+  - given: >
+      VERSION 5 (issue #2167). templateName "Template A", newName "Template B",
+      nothing else handed in
+    expect: >
+      one new template called "Template B" - copyName says so, and READ IT AGAIN
+      after Keep, in Manage > View Templates, because version 4 believed a
+      template's name was settled only after the commit. "Template A" unchanged,
+      and ONE Undo takes the copy and its name away. FAILS on version 4, which
+      left "Template A Copy 1" or the like and named a second tool
+
+  - given: >
+      VERSION 5. One plan and one template handed in, copyTemplates true,
+      duplicateOption "Duplicate", newName "X"
+    expect: >
+      the plan's copy is "X", as on version 4; the template's copy keeps Revit's
+      name and the finding says "X" was not put on it, and why
+
 negative:
+  - given: >
+      VERSION 5 (issue #2167). templateName "Template A", newName the name of a
+      template that exists; then a newName with a colon in it
+    expect: >
+      outcome REFUSED both times, `refused` naming the template that has the name
+      by its id, or the character rule. COUNT THE TEMPLATES: the number has not
+      moved, so no copy was left behind under another name
+
   - given: VERSION 3. A project with NO legend, nothing handed in
     expect: >
       nothing made, and a finding that Revit's API cannot create the FIRST
