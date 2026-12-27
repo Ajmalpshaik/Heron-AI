@@ -21,6 +21,23 @@ DRAFT again until it is proved again; it still runs in a chat, saying DRAFT
 ([D-249](docs/decisions/D-249.md)). What was found and not repaired is in rows 5b-2328 to 5b-2352, each with
 its issue.
 
+### A refusal says why, 27 December 2026 (not run in Revit since the repair)
+
+Found in a run on Revit 2024. Four of these tools were proved and are DRAFT again until they are proved again. The checks owed are
+[Group UR](docs/needs-checking/group-ur.md); 22 more tools with the same fault are listed in #2424.
+
+- **What a view does not show is no longer counted as missing a tag there** (`FIND_UNTAGGED_ELEMENTS`). Every duct of a model asked
+  about one plan came back as 1,016 without a tag; the ones on other floors are now a number of their own (#2416).
+- **A duct or pipe that is not split says why** (`SPLIT_MEP_RUN`), with its length and the distance asked (#2417).
+- **Spaces with no load are told the one real reason** (`READ_SPACE_LOADS`), once, with the count. Loads never calculated had been
+  read as volumes turned off (#2418).
+- What is handed in to be duplicated and is no view is named, and refused (`DUPLICATE_VIEWS`) (#2419).
+- Spaces nobody gave a zone are counted as in no zone, not in one called *Default* (`COUNT_BY_SPATIAL_CONTAINER`) (#2420).
+- A match word the system search does not know is refused, not answered with 0 (`SELECT_BY_MEP_SYSTEM`) (#2421).
+- **Sheets asked for with no title block are refused, with the title blocks the project has** (`CREATE_SHEETS`) (#2422).
+- **A pipe insulation type on ducts is refused once, before anything is written**, naming the types ducts take
+  (`SET_MEP_INSULATION`) (#2423).
+
 ### New view tools and options, 27 December 2026 (partly run on Revit 2024)
 
 Each is DRAFT and says so when it runs. The checks owed are [Group UG](docs/needs-checking/group-ug.md).
