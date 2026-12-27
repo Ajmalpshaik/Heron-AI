@@ -66,8 +66,7 @@ The tools below were run on a scratch model, and what went wrong was put right. 
 - **Replace Material** says REFUSED when a type to leave out is not found, not that nothing changed (#2337).
 - **Turn a plan view's crop region** says which way the drawing looks turned: it is the other way from the crop (#2339).
 - **Draw a reference elevation** points its arrow the way the elevation looks (#2339).
-- **Make an exploded 3D view** takes a wall's doors and windows with it, and names what Revit will not take, which no longer
-  stops the rest (#2339).
+- **Make an exploded 3D view** takes a wall's doors and windows with it, and names what Revit will not take (#2339).
 - **Set View Crop** takes a shape typed as its corners (#2339).
 - **Upgrade Family Files** leaves a file that is already in the folder, and names it. To replace it say `overwrite=true`; so the same
   upgrade sent twice into one folder now needs that word (#2351).
