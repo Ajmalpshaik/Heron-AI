@@ -13,7 +13,8 @@
 
 **Why:** pull request [#2283](https://github.com/Ajmalpshaik/Heron-AI/pull/2283) changed the uninstaller and the installer's window, and the
 repair of rows [5b-2385](../fragment-issues/row-5b-2385.md), [5b-2386](../fragment-issues/row-5b-2386.md) and
-[5b-2387](../fragment-issues/row-5b-2387.md) changed the update, the wait and what a second uninstall clears (UD5, UD7, UD12 to UD18). Only
+[5b-2387](../fragment-issues/row-5b-2387.md) changed the update, the wait and what a second uninstall clears (UD5, UD7, UD12 to UD18).
+Pull request [#2302](https://github.com/Ajmalpshaik/Heron-AI/pull/2302) changed how a refusal is shown (UD19 and UD20, [row 5b-2393](../fragment-issues/row-5b-2393.md)). Only
 a real Setup on a real Windows shows whether they do it.
 
 **What has been checked, and where:** the installer's rules ran in a test program on Windows, its window was drawn there with a made-up
@@ -42,5 +43,7 @@ Revit from 2020 on; UD10 needs a Revit on another drive. The Setup is built from
 | **UD16** | **Who is not asked.** A first install with Claude open; an update with Claude closed; an update with Claude open and Heron not in Claude Code | None of the three mentions Claude before copying. **Must stay silent.** |
 | **UD17** | **A silent update with Claude open.** Run the new Setup with `/VERYSILENT` over an installed Heron | No box, exit code 0, and `setup-report.txt` in Heron's folder says that Claude was open. |
 | **UD18** | **Your own file in Heron's folder.** Put a text file of your own in the add-in's folder of one Revit year, hold one of Heron's files as in UD5, uninstall, let it go, uninstall again | Second: Heron's files are gone, your file is still there, and the report names it. **Must refuse:** nothing of yours is deleted. |
+| **UD19** | **A second copy of the add-in.** Copy `Heron.addin` in the Addins folder of one Revit year to `Heron-copy.addin`, beside it. Run the new Setup for that year. Then delete the copy and install again | The window shows the whole reason, from its first words: that Revit already has another manifest that loads Heron, the path of the copy, what to remove, and *Nothing was changed*. Without the copy it installs. **Must refuse:** with the copy there, no file in that year's Heron folder is newer. |
+| **UD20** | **Revit opened while it installs.** Two Revit years: start the install, and open the second Revit while the first is being copied | *That Revit is open. Close it, then press Install again.* If the window waits for Revit instead and never says it, write that down. **Must refuse:** nothing is copied for the Revit that is open. |
 
 Nothing here signs or promotes anything.
