@@ -76,12 +76,21 @@ else
         || parentView.ViewType == ViewType.Elevation || parentView.ViewType == ViewType.Detail;
     var across = parentView.ViewDirection.Normalize();
     var line = to - from;
+    // How long the mark is as seen in the view, and on the paper.
+    var seen = (line - line.DotProduct(across) * across).GetLength() * 304.8;
+    var scale = Math.Max(1, parentView.Scale);
     if (!parentTakes)
         refused = string.Format("Revit takes no reference {0} in a {1} ('{2}'). It takes one in a floor, ceiling or "
             + "structural plan, a section, an elevation, a detail or a drafting view.", typedKind,
             parentView.ViewType, parentView.Name);
-    else if ((line - line.DotProduct(across) * across).GetLength() < 1.0 / 304.8)
+    else if (seen < 1.0)
         refused = string.Format("The two points are the same place in '{0}'.", parentView.Name);
+    // Metres typed for millimetres: a mark nobody could see on the sheet. At
+    // 1:1 a mark of a few millimetres is real and passes.
+    else if (seen / scale < 1.0)
+        refused = string.Format(System.Globalization.CultureInfo.InvariantCulture, "The two points are {0:0.#} mm apart, "
+            + "which at 1:{1} is less than 1 mm on the sheet. Points are typed in millimetres: 12 metres is 12000.",
+            seen, scale);
     else if (typedKind == "section")
     {
         if (!isDrafting(referencedView) && referencedView.ViewType != ViewType.Section
@@ -120,6 +129,14 @@ if (refused.Length == 0)
         ? parentView.GetReferenceSections()
         : typedKind == "callout" ? parentView.GetReferenceCallouts() : parentView.GetReferenceElevations());
 
+    // After a failed rebuild the model may not even be read: the whole call stops.
+    var rebuildFailed = false;
+    Action rebuild = () =>
+    {
+        try { doc.Regenerate(); }
+        catch (Exception) { rebuildFailed = true; throw; }
+    };
+
     using (var step = new SubTransaction(doc))
     {
         step.Start();
@@ -147,12 +164,12 @@ if (refused.Length == 0)
                     typeId = any.Id;
                 }
                 marker = ElevationMarker.CreateReferenceElevationMarker(doc, typeId, from, parentView.Id);
-                doc.Regenerate();
+                rebuild();
                 for (var at = 0; at < marker.MaximumViewCount && slot < 0; at++) if (marker.IsAvailableIndex(at)) slot = at;
                 if (slot < 0) throw new InvalidOperationException("the new elevation mark has no free side");
                 marker.CreateReferenceElevation(doc, slot, referencedView.Id);
             }
-            doc.Regenerate();
+            rebuild();
 
             // ---- which one is new, and what does it open -----------------------
             var fresh = marks().Where(id => !before.Contains(id)).ToList();
@@ -163,26 +180,34 @@ if (refused.Length == 0)
                     fresh.Add(onMarker);
             }
             var opens = new List<ElementId>();
+            var notRead = new List<string>();
             foreach (var id in fresh)
             {
                 try { if (ReferenceableViewUtils.GetReferencedViewId(doc, id) == referencedView.Id) opens.Add(id); }
-                catch (Exception) { /* not a reference mark - it is not the one */ }
+                catch (Exception) { notRead.Add("id " + id); }   // named in the answer, never passed over
             }
             if (opens.Count != 1)
                 refused = string.Format("Revit left {0} new mark(s) in '{1}' that open '{2}' where one was asked for, so "
-                    + "nothing was kept.", opens.Count, parentView.Name, referencedView.Name);
+                    + "nothing was kept.{3}", opens.Count, parentView.Name, referencedView.Name, notRead.Count == 0 ? ""
+                        : " What " + notRead.Count + " more new mark(s) open could not be read.");
             else
             {
+                placed = string.Format("A reference {0} in '{1}' (id {2}) opens '{3}' - read back.{4}{5}", typedKind,
+                    parentView.Name, opens[0], referencedView.Name, marker == null ? ""
+                        : string.Format(System.Globalization.CultureInfo.InvariantCulture, " Its elevation mark is id {0}, "
+                            + "at {1:0.#}, {2:0.#} mm. Heron does not choose which way the arrow points - turn the mark "
+                            + "if it points the wrong way.", marker.Id, from.X * 304.8, from.Y * 304.8),
+                    notRead.Count == 0 ? "" : " NOT READ: what these new elements open - " + string.Join(", ", notRead)
+                        + ". Look at them.");
                 step.Commit();
                 created.Add(opens[0]);
-                placed = string.Format("A reference {0} in '{1}' (id {2}) opens '{3}' - read back.{4}", typedKind,
-                    parentView.Name, opens[0], referencedView.Name, marker == null ? ""
-                        : string.Format(" Its elevation mark is id {0}. Heron does not choose which way the arrow "
-                            + "points - turn the mark if it points the wrong way.", marker.Id));
             }
         }
         catch (Exception thrown)
         {
+            if (rebuildFailed)
+                throw new InvalidOperationException("Revit could not rebuild the model after the reference mark was drawn, "
+                    + "so the whole call was stopped and no mark is kept.", thrown);
             refused = string.Format("Revit would not make the reference {0} in '{1}': {2}. Nothing was kept.", typedKind,
                 parentView.Name, thrown.Message.TrimEnd('.'));
         }

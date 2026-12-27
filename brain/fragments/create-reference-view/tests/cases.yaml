@@ -27,6 +27,11 @@ negative:
   - given: kind "callout", start and end the same point
     expect: refused, no mark on the plan
 
+  - given: kind "section" in a 1:100 plan, start "12,4.5", end "18,4.5" - metres typed for millimetres
+    expect: >
+      refused, saying the points are 6 mm apart; the same 6 mm in a drafting view
+      at 1:1 is drawn
+
   - given: kind "elevation" in a section; then in a plan with a schedule as referencedView
     expect: >
       refused both times, the second in Revit's own words; no empty elevation

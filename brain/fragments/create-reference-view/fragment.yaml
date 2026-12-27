@@ -62,7 +62,8 @@ contract:
       type: string
       source: request
     # In MILLIMETRES: the section line's tail, or the callout's opposite corner.
-    # Not used for an elevation.
+    # Not used for an elevation. Two points that would be under 1 mm apart on the
+    # sheet are refused: metres were typed.
     - name: end
       type: string
       source: request
