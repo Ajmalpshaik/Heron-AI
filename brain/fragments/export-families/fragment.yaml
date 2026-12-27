@@ -15,9 +15,10 @@ capability: EXPORT_FAMILIES
 # on Revit 2020 and 2024 (rows 21, 5b-1407, 5b-1411). The C# did not move.
 version: 4
 # VERSION 4 (2026-12-27, row 5b-2420): a file of that name already in the folder
-# was replaced without a word. It is left and named in `refused` now. `overwrite`
-# is new: true replaces it, and `overwrote` names it. So the same export sent
-# twice into one folder needs overwrite=true. The C# moved, so DRAFT.
+# was replaced without a word. It is still replaced, and `overwrote` and a finding
+# name it now. `overwrite` is new: false leaves such a file and names it in
+# `refused`. Whether left out should mean that is the owner's to say (Q-140):
+# saved commands send this card into the same folder again. The C# moved, so DRAFT.
 # VERSION 3 (2026-12-18, row 5b-2275) - A MISSING folder IS MADE, once,
 # before any family is opened, and DRAFT that day. Until then each family
 # failed alone with "the save failed" and no word that the folder was not
@@ -89,13 +90,13 @@ contract:
       source: request
       optional: true
       absent: ""
-    # true to replace a file of that name already in the folder. Left out, that
-    # family is not saved and is named, and the rest are.
+    # A file of that name already in the folder: left out or true replaces it, as
+    # before, and names it; false leaves it, names it, and saves the rest.
     - name: overwrite
       type: bool
       source: request
       optional: true
-      absent: "false"
+      absent: "true"
   provides:
     - name: saved
       role: result
@@ -104,8 +105,7 @@ contract:
       role: result
       type: IDictionary<string, string>
     - name: overwrote
-      # Files that stood in the folder and were replaced, each with its path.
-      # Empty unless `overwrite` was asked for (D-52).
+      # Files that stood in the folder and were replaced, each with its path (D-52).
       role: accounting
       type: IList<string>
     - name: nameCollisions
@@ -120,12 +120,17 @@ contract:
       # "did this come back empty" (D-52).
       role: accounting
       type: IList<string>
+    - name: findings
+      # One line when files were replaced, naming them. Never the answer by
+      # itself (D-52).
+      role: accounting
+      type: IList<string>
 
 proof-held: >
-  the proof below is version 3's and is kept as the record. Version 4 leaves a file
-  that is already in the folder and names it, so its C# moved. It is DRAFT until a
-  second export into the same folder is run in Revit without and with `overwrite`
-  (D-30).
+  the proof below is version 3's and is kept as the record. Version 4 names each
+  file it replaces and can be told to leave them, so its C# moved. It is DRAFT until
+  a second export into the same folder is run in Revit with `overwrite` left out and
+  with it false (D-30).
 
 proof:
   date: '2026-12-19'

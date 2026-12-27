@@ -25,7 +25,7 @@ in [`tools/jobs/wall-ends-and-floor-boundary-scratch-2026-12-27.yaml`](../../too
 | | *CREATE_OPENING version 7* (#2193, #2171) | |
 | **UF2** | **An opening by the host's id, and in a curved wall.** Nothing selected, `hostId=` the id of a floor. Then two points on a wall drawn as an arc | The hole is in that floor. The arc wall has an opening at the two points, its size read back. **Must refuse:** `hostId=` two ids; an ellipse wall; two points past the end of the wall. (*A point 300 mm off the arc* stood here until 2026-12-27 and cannot be asked: a wall opening is given by its place along the wall, and takes no point beside it.) |
 | | *REPLACE_MATERIAL version 5* (#2187) | |
-| ~~**UF3**~~ | **A swap that leaves some types out.** Two wall types with Concrete, one of them in a group or a join that makes Revit refuse the swap. Run it, then again with `leaveOut=` the ids Revit names | First: Revit's message, nothing kept. Second: the other type has the new material, and `leftOut` names the one passed over. **Must refuse:** `leaveOut=` a name that no type has, before anything is swapped. |
+| **UF3** | **A swap that leaves some types out.** Two wall types with Concrete, one of them in a group or a join that makes Revit refuse the swap. Run it, then again with `leaveOut=` the ids Revit names | First: Revit's message, nothing kept. Second: the other type has the new material, and `leftOut` names the one passed over. **Must refuse:** `leaveOut=` a name that no type has, before anything is swapped. |
 | | *PLACE_ROOMS version 7* (#2189) | |
 | ~~**UF4**~~ | **Rooms at points with their own names and numbers.** Three closed rooms, three points, `names=` and `numbers=` with three each. The same with spaces | Each room has its own pair, in the order of the points. **Must refuse:** a number typed twice, one another room of that phase has, and four numbers for three points; no room is placed. |
 | | *ADD_CURTAIN_GRID_LINES version 2 and SET_CURTAIN_PANEL_TYPE version 2* (#2190) | |
@@ -64,7 +64,7 @@ reported to the one that wrote this page, which had none. A row not named here d
 |---|---|---|
 | UF1 | **Part, PASS.** `noJoinAt=all`: made, and both ends read back as not to join. `left`: REFUSED, no wall made | whether the standing wall is cut was not looked at; the wall with `noJoinAt` left out |
 | UF2 | **Part, PASS.** An opening in a floor by `hostId`; one in an arc wall, centred, its width measured round the curve. Two ids: REFUSED. Off the end of the wall: REFUSED. *300 mm off the arc* cannot be asked, and the row is corrected | an ellipse wall |
-| UF3 | **PASS.** One type changed, the other left out and named. A wrong `leaveOut` name changed nothing, but the outcome line said NOTHING CHANGED: repaired, UF18 | - |
+| UF3 | **Part, PASS.** One type changed, the other left out and named. A wrong `leaveOut` name changed nothing, but the outcome line said NOTHING CHANGED: repaired, UF18 | the first run, where Revit refuses the swap and its message names the ids |
 | UF4 | **PASS**, rooms and spaces, names and numbers parted by commas, and each refusal. Parted by semicolons all names were taken as ONE: repaired, UF17 | - |
 | UF5 | **PASS** on both cards. Without `sameOnEach` three walls were REFUSED; with it two were done and one was LEFT OUT by name | - |
 | UF6 | **Part, PASS.** One wall on each card, kept | the answer laid beside version 1's proof |

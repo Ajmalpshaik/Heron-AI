@@ -1,5 +1,6 @@
 // NOT STANDALONE. Assumes `doc`, `folder`, `nameContains` and `overwrite` are in
-// scope, and leaves `saved`, `savedAs`, `overwrote`, `nameCollisions` and `refused` behind.
+// scope, and leaves `saved`, `savedAs`, `overwrote`, `nameCollisions`, `refused` and
+// `findings` behind.
 //
 // OPENS NO TRANSACTION, AND MUST NOT.
 //
@@ -28,14 +29,15 @@
 // silently overwriting the other.
 //
 // VERSION 4 (2026-12-27) - A FILE ALREADY IN THE FOLDER IS NOT REPLACED without a
-// word: it is left and named, unless `overwrite` was asked for, and then what was
-// replaced is in `overwrote`.
+// word. It is still replaced, as before, and is now named in `overwrote` and in a
+// finding. With `overwrite` false it is left as it is and named in `refused`.
 
 int saved = 0;
 var savedAs = new Dictionary<string, string>();
 var overwrote = new List<string>();
 var nameCollisions = new List<string>();
 var refused = new List<string>();
+var findings = new List<string>();
 
 string wanted = (nameContains ?? "").Trim();
 string target = (folder ?? "").Trim();
@@ -127,8 +129,8 @@ else if (folderReady)   // when it is not, the refusal above names the folder
         bool stoodThere = System.IO.File.Exists(path);
         if (stoodThere && !overwrite)
         {
-            refused.Add(name + ": NOT saved, because " + path + " is already there and this would replace "
-                + "it. Name another folder, or run it again with overwrite=true to replace it.");
+            refused.Add(name + ": NOT saved, because " + path + " is already there and overwrite=false was "
+                + "asked for. Name another folder, or run it again with overwrite=true to replace it.");
             continue;
         }
 
@@ -165,4 +167,8 @@ else if (folderReady)   // when it is not, the refusal above names the folder
             try { familyDocument.Close(false); } catch { }
         }
     }
+
+    if (overwrote.Count > 0)
+        findings.Add("REPLACED " + overwrote.Count + " file(s) that already stood in the folder: "
+            + string.Join(", ", overwrote) + ".");
 }

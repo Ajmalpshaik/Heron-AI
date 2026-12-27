@@ -23,7 +23,7 @@ new tools are in
 | | *FIND_VIEWS version 4, SELECT_VIEW_TEMPLATES version 2, DESCRIBE_ELEMENTS version 2* (#2148) | |
 | **UG1** | **A view's name and id together.** List the floor plans, then the view templates; select a viewport or a tag in a view and describe it | Each name stands beside its own id, and both are the ones Revit shows. The older answers read as before. In a model with more than 100 views: 100 lines, and the first finding says how many are not listed and how to ask for fewer. |
 | | *REPORT_VIEW_FILTERS version 9, REPORT_CATEGORY_OVERRIDES version 10* (#2170) | |
-| ~~**UG2**~~ | **Several views in one call.** Two plans with different filters: `view=` both names with a comma; the same with `viewName=`; then a view whose own name holds a comma. Then `REPORT_CATEGORY_OVERRIDES`, which reads one view, with `view=` and with `viewName=` | Both views are reported, each under its name; each input name gives the same answer on both tools. **Must refuse:** two names that match nothing - each is said by name, never *no filters*. |
+| **UG2** | **Several views in one call.** Two plans with different filters: `view=` both names with a comma; the same with `viewName=`; then a view whose own name holds a comma. Then `REPORT_CATEGORY_OVERRIDES`, which reads one view, with `view=` and with `viewName=` | Both views are reported, each under its name; each input name gives the same answer on both tools. **Must refuse:** two names that match nothing - each is said by name, never *no filters*. |
 | | *DUPLICATE_VIEWS version 5* (#2167) | |
 | **UG3** | **A view template copied and named.** One template with `newName=`; then a name another template has; then two templates with one name; then one template with `newName=` and a floor plan selected, no `duplicateOption` | First: one new template under that name, its settings those of the first. **Read the name again after Keep and write down whether it is the same**: the answer says that is not known. **Must refuse:** the name in use, and no copy is left. Third: two copies under Revit's own names, and it says the name was not used. Fourth: the template's copy has the name, and the plan is not copied. |
 | | *APPLY_VIEW_FILTER version 5* (#2168) | |
@@ -59,7 +59,7 @@ reported to the one that wrote this page, which had none. A row not named here d
 | ID | Result | Left |
 |---|---|---|
 | UG1 | **Part, PASS.** The views are listed, each with an id | the ids laid beside Revit's own; the templates; a tag or viewport described; a model with more than 100 views |
-| UG2 | **PASS.** Two names nothing has: REFUSED | - |
+| UG2 | **Part, PASS.** Both views reported. Two names nothing has: REFUSED | a view whose own name holds a comma; `REPORT_CATEGORY_OVERRIDES` with both input names |
 | UG3 | **Part, PASS.** Copied under the new name. A name in use: REFUSED. Several templates copied, the name not used and that said, as a dry run. Read again after the copy was kept, the name was the one asked for ([RO7](group-ro.md)) | a template with a floor plan selected beside it |
 | UG4 | **Part, PASS.** Two filters on three views: 6 of 6 | a view whose template holds its filters; the one Undo |
 | UG5 | **Part, PASS.** One filter; a misspelt name REFUSED; the Project View REFUSED | a template and a plan that follows it |

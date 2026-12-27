@@ -57,7 +57,7 @@ Other ways to ask: *"write a PCF of this spool for the isometrics"* · *"give me
 
 ### Export families
 
-**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 3's and is kept as the record. Version 4 leaves a file that is already in the folder and names it, so its C# moved. It is DRAFT until a second export into the same folder is run in Revit without and with `overwrite` (D-30).
+**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 3's and is kept as the record. Version 4 names each file it replaces and can be told to leave them, so its C# moved. It is DRAFT until a second export into the same folder is run in Revit with `overwrite` left out and with it false (D-30).
 
 **What it does:** get the families out of this model and into a folder.
 
@@ -67,7 +67,7 @@ Saves loadable families out of the open project, each as its own file in a folde
 |---|---|
 | **Kind** | Changes the model and writes files outside it (`PUBLISH`) |
 | **Reached by** | asking in a Claude chat |
-| **You say** | **folder** - text<br>**name contains** - text; optional<br>**overwrite** - yes or no - true or false; optional, left out means *false* |
+| **You say** | **folder** - text<br>**name contains** - text; optional<br>**overwrite** - yes or no - true or false; optional, left out means *true* |
 | **You get** | saved, saved as |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | none |
