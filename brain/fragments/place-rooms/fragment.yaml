@@ -248,7 +248,8 @@ contract:
       type: string
     - name: notNamed
       # VERSION 8. Where some names or numbers were given, the points that got
-      # none, counted from 1. Empty when each got one, or none was asked for.
+      # none, counted from 1. Empty when each got one, or none was asked for. A
+      # point Revit refused is in `refusedPoints` alone.
       role: accounting
       type: string
 

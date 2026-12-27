@@ -130,6 +130,7 @@ string untagged = null;
 int pointsRefused = 0;
 string refusedPoints = "";
 var refusedAt = new List<string>();
+var placedFrom = new Dictionary<int, ElementId>();   // what stands at each point, by its place in the list
 // VERSION 4 (row 5b-1118). How many rooms this call made and did not keep.
 string notKept = "";
 // VERSION 8. The points that got no name or no number where some were given.
@@ -227,13 +228,15 @@ Func<List<string>, ICollection<string>, string, string> unsureProblem = (numbers
             + ", so whether it is free in this phase is not known. Give another number. Nothing was placed";
 };
 // VERSION 8. Which points got no name, and which no number, where some were given.
-Func<List<string>, List<string>, int, string> notGiven = (namesGiven, numbersGiven, count) =>
+// `standing` is the place in the list, from 0, of each point something stands at: a
+// point Revit refused has nothing to name, and is said among the refused ones.
+Func<List<string>, List<string>, List<int>, string> notGiven = (namesGiven, numbersGiven, standing) =>
 {
     var said = new List<string>();
     foreach (var one in new[] { new { word = "name", given = namesGiven }, new { word = "number", given = numbersGiven } })
     {
         if (one.given.Count == 0) continue;
-        var without = Enumerable.Range(0, count).Where(i => i >= one.given.Count || one.given[i].Length == 0).ToList();
+        var without = standing.Where(i => i >= one.given.Count || one.given[i].Length == 0).ToList();
         if (without.Count > 0)
             said.Add("No " + one.word + " was given for point(s) " + string.Join(", ", without.Select(i => (i + 1).ToString()))
                 + ", so Revit's own stands there");
@@ -334,6 +337,7 @@ else if (wantAreas)
                 continue;
             }
             one.Add(made.Id);
+            placedFrom[i] = made.Id;
 
             // Name and number in point order, READ BACK: one that does not
             // read as given undoes the call (below).
@@ -412,6 +416,7 @@ else
                 continue;
             }
             one.Add(made.Id);
+            placedFrom[i] = made.Id;
 
             // A ROOM HAS NO CALL THAT TAKES A POINT AND A PHASE, so its phase is
             // read back, and one in another phase undoes the call (below).
@@ -617,4 +622,5 @@ else if (placed != null)
 // VERSION 2: a point Revit refused is named, the others still placed.
 refusedPoints = string.Join("; ", refusedAt);
 // VERSION 8: and so are the points that got no name or number.
-if (atPoints && created.Count > 0) notNamed = notGiven(nameList, numberList, chosen.Count);
+if (atPoints && created.Count > 0) notNamed = notGiven(nameList, numberList,
+    Enumerable.Range(0, chosen.Count).Where(i => placedFrom.ContainsKey(i) && created.Contains(placedFrom[i])).ToList());

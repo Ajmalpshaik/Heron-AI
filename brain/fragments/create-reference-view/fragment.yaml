@@ -16,6 +16,8 @@ risk: MODIFY
 # VERSION 2 (2026-12-27) - a reference elevation's mark is turned so its arrow
 # points the way that elevation looks: on Revit 2024 it pointed up whatever the
 # elevation looked at. And Revit's "Parameter name: ..." is left out of a refusal.
+# In a plan that is itself turned the answer says how far the mark was turned and
+# that which way its arrow points is not known.
 
 purpose: >
   Draws a mark that opens a view the project ALREADY HAS - a reference section, a

@@ -32,6 +32,14 @@ positive:
       not in the set, or displaced in another one. LOOK that it stands apart. Version
       1 did not name the second door on Revit 2024. Version 2 NOT RUN
 
+  - given: >
+      a wall with a door and an opening, joined at a corner to another wall that has
+      a door of its own; then a curtain wall
+    expect: >
+      NOT RUN. The first wall and its own door go; the other wall's door stays and
+      is not named, and neither is the opening. The curtain wall goes, and each
+      panel or mullion that Revit will not take with it is named in leftOut
+
   - given: one of the two pumps, putBack "these"; then putBack "all"
     expect: >
       the first draws one pump back and leaves the other displaced; the second

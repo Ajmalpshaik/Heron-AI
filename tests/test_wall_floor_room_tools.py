@@ -185,13 +185,16 @@ for typed, answer, shows in [
     case("place-rooms", "", 'string.Join("|", commaList(%s))' % quoted(typed), answer, "place-rooms, a list: " + shows)
 
 for names, numbers, count, answer, shows in [
-        ("Office", "S1;S2;S3", 3, "No name was given for point(s) 2, 3, so Revit's own stands there",
+        ("Office", "S1;S2;S3", "0, 1, 2", "No name was given for point(s) 2, 3, so Revit's own stands there",
          "fewer names than points: the points without one are said"),
-        ("Office,,Store", "S1", 3, "No name was given for point(s) 2, so Revit's own stands there. "
+        ("Office,,Store", "S1", "0, 1, 2", "No name was given for point(s) 2, so Revit's own stands there. "
          "No number was given for point(s) 2, 3, so Revit's own stands there", "names and numbers each, a gap in the middle too"),
-        ("", "S1,S2", 2, "", "no names at all were not asked for, so nothing is said"),
-        ("A,B", "", 2, "", "a name for every point: nothing to say")]:
-    case("place-rooms", "", 'notGiven(commaList(%s), commaList(%s), %d)' % (quoted(names), quoted(numbers), count),
+        ("", "S1,S2", "0, 1", "", "no names at all were not asked for, so nothing is said"),
+        ("A,B", "", "0, 1", "", "a name for every point: nothing to say"),
+        ("Office", "", "0, 2", "No name was given for point(s) 3, so Revit's own stands there",
+         "a point Revit refused is not among those without a name"),
+        ("Office", "", "0", "", "and nothing is said when it was the only one without")]:
+    case("place-rooms", "", 'notGiven(commaList(%s), commaList(%s), new List<int> { %s })' % (quoted(names), quoted(numbers), count),
          answer, "place-rooms: " + shows)
 
 for numbers, unread, answer, shows in [
@@ -378,15 +381,41 @@ for said, wanted, shows in [
     case("create-reference-view", "", 'plainWords("%s")' % said, wanted, "create-reference-view: " + shows)
 
 
-# A roof by extrusion: Revit 2024 took a profile that crosses itself.
-for four, wanted, shows in [
-        ("0,0; 6000,2000; 6000,0; 0,2000", "True", "the first and last edges of 0,0; 6000,2000; 6000,0; 0,2000 cross"),
-        ("0,0; 6000,2000; 12000,0; 18000,2000", "False", "two slopes side by side do not"),
-        ("0,0; 6000,0; 3000,0; 3000,2000", "False", "an edge that only touches another is left to Revit"),
-        ("0,0; 6000,0; 7000,-1000; 7000,1000", "False", "nor one that would cross only if it were longer")]:
-    case("create-extrusion-roof", "", "crosses(%s, 0.5).ToString()" % ", ".join(
-        "new double[] { %s }" % at.strip() for at in four.split(";")), wanted, "create-extrusion-roof: " + shows)
+# A roof by extrusion: Revit 2024 took a profile that crosses itself. Points in
+# millimetres; "arc" before a point makes the edge to it an arc.
+def profile_of(typed):
+    ends, mids = [], []
+    for piece in typed.split(";"):
+        piece = piece.strip()
+        if ends:
+            mids.append("new double[] { 0, 0 }" if piece.startswith("arc ") else "null")
+        ends.append("new double[] { %s }" % piece.replace("arc ", ""))
+    return ("meetsItself(new List<double[]> { %s }, new List<double[]> { %s }, 0.5, p => p[0] + \",\" + p[1])"
+            % (", ".join(ends), ", ".join(mids)))
 
+
+def says(*words):
+    return lambda got: all(word in got for word in words)
+
+
+for typed, wanted, shows in [
+        ("0,0; 6000,2000; 6000,0; 0,2000", says("crosses itself", "edge 1, from 0,0 to 6000,2000", "edge 3, from 6000,0 to 0,2000"),
+         "edges 1 and 3 cross, and both are named"),
+        ("0,0; 3000,1000; 6000,2000; 6000,0; 3000,1000; 0,2000", says("touches itself", "corner 5, at 3000,1000", "edge 1"),
+         "crossing through a typed corner is refused, naming the corner"),
+        ("0,0; 6000,0; 3000,0; 3000,2000", says("goes back over itself", "edge 2", "edge 1"),
+         "an edge folding back on the one before is refused"),
+        ("0,0; 3000,0; -1000,0", says("goes back over itself"), "and one that folds back past where the first began"),
+        ("0,0; 6000,0; 6000,2000; 3000,0", says("touches itself", "corner 4", "edge 1"), "an end that lands on an edge is refused"),
+        ("0,0; 6000,0; 6000,2000; 3000,0.4", says("touches itself"), "and one 0.4 mm short of it"),
+        ("0,0; 6000,0; 6000,2000; 3000,0.6", "", "one 0.6 mm short of it is left alone"),
+        ("0,0; 6000,2000; 12000,0", "", "a gable is not refused"),
+        ("0,0; 6000,2000; 12000,0; 18000,2000", "", "nor a zigzag"),
+        ("0,0; 3000,0; 6000,0", "", "nor two edges in line that go on the same way"),
+        ("0,0; 6000,0; 7000,-1000; 7000,1000", "", "nor edges that would cross only if they were longer"),
+        ("0,0; 0,3000; 6000,5000; 12000,3000; 12000,0", "", "nor a roof with upright sides"),
+        ("0,0; arc 6000,2000; 6000,0; arc 0,2000", "", "whether an arc crosses is left to Revit")]:
+    case("create-extrusion-roof", "", profile_of(typed), wanted, "create-extrusion-roof: " + shows)
 
 def program():
     lines = ["using System;", "using System.Collections.Generic;", "using System.Linq;", "using System.Text;",
@@ -466,8 +495,10 @@ def as_text():
     print("CREATE_EXTRUSION_ROOF and CREATE_EDGE_SWEEPS")
     held_back("create-extrusion-roof", 3)
     cs = code("create-extrusion-roof")
-    before(cs, "The profile crosses itself: edge ", "drawn = doc.Create.NewReferencePlane(",
-           "a profile that crosses itself is refused, naming both edges, before a plane is drawn")
+    before(cs, "problem = \"The profile ends where it starts", "problem = meetsItself(points, through, halfMillimetre, said);",
+           "a closed profile keeps its own answer, given first")
+    before(cs, "problem = meetsItself(points, through, halfMillimetre, said);", "drawn = doc.Create.NewReferencePlane(",
+           "a profile that crosses itself is refused before a plane is drawn")
     card = held_back("create-edge-sweeps", 3)
     check("- name: refused" in card and "var refused = refusal;" in code("create-edge-sweeps"),
           "a type name the project has not got is said as a refusal")
@@ -494,7 +525,8 @@ def as_text():
     print("PLACE_ROOMS (#2189)")
     card = held_back("place-rooms", 8)
     cs = code("place-rooms")
-    check("- name: notNamed" in card and "notNamed = notGiven(nameList, numberList, chosen.Count);" in cs,
+    check("- name: notNamed" in card and "notNamed = notGiven(nameList, numberList," in cs
+          and cs.count("placedFrom[i] = made.Id;") == 2,
           "points that got no name or number are said in an output of their own")
     before(cs, "labelWhy = labelProblem(", "doc.Create.NewRoom(level, where)",
            "names and numbers are checked before the first room is placed")

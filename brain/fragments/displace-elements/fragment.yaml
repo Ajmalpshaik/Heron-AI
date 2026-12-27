@@ -16,7 +16,9 @@ risk: MODIFY
 # VERSION 2 (2026-12-27) - a door goes up with its wall. Version 1 took along only
 # what Revit names for a displacement, and on Revit 2024 that was nothing: the wall
 # went up and the door stayed. Doors, windows, openings and walls inserted in an
-# element, and families hosted on it, are now looked for as well.
+# element, and families hosted on it, are now looked for as well. A door of a wall
+# JOINED to it is not one of them. A part Revit will not displace together with the
+# elements asked for is left behind and named; it does not stop the rest.
 
 purpose: >
   Draws elements away from where they are in one 3D view - Revit's *Displace

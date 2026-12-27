@@ -150,6 +150,10 @@ def main():
           "a reference elevation's mark is turned in a step of its own, and the elevation looked at after (#2220)")
     check("Herondoesnotchoose" not in cs and cs.count("NOTREAD:thearrowitself") == 2,
           "and the arrow, which cannot be read, is said to be looked at")
+    turned = cs[cs.find("if(!parentView.UpDirection.IsAlmostEqualTo(XYZ.BasisY))"):]
+    turned = turned[:turned.find("placed=string.Format(")]
+    check("whichwaythearrowpointsisNOTKNOWN" in turned and "soitsarrowpoints" not in turned and "arrowpointsup" not in turned,
+          "in a turned plan nothing is claimed of where the arrow points")
     check("plainWords(thrown.Message))" in cs and "thrown.Message.TrimEnd" not in cs,
           "Revit's refusal is passed on without the name of an argument")
     cs = code("apply-view-filter")
@@ -160,7 +164,7 @@ def main():
     cs = code("convert-lines")
     check(in_order(cs, "!shown.Contains(line.Id)", "line.GetDependentElements(null)", "newSubTransaction(doc)"),
           "what the view does not show and what hangs on a line are found before the change (#2221)")
-    check(code("displace-elements").count("staysBehind(") == 4,
+    check(code("displace-elements").count("staysBehind(") == 5,
           "each hosted part that does not go with its host is named (#2222)")
     boundary = entry("set-view-crop", "needs", "boundary")
     corners = entry("set-view-crop", "needs", "corners")
@@ -175,10 +179,15 @@ def main():
           "wrong corners are refused before the crop is touched")
     cs = code("displace-elements")
     check(in_order(cs, "hanging=id=>", "GetAdditionalElementsToDisplace(doc,view,id)",
-                   "host.FindInserts(true,false,true,true)", "hostedOn(id)", ".Distinct()", "staysBehind="),
+                   "host.FindInserts(true,false,true,false)", "hostedOn(id)", ".Distinct()", "staysBehind="),
           "what hangs on an element is Revit's list, its inserts and what is hosted on it (#2222)")
     check(cs.count("OfClass(typeof(FamilyInstance))") == 1 and in_order(cs, "if(byHost==null)", "instance.Host"),
           "and the view's hosted families are read once")
+    check("if(!(partisOpening)&&behind.Add(part.Id))" in cs, "an opening is part of its host and never named as left behind")
+    check(in_order(cs, "varset=(DisplacementElement)doc.GetElement(pair.Key);", "loose.Where(id=>!cameWith.ContainsKey(id))",
+                   "if(DisplacementElement.CanElementsBeDisplaced(view,together))", "together.Remove(id);", "loose=together;",
+                   "DisplacementElement.Create(doc,loose,far,view,null)"),
+          "a part Revit will not take along is named, and does not stop the elements asked for")
 
     print("REPORT_CATEGORY_OVERRIDES - a view template is read (#2184)")
     cs = code("report-category-overrides")

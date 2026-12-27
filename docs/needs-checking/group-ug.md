@@ -47,8 +47,8 @@ new tools are in
 | | *Repaired after the run on Revit 2024* (#2339) | |
 | ~~**UG16**~~ | **Which way the drawing looks turned.** `ROTATE_VIEW_CROP` version 2: `angle=30`, then `angle=-15` | The answer says that a plus angle turns the crop anti-clockwise, so the drawing in it looks turned clockwise; and the other way for a minus one. |
 | ~~**UG17**~~ | **The arrow of a reference elevation.** `CREATE_REFERENCE_VIEW` version 2: one mark each to the East, North, South and West elevations. Look at the plan | Each arrow points the way that elevation looks. The answer says to look at it, because Revit gives no way to read an arrow. |
-| **UG18** | **The same where the plan is turned**, by its crop or to True North; and an elevation Revit will not let a mark refer to | Write down which way the arrow points: this is NOT KNOWN. **Must refuse:** the last in Revit's own words, with no *Parameter name* at the end, and no empty mark left. |
-| **UG19** | **What hangs on a displaced element.** `DISPLACE_ELEMENTS` version 2: a wall with three doors; a ceiling with a light on it; a wall with a switch on its face; then `putBack=all` | What hangs on it goes with it and is counted. What Revit will not take along is named. Put back, all stand where they were. |
+| **UG18** | **The same where the plan is turned**, by its crop or to True North; and an elevation Revit will not let a mark refer to | Write down which way the arrow points: this is NOT KNOWN, and the answer says so with how far the mark was turned. **Must refuse:** the last in Revit's own words, with no *Parameter name* at the end, and no empty mark left. |
+| **UG19** | **What hangs on a displaced element.** `DISPLACE_ELEMENTS` version 2: a wall with three doors; a ceiling with a light on it; a wall with a switch on its face; a curtain wall; a wall with a door and an opening, joined to another wall with a door of its own; then `putBack=all` | What hangs on it goes with it and is counted. What Revit will not take along is named and does not stop the rest. The joined wall's door stays, and neither it nor the opening is named. Put back, all stand where they were. |
 | **UG20** | **A crop shape typed as its corners.** `SET_VIEW_CROP` version 4: `corners=` six corners of an L in millimetres; then two corners; a shape that crosses itself; the L typed in metres; `corners` and a loop handed on together. Then a loop handed on by `READ_ROOM_GEOMETRY`, and a plain rectangle | The view is cropped to the L. **Must refuse:** the next four, and the crop is as it was. The last two work as they did in version 3. |
 
 ### Run on Revit 2024, 2026-12-27
@@ -83,7 +83,7 @@ The same scratch model, cards from branch `session/FIXREV-20261227` at `bb6abf2e
 |---|---|---|
 | UG16 | **PASS.** The words say which way the drawing looks turned | - |
 | UG17 | **PASS**, by a picture of the plan: East's mark points west, North's south, South's north, West's east, the way each elevation looks | - |
-| UG19 | **Part, PASS.** A wall and its 3 doors went up together, *3 of them hang on the others and went with them*, and all 4 were put back; the picture was looked at | a light on a ceiling; a switch on a wall's face |
+| UG19 | **Part, PASS.** A wall and its 3 doors went up together, *3 of them hang on the others and went with them*, and all 4 were put back; the picture was looked at | a light on a ceiling; a switch on a wall's face; the curtain wall and the joined walls, both repaired since that run |
 | UG20 | **Part, PASS.** The L by its six corners. Two corners, and a shape that crosses itself: REFUSED. One inner name in the card's code was changed after this run, and none of its sums | metres; corners with a loop; the loop from a room; the rectangle |
 
 Nothing here signs or promotes anything.

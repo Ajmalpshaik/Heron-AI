@@ -294,6 +294,18 @@ if (refused.Length == 0)
                         : string.Format(System.Globalization.CultureInfo.InvariantCulture, "The mark was turned {0:0.##} "
                             + "degrees {1} so its arrow points the way '{2}' looks. NOT READ: the arrow itself - look at "
                             + "it", Math.Abs(by.Value), by.Value < 0 ? "clockwise" : "anti-clockwise", referencedView.Name);
+                    // In a plan that is itself turned, by its crop or to True North, which
+                    // way Revit draws a new mark's arrow is NOT KNOWN: what was done is
+                    // said, and nothing of where the arrow points.
+                    if (!parentView.UpDirection.IsAlmostEqualTo(XYZ.BasisY))
+                        arrow = (!by.HasValue ? string.Format("The mark was not turned: '{0}' does not look along the plan",
+                                referencedView.Name)
+                            : turnWhy != null ? "The mark was not turned - " + turnWhy
+                            : Math.Abs(by.Value) <= 0.01 ? "The mark was not turned"
+                            : string.Format(System.Globalization.CultureInfo.InvariantCulture, "The mark was turned {0:0.##} "
+                                + "degrees {1}", Math.Abs(by.Value), by.Value < 0 ? "clockwise" : "anti-clockwise"))
+                            + string.Format(". '{0}' is itself a turned plan, so which way the arrow points is NOT KNOWN - look at "
+                                + "it, and use Revit's Rotate on the mark if it is wrong", parentView.Name);
                 }
                 placed = string.Format("A reference {0} in '{1}' (id {2}) opens '{3}' - read back.{4}{5}", typedKind,
                     parentView.Name, opens[0], referencedView.Name, marker == null ? ""

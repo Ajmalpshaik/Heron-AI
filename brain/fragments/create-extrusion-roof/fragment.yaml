@@ -67,8 +67,10 @@ capability: CREATE_EXTRUSION_ROOF
 # word; `proof-held` lifted. The proof below is that run's.
 # VERSION 3 (2026-12-27) - A PROFILE THAT CROSSES ITSELF IS REFUSED, naming the
 # two edges. Revit 2024 took "0,0; 6000,2000; 6000,0; 0,2000" and made a roof
-# whose slabs cross, where the card counted on Revit to refuse it. Straight edges
-# only; an arc that crosses is still left to Revit. The C# moved, so DRAFT.
+# whose slabs cross, where the card counted on Revit to refuse it. So is one with a
+# corner on an edge that is not its own, or an edge going back over the one before.
+# Straight edges only; an arc that crosses is still left to Revit. The C# moved, so
+# DRAFT.
 version: 3
 source: OFFICIAL
 risk: MODIFY
