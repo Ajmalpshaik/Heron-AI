@@ -113,7 +113,7 @@ Each is DRAFT and says so when it runs. What ran and what is owed is [Group UO](
   (#2195).
 - **Place Hosted Family**, **Place Accessory on Run**, **Place Flow Arrows**, **Place Reinforcement Symbols** and **Place Span Direction
   Symbols** change nothing when they place nothing. Flow Arrows says why a run took no arrow,
-  and one end that knows the flow direction is enough.
+  one end that knows the flow direction is enough, and a second run does not lay arrows on the first ones.
 - **A reply has a limit.** Past about 60,000 characters its tables and lists share the room and say what was left out; what was found, refused
   or failed is never cut. One long text of data shows its start and which tool reads it whole, and a single element is no longer printed
   as its class (#2388).

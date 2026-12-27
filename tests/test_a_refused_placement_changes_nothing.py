@@ -109,6 +109,15 @@ check(in_order(text, "if(isEnd){endFlows[endFlows.Count-1]=amount;", "elseif(goe
       "a branch off the side never gives the way")
 check(in_order(text, "if(waysIn>1||waysOut>1){endsDisagree++;noDirection.Add(element.Id);continue;}", "arrow.Activate();")
       and "bothendssayingIn,orbothsayingOut" in text, "both ends the same: no arrow, and said as its own reason")
+
+print("place-flow-arrows, never doubled (5b-2489)")
+check(in_order(text, "there.OwnerViewId!=view.Id", "there.Symbol.Id!=arrow.Id", "standing.Add(at);", "foreach(varelementinelements)"),
+      "the arrows of this type the view holds are read before any is placed")
+check(in_order(text, "if(same>=0){alreadyThere++;continue;}", "arrow.Activate();", "NewFamilyInstance(point,arrow,"),
+      "one already at the point is left before anything is changed")
+check(in_order(text, "if(against>=0){pointsAgainst.Add(", "arrow.Activate();") and "arealreadythere" in text,
+      "one that points against the flow is named, never covered")
+check("!asked.Add(element.Id)" in text, "a run given twice is taken once")
 text = code("place-accessory-on-run")
 ready = "if(!accessorySymbol.IsActive){accessorySymbol.Activate();doc.Regenerate();}"
 check(text.count("accessorySymbol.Activate();") == 2

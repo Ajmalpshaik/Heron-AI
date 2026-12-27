@@ -32,7 +32,19 @@ positive:
   - given: a return duct, one end Out at 700 CFM, the other capped, its branches bringing 700 CFM in
     expect: arrows towards the end that says Out
 
+  # VERSION 5 (2026-12-27, row 5b-2489). NOT RUN.
+  - given: a view that holds an arrow of the type on one run, and two runs asked for
+    expect: >
+      arrows on the second run only; the first run's counted in `alreadyThere`
+
 negative:
+  # VERSION 5 (2026-12-27, row 5b-2489). NOT RUN.
+  - given: the same call twice in the same view
+    expect: >
+      the second places 0, `alreadyThere` is the first call's `placed`, a finding
+      says so, and 0 added, 0 modified
+  - given: an arrow of the type turned by hand to point the other way, then the same call
+    expect: its id in `pointsAgainst` and a finding; nothing laid on it, nothing turned
   # VERSION 4 (2026-12-27, row 5b-2487). NOT RUN.
   - given: a duct whose two ends both say In, with a branch between them
     expect: its id in `noDirection`, no arrow, and a finding that both ends say the same

@@ -1,6 +1,7 @@
 // NOT STANDALONE. Assumes `doc`, `view`, `elements`, `arrowFamilyName`,
 // `arrowTypeName` and `spacingMm` are in scope, and leaves `placed`,
-// `noDirection`, `tooVertical`, `notPlaced`, `refused` and `findings` behind.
+// `alreadyThere`, `pointsAgainst`, `noDirection`, `tooVertical`, `notPlaced`,
+// `refused` and `findings` behind.
 //
 // ASSUMES AN OPEN TRANSACTION (Golden Rule 16). A view of arrows, one undo.
 //
@@ -43,6 +44,8 @@
 const double MmToFeet = 1.0 / 304.8;
 
 int placed = 0;
+int alreadyThere = 0;
+var pointsAgainst = new List<ElementId>();
 var noDirection = new List<ElementId>();
 var tooVertical = new List<ElementId>();
 string refused = "";
@@ -86,9 +89,33 @@ else if (spacing <= 0)
 if (refused.Length == 0)
 {
     int notARun = 0, endsDisagree = 0, oneEndOnly = 0;
+
+    // The arrows of this type this view already holds: where, and which way.
+    var standing = new List<XYZ>();
+    var standingWays = new List<XYZ>();
+    var standingIds = new List<ElementId>();
+    foreach (var element in new FilteredElementCollector(doc).OfClass(typeof(FamilyInstance)))
+    {
+        var there = element as FamilyInstance;
+        if (there == null || there.OwnerViewId != view.Id) continue;
+        try
+        {
+            if (there.Symbol == null || there.Symbol.Id != arrow.Id) continue;
+            var spot = there.Location as LocationPoint;
+            if (spot == null) continue;
+            var at = spot.Point;
+            var way = there.GetTransform().BasisX;
+            standing.Add(at);
+            standingWays.Add(way);
+            standingIds.Add(there.Id);
+        }
+        catch { }
+    }
+
+    var asked = new HashSet<ElementId>();
     foreach (var element in elements)
     {
-        if (element == null) continue;
+        if (element == null || !asked.Add(element.Id)) continue;
 
         var location = element.Location as LocationCurve;
         Line run = location != null ? location.Curve as Line : null;
@@ -196,17 +223,34 @@ if (refused.Length == 0)
         int refusedHere = 0;
         string lastReason = "";
 
-        // VERSION 3 (2026-12-27, row 5b-2486): the type is made ready here, once a
-        // run is found that takes an arrow. Version 2 did it first, so a call with
-        // no such run still changed the project. A failure here stops the call.
-        if (!arrow.IsActive) { arrow.Activate(); doc.Regenerate(); }
-
         // Start half a spacing in, so an arrow does not sit on a fitting.
         for (double along = spacing / 2.0; along < length; along += spacing)
         {
             XYZ point;
             try { point = run.Evaluate(along / length, true); }
             catch (Exception ex) { refusedHere++; lastReason = ex.Message; break; }
+
+            // NEVER DOUBLED (version 5, row 5b-2489): an arrow of this type already
+            // at this point, seen in the view, is left as it was - and said on its
+            // own when it points against the flow. One lying across belongs to
+            // another run that passes here, so this run still gets its own.
+            int same = -1, against = -1;
+            for (int k = 0; k < standing.Count; k++)
+            {
+                var apart = standing[k] - point;
+                apart = apart - view.ViewDirection.Multiply(apart.DotProduct(view.ViewDirection));
+                if (apart.GetLength() > 5.0 * MmToFeet) continue;
+                double agrees = standingWays[k].DotProduct(flat);
+                if (agrees > 0.99) { same = k; break; }
+                if (agrees < -0.99) against = k;
+            }
+            if (same >= 0) { alreadyThere++; continue; }
+            if (against >= 0) { pointsAgainst.Add(standingIds[against]); continue; }
+
+            // VERSION 3 (2026-12-27, row 5b-2486): the type is made ready here, once a
+            // place is found that takes an arrow. Version 2 did it first, so a call
+            // with none still changed the project. A failure here stops the call.
+            if (!arrow.IsActive) { arrow.Activate(); doc.Regenerate(); }
 
             FamilyInstance instance = null;
             try { instance = doc.Create.NewFamilyInstance(point, arrow, view); }
@@ -237,6 +281,13 @@ if (refused.Length == 0)
         if (refusedHere > 0)
             why.Add(element.Id + ": " + refusedHere + " arrow(s) not placed - " + lastReason);
     }
+    if (alreadyThere > 0)
+        findings.Add(alreadyThere + " arrow(s) of this type are already there, at the same point in this view and pointing the "
+            + "same way, so no second one was laid on them.");
+    if (pointsAgainst.Count > 0)
+        findings.Add(pointsAgainst.Count + " arrow(s) of this type are already there but point AGAINST the flow as Revit has it "
+            + "now. They were left as they were; check them, delete the wrong ones and run this again. The ids are in "
+            + "pointsAgainst.");
     if (notARun > 0)
         findings.Add(notARun + " element(s) are not a straight duct, pipe, conduit or tray, so they take no flow arrow.");
     if (endsDisagree > 0)
