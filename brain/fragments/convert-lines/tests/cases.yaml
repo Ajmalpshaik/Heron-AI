@@ -26,6 +26,17 @@ negative:
   - given: a model line with a dimension on it
     expect: left out, saying the dimension would go with it; the dimension still there
 
+  - given: a model line on another level, one outside the crop, and one seen; convertTo "detail" in the plan
+    expect: >
+      the seen one converted, the other two left out as not seen in that view and
+      still there in the 3D view
+
+  - given: a model line with a face-based or work-plane-based thing hanging on it
+    expect: >
+      left out before anything is changed, naming the kind of thing. WRITE DOWN
+      whether a plain line with nothing on it is ever left out this way - what
+      Revit lists as hanging on one has not been seen
+
   - given: a detail line in a drafting view, convertTo "model"
     expect: refused - a drafting view shows no model
 

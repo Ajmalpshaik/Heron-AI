@@ -5,8 +5,14 @@
 //
 // THE ORIGINALS GO. Revit makes a new line and deletes the old one, so every id
 // changes, and whatever hung on the old line would go with it. A line with a
-// dimension or a tag on it is therefore left out and named, never converted
-// quietly.
+// dimension, a tag or anything else somebody drew on it is therefore left out
+// and named, never converted quietly.
+//
+// A MODEL LINE THE NAMED VIEW DOES NOT SHOW IS LEFT OUT TOO. By hand Revit
+// converts what is picked in the view in front, so it is always something seen
+// there. Converted unseen, the line would vanish from the views that show it and
+// turn up in one that never did. Left out rather than asked for: nobody has a
+// use for that, and the answer names the line and why.
 //
 // ONLY PLAIN LINES. Room, area and space separation lines, reference lines,
 // symbolic lines, insulation and the lines of a sketch are curves in Revit too,
@@ -49,6 +55,8 @@ else if (toDetail && view == null)
 else if (toDetail && (view.IsTemplate || noDetailHere.Contains(view.ViewType)))
     refused = string.Format("'{0}' takes no detail lines ({1}).", view.Name,
         view.IsTemplate ? "a view template" : view.ViewType.ToString());
+else if (toDetail && !FilteredElementCollector.IsViewValidForElementIteration(doc, view.Id))
+    refused = string.Format("Revit cannot say which lines '{0}' shows, so none was converted into it.", view.Name);
 
 // ---- which of them are plain lines that can go ------------------------------
 
@@ -56,6 +64,11 @@ var byView = new Dictionary<ElementId, List<CurveElement>>();
 var notFlat = 0;
 if (refused.Length == 0)
 {
+    // What the view named shows, as Revit lists it.
+    var shown = toDetail ? new HashSet<ElementId>(new FilteredElementCollector(doc, view.Id)
+        .OfClass(typeof(CurveElement)).ToElementIds()) : new HashSet<ElementId>();
+    var chosen = new List<CurveElement>();
+    var slanted = new HashSet<ElementId>();
     var linesCategory = new ElementId(BuiltInCategory.OST_Lines);
     var wantedKind = toDetail ? CurveElementType.ModelCurve : CurveElementType.DetailCurve;
     var hangsOn = new LogicalOrFilter(new ElementClassFilter(typeof(Dimension)), new ElementClassFilter(typeof(IndependentTag)));
@@ -103,6 +116,12 @@ if (refused.Length == 0)
             leftOut.Add(string.Format("{0} has {1} dimension(s) or tag(s) on it, which would go with it", label, hanging));
             continue;
         }
+        if (toDetail && !shown.Contains(line.Id))
+        {
+            leftOut.Add(string.Format("{0} is not seen in '{1}' - hidden, cropped out or on another level. Converting it "
+                + "would take it from the views that show it and put it in one that did not", label, view.Name));
+            continue;
+        }
 
         var into = toDetail ? view : doc.GetElement(line.OwnerViewId) as View;
         if (into == null) { leftOut.Add(label + " belongs to no view Heron can find"); continue; }
@@ -118,7 +137,7 @@ if (refused.Length == 0)
             var flat = straightLine != null
                 ? Math.Abs(straightLine.Direction.DotProduct(into.ViewDirection)) < 1e-6
                 : line.SketchPlane != null && sameWay(line.SketchPlane.GetPlane().Normal, into.ViewDirection);
-            if (!flat) notFlat++;
+            if (!flat) slanted.Add(line.Id);
         }
         else if (noModelHere.Contains(into.ViewType))
         {
@@ -133,9 +152,38 @@ if (refused.Length == 0)
             continue;
         }
 
+        chosen.Add(line);
+    }
+
+    // WHAT ELSE HANGS ON A LINE IS FOUND HERE, BEFORE ANYTHING IS CHANGED, and
+    // that line is left out by name - the same rule as for a dimension or a tag.
+    // Another line of this call does not count: it is converted too. Taking one
+    // line out can make it count for another, so the rest are asked again.
+    // An element with no category is Revit's own, drawn by nobody: it does not
+    // hold a line back, and it is named afterwards if it went.
+    for (var again = true; again;)
+    {
+        again = false;
+        foreach (var line in chosen.ToList())
+        {
+            var others = line.GetDependentElements(null).Where(id => id != line.Id && !chosen.Any(c => c.Id == id))
+                .Select(id => doc.GetElement(id)).Where(e => e != null && !(e is SketchPlane) && e.Category != null).ToList();
+            if (others.Count == 0) continue;
+            leftOut.Add(string.Format("id {0} has something else hanging on it, which would go with it: {1}", line.Id,
+                string.Join(", ", others.GroupBy(e => e.Category.Name).OrderBy(g => g.Key)
+                    .Select(g => g.Count() + " " + g.Key))));
+            chosen.Remove(line);
+            again = true;
+        }
+    }
+
+    foreach (var line in chosen)
+    {
+        var intoId = toDetail ? view.Id : line.OwnerViewId;
         List<CurveElement> list;
-        if (!byView.TryGetValue(into.Id, out list)) byView[into.Id] = list = new List<CurveElement>();
+        if (!byView.TryGetValue(intoId, out list)) byView[intoId] = list = new List<CurveElement>();
         list.Add(line);
+        if (slanted.Contains(line.Id)) notFlat++;
     }
     if (byView.Count == 0) refused = "No line was converted. " + string.Join(". ", leftOut) + ".";
 }
@@ -199,6 +247,10 @@ if (refused.Length == 0)
                     + "Line styles: {4}{5}", into.Name, fresh.Count, toDetail ? "detail" : "model",
                     toDetail ? "model" : "detail", newStyles,
                     newStyles == oldStyles ? " - as before" : " - they were " + oldStyles));
+                report.Add(toDetail ? string.Format("The old lines are gone from EVERY view that showed them, 3D views "
+                    + "too. The new ones are in '{0}' only", into.Name)
+                    : string.Format("The old lines were in '{0}' only. The new ones are in the model, so other views may "
+                        + "show them too", into.Name));
                 var lost = near.Where(n => doc.GetElement(n.Key) == null).ToList();
                 if (lost.Count > 0)
                     report.Add(string.Format("WENT WITH THE OLD LINES in '{0}': {1} other element(s) - {2}. One Undo "

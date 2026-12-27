@@ -18,8 +18,8 @@ purpose: >
   lines - Revit's own *Convert Lines*. One line or many.
 
   **The old lines go and new ones take their place**, so their ids change. A line
-  with a dimension or a tag on it is left out and named, because that would go
-  with it.
+  with a dimension, a tag or anything else on it is left out and named, because
+  that would go with it. So is one the named view does not show.
 
   **Only plain lines.** Room, area and space separation lines, reference lines,
   symbolic lines, insulation and the lines of a sketch are never converted. Nor
@@ -50,7 +50,9 @@ contract:
     - name: convertTo
       type: string
       source: request
-    # The view the DETAIL lines go in; needed for detail. Not used for model:
+    # The view the DETAIL lines go in; needed for detail. The model lines are
+    # then gone from every other view, 3D views too, and one this view does not
+    # show is left out by name. Not used for model:
     # each detail line is converted in the view it is drawn in.
     - name: view
       type: View
@@ -67,8 +69,9 @@ contract:
       role: accounting
       type: IList<ElementId>
     - name: report
-      # For each view: how many, the line styles before and after, and anything
-      # else that went with the old lines.
+      # For each view: how many, the line styles before and after, which views
+      # the old lines are gone from, and any element of Revit's own that went
+      # with them.
       role: accounting
       type: IList<string>
     - name: leftOut
