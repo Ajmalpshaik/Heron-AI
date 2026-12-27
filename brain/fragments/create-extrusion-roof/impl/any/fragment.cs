@@ -45,7 +45,8 @@
 // REVIT'S OWN REFUSAL IS REPORTED, NEVER SWALLOWED. A profile Revit will not
 // extrude throws with Revit's own words, the host rolls the whole call back and
 // nothing is kept, the plane drawn along a grid included. Straight edges that
-// cross are refused here first: Revit 2024 takes them (version 3).
+// cross, touch or go back over one another are refused here first: Revit 2024
+// takes edges that cross (version 3).
 //
 // READ BACK. The new roof's type, level, Extrusion Start and End, its
 // profile's edge count and the height of its top above the level are read off
