@@ -22,6 +22,8 @@ WHY THIS EXISTS
   REPORT_FAMILY_FORMS   issue #2216 - the size said was of the forms as drawn, the
   FLEX_FAMILY           voids with them. The size left once they have cut, in the
                         current type and in each type.
+  SELECT_LOADED_FAMILY  issue #2211 - a new card: nothing picked a loaded family by
+                        its name, so one was deleted by its place in a list.
 
 HOW IT RUNS WITHOUT REVIT
 -------------------------
@@ -93,6 +95,19 @@ Func<string> grown = () =>
 """
 TYPE_HELPERS = """
 Func<string, string> asked = t => { var names = typesAsked(t); return names == null ? "values" : names.Count + ":" + string.Join("|", names); };
+"""
+
+PICK_HELPERS = """
+var loaded = new List<string[]>
+{
+    new[] { "Bracket A", "101", "aa-1" }, new[] { "Bracket A Wide", "102", "aa-2" },
+    new[] { "Tag", "103", "aa-3" }, new[] { "TAG", "104", "aa-4" },
+};
+Func<string, string> pick = asked =>
+{
+    var went = whichFamilies(asked, loaded);
+    return string.Join(",", went.Item1) + "/" + went.Item2;
+};
 """
 
 # (card, what must be in a marked region of it, helpers,
@@ -180,6 +195,21 @@ PARTS = [
         ("a trial of values is still one", 'asked("Width=900; Depth=500 | Width=400")', "values"),
         ("a parameter called Types is a value too", 'asked("Types=3")', "values"),
         ("and nothing at all is not a list of types", "asked(null)", "values"),
+    ]),
+    ("select-loaded-family", ("whichFamilies",), "#2211", PICK_HELPERS, [
+        ("a whole name, not a part of a longer one", 'pick("Bracket A")', "0/"),
+        ("capitals and .rfa do not matter, and the order asked is kept", 'pick("bracket a wide.rfa; Bracket A;")', "1,0/"),
+        ("capitals decide where two names differ by them", 'pick("TAG")', "3/"),
+        ("and where they do not decide, nothing is picked", 'pick("tag")',
+         '/2 families answer to "tag": "Tag" (id 103), "TAG" (id 104) - give the id of the one meant.'),
+        ("the number Revit shows, or the long id", 'pick("104; aa-1")', "3,0/"),
+        ("named twice, handed on once", 'pick("Tag; 103")', "2/"),
+        ("a part of a name picks nothing and lists what has it", 'pick("bracket")',
+         '/No loaded family is named "bracket" - these have it in their name: "Bracket A" (id 101), "Bracket A Wide" '
+         '(id 102).'),
+        ("one bad name refuses them all", 'pick("Bracket A; Nowhere")', '/No loaded family is named "Nowhere".'),
+        ("no name", 'pick(" ; ")', "/No family was named. Give its name as the Project Browser shows it, with "
+                                   "semicolons between several."),
     ]),
 ]
 
