@@ -331,15 +331,29 @@ if (refused == "")
     if (sketch == null) refused = label + " has no sketch to edit";
     else if (Math.Abs(sketch.SketchPlane.GetPlane().Normal.Z) < 0.99999) refused = label + "'s sketch does not lie flat, so an outline in plan does not fit it";
     else
+    {
         // A slope arrow, a sloping edge and shape points all show here, whichever made them.
-        foreach (var face in (floor != null ? HostObjectUtils.GetTopFaces(floor) : HostObjectUtils.GetBottomFaces(ceiling))
-            .Select(r => host.GetGeometryObjectFromReference(r) as Face))
-        {
-            var plane = face as PlanarFace;
-            if (plane != null && Math.Abs(plane.FaceNormal.Z) > 0.99999) continue;
+        // Not HostObjectUtils: it throws for a host without a layered structure, which a
+        // basic ceiling may be. A face that is neither level nor upright is a slope.
+        var faces = 0;
+        var slopes = false;
+        var shape = host.get_Geometry(new Options());
+        if (shape != null)
+            foreach (var solid in shape.OfType<Solid>())
+                foreach (Face face in solid.Faces)
+                {
+                    faces++;
+                    var plane = face as PlanarFace;
+                    var round = face as CylindricalFace;
+                    if (plane != null) slopes |= Math.Abs(plane.FaceNormal.Z) > 0.00001 && Math.Abs(plane.FaceNormal.Z) < 0.99999;
+                    // An upright curved edge runs straight up; anything else curved is no flat slab.
+                    else if (round != null) slopes |= Math.Abs(round.Axis.Normalize().Z) < 0.99999;
+                    else slopes |= !(face is RuledFace && ((RuledFace)face).IsExtruded);
+                }
+        if (faces == 0) refused = label + "'s shape could not be read, so whether it is flat is not known. Edit its boundary in Revit";
+        else if (slopes)
             refused = label + " slopes or has shape points, and its slope hangs on the lines that would be replaced. Edit its boundary in Revit";
-            break;
-        }
+    }
 }
 
 // ---------------------------------------------------------------------------
