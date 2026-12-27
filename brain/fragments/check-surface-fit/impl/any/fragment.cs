@@ -38,6 +38,19 @@
 // hit that is not the element, nor a family nested in it, is judged instead, as
 // MOVE_TO_RAY_HIT and PROBE_AROUND_ELEMENTS already do.
 //
+// FLAT IS NOT NEAR (version 4, 2026-12-27, row 5b-2446). Three units buried in a
+// slab read "3 sit flat": a ray that starts inside a solid does not meet that
+// solid, so all five went on to the ground 3.5 m below, at one distance. Two
+// things are said now that were not:
+//   WHAT, AND HOW FAR - what the unit is against, and how far its own underside
+//   is from it (its top, when the rays go up). The rays start at its middle, so
+//   the way out of its own box is taken off. The flat ones are counted as
+//   touching or standing off, and the farthest is named.
+//   INSIDE - its middle is inside another element of this model. That is looked
+//   for in the elements whose box holds the point, by asking each solid, and
+//   only among those the 3D view of the rays shows. It is not flat and not safe
+//   to move. A link is not looked in, and the answer says so.
+//
 // MILLIMETRES IN, FEET INSIDE (D-71). Every length a caller types is
 // millimetres. The add-in converts an XYZ at the boundary and cannot convert a
 // bare double - nothing in a contract says which doubles are lengths - so the
@@ -162,6 +175,31 @@ var findings = new List<string>();
 var unsafeToMove = new List<ElementId>();
 var clean = 0;
 
+// ---- RUN ALONE: begin
+// How far a ray goes before it is out of the box it starts in: from, along, and
+// the box's low and high corner. Feet in, feet out.
+Func<double[], double[], double[], double[], double> wayOut = (from, along, low, high) =>
+{
+    var nearest = double.MaxValue;
+    for (var i = 0; i < 3; i++)
+    {
+        if (Math.Abs(along[i]) < 1e-9) continue;
+        nearest = Math.Min(nearest, ((along[i] > 0 ? high[i] : low[i]) - from[i]) / along[i]);
+    }
+    return nearest == double.MaxValue ? 0.0 : Math.Max(0.0, nearest);
+};
+// "its underside is 3500 mm above Floors 'Slab' (id 12)". `up` is the ray's Z.
+Func<double, double, double, string, string> howFar = (up, gapMm, touchMm, what) =>
+{
+    var down = up < -0.999;
+    var side = down ? "its underside" : up > 0.999 ? "its top" : "the side of its box facing that way";
+    if (Math.Abs(gapMm) <= touchMm) return side + " is against " + what;
+    var far = Math.Abs(gapMm).ToString("0.#", System.Globalization.CultureInfo.InvariantCulture) + " mm ";
+    if (gapMm < 0) return side + " reaches " + far + "into " + what;
+    return side + " is " + far + (down ? "above " : up > 0.999 ? "below " : "from ") + what;
+};
+// ---- RUN ALONE: end
+
 View3D rayView = null;
 foreach (var element in new FilteredElementCollector(doc).OfClass(typeof(View3D)))
 {
@@ -215,6 +253,92 @@ else
         return best;
     };
 
+    // VERSION 4. A surface as text: its category, its name and its id.
+    Func<ElementId, string> named = id =>
+    {
+        var surface = doc.GetElement(id);
+        return surface == null ? "something that could not be read" : string.Format("{0} '{1}' (id {2})",
+            surface.Category == null ? "element" : surface.Category.Name, surface.Name, id);
+    };
+
+    // VERSION 4. What the 3D view shows, read once and only when it is needed.
+    HashSet<ElementId> shown = null;
+    Func<ElementId, bool> isShown = id =>
+    {
+        if (shown == null)
+            shown = new HashSet<ElementId>(new FilteredElementCollector(doc, rayView.Id)
+                .WhereElementIsNotElementType().ToElementIds());
+        return shown.Contains(id);
+    };
+
+    // Whether a point is inside one of these solids: a 10 mm line through it, cut
+    // by each. A solid Revit cannot cut throws, and is counted by the caller.
+    Func<GeometryElement, XYZ, bool> holdsPoint = (geometry, point) =>
+    {
+        var pieces = new Stack<GeometryObject>();
+        foreach (var piece in geometry) pieces.Push(piece);
+        var half = 5.0 / MillimetresPerFoot;
+        while (pieces.Count > 0)
+        {
+            var piece = pieces.Pop();
+            var nested = piece as GeometryInstance;
+            if (nested != null)
+            {
+                var inside = nested.GetInstanceGeometry();
+                if (inside != null) foreach (var part in inside) pieces.Push(part);
+                continue;
+            }
+            var solid = piece as Solid;
+            if (solid == null || solid.Faces.Size == 0 || solid.Volume <= 0) continue;
+            var line = Line.CreateBound(point.Subtract(unit.Multiply(half)), point.Add(unit.Multiply(half)));
+            var cut = solid.IntersectWithCurve(line, new SolidCurveIntersectionOptions
+                { ResultType = SolidCurveIntersectionMode.CurveSegmentsInside });
+            for (var s = 0; cut != null && s < cut.SegmentCount; s++)
+            {
+                var piecewise = cut.GetCurveSegment(s);
+                var start = (piecewise.GetEndPoint(0) - point).DotProduct(unit);
+                var end = (piecewise.GetEndPoint(1) - point).DotProduct(unit);
+                if (Math.Min(start, end) < -half * 0.2 && Math.Max(start, end) > half * 0.2) return true;
+            }
+        }
+        return false;
+    };
+
+    // VERSION 4. The element of this model the point is inside, or null. What
+    // could not be asked is counted, never read as "not inside".
+    var insideNotRead = new HashSet<ElementId>();
+    Func<XYZ, HashSet<ElementId>, ElementId> insideOf = (point, own) =>
+    {
+        IList<Element> around;
+        try
+        {
+            around = new FilteredElementCollector(doc).WhereElementIsNotElementType()
+                .WherePasses(new BoundingBoxContainsPointFilter(point)).ToElements();
+        }
+        catch (Exception) { foreach (var id in own) insideNotRead.Add(id); return null; }
+        foreach (var other in around)
+        {
+            if (other == null || own.Contains(other.Id) || other.Category == null) continue;
+            if (other is SpatialElement || other is RevitLinkInstance || other is ImportInstance
+                || other is InsulationLiningBase) continue;
+            try
+            {
+                var geometry = other.get_Geometry(new Options());
+                if (geometry != null && holdsPoint(geometry, point) && isShown(other.Id)) return other.Id;
+            }
+            catch (Exception) { foreach (var id in own) insideNotRead.Add(id); }
+        }
+        return null;
+    };
+
+    // VERSION 4. The flat ones, by how near they are.
+    var touchMm = Math.Max(evenness * MillimetresPerFoot, 1.0);
+    var touching = 0;
+    var standingOff = 0;
+    var reachingIn = 0;
+    var farthestMm = 0.0;
+    var farthest = "";
+
     foreach (var element in elements)
     {
         if (element == null || !element.IsValidObject) continue;
@@ -251,6 +375,12 @@ else
             new XYZ(centre.X - insetX, centre.Y + insetY, centre.Z)
         };
 
+        // VERSION 4: from the surface back to the unit's own side, not its middle.
+        Func<XYZ, double, double> gapMmOf = (point, proximity) => (proximity - wayOut(
+            new[] { point.X, point.Y, point.Z }, new[] { unit.X, unit.Y, unit.Z },
+            new[] { box.Min.X, box.Min.Y, box.Min.Z }, new[] { box.Max.X, box.Max.Y, box.Max.Z }))
+            * MillimetresPerFoot;
+
         // THE LINKED VERDICT, from the same five points. Counted only when at
         // least one ray lands on a linked element - text, never a result.
         if (linkIntersector != null)
@@ -260,6 +390,7 @@ else
             var linkMissed = 0;
             var linkedAny = false;
             string firstLinked = null;
+            var firstLinkedGap = 0.0;
             foreach (var point in samples)
             {
                 var found = nearestOther(linkIntersector, point, own);
@@ -278,6 +409,7 @@ else
                         Document linked = null;
                         try { linked = placement == null ? null : placement.GetLinkDocument(); } catch { }
                         var surface = linked == null ? null : linked.GetElement(reference.LinkedElementId);
+                        firstLinkedGap = gapMmOf(point, found.Proximity);
                         firstLinked = surface == null ? "a linked element"
                             : linked.Title + " - " + describeLinked(linked, surface);
                     }
@@ -298,15 +430,19 @@ else
                         + "at one corner than another", spread * 304.8));
                 }
                 if (linkVerdicts.Count == 0) linkFlat++; else linkNot++;
-                linkedMatches.Add(string.Format("  {0} (id {1}): against {2} - {3}", element.Name,
+                linkedMatches.Add(string.Format("  {0} (id {1}): against {2} - {3}; {4}", element.Name,
                     element.Id, firstLinked,
-                    linkVerdicts.Count == 0 ? "sits flat" : string.Join("; ", linkVerdicts)));
+                    linkVerdicts.Count == 0 ? "sits flat" : string.Join("; ", linkVerdicts),
+                    howFar(unit.Z, firstLinkedGap, touchMm, "it")));
             }
         }
 
         var hitIds = new List<ElementId>();
         var distances = new List<double>();
         var missed = 0;
+        // VERSION 4: the nearest surface under the five points, and how far.
+        var nearestId = ElementId.InvalidElementId;
+        var nearestMm = double.MaxValue;
 
         foreach (var point in samples)
         {
@@ -316,13 +452,33 @@ else
             var reference = found.GetReference();
             if (reference != null) hitIds.Add(reference.ElementId);
             distances.Add(found.Proximity);
+            var gap = gapMmOf(point, found.Proximity);
+            if (gap < nearestMm)
+            {
+                nearestMm = gap;
+                nearestId = reference == null ? ElementId.InvalidElementId : reference.ElementId;
+            }
         }
 
         var verdicts = new List<string>();
 
+        // VERSION 4: INSIDE before anything else - what the rays met is then not
+        // what the unit is in. One that stands on its surface is not asked.
+        var within = missed == 0 && Math.Abs(nearestMm) <= touchMm ? null : insideOf(centre, own);
+        if (within != null)
+        {
+            findings.Add(string.Format("{0} (id {1}): INSIDE - its middle is inside {2}, so what the rays met beyond "
+                + "it{3} is not what it sits against", element.Name, element.Id, named(within),
+                missed == samples.Count ? " (nothing)" : " (" + named(nearestId) + ", "
+                    + nearestMm.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture) + " mm off)"));
+            unsafeToMove.Add(element.Id);
+            continue;
+        }
+
         if (missed == samples.Count)
         {
-            findings.Add(string.Format("{0} (id {1}): NOTHING within reach in that direction",
+            findings.Add(string.Format("{0} (id {1}): NOTHING within reach in that direction. A unit already INSIDE "
+                + "its surface reads this way too when that surface is in a link, or is one this check cannot ask",
                 element.Name, element.Id));
             unsafeToMove.Add(element.Id);
             continue;
@@ -365,24 +521,44 @@ else
             }
         }
 
+        var against = howFar(unit.Z, nearestMm, touchMm, named(nearestId));
         if (verdicts.Count == 0)
         {
             clean++;
+            if (Math.Abs(nearestMm) <= touchMm) touching++;
+            else if (nearestMm < 0) reachingIn++;
+            else standingOff++;
+            if (farthest == "" || Math.Abs(nearestMm) > farthestMm)
+            {
+                farthestMm = Math.Abs(nearestMm);
+                farthest = string.Format("{0} (id {1}): {2}", element.Name, element.Id, against);
+            }
         }
         else
         {
             unsafeToMove.Add(element.Id);
-            findings.Add(string.Format("{0} (id {1}): {2}", element.Name, element.Id,
-                string.Join("; ", verdicts)));
+            findings.Add(string.Format("{0} (id {1}): {2}. At the nearest point {3}", element.Name, element.Id,
+                string.Join("; ", verdicts), against));
         }
     }
 
+    if (insideNotRead.Count > 0)
+        findings.Add(string.Format("Whether {0} element(s) are INSIDE something could not be asked of every solid "
+            + "around them (id {1}{2})", insideNotRead.Count,
+            string.Join(", ", insideNotRead.Take(10).Select(id => id.ToString()).ToArray()),
+            insideNotRead.Count > 10 ? ", ..." : ""));
+    // Flat says the surface is even, never that the unit is on it.
+    var nearness = clean == 0 ? "" : string.Format(" Of the {0}, {1} touch what they are against (within {2:0.#} mm), {3} "
+        + "stand off it{4}. {5} - {6}.", clean, touching, touchMm, standingOff,
+        reachingIn > 0 ? " and " + reachingIn + " reach into it" : "",
+        clean == 1 ? "It is" : farthestMm <= touchMm ? "One of them" : "The farthest", farthest);
     findings.Insert(0, string.Format("{0} element(s): {1} sit flat, {2} do NOT and should not be moved "
-        + "automatically. Reported BY EXCEPTION - anything not listed is clean. {3}",
+        + "automatically.{4} Reported BY EXCEPTION - anything not listed is clean. Seen in the 3D view '{5}'. {3}",
         elements.Count, clean, unsafeToMove.Count,
         linkDocs.Count > 0
             ? "LINKED models were hit too - see linkedMatches"
-            : "LINKED models were not hit, so if the ceilings and slabs are a link this has checked nothing"));
+            : "LINKED models were not hit, so if the ceilings and slabs are a link this has checked nothing",
+        nearness, rayView.Name));
 }
 
 if (linkDocs.Count > 0 && rayView == null)
@@ -409,6 +585,8 @@ if (includeLinks && nestedLinks > 0)
     linkedMatches.Add(string.Format("{0} link placement(s) nested inside those links were NOT "
         + "read", nestedLinks));
 
+if (linksSearched > 0 && rayView != null)
+    linkedMatches.Add("Whether a unit is already INSIDE a linked surface is not looked at - its rays pass that surface by");
 if (linksSearched > 0)
     linkedMatches.Add("What a link holds is reported here as text only - nothing from a link "
         + "is carried to the next step, which would look it up in this model");

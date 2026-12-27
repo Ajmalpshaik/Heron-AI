@@ -45,6 +45,12 @@ negative:
       found FALSE and findings saying no ceiling was handed in. Version 1 stopped
       with an error
 
+  # VERSION 3 (2026-12-27, row 5b-2454). NOT RUN.
+  - given: (version 3) a WALL handed in
+    expect: >
+      found FALSE and findings saying it is not a ceiling, with its name, id and
+      category. Version 2 said "This ceiling shows no grid"
+
   - given: (version 2) the ceiling with no surface pattern again
     expect: >
       found FALSE and findings saying it shows no grid - never "NOT READ", which

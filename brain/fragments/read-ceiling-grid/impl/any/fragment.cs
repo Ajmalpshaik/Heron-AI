@@ -6,6 +6,10 @@
 // pattern Revit refuses, comes back with `found` false and `findings` saying
 // why - and "NOT READ" is never said the same way as "has no grid".
 //
+// VERSION 3 (2026-12-27, row 5b-2454) - A WALL IS NOT A CEILING WITHOUT A GRID.
+// Handed a wall, version 2 said "This ceiling shows no grid". Anything outside
+// Revit's Ceilings category is now named for what it is and not read.
+//
 // Spacings are in internal FEET.
 //
 // THE TILE SIZE IS IN THE MODEL. WHERE THE GRID STARTS IS NOT.
@@ -48,6 +52,12 @@ FillPattern surfacePattern = null;
 if (ceiling == null)
 {
     findings.Add("No ceiling was handed in, so no grid was read");
+}
+else if (ceiling.Category == null || !ceiling.Category.Id.Equals(new ElementId(BuiltInCategory.OST_Ceilings)))
+{
+    findings.Add(string.Format("'{0}' (id {1}) is not a ceiling - it is {2} - so no grid was read. Select the "
+        + "ceiling and ask again", ceiling.Name, ceiling.Id,
+        ceiling.Category == null ? "something with no category" : "in " + ceiling.Category.Name));
 }
 else
 {
