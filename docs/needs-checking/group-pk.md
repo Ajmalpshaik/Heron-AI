@@ -9,6 +9,13 @@
 
 **Tracked as GitHub issue [#1202](https://github.com/Ajmalpshaik/Heron-AI/issues/1202) since 2026-11-21** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
+**Written back 2026-12-27, read on the card files - nothing was run in Revit.** Today: `report-roof-slopes`
+PROVEN, version 2; `report-divided-surfaces` PROVEN, version 4; `report-structural-connections` PROVEN,
+version 2; `report-fabrication-setup` DRAFT, version 2; `report-category-overrides` DRAFT, version 9;
+`report-view-filters` DRAFT, version 8; `list-linked-models` DRAFT, version 4; `report-linked-view-usage`
+DRAFT, version 2. Where this page gives a card named here another status or version, that was true when it
+was written. No check is struck by this: a card's proof is one recorded run, and each row asks its own.
+
 **Why:** [D-64](../decisions/D-64.md) - a reading tool that goes looking and can drop a candidate declares how many it
 dropped, and says so only on the empty answer. Its worklist is [row 5b-1909](../fragment-issues/row-5b-1909.md),
 work-note item WN-7 of issue [#935](https://github.com/Ajmalpshaik/Heron-AI/issues/935); the list is

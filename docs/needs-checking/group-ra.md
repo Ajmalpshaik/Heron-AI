@@ -9,6 +9,11 @@
 
 **Tracked as GitHub issue [#1036](https://github.com/Ajmalpshaik/Heron-AI/issues/1036) since 2026-11-26** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
+**Written back 2026-12-27, read on the card files - nothing was run in Revit.** Today:
+`report-level-elevations` PROVEN, version 8; `check-datums-against-link` DEPRECATED. Where this page gives a
+card named here another status or version, that was true when it was written. No check is struck by this: a
+card's proof is one recorded run, and each row asks its own.
+
 **Why:** the owner's answer of 2026-11-26 to [row 5b-1878](../fragment-issues/row-5b-1878.md) (C), issue
 [#1088](https://github.com/Ajmalpshaik/Heron-AI/issues/1088): *"2 tools are there for the same purpose, level
 checking or datum checking. Levels or grids - 3 types are there: one is in the model, one is in the linked model,

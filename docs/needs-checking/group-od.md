@@ -9,6 +9,11 @@
 
 **Tracked as GitHub issue [#974](https://github.com/Ajmalpshaik/Heron-AI/issues/974) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
+**Written back 2026-12-27, read on the card files - nothing was run in Revit.** Today:
+`open-family-for-editing` PROVEN, version 4. Where this page gives a card named here another status or
+version, that was true when it was written. No check is struck by this: a card's proof is one recorded run,
+and each row asks its own.
+
 From Sruthina's field reports Ajmalpshaik/Heron-AI#853 (Revit 2024, `villa 2`) and Group NY's run of
 2026-11-16. Three repairs made in a cloud container with no Revit - every project compiled on 2020 to
 2027, every fragment compiled on every release it claims, the server's halves tested - and **none of it

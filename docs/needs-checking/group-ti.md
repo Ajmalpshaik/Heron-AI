@@ -10,6 +10,17 @@
 
 **Tracked as GitHub issue [#2039](https://github.com/Ajmalpshaik/Heron-AI/issues/2039) since 2026-12-18** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
+**Written back 2026-12-27, read on the card files - nothing was run in Revit.** Today: `activate-document`
+DRAFT, version 5; `fit-mep-joints` PROVEN, version 5; `set-routing-preference` DRAFT, version 4;
+`report-routing-preferences` PROVEN, version 3. Where this page gives a card named here another status or
+version, that was true when it was written. No check is struck by this: a card's proof is one recorded run,
+and each row asks its own. A DRAFT is a label and not a gate since [D-249](../decisions/D-249.md), so no
+chat refuses a card for being DRAFT.
+
+**Struck 2026-12-27 from the records on this page (nothing was run again): TI6.** Written by a session with
+no Revit: the *Results* table below records its PASS on Revit 2024, on a scratch copy of the fire fittings
+routing test, and `report-routing-preferences` has not moved since. The other rows are as they were.
+
 **Why:** a live run on Revit 2024 on 2026-12-10 (Heron session 48396), testing a grooved coupling family nested
 in a pipe elbow family in a scratch project made by `CREATE_FAMILY_DOCUMENT` from Mechanical-Default_Metric.rte,
 found five things (rows [5b-2269](../fragment-issues/row-5b-2269.md) to [5b-2273](../fragment-issues/row-5b-2273.md),
@@ -35,7 +46,7 @@ The cases are in each card's `tests/cases.yaml`.
 | **TI3** | **FIT_MEP_JOINTS names the part.** With the Unions row on *Heron TI NoConnectors*, FIT_MEP_JOINTS on the two in-line pipes, as a dry run. Then with *M_Coupling - Generic* back in the row. Then with the Unions row emptied (SET_ROUTING_PREFERENCE mode remove) | First: refused, nothing kept, the message names the type's Unions rule 0 and *Heron TI NoConnectors* with 0 pipe connector(s), a union needs 2, and says Revit cannot insert such a part. Second: the union FITS. Third: says the type has NO Unions rule. No trial copy left in the model after any of them |
 | **TI4** | **The trial copy.** In TI2 and TI3 the part is placed nowhere in the model first, so its connectors are read off a trial copy | Read the model's element count before and after each (COUNT_ELEMENTS on Pipe Fittings): unchanged after TI2's swap except the rule; TI3 rolled back whole. If a trial copy could not be placed, the message names the part's rule with no count - say which happened |
 | **TI5** | **The tee's likely cause.** A tee family whose branch connector points up (+Z) in the Junctions row, FIT_MEP_JOINTS on the three pipes | If Revit builds it unjoined: the message names the branch not lying in plan and REPORT_FAMILY_CONNECTORS (row 5b-2234) |
-| **TI6** | **REPORT_ROUTING_PREFERENCES with nothing selected.** Clear the selection, `revit_read` REPORT_ROUTING_PREFERENCES. Then with one pipe selected | First: runs (not *elements never supplied*), reports every pipe and duct type, and the first finding says nothing was handed in. Second: only that pipe's type, no such sentence |
+| ~~**TI6**~~ | **REPORT_ROUTING_PREFERENCES with nothing selected.** Clear the selection, `revit_read` REPORT_ROUTING_PREFERENCES. Then with one pipe selected | First: runs (not *elements never supplied*), reports every pipe and duct type, and the first finding says nothing was handed in. Second: only that pipe's type, no such sentence |
 | **TI7** | **A failure with a good part blames no part.** The scratch duct type's Elbows rule on a part placed nowhere in the model; two ducts whose drop is too short for that elbow; FIT_MEP_JOINTS as a dry run | Refused for the room, nothing kept; the message lists the Elbows rule(s) and their parts and adds NO connector blame and no tail - the part was counted off a trial copy (TI4) and has its 2 duct connectors. A false *0 connector(s)* here means the trial copy was counted before Revit listed its connectors |
 
 **Promotion waits on TI2, TI3, TI4 and TI7 for the two PROVEN cards that went back to DRAFT, and on TI6 for

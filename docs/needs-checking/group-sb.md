@@ -10,6 +10,11 @@
 
 **Tracked as GitHub issue [#1639](https://github.com/Ajmalpshaik/Heron-AI/issues/1639) since 2026-12-03** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
+**Written back 2026-12-27, read on the card files - nothing was run in Revit.** Today:
+`list-project-parameters` PROVEN, version 1. Where this page gives a card named here another status or
+version, that was true when it was written. No check is struck by this: a card's proof is one recorded run,
+and each row asks its own.
+
 **Why:** [row 5b-1448](../fragment-issues/section-5b-rows-1426-1450.md), GitHub issue
 [#929](https://github.com/Ajmalpshaik/Heron-AI/issues/929). On 2026-12-03 the owner said *"what project parameters are
 in this model"* is a modeller's own question, and no tool in the library listed project parameters - the three that

@@ -9,6 +9,12 @@
 
 **Tracked as GitHub issue [#1202](https://github.com/Ajmalpshaik/Heron-AI/issues/1202) since 2026-11-26** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
+**Written back 2026-12-27, read on the card files - nothing was run in Revit.** Today:
+`describe-blank-parameters` PROVEN, version 2; `report-element-dependencies` PROVEN, version 4;
+`report-constraints` DRAFT, version 4; `report-level-elevations` PROVEN, version 8. Where this page gives a
+card named here another status or version, that was true when it was written. No check is struck by this: a
+card's proof is one recorded run, and each row asks its own.
+
 **Why:** the overnight proving run of 2026-11-26 on Revit 2020, a scratch copy of the Revit 2020 MEP sample, failed
 four cards only because their negative leg could never read empty - the shape of issues
 [#1477](https://github.com/Ajmalpshaik/Heron-AI/issues/1477), [#1478](https://github.com/Ajmalpshaik/Heron-AI/issues/1478)

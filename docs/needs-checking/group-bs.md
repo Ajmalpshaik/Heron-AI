@@ -11,6 +11,11 @@
 
 **Tracked as GitHub issue [#976](https://github.com/Ajmalpshaik/Heron-AI/issues/976) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
+**Written back 2026-12-27, read on the card files - nothing was run in Revit.** Today: `set-family-settings`
+PROVEN, version 5; `add-family-shared-parameters` DEPRECATED. Where this page gives a card named here
+another status or version, that was true when it was written. No check is struck by this: a card's proof is
+one recorded run, and each row asks its own.
+
 **The owner's PC, Revit 2024 first, then 2020.** Two new tools, asked for by the owner on 2026-10-01 after the
 family stack was reviewed for gaps: [`set-family-settings`](../../brain/fragments/set-family-settings/fragment.yaml)
 - `SET_FAMILY_SETTINGS`, FRG-DOC-036 - because Group BR's own advice is to make a nested family Work

@@ -11,6 +11,12 @@
 
 **Tracked as GitHub issue [#901](https://github.com/Ajmalpshaik/Heron-AI/issues/901) since 2026-12-01** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
+**Written back 2026-12-27, read on the card files - nothing was run in Revit.** Today: `create-mep-runs`
+PROVEN, version 7; `connect-open-ends` DRAFT, version 2. Where this page gives a card named here another
+status or version, that was true when it was written. No check is struck by this: a card's proof is one
+recorded run, and each row asks its own. A DRAFT is a label and not a gate since
+[D-249](../decisions/D-249.md), so no chat refuses a card for being DRAFT.
+
 **Why:** on 2026-12-01 the owner had Heron build a ducted fan coil unit family on Revit 2020 and test its
 connectors in a scratch project. Each connector test took 4-5 Heron calls where 1-2 would do: a run drawn from
 exactly a connector's point was left unjoined ([row 5b-2114](../fragment-issues/row-5b-2114.md)), joining known

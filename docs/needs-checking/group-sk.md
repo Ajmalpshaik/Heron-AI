@@ -10,6 +10,10 @@
 
 **Tracked as GitHub issue [#899](https://github.com/Ajmalpshaik/Heron-AI/issues/899) since 2026-12-03** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
+**Written back 2026-12-27, read on the card files - nothing was run in Revit.** Today: `close-test-model`
+PROVEN, version 1. Where this page gives a card named here another status or version, that was true when it
+was written. No check is struck by this: a card's proof is one recorded run, and each row asks its own.
+
 **Why:** [D-230](../decisions/D-230.md), the owner's answer on issue [#1063](https://github.com/Ajmalpshaik/Heron-AI/issues/1063)
 (2026-12-03): close-without-saving only for a test model Heron made in this chat, named by the modeller, never the window
 in front, and asked first in Revit's own box like the Delete box ([D-142](../decisions/D-142.md)). Built in a cloud

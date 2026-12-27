@@ -9,6 +9,13 @@
 
 **Tracked as GitHub issue [#907](https://github.com/Ajmalpshaik/Heron-AI/issues/907) since 2026-11-20** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
+**Written back 2026-12-27, read on the card files - nothing was run in Revit.** Today: `arrange-tags`
+PROVEN, version 4; `report-model-dashboard` DRAFT, version 6; `list-linked-models` DRAFT, version 4;
+`reload-links` DRAFT, version 3; `sync-spaces-with-linked-rooms` PROVEN, version 3; `list-categories`
+PROVEN, version 4; `edit-revision-numbering-sequence` PROVEN, version 3. Where this page gives a card named
+here another status or version, that was true when it was written. No check is struck by this: a card's
+proof is one recorded run, and each row asks its own.
+
 **Matched to the recorded proofs, 2026-12-03 (session R4, a cloud session with no Revit; issue #907).** Struck: none. Re-run on the card's current version: OQ1, OQ2 (`arrange-tags` v4), OQ3, OQ4 (`report-model-dashboard` v5), OQ5, OQ6 (`list-linked-models` v3), OQ9, OQ10 (`sync-spaces-with-linked-rooms` v3). Still owed: OQ7, OQ8, OQ11 - OQ14. Five of the seven cards were signed PROVEN on the night runs of 2026-11-24 and 2026-11-26, but each proof ran a general case, not the case its version was raised for (below). Each item below was read against the proof block on its card as `main` holds it; nothing was run again and nothing was signed. An item is struck only where a recorded run on a named model ran its own case, positive and negative, on the release it asks.
 
 **Why:** on 2026-11-19 and 2026-11-20 the owner, Ajmal PS, answered decision rows on

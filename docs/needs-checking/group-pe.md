@@ -9,6 +9,13 @@
 
 **Tracked as GitHub issue [#974](https://github.com/Ajmalpshaik/Heron-AI/issues/974) since 2026-11-21** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
+**Written back 2026-12-27, read on the card files - nothing was run in Revit.** Today: `create-sheets`
+DRAFT, version 7; `apply-view-filter` PROVEN, version 4; `measure-distance` PROVEN, version 3;
+`set-view-filter-categories` PROVEN, version 3; `report-open-documents` DRAFT, version 3;
+`report-connectors` DRAFT, version 6. Where this page gives a card named here another status or version,
+that was true when it was written. No check is struck by this: a card's proof is one recorded run, and each
+row asks its own.
+
 **Why:** one cloud session worked the rows of issues [#935](https://github.com/Ajmalpshaik/Heron-AI/issues/935),
 [#950](https://github.com/Ajmalpshaik/Heron-AI/issues/950), [#935](https://github.com/Ajmalpshaik/Heron-AI/issues/935),
 [#1082](https://github.com/Ajmalpshaik/Heron-AI/issues/1082), [#1112](https://github.com/Ajmalpshaik/Heron-AI/issues/1112)

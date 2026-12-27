@@ -10,6 +10,11 @@
 
 **Tracked as GitHub issue [#901](https://github.com/Ajmalpshaik/Heron-AI/issues/901) since 2026-12-04** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
+**Written back 2026-12-27, read on the card files - nothing was run in Revit.** Today:
+`report-family-connectors` PROVEN, version 3. Where this page gives a card named here another status or
+version, that was true when it was written. No check is struck by this: a card's proof is one recorded run,
+and each row asks its own.
+
 **Why:** in the Family Editor no read printed a connector's Pressure Drop or Loss Coefficient
 ([row 5b-2178](../fragment-issues/row-5b-2178.md), issue [#1826](https://github.com/Ajmalpshaik/Heron-AI/issues/1826)).
 [`report-family-connectors`](../../brain/fragments/report-family-connectors/fragment.yaml) version 3 prints both in each duct

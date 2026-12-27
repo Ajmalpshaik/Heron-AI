@@ -10,6 +10,12 @@
 
 **Tracked as GitHub issue [#996](https://github.com/Ajmalpshaik/Heron-AI/issues/996) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
+**Written back 2026-12-27, read on the card files - nothing was run in Revit.** Today:
+`create-starter-materials` PROVEN, version 5; `set-material-properties` PROVEN, version 5;
+`set-element-material` PROVEN, version 2; `list-materials` DRAFT, version 8. Where this page gives a card
+named here another status or version, that was true when it was written. No check is struck by this: a
+card's proof is one recorded run, and each row asks its own.
+
 **Reconciled against main 2026-12-03 (R3, a cloud session, no Revit; nothing was run).** IA0, IA1, IA2, IA5, IA8 and IA10 are struck: each has a PASS in this file's results tables, Revit 2020, 2026-10-20 and the later re-runs. IA4 was put off by the owner (*leave it about the heater*) and IA7 needs Revit 2026 or 2027.
 
 From [rows 5b-1263 and 5b-1264](../fragment-issues/section-5b-rows-401-425.md). On 2026-10-20, Revit 2020,

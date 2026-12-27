@@ -10,6 +10,11 @@
 
 **Tracked as GitHub issue [#902](https://github.com/Ajmalpshaik/Heron-AI/issues/902) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
+**Written back 2026-12-27, read on the card files - nothing was run in Revit.** Today:
+`set-family-connector-roles` PROVEN, version 11; `report-family-connectors` PROVEN, version 3. Where this
+page gives a card named here another status or version, that was true when it was written. No check is
+struck by this: a card's proof is one recorded run, and each row asks its own.
+
 Tracked as GitHub issue [#901](https://github.com/Ajmalpshaik/Heron-AI/issues/901) since 2026-12-04: check IR20 - tick it there.
 
 Tracked as GitHub issue [#901](https://github.com/Ajmalpshaik/Heron-AI/issues/901) since 2026-12-04: check IR19 - tick it there.

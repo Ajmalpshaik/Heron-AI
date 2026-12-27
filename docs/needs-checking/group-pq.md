@@ -9,6 +9,12 @@
 
 **Tracked as GitHub issue [#994](https://github.com/Ajmalpshaik/Heron-AI/issues/994) since 2026-11-22** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
+**Written back 2026-12-27, read on the card files - nothing was run in Revit.** Today:
+`place-adaptive-points` PROVEN, version 2; `link-family-parameter` DRAFT, version 9; `divide-family-surface`
+PROVEN, version 3; `set-divided-surface-layout` PROVEN, version 2. Where this page gives a card named here
+another status or version, that was true when it was written. No check is struck by this: a card's proof is
+one recorded run, and each row asks its own.
+
 **Why:** the owner is building a twisting fin tower in Revit 2020 and wants its triangle folding-screen
 cladding to become possible the pattern-based way too - a triangle panel on a divided mass surface, folded
 to a tip whose depth follows a family parameter. Heron could host a point ON another point's plane but not

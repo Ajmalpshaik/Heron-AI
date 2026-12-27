@@ -11,6 +11,11 @@
 
 **Tracked as GitHub issue [#976](https://github.com/Ajmalpshaik/Heron-AI/issues/976) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
+**Written back 2026-12-27, read on the card files - nothing was run in Revit.** Today:
+`set-family-plane-reference` PROVEN, version 2; `link-family-form-parameter` DEPRECATED. Where this page
+gives a card named here another status or version, that was true when it was written. No check is struck by
+this: a card's proof is one recorded run, and each row asks its own.
+
 **Card names, checked 2026-12-09 (A6, a cloud audit, no Revit):** BP3 names `create-family-revolution` (now `CREATE_FAMILY_FORMS`), and BP1 and BP2 run `link-family-form-parameter` (now `LINK_FAMILY_PARAMETER`, `forms=`; its job file `tools/jobs/archive/link-family-form-parameter-2026-10-20.yaml` is retired and a dry run refuses it) - each old card is DEPRECATED, merged on 2026-11-01 (its `deprecated:` block names the card that took it). The checks below are still owed, run through the card that took the job.
 
 **The owner's PC, Revit 2024 first, then 2020.** Two new tools, added the same day as Groups BL to BO,
