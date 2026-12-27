@@ -358,6 +358,26 @@ for printed, wanted, shows in [
     case("edit-floor-boundary", "", printed, wanted, "edit-floor-boundary: " + shows)
 
 
+# A reference elevation's mark: a new one's arrow is up the plan.
+for look, wanted, shows in [
+        ("0, 1", "0", "a view that looks up the plan needs no turn"),
+        ("-1, 0", "90", "one that looks left: a quarter turn anti-clockwise"),
+        ("1, 0", "-90", "one that looks right: a quarter turn clockwise"),
+        ("0, -1", "180", "one that looks down the plan: half a turn, never -180"),
+        ("1, 1", "-45", "one that looks along a slope: that slope"),
+        ("0, 0", "none", "one that looks straight down has no way along the plan")]:
+    case("create-reference-view", "", '(arrowTurn(%s) is double t ? Math.Round(t, 6).ToString(inv) : "none")' % look,
+         wanted, "create-reference-view: " + shows)
+for said, wanted, shows in [
+        ("This view cannot be referenced by elevations.\\r\\nParameter name: viewIdToReference",
+         "This view cannot be referenced by elevations", "the name of an argument is left out"),
+        ("This view cannot be referenced by elevations. (Parameter 'viewIdToReference')",
+         "This view cannot be referenced by elevations", "and as Revit 2025 and later write it"),
+        ("the new elevation mark has no free side", "the new elevation mark has no free side",
+         "a sentence without one is passed on whole")]:
+    case("create-reference-view", "", 'plainWords("%s")' % said, wanted, "create-reference-view: " + shows)
+
+
 def program():
     lines = ["using System;", "using System.Collections.Generic;", "using System.Linq;", "using System.Text;",
              "static class Run {", "static System.Globalization.CultureInfo inv = "
@@ -434,6 +454,9 @@ def as_text():
           "a wall along an arc is no longer refused unchecked")
 
     print("REPLACE_MATERIAL (#2187)")
+    held_back("disallow-join", 3)
+    before(code("disallow-join"), "element.GroupId != null", "it is pinned and Revit would not unpin it",
+           "disallow-join: a wall in a group is said to be in a group, not to be pinned")
     card = held_back("replace-material", 6)
     cs = code("replace-material")
     check("- name: refused" in card and "refused = \"leaveOut could not be read as asked: \"" in cs

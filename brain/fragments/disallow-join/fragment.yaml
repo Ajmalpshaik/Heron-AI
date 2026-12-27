@@ -9,9 +9,12 @@ semantic-identity: "disallow the join at a wall end or a beam end, or allow it a
 kind: action
 domain: revit.elements
 capability: DISALLOW_JOIN
-version: 2
+version: 3
 source: OFFICIAL
 risk: MODIFY
+
+# VERSION 3 (2026-12-27) - a wall Revit will not unpin because it is in a group is
+# said to be in a group, not to be pinned. Only the words of the reason changed.
 
 # VERSION 2 (2026-12-26) - An end word it does not know is refused; version 1
 # took any other word as both ends. Empty and "both ends" still mean both.
