@@ -114,7 +114,8 @@ contract:
       absent: 0
     # VERSION 5 (issue #2173). Which ends Revit must NOT join: "all" - every end
     # of every wall; "both" - the run's two outer ends, its corners joining as
-    # they do; "start"; "end". Left out, Revit joins as it does by itself.
+    # they do; "start"; "end". Left out or "none", Revit joins as it does by itself.
+    # Where the wall at the end asked for was not built, the answer says so.
     - name: noJoinAt
       type: string
       source: request

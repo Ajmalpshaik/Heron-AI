@@ -194,6 +194,7 @@ for (var i = 0; problem == null && i < through.Count; i++)
 var closed = (noJoinAt ?? "").Trim().ToLowerInvariant();
 if (closed == "all ends" || closed == "every end") closed = "all";
 if (closed == "both ends") closed = "both";
+if (closed == "none") closed = "";
 if (problem == null && closed != "" && closed != "all" && closed != "both" && closed != "start" && closed != "end")
     problem = "noJoinAt is \"all\" (every end of every wall), \"both\" (the two outer ends of the run), "
             + "\"start\" or \"end\" - \"" + noJoinAt.Trim() + "\" is none of them. Leave it out to let Revit "
@@ -203,8 +204,14 @@ Func<int, int, int, bool> closedAt = (piece, pieces, end) =>
     closed == "all"
     || (end == 0 && piece == 0 && (closed == "both" || closed == "start"))
     || (end == 1 && piece == pieces - 1 && (closed == "both" || closed == "end"));
+// The run's outer end or ends asked for whose own wall is not among the ones
+// built, or "". The next wall's end is another place and is not closed for it.
+Func<ICollection<int>, int, string> endsNotThere = (built, pieces) => string.Join(" and ", new[] {
+    (closed == "both" || closed == "start") && !built.Contains(0) ? "start" : "",
+    (closed == "both" || closed == "end") && !built.Contains(pieces - 1) ? "end" : "" }.Where(e => e != ""));
 // ---- RUN ALONE: end
 var endsClosed = 0;
+var builtPieces = new HashSet<int>();
 
 // ---- the walls ---------------------------------------------------------------
 
@@ -296,6 +303,7 @@ else
             {
                 endsClosed += closedHere;
                 created.Add(wall);
+                builtPieces.Add(i);
                 if (m != null) curved++;
                 var read = wall.get_Parameter(BuiltInParameter.WALL_BASE_OFFSET);
                 if (read != null) offsetsReadMm.Add(Math.Round(read.AsDouble() * MillimetresPerFoot, 1));
@@ -329,6 +337,10 @@ else
             closed == "all" ? "every end of every wall"
                 : closed == "both" ? "the two outer ends of the run"
                 : "the run's " + closed));
+    var notThere = endsNotThere(builtPieces, corners.Count - 1);
+    if (created.Count > 0 && notThere != "")
+        findings.Add("The run's " + notThere + " was asked not to join, and the wall there was NOT built, so nothing is "
+            + "closed there. Where the run begins or stops now, Revit joins as it does by itself");
 
     // Said only when it is not version 2's answer - an offset asked for, or a
     // wall whose Base Offset did not read back as the one asked.
