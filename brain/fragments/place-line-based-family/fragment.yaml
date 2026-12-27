@@ -9,16 +9,23 @@ semantic-identity: "put a beam or a brace along each of these lines"
 kind: action
 domain: revit.elements
 capability: PLACE_LINE_BASED_FAMILY
-version: 2
+version: 3
 source: OFFICIAL
 risk: MODIFY
 
 # VERSION 2 (2026-12-26) - A line that took no family says why, by its number;
 # version 1 gave the count alone (row 5b-2341). What is placed is unchanged.
+# VERSION 3 (2026-12-27, row 5b-2468) - a family that is line-based and not
+# structural goes along the line on the level, and a line-based detail item in
+# the view named (`view`, new); structuralType is asked only for framing. A type
+# of another kind is refused before anything is changed, and a call that places
+# nothing is rolled back whole. A beam, a brace or a column is placed as before.
+# NOT RUN in Revit.
 
 purpose: >
-  Places a line-based family along each curve given - a beam, a brace, anything
-  whose family is driven by a LINE rather than by a point.
+  Places a line-based family along each curve given - a beam, a brace, a
+  line-based model family on a level, or a line-based detail item in a view -
+  anything whose family is driven by a LINE rather than by a point.
 
   **EVERY OTHER PLACEMENT IN THIS LIBRARY IS POINT-BASED, AND THAT IS THE WHOLE
   REASON THIS EXISTS.** `PLACE_FAMILY_INSTANCES` takes `IList<XYZ>`, which is
@@ -49,12 +56,25 @@ contract:
     - name: curves
       type: IList<Curve>
       source: request
+    # The level the beam, the brace or the line-based family is on. Not needed
+    # for a line-based detail item, which is in a view.
     - name: level
       type: Level
       source: request
+      optional: true
+    # beam, brace or column - for a structural family only. A line-based family
+    # and a line-based detail item take none.
     - name: structuralType
       type: string
       source: request
+      optional: true
+      absent: ""
+    # A line-based DETAIL item only: the plan, section, elevation or drafting
+    # view it is drawn in.
+    - name: view
+      type: View
+      source: request
+      optional: true
   provides:
     - name: placed
       role: result
@@ -63,13 +83,19 @@ contract:
       # Curves nothing could be placed along. Never an instance it placed (D-52).
       role: accounting
       type: int
+    - name: refused
+      # VERSION 3. Why nothing was placed at all, in plain words. Empty when any
+      # was placed, so it is never a thing it found (D-52).
+      role: accounting
+      type: string
     - name: findings
       type: IList<string>
 
 proof-held: >
   the proof below is version 1's and is kept as the record. Version 2 says why a
-  line took no family, so its C# moved. It is DRAFT until one placed and one
-  refused are run in Revit (D-30).
+  line took no family, and version 3 places the two line-based kinds that are not
+  structural, so its C# moved. It is DRAFT until the cases marked NOT RUN in
+  tests/cases.yaml are run in Revit (D-30).
 
 proof:
   date: '2026-10-22'
@@ -101,8 +127,11 @@ tests: tests/
 compatibility-note: >
   `Document.Create.NewFamilyInstance(Curve, FamilySymbol, Level, StructuralType)`
   is present 2020 through 2027 - read off the reference assemblies at both ends
-  on 2026-09-18. No ElementId is built from an int, so 2024's 64-bit ids do not
-  reach this code. Curves arrive in internal FEET, converted at the edge (D-20).
+  on 2026-09-18, and so is `ItemFactoryBase.NewFamilyInstance(Line, FamilySymbol,
+  View)` - read off RevitAPI.xml for 2020 and 2027 on 2026-12-27, for "2D family
+  line based detail symbols" alone. No ElementId is built from an int, so 2024's
+  64-bit ids do not reach this code. Curves arrive in internal FEET, converted at
+  the edge (D-20).
 
 # ROUTING - repeated in PLACE_FAMILY_INSTANCES.
 #
@@ -117,12 +146,17 @@ compatibility-note: >
 #                                     column - point, but
 #                                     structural, which the diffuser one is not
 #   "put a door in this wall"      -> PLACE_HOSTED_FAMILY - it needs a host
+#   "draw insulation along this line in this view" -> here, view named - a
+#                                     line-based DETAIL item (version 3)
+#   "place this detail item here"  -> PLACE_DETAIL_COMPONENTS - at a POINT
 
 utterances:
   - place a beam along this line
   - put beams on these grid lines
   - add the bracing
   - place a line based family
+  - place a line based family along this line
+  - place a line based detail item along this line in this view
   - put a beam from here to here
   - place a beam between two points
   - place a sloped beam from one point to another

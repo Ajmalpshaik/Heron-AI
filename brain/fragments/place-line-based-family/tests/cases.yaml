@@ -12,7 +12,36 @@ positive:
       braces, not beams. Checked in the schedule: if they come back as beams the
       enum is not reaching Revit and the whole fragment is pointless
 
+  - given: >
+      VERSION 3 - a line-based family that is not structural, one line on Level 2,
+      level Level 2, structuralType left out
+    expect: >
+      placed 1 "along its line on 'Level 2'", its ends read back within 1 mm, and
+      Revit's own Properties giving the length of the line. A line given at height
+      0 is placed at Level 2's height and the finding says so. NOT RUN
+
+  - given: >
+      VERSION 3 - a line-based detail item, one line, view a plan, then a section
+    expect: >
+      placed 1 in the view, there and in no other view, its ends read back within
+      1 mm as seen in the view. NOT RUN
+
 negative:
+  - given: >
+      VERSION 3 - a point-placed family type never used in the project, with
+      structuralType beam, and again with it left out
+    expect: >
+      outcome REFUSED with 0 modified, naming PLACE_FAMILY_INSTANCES; the type is
+      not activated. Version 2 activated it and sent it to Revit. NOT RUN
+
+  - given: VERSION 3 - a line-based detail item with no view, and with a 3D view
+    expect: refused by name, 0 modified. NOT RUN
+
+  - given: VERSION 3 - a line-based family, a line rising from 0 to 1000
+    expect: >
+      outcome REFUSED with 0 modified, "Line 1: it rises from 0 to 1000 mm ...".
+      NOT RUN
+
   - given: an empty list of curves
     expect: nothing placed, nothing thrown, and a finding saying there were no lines
 
@@ -23,8 +52,8 @@ negative:
 
   - given: a family type that is point-based, not line-based
     expect: >
-      counted in `failed` rather than throwing the whole run away. Revit refuses
-      the curve overload for a point-based family and that refusal is per curve
+      refused by name before anything is changed, since version 3. Versions 1 and
+      2 sent it to Revit, whose refusal was counted in `failed`, one per curve
 
   - given: >
       VERSION 2 (row 5b-2341) - three lines, the second one Revit cannot place this
