@@ -6,7 +6,7 @@
 > reads it back into the register for every tool that reads the register, so a row here is seen
 > exactly as it was seen there.
 
-## Group TO - input traps and a filled region type list from the title block session: LIST_FILLED_REGION_TYPES, EDIT_REVISION, EDIT_TEXT_VALUES, SET_FAMILY_FORMULA, DUPLICATE_TYPE, CREATE_TEXT_NOTE - BUILT, NOT RUN IN REVIT (2026-12-20)
+## Group TO - input traps and a filled region type list from the title block session: LIST_FILLED_REGION_TYPES, EDIT_REVISION, EDIT_TEXT_VALUES, SET_FAMILY_FORMULA, DUPLICATE_TYPE, CREATE_TEXT_NOTE - PARTLY RUN ON REVIT 2024 (2026-12-20 to 2026-12-27)
 
 **Tracked as GitHub issue [#2099](https://github.com/Ajmalpshaik/Heron-AI/issues/2099) since 2026-12-20** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
@@ -34,9 +34,9 @@ or Discard (D-246); roll back unless said.
 
 | ID | Do this | Pass looks like |
 |---|---|---|
-| **TO1** | (A) `LIST_FILLED_REGION_TYPES`, typeName left out; then in (C), then typeName `Solid Black` in (C) | (A) lists *Filled region 1* with foreground, colour, `filled` and `used by 0 region(s)`; (C) lists *Solid Black* with `(solid fill)` and RGB 0-0-0; nothing changed in either |
+| ~~**TO1**~~ | (A) `LIST_FILLED_REGION_TYPES`, typeName left out; then in (C), then typeName `Solid Black` in (C) | (A) lists *Filled region 1* with foreground, colour, `filled` and `used by 0 region(s)`; (C) lists *Solid Black* with `(solid fill)` and RGB 0-0-0; nothing changed in either |
 | **TO1n** | **Negative:** (A) typeName `Solid Black` | Refused, naming *Filled region 1* as what the family holds; typeCount 0 |
-| **TO2** | (C) `EDIT_REVISION` on one not-issued revision with only `revisionDate=15-Dec-2026`, the other seven values **left out** | Not refused as values the caller supplies; the date changes, every other column as it was; `changed` names the date only |
+| ~~**TO2**~~ | (C) `EDIT_REVISION` on one not-issued revision with only `revisionDate=15-Dec-2026`, the other seven values **left out** | Not refused as values the caller supplies; the date changes, every other column as it was; `changed` names the date only |
 | **TO2n** | **Negative:** the same with `description=<blank>` | That one column written empty, the rest left alone |
 | **TO3** | (B) `EDIT_TEXT_VALUES` field `Text`, mode `set`, `text=NEW WORDING`, `replacement` **left out**, on one text note | Not refused; the note reads *NEW WORDING*; also mode `prefix` with `replacement` left out |
 | **TO3n** | **Negative:** mode `replace`, `text=DETAIL`, `replacement` left out; then `replacement=` typed empty, then `replacement=(nothing)` | The first two REFUSED, saying to type the replacement or write (nothing); NOTHING changed. The third deletes the matches |
@@ -92,3 +92,16 @@ Raw: `to3n-r2.txt`, `to5-r2.txt`, `to6-r2.txt` in the same folder.
 | TO6n (section leg) | PASS | "Section 1", `at="1000,500"`: refused "in a Section view the third number is the height the note sits at"; `at="1000,500,3000"` placed, read back x 1000, y 500, z 3000. The detail-from-section leg was not run |
 
 **Still owed:** TO6n detail-view leg, TO7 on Revit 2020.
+
+### Run on Revit 2024, 2026-12-27
+
+Cards from main `dba1e2284`, on a new scratch model that was not saved as proof of anything; not workshared. Run by the session that had Revit open and
+reported to the one that wrote this page, which had none. A row not named here did not run.
+
+| ID | Result | Left |
+|---|---|---|
+| TO1 | **PASS** in a project; the family half passed on 2026-12-20, above | - |
+| TO2 | **PASS** in a project | - |
+| TO5 | **Part, PASS** in a project | `Filled region: Solid Black`, the family and the type together |
+
+Nothing here signs or promotes anything.

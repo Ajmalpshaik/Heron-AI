@@ -7,13 +7,13 @@
 > exactly as it was seen there. Written by
 > [`tools/split-needs-checking.py`](../../tools/split-needs-checking.py).
 
-## Group TU - tools that could have lost work: files, whole-model settings and half-made changes - BUILT, NOT RUN IN REVIT (2026-12-22)
+## Group TU - tools that could have lost work: files, whole-model settings and half-made changes - PARTLY RUN ON REVIT 2024 (2026-12-27)
 
 **Tracked as GitHub issue [#2128](https://github.com/Ajmalpshaik/Heron-AI/issues/2128) since 2026-12-22** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 **Why:** these tools could close a model without saving it, write over a file, turn a setting back on every category, or leave half a change behind a refusal. Found by reading; each now refuses or puts things back. They come first among the tools.
 
-**What has been checked, and where:** without Revit only, in cloud sessions: every changed tool compiles for each Revit release it claims, and the test suites that name it ran. **Never run in a Revit, and nothing here is a proof.**
+**What has been checked, and where:** without Revit only, in cloud sessions: every changed tool compiles for each Revit release it claims, and the test suites that name it ran. **What ran in Revit since is in the results below, and nothing here is a proof.**
 
 **Where:** Ajmal PS's PC, on a scratch copy or a sample model - never a working model. Revit 2024 unless a row names another release.
 
@@ -25,17 +25,37 @@
 | **TU2** | `UPGRADE_FAMILY_FILES` version 2 (Publish): two family files of the same name in two folders, and one of them also in the destination | One is upgraded; the other, and the original in the destination, are left and named. **Positive:** two different names - both upgraded |
 | **TU3** | `ADD_PROJECT_PARAMETER` version 4 (Admin): a parameter bound as INSTANCE to Walls; ask for it as TYPE on Doors | Refused, and Walls still has it as instance. **Positive:** as instance on Doors - added, Walls unchanged |
 | **TU4** | The five transfer tools (line styles, materials, project parameters - Admin, view filters, views), and `TRANSFER_OBJECT_STYLES_BETWEEN_DOCUMENTS` version 3: two open projects with like names, one of them also linked | Part of the name alone is refused and names both; the full name copies from the right one; the linked model is never the source. Object styles: a category that is Solid in the source and dashed here ends Solid |
-| **TU5** | `REMOVE_VIEW_FILTER` version 2: a filter used only by a view template | It is not deleted; the template is named. **Positive:** a filter on one plain view is removed |
+| ~~**TU5**~~ | `REMOVE_VIEW_FILTER` version 2: a filter used only by a view template | It is not deleted; the template is named. **Positive:** a filter on one plain view is removed |
 | **TU6** | `SET_VIEW_WORKSET_VISIBILITY` version 3, workshared copy: a mistyped workset name with *hide the others* | Refused, nothing hidden. **Positive:** the right name - only that workset shows |
-| **TU7** | `SET_MEP_INSULATION` version 3: an insulated duct and an insulation type Revit refuses for it | The old insulation is still there and the refusal is said. **Positive:** a type it takes - replaced |
+| ~~**TU7**~~ | `SET_MEP_INSULATION` version 3: an insulated duct and an insulation type Revit refuses for it | The old insulation is still there and the refusal is said. **Positive:** a type it takes - replaced |
 | **TU8** | `FILLET_LINES` version 2: a radius too big for two lines | Refused and both lines as they were. **Positive:** two detail lines in a named style - filleted, still detail lines, same style |
 | **TU9** | `SET_VIEW_CROP` version 3: an uncropped plan and a crop shape Revit refuses | The plan is still uncropped. **Positive:** a rectangle crops it |
 | **TU10** | `SET_SCHEDULE_SORT_GROUP` version 3: a sorted schedule, ask for five sort fields | Refused, and its own sort is as it was. **Positive:** two fields - sorted by both |
 | **TU11** | `SET_PRINT_SETTINGS` version 2: only list the paper sizes, looking at the Print dialog before and after; then save under a name already taken | The dialog is the same; the taken name is refused before anything changes. **Positive:** A3 landscape under a new name - saved |
 | **TU12** | `COPY_ROUTING_PREFERENCES` version 2: copy between two pipe types; then from a type holding a fitting the target refuses | Both dialogs match; in the second, the target's own rules are as they were and the refusal is named |
 | **TU13** | `CREATE_BEAM_SYSTEM`, `CREATE_PROPERTY_LINE` (Revit 2027), `CREATE_PIPE_SEGMENT`, `PLACE_ACCESSORY_ON_RUN`, all version 2 or later: ask each for something Revit refuses (a spacing of 0; a start at *99000000000,0*; sizes *hello* with a new schedule name; an upright alarm check valve on a LEVEL pipe) | Nothing stays: no beam system, no line, no new schedule in Pipe Settings, and the pipe is not cut. **Positive:** a good value for each, and the valve on a riser drawn up and one drawn down |
-| **TU14** | `LINK_FILES` version 4: a Revit file that shares no coordinates, linked *by shared coordinates*, then origin to origin | The first is refused and leaves nothing in Manage Links; the second links |
+| ~~**TU14**~~ | `LINK_FILES` version 4: a Revit file that shares no coordinates, linked *by shared coordinates*, then origin to origin | The first is refused and leaves nothing in Manage Links; the second links |
 | **TU15** | `EDIT_TOPOSOLID` version 4, Revit 2025: an excavation that does not touch the ground | 0 edited, and it says it cannot cut it. **Positive:** one that does - cut |
 | **TU16** | `OFFSET_LINE_CHAIN` version 2 and `SHOW_ANALYSIS_HEATMAP` version 2: an offset Revit refuses; a 3D view whose template holds the display style | No stray line is left; the heat map says why nothing shows and where to set it. **Positive:** one good run of each |
+| **TU17** | A file already in the folder ([row 5b-2420](../fragment-issues/row-5b-2420.md)). `UPGRADE_FAMILY_FILES` version 3 (Publish): two family files, and a destination that already holds another file named as the first; then the same with `overwrite=true`. `EXPORT_FAMILIES` version 4 (Publish): one family into a folder, the same again, then with `overwrite=true` | The file already there is left as it was, no numbered backup beside it, and it is named with what to do; the other family is done. **With `overwrite=true`:** replaced, and the reply names what was replaced |
+
+### Run on Revit 2024, 2026-12-27
+
+Cards from main `dba1e2284`, on a new scratch model that was not saved as proof of anything; not workshared. Run by the session that had Revit open and
+reported to the one that wrote this page, which had none. A row not named here did not run.
+
+| ID | Result | Left |
+|---|---|---|
+| TU2 | **Part, and one half FAILED.** Two sources of one name: one upgraded, the other left and named. Two different names: both upgraded, 21 seconds for a 2011 family. **FAILED:** another file of that name already in the destination was replaced and the reply did not say so: repaired as version 3, TU17 | a source file that itself stands in the destination |
+| TU5 | **PASS.** On a view template too: not deleted, the template named. On one plain view: removed. On no other view: deleted from the project | - |
+| TU7 | **PASS** | - |
+| TU8 | **Part, PASS.** Radius 9000 REFUSED with the reason; 300 filleted | the line style named and read back |
+| TU9 | **Part, PASS.** Cropped round elements. A typed shape is version 4: UG20 in [Group UG](group-ug.md) | an uncropped plan and a shape Revit refuses |
+| TU10 | **Part, PASS.** Two fields: sorted by both. Five fields: refused because one is no column of it, its own sort kept | five that are all columns |
+| TU11 | **Part, PASS.** Listed; A3 landscape saved; the same name again REFUSED | the Print dialog, before and after |
+| TU12 | **Part, PASS**, the first half | a fitting the target refuses |
+| TU13 | **Part, PASS.** Beam spacing 0 REFUSED, 1000 made 3 beams. Pipe sizes *hello*: nothing created; a good one, 18 sizes | the property line (Revit 2027); the valve on a pipe |
+| TU14 | **PASS**, on a scratch copy of one of Autodesk's samples. By shared coordinates: REFUSED with Revit's reason, nothing left. Origin to origin: linked and read back | - |
+| TU16 | **Part, PASS.** An offset of 300 read back; 0 REFUSED | the heat map |
 
 Nothing here signs or promotes anything.

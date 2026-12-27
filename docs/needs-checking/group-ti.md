@@ -41,7 +41,7 @@ The cases are in each card's `tests/cases.yaml`.
 
 | ID | Do this | Pass looks like |
 |---|---|---|
-| **TI1** | **revit_change refuses ACTIVATE_DOCUMENT.** In a chat: `revit_change` `ACTIVATE_DOCUMENT` with the path of an open family. Then the same through `revit_show` | `revit_change`: REFUSED before anything is sent, naming OpenAndActivateDocument and revit_show (no job in the run log). `revit_show`: the family comes forward. (While ACTIVATE_DOCUMENT is DRAFT, revit_change refuses it as unproven first - that refusal names revit_show too.) |
+| ~~**TI1**~~ | **revit_change refuses ACTIVATE_DOCUMENT.** In a chat: `revit_change` `ACTIVATE_DOCUMENT` with the path of an open family. Then the same through `revit_show` | `revit_change`: REFUSED before anything is sent, naming OpenAndActivateDocument and revit_show (no job in the run log). `revit_show`: the family comes forward. (While ACTIVATE_DOCUMENT is DRAFT, revit_change refuses it as unproven first - that refusal names revit_show too.) |
 | **TI2** | **SET_ROUTING_PREFERENCE warns, and keeps.** On the project's pipe type, `try-once` mode swap, group Unions, partName *Heron TI NoConnectors* (Family: Type). Then the same with *M_Coupling - Generic*, placed nowhere in the model first, so its count comes off a trial copy | First: the swap reads back as asked, and the SECOND finding is a WARNING - 0 pipe connector(s), a Unions part needs 2 - and the swap is kept. Second: no warning. Revit's Routing Preferences dialog shows each part |
 | **TI3** | **FIT_MEP_JOINTS names the part.** With the Unions row on *Heron TI NoConnectors*, FIT_MEP_JOINTS on the two in-line pipes, as a dry run. Then with *M_Coupling - Generic* back in the row. Then with the Unions row emptied (SET_ROUTING_PREFERENCE mode remove) | First: refused, nothing kept, the message names the type's Unions rule 0 and *Heron TI NoConnectors* with 0 pipe connector(s), a union needs 2, and says Revit cannot insert such a part. Second: the union FITS. Third: says the type has NO Unions rule. No trial copy left in the model after any of them |
 | **TI4** | **The trial copy.** In TI2 and TI3 the part is placed nowhere in the model first, so its connectors are read off a trial copy | Read the model's element count before and after each (COUNT_ELEMENTS on Pipe Fittings): unchanged after TI2's swap except the rule; TI3 rolled back whole. If a trial copy could not be placed, the message names the part's rule with no count - say which happened |
@@ -101,3 +101,14 @@ refusal is in the record; `python brain/heron_validate.py draft fit-mep-joints -
 
 `validate fit-mep-joints --write --setup create-mep-runs --keep-chain`: positive, a 300x300 corner (0,20000 -> 4000,20000 -> 4000,24000 at z 3000) -> fitted 1, one elbow, 2 free ends, refused null. Negative, one straight run -> fitted 0, refused "one run was given and neither of its ends meets anything". Draft made (gap: no second route). **Waits for the owner's accept.**
 **Too-short drop - RECORDED 2026-12-21 (corrected).** The same setup with a 100 mm drop (4000,40000,3000 -> 4000,40000,2900): Revit refused it - "The duct/pipe has been modified to be in the opposite direction causing the connections to be invalid." (1 element) - and Heron rolled the whole job back with that sentence (`operation_failed`), in seconds. An earlier note here said the run hung 10+ minutes: **that was wrong.** The add-in log shows the job ended at 09:56:18Z; what waited was `validate`'s own "press Enter" prompt for a negative leg nobody gave, in a shell with no keyboard. Fixed in the client the same day (`_prompt` raises EOFError when standard input is not a terminal; tests/test_prompt_no_keyboard.py).
+
+### Run on Revit 2024, 2026-12-27
+
+Cards from main `dba1e2284`, on a new scratch model that was not saved as proof of anything; not workshared. Run by the session that had Revit open and
+reported to the one that wrote this page, which had none. A row not named here did not run.
+
+| ID | Result | Left |
+|---|---|---|
+| TI1 | **PASS.** `revit_change` refused ACTIVATE_DOCUMENT before anything was sent and named `revit_show`; `revit_show` brought the file to the front | - |
+
+Nothing here signs or promotes anything.

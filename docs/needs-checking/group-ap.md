@@ -68,3 +68,14 @@ in Revit through the chat. Ask to Keep **on**, on a scratch copy only; where a r
 | AP11 | Arrange as the row says (Fire Rating in a link; Space Type and Angle in the host). Then each reader in `READERS` of `tests/test_same_name_guard.py` on its own 5b-203 case in its `tests/cases.yaml`, `includeLinks` true where it takes it | each answer | doubled Fire Rating reads `NOT READ - N parameters share that name`; doubled Space Type or Angle null with a finding naming the element; the two selects count it in `ambiguous` and match nothing | **a value read from either parameter** |
 
 **Not in this group, because not built:** everything in [31 research](../31-research.md) §5.
+
+### Run on Revit 2024, 2026-12-27
+
+Cards from main `dba1e2284`, on a new scratch model that was not saved as proof of anything; not workshared. Run by the session that had Revit open and
+reported to the one that wrote this page, which had none. A row not named here did not run.
+
+| ID | Result | Left |
+|---|---|---|
+| AP2 | **Part, PASS.** Hip and gable at 30. Pitch 0, pitch 100, *mansard* and a wall: each REFUSED | a roof drawn by hand; a side in two pieces; a square; an extrusion roof; the second route |
+
+Nothing here signs or promotes anything.

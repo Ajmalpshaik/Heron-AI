@@ -28,8 +28,8 @@ connected, and `< /dev/null` on every line.
 | # | Run | Look for |
 |---|---|---|
 | ~~**DU1**~~ | The signature, on the owner's word only, from a checkout holding this code (the main checkout once… — [full row removed 2026-11-24 - in git history](../needs-checking-archive/README.md) | the draft's fingerprint is the card's (python brain/heron_fragment.py --show… |
-| **DU2** | **Revit 2024**, a duplicated FLOOR type of three or more layers: `layerIndex` -1, `layerFunction` "Finish 1", `material` a name the project holds | the finish layer - not layer 0 unless it is the top - holding the material, read back by `REPORT_COMPOUND_STRUCTURE` (its lines count from 1) **Proof read 2026-12-03 (R3, a cloud session, no Revit) - RE-RUN ON VERSION 3.** `SET_COMPOUND_LAYER_WIDTH` moved on since this check was written. It went from version 2 to version 3 and is PROVEN there (2026-11-07); a layer given a material and a function was not part of that proof. |
-| **DU3** | A type with two layers of one function, `layerIndex` -1 and that function; and a curtain wall type | the first refused naming both numbers; the second refused as having no layers. Nothing changed in either **Proof read 2026-12-03 (R3, a cloud session, no Revit) - RE-RUN ON VERSION 3.** `SET_COMPOUND_LAYER_WIDTH` moved on since this check was written. It went from version 2 to version 3 and is PROVEN there (2026-11-07); a layer given a material and a function was not part of that proof. |
+| ~~**DU2**~~ | **Revit 2024**, a duplicated FLOOR type of three or more layers: `layerIndex` -1, `layerFunction` "Finish 1", `material` a name the project holds | the finish layer - not layer 0 unless it is the top - holding the material, read back by `REPORT_COMPOUND_STRUCTURE` (its lines count from 1) **Proof read 2026-12-03 (R3, a cloud session, no Revit) - RE-RUN ON VERSION 3.** `SET_COMPOUND_LAYER_WIDTH` moved on since this check was written. It went from version 2 to version 3 and is PROVEN there (2026-11-07); a layer given a material and a function was not part of that proof. |
+| ~~**DU3**~~ | A type with two layers of one function, `layerIndex` -1 and that function; and a curtain wall type | the first refused naming both numbers; the second refused as having no layers. Nothing changed in either **Proof read 2026-12-03 (R3, a cloud session, no Revit) - RE-RUN ON VERSION 3.** `SET_COMPOUND_LAYER_WIDTH` moved on since this check was written. It went from version 2 to version 3 and is PROVEN there (2026-11-07); a layer given a material and a function was not part of that proof. |
 | **DU4** | A duplicated type with walls placed, then a material changed | the finding counts the walls placed, and every one of them shows the new material in a shaded view - it is a TYPE change **Proof read 2026-12-03 (R3, a cloud session, no Revit) - RE-RUN ON VERSION 3.** `SET_COMPOUND_LAYER_WIDTH` moved on since this check was written. It went from version 2 to version 3 and is PROVEN there (2026-11-07); a layer given a material and a function was not part of that proof. |
 | **DU5** | The same layer edited by hand in Edit Assembly on a second copy of the type | both copies read the same in `REPORT_COMPOUND_STRUCTURE` - the second route D-30 asks for where one exists **Proof read 2026-12-03 (R3, a cloud session, no Revit) - RE-RUN ON VERSION 3.** `SET_COMPOUND_LAYER_WIDTH` moved on since this check was written. It went from version 2 to version 3 and is PROVEN there (2026-11-07); a layer given a material and a function was not part of that proof. |
 | **DU6** | DU2 on **Revit 2027** | the same answers. Compiled on every declared release; what Revit DOES was measured on 2020 only **Proof read 2026-12-03 (R3, a cloud session, no Revit) - RE-RUN ON VERSION 3.** `SET_COMPOUND_LAYER_WIDTH` moved on since this check was written. It went from version 2 to version 3 and is PROVEN there (2026-11-07); a layer given a material and a function was not part of that proof. |
@@ -49,3 +49,18 @@ make the two floor types. Ask to Keep **on**, on a scratch copy only.
 | DU4 | A duplicated wall type with walls placed: *"Set layer 1 of wall type <name> to <material>."* - **Keep** | the answer; a shaded 3D view | the finding counts the walls placed; every one shows the new material - it is a TYPE change | a placed wall not changed, or the count wrong |
 | DU5 | Duplicate the DU2 type again and set the same layer by hand in Edit Assembly. *"Report the compound structure of <first copy> and <second copy>."* | the two reports | both read the same - the second route | any difference |
 | DU6 | Revit 2027: `python tools/batch-prove.py tools/jobs/du-ready-revit2027-2026-12-09.yaml --release 2027 --session <pid>`, then `python brain/heron_validate.py review set-compound-layer-width@2027` | the report | `PASS`: positive the Finish 1 layer (not layer 0) given Glass; negative refused naming both Finish 1 layers | any other verdict |
+
+### Run on Revit 2024, 2026-12-27
+
+Cards from main `dba1e2284`, on a new scratch model that was not saved as proof of anything; not workshared. Run by the session that had Revit open and
+reported to the one that wrote this page, which had none. A row not named here did not run.
+
+| ID | Result | Left |
+|---|---|---|
+| DU2 | **PASS** | - |
+| DU3 | **PASS.** Three Finish 2 layers: REFUSED naming 0, 2 and 3. A curtain wall: REFUSED as having no layers | - |
+| DU4 | **Part, PASS.** The count was said, 1 placed | the wall in a shaded view |
+
+Changing a layer's function did not run.
+
+Nothing here signs or promotes anything.
