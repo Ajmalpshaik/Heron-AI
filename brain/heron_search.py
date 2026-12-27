@@ -89,6 +89,64 @@ def normalise(text):
     return re.sub(r"\s+", " ", (text or "").strip().lower()).rstrip(".!?")
 
 
+# Text between a pair of quote marks. A mark straight after a letter or a digit
+# opens nothing, so 12" x 8" is two sizes in inches, 10' long is in feet, and
+# the apostrophe in "the architect's link" is an apostrophe.
+_QUOTED = re.compile(
+    r'''(?<![\w"])"([^"]*)"(?!\w)'''
+    r'''|\u201c([^\u201d]*)\u201d'''
+    r'''|\u2018([^\u2019]*)\u2019(?!\w)'''
+    r'''|(?<![\w'])'([^']+)'(?!\w)''')
+
+
+def _on_a_card(store, name):
+    """Whether some card writes this name - these words, these capitals."""
+    words = _FTS_UNSAFE.sub(" ", name).split()
+    if not words or not name[:1].isupper():
+        return False
+    spelt = re.compile(r"(?<!\w)%s(?!\w)" % r"\s+".join(
+        re.escape(part) for part in name.split()))
+    rows = store.execute(
+        "SELECT * FROM fragment_text WHERE fragment_text MATCH ?",
+        ('"%s"' % " ".join(words),))
+    return any(spelt.search(str(value)) for row in rows for value in tuple(row))
+
+
+def without_quoted(store, text):
+    """(the sentence the two searches read, what was left out of it).
+
+    WHAT A MODELLER PUTS IN QUOTES IS A NAME OR A NOTE OF HIS OWN, and it says
+    nothing about which tool he wants: "is there a view called 'Delete Later'"
+    was answered with DELETE_ELEMENTS, and "select the ducts whose Comments say
+    'remove insulation'" with the tool that removes it. So the quoted words are
+    left out of the ranking, and only of the ranking: a phrase a card declares,
+    and a tool's own name, are matched on the whole sentence before this runs.
+
+    A NAME A CARD WRITES STAYS. Revit's own words are quoted too - untick "Room
+    Bounding", the "Base Offset" of these walls - and those do say the job. It
+    must start with a capital and be written the same on the card, which tells
+    "Room Bounding" from a comment that happens to read "remove insulation".
+
+    This is spelling, not meaning: nothing here decides what was asked for
+    (D-01). A sentence that is ONLY quoted text is read whole, as before.
+    """
+    text = text or ""
+    dropped = []
+
+    def judge(match):
+        name = next(g for g in match.groups() if g is not None).strip()
+        if _on_a_card(store, name):
+            return match.group(0)
+        if name:
+            dropped.append(name)
+        return " "
+
+    kept = _QUOTED.sub(judge, text)
+    if not dropped or not _FTS_UNSAFE.sub(" ", kept).split():
+        return text, []
+    return re.sub(r"\s+", " ", kept).strip(), dropped
+
+
 def _fts_query(text):
     """A user's sentence, as something FTS5 will accept.
 
