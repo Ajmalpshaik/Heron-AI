@@ -23,7 +23,10 @@ risk: MODIFY
 #                         boundary does not. Its input - two things, no point, no
 #                         length - would have to change for every call.
 #   MOVE_ELEMENTS         moves the whole wall.
-#   SET_WALL_CONSTRAINTS  a wall's base and top, never its length in plan.
+#   SET_ELEMENT_LEVEL     a wall's base and top, never its length in plan.
+#
+# A CURTAIN WALL IS LEFT OUT: its grid lines, panels and curtain doors change with
+# its length, and nothing here reads them back, so a loss would go unsaid.
 #
 # WHAT IT IS NOT: only walls. Ducts, pipes, trays, conduits, beams and lines are
 # left out by name - a rewritten run curve has been seen to delete the takeoffs
@@ -37,8 +40,8 @@ purpose: >
   many are trimmed, extended or stretched to.
 
   Left out by name, and the rest done: one that is pinned, in a group, held by
-  another user, in a design option not being edited, part of a stacked wall, or
-  with an edited profile; one whose line never meets the boundary; and one that
+  another user, in a design option not being edited, part of a stacked wall, a
+  curtain type, or with an edited profile; one whose line never meets the boundary; and one that
   would lose an insert by getting shorter.
 
   Both ends, everything set in it, and what it is joined to are read back after

@@ -39,6 +39,10 @@ negative:
     expect: moved 1; the parallel one in leftOut, "its line never meets"
   - given: the wall pinned; and in a group; and with an edited profile; and held by another user
     expect: moved 0 each time, each named with its own reason
+  - given: a curtain wall, newLength "+500"
+    expect: moved 0, saying its grid lines, panels and doors are not checked here
+  - given: the wall with a switch hung on it 3800 from its start, newLength "3500"
+    expect: moved 0, the switch named with its id
   - given: a duct selected
     expect: moved 0, saying it is not a wall
   - given: two walls joined in an L, the free end of one moved

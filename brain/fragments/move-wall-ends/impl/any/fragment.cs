@@ -323,6 +323,16 @@ var lines = new List<string>();
 var outs = new List<string>();
 if (refused.Length == 0)
 {
+    // WHAT HANGS ON A WALL WITHOUT CUTTING IT - a switch, a basin, a cabinet.
+    // FindInserts gives what is set IN a wall, so these are looked up by host.
+    var hungOn = new Dictionary<ElementId, List<ElementId>>();
+    foreach (FamilyInstance instance in new FilteredElementCollector(doc).OfClass(typeof(FamilyInstance)))
+    {
+        if (!(instance.Host is Wall)) continue;
+        List<ElementId> hung;
+        if (!hungOn.TryGetValue(instance.Host.Id, out hung)) hungOn[instance.Host.Id] = hung = new List<ElementId>();
+        hung.Add(instance.Id);
+    }
     foreach (var element in walls)
     {
         var wall = element as Wall;
@@ -353,6 +363,10 @@ if (refused.Length == 0)
             location = wall.Location as LocationCurve;
             path = location == null ? null : pathOf(location.Curve);
             if (path == null) why = "it does not follow a straight line or an arc, so its end cannot be moved along it";
+            // Its grid lines, panels and curtain doors change with its length, and nothing
+            // below reads them back - so it is said, and not done half seen.
+            else if (wall.CurtainGrid != null)
+                why = "it is a curtain wall, whose grid lines, panels and doors change with its length and are not checked here. Drag its end in Revit";
             else if (wall.GetDependentElements(new ElementClassFilter(typeof(Sketch))).Count > 0)
                 why = "its profile was edited, so its sketch decides its ends and not its line. Use Edit Profile";
         }
@@ -477,7 +491,8 @@ if (refused.Length == 0)
         if (why == null)
         {
             var inTheWay = new List<string>();
-            foreach (var id in wall.FindInserts(true, false, true, true))
+            var hangs = hungOn.ContainsKey(wall.Id) ? hungOn[wall.Id] : new List<ElementId>();
+            foreach (var id in wall.FindInserts(true, false, true, true).Concat(hangs).Distinct())
             {
                 var insert = doc.GetElement(id);
                 var reach = insert == null ? null : reachOf(insert, path, end == 1);
@@ -548,7 +563,7 @@ if (refused.Length == 0)
                     foreach (var pair in inserts)
                     {
                         var insert = doc.GetElement(pair.Key);
-                        if (insert == null) { why = "the door, window or opening with id " + pair.Key + " in it was lost"; break; }
+                        if (insert == null) { why = "the element with id " + pair.Key + " in or on it was lost"; break; }
                         var reach = pair.Value == null ? null : reachOf(insert, newPath, end == 1);
                         if (reach != null && Math.Abs(reach[2] - pair.Value[2]) > within)
                         {
@@ -593,7 +608,7 @@ if (refused.Length == 0)
         var letGo = oldAtEnd.Where(id => !atEnd.Contains(id)).ToList();
         lines.Add(string.Format("{0}: its {1} went from {2} to {3}, {4} mm long before and {5} now{6}{7}{8}{9}", label,
             end == 0 ? "start" : "end", spot(was), spot(goesTo), mm(length), mm(newRun), edgeNote,
-            inserts.Count == 0 ? "" : ", its " + inserts.Count + " door(s), window(s) or opening(s) where they were",
+            inserts.Count == 0 ? "" : ", its " + inserts.Count + " door(s), window(s), opening(s) and things hung on it where they were",
             atEnd.Count == 0 ? "" : ", joined there to " + string.Join(", ", atEnd),
             letGo.Count == 0 ? "" : ", no longer joined to " + string.Join(", ", letGo)));
     }
