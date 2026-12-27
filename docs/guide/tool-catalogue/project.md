@@ -1353,7 +1353,7 @@ Opens each family, template or project file given, saves it into a destination f
 |---|---|
 | **Kind** | Changes the model and writes files outside it (`PUBLISH`) |
 | **Reached by** | asking in a Claude chat |
-| **You say** | **source files** - a list - comma separated, a name holding a comma in double quotes - "Smith, John", Level 2; one such name alone in two pairs - ""Smith, John""<br>**destination folder** - text<br>**allow project files** - yes or no - true or false<br>**max files** - a whole number - digits only - 250, not 250mm<br>**overwrite** - yes or no - true or false; optional, left out means *false* |
+| **You say** | **source files** - a list - comma separated, a name holding a comma in double quotes - "Smith, John", Level 2; one such name alone in two pairs - ""Smith, John""<br>**destination folder** - text<br>**allow project files** - yes or no - true or false<br>**max files** - a whole number - digits only - 250, not 250mm<br>**overwrite** - yes or no - true or false; optional, left out means *true* |
 | **You get** | upgraded, findings |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | none |

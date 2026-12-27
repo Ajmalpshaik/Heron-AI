@@ -13,9 +13,8 @@ A FILE THAT ALREADY STANDS IN THE FOLDER IS NOT REPLACED WITHOUT A WORD.
 Row 5b-2420. On Revit 2024, 2026-12-27, UPGRADE_FAMILY_FILES version 2 replaced
 a family that already stood in the destination folder and the reply never said a
 file was there. EXPORT_FAMILIES did the same. Both name what they replace now.
-UPGRADE_FAMILY_FILES leaves such a file unless `overwrite` is asked for;
-EXPORT_FAMILIES, which people send from saved commands, replaces it as it always
-did unless `overwrite` is false (Q-140 asks the owner whether that should turn).
+Both replace it as they always did unless `overwrite` is false (Q-140 asks the
+owner whether that should turn).
 
 It reads the C# as text: the save itself needs Revit. What this holds is that the
 folder is asked BEFORE the family is opened, that Revit is told to overwrite only
@@ -52,7 +51,7 @@ def order(text, *wanted):
 
 def main():
     for card, opens, listed, left_out in (
-            ("upgrade-family-files", "opened = app.OpenDocumentFile(", "skipped.Add(", "false"),
+            ("upgrade-family-files", "opened = app.OpenDocumentFile(", "skipped.Add(", "true"),
             ("export-families", "familyDocument = doc.EditFamily(", "refused.Add(", "true")):
         print(card)
         cs, said = read(card, "impl", "any", "fragment.cs"), read(card, "fragment.yaml")

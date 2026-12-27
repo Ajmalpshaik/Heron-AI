@@ -68,10 +68,8 @@ The tools below were run on a scratch model, and what went wrong was put right. 
 - **Draw a reference elevation** points its arrow the way the elevation looks (#2339).
 - **Make an exploded 3D view** takes a wall's doors and windows with it, and names what Revit will not take (#2339).
 - **Set View Crop** takes a shape typed as its corners (#2339).
-- **Upgrade Family Files** leaves a file that is already in the folder, and names it. To replace it say `overwrite=true`; so the same
-  upgrade sent twice into one folder now needs that word (#2351).
-- **Export Families** still replaces a file that is already in the folder, and now names each one it replaced. Say `overwrite=false`
-  to leave them (#2351).
+- **Upgrade Family Files** and **Export Families** still replace a file that is already in the folder, and now name each one they
+  replaced. Say `overwrite=false` to leave them (#2351).
 - **Create Extrusion Roof** refuses a profile that crosses, touches or goes back over itself, naming where. Revit 2024 makes a
   roof from one that crosses (#2357).
 - **Create Edge Sweeps** says REFUSED for a fascia, gutter or slab edge type the project has not got (#2358).

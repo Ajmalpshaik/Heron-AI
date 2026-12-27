@@ -2188,13 +2188,13 @@ No option is recommended here: the session that found this was asked to record t
 
 **Nothing is changed until this is answered.**
 
-### 🔵 Q-140 — Should Export Families leave a file that is already in the folder, unless you ask it to replace it? *(asked 2026-12-27)*
+### 🔵 Q-140 — Should Export Families and Upgrade Family Files leave a file that is already in the folder, unless you ask them to replace it? *(asked 2026-12-27)*
 
 **Tracked as GitHub issue [#2361](https://github.com/Ajmalpshaik/Heron-AI/issues/2361) since 2026-12-27** - the owner answers there.
 
-**Where it comes from.** [Row 5b-2420](../fragment-issues/row-5b-2420.md), [#2351](https://github.com/Ajmalpshaik/Heron-AI/issues/2351): Export Families replaced family files that already stood in the folder and did not say so. Since version 4 it still replaces them, and names every one. Upgrade Family Files, which was not proved and is used less, now leaves such a file and names it.
+**Where it comes from.** [Row 5b-2420](../fragment-issues/row-5b-2420.md), [#2351](https://github.com/Ajmalpshaik/Heron-AI/issues/2351): Export Families and Upgrade Family Files replaced family files that already stood in the folder and did not say so. They still replace them, and now name every one. The question covers both tools.
 
-**The question, in a modeller's words: when you export the families into the same folder a second time, should the new files take the place of the old ones, or should the old ones stay until you say *replace them*?**
+**The question, in a modeller's words: when you export or upgrade families into the same folder a second time, should the new files take the place of the old ones, or should the old ones stay until you say *replace them*?**
 
 - **(a)** **Replace them and name them**, as now. A saved command that refreshes a folder keeps working. A family of the same name that somebody edited in that folder is lost, and the reply names it.
 - **(b)** **Leave them and name them**, until `overwrite=true` is said. Nothing is lost, but a saved command sent again into the same folder saves nothing until that word is added to it.

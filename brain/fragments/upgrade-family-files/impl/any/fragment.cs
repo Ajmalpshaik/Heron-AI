@@ -32,8 +32,9 @@
 // `sourceFiles` - an original. Both are skipped now, naming the other file.
 //
 // VERSION 3 (2026-12-27, seen on Revit 2024) - ANY OTHER FILE OF THAT NAME IN THE
-// DESTINATION was still replaced, and nothing said so. It is left alone now and
-// named, unless `overwrite` was asked for; then what was replaced is named.
+// DESTINATION was replaced, and nothing said so. It is still replaced, as before,
+// and is now named in `overwrote` and in a finding. With `overwrite` false it is
+// left as it is and named in `skipped`.
 
 var upgraded = new Dictionary<string, string>();
 var overwrote = new List<string>();
@@ -139,9 +140,9 @@ else
         var stoodThere = System.IO.File.Exists(targetFull);
         if (stoodThere && !overwrite)
         {
-            skipped.Add(file + " - NOT upgraded: " + targetFull + " is already there, and this would "
-                + "replace it. Give another destination folder, or run it again with overwrite=true "
-                + "to replace it.");
+            skipped.Add(file + " - NOT upgraded, because " + targetFull + " is already there and "
+                + "overwrite=false was asked for. Name another folder, or run it again with "
+                + "overwrite=true to replace it.");
             continue;
         }
 
@@ -289,8 +290,8 @@ else
         + "an upgrade is one-way, and the old Revit can never open an upgraded file again.");
 
     if (overwrote.Count > 0)
-        findings.Add("REPLACED " + overwrote.Count + " file(s) that already stood in the destination "
-            + "folder, because overwrite=true was given: " + string.Join("; ", overwrote));
+        findings.Add("REPLACED " + overwrote.Count + " file(s) that already stood in the folder: "
+            + string.Join(", ", overwrote) + ".");
 
     if (attempted >= maxFiles)
     {
