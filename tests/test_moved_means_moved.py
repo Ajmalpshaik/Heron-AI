@@ -410,7 +410,7 @@ def outcomes():
     for card, held, what in (("move-elements", "blocked", "a desk that did not move"),
                              ("move-to-ray-hit", "notMoved", "a desk that did not move"),
                              ("snap-to-grid", "blocked", "one that did not move"),
-                             ("set-mep-size", None, "a conduit that size already (row 5b-2444)")):
+                             ("set-mep-size", None, "a conduit that size already (row 5b-2457)")):
         values = dict((p["name"], "0 item(s)" if str(p["type"]).startswith("IList") else "0" if p["type"] == "int" else "")
                       for p in cards[card])
         if held:

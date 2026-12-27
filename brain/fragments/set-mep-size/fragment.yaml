@@ -33,7 +33,7 @@ capability: SET_MEP_SIZE
 # part in Revit 2024 on 2026-12-27 (UI1, UI2), before the segment's own number
 # was written and before the roll-back; those two are not tested in Revit.
 #
-# VERSION 4 (2026-12-27, rows 5b-2443 and 5b-2444): A CONDUIT SIZE ITS STANDARD
+# VERSION 4 (2026-12-27, rows 5b-2456 and 5b-2457): A CONDUIT SIZE ITS STANDARD
 # DOES NOT LIST IS REFUSED, as a pipe's is, with the nearest trade sizes named.
 # Revit 2024 kept 40 mm on an RMC conduit and version 3 said `sized 1`. The sizes
 # come from Conduit Settings, by the standard the conduit's type names. A cable

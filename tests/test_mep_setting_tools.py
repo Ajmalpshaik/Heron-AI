@@ -260,10 +260,10 @@ check(in_order(size, "element is FlexPipe && request.Item1 == \"diameter\" ? fle
 check(in_order(size, "element is Conduit && request.Item1 == \"diameter\"", "if (sizes == null) notChecked = standardNotChecked;",
                "toWrite = listedSize(sizes, request.Item3)", "refused.Add(element.Id)",
                "hasNoSize(named, sizes, request.Item3)", "continue;", "plan.Add(Tuple.Create(element, held, toWrite,"),
-      "SET_MEP_SIZE refuses a conduit size its standard does not list, before the write (row 5b-2443)")
+      "SET_MEP_SIZE refuses a conduit size its standard does not list, before the write (row 5b-2456)")
 check(in_order(size, "var toWrite = request.Item3", "Math.Abs(was - toWrite) <= 1e-9", "continue;", "allAlready = false;",
                "plan.Add(Tuple.Create(element, held, toWrite,"),
-      "    and does not write a size the run holds already (row 5b-2444)")
+      "    and does not write a size the run holds already (row 5b-2457)")
 check(in_order(size, "CheckoutStatus.OwnedByOtherUser", "ownerNotRead.Add(", "refused.Add(element.Id)", "continue;",
                "parameter.Set(step.Item3)"),
       "SET_MEP_SIZE leaves out a run another user has borrowed before the write, and says when it could not ask")
