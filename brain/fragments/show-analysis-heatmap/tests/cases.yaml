@@ -80,10 +80,23 @@ negative:
       the second does not say the view already held a result. A roll back leaves
       what was registered, so the refusing run takes its own out
 
-  - given: version 3 - a dry run in a fresh view
+  - given: version 3 - a dry run asked for through revit_change, with and without earlierMap=clear
     expect: >
-      `findings` saying the colours may stay and how to take them away. Revit's
-      roll back does not reach them
+      refused before anything is sent, saying why and what to do instead. The
+      map in the view is still there
+
+  - given: version 3 - walls a section does not show, alone, then with one it does
+    expect: >
+      alone, `refused`: not shown in this view. With one it does, that one
+      painted and the others in `leftOut`
+
+  - given: version 3 - walls a plan cuts
+    expect: >
+      `findings` saying that a cut element may show no colour and is counted
+
+  - given: version 3 - a room outside the section box of a 3D view
+    expect: >
+      left out as not shown. With the box off it is painted
 
   - given: version 3 - a Yes/No parameter
     expect: >
@@ -138,7 +151,7 @@ negative:
     expect: >
       its id in `noFaces`. The paint attaches to a face, and this is a fact
       about the view rather than a failure. With every one of them a line,
-      version 3 refuses and says to set Medium or Fine
+      version 3 refuses and says to set Fine: a pipe is a line at Medium too
 
   - given: values that are all identical
     expect: >

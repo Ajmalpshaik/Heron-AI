@@ -491,7 +491,9 @@ it back* (D-55's preview): nothing is kept, Revit asks no Keep or Discard, and n
   card that declares `noTransactionOpen`, is refused before anything is sent
   (`heron_tools.dry_run_refusal`): a view opened, a tab closed, a file written or an export made is not
   in a transaction, so a rollback does not return it. The refusal names `revit_show` where that door
-  runs the card. The add-in itself still runs such a job sent without `apply` - the proving tools depend
+  runs the card. **Since 2026-12-27 a `MODIFY` card may say it too**, in one top-level line, `no-dry-run:`,
+  with the reason in plain words: Revit keeps a heat map's colours outside its undo, and a dry run that
+  cleared one lost it ([row 5b-2463](fragment-issues/row-5b-2463.md)). The add-in itself still runs such a job sent without `apply` - the proving tools depend
   on it ([row 5b-1594](fragment-issues/row-5b-1594.md)).
 - **"Rolled back" is the add-in's verdict, never the request's.** The reply opens `DRY RUN: ... was
   tried in ... and rolled back.` and says the model is as it was **only** when the add-in's verdict is a

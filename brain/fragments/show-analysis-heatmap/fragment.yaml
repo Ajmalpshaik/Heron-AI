@@ -15,11 +15,13 @@ capability: SHOW_ANALYSIS_HEATMAP
 # MEASURE_MEP_VELOCITY and REPORT_DUCT_WEIGHT leave under their own names.
 # Every number is read before the view is touched. HOW IT PAINTS IS FROM
 # MEASUREMENT: its first run on Revit 2024 painted nothing, and what Revit does
-# with a face was taken apart there the same day. The way it paints now has not
-# been run as this card.
-# THE COLOURS OUTLIVE A DRY RUN: Revit keeps them outside the model, and a roll
-# back leaves them in the view. `findings` says so, and earlierMap=clear takes
-# them away. A map cleared in a dry run may not come back.
+# with a face was taken apart there the same day. Then it painted: Group UN has
+# what was run on Revit 2024 and what was not.
+# THE COLOURS OUTLIVE A ROLL BACK, and a map cleared in a dry run was lost, so
+# `no-dry-run` below has Heron refuse one. Undo may leave the colours too:
+# `findings` says so, and earlierMap=clear takes them away.
+# WHAT THE VIEW DOES NOT SHOW IS LEFT OUT. A 3D view lists no room or space, so
+# there they are painted unless the section box leaves them outside.
 # THE PAINT STANDS 5 MM CLEAR of a flat face and of a straight round run, or
 # Revit draws both surfaces in one place and the colour shows in stripes. On a
 # bend it lies on the surface itself and may flicker; `findings` says so.
@@ -33,6 +35,8 @@ capability: SHOW_ANALYSIS_HEATMAP
 version: 3
 source: OFFICIAL
 risk: MODIFY
+# One line, read by the server before it sends a dry run (heron_tools.dry_run_refusal).
+no-dry-run: "Revit keeps a heat map outside its undo: a dry run would leave its colours in the view, or lose a map it cleared. Ask for the change itself; earlierMap=clear takes the colours away."
 
 purpose: >
   Paints a gradient over the elements in one view from a number each of them
@@ -59,7 +63,7 @@ purpose: >
   **A SECOND HEAT MAP** stands beside the first, and the answer says so.
   `earlierMap` replaces it instead, or takes a heat map away.
 
-  A dry run may leave its colours in the view, or lose a heat map it cleared.
+  It takes no dry run, and Undo may leave its colours in the view.
 
   **FIVE THINGS MAKE IT SHOW NOTHING AND NONE OF THEM ERRORS.** The view has to
   be told to USE the display style - creating one is not enough, and without
@@ -149,12 +153,12 @@ contract:
       role: accounting
       type: string
     - name: findings
-      # What to know about the paint itself: that a dry run or an Undo may leave
-      # it, and that a bend may flicker.
+      # What to know about the paint itself: how many were left out and why, that
+      # Undo may leave it, that a bend may flicker, that a cut face shows none.
       role: accounting
       type: IList<string>
     - name: noFaces
-      # Elements the view draws as a line, or hides, which have no face to
+      # Elements the view does not show, or draws as a line, which have no face to
       # paint. Never a thing it painted (D-52).
       role: accounting
       type: IList<ElementId>

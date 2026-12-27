@@ -19,8 +19,9 @@
 //     So a flat face is painted 5 mm clear of it, and a round one on a cylinder
 //     5 mm larger made for it. A transform that stretches is refused, so a bend is
 //     painted where it is, and `findings` says it may flicker
-//   what is registered and painted OUTLIVES A ROLL BACK. A refusal has to take its
-//     own paint out, and a dry run cannot
+//   what is registered and painted OUTLIVES A ROLL BACK, and what is cleared stays
+//     cleared. A refusal takes its own paint out. A dry run cannot be taken back,
+//     so the card says `no-dry-run` and Heron does not send one
 //
 // VERSION 3: WHERE THE NUMBER COMES FROM IS ONE OF FOUR, NEVER TWO. A named
 // parameter, read here; or a map an earlier tool handed on, by the name that
@@ -93,7 +94,7 @@ string refused = "";
     var foreign = new List<string>();      // results in the view that Heron did not make
     var own = new List<string>();          // and those it did
     var registeredAs = new Dictionary<string, int>();
-    var foreignNames = new HashSet<string>();
+    var namesTaken = new HashSet<string>();
 
     if (earlier != "keep" && earlier != "replace" && earlier != "clear")
         refused = "earlierMap is keep, replace or clear, and was given as '" + earlier + "'. Nothing was changed.";
@@ -117,8 +118,15 @@ string refused = "";
             {
                 var schema = manager.GetResultSchema(id);
                 if (schema == null) continue;
-                if (schema.Description == madeBy) { own.Add(schema.Name); registeredAs[schema.Name] = id; }
-                else { foreign.Add(schema.Name); foreignNames.Add(schema.Name); }
+                // THE UNIT IS THE SCHEMA'S OWN and not part of its name, or Revit
+                // writes "Length (mm) (No units)" over the legend.
+                var called = schema.Name;
+                var itsUnit = schema.GetNumberOfUnits() > 0 ? schema.GetUnitsName(schema.CurrentUnits) : "";
+                if (schema.Description == madeBy && !string.IsNullOrEmpty(itsUnit) && itsUnit != "No units")
+                    called += " (" + itsUnit + ")";
+                namesTaken.Add(schema.Name);
+                if (schema.Description == madeBy) { own.Add(called); registeredAs[called] = id; }
+                else foreign.Add(called);
             }
         }
         catch (Exception error)
@@ -158,8 +166,7 @@ string refused = "";
             if (used != null && usedStyles.Contains(used.Name) && !setting.IsReadOnly)
                 setting.Set(ElementId.InvalidElementId);
             earlierFound = "Cleared from '" + view.Name + "': " + quoted(own) + ".";
-            findings.Add("Revit keeps a heat map outside the model, so a dry run or an Undo may not bring this one back. "
-                + "If it is gone and was wanted, paint it again.");
+            findings.Add("Revit keeps a heat map outside its undo, so Undo may not bring this one back. Paint it again if it is wanted.");
         }
     }
 
@@ -168,6 +175,7 @@ string refused = "";
     var numbers = new Dictionary<ElementId, double>();
     var why = new Dictionary<ElementId, string>();
     var toPaint = new List<Element>();
+    string schemaName = "", schemaUnit = "";
 
     if (refused.Length == 0 && earlier != "clear")
     {
@@ -443,9 +451,19 @@ string refused = "";
                 + string.Join("; ", why.Values.GroupBy(w => w).OrderByDescending(g => g.Count()).Take(4)
                     .Select(g => g.Count() + " - " + g.Key))
                 + ". A parameter that holds words is coloured by COLOR_BY_PARAMETER. Nothing was changed.";
-        if (refused.Length == 0 && foreignNames.Contains(legendName))
-            refused = "'" + view.Name + "' already holds a result called '" + legendName + "' that Heron did not make. "
-                + "Give another measurementName. Nothing was changed.";
+
+        // "Length (mm)" is the name Length and the unit mm.
+        var bracket = legendName.EndsWith(")") ? legendName.LastIndexOf(" (") : -1;
+        if (bracket > 0)
+        {
+            schemaName = legendName.Substring(0, bracket).Trim();
+            schemaUnit = legendName.Substring(bracket + 2, legendName.Length - bracket - 3).Trim();
+        }
+        if (schemaName.Length == 0 || schemaUnit.Length == 0) { schemaName = legendName; schemaUnit = ""; }
+
+        if (refused.Length == 0 && earlier == "keep" && namesTaken.Contains(schemaName) && !registeredAs.ContainsKey(legendName))
+            refused = "'" + view.Name + "' already holds a result called '" + schemaName + "', in another unit or not made by Heron. "
+                + "Give another measurementName" + (foreign.Count == 0 ? ", or earlierMap=replace" : "") + ". Nothing was changed.";
     }
 
     // ---- 4. which elements have something to paint ---------------------------------
@@ -512,6 +530,41 @@ string refused = "";
     var paintable = new List<Element>();
     if (refused.Length == 0 && earlier != "clear")
     {
+        // WHAT THE VIEW SHOWS IS ASKED OF THE VIEW. The paint goes on whether or
+        // not the element is there to be seen: three walls a section does not show
+        // were counted as painted and only the legend changed (Revit 2024).
+        // A 3D VIEW NEVER LISTS A ROOM OR A SPACE, and they are painted there on
+        // purpose, so in 3D they are judged by the section box alone.
+        HashSet<ElementId> listed = null;
+        try
+        {
+            using (var inView = new FilteredElementCollector(doc, view.Id))
+                listed = new HashSet<ElementId>(inView.WhereElementIsNotElementType().ToElementIds());
+        }
+        catch (Exception) { }       // a view that will not list: every element is taken as shown
+        var in3D = view as View3D;
+
+        Func<Element, bool> isShown = element =>
+        {
+            if (!(element is SpatialElement) || in3D == null) return listed == null || listed.Contains(element.Id);
+            try
+            {
+                var around = in3D.IsSectionBoxActive ? element.get_BoundingBox(null) : null;
+                if (around == null) return true;
+                var cut = in3D.GetSectionBox();
+                var intoCut = cut.Transform.Inverse;
+                var corners = new List<XYZ>();
+                foreach (var x in new[] { around.Min.X, around.Max.X })
+                    foreach (var y in new[] { around.Min.Y, around.Max.Y })
+                        foreach (var z in new[] { around.Min.Z, around.Max.Z })
+                            corners.Add(intoCut.OfPoint(new XYZ(x, y, z)));
+                return corners.Max(c => c.X) > cut.Min.X && corners.Min(c => c.X) < cut.Max.X
+                    && corners.Max(c => c.Y) > cut.Min.Y && corners.Min(c => c.Y) < cut.Max.Y
+                    && corners.Max(c => c.Z) > cut.Min.Z && corners.Min(c => c.Z) < cut.Max.Z;
+            }
+            catch (Exception) { return true; }
+        };
+
         foreach (var element in toPaint)
         {
             if (!numbers.ContainsKey(element.Id)) continue;
@@ -520,12 +573,14 @@ string refused = "";
             try { hidden = element.IsHidden(view) || (element.Category != null && view.GetCategoryHidden(element.Category.Id)); }
             catch (Exception) { }
 
-            if (!hidden && solidsOf(element, true).Count > 0) { paintable.Add(element); continue; }
+            var shown = !hidden && isShown(element);
+            if (shown && solidsOf(element, true).Count > 0) { paintable.Add(element); continue; }
             noFaces.Add(element.Id);
             why[element.Id] = hidden ? "it is hidden in this view"
+                : !shown ? "it is not shown in this view"
                 : element is SpatialElement ? "Revit gives it no volume - it is not placed, not enclosed, or an area"
-                : view.DetailLevel == ViewDetailLevel.Coarse
-                    ? "this view draws it with no face to paint - at Coarse a pipe or a duct is a line, so set Medium or Fine"
+                : view.DetailLevel != ViewDetailLevel.Fine
+                    ? "this view draws it with no face to paint - a duct is a line at Coarse, and a pipe at Medium too, so set Fine"
                     : "this view draws it with no face to paint";
         }
 
@@ -657,7 +712,11 @@ string refused = "";
             var each = Math.Max(1, manager.NumberOfMeasurements);
             int schemaIndex;
             if (!registeredAs.TryGetValue(legendName, out schemaIndex))
-                schemaIndex = manager.RegisterResult(new AnalysisResultSchema(legendName, madeBy));
+            {
+                var schema = new AnalysisResultSchema(schemaName, madeBy);
+                if (schemaUnit.Length > 0) schema.SetUnits(new List<string> { schemaUnit }, new List<double> { 1.0 });
+                schemaIndex = manager.RegisterResult(schema);
+            }
 
             // NOTHING READ BEFORE THIS LINE IS PAINTED: it is dead now. The
             // calculator keeps the volumes it worked out, so it starts again too.
@@ -734,7 +793,14 @@ string refused = "";
             if (mayFlicker > 0)
                 findings.Add("On " + mayFlicker + " element(s) a curved surface, such as a bend, is painted exactly where it is. "
                     + "The colour may flicker or show in stripes there.");
-            findings.Add("Revit keeps these colours outside the model, so a dry run or an Undo may leave them in '" + view.Name
+            if (view is ViewPlan || view is ViewSection)
+                findings.Add("In a plan or a section only a face that looks at you shows its colour. An element the view cuts, "
+                    + "such as a wall in a plan, may show none, and is counted as painted all the same.");
+            if (why.Count > 0)
+                findings.Add(why.Count + " element(s) left out: "
+                    + string.Join("; ", why.Values.GroupBy(w => w).OrderByDescending(g => g.Count()).Take(4)
+                        .Select(g => g.Count() + " - " + g.Key)) + ".");
+            findings.Add("Revit keeps these colours outside its undo, so Undo may leave them in '" + view.Name
                 + "'. earlierMap=clear takes them away.");
             allOneValue = largest - smallest <= 1e-9 * Math.Max(1.0, Math.Abs(largest));
             legend = legendName + ": " + written(smallest) + (allOneValue ? " on every one of " : " to " + written(largest) + " on ")

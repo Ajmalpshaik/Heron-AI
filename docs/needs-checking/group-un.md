@@ -18,19 +18,39 @@ the code compiles on Revit 2020 to 2027. **Nothing here is a proof.**
 
 **Run on Revit 2024, 2026-12-27, commit d4fbf1138** (a new scratch project, and a copy of Revit's own HVAC sample):
 
-- **UN1, UN2: FAIL.** *Revit refused every face of every element, so nothing was painted.* What Revit does, measured the same day:
+- **UN1, UN2: FAIL on d4fbf1138.** *Revit refused every face of every element, so nothing was painted.* What Revit does, measured the same day:
   **(A)** a face read before the result is registered is dead after it; **(B)** a face read with `Options.View` set to the view
   being painted dies at the first one painted, and with the detail level and no view it lives; **(C)** by its reference a wall's
   face goes in (10 of 10) and a duct's never (0 of 24); **(D)** by the face itself a duct's goes in: with A, B and D 31 ducts were
   coloured in 1.6 seconds, at the right place, with Revit's legend; **(E)** the colour then lies in the duct's own surface and shows
-  in stripes, and a transform that stretches is refused; **(F)** what is registered stays after a roll back. The card is changed
-  to all six. **That version is not run.**
+  in stripes, and a transform that stretches is refused; **(F)** what is registered stays after a roll back. The card was changed
+  to all six.
 - **UN4: the misspelt name refused**, *Length* among the nearest and nothing changed. The rest not run.
 - **UN8: PASS** for the six after a find; with no `expect_from`, CHECK_CEILING_COORDINATION on a selection. The other five on a
   bare selection not run.
 - **UN9: CHECK_SLEEVE_SIZE refused** with nothing sent. The way round it, and Revit 2020, not run.
 - **UN10: the heat map after READ_ELEMENT_PARAMETERS refused** with nothing sent. The rest not run.
 - **UN11: PASS** for the view's name typed and for the mistyped name. `elements=selected` not run.
+
+**Run again the same day on commit ebf9e3c8f**, the version that paints 5 mm clear:
+
+- **UN1: PASS.** Four rectangular ducts and a round one, 3D at Medium, Hidden Line: whole colour, no stripes, the legend drawn, 0.7
+  to 2.1 seconds. Fine, and Undo, not run.
+- **UN2: PASS in 3D** for a wall, a floor, furniture, a room, a space, and 180 duct fittings by an elevation (157 named as may
+  flicker). A pipe at Medium was left out as a line. **In a section: FAIL** - three walls it does not show were counted as painted and
+  only the legend changed. In a plan a wall that is cut shows no colour and was counted. Coarse not run.
+- **UN3: PASS.** Velocity on 77 of 191 ducts, the 114 without a flow left out; weight on five; with a parameter as well, refused.
+  A project in inches: *Length (ft): 0.061156 to 28.987327 on 191*.
+- **UN4: PASS** for the misspelt name (*Length* first), the Yes/No, and Comments with 12.5, words and nothing. All the same and below
+  zero not run.
+- **UN5: PASS** for a second map, replace, clear, and clear again refused.
+- **UN6: FAIL.** The colours stayed after the dry run, the reply was *OUTCOME UNKNOWN ... the rollback did not hold*, and a dry run of
+  `earlierMap=clear` LOST the map.
+- **UN7 not run.** Seen beside these: the legend read *Length (mm) (No units)*.
+
+Changed since, and **not run**: the unit is given to Revit apart from the name; an element the view does not show is left out, and with
+none shown the call is refused; `findings` says that a cut element may show no colour and how many were left out; a dry run of this
+tool is refused before anything is sent.
 
 **Where:** a new scratch model only, never a real job model. Revit 2024 first; UN9 needs Revit 2020. The app started again
 on this code first: the refusals are the chat's server, not the add-in.
@@ -39,11 +59,11 @@ on this code first: the refusals are the chat's server, not the add-in.
 |---|---|---|
 | | *SHOW_ANALYSIS_HEATMAP, version 3* | |
 | **UN1** | **One duct, then six of different lengths.** In a 3D view at Fine: FILTER_ELEMENTS_BY_ID, then SHOW_ANALYSIS_HEATMAP with `view=`, `parameterName=Length`, `expect_from="filter-elements-by-id"`. Round and rectangular, close and from far | Whole colour, no stripes, where the duct stands, and Revit's own legend reads *Length (mm)*. `legend` gives the shortest and the longest as Properties shows them. The longest is at the top colour. One Undo: write down whether the colours go. |
-| **UN2** | **The other kinds.** A curved duct, a pipe, a fitting, a floor, a room and a space together, `parameterName=` one each of them has; then each alone with its own (Area on the space). Then the same in a plan, in a section, and at Coarse | Each is painted or is named with a reason. The bend may flicker, and `findings` counts it. At Coarse ducts and pipes are refused with *set Medium or Fine*. A space with no walls round it is named. |
+| **UN2** | **The other kinds.** A curved duct, a pipe, a fitting, a floor, a room and a space together, `parameterName=` one each of them has; then each alone with its own (Area on the space). Then the same in a plan, in a section, and at Coarse; then three walls the section does not show, alone and with one it shows | Each is painted or is named with a reason. The bend may flicker, and `findings` counts it. At Coarse ducts and pipes are refused with *set Fine*. A space with no walls round it is named. The three walls are refused, *not shown in this view*; beside one that is shown they are left out. In the plan and the section `findings` says a cut element may show no colour. |
 | **UN3** | **After a tool that measured.** MEASURE_MEP_VELOCITY on ducts, then the heat map with `view=` alone and `expect_from="measure-mep-velocity"`. The same after REPORT_DUCT_WEIGHT | The legend reads *Velocity (m/s)*, then *Weight (kg)*, with the ends that tool gave. **Must refuse:** the same with `parameterName=Length` as well, naming both. |
 | **UN4** | **Values.** All the same length; an offset below zero; Comments holding `12.5` on one, words on one, nothing on one; a Yes/No parameter; `parameterName=Lenght` | One colour, and it says so; the scale starts at the negative number; one is painted and two are named with why. **Must refuse:** the Yes/No, and *Lenght* with *Length* among the nearest - and the project has no new Analysis Display Style. |
 | **UN5** | **A second map, and taking one away.** A second parameter over the first; the same with `earlierMap=replace`; then `earlierMap=clear`; then `clear` again | The first run says the earlier one is still there. After `replace` only the second shows. After `clear` no colour and no legend, and the view's Analysis Display Style is back to none. The last is refused: nothing to clear. |
-| **UN6** | **A dry run,** in a view with no map; then `earlierMap=clear` with `dry_run=true` on a view that has one | `findings` says of both that a roll back does not reach the colours. **Write down** whether the first leaves colours in the view and whether the second loses the map; `earlierMap=clear` then takes the first away. |
+| **UN6** | **A dry run,** in a view with no map; then `earlierMap=clear` with `dry_run=true` on a view that has one | **Must refuse** both before anything is sent, saying that Revit keeps a heat map outside its undo. No colour, and the map is still there. |
 | **UN7** | **A view template that holds Analysis Display Style** | It says the values are stored and the view does not show them, and why. No colours, and it does not say that they are there. |
 | | *What an earlier tool left* | |
 | **UN8** | **What was found, not what is selected.** Select something else, then FILTER_ELEMENTS_BY_ID on two of the kind, then each with `expect_from="filter-elements-by-id"`: AUDIT_MEP_OPENINGS (openings), CHECK_VALVE_ACCESSIBILITY (valves), CHECK_EQUIPMENT_CLEARANCE (equipment), CHECK_CEILING_COORDINATION (devices), CHECK_FIXTURE_CONNECTIVITY (fixtures), SELECT_GROUP_MEMBERS (a group). Then each on a selection, with no `expect_from` | *inputs:* names two **from filter-elements-by-id**, and the answer is about those two. On the selection alone each works as it did. |

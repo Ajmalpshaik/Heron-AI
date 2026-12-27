@@ -27,7 +27,7 @@ The checks owed are [Group UN](docs/needs-checking/group-un.md).
 
 - **Show Analysis Heatmap** could not be run by anybody. It now colours the elements by a parameter you name, in the project's own
   unit, or by the velocity or the duct weight measured just before. It names each element it left out, and can take a heat map away
-  again (row 5b-2463). The way it colours now has not been run in Revit.
+  again. A dry run of it is refused: Revit keeps the colours outside its undo (row 5b-2463).
 - **A tool told to use what an earlier one found no longer runs on the selection instead.** If it cannot read what that one left,
   nothing is sent, and it says what to do (row 5b-2464).
 - **Audit MEP Openings**, **Check Ceiling Coordination**, **Check Equipment Clearance**, **Check Fixture Connectivity** and

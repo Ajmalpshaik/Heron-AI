@@ -1971,7 +1971,8 @@ def _gate_steps(root, steps, dry_run):
                                 "carries in a form Heron can read, so nothing has been sent "
                                 "to Revit." % capability)
         if dry_run:
-            untriable = tools.dry_run_refusal(risk, bridge.fragment_needs(card), capability)
+            untriable = tools.dry_run_refusal(risk, bridge.fragment_needs(card), capability,
+                                              bridge.fragment_no_dry_run(card))
             if untriable:
                 return None, None, untriable
         # D-249: a step's status is a label; only a card whose file could not
@@ -2204,7 +2205,8 @@ def revit_change(capability: str = "", values: str = "",
     if dry_run:
         card = bridge.card_path(root, folder, "fragment.yaml")
         risk = bridge.fragment_risk(card)
-        untriable = tools.dry_run_refusal(risk, bridge.fragment_needs(card), capability)
+        untriable = tools.dry_run_refusal(risk, bridge.fragment_needs(card), capability,
+                                          bridge.fragment_no_dry_run(card))
         if untriable:
             if _lookup_door(risk, capability, folder) == "revit_show":
                 untriable += (" revit_show runs it - with Changes off, and no "

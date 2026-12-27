@@ -1998,6 +1998,22 @@ def fragment_risk(path):
     return None
 
 
+def fragment_no_dry_run(path):
+    """Why a card may not be tried as a dry run - its top-level `no-dry-run:`
+    line, one line of plain words - or None when it does not say so. For a
+    MODIFY card whose work Revit keeps outside its transactions, so a rollback
+    leaves it behind (row 5b-2463). The line with no words after it still
+    counts: "" is a card that says no without saying why."""
+    try:
+        with io.open(path, "r", encoding="utf-8") as fh:
+            for line in fh:
+                if line.startswith("no-dry-run:"):
+                    return line.split(":", 1)[1].strip().strip("\"'")
+    except (OSError, UnicodeDecodeError):
+        return None                     # its needs cannot be read either, which refuses it
+    return None
+
+
 def fragment_needs(path):
     """
     The `contract.needs` of one fragment, as a list of dicts. None if it cannot
