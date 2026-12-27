@@ -1,6 +1,6 @@
 // NOT STANDALONE. Assumes `doc`, `elements`, `findMaterial`, `replaceMaterial`
 // and `leaveOut` are in scope; leaves `layersChanged`, `parametersChanged`,
-// `typesTouched`, `skippedInGroup`, `leftOut` and `findings` behind.
+// `typesTouched`, `skippedInGroup`, `leftOut`, `refused` and `findings` behind.
 //
 // ASSUMES AN OPEN TRANSACTION (Golden Rule 16).
 //
@@ -48,6 +48,8 @@ var layersChanged = 0;
 var parametersChanged = 0;
 var typesTouched = new List<ElementId>();
 var skippedInGroup = new List<ElementId>();
+// VERSION 6. Why nothing was looked at: a leaveOut that names nothing.
+var refused = "";
 var findings = new List<string>();
 
 // Whichever of the two exists on this release - see the compatibility note.
@@ -317,8 +319,9 @@ foreach (var element in elements)
 if (leaveOutWhy.Count > 0)
 {
     leftOut.Clear();
-    findings.Add("leaveOut could not be read as asked: " + string.Join("; ", leaveOutWhy) + ". It takes the ids Revit "
-        + "named, or the names of types to leave alone, parted by \";\". NOTHING WAS CHANGED");
+    refused = "leaveOut could not be read as asked: " + string.Join("; ", leaveOutWhy) + ". It takes the ids Revit "
+        + "named, or the names of types to leave alone, parted by \";\". NOTHING WAS CHANGED";
+    findings.Add(refused);
 }
 else if (sameMaterial)
     findings.Add(string.Format("'{0}' is both the material to find and the one to put in its place, so there is "

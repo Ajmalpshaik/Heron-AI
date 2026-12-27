@@ -7,7 +7,7 @@
 > exactly as it was seen there. Written by
 > [`tools/split-needs-checking.py`](../../tools/split-needs-checking.py).
 
-## Group QI - temporary HIDE in the active view, and a form's long id taken by the hide and the isolate - BUILT, NOT RUN IN REVIT (2026-11-24)
+## Group QI - temporary HIDE in the active view, and a form's long id taken by the hide and the isolate - PARTLY RUN ON REVIT 2020 (2026-11-26) AND 2024 (2026-12-27)
 
 **Tracked as GitHub issue [#1357](https://github.com/Ajmalpshaik/Heron-AI/issues/1357) since 2026-11-24** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
@@ -18,7 +18,7 @@ modeller asked to hide the outside panels for now to see inside, and Heron could
 
 **What is done and what is not.** The add-in compiles for 2020 to 2027 (`tools/check-compile.py`, 2026-11-24,
 in a cloud container), and `tests/test_mcp_serves.py` and `tests/test_tool_registry.py` hold what the server
-sends and says and where the add-in routes it. **Never run in Revit.** Whether `HideElementsTemporary` lands
+sends and says and where the add-in routes it. **What ran in Revit since is in the results below.** Whether `HideElementsTemporary` lands
 in the Undo list, as the isolate's does (ES3), is not known. The add-in must be rebuilt and redeployed first:
 an add-in older than this answers `unknown_op` to a hide, and that refusal is QI5.
 
@@ -47,3 +47,15 @@ front, through the chat's `revit_isolate_temporary` and `revit_reset_temporary` 
 | QI3 | **NOT RUN** - needs a project plan with walls and ducts; none was open. |
 | QI4, run 2026-11-26, first case only | **PASS, first case** - a real long id and one with a changed hex digit: *"These long ids name nothing in "pt-ahu": cc308a19-...-00002fff. NOTHING was hidden."* The type's id and the sheet cases are **NOT RUN**. |
 | QI5 | **NOT RUN** - needs the add-in from before this change; this Revit has the current one. |
+
+### Run on Revit 2024, 2026-12-27
+
+Cards from main `dba1e2284`, on a new scratch model that was not saved as proof of anything; not workshared. Run by the session that had Revit open and
+reported to the one that wrote this page, which had none. A row not named here did not run.
+
+| ID | Result | Left |
+|---|---|---|
+| QI3 | **Part, PASS** | what Revit's Undo list shows for the hide |
+| QI4 | **Part, PASS**, the first two cases | the sheet |
+
+Nothing here signs or promotes anything.

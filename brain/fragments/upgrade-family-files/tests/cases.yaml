@@ -87,6 +87,19 @@ negative:
       BOTH in `skipped`, and B\Valve.rfa byte for byte as it was. Version 1
       refused B's as "the destination is the source" and then saved A's over it
 
+  # VERSION 3 (2026-12-27). NOT RUN as it stands. Both fail on version 2.
+  - given: >
+      version 3 - A\Valve.rfa and A\Tee.rfa, and a destination folder that already
+      holds another Valve.rfa, `overwrite` left out
+    expect: >
+      both in `upgraded`, the replaced Valve.rfa named in `overwrote` and in a
+      finding "REPLACED 1 file(s) that already stood in the folder: ...", Tee not
+      named there
+  - given: version 3 - the same with overwrite false
+    expect: >
+      Valve in `skipped` naming the file already there and overwrite=true, that
+      file byte for byte as it was and no Valve.0001.rfa beside it; Tee upgraded
+
 second_route: >
   Opening each file in Revit and pressing Save As, which is exactly what this
   automates and is how any result should be spot-checked. Revit's own batch

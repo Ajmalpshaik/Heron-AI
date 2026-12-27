@@ -21,7 +21,7 @@ DRAFT again until it is proved again; it still runs in a chat, saying DRAFT
 ([D-249](docs/decisions/D-249.md)). What was found and not repaired is in rows 5b-2328 to 5b-2352, each with
 its issue.
 
-### New view tools and options, 27 December 2026 (not run in Revit)
+### New view tools and options, 27 December 2026 (partly run on Revit 2024)
 
 Each is DRAFT and says so when it runs. The checks owed are [Group UG](docs/needs-checking/group-ug.md).
 
@@ -39,7 +39,7 @@ Each is DRAFT and says so when it runs. The checks owed are [Group UG](docs/need
   which reads one view, now take the view under either of the two names they used apart (#2170).
 - **Find Views**, **Select View Templates** and **Describe Elements** give a view's name and its id together (#2148).
 
-### New tools and options, 27 December 2026 (not run in Revit)
+### New tools and options, 27 December 2026 (partly run on Revit 2024)
 
 Each is DRAFT and says so when it runs. The checks owed are [Group UF](docs/needs-checking/group-uf.md).
 
@@ -52,6 +52,27 @@ Each is DRAFT and says so when it runs. The checks owed are [Group UF](docs/need
 - **Replace Material** can leave out the types behind the elements Revit names (#2187).
 - **Place Rooms** gives rooms and spaces at points their names and numbers in one go (#2189).
 - **Add Curtain Grid Lines** and **Set Curtain Panel Type** can do the same on several curtain walls at once (#2190).
+
+### Repaired after a run on Revit 2024, 27 December 2026
+
+The tools below were run on a scratch model, and what went wrong was put right. Most were run again; what was not is in Groups
+[UF](docs/needs-checking/group-uf.md), [UG](docs/needs-checking/group-ug.md) and [TU](docs/needs-checking/group-tu.md). Each is DRAFT.
+
+- **Move a wall's end** leaves a wall alone when a partition ends on the piece that would go, says which wall holds a corner and what
+  to do, and lets a wall that was moved before swing round with its doors (#2337).
+- **Change the outline of a floor or ceiling**, **Move Elements** and **Disallow Join** say that an element is in a group, and which,
+  where they said it was pinned (#2337).
+- **Place Rooms** takes names and numbers parted by semicolons, so a name may hold a comma (#2337).
+- **Replace Material** says REFUSED when a type to leave out is not found, not that nothing changed (#2337).
+- **Turn a plan view's crop region** says which way the drawing looks turned: it is the other way from the crop (#2339).
+- **Draw a reference elevation** points its arrow the way the elevation looks (#2339).
+- **Make an exploded 3D view** takes a wall's doors and windows with it, and names what Revit will not take (#2339).
+- **Set View Crop** takes a shape typed as its corners (#2339).
+- **Upgrade Family Files** and **Export Families** still replace a file that is already in the folder, and now name each one they
+  replaced. Say `overwrite=false` to leave them (#2351).
+- **Create Extrusion Roof** refuses a profile that crosses, touches or goes back over itself, naming where. Revit 2024 makes a
+  roof from one that crosses (#2357).
+- **Create Edge Sweeps** says REFUSED for a fascia, gutter or slab edge type the project has not got (#2358).
 
 ### Create Similar and two rebar tools, 27 December 2026 (only partly run in Revit)
 

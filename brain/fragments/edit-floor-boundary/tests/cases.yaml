@@ -1,5 +1,5 @@
-# EDIT_FLOOR_BOUNDARY - written 2026-12-27 with no Revit. NOT RUN. Reading the
-# outline is run by tests/test_wall_floor_room_tools.py; everything below needs a
+# EDIT_FLOOR_BOUNDARY - written 2026-12-27 with no Revit. Version 1 was run in part
+# on Revit 2024 that day (Group UF); version 2 is NOT RUN. Reading the outline is run by tests/test_wall_floor_room_tools.py; everything below needs a
 # scratch model on Revit 2022 or later.
 # The floor in most cases: CREATE_FLOOR, 6000 x 4000 from 0,0 on Level 1.
 positive:
@@ -32,7 +32,9 @@ negative:
   - given: a roof; a wall; two floors selected; nothing selected
     expect: refused each time with its own reason
   - given: the floor pinned; and in a group
-    expect: refused, each with its own reason
+    expect: >
+      refused, each with its own reason. The one in a group says it is in a group,
+      though Revit reads it as pinned too
   - given: Revit 2020 or 2021
     expect: the tool is not offered there, and the answer names the release
 

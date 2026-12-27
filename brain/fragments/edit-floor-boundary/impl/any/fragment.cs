@@ -334,8 +334,10 @@ if (refused == "")
     if (floor == null && ceiling == null)
         refused = label + " is " + (host.Category == null ? "not a floor or a ceiling" : "in " + host.Category.Name + ", not a floor or a ceiling")
             + ". A roof, a wall's profile or a stair's landing has a sketch of its own kind; use Edit Boundary or Edit Profile in Revit";
-    else if (host.Pinned) refused = label + " is pinned. Unpin it and ask again";
+    // THE GROUP IS ASKED FIRST: Revit reads what is in a group as pinned too (Revit
+    // 2024), and unpinning it would not have helped.
     else if (host.GroupId != ElementId.InvalidElementId) refused = label + " is in a group. Change it in Edit Group";
+    else if (host.Pinned) refused = label + " is pinned. Unpin it and ask again";
     else if (host.DesignOption != null && host.DesignOption.Id != DesignOption.GetActiveDesignOptionId(doc))
         refused = label + " is in the design option \"" + host.DesignOption.Name + "\", which is not the one being edited";
     else if (doc.IsWorkshared)
