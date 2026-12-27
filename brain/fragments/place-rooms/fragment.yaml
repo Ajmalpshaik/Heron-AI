@@ -118,8 +118,8 @@ purpose: >
   Version 3 places areas too - placeKind area, in the area plan named, at
   the points given, with names and numbers in point order.
 
-  Version 7 gives rooms and spaces placed at points their names and numbers in
-  the same go. A number another room of that phase has is refused first.
+  Version 7 takes both for the other two kinds at points as well. A number
+  already taken in that phase is refused first.
 
 contract:
   needs:

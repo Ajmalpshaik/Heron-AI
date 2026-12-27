@@ -5,7 +5,7 @@ heron-since: 0.1.0
 heron-layer: brain
 
 id: FRG-GEO-086
-semantic-identity: "move one end of a wall to a point, to a new length, or trim and extend walls to a boundary, the other end staying"
+semantic-identity: "move the end of a wall to a point or to a new length, or trim and extend walls to a boundary line"
 kind: action
 domain: revit.geometry
 capability: MOVE_WALL_ENDS
@@ -30,19 +30,19 @@ risk: MODIFY
 # on it (the trap on TRIM_EXTEND_ELEMENTS's card), and that is a job of its own.
 
 purpose: >
-  Moves ONE END of a wall and leaves the other where it is. The wall keeps its
-  id, its type, its height and its doors and windows. Where the end goes is said
-  one way: a point; a new length, or longer or shorter by so much; or a boundary
-  - another wall, a grid, a drawn line, a reference plane, or two points - that
-  one wall or many are trimmed or extended to.
+  Moves ONE END of a wall and leaves the other end where it is. Its id, type,
+  height and everything set in it stay. Where the end goes is said one way: a
+  point; a new length, or longer or shorter by so much; or a boundary - a wall,
+  a grid line, a drawn line, a reference plane, or two points - that one wall or
+  many are trimmed, extended or stretched to.
 
-  A wall is left out by name, and the rest are done, when it is pinned, in a
-  group, held by another user, in a design option not being edited, part of a
-  stacked wall, or its profile was edited; when its line never meets the
-  boundary; and when a door, window or opening would be cut off.
+  Left out by name, and the rest done: one that is pinned, in a group, held by
+  another user, in a design option not being edited, part of a stacked wall, or
+  with an edited profile; one whose line never meets the boundary; and one that
+  would lose an insert by getting shorter.
 
-  Both ends, every door and window, and the walls joined to it are read back
-  after Revit has rebuilt it. A wall that did not come out as asked is put back.
+  Both ends, everything set in it, and what it is joined to are read back after
+  Revit has rebuilt it. One that did not come out as asked is put back.
 
   A straight wall or an arc. Not an ellipse or a free curve. Not tested in Revit.
 
@@ -153,5 +153,7 @@ utterances:
   - make this wall shorter and keep the other end
   - change the length of this wall
   - extend these walls to this boundary line
-  - trim these walls to this wall
+  - trim these walls back to that line
   - stretch the end of this wall to the grid line
+  - shorten this wall at one end
+  - make this wall 3000 long from its start

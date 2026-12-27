@@ -101,7 +101,7 @@ purpose: >
   change - nothing else on the wall or its type. The answer says how the rows and
   columns were counted, what was skipped, and the wall's panels counted
   before and after, read again off Revit. With `sameOnEach` it does the same on
-  every curtain wall selected, one line of result a wall.
+  each one given, a line of result apiece.
 
 contract:
   needs:
@@ -357,4 +357,4 @@ utterances:
   - put spandrel panels on every floor line
   - change panel type in the second column
   # ADDED 2026-12-27, version 2 (issue #2190).
-  - change the top row of panels on each of these curtain walls
+  - change the top row of panels, the same on each of them

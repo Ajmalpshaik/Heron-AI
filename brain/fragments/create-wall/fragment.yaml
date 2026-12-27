@@ -331,5 +331,5 @@ utterances:
   # reached ADD_CURTAIN_GRID_LINES.
   - create many walls in one go from a list of lines
   # ADDED 2026-12-27 (issue #2173, version 5).
-  - draw a new wall with its ends not joined
+  - draw a new wall here with its ends not joined
   - create a wall that stops against a curtain wall
