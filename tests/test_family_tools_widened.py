@@ -282,7 +282,7 @@ Func<string, string> profiled = text => formAndProfiles(text).Item1 + "/" + form
         ("the word alone names no form", 'profiled("profiles")', "profiles/False"),
         ("nothing given", "profiled(null)", "/False"),
     ]),
-    ("set-family-form-ends", ("endAsked", "startFirst"), "#2213", WHERE_HELPERS, [
+    ("set-family-form-ends", ("endAsked", "startFirst", "unitDoubted"), "#2213", WHERE_HELPERS, [
         ("a number is millimetres", 'where("150", false, 100)', "150"),
         ("and a place, below the work plane too", 'where("-25 mm", false, 100)', "-25"),
         ("a step from where it is", 'where("by 50", false, 100)', "150"),
@@ -297,6 +297,13 @@ Func<string, string> profiled = text => formAndProfiles(text).Item1 + "/" + form
         ("a length is no angle", 'where("50 mm", true, 0)', '"50 mm" is not an angle in degrees - "90", or "by 15".'),
         ("words are no length", 'where("longer", false, 0)',
          '"longer" is not a length - "150" is millimetres; "6 in" and "1\' 6\"" are read too, and "by 50" is a step.'),
+        ("metres typed for millimetres are asked about", 'unitDoubted("0.15", 100, 0.15)',
+         'would make it 0.15 mm deep, where it is 100 mm now. A number alone is millimetres. If that is what you mean, '
+         'write the unit too: "0.15 mm".'),
+        ("and millimetres for metres", '(unitDoubted("150000", 100, 150000) ?? "taken").Substring(0, 13)', "would make it"),
+        ("a thin sheet with its unit is taken", 'unitDoubted("0.5 mm", 100, 0.5) ?? "taken"', "taken"),
+        ("and a small step", 'unitDoubted("by -0.1", 100, 99.9) ?? "taken"', "taken"),
+        ("and a thin form made a little thinner", 'unitDoubted("0.5", 2, 0.5) ?? "taken"', "taken"),
         ("moved past its old end, the end goes first", 'startFirst(0, 100, 150) ? "start" : "end"', "end"),
         ("onto its old end too", 'startFirst(0, 100, 100) ? "start" : "end"', "end"),
         ("else the start", 'startFirst(0, 100, 20) ? "start" : "end"', "start"),
@@ -334,10 +341,16 @@ def main():
     check(0 < code.find("all.Start();") < kept < code.find("all.RollBack();", max(kept, 0)),
           "#2157: a list is one step, kept whole or put back whole")
 
+    listed = code[code.find("var left = takeInRounds("):kept]
+    check(0 < listed.find("took = true;") < listed.find("doc.Regenerate();") < listed.find("if (took)\n") < listed.find("throw new"),
+          "#2157: a family Revit could not rebuild stops the whole list, and is not tried again")
+
     code = re.sub(r"//[^\n]*", "", fragment("combine-family-forms"))
     tried = code[code.find("Func<Element, string> triedWith"):code.find("List<Element> leftOut;")]
     check("alone.RollBack();" in tried and "Commit" not in tried,
           "#2214: a void tried alone is always taken back")
+    check(0 < tried.find("rebuilding = true;") < tried.find("doc.Regenerate();") < tried.find("if (rebuilding)") < tried.find("throw new"),
+          "#2214: and a family Revit could not rebuild stops the looking")
 
     def measuring(slug):
         text = fragment(slug)
@@ -358,7 +371,7 @@ def main():
     check(0 < code.find("heldBy(form, i == 0)") < code.find("GetAssociatedFamilyParameter") + 400
           and code.find('refused = "Nothing was changed. "') < wrote,
           "#2213: what drives or holds an end is looked for before any form is changed")
-    check(0 < wrote < code.find("doc.Regenerate();") < code.find("joinedTo(form) != joinedBefore")
+    check(0 < wrote < code.find("doc.Regenerate();") < code.find("joinedNow != joinedBefore")
           < code.find("moved with the form"),
           "#2213: and the ends, the cuts and the planes are read again after")
 

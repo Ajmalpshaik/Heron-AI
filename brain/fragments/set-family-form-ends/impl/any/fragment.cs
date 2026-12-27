@@ -19,7 +19,8 @@
 // ALL OR NOTHING, READ BACK. After Revit regenerates both ends of every form are read
 // again, every reference plane must be where it was, no dimension or lock may be gone,
 // and each form must cut, be cut by and be joined to what it was. Anything else fails
-// the call. Another form that moved because it is locked to this one is said by name.
+// the call. Another form, a nested family or a connector that moved with it is said by
+// name, one that is gone fails the call, and what could not be read is said to be so.
 
 var formReport = "";
 var changed = 0;
@@ -69,6 +70,18 @@ Func<string, bool, double, Tuple<double?, string>> endAsked = (text, angle, now)
     }
     return Tuple.Create((double?)(step ? now + value : value), (string)null);
 };
+// A NUMBER TYPED IN ANOTHER UNIT: 0.15 meant as metres, on a form 100 mm deep. Only a
+// number with no unit after it is doubted, and only when the form would be a hundred
+// times deeper or thinner than it is - so a real 0.5 mm sheet is made by writing "0.5 mm".
+Func<string, double, double, string> unitDoubted = (text, was, now) =>
+{
+    var bare = System.Text.RegularExpressions.Regex.IsMatch((text ?? "").Trim(), @"^(by\s+)?[+-]?[\d.]+$",
+        System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+    if (!bare || was <= 0 || now <= 0 || (now < was * 100 && now > was / 100)) return null;
+    Func<double, string> three = v => Math.Round(v, 3).ToString(System.Globalization.CultureInfo.InvariantCulture);
+    return "would make it " + three(now) + " mm deep, where it is " + three(was) + " mm now. A number alone is "
+        + "millimetres. If that is what you mean, write the unit too: \"" + text.Trim() + " mm\".";
+};
 // WHICH END IS WRITTEN FIRST. Two ends on one place are no form at all, and an end that
 // passes the other turns it inside out for a moment, so the one that keeps the form its
 // own way round goes first.
@@ -114,7 +127,8 @@ Func<double, double, double, bool> startFirst = (oldStart, oldEnd, newStart) =>
     Func<Element, string> label = e => "\"" + (e.Name ?? "") + "\" (id " + idOf(e.Id) + ")";
     Func<GenericForm, Sketch> sketchOf = f => f is Extrusion ? ((Extrusion)f).Sketch : f is Blend ? ((Blend)f).BottomSketch : null;
 
-    // WHAT A FORM CUTS, IS CUT BY AND IS JOINED TO, as one line to compare.
+    // WHAT A FORM CUTS, IS CUT BY AND IS JOINED TO, as one line to compare. Null when
+    // Revit would not say, which is told and never taken for "the same".
     Func<GenericForm, string> joinedTo = f =>
     {
         var parts = new List<string>();
@@ -123,12 +137,14 @@ Func<double, double, double, bool> startFirst = (oldStart, oldEnd, newStart) =>
             foreach (GeomCombination one in f.Combinations)
                 parts.Add("combination " + idOf(one.Id) + ":" + string.Join(",", one.AllMembers.Cast<Element>()
                     .Select(m => idOf(m.Id)).OrderBy(x => x, StringComparer.Ordinal)));
+            // Cuts made with Cut Geometry, which a form may not take part in at all.
+            if (SolidSolidCutUtils.IsAllowedForSolidCut(f))
+            {
+                parts.AddRange(SolidSolidCutUtils.GetCuttingSolids(f).Select(i => "cut by " + idOf(i)));
+                parts.AddRange(SolidSolidCutUtils.GetSolidsBeingCut(f).Select(i => "cuts " + idOf(i)));
+            }
         }
-        catch (Exception) { }
-        try { parts.AddRange(SolidSolidCutUtils.GetCuttingSolids(f).Select(i => "cut by " + idOf(i))); }
-        catch (Exception) { }
-        try { parts.AddRange(SolidSolidCutUtils.GetSolidsBeingCut(f).Select(i => "cuts " + idOf(i))); }
-        catch (Exception) { }
+        catch (Exception) { return null; }
         return string.Join("; ", parts.OrderBy(x => x, StringComparer.Ordinal));
     };
     Func<List<Dimension>> dimensions = () =>
@@ -253,7 +269,7 @@ Func<double, double, double, bool> startFirst = (oldStart, oldEnd, newStart) =>
                 if (driver != null)
                     problems.Add(label(form) + "'s " + name + " is driven by the family parameter \"" + driver.Definition.Name
                         + "\", now " + say(places[i], angle) + ". Change that parameter with SET_FAMILY_TYPE_VALUES, or unlink "
-                        + "it first with LINK_FAMILY_FORM_PARAMETER, \"" + name + "=none\".");
+                        + "it first with LINK_FAMILY_PARAMETER, forms = its id, links = \"" + name + "=none\".");
                 else if (holds != null)
                     problems.Add(label(form) + "'s " + name + " is held by " + holds + ", at " + say(places[i], angle)
                         + ". Move what holds it and the form follows; changed here, the lock would be lost or the plane "
@@ -265,6 +281,14 @@ Func<double, double, double, bool> startFirst = (oldStart, oldEnd, newStart) =>
             }
             if (bad) continue;
             var long_ = Math.Abs(places[1] - places[0]);
+            var doubted = angle ? null : new[] { startText, endText }.Where(t => t.Length > 0)
+                .Select(t => unitDoubted(t, Math.Abs(read(form, false) - read(form, true)) / unit, long_ / unit))
+                .FirstOrDefault(w => w != null);
+            if (doubted != null)
+            {
+                problems.Add("On " + label(form) + " that " + doubted);
+                continue;
+            }
             if (long_ < (angle ? perDegree * 0.01 : exactly))
                 problems.Add(label(form) + " would start and end at " + say(places[0], angle) + ", which is no form at all.");
             else if (angle && long_ > 2 * Math.PI + 1e-9)
@@ -280,10 +304,28 @@ Func<double, double, double, bool> startFirst = (oldStart, oldEnd, newStart) =>
         Func<Dictionary<ElementId, Tuple<string, XYZ, XYZ>>> planesNow = () =>
             new FilteredElementCollector(doc).OfClass(typeof(ReferencePlane)).Cast<ReferencePlane>()
                 .ToDictionary(p => p.Id, p => Tuple.Create(p.Name, p.GetPlane().Origin, p.GetPlane().Normal));
+        // THE NEIGHBOURS: every other form, every nested family and every connector, with
+        // where it is - or no place, when Revit gives none.
         Func<Dictionary<ElementId, Tuple<string, XYZ, XYZ>>> othersNow = () =>
-            new FilteredElementCollector(doc).OfClass(typeof(GenericForm)).Cast<GenericForm>()
-                .Where(f => !jobs.Any(j => j.Item1.Id == f.Id)).Select(f => Tuple.Create(f, f.get_BoundingBox(null)))
-                .Where(b => b.Item2 != null).ToDictionary(b => b.Item1.Id, b => Tuple.Create(label(b.Item1), b.Item2.Min, b.Item2.Max));
+        {
+            var places = new Dictionary<ElementId, Tuple<string, XYZ, XYZ>>();
+            foreach (var kind in new[] { typeof(GenericForm), typeof(FamilyInstance), typeof(ConnectorElement) })
+                foreach (var e in new FilteredElementCollector(doc).OfClass(kind).Where(e => !jobs.Any(j => j.Item1.Id == e.Id)))
+                {
+                    XYZ low = null, high = null;
+                    try
+                    {
+                        var connector = e as ConnectorElement;
+                        var box = connector == null ? e.get_BoundingBox(null) : null;
+                        low = connector != null ? connector.Origin : box == null ? null : box.Min;
+                        high = connector != null ? connector.Origin : box == null ? null : box.Max;
+                    }
+                    catch (Exception) { low = null; }
+                    places[e.Id] = Tuple.Create((e is FamilyInstance ? "nested family " : e is ConnectorElement ? "connector " : "")
+                        + label(e), low, high);
+                }
+            return places;
+        };
         var planesBefore = planesNow();
         var othersBefore = othersNow();
         var dimensionsBefore = dimensions().Select(d => d.Id).ToList();
@@ -315,6 +357,7 @@ Func<double, double, double, bool> startFirst = (oldStart, oldEnd, newStart) =>
 
         // READ BACK.
         var lines = new List<string>();
+        var notRead = new List<string>();
         foreach (var job in jobs)
         {
             var form = job.Item1;
@@ -326,7 +369,9 @@ Func<double, double, double, bool> startFirst = (oldStart, oldEnd, newStart) =>
             if (Math.Abs(now.Item1 - job.Item2) > near || Math.Abs(now.Item2 - job.Item3) > near)
                 fail(label(form) + " reads " + say(now.Item1, kind.Item6) + " to " + say(now.Item2, kind.Item6) + ", not "
                     + say(job.Item2, kind.Item6) + " to " + say(job.Item3, kind.Item6) + ".");
-            if (joinedTo(form) != joinedBefore[form.Id])
+            var joinedNow = joinedTo(form);
+            if (joinedNow == null || joinedBefore[form.Id] == null) notRead.Add("what " + label(form) + " cuts and is joined to");
+            else if (joinedNow != joinedBefore[form.Id])
                 fail(label(form) + " no longer cuts, is cut by or is joined to the forms it was.");
             var same = Math.Abs(now.Item1 - old.Item1) <= 1e-9 && Math.Abs(now.Item2 - old.Item2) <= 1e-9;
             if (same) alreadySo++;
@@ -338,7 +383,8 @@ Func<double, double, double, bool> startFirst = (oldStart, oldEnd, newStart) =>
         }
         var planesAfter = planesNow();
         foreach (var p in planesBefore)
-            if (!planesAfter.ContainsKey(p.Key) || !planesAfter[p.Key].Item2.IsAlmostEqualTo(p.Value.Item2, exactly)
+            if (!planesAfter.ContainsKey(p.Key)
+                || Math.Abs((planesAfter[p.Key].Item2 - p.Value.Item2).DotProduct(p.Value.Item3)) > exactly
                 || !planesAfter[p.Key].Item3.IsAlmostEqualTo(p.Value.Item3))
                 fail("The reference plane \"" + p.Value.Item1 + "\" moved with the form, so something ties the two together. "
                     + "Move the plane, and the form follows.");
@@ -346,18 +392,26 @@ Func<double, double, double, bool> startFirst = (oldStart, oldEnd, newStart) =>
         var gone = dimensionsBefore.Count(d => !left.Contains(d));
         if (gone > 0) fail("Revit took away " + gone + " dimension(s) or lock(s) to make the change.");
         var othersAfter = othersNow();
-        var moved = othersBefore.Where(o => othersAfter.ContainsKey(o.Key)
-            && (!othersAfter[o.Key].Item2.IsAlmostEqualTo(o.Value.Item2, exactly)
-                || !othersAfter[o.Key].Item3.IsAlmostEqualTo(o.Value.Item3, exactly))).Select(o => o.Value.Item1).ToList();
+        var lost = othersBefore.Where(o => !othersAfter.ContainsKey(o.Key)).Select(o => o.Value.Item1).ToList();
+        if (lost.Count > 0) fail("Revit took away " + string.Join(", ", lost) + " to make the change.");
+        // No place before or after is not "unmoved": it is said as not read.
+        var unplaced = othersBefore.Where(o => o.Value.Item2 == null || othersAfter[o.Key].Item2 == null).ToList();
+        notRead.AddRange(unplaced.Select(o => "where " + o.Value.Item1 + " is"));
+        var moved = othersBefore.Except(unplaced)
+            .Where(o => othersAfter[o.Key].Item2.DistanceTo(o.Value.Item2) > exactly
+                || othersAfter[o.Key].Item3.DistanceTo(o.Value.Item3) > exactly).Select(o => o.Value.Item1).ToList();
 
         formReport = string.Join("  ||  ", lines);
         findings.Add(changed + " form(s) changed" + (alreadySo > 0 ? ", " + alreadySo + " already so" : "") + ". " + formReport + ".");
         if (changed > 0)
-            findings.Add("The ends are the same in every type of the family. The forms kept their ids, cuts, joins and locks, and "
-                + "no reference plane moved.");
+            findings.Add("The ends are the same in every type of the family. The forms kept their ids and locks, and no reference "
+                + "plane moved" + (notRead.Count == 0 ? "; what they cut and are joined to is the same." : "."));
         if (moved.Count > 0)
-            findings.Add("These other forms changed too, because something ties them to this one: " + string.Join(", ", moved)
+            findings.Add("These moved or changed too, because something ties them to a form that changed: " + string.Join(", ", moved)
                 + ". Look at them before going on.");
+        if (notRead.Count > 0)
+            findings.Add("NOT READ, so not known to be unchanged: " + string.Join(", ", notRead.Take(10))
+                + (notRead.Count > 10 ? " and " + (notRead.Count - 10) + " more" : "") + ".");
     }
 }
 

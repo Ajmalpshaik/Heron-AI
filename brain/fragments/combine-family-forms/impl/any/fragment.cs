@@ -621,18 +621,30 @@ if (refused == null && act == "combine")
         using (var alone = new SubTransaction(doc))
         {
             alone.Start();
+            var rebuilding = false;
             try
             {
                 var array = new CombinableElementArray();
                 foreach (var s in solids) array.Append((CombinableElement)s);
                 if (only != null) array.Append((CombinableElement)only);
                 var made = doc.CombineElements(array);
+                rebuilding = true;
                 doc.Regenerate();
+                rebuilding = false;
                 var gone = leftOutOf(bodiesOf(made).Where(b => b.Volume > 0).ToList());
                 wrong = gone.Count == 0 ? null : "Revit leaves out " + string.Join(", ", gone.Take(5).Select(withNumber))
                     + (gone.Count > 5 ? " and " + (gone.Count - 5) + " more" : "");
             }
-            catch (Exception ex) { wrong = "Revit's words: \"" + ex.Message + "\""; }
+            catch (Exception ex)
+            {
+                // Revit's reference forbids reading a document it could not rebuild, so
+                // the looking stops there, and says what it stopped at.
+                if (rebuilding)
+                    throw new InvalidOperationException(refused + " Looking for the void that fails stopped at "
+                        + (only == null ? "the solids without a void" : "the " + withNumber(only)) + ": Revit could not rebuild "
+                        + "the family with it - " + ex.Message + " NOTHING from this call was kept.");
+                wrong = "Revit's words: \"" + ex.Message + "\"";
+            }
             alone.RollBack();
         }
         return wrong;

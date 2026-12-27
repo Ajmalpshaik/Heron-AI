@@ -380,7 +380,6 @@ Func<string, List<string>> namesInQuotes = text =>
 Action<FamilyParameter, string> setFormula = (p, text) =>
 {
     doc.FamilyManager.SetFormula(p, text.Length == 0 ? null : text);
-    doc.Regenerate();
 };
 
 // VERSION 6 (issue #2156): a refused size_lookup is looked into - whether the
@@ -500,6 +499,7 @@ if (refused == null && !nothingToDo && target != null)
     {
         trial.Start();
         setFormula(target, wantedFormula);
+        doc.Regenerate();
         trial.Commit();
     }
     catch (Exception ex)
@@ -564,16 +564,27 @@ if (severalAsked)
         var left = takeInRounds(work.Count, i =>
         {
             var step = new SubTransaction(doc);
+            var took = false;
             try
             {
                 step.Start();
                 setFormula(fm.get_Parameter(work[i][0]), work[i][1]);
+                took = true;
+                doc.Regenerate();
                 step.Commit();
                 return null;
             }
             catch (Exception ex)
             {
+                // REVIT TOOK THE FORMULA AND COULD NOT REBUILD THE FAMILY WITH IT. Its
+                // reference forbids reading or changing a document after that, so the
+                // whole call stops here and nothing is tried again.
                 if (step.HasStarted() && !step.HasEnded()) step.RollBack();
+                if (took) all.RollBack();
+                if (took)
+                    throw new InvalidOperationException("Revit took \"" + work[i][1] + "\" on \"" + work[i][0] + "\" and could not "
+                        + "rebuild the family with it: " + ex.Message + " NOTHING from this call was kept - the list is all or "
+                        + "nothing. Look at what that parameter drives, or put this formula after the ones it needs.");
                 return ex.Message;
             }
         });

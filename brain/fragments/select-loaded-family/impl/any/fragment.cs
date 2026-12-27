@@ -108,7 +108,7 @@ Func<string, List<string[]>, Tuple<List<int>, string>> whichFamilies = (asked, r
                     if (WorksharingUtils.GetCheckoutStatus(doc, family.Id, out owner) == CheckoutStatus.OwnedByOtherUser)
                         holder = ", held by " + (string.IsNullOrEmpty(owner) ? "another user" : owner) + " in this shared model";
                 }
-                catch (Exception) { holder = ""; }
+                catch (Exception) { holder = ", who holds it in this shared model could not be read"; }
             }
             elements.Add(family);
             lines.Add("\"" + family.Name + "\" (id " + family.Id + "), "

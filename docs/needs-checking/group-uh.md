@@ -38,10 +38,10 @@ first; UH17 needs Revit 2020.
 | **UH9** | **A swept blend's end shapes held.** A swept blend on a straight path along *Center (Front/Back)*, both circles labelled. The form with `profiles` after it, `planes=Center (Front/Back)`. Change both radii, and back | Two locks, and both centres stay on the plane. Write down whether they drift without the locks. **Must refuse:** `profiles` after a sweep. |
 | **UH10** | **The same swept blend without the word** | **Must not change:** its path is locked, and its end shapes are not. |
 | | *SET_FAMILY_FORM_ENDS, new* (#2213) | |
-| **UH11** | **An extrusion made shorter.** A solid from 0 to 100, cut by a void, with a material. `end=by -0.1`; then `start=150 end=250` | Properties shows 99.9, then 150 and 250. The id, the material and the cut are as they were. One Undo a call. |
+| **UH11** | **An extrusion made shorter.** A solid from 0 to 100, cut by a void, with a material. `end=by -0.1`; then `start=150 end=250` | Properties shows 99.9, then 150 and 250. The id, the material and the cut are as they were. One Undo a call. A connector on that end is named as moved with it, or as not read. `end=0.5 mm` is taken. |
 | **UH12** | **A blend and a revolve.** The blend's `end=1' 6"`; the revolve's `end=180` | Second End 457.2 mm. Half a turn. |
 | **UH13** | **An end that something holds.** An extrusion whose end is locked to a plane; one whose Extrusion End is linked to a parameter; one with a labelled dimension on its end face | **Must refuse:** each, naming what holds it, and neither the form nor the plane has moved. |
-| **UH14** | **What it must leave alone.** A sweep; a form in a group; a start equal to the end; `end=+50`; an extrusion and a sweep named together | **Must refuse:** each with its own reason. In the last, the extrusion is not changed either. |
+| **UH14** | **What it must leave alone.** A sweep; a form in a group; a start equal to the end; `end=+50`; `end=0.15` on a form 100 deep; an extrusion and a sweep named together | **Must refuse:** each with its own reason. In the last, the extrusion is not changed either. |
 | **UH15** | **A revolve's flat end locked to a plane.** It is not looked for first, because an angle has no height to compare | The plane does not move: the call fails and is rolled back, or the lock lets it. Write down which. |
 | **UH16** | **Another form that follows.** Two extrusions, a face of the second locked to the end of the first. Change the first | The second is named as changed too, or the call fails and nothing is kept. |
 | | *Revit 2020* | |

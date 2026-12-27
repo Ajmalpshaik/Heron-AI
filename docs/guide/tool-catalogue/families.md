@@ -1455,7 +1455,7 @@ Other ways to ask: *"make the neck connector the primary connector"* · *"link t
 
 **What it does:** change where an extrusion, blend or revolve that is already in the family starts and ends - its depth, or its angle - and keep the form.
 
-Changes the start and the end of a form that is already in the family open in the Family Editor - an extrusion made longer or shorter, a blend's first and second end, a revolve's start and end angle - solid or void, one form or several. The form stays the same element, with its id, material, visibility, cuts and joins; it is not deleted and built again. An end is a place measured from the form's own work plane, as Properties shows it, or a step from where it is. An end that a family parameter drives, or that is locked to a plane, is refused and what holds it is named. The profile cannot be changed here: Revit lets no program edit a sketch in a family.
+Changes the start and the end of a form that is already in the family open in the Family Editor - an extrusion made longer or shorter, a blend's first and second end, a revolve's start and end angle - solid or void, one form or several. The form stays the same element, with its id, material, visibility, cuts and joins; it is not deleted and built again. An end is a place measured from the form's own work plane, as Properties shows it, or a step from where it is. An end that a family parameter drives, or that is locked to a plane, is refused and what holds it is named. All or nothing: one form refused and none is changed, and an error Revit raises at the end takes the whole call back. A connector or another form that moves with it is named. The profile cannot be changed here: Revit lets no program edit a sketch in a family.
 
 | | |
 |---|---|
@@ -1474,7 +1474,7 @@ Changes the start and the end of a form that is already in the family open in th
 3. In a Claude chat, ask in your own words, for example *"change the start and end of an extrusion that is already in the family"*. Say the values under **You say** in the same sentence.
 4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
-Other ways to ask: *"make this family extrusion longer"* · *"change the depth of an existing family form"*
+Other ways to ask: *"make this family extrusion longer"* · *"make this extrusion longer"*
 
 <a id="set-family-form-subcategory"></a>
 

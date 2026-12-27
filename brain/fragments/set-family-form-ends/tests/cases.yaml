@@ -28,13 +28,22 @@ positive:
   - given: A and B selected; forms "selected"; end "by 50"
     expect: each is 50 mm longer than it was, two lines in formReport
 
+  - given: A's id; end "0.5 mm"
+    expect: A reads 0 to 0.5 mm - a thin sheet is real when its unit is written
+
+  - given: a connector on A's end face; end "by 50"
+    expect: the connector is named as moved with it, and where Revit gives no place, as not read
+
 negative:
+  - given: A's id; end "0.15"
+    expect: refused - a hundred times thinner, so metres typed for millimetres; A unchanged
+
   - given: E's id; end "350"
     expect: refused naming the lock and "Top Plane"; E and the plane have not moved
 
   - given: >
       A, its Extrusion End linked to a length parameter "Body Depth" with
-      LINK_FAMILY_FORM_PARAMETER; end "120"
+      LINK_FAMILY_PARAMETER; end "120"
     expect: refused naming "Body Depth" and SET_FAMILY_TYPE_VALUES; A is unchanged
 
   - given: A's id and D's id; end "by 50"

@@ -20,7 +20,7 @@ risk: MODIFY
 # WRITTEN NEW, NOT WIDENED:
 #   CREATE_FAMILY_FORMS makes forms from a list of shapes; nothing in it names one
 #     that is there.
-#   LINK_FAMILY_FORM_PARAMETER ties an end to a family parameter. It types no value,
+#   LINK_FAMILY_PARAMETER ties an end to a family parameter. It types no value,
 #     and a form of one fixed size needs none.
 #   SET_PARAMETER_VALUES_BY_ID can write a form's "Extrusion End" as it writes any
 #     field, given the value it holds now. It does not look at what holds the end, and
@@ -38,7 +38,9 @@ purpose: >
   stays the same element, with its id, material, visibility, cuts and joins; it is not
   deleted and built again. An end is a place measured from the form's own work plane,
   as Properties shows it, or a step from where it is. An end that a family parameter
-  drives, or that is locked to a plane, is refused and what holds it is named. The
+  drives, or that is locked to a plane, is refused and what holds it is named. All or
+  nothing: one form refused and none is changed, and an error Revit raises at the end
+  takes the whole call back. A connector or another form that moves with it is named. The
   profile cannot be changed here: Revit lets no program edit a sketch in a family.
 
 contract:
@@ -56,7 +58,9 @@ contract:
     # Where the form starts - Extrusion Start, a blend's First End, a revolve's Start
     # Angle. "0", "25 mm", "2 in", "1' 6\"" - a number alone is millimetres, or
     # degrees for a revolve - measured from the form's work plane. "by 50" or "by -0.1"
-    # is a step from where it is. Left out, it stays.
+    # is a step from where it is. Left out, it stays. A number with no unit that would
+    # make the form a hundred times deeper or thinner is refused, as typed in another
+    # unit; with the unit written, "0.5 mm", it is taken.
     - name: start
       type: string
       source: request
@@ -109,7 +113,7 @@ compatibility-note: >
 #
 #   "make this extrusion 50 mm longer"        -> here, end "by 50"
 #   "extrude this shape 50 mm"                -> CREATE_FAMILY_FORMS, a new form
-#   "make the depth follow a parameter"       -> LINK_FAMILY_FORM_PARAMETER
+#   "make the depth follow a parameter"       -> LINK_FAMILY_PARAMETER
 #   "lock the end to a plane"                 -> LOCK_FORM_TO_PLANES
 #   "how deep is this extrusion"              -> REPORT_FAMILY_FORMS, a read
 #
@@ -118,6 +122,7 @@ compatibility-note: >
 utterances:
   - change the start and end of an extrusion that is already in the family
   - make this family extrusion longer
+  - make this extrusion longer
   - change the depth of an existing family form
   - set the extrusion end of this form to 150
   - change the start and end angle of a revolve in the family

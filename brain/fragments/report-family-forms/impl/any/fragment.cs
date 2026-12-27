@@ -268,10 +268,12 @@ Func<Element, bool> switchedOff = e =>
 Func<string> finishedNow = () =>
 {
     var shapes = new List<Tuple<double[], double[], bool>>();
+    var notRead = 0;
     Action<GeometryElement, bool> add = (geometry, off) =>
     {
         var reach = reachOf(geometry);
         if (reach.Item1[0] <= reach.Item1[3]) shapes.Add(Tuple.Create(reach.Item1, reach.Item2, off));
+        else if (!off) notRead++;
     };
     foreach (var f in new FilteredElementCollector(doc).OfClass(typeof(GenericForm)).Cast<GenericForm>()
         .Where(f => f.IsSolid && f.Combinations.IsEmpty))
@@ -281,12 +283,16 @@ Func<string> finishedNow = () =>
         add(c.get_Geometry(new Options()), c.AllMembers.Cast<CombinableElement>().OfType<GenericForm>()
             .Where(m => m.IsSolid).All(m => switchedOff(m)));
     var joined = shapes.Count - alone;
+    // A nested part may be 2D only, so one with no body is no miss.
+    var formsNotRead = notRead;
     foreach (var nested in new FilteredElementCollector(doc).OfClass(typeof(FamilyInstance)).Cast<FamilyInstance>())
         add(nested.get_Geometry(new Options { DetailLevel = ViewDetailLevel.Fine }), switchedOff(nested));
     var parts = shapes.Count - alone - joined;
     var hidden = shapes.Count(s => s.Item3);
-    if (shapes.Count == 0) return "";
-    if (hidden == shapes.Count) return "nothing shows: every solid and nested family is switched off by its Visible";
+    var unmeasured = formsNotRead == 0 ? "" : " NOT READ, so not in this size: " + formsNotRead + " solid(s) or cut(s) Revit gave no body for.";
+    if (shapes.Count == 0) return unmeasured.Trim();
+    if (hidden == shapes.Count) return "nothing shows: every solid and nested family is switched off by its Visible"
+        + (unmeasured.Length > 0 ? "." + unmeasured : "");
 
     var least = noReach();
     var most = noReach();
@@ -300,7 +306,7 @@ Func<string> finishedNow = () =>
     }
     return reachSaid(least, shapes.Any(s => !s.Item3 && s.Item2 == null) ? null : most) + "; voids left out, cuts applied: "
         + alone + " solid(s) alone, " + joined + " join(s) or cut(s), " + parts + " nested 3D part(s)"
-        + (hidden > 0 ? ", less " + hidden + " switched off by its Visible" : "");
+        + (hidden > 0 ? ", less " + hidden + " switched off by its Visible" : "") + (unmeasured.Length > 0 ? "." + unmeasured : "");
 };
 // ---- END OF WHAT FLEX_FAMILY HOLDS TOO
 
