@@ -24,7 +24,8 @@ positive:
       asked for. Version 1 took 50 and ran at 1.33 times it; typed the other
       way round it also quoted the wrong bore
 
-  # VERSION 3 (2026-12-27, row 5b-2528). NOT RUN.
+  # VERSION 3 (2026-12-27, row 5b-2528). Seen on Revit 2024 (Group US, US13);
+  # version 2 gave the same there, so on pipes Revit did not lose the flow.
   - given: several joined pipes of one system, all with a flow, in one call
     expect: >
       every one sized and `noFlow` empty: each flow is read before the first pipe

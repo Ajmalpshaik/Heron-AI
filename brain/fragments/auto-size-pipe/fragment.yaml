@@ -25,7 +25,8 @@ capability: AUTO_SIZE_PIPE
 # Revit 2024 then gave another flow or none for the ones still to come, and
 # AUTO_SIZE_MEP left 5 of 8 unsized as NO FLOW (row 5b-2527). This card had the
 # same loop. The flows and the sizes are now read first, and `noFlow` holds only
-# what had none at the start. Read in the code; NOT RUN in Revit.
+# what had none at the start. Run on Revit 2024 the same day as a dry run (Group
+# US): version 2 gave the same answer there, so pipes did not show the fault.
 version: 3
 source: OFFICIAL
 risk: MODIFY

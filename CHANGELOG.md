@@ -53,6 +53,8 @@ Each was seen on Revit 2024 and repaired without it. The checks owed are [Group 
 - **Every duct and pipe that carries a flow is sized** (`AUTO_SIZE_MEP`, `AUTO_SIZE_PIPE`): the flows are read before the first size is
   written. Read one by one between the writes, 5 of 8 ducts were left alone as having no flow (#2443, #2444).
 - A cable tray set to a size the project does not list is still set, and the reply says so, with the nearest two (`SET_MEP_SIZE`) (#2442).
+- **A duct that loses its flow when it is resized is named** (`SET_MEP_SIZE`, `AUTO_SIZE_MEP`). Revit 2024 can leave a whole system with
+  no flow after one duct changes size, and it stays so. The tools do not repair it: they say which ducts to look at (#2446).
 - **What is on the sheets stops by itself in time** (`LIST_VIEWS_ON_SHEET`, DRAFT again): it gives the sheets it read and names
   every one it did not, where a big project got no answer at all. One view by name is looked for by name first (#2438).
 - **Which views show an element does the same** (`FIND_VIEWS_SHOWING_ELEMENT`), with the views on sheets asked first, and gives
