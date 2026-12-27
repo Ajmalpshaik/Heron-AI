@@ -80,7 +80,9 @@ contract:
     - name: doc
       type: Document
     - name: devices
+      # What a find left, else the selection (row 5b-2433).
       type: IList<Element>
+      binds: elements
     - name: tolerance
       type: double
       source: request

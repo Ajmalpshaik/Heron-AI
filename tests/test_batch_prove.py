@@ -33,6 +33,7 @@ is exactly the half that needs no Revit, which is why it is the half that can
 have tests at all.
 """
 
+import copy
 import io
 import json
 import os
@@ -1031,12 +1032,25 @@ def test_a_need_only_another_fragment_can_fill_must_be_filled_by_the_setup():
     real = dict((frag.slug, frag) for frag in found.values())
     jobs, problems = BP.read_jobs(os.path.join(
         ROOT, "tools", "jobs", "p1102-round16-revit2024-hvac-2026-11-02.yaml"))
+    # THE CARD THIS WAS FOUND ON NO LONGER HAS THE GAP. Version 3 of
+    # show-analysis-heatmap reads a named parameter itself (row 5b-2463), so
+    # `values` may be left out and its job is not refused for it. The rule is
+    # held by group-and-count, which can only take what another card reads - as
+    # it would be asked while it is a DRAFT, because it is proven.
+    counts = copy.copy(real["group-and-count"])
+    counts.data = dict(counts.data, **{"heron-status": "DRAFT"})
+    real["group-and-count"] = counts
     heatmap = [j for j in jobs if j["fragment"] == "show-analysis-heatmap"]
-    verdict, why = BP.job_refusal(heatmap[0], real) if heatmap else (None, None)
+    verdict, why = (BP.job_refusal(dict(heatmap[0], fragment="group-and-count"), real)
+                    if heatmap else (None, None))
     check(not problems and verdict == BP.REFUSED and "NOT RUNNABLE" in (why or "")
           and "`values`" in why,
-          "show-analysis-heatmap in p1102-round16 is NOT RUNNABLE, naming `values` (%s)"
+          "group-and-count on that chain is NOT RUNNABLE, naming `values` (%s)"
           % (why or "")[:110])
+    verdict, why = BP.job_refusal(heatmap[0], real) if heatmap else (BP.REFUSED, None)
+    check("`values`" not in (why or "") and bool(heatmap),
+          "show-analysis-heatmap in p1102-round16 is not refused for `values` any more (%s)"
+          % (why or "it may run")[:110])
 
 
 def test_the_job_file_is_checked_against_the_contract():

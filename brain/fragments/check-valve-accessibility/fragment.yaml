@@ -94,7 +94,9 @@ contract:
     - name: doc
       type: Document
     - name: accessories
+      # What a find left, else the selection (row 5b-2433).
       type: IList<Element>
+      binds: elements
     - name: envelope
       type: double
       source: request
