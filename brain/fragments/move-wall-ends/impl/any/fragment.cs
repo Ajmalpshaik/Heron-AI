@@ -14,10 +14,20 @@
 // WRITING THE CURVE IS NOT PROOF IT TOOK (TRIM_EXTEND_ELEMENTS measured a write
 // that did nothing and raised nothing). So after Revit has rebuilt the wall, both
 // its ends are read again, every door, window and opening in it is looked for at
-// the distance from the end that stayed, and the walls joined to it are checked
-// not to have been dragged along. Any of them wrong and that wall is put back.
+// the distance from the end that stayed, and the walls round it are checked not
+// to have been dragged along. Any of them wrong and that wall is put back.
+//
+// THE WALLS ROUND IT are not only the ones at its two ends: LocationCurve's
+// ElementsAtJoin says nothing of a partition that ends in its MIDDLE, of the
+// wall it is trimmed to, or of one at the place it goes to. So every wall near
+// its old and its new line is written down first. One that moved puts it back;
+// one that only lost its join is named.
 //
 // EACH WALL HAS A SUB-TRANSACTION OF ITS OWN: one left out never stops the rest.
+// TWO THINGS DO STOP THEM ALL. A REBUILD THAT FAILS is thrown past the catch
+// that leaves one wall out, because Revit's reference says a model whose
+// Regenerate failed must not even be read. And AN ERROR REVIT POSTS WHEN THE
+// JOB IS KEPT comes after this has ended, and takes every wall back.
 //
 // WHAT IS NOT KNOWN WITHOUT REVIT, and is NEEDS-CHECKING's: whether Revit keeps a
 // door at its place when the END IT IS NEAREST TO moves, and whether a joined
@@ -157,6 +167,24 @@ Func<double[], IEnumerable<double>, string, double, double[]> endFor = (path, pl
             ? new[] { -1.0, along } : new[] { (double)end, along };
     }
     return best;
+};
+// HOW FAR A PLACE IS FROM A WALL, measured past its ends too: 0 on its line.
+Func<double[], double, double, double> farFrom = (path, x, y) =>
+{
+    var station = stationOf(path, x, y);
+    var past = Math.Max(0, Math.Max(-station[0], station[0] - lengthOf(path)));
+    return Math.Sqrt(past * past + station[1] * station[1]);
+};
+// Whether a wall that ended at x, y on this one is left standing free by the
+// change: further from it now, by more than half of its own thickness.
+Func<double[], double[], double, double, double, bool> standsFree = (was, now, x, y, half) =>
+    farFrom(now, x, y) > farFrom(was, x, y) + half;
+// The way a straight wall runs, 0 to 360 degrees from X, and how far it swung.
+Func<double[], double> bearingOf = path => (Math.Atan2(path[4], path[3]) * 180 / Math.PI + 360) % 360;
+Func<double[], double[], double> swungBy = (was, now) =>
+{
+    var apart = Math.Abs(bearingOf(now) - bearingOf(was));
+    return Math.Min(apart, 360 - apart);
 };
 // ---- RUN ALONE: end
 
@@ -321,8 +349,19 @@ if (refused.Length > 0) refused += ". Nothing was changed";
 // ---------------------------------------------------------------------------
 var lines = new List<string>();
 var outs = new List<string>();
+var rebuildFailed = false;
 if (refused.Length == 0)
 {
+    // What Revit says is joined at one end of a line, this wall itself left out.
+    Func<LocationCurve, int, ElementId, List<ElementId>> joinedAt = (line, e, self) =>
+    {
+        var ids = new List<ElementId>();
+        var joined = line.get_ElementsAtJoin(e);
+        if (joined != null)
+            foreach (Element other in joined)
+                if (other != null && other.Id != self) ids.Add(other.Id);
+        return ids;
+    };
     // WHAT HANGS ON A WALL WITHOUT CUTTING IT - a switch, a basin, a cabinet.
     // FindInserts gives what is set IN a wall, so these are looked up by host.
     var hungOn = new Dictionary<ElementId, List<ElementId>>();
@@ -346,7 +385,11 @@ if (refused.Length == 0)
         if (wall == null)
             why = "it is not a wall. TRIM_EXTEND_ELEMENTS brings two ducts, pipes or lines to one corner";
         else if (wall.IsStackedWallMember)
-            why = "it is one part of the stacked wall " + wall.StackedWallOwnerId + " - give that wall";
+            why = "it is one part of the stacked wall " + wall.StackedWallOwnerId + ", and a stacked wall is not done here. Drag its end in Revit";
+        // Revit's reference does not say whether FindInserts and the joins of a
+        // stacked wall give what belongs to its parts, so a loss could go unsaid.
+        else if (wall.IsStackedWall)
+            why = "it is a stacked wall, and the doors in its parts and the walls joined to them are not seen here. Drag its end in Revit";
         else if (wall.Pinned) why = "it is pinned. Unpin it and ask again";
         else if (wall.GroupId != ElementId.InvalidElementId) why = "it is in a group. Change it in Edit Group";
         else if (wall.DesignOption != null && wall.DesignOption.Id != DesignOption.GetActiveDesignOptionId(doc))
@@ -507,24 +550,57 @@ if (refused.Length == 0)
         }
         if (why != null) { outs.Add(label + ": " + why); continue; }
 
-        // ---- THE WALLS JOINED TO IT, which must not move ----
+        // ---- THE WALLS ROUND IT, which must not move ----
+        // neighbours: where each one is. metAt: where one of them ENDS on this
+        // wall, wherever along it that is, and half of its own thickness.
         var neighbours = new Dictionary<ElementId, XYZ[]>();
-        var oldAtEnd = new List<string>();
-        for (var e = 0; e < 2; e++)
+        var metAt = new Dictionary<ElementId, double[]>();
+        var heldBefore = new HashSet<ElementId>();
+        var notRead = new HashSet<ElementId>();
+        Action<Element> watch = other =>
         {
-            var joined = location.get_ElementsAtJoin(e);
-            if (joined == null) continue;
-            foreach (Element other in joined)
-            {
-                if (other == null || other.Id == wall.Id) continue;
-                if (e == end) oldAtEnd.Add(other.Id.ToString());
-                var its = other.Location as LocationCurve;
-                if (its != null && its.Curve.IsBound)
-                    neighbours[other.Id] = new[] { its.Curve.GetEndPoint(0), its.Curve.GetEndPoint(1) };
-            }
+            if (other == null || other.Id == wall.Id || neighbours.ContainsKey(other.Id)) return;
+            var its = other.Location as LocationCurve;
+            if (its == null || !its.Curve.IsBound) { notRead.Add(other.Id); return; }
+            neighbours[other.Id] = new[] { its.Curve.GetEndPoint(0), its.Curve.GetEndPoint(1) };
+            for (var e = 0; e < 2; e++)
+                if (joinedAt(its, e, other.Id).Contains(wall.Id))
+                {
+                    heldBefore.Add(other.Id);
+                    // A curtain wall may have no thickness to give; then its line alone counts.
+                    var half = 0.0;
+                    try { if (other is Wall) half = ((Wall)other).Width / 2; } catch (Exception) { half = 0; }
+                    metAt[other.Id] = new[] { neighbours[other.Id][e].X, neighbours[other.Id][e].Y, half };
+                }
+        };
+        for (var e = 0; e < 2; e++)
+            foreach (var id in joinedAt(location, e, wall.Id)) { heldBefore.Add(id); watch(doc.GetElement(id)); }
+        if (edgeElement is Wall) watch(edgeElement);
+        // Every other wall within a metre of its box, old and new together.
+        var round = new FilteredElementCollector(doc).OfClass(typeof(Wall));
+        var box = wall.get_BoundingBox(null);
+        if (box != null)
+        {
+            var from = Math.Min(0, along);
+            var over = Enumerable.Range(0, 17).Select(k => placeAt(path, from + (Math.Max(length, along) - from) * k / 16)).ToList();
+            over.Add(goesTo);
+            var aside = 1000.0 / MillimetresPerFoot;
+            round = round.WherePasses(new BoundingBoxIntersectsFilter(new Outline(
+                new XYZ(Math.Min(box.Min.X, over.Min(p => p[0])) - aside, Math.Min(box.Min.Y, over.Min(p => p[1])) - aside, box.Min.Z - aside),
+                new XYZ(Math.Max(box.Max.X, over.Max(p => p[0])) + aside, Math.Max(box.Max.Y, over.Max(p => p[1])) + aside, box.Max.Z + aside))));
         }
+        foreach (var other in round.ToList()) watch(other);
+
+        // Dimensions and tags that belong to it, to say which went.
+        var notes = wall.GetDependentElements(null).Where(id =>
+        {
+            var one = doc.GetElement(id);
+            return one is Dimension || (one != null && one.OwnerViewId != ElementId.InvalidElementId);
+        }).ToList();
+        var unseen = new HashSet<ElementId>(inserts.Where(pair => pair.Value == null).Select(pair => pair.Key));
 
         // ---- THE CHANGE, AND THE READ-BACK ----
+        double[] newPath = null;
         using (var step = new SubTransaction(doc))
         {
             step.Start();
@@ -532,7 +608,6 @@ if (refused.Length == 0)
             {
                 var z = location.Curve.GetEndPoint(0).Z;
                 Curve fresh;
-                double[] newPath;
                 if (path[0] == 0)
                     fresh = end == 0 ? curveOf(goesTo, stays, z) : curveOf(stays, goesTo, z);
                 else
@@ -543,7 +618,14 @@ if (refused.Length == 0)
                     fresh = Arc.Create(new XYZ(first[0], first[1], z), new XYZ(last[0], last[1], z), new XYZ(middle[0], middle[1], z));
                 }
                 location.Curve = fresh;
-                doc.Regenerate();
+                try { doc.Regenerate(); }
+                catch (Exception notRebuilt)
+                {
+                    rebuildFailed = true;
+                    throw new InvalidOperationException("Revit could not rebuild the model with " + label + " changed - "
+                        + notRebuilt.Message + ". A model that did not rebuild must not be read again, so nothing this call did "
+                        + "is kept, on any wall");
+                }
 
                 var now = wall.Location as LocationCurve;
                 newPath = now == null ? null : pathOf(now.Curve);
@@ -565,6 +647,7 @@ if (refused.Length == 0)
                         var insert = doc.GetElement(pair.Key);
                         if (insert == null) { why = "the element with id " + pair.Key + " in or on it was lost"; break; }
                         var reach = pair.Value == null ? null : reachOf(insert, newPath, end == 1);
+                        if (reach == null) unseen.Add(pair.Key);
                         if (reach != null && Math.Abs(reach[2] - pair.Value[2]) > within)
                         {
                             why = "\"" + insert.Name + "\" (id " + pair.Key + ") in it moved from " + mm(pair.Value[2]) + " to "
@@ -580,13 +663,16 @@ if (refused.Length == 0)
                         if (its == null || !its.Curve.IsBound || its.Curve.GetEndPoint(0).DistanceTo(pair.Value[0]) > within
                             || its.Curve.GetEndPoint(1).DistanceTo(pair.Value[1]) > within)
                         {
-                            why = "the wall joined to it, id " + pair.Key + ", moved with it";
+                            why = (heldBefore.Contains(pair.Key) ? "the wall joined to it, id " : "a wall beside it, id ") + pair.Key
+                                + ", moved with it";
                             break;
                         }
                     }
                 if (why == null && step.Commit() != TransactionStatus.Committed) why = "Revit would not keep the change";
             }
-            catch (Exception failed)
+            // Not for a rebuild that failed: that one leaves through here, the step is
+            // taken back as it goes, and Heron takes back the rest.
+            catch (Exception failed) when (!rebuildFailed && failed.GetType().Name != "RegenerationFailedException")
             {
                 why = "Revit would not do it - " + failed.Message;
             }
@@ -600,17 +686,33 @@ if (refused.Length == 0)
 
         moved++;
         movedWalls.Add(wall.Id);
-        var atEnd = new List<string>();
-        var joinedNow = ((LocationCurve)wall.Location).get_ElementsAtJoin(end);
-        if (joinedNow != null)
-            foreach (Element other in joinedNow)
-                if (other != null && other.Id != wall.Id) atEnd.Add(other.Id.ToString());
-        var letGo = oldAtEnd.Where(id => !atEnd.Contains(id)).ToList();
-        lines.Add(string.Format("{0}: its {1} went from {2} to {3}, {4} mm long before and {5} now{6}{7}{8}{9}", label,
+        // WHAT HOLDS IT NOW, read off both sides of each join. A wall that ended in
+        // the part cut off is named by where it stands, whatever its join still says.
+        var line = (LocationCurve)wall.Location;
+        var atEnd = joinedAt(line, end, wall.Id);
+        var heldNow = new HashSet<ElementId>(atEnd.Concat(joinedAt(line, 1 - end, wall.Id)));
+        foreach (var id in neighbours.Keys)
+        {
+            var its = (LocationCurve)doc.GetElement(id).Location;
+            if (joinedAt(its, 0, id).Contains(wall.Id) || joinedAt(its, 1, id).Contains(wall.Id)) heldNow.Add(id);
+        }
+        var letGo = heldBefore.Where(id => !heldNow.Contains(id) || (metAt.ContainsKey(id)
+            && standsFree(path, newPath, metAt[id][0], metAt[id][1], metAt[id][2] + within))).ToList();
+        var gained = heldNow.Where(id => !heldBefore.Contains(id) && !atEnd.Contains(id)).ToList();
+        var goneNotes = notes.Count(id => doc.GetElement(id) == null);
+        var seen = inserts.Count - unseen.Count;
+        Func<string, IEnumerable<ElementId>, string> named = (words, ids) =>
+            ids.Any() ? ", " + words + " " + string.Join(", ", ids.Select(id => id.ToString())) : "";
+        lines.Add(string.Format("{0}: its {1} went from {2} to {3}, {4} mm long before and {5} now{6}{7}{8}", label,
             end == 0 ? "start" : "end", spot(was), spot(goesTo), mm(length), mm(newRun), edgeNote,
-            inserts.Count == 0 ? "" : ", its " + inserts.Count + " door(s), window(s), opening(s) and things hung on it where they were",
-            atEnd.Count == 0 ? "" : ", joined there to " + string.Join(", ", atEnd),
-            letGo.Count == 0 ? "" : ", no longer joined to " + string.Join(", ", letGo)));
+            turnedTo == null || swungBy(path, newPath) < 0.1 ? "" : string.Format(invariant, ", swung round from {0:0.0} to {1:0.0} degrees",
+                bearingOf(path), bearingOf(newPath)),
+            seen == 0 ? "" : ", " + seen + " door(s), window(s), opening(s) and things hung on it where they were")
+            + named("NOT CHECKED, their place could not be read:", unseen)
+            + named("joined there to", atEnd) + named("and now also to", gained)
+            + named("NO LONGER JOINED to the wall(s)", letGo)
+            + named("the wall(s) joined to it that have no line to read:", notRead.Where(id => heldBefore.Contains(id)))
+            + (goneNotes == 0 ? "" : ", " + goneNotes + " dimension(s) or tag(s) of it went with the change"));
     }
 
     eachWall = string.Join(" || ", lines);
@@ -619,6 +721,8 @@ if (refused.Length == 0)
         refused = "No wall was changed - " + leftOut;
     findings.Add(string.Format("{0} wall end(s) moved and read back, {1} already there, {2} left out{3}", moved,
         lines.Count - moved, outs.Count, edgeName.Length == 0 ? "" : ". Boundary: " + edgeName + ", at its own line in plan"));
+    if (moved > 0 && walls.Count > 1)
+        findings.Add("If Revit shows an error when this is kept, every wall of this call goes back, not only the one it names");
     findings.AddRange(lines);
     findings.AddRange(outs.Select(text => "LEFT OUT - " + text));
 }

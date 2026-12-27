@@ -22,7 +22,9 @@ positive:
   - given: a curved wall, a quarter circle of radius 3000, newLength "5000"
     expect: moved 1, the same centre and radius, 5000 measured round the arc
   - given: a wall and toPoint 400 off its line, turn true
-    expect: moved 1, its end at the point, the start unchanged, any door the same distance from the start
+    expect: >
+      moved 1, its end at the point, the start unchanged, any door the same distance
+      from the start, and eachWall gives the angle before and after
 
 negative:
   - given: the wall, newLength "1200"
@@ -47,6 +49,21 @@ negative:
     expect: moved 0, saying it is not a wall
   - given: two walls joined in an L, the free end of one moved
     expect: moved 1 and the other wall not moved at all. Were it dragged along, the wall is put back and that is said
+
+  - given: >
+      a wall 6000 long with a partition that ends on its middle, 5000 from the
+      start; newLength "4000"
+    expect: >
+      moved 1, and eachWall says NO LONGER JOINED to the wall with that partition's
+      id. The partition has not moved; had it, the wall is put back and that is said
+  - given: a wall trimmed to a boundary wall that has a partition of its own at that place
+    expect: moved 1, the boundary wall and that partition not moved
+  - given: a stacked wall; and one part of it by id
+    expect: moved 0 both times, each saying a stacked wall is not done here
+  - given: three walls, where Revit cannot rebuild the model after the second
+    expect: >
+      the call stops and names the second wall. The third is not tried, and the
+      first is back as it was
 
 second_route:
   - Revit's own Properties Length and Modify > Trim/Extend Multiple on a copy of the same walls, and REPORT of the wall's Length parameter against eachWall
