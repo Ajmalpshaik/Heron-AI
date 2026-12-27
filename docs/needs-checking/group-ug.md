@@ -34,7 +34,7 @@ new tools are in
 | **UG7** | **What it must leave alone.** A dependent view, a plan with a scope box, a section, a 3D view, a view template; `angle=abc`; an angle and a view to match together | **Must refuse:** each with its own reason, and nothing turned. |
 | | *CREATE_REFERENCE_VIEW, new* (#2220) | |
 | **UG8** | **A reference section and a reference callout** in a plan to an existing drafting view; double-click each head | Each opens the drafting view. No new view in the Project Browser. |
-| **UG9** | **A reference elevation** in a plan to an existing elevation | One mark that opens it. Write down which way its arrow points, and what Revit lists for it. |
+| **UG9** | **A reference elevation** in a plan to an existing elevation | One mark that opens it. Write down which way its arrow points, what Revit lists for it, and whether the answer says *NOT READ* about a second new element although the mark is right. |
 | **UG10** | **What it must refuse.** A reference section to a floor plan; a callout to a plan with its crop off; an elevation mark in a section; two points at one place; a section in a 1:100 plan from `12,4.5` to `18,4.5`, metres typed for millimetres; a reference elevation to a schedule | **Must refuse:** the last in Revit's own words, the others before anything is drawn. No empty elevation mark is left. |
 | | *CONVERT_LINES, new* (#2221) | |
 | **UG11** | **Model lines to detail lines and back.** Three model lines in a plan, one on a slope; then the detail lines back to model | The first way, they show in that plan only, and the sloped one is said to be drawn shorter. The line styles are the same, or the change is said. |

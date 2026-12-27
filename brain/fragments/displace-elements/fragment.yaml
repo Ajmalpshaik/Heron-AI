@@ -51,7 +51,7 @@ contract:
       type: View
       source: request
     # How far from their real place, "x,y,z" in MILLIMETRES: 0,0,3000 is 3 m up.
-    # Left out it is zero, which only putBack takes. Under 10 mm it is refused
+    # Left out it is zero, which only putBack takes. Under 30 mm it is refused
     # when it is also under a hundredth of every element: metres were typed.
     - name: offset
       type: XYZ

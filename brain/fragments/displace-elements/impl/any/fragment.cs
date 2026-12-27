@@ -60,11 +60,11 @@ else if (back.Length == 0 && far.GetLength() <= tiny)
         + "to put displaced elements back.";
 else if (doc.IsWorkshared && WorksharingUtils.GetCheckoutStatus(doc, view.Id, out holder) == CheckoutStatus.OwnedByOtherUser)
     refused = string.Format("'{0}' is borrowed by {1}. Nothing was changed.", view.Name, holder);
-else if (back.Length == 0 && far.GetLength() < 10.0 / 304.8)
+else if (back.Length == 0 && far.GetLength() < 30.0 / 304.8)
 {
-    // Metres typed for millimetres: 3 for 3000. Refused only when it is under a
-    // hundredth of EVERY element handed in, so nobody could see it. 5 mm on a
-    // bolt is real and passes.
+    // Metres typed for millimetres: 3 for 3000, up to 30 m. Refused only when it
+    // is under a hundredth of EVERY element handed in, so nobody could see it.
+    // 5 mm on a bolt is real and passes; so is 100 mm on a long pipe.
     var sizes = handed.Select(e => e.get_BoundingBox(null)).Where(b => b != null)
         .Select(b => (b.Max - b.Min).GetLength()).Where(s => s > 0).ToList();
     if (sizes.Count > 0 && far.GetLength() < sizes.Min() / 100.0)
