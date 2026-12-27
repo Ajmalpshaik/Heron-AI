@@ -99,6 +99,9 @@ Func<Element, string> label = e => (e.Category == null ? "element" : e.Category.
 // it is written, and the segment the pipe has AFTERWARDS is asked again: one
 // that does not list the size either has the old diameter put back.
 //
+// ONE REFUSED, THE OTHERS SET - true for a run refused here. An error Revit
+// posts itself when the job is kept takes every run back with it.
+//
 // Only a pipe has such a list to ask. A duct, a cable tray and a conduit go on
 // as in version 2, and a pipe whose list cannot be read is written and said.
 Func<Element, List<PipeSegment>> segmentsOf = e =>
@@ -116,10 +119,11 @@ Func<Element, List<PipeSegment>> segmentsOf = e =>
         {
             var rule = manager.GetRule(RoutingPreferenceRuleGroupType.Segments, i);
             var segment = rule == null ? null : doc.GetElement(rule.MEPPartId) as PipeSegment;
-            if (segment != null && !found.Any(have => have.Id == segment.Id)) found.Add(segment);
+            if (segment != null && !found.Any(have => have != null && have.Id == segment.Id)) found.Add(segment);
         }
     }
-    catch (Exception) { }
+    // A null: there is a segment here that could not be read.
+    catch (Exception) { found.Add(null); }
     return found;
 };
 // Read once for each segment: 400 pipes share a handful. Null - not readable.
@@ -218,11 +222,12 @@ foreach (var element in elements)
         if (element is Pipe && request.Item1 == "diameter")
         {
             var segments = segmentsOf(element);
-            var readable = segments.Where(segment => sizesOf(segment) != null).ToList();
-            if (readable.Count == 0)
+            var readable = segments.Where(segment => segment != null && sizesOf(segment) != null).ToList();
+            var listed = readable.Any(segment => lists(sizesOf(segment), request.Item3));
+            // Not read is not "not listed": it is written, and said.
+            if (!listed && (readable.Count == 0 || readable.Count < segments.Count))
                 sizeNotChecked.Add(label(element));
-            else if (readable.Count == segments.Count
-                && !readable.Any(segment => lists(sizesOf(segment), request.Item3)))
+            else if (!listed)
             {
                 if (!refused.Contains(element.Id)) refused.Add(element.Id);
                 findings.Add(label(element) + ": diameter " + mm(request.Item3) + " mm not set, it stays " + mm(was)
