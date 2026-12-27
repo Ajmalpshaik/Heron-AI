@@ -59,8 +59,13 @@ the code compiles on Revit 2020 to 2027. **Nothing here is a proof.**
 - **NOT RUN: a refusal after Revit was asked to paint.** No way was found to cause one, so that it takes out its own paint is read
   from the code only.
 
-Changed since, and **not run**: blue is the lowest and red the highest, `legend` says so, and a display style of that name with other
-colours is left alone, ours then ending in *- Heron*.
+**Run a fourth time the same day on commit 56ac8f86e**, the same project, with blue set as the lowest colour and red as the highest:
+
+- **UN1: PASS.** Five ducts by Length: the 3000 one blue, then cyan-green, green, yellow-green, and the 9000 one red. The legend bar is
+  blue at the bottom and red at the top, and `legend` says which is which.
+- **UN5: PASS.** Clear took the map away, and painting again after it works. With a name of its own typed, that name is on the legend.
+- **The older display style was not used again:** each of the two runs made one new style. **What the new ones are called was NOT READ** -
+  no tool reads it - so the *- Heron* ending is known from the code only.
 
 **Where:** a new scratch model only, never a real job model. Revit 2024 first; UN9 needs Revit 2020. The app started again
 on this code first: the refusals are the chat's server, not the add-in.
