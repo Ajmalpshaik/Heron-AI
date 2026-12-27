@@ -40,7 +40,6 @@ not named here did not run.
 
 | ID | Result | Left |
 |---|---|---|
-
 | TZ1 | **Part, PASS.** `set-link-display` v1: By Linked View with no linked view named, with a view the link has not got, and a word it does not know, each REFUSED; By Host View on a view already so read NOTHING CHANGED | By Linked View itself (the link had no plan); the row's own negative, a template that holds the links; the dialog look |
 | TZ2 | **Part, PASS.** `edit-panel-schedule` v1: a spare on an empty slot and spaces on 2 to 4, kept; a slot in use and a word it does not know REFUSED, nothing changed. What removing and moving did is being repaired in another session and is not written here | moving a real circuit - the panel had no distribution system; the schedule look |
 

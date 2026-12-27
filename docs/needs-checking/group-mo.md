@@ -83,7 +83,6 @@ not named here did not run.
 
 | ID | Result | Left |
 |---|---|---|
-
 | MO2 | **Part, PASS.** `offset-line-chain` v2 (DRAFT): a chain of 3 detail lines copied 500 mm towards a point, then moved 300 mm the other way, corners kept joined and read back within 0.3 mm; a wall copied 200 mm; a tag handed in REFUSED (`offsetCount 0`, in `notOffset`); distance 0 REFUSED. All kept but the two refusals | the text-note negative T1, the rectangle M1, C1's four-piece chain (8 in 3 chains), the doors on W1 |
 
 ### Ready to run (2026-12-09)

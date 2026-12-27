@@ -68,3 +68,11 @@ in Revit through the chat. Ask to Keep **on**, on a scratch copy only; where a r
 | AP11 | Arrange as the row says (Fire Rating in a link; Space Type and Angle in the host). Then each reader in `READERS` of `tests/test_same_name_guard.py` on its own 5b-203 case in its `tests/cases.yaml`, `includeLinks` true where it takes it | each answer | doubled Fire Rating reads `NOT READ - N parameters share that name`; doubled Space Type or Angle null with a finding naming the element; the two selects count it in `ambiguous` and match nothing | **a value read from either parameter** |
 
 **Not in this group, because not built:** everything in [31 research](../31-research.md) §5.
+
+### Later run on Revit 2024, 2026-12-27 (evening)
+
+Cards from main `dba1e2284`, on a scratch project. No proof: nothing is signed or promoted.
+
+| ID | Result | Left |
+|---|---|---|
+| AP4 | **PASS** on what it settles. `create-floor` v6 (DRAFT) with `floorType` *Basic Roof: Generic - 300mm* (the row names 400mm), the default `{3D}` view in front, on L2: measured back 5000 x 4000 mm, base 3600 mm, the level's own height; kept. A plan in front gave the same. **A footprint roof does not need a plan view open** | - |

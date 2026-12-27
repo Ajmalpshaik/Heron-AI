@@ -53,7 +53,6 @@ not named here did not run.
 
 | ID | Result | Left |
 |---|---|---|
-
 | DP5 | **Part.** `place-wall-sweeps` v1: one wall, type *Cornice*, interior, at 0 mm - 1 made and read back on its wall, kept. A type name nothing has made nothing and listed the types, but read NOTHING CHANGED (row [5b-2407](../fragment-issues/row-5b-2407.md)'s issue carries it) | the four walls, a skirting type, the look at the door |
 | DP6 | **Part.** `write-element-parameters` v11: Location Line = Core Centerline kept | the look in Properties; the Cross-Section half, which another session is repairing and is not written here |
 

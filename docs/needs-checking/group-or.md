@@ -109,7 +109,6 @@ not named here did not run.
 
 | ID | Result | Left |
 |---|---|---|
-
 | OR1 | **Part.** `set-mep-justification` v2 (PROVEN, on 2020): one rectangular duct, `vertical=Top`, `set 1`, kept | 10 ducts, Properties read, the section look, Revit 2020 |
 | OR2 | **Part, PASS**: the same call again, `set 0`, `unchanged 1`, and the reply read NOTHING CHANGED | the 10 ducts; the two pipes |
 | OR3 | **Part.** `Sideways` and nothing asked each changed nothing and said why; both read NOTHING CHANGED, not REFUSED (row [5b-2407](../fragment-issues/row-5b-2407.md)'s issue carries it). A wall handed in was counted as no run | (c) duct fittings, (d) Snowdon |

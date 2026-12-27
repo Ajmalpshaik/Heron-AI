@@ -95,7 +95,6 @@ not named here did not run.
 
 | ID | Result | Left |
 |---|---|---|
-
 | MM3 | **Part, PASS.** `set-mechanical-settings` v1: `connector separator=#` REFUSED as on both Duct and Pipe Settings; `duct connector separator=#` `changed 1`, read back, kept | the by-hand cases (5 mm in the dialog, air density, rise/drop, inches) |
 | MM5 | **Part, PASS.** `set-energy-settings` v1: `building type=spaceship` REFUSED with Revit's list; `building type=school or university` `changed 1`, read back, kept. A type the model already had read KEPT with nothing counted: that word is being repaired in another session | the by-hand cases, the dialog look, the energy model switch |
 | MM6 | **Part.** `create-energy-model` v1: a model made (id 1595652, 185 surfaces, 19 openings, **0 analytical spaces** - the reply said nothing enclosed was found), kept. Run again: **REPLACED** - id 1595652 gone, 1595871 new, and the reply said so. That answers [row 5b-1451](../fragment-issues/section-5b-rows-1451-1475.md) on 2024 | a positive with 1 or more spaces; the family negative |

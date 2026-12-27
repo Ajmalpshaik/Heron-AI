@@ -44,6 +44,6 @@ not named here did not run.
 
 | ID | Result | Left |
 |---|---|---|
-
+| TY5 | **Part, PASS.** `list-cad-layer-names` v3 and `extract-cad-curves` v3 (both DRAFT) on a small DXF: 4 lines and a CIRCLE on one layer, one block holding a line on another. Layers listed *0, EVE-B, EVE-L*; the named layer made 5 detail lines (the circle with them); the same from an import in one view and from one in the whole model. **The block was not counted as a block**: `blocksNotRead 0` and its line came as an ordinary curve, so Revit had opened this simple block on import | a drawing whose block stays a block |
 | TY7 | **Part, PASS.** `place-model-groups` v2 (DRAFT): a model group placed on a second level, read back on that level at offset 0, kept; a group name nothing has was REFUSED naming the groups there are | the case the row is about: a level type measured from the Survey Point, survey height not 0 |
 | TY9 | **Part, PASS.** `select-openings` v4 (DRAFT) on openings in two straight walls and one curved wall, a floor and a roof: `found 5`, each under its kind (2 straight, 1 arc, 1 floor, 1 roof); a door was not counted | the ceiling and the beam |
