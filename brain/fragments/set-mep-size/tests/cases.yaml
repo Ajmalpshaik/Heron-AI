@@ -11,6 +11,15 @@ positive:
   - given: the same pipe asked for 40 a second time
     expect: sized = 1 and a finding that 1 of the runs was already that size
 
+  # VERSION 3, 2026-12-27, row 5b-2409. NOT RUN.
+  - given: >
+      a pipe type with two segment rules by size, the first listing up to 50 mm
+      and the second from 65 mm, one pipe of it at 50, diameter 80
+    expect: >
+      sized = 1 at 80 mm with the pipe on the second segment - or, if Revit stays
+      on the first one, refused, back at 50 mm, and the finding says both. Never
+      sized with the pipe left on a segment that has no 80
+
   - given: 4 rectangular ducts, width 400 mm and height 250 mm, both in the type's size table
     expect: >
       sized = 4, snapped empty. Read the size back in Revit's properties palette -
@@ -27,14 +36,23 @@ positive:
       one size
 
 negative:
-  # VERSION 2, 2026-12-21, row 5b-2235. NOT RUN.
+  # VERSION 3, 2026-12-27, row 5b-2409. NOT RUN. Version 2 answers this one with
+  # sized = 1 and no finding, and leaves a pipe with no wall thickness.
+  - given: a 25.4 mm copper pipe, diameter 47, which its segment does not list
+    expect: >
+      sized = 0, the pipe in `refused`, still 25.4 mm in Properties with its wall
+      thickness, and one finding naming 47 mm, the segment and the nearest sizes
+      it does list
+
+  # VERSION 2, 2026-12-21, row 5b-2235, its first half settled by version 3. NOT RUN.
   - given: a pipe asked for a size its pipe segment does not list, and one duct given a diameter it has not got
     expect: >
-      the pipe in `snapped` or `refused`, its finding naming the size asked, the
-      size Revit holds and "its pipe segment '...' has no ... mm size"; the duct
-      in notApplicable with "it has no diameter to set". Neither counted in sized
+      the pipe in `refused`, its finding naming the size asked, the size it stays
+      at and "its pipe segment '...' has no ... mm size"; the duct in
+      notApplicable with "it has no diameter to set". Neither counted in sized
 
   # THE CASE THE WHOLE FRAGMENT EXISTS FOR.
+  # A pipe never comes this far since version 3; this is a run Revit snaps itself.
   - given: a diameter the type does NOT carry - 77 where the table holds 80
     expect: >
       sized = 0 and the element in `snapped`. The set returns TRUE and nothing

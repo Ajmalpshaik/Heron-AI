@@ -87,6 +87,71 @@ Func<double, string> mm = feet => Math.Round(feet * MillimetresPerFoot, 1)
     .ToString("0.#", System.Globalization.CultureInfo.InvariantCulture);
 Func<Element, string> label = e => (e.Category == null ? "element" : e.Category.Name) + " " + e.Id;
 
+// VERSION 3 (2026-12-27, row 5b-2409, issue #2330).
+//
+// A PIPE IS ASKED ITS SEGMENT FIRST. Revit 2024 took 47 mm on a copper pipe
+// whose segment lists no 47, kept it through the regeneration with no wall
+// thickness, and versions 1 and 2 answered `sized 1` - the read-back below
+// agrees with a size Revit KEEPS, listed or not. Now the size is looked up
+// before the write: in the pipe's own segment and in every segment its pipe
+// type's routing rules name, because Revit may change the segment with the
+// size. In none of them - the pipe is left as it is, refused by name. In one -
+// it is written, and the segment the pipe has AFTERWARDS is asked again: one
+// that does not list the size either has the old diameter put back.
+//
+// Only a pipe has such a list to ask. A duct, a cable tray and a conduit go on
+// as in version 2, and a pipe whose list cannot be read is written and said.
+Func<Element, List<PipeSegment>> segmentsOf = e =>
+{
+    var found = new List<PipeSegment>();
+    var pipe = e as Pipe;
+    if (pipe == null) return found;
+    try { if (pipe.PipeSegment != null) found.Add(pipe.PipeSegment); }
+    catch (Exception) { }
+    try
+    {
+        var manager = pipe.PipeType == null ? null : pipe.PipeType.RoutingPreferenceManager;
+        var rules = manager == null ? 0 : manager.GetNumberOfRules(RoutingPreferenceRuleGroupType.Segments);
+        for (var i = 0; i < rules; i++)
+        {
+            var rule = manager.GetRule(RoutingPreferenceRuleGroupType.Segments, i);
+            var segment = rule == null ? null : doc.GetElement(rule.MEPPartId) as PipeSegment;
+            if (segment != null && !found.Any(have => have.Id == segment.Id)) found.Add(segment);
+        }
+    }
+    catch (Exception) { }
+    return found;
+};
+// Read once for each segment: 400 pipes share a handful. Null - not readable.
+var sizesRead = new Dictionary<ElementId, List<double>>();
+Func<PipeSegment, List<double>> sizesOf = segment =>
+{
+    List<double> sizes;
+    if (sizesRead.TryGetValue(segment.Id, out sizes)) return sizes;
+    try
+    {
+        sizes = new List<double>();
+        foreach (MEPSize size in segment.GetSizes()) sizes.Add(size.NominalDiameter);
+        sizes.Sort();
+        if (sizes.Count == 0) sizes = null;
+    }
+    catch (Exception) { sizes = null; }
+    sizesRead[segment.Id] = sizes;
+    return sizes;
+};
+Func<List<double>, double, bool> lists = (sizes, asked) =>
+    sizes.Any(size => Math.Abs(size - asked) * MillimetresPerFoot < 0.05);
+// "'Copper - L' has no 47 mm size - its nearest are 38.1 and 50.8 mm"
+Func<PipeSegment, double, string> hasNo = (segment, asked) =>
+{
+    var sizes = sizesOf(segment);
+    var near = new List<string>();
+    if (sizes.Any(size => size < asked)) near.Add(mm(sizes.Last(size => size < asked)));
+    if (sizes.Any(size => size > asked)) near.Add(mm(sizes.First(size => size > asked)));
+    return "'" + segment.Name + "' has no " + mm(asked) + " mm size - its nearest "
+        + (near.Count == 1 ? "is " : "are ") + string.Join(" and ", near) + " mm";
+};
+
 // For a pipe: whether its segment's size list has the size asked for.
 Func<Element, double, string> segmentSays = (e, asked) =>
 {
@@ -95,13 +160,15 @@ Func<Element, double, string> segmentSays = (e, asked) =>
     try
     {
         var segment = pipe.PipeSegment;
-        if (segment == null) return "";
-        foreach (MEPSize size in segment.GetSizes())
-            if (Math.Abs(size.NominalDiameter - asked) * MillimetresPerFoot < 0.05) return "";
-        return " - its pipe segment '" + segment.Name + "' has no " + mm(asked) + " mm size";
+        if (segment == null || sizesOf(segment) == null || lists(sizesOf(segment), asked)) return "";
+        return " - its pipe segment " + hasNo(segment, asked);
     }
     catch (Exception) { return ""; }
 };
+// What a diameter was before it was written, so one that ends on a segment
+// without the size can be put back.
+var pendingWas = new List<double>();
+var sizeNotChecked = new List<string>();
 
 foreach (var element in elements)
 {
@@ -146,6 +213,28 @@ foreach (var element in elements)
         var was = numericValue(parameter);
         if (Math.Abs(was - request.Item3) > 1e-9) allAlready = false;
 
+        // VERSION 3: a pipe size no segment of its pipe type lists is not
+        // written at all.
+        if (element is Pipe && request.Item1 == "diameter")
+        {
+            var segments = segmentsOf(element);
+            var readable = segments.Where(segment => sizesOf(segment) != null).ToList();
+            if (readable.Count == 0)
+                sizeNotChecked.Add(label(element));
+            else if (readable.Count == segments.Count
+                && !readable.Any(segment => lists(sizesOf(segment), request.Item3)))
+            {
+                if (!refused.Contains(element.Id)) refused.Add(element.Id);
+                findings.Add(label(element) + ": diameter " + mm(request.Item3) + " mm not set, it stays " + mm(was)
+                    + " mm - its pipe segment " + hasNo(readable[0], request.Item3)
+                    + (readable.Count == 1 ? "" : ". Nor has " + string.Join(", nor ",
+                        readable.Skip(1).Select(segment => "'" + segment.Name + "'"))
+                        + ", the other segments of its pipe type")
+                    + ". Ask for a size it lists, or add this one to the segment first");
+                continue;
+            }
+        }
+
         string why = null;
         try { if (!parameter.Set(request.Item3)) why = "Revit would not take it"; }
         catch (Exception failure) { why = "Revit refused it - " + failure.Message; }
@@ -163,6 +252,7 @@ foreach (var element in elements)
         pendingParam.Add(held);
         pendingAsked.Add(numericValue(parameter));
         pendingName.Add(request.Item1);
+        pendingWas.Add(was);
     }
 
     if (!touched && missed.Count > 0)
@@ -185,8 +275,41 @@ if (pending.Count > 0)
     var snappedIds = new List<ElementId>();
     var okIds = new List<ElementId>();
 
+    // VERSION 3: a pipe that kept the size on a segment that does not list it -
+    // a rule of its type does, and Revit did not go over to that one. The old
+    // diameter goes back, all of them before one more regeneration.
+    var putBack = new List<int>();
+    var putBackWhy = new List<string>();
     for (var i = 0; i < pending.Count; i++)
     {
+        var pipe = pending[i] as Pipe;
+        if (pipe == null || pendingName[i] != "diameter") continue;
+        var held = pipe.get_Parameter(pendingParam[i]);
+        if (held == null) continue;
+        var kept = numericValue(held);
+        var says = segmentSays(pipe, kept);
+        if (says == "") continue;
+        string trouble = null;
+        try { if (!held.Set(pendingWas[i])) trouble = "Revit would not take the old size back"; }
+        catch (Exception failure) { trouble = "Revit refused the old size - " + failure.Message; }
+        putBack.Add(i);
+        putBackWhy.Add(says + (trouble == null ? "" : ". " + trouble));
+    }
+    if (putBack.Count > 0) doc.Regenerate();
+    for (var k = 0; k < putBack.Count; k++)
+    {
+        var i = putBack[k];
+        var held = pending[i].get_Parameter(pendingParam[i]);
+        if (!refused.Contains(pending[i].Id)) refused.Add(pending[i].Id);
+        findings.Add(label(pending[i]) + ": diameter " + mm(pendingAsked[i]) + " mm was asked and Revit left the pipe on a "
+            + "segment without it" + putBackWhy[k] + ". It "
+            + (held == null ? "could not be read back" : "holds " + mm(numericValue(held)) + " mm now, and held "
+                + mm(pendingWas[i]) + " mm before"));
+    }
+
+    for (var i = 0; i < pending.Count; i++)
+    {
+        if (putBack.Contains(i)) continue;
         var parameter = pending[i].get_Parameter(pendingParam[i]);
 
         if (parameter == null)
@@ -225,5 +348,9 @@ if (pending.Count > 0)
         if (!snappedIds.Contains(id) && !refused.Contains(id)) sized++;
     }
 }
+if (sizeNotChecked.Count > 0)
+    findings.Add(sizeNotChecked.Count + " pipe(s) were set without being checked against a segment, because their size "
+        + "list could not be read: " + string.Join(", ", sizeNotChecked.Take(10))
+        + (sizeNotChecked.Count > 10 ? " and " + (sizeNotChecked.Count - 10) + " more" : ""));
 if (alreadyThatSize > 0)
     findings.Add(alreadyThatSize + " of the runs given were already that size, so nothing changed on them.");

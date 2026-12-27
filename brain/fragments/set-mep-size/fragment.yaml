@@ -16,7 +16,14 @@ capability: SET_MEP_SIZE
 # now asked for their own. `findings` is new: no such size on the run, read-only,
 # Revit's refusal, what a snapped run became, and a pipe segment without the
 # size. The proof below is version 1's, on rectangular ducts. NOT RUN.
-version: 2
+#
+# VERSION 3 (2026-12-27, row 5b-2409, issue #2330): A PIPE SIZE NO SEGMENT LISTS
+# IS REFUSED. Revit 2024 kept 47 mm on a copper pipe whose segment has no 47,
+# with no wall thickness, and version 2 said `sized 1` and nothing else. The
+# pipe's segment and the segments its pipe type's rules name are now asked
+# before the write. A size in one of them is set as before. Ducts, trays and
+# conduits are as in version 2. Not tested in Revit.
+version: 3
 source: OFFICIAL
 risk: MODIFY
 
@@ -81,13 +88,16 @@ contract:
     - name: refused
       # Why it declined, in the user's words - the evidence it looked and
       # said no. Never a thing it FOUND, so it must not count toward
-      # "did this come back empty" (D-52).
+      # "did this come back empty" (D-52). VERSION 3: also a pipe whose
+      # segments do not list the size; it keeps the size it had.
       role: accounting
       type: IList<ElementId>
     - name: findings
       # VERSION 2. One line for each run that is not applicable, refused or
       # snapped, with the reason or the size Revit holds, and how many were
-      # already that size (D-52).
+      # already that size (D-52). VERSION 3: a pipe refused for its size names
+      # the segment and the nearest sizes it lists, and pipes whose segment
+      # could not be read are named as set without that check.
       role: accounting
       type: IList<string>
 
@@ -129,7 +139,9 @@ compatibility-note: >
   `RBS_CABLETRAY_HEIGHT_PARAM` - which are unchanged 2020 to 2027 and, unlike a
   name lookup, do not depend on the language Revit is running in. A fragment
   that looked up "Width" by name would work in English and silently find
-  nothing on a French install.
+  nothing on a French install. Version 3 also reads `Pipe.PipeSegment`,
+  `Pipe.PipeType`, `RoutingPreferenceManager.GetRule` and `Segment.GetSizes`,
+  all present 2020 to 2027 in Revit's own API reference.
 
 # TRAP - OBSERVED ELSEWHERE, NOT YET PROVEN HERE. Added 2026-09-23.
 #
