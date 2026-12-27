@@ -223,6 +223,9 @@ hand and on Zoom, the one on the report of family size tables, and the two on a 
     name in quotes now find a wrong tool, and are on the open list.
   - *Change these walls to another type* finds the tool that changes a type, *use tees not taps for this pipe type* the one that
     sets the routing, and *turn off "Crop Region Visible"* the one that has that setting.
+  - *Is there a sheet named ...*, *pick the walls* (or the pipes) *with the Comments ...* and *put ... into the Mark of the selected
+    doors* find the right tool, and so does *count all elements in the model by category*. Asking how a link is displayed, how many
+    systems there are or which families are loaded finds a report, not a tool that changes the model.
 - **Eleven sentences that sounded like the whole model** but worked only on your selection no longer start a tool by themselves.
   The tools now say that they work on what is selected.
 - **What Heron says about its switches and about Ctrl+Z:** the Group Policy text and Heron's explanations say that your own
