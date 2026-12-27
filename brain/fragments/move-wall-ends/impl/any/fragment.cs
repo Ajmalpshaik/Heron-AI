@@ -1,0 +1,610 @@
+// NOT STANDALONE. Assumes `doc`, `elements`, `wallIds`, `whichEnd`, `toPoint`,
+// `newLength`, `boundary` and `turn` are in scope; leaves `moved`, `movedWalls`,
+// `eachWall`, `leftOut`, `refused` and `findings` behind.
+//
+// ASSUMES AN OPEN TRANSACTION (Golden Rule 16). Revit keeps lengths in feet; what
+// is typed and what is said are MILLIMETRES, in plan, from the project's internal
+// origin - as CREATE_WALL takes its points.
+//
+// ONE END OF A WALL MOVES AND THE OTHER STAYS. The wall's own location curve is
+// written, so it keeps its id, type, height, doors and windows. Where the end
+// goes is said ONE way: a point, a length, or a boundary the wall is trimmed or
+// extended to.
+//
+// WRITING THE CURVE IS NOT PROOF IT TOOK (TRIM_EXTEND_ELEMENTS measured a write
+// that did nothing and raised nothing). So after Revit has rebuilt the wall, both
+// its ends are read again, every door, window and opening in it is looked for at
+// the distance from the end that stayed, and the walls joined to it are checked
+// not to have been dragged along. Any of them wrong and that wall is put back.
+//
+// EACH WALL HAS A SUB-TRANSACTION OF ITS OWN: one left out never stops the rest.
+//
+// WHAT IS NOT KNOWN WITHOUT REVIT, and is NEEDS-CHECKING's: whether Revit keeps a
+// door at its place when the END IT IS NEAREST TO moves, and whether a joined
+// neighbour follows. Both are looked for, so the answer is a wall left out in
+// words and never a moved door.
+
+const double MillimetresPerFoot = 304.8;
+// Read back within this of where it was asked is there.
+const double PlacedWithinMm = 1.0;
+// Shorter than this is a number typed in another unit: 4 meant as metres.
+const double ShortestMm = 100.0;
+// Longer than this is the same slip the other way, or two lines nearly parallel.
+const double LongestMm = 1000000.0;
+
+var moved = 0;
+var movedWalls = new List<ElementId>();
+var eachWall = "";
+var leftOut = "";
+var refused = "";
+var findings = new List<string>();
+
+// ---- RUN ALONE: begin (tests/test_wall_floor_room_tools.py)
+var invariant = System.Globalization.CultureInfo.InvariantCulture;
+Func<string, bool> notSaid = text =>
+    string.IsNullOrWhiteSpace(text) || string.Equals(text.Trim(), "none", StringComparison.OrdinalIgnoreCase);
+Func<string, double?> number = text =>
+{
+    double value;
+    if (!double.TryParse((text ?? "").Trim(), System.Globalization.NumberStyles.Float, invariant, out value)) return null;
+    return double.IsNaN(value) || double.IsInfinity(value) || Math.Abs(value) > 100000000.0 ? (double?)null : value;
+};
+// "x,y" or "x,y,z" - only the plan position is used. null when it is not a point.
+Func<string, double[]> pointOf = text =>
+{
+    var parts = (text ?? "").Split(',').Select(p => number(p)).ToList();
+    return (parts.Count == 2 || parts.Count == 3) && parts.All(p => p.HasValue)
+        ? new[] { parts[0].Value, parts[1].Value } : null;
+};
+// "4000" is the new length, "+500" longer by, "-300" shorter by. null: not a length.
+Func<string, double, double?> lengthAsked = (text, now) =>
+{
+    var said = (text ?? "").Trim();
+    var value = number(said);
+    if (!value.HasValue) return null;
+    return said[0] == '+' || said[0] == '-' ? now + value.Value : value.Value;
+};
+
+// A PATH IN PLAN, lengths all in one unit.
+//   straight  { 0, x, y, across x, across y, length }
+//   arc       { 1, centre x, centre y, radius, angle at its start, +1 or -1, length }
+Func<double[], double> lengthOf = path => path[path.Length - 1];
+Func<double[], double> roundOf = path => path[0] == 0 ? 0 : 2 * Math.PI * path[3];
+Func<double[], double, double[]> placeAt = (path, along) => path[0] == 0
+    ? new[] { path[1] + path[3] * along, path[2] + path[4] * along }
+    : new[] { path[1] + path[3] * Math.Cos(path[4] + path[5] * along / path[3]),
+              path[2] + path[3] * Math.Sin(path[4] + path[5] * along / path[3]) };
+// { how far along from its start, how far off it }. Round an arc, before its
+// start is below 0 and past its end is above its length, whichever is nearer.
+Func<double[], double, double, double[]> stationOf = (path, x, y) =>
+{
+    if (path[0] == 0)
+    {
+        var dx = x - path[1];
+        var dy = y - path[2];
+        return new[] { dx * path[3] + dy * path[4], Math.Abs(dx * path[4] - dy * path[3]) };
+    }
+    var fromCentre = Math.Sqrt((x - path[1]) * (x - path[1]) + (y - path[2]) * (y - path[2]));
+    var swept = path[5] * (Math.Atan2(y - path[2], x - path[1]) - path[4]);
+    swept = swept % (2 * Math.PI);
+    if (swept < 0) swept += 2 * Math.PI;
+    var along = swept * path[3];
+    if (along > path[6] && 2 * Math.PI * path[3] - along < along - path[6]) along -= 2 * Math.PI * path[3];
+    return new[] { along, Math.Abs(fromCentre - path[3]) };
+};
+// Every place the wall's own line, carried on past both ends, meets the boundary:
+// { along the wall, along the boundary }. A straight boundary is carried on too;
+// an arc is met only where it is drawn.
+Func<double[], double[], List<double[]>> crossings = (path, edge) =>
+{
+    var at = new List<double[]>();
+    if (path[0] == 0 && edge[0] == 0)
+    {
+        var turnBetween = path[3] * edge[4] - path[4] * edge[3];
+        if (Math.Abs(turnBetween) > 1e-9)
+            at.Add(placeAt(path, ((edge[1] - path[1]) * edge[4] - (edge[2] - path[2]) * edge[3]) / turnBetween));
+    }
+    else if (path[0] == 0 || edge[0] == 0)
+    {
+        var line = path[0] == 0 ? path : edge;
+        var arc = path[0] == 0 ? edge : path;
+        var nearest = (arc[1] - line[1]) * line[3] + (arc[2] - line[2]) * line[4];
+        var off = Math.Abs((arc[1] - line[1]) * line[4] - (arc[2] - line[2]) * line[3]);
+        if (off <= arc[3])
+        {
+            var half = Math.Sqrt(arc[3] * arc[3] - off * off);
+            at.Add(placeAt(line, nearest - half));
+            if (half > 1e-9) at.Add(placeAt(line, nearest + half));
+        }
+    }
+    else
+    {
+        var dx = edge[1] - path[1];
+        var dy = edge[2] - path[2];
+        var apart = Math.Sqrt(dx * dx + dy * dy);
+        if (apart > 1e-9 && apart <= path[3] + edge[3] && apart >= Math.Abs(path[3] - edge[3]))
+        {
+            var towards = (path[3] * path[3] - edge[3] * edge[3] + apart * apart) / (2 * apart);
+            var half = Math.Sqrt(Math.Max(0, path[3] * path[3] - towards * towards));
+            var mx = path[1] + dx * towards / apart;
+            var my = path[2] + dy * towards / apart;
+            at.Add(new[] { mx - dy * half / apart, my + dx * half / apart });
+            if (half > 1e-9) at.Add(new[] { mx + dy * half / apart, my - dx * half / apart });
+        }
+    }
+    return at.Select(p => new[] { stationOf(path, p[0], p[1])[0], stationOf(edge, p[0], p[1])[0] })
+        .Where(s => edge[0] == 0 || (s[1] > -1e-6 && s[1] < edge[6] + 1e-6)).ToList();
+};
+// WHICH END GOES WHERE: { 0 the start or 1 the end, along the wall }, the shortest
+// move. { -1, along } when it is as near to one end as to the other; null when no
+// place leaves any wall. Round an arc a place is reached from either side.
+Func<double[], IEnumerable<double>, string, double, double[]> endFor = (path, places, which, least) =>
+{
+    double[] best = null;
+    var shortest = double.MaxValue;
+    var length = lengthOf(path);
+    foreach (var place in places)
+    {
+        var along = place;
+        var end = which == "start" ? 0 : which == "end" ? 1 : Math.Abs(along) <= Math.Abs(along - length) ? 0 : 1;
+        if (end == 0 && along > length - least && path[0] == 1) along -= roundOf(path);
+        if (end == 1 && along < least && path[0] == 1) along += roundOf(path);
+        if (end == 0 ? along > length - least : along < least) continue;
+        var move = end == 0 ? Math.Abs(along) : Math.Abs(along - length);
+        if (move >= shortest) continue;
+        shortest = move;
+        best = which == "nearest" && Math.Abs(Math.Abs(along) - Math.Abs(along - length)) < least / 100
+            ? new[] { -1.0, along } : new[] { (double)end, along };
+    }
+    return best;
+};
+// ---- RUN ALONE: end
+
+Func<double, string> mm = feet => Math.Round(feet * MillimetresPerFoot, 1).ToString("0.#", invariant);
+Func<double[], string> spot = p => "(" + mm(p[0]) + ", " + mm(p[1]) + ")";
+var within = PlacedWithinMm / MillimetresPerFoot;
+var least = ShortestMm / MillimetresPerFoot;
+
+// A curve as a path in plan, or null when it is neither straight nor a level arc.
+Func<Curve, double[]> pathOf = curve =>
+{
+    var straight = curve as Line;
+    if (straight != null && straight.IsBound)
+    {
+        var a = straight.GetEndPoint(0);
+        var b = straight.GetEndPoint(1);
+        var run = Math.Sqrt((b.X - a.X) * (b.X - a.X) + (b.Y - a.Y) * (b.Y - a.Y));
+        return run < 1e-6 ? null : new[] { 0, a.X, a.Y, (b.X - a.X) / run, (b.Y - a.Y) / run, run };
+    }
+    var arc = curve as Arc;
+    if (arc == null || Math.Abs(arc.Normal.Z) < 0.99999) return null;
+    if (!arc.IsBound) return new[] { 1, arc.Center.X, arc.Center.Y, arc.Radius, 0, 1, 2 * Math.PI * arc.Radius };
+    var from = arc.GetEndPoint(0);
+    var path = new[] { 1, arc.Center.X, arc.Center.Y, arc.Radius,
+        Math.Atan2(from.Y - arc.Center.Y, from.X - arc.Center.X), 1, arc.Length };
+    var middle = arc.Evaluate(0.5, true);
+    var said = placeAt(path, arc.Length / 2);
+    if (Math.Abs(said[0] - middle.X) + Math.Abs(said[1] - middle.Y) > within) path[5] = -1;
+    return path;
+};
+Func<double[], double[], double, Curve> curveOf = (first, last, z) =>
+    Line.CreateBound(new XYZ(first[0], first[1], z), new XYZ(last[0], last[1], z));
+
+// ---------------------------------------------------------------------------
+// THE REQUEST, READ WHOLE BEFORE ANY WALL IS TOUCHED.
+// ---------------------------------------------------------------------------
+var saidWays = new[] { toPoint, newLength, boundary }.Count(text => !notSaid(text));
+var end0or1 = notSaid(whichEnd) ? "" : whichEnd.Trim().ToLowerInvariant();
+if (saidWays == 0)
+    refused = "Where the end goes was not said. Give one of: a point \"x,y\" in millimetres (toPoint); a length in "
+        + "millimetres, or +500 or -300 for longer or shorter by (newLength); or what to trim or extend to (boundary)";
+else if (saidWays > 1)
+    refused = "Where the end goes was said more than one way. Give a point, a length or a boundary - one of them";
+else if (end0or1 != "" && end0or1 != "start" && end0or1 != "end" && end0or1 != "nearest")
+    refused = "\"" + whichEnd.Trim() + "\" is not an end. Say start - the end the wall was drawn from - end, or nearest";
+else if (!notSaid(newLength) && end0or1 == "nearest")
+    refused = "A length has no nearest end. Say which end moves: start or end. Left out, the end moves and the start stays";
+
+double[] aim = null;
+if (refused.Length == 0 && !notSaid(toPoint))
+{
+    aim = pointOf(toPoint);
+    if (aim == null)
+        refused = "\"" + toPoint.Trim() + "\" is not one point - two numbers in MILLIMETRES with a comma between, like 6000,2500";
+    else aim = new[] { aim[0] / MillimetresPerFoot, aim[1] / MillimetresPerFoot };
+}
+if (refused.Length == 0 && !notSaid(newLength) && !number(newLength).HasValue)
+    refused = "\"" + newLength.Trim() + "\" is not a length. Digits only, in MILLIMETRES - 4000 - or +500 or -300";
+
+// THE BOUNDARY: two points, a grid or a reference plane by name, or one id.
+double[] edge = null;
+var edgeName = "";
+Element edgeElement = null;
+if (refused.Length == 0 && !notSaid(boundary))
+{
+    var said = boundary.Trim();
+    if (said.Contains(";"))
+    {
+        var two = said.Split(';').Where(p => p.Trim().Length > 0).Select(p => pointOf(p)).ToList();
+        if (two.Count != 2 || two.Any(p => p == null))
+            refused = "\"" + said + "\" is not a line of two points - \"0,5000; 8000,5000\" in MILLIMETRES";
+        else
+        {
+            var run = Math.Sqrt(Math.Pow(two[1][0] - two[0][0], 2) + Math.Pow(two[1][1] - two[0][1], 2));
+            if (run < 1) refused = "The two points of the boundary are the same place, so they give no line";
+            else
+                edge = new[] { 0, two[0][0] / MillimetresPerFoot, two[0][1] / MillimetresPerFoot,
+                    (two[1][0] - two[0][0]) / run, (two[1][1] - two[0][1]) / run, run / MillimetresPerFoot };
+            edgeName = "the line " + said;
+        }
+    }
+    else
+    {
+        var isGrid = said.StartsWith("grid ", StringComparison.OrdinalIgnoreCase);
+        var isPlane = said.StartsWith("plane ", StringComparison.OrdinalIgnoreCase);
+        if (isGrid || isPlane)
+        {
+            var name = said.Substring(isGrid ? 5 : 6).Trim();
+            var named = new FilteredElementCollector(doc).OfClass(isGrid ? typeof(Grid) : typeof(ReferencePlane))
+                .Where(e => string.Equals(e.Name, name, StringComparison.OrdinalIgnoreCase)).ToList();
+            if (named.Count == 1) edgeElement = named[0];
+            else
+                refused = string.Format("{0} {1} in this model {2} called \"{3}\"{4}", named.Count == 0 ? "No" : named.Count.ToString(),
+                    isGrid ? "grid" : "reference plane", named.Count > 1 ? "are" : "is", name,
+                    named.Count > 1 ? " - give the id of the one meant" : "");
+        }
+        else if (said.All(c => c >= '0' && c <= '9'))
+        {
+            // As TEXT, against each element's own id (D-05).
+            foreach (var candidate in new FilteredElementCollector(doc).WhereElementIsNotElementType())
+                if (candidate.Id.ToString() == said) { edgeElement = candidate; break; }
+            if (edgeElement == null)
+                refused = "No element with the id " + said + " is in this model. For a grid write \"grid " + said
+                    + "\"; for a line in a linked model give two points on it";
+        }
+        else
+            refused = "\"" + said + "\" is not a boundary. Give an element's id, \"grid B\", \"plane \" and its name, or two "
+                + "points \"0,5000; 8000,5000\" in MILLIMETRES";
+    }
+    if (refused.Length == 0 && edgeElement != null)
+    {
+        Curve drawn = null;
+        var asPlane = edgeElement as ReferencePlane;
+        if (asPlane != null)
+        {
+            if (Math.Abs(asPlane.Normal.Z) < 1e-6) drawn = Line.CreateBound(asPlane.BubbleEnd, asPlane.FreeEnd);
+        }
+        else if (edgeElement is Grid) drawn = ((Grid)edgeElement).Curve;
+        else if (edgeElement is CurveElement) drawn = ((CurveElement)edgeElement).GeometryCurve;
+        else if (edgeElement.Location is LocationCurve) drawn = ((LocationCurve)edgeElement.Location).Curve;
+        edge = drawn == null ? null : pathOf(drawn);
+        edgeName = (edgeElement.Category == null ? "element" : edgeElement.Category.Name) + " \"" + edgeElement.Name
+            + "\" (id " + edgeElement.Id + ")";
+        if (edge == null)
+            refused = edgeName + " has no one straight line or level arc in plan to trim or extend to. Give a wall, a grid, "
+                + "a drawn line, a vertical reference plane, or two points";
+    }
+}
+
+// THE WALLS: the ones typed by id when any are, else what was handed in.
+var walls = new List<Element>();
+if (refused.Length == 0)
+{
+    if (!notSaid(wallIds))
+    {
+        var typed = wallIds.Split(new[] { ',', ';', ' ', '\t' }, StringSplitOptions.RemoveEmptyEntries).Distinct().ToList();
+        var bad = typed.Where(id => !id.All(c => c >= '0' && c <= '9')).ToList();
+        if (bad.Count > 0)
+            refused = "\"" + bad[0] + "\" is not an element id - digits only, with commas between";
+        else
+        {
+            var wanted = new HashSet<string>(typed);
+            foreach (var candidate in new FilteredElementCollector(doc).OfClass(typeof(Wall)))
+                if (wanted.Contains(candidate.Id.ToString())) walls.Add(candidate);
+            var missing = typed.Where(id => !walls.Any(w => w.Id.ToString() == id)).ToList();
+            if (missing.Count > 0)
+                refused = "No wall in this model has the id " + string.Join(", ", missing)
+                    + ". A wall inside a link is changed in its own model";
+        }
+    }
+    else
+    {
+        foreach (var element in elements ?? new List<Element>())
+            if (element != null && !walls.Any(w => w.Id == element.Id)) walls.Add(element);
+        if (walls.Count == 0) refused = "No wall was given. Select the walls, or type their ids (wallIds)";
+    }
+}
+if (refused.Length > 0) refused += ". Nothing was changed";
+
+// ---------------------------------------------------------------------------
+// WALL BY WALL.
+// ---------------------------------------------------------------------------
+var lines = new List<string>();
+var outs = new List<string>();
+if (refused.Length == 0)
+{
+    foreach (var element in walls)
+    {
+        var wall = element as Wall;
+        var label = (wall == null ? (element.Category == null ? "element" : element.Category.Name) : "wall")
+            + " " + element.Id + " \"" + element.Name + "\"";
+        string why = null;
+
+        // ---- WHAT THIS WALL IS ----
+        LocationCurve location = null;
+        double[] path = null;
+        if (wall == null)
+            why = "it is not a wall. TRIM_EXTEND_ELEMENTS brings two ducts, pipes or lines to one corner";
+        else if (wall.IsStackedWallMember)
+            why = "it is one part of the stacked wall " + wall.StackedWallOwnerId + " - give that wall";
+        else if (wall.Pinned) why = "it is pinned. Unpin it and ask again";
+        else if (wall.GroupId != ElementId.InvalidElementId) why = "it is in a group. Change it in Edit Group";
+        else if (wall.DesignOption != null && wall.DesignOption.Id != DesignOption.GetActiveDesignOptionId(doc))
+            why = "it is in the design option \"" + wall.DesignOption.Name + "\", which is not the one being edited";
+        else if (edgeElement != null && edgeElement.Id == wall.Id) why = "it is the boundary itself";
+        if (why == null && doc.IsWorkshared)
+        {
+            string owner;
+            if (WorksharingUtils.GetCheckoutStatus(doc, wall.Id, out owner) == CheckoutStatus.OwnedByOtherUser)
+                why = "it is held by " + (string.IsNullOrEmpty(owner) ? "another user" : owner) + " in this shared model";
+        }
+        if (why == null)
+        {
+            location = wall.Location as LocationCurve;
+            path = location == null ? null : pathOf(location.Curve);
+            if (path == null) why = "it does not follow a straight line or an arc, so its end cannot be moved along it";
+            else if (wall.GetDependentElements(new ElementClassFilter(typeof(Sketch))).Count > 0)
+                why = "its profile was edited, so its sketch decides its ends and not its line. Use Edit Profile";
+        }
+        if (why != null) { outs.Add(label + ": " + why); continue; }
+
+        // ---- WHERE ITS END GOES ----
+        var length = lengthOf(path);
+        var end = 1;
+        var along = length;
+        double[] turnedTo = null;
+        var edgeNote = "";
+        if (!notSaid(newLength))
+        {
+            var asked = lengthAsked(newLength, length * MillimetresPerFoot).Value;
+            if (asked < ShortestMm || asked > LongestMm)
+                why = string.Format("it is {0} mm long and would be {1} mm. This makes a wall of {2} mm to {3} m; lengths are "
+                    + "MILLIMETRES, so 4 m is 4000", mm(length), Math.Round(asked, 1).ToString("0.#", invariant),
+                    ShortestMm, LongestMm / 1000);
+            else
+            {
+                end = end0or1 == "start" ? 0 : 1;
+                along = end == 0 ? length - asked / MillimetresPerFoot : asked / MillimetresPerFoot;
+            }
+        }
+        else
+        {
+            var which = end0or1 == "" ? "nearest" : end0or1;
+            double[] goes = null;
+            if (aim != null)
+            {
+                var station = stationOf(path, aim[0], aim[1]);
+                if (station[1] > within && !turn)
+                {
+                    var on = placeAt(path, station[0]);
+                    why = string.Format("the point is {0} mm off its line. The nearest point on its line is {1}{2}", mm(station[1]),
+                        spot(on), path[0] == 0 ? "; to swing the wall round to the point asked for, say so (turn true)" : "");
+                }
+                else if (station[1] > within && path[0] == 1)
+                    why = "the point is " + mm(station[1]) + " mm off its arc, and only a straight wall can be swung round to a point";
+                else if (station[1] > within)
+                {
+                    // SWUNG ROUND: the end that stays, then straight to the point.
+                    var first = placeAt(path, 0);
+                    var last = placeAt(path, length);
+                    var toFirst = Math.Sqrt(Math.Pow(aim[0] - first[0], 2) + Math.Pow(aim[1] - first[1], 2));
+                    var toLast = Math.Sqrt(Math.Pow(aim[0] - last[0], 2) + Math.Pow(aim[1] - last[1], 2));
+                    end = which == "start" ? 0 : which == "end" ? 1 : toFirst <= toLast ? 0 : 1;
+                    if (which == "nearest" && Math.Abs(toFirst - toLast) < within)
+                        why = "the point is as near to one end as to the other. Say which end moves: start or end";
+                    else if ((end == 0 ? toLast : toFirst) < least)
+                        why = "the point is on the end that stays, so no wall would be left";
+                    else turnedTo = aim;
+                }
+                else goes = endFor(path, new[] { station[0] }, which, least);
+            }
+            else
+            {
+                var met = crossings(path, edge);
+                if (met.Count == 0)
+                    why = "its line never meets " + edgeName;
+                else goes = endFor(path, met.Select(m => m[0]), which, least);
+                if (goes != null && edge[0] == 0)
+                {
+                    var onEdge = met.OrderBy(m => Math.Abs(m[0] - goes[1])).First()[1];
+                    if (onEdge < -within || onEdge > edge[5] + within)
+                        edgeNote = "; it meets that line " + mm(onEdge < 0 ? -onEdge : onEdge - edge[5]) + " mm past its end";
+                }
+            }
+            if (why == null && turnedTo == null)
+            {
+                if (goes == null) why = "no wall would be left between there and the end that stays";
+                else if (goes[0] < 0) why = "that place is as near to one end as to the other. Say which end moves: start or end";
+                else { end = (int)goes[0]; along = goes[1]; }
+            }
+        }
+
+        // ---- ITS LINE AS IT WILL BE ----
+        var stays = placeAt(path, end == 0 ? length : 0);
+        var was = placeAt(path, end == 0 ? 0 : length);
+        var goesTo = turnedTo ?? placeAt(path, along);
+        var newRun = turnedTo != null
+            ? Math.Sqrt(Math.Pow(goesTo[0] - stays[0], 2) + Math.Pow(goesTo[1] - stays[1], 2))
+            : end == 0 ? length - along : along;
+        if (why == null && path[0] == 1 && newRun > roundOf(path) - least)
+            why = "it would run all the way round its circle";
+        if (why == null && (newRun * MillimetresPerFoot > LongestMm))
+            why = "it would be " + mm(newRun) + " mm long, more than this makes a wall";
+        if (why == null && turnedTo == null && Math.Abs(goesTo[0] - was[0]) + Math.Abs(goesTo[1] - was[1]) < within / 2)
+        {
+            lines.Add(label + ": its " + (end == 0 ? "start" : "end") + " is already there. Nothing to change");
+            continue;
+        }
+
+        // ---- WHAT IS IN IT: doors, windows, openings, walls set in it ----
+        // Each by how far it is from the end that stays: {from, to, middle}.
+        Func<Element, double[], bool, double[]> reachOf = (insert, onPath, fromStart) =>
+        {
+            var points = new List<XYZ>();
+            var half = 0.0;
+            var opening = insert as Opening;
+            var at = insert.Location as LocationPoint;
+            var on = insert.Location as LocationCurve;
+            if (opening != null && opening.IsRectBoundary) points.AddRange(opening.BoundaryRect);
+            else if (at != null)
+            {
+                points.Add(at.Point);
+                var instance = insert as FamilyInstance;
+                if (instance != null && instance.Symbol != null)
+                    foreach (var id in new[] { BuiltInParameter.DOOR_WIDTH, BuiltInParameter.WINDOW_WIDTH, BuiltInParameter.FAMILY_WIDTH_PARAM })
+                    {
+                        var width = instance.Symbol.get_Parameter(id) ?? instance.get_Parameter(id);
+                        if (width != null && width.StorageType == StorageType.Double) half = Math.Max(half, width.AsDouble() / 2);
+                    }
+            }
+            else if (on != null && on.Curve.IsBound) { points.Add(on.Curve.GetEndPoint(0)); points.Add(on.Curve.GetEndPoint(1)); }
+            if (points.Count == 0) return null;
+            var stations = points.Select(p => stationOf(onPath, p.X, p.Y)[0])
+                .Select(s => fromStart ? s : lengthOf(onPath) - s).ToList();
+            return new[] { stations.Min() - half, stations.Max() + half, (stations.Min() + stations.Max()) / 2 };
+        };
+        var inserts = new Dictionary<ElementId, double[]>();
+        if (why == null)
+        {
+            var inTheWay = new List<string>();
+            foreach (var id in wall.FindInserts(true, false, true, true))
+            {
+                var insert = doc.GetElement(id);
+                var reach = insert == null ? null : reachOf(insert, path, end == 1);
+                inserts[id] = reach;
+                if (reach != null && newRun < length && reach[1] > newRun + within)
+                    inTheWay.Add((insert.Category == null ? "" : insert.Category.Name + " ") + "\"" + insert.Name + "\" (id " + id
+                        + "), which reaches " + mm(reach[1]) + " mm from the end that stays");
+            }
+            if (inTheWay.Count > 0)
+                why = "at " + mm(newRun) + " mm long it would lose " + string.Join("; ", inTheWay.Take(4))
+                    + (inTheWay.Count > 4 ? " and " + (inTheWay.Count - 4) + " more" : "");
+        }
+        if (why != null) { outs.Add(label + ": " + why); continue; }
+
+        // ---- THE WALLS JOINED TO IT, which must not move ----
+        var neighbours = new Dictionary<ElementId, XYZ[]>();
+        var oldAtEnd = new List<string>();
+        for (var e = 0; e < 2; e++)
+        {
+            var joined = location.get_ElementsAtJoin(e);
+            if (joined == null) continue;
+            foreach (Element other in joined)
+            {
+                if (other == null || other.Id == wall.Id) continue;
+                if (e == end) oldAtEnd.Add(other.Id.ToString());
+                var its = other.Location as LocationCurve;
+                if (its != null && its.Curve.IsBound)
+                    neighbours[other.Id] = new[] { its.Curve.GetEndPoint(0), its.Curve.GetEndPoint(1) };
+            }
+        }
+
+        // ---- THE CHANGE, AND THE READ-BACK ----
+        using (var step = new SubTransaction(doc))
+        {
+            step.Start();
+            try
+            {
+                var z = location.Curve.GetEndPoint(0).Z;
+                Curve fresh;
+                double[] newPath;
+                if (path[0] == 0)
+                    fresh = end == 0 ? curveOf(goesTo, stays, z) : curveOf(stays, goesTo, z);
+                else
+                {
+                    var middle = placeAt(path, end == 0 ? (along + length) / 2 : along / 2);
+                    var first = end == 0 ? goesTo : stays;
+                    var last = end == 0 ? stays : goesTo;
+                    fresh = Arc.Create(new XYZ(first[0], first[1], z), new XYZ(last[0], last[1], z), new XYZ(middle[0], middle[1], z));
+                }
+                location.Curve = fresh;
+                doc.Regenerate();
+
+                var now = wall.Location as LocationCurve;
+                newPath = now == null ? null : pathOf(now.Curve);
+                if (newPath == null) why = "Revit gives no line for it after the change";
+                else
+                {
+                    var stayed = placeAt(newPath, end == 0 ? lengthOf(newPath) : 0);
+                    var landed = placeAt(newPath, end == 0 ? 0 : lengthOf(newPath));
+                    if (Math.Abs(stayed[0] - stays[0]) > within || Math.Abs(stayed[1] - stays[1]) > within)
+                        why = "the end that had to stay came out at " + spot(stayed) + " and not " + spot(stays);
+                    else if (Math.Abs(landed[0] - goesTo[0]) > within || Math.Abs(landed[1] - goesTo[1]) > within)
+                        why = "Revit left its end at " + spot(landed) + " and not " + spot(goesTo);
+                    else if (Math.Abs(lengthOf(newPath) - newRun) > within)
+                        why = "it reads " + mm(lengthOf(newPath)) + " mm long and not " + mm(newRun);
+                }
+                if (why == null)
+                    foreach (var pair in inserts)
+                    {
+                        var insert = doc.GetElement(pair.Key);
+                        if (insert == null) { why = "the door, window or opening with id " + pair.Key + " in it was lost"; break; }
+                        var reach = pair.Value == null ? null : reachOf(insert, newPath, end == 1);
+                        if (reach != null && Math.Abs(reach[2] - pair.Value[2]) > within)
+                        {
+                            why = "\"" + insert.Name + "\" (id " + pair.Key + ") in it moved from " + mm(pair.Value[2]) + " to "
+                                + mm(reach[2]) + " mm from the end that stays";
+                            break;
+                        }
+                    }
+                if (why == null)
+                    foreach (var pair in neighbours)
+                    {
+                        var other = doc.GetElement(pair.Key);
+                        var its = other == null ? null : other.Location as LocationCurve;
+                        if (its == null || !its.Curve.IsBound || its.Curve.GetEndPoint(0).DistanceTo(pair.Value[0]) > within
+                            || its.Curve.GetEndPoint(1).DistanceTo(pair.Value[1]) > within)
+                        {
+                            why = "the wall joined to it, id " + pair.Key + ", moved with it";
+                            break;
+                        }
+                    }
+                if (why == null && step.Commit() != TransactionStatus.Committed) why = "Revit would not keep the change";
+            }
+            catch (Exception failed)
+            {
+                why = "Revit would not do it - " + failed.Message;
+            }
+            if (why != null && step.HasStarted() && !step.HasEnded()) step.RollBack();
+        }
+        if (why != null)
+        {
+            outs.Add(label + ": " + why + ". It was put back as it was");
+            continue;
+        }
+
+        moved++;
+        movedWalls.Add(wall.Id);
+        var atEnd = new List<string>();
+        var joinedNow = ((LocationCurve)wall.Location).get_ElementsAtJoin(end);
+        if (joinedNow != null)
+            foreach (Element other in joinedNow)
+                if (other != null && other.Id != wall.Id) atEnd.Add(other.Id.ToString());
+        var letGo = oldAtEnd.Where(id => !atEnd.Contains(id)).ToList();
+        lines.Add(string.Format("{0}: its {1} went from {2} to {3}, {4} mm long before and {5} now{6}{7}{8}{9}", label,
+            end == 0 ? "start" : "end", spot(was), spot(goesTo), mm(length), mm(newRun), edgeNote,
+            inserts.Count == 0 ? "" : ", its " + inserts.Count + " door(s), window(s) or opening(s) where they were",
+            atEnd.Count == 0 ? "" : ", joined there to " + string.Join(", ", atEnd),
+            letGo.Count == 0 ? "" : ", no longer joined to " + string.Join(", ", letGo)));
+    }
+
+    eachWall = string.Join(" || ", lines);
+    leftOut = string.Join(" || ", outs);
+    if (moved == 0 && lines.Count == 0)
+        refused = "No wall was changed - " + leftOut;
+    findings.Add(string.Format("{0} wall end(s) moved and read back, {1} already there, {2} left out{3}", moved,
+        lines.Count - moved, outs.Count, edgeName.Length == 0 ? "" : ". Boundary: " + edgeName + ", at its own line in plan"));
+    findings.AddRange(lines);
+    findings.AddRange(outs.Select(text => "LEFT OUT - " + text));
+}
+else findings.Add(refused);

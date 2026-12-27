@@ -164,6 +164,57 @@ for names, numbers, count, answer, shows in [
     case("place-rooms", "", 'labelProblem(commaList(%s), commaList(%s), %d, new HashSet<string> { "07" }, "rooms") '
          '== null ? "ok" : "refused"' % (quoted(names), quoted(numbers), count), answer, "place-rooms: " + shows)
 
+# MOVE_WALL_ENDS: a straight wall of 4000 along X from 0,0, one the other way
+# round, and a quarter circle of radius 1000 about 0,0 from 1000,0 to 0,1000.
+WALLS = """
+var straight = new double[] { 0, 0, 0, 1, 0, 4000 };
+var slant = new double[] { 0, 0, 0, 0.6, 0.8, 1000 };
+var quarter = new double[] { 1, 0, 0, 1000, 0, 1, Math.PI * 500 };
+var clockwise = new double[] { 1, 0, 0, 1000, Math.PI / 2, -1, Math.PI * 500 };
+Func<double, string> r = v => (Math.Round(v, 1) + 0.0).ToString("0.#", System.Globalization.CultureInfo.InvariantCulture);
+Func<double[], string> goes = g => g == null ? "none" : g[0] < 0 ? "either" : (g[0] == 0 ? "start " : "end ") + r(g[1]);
+""".strip()
+
+
+def to(path, edge, which):
+    """Where a wall's end goes when it is trimmed or extended to `edge`."""
+    return ("goes(endFor(%s, crossings(%s, new double[] { %s }).Select(m => m[0]), %s, 100))"
+            % (path, path, edge, quoted(which)))
+
+
+def ends(printed, wanted, shows):
+    case("move-wall-ends", WALLS, printed, wanted, "move-wall-ends: " + shows)
+
+
+for printed, wanted, shows in [
+        ('lengthAsked("5000", 4000).ToString()', "5000", "a number is the new length"),
+        ('lengthAsked("+500", 4000).ToString()', "4500", "+500 is longer by 500"),
+        ('lengthAsked("-300", 4000).ToString()', "3700", "-300 is shorter by 300"),
+        ('lengthAsked("4 m", 4000).HasValue.ToString()', "False", "4 m is not a length in digits"),
+        ('(pointOf("6000") == null) + " " + string.Join("/", pointOf("6000, 2500,0"))', "True 6000/2500",
+         "a point is two or three numbers, its height not used"),
+        ('goes(endFor(straight, new[] { 6000.0 }, "nearest", 100))', "end 6000", "past the end: the end moves"),
+        ('goes(endFor(straight, new[] { -500.0 }, "nearest", 100))', "start -500", "before the start: the start moves"),
+        ('goes(endFor(straight, new[] { 3000.0 }, "start", 100))', "start 3000", "the end asked for moves, not the nearer one"),
+        ('goes(endFor(straight, new[] { 2000.0 }, "nearest", 100))', "either", "the middle belongs to neither end"),
+        ('goes(endFor(straight, new[] { 4100.0 }, "start", 100))', "none", "the start cannot go past the end"),
+        (to("straight", "0, 5000, -100, 0, 1, 50", "nearest"), "end 5000",
+         "extended to a line drawn short of it"),
+        (to("straight", "0, 1000, -100, 0.6, 0.8, 50", "nearest"), "start 1075", "trimmed at a slanted line"),
+        (to("straight", "0, 0, 900, 1, 0, 4000", "nearest"), "none", "a line beside it is never met"),
+        (to("slant", "0, 0, 1600, 1, 0, 10", "nearest"), "end 2000", "a slanted wall is measured along itself"),
+        (to("straight", "1, 5000, 0, 500, 0, 1, Math.PI * 1000", "nearest"), "end 4500",
+         "an arc is met at the nearer of its two places"),
+        (to("straight", "1, 5000, 0, 500, 0, 1, 100", "nearest"), "end 5500",
+         "an arc is met only where it is drawn"),
+        ('r(stationOf(quarter, 0, 1000)[0]) + " " + r(stationOf(quarter, 0, -1000)[0])', "1570.8 -1570.8",
+         "round an arc, before its start is below nothing"),
+        ('string.Join(" ", placeAt(clockwise, Math.PI * 500).Select(r))', "1000 0", "an arc drawn clockwise runs clockwise"),
+        (to("quarter", "0, 0, 0, -1, 0, 10", "end"), "end 3141.6", "an arc is carried on round to the line"),
+        (to("quarter", "1, -1000, 0, 1000, 0, 1, Math.PI * 2000", "end"), "end 2094.4",
+         "an arc is carried on round to another circle")]:
+    ends(printed, wanted, shows)
+
 
 def program():
     lines = ["using System;", "using System.Collections.Generic;", "using System.Linq;", "using System.Text;",
@@ -274,6 +325,24 @@ def as_text():
               name + ": one wall runs with no step of its own, as it was proved")
     before(code("add-curtain-grid-lines"), "requestWhy = refused;", "wallStep.Start();",
            "add-curtain-grid-lines: a request that cannot be read is refused before any wall is touched")
+
+    print("MOVE_WALL_ENDS (#2178, #2229)")
+    held_back("move-wall-ends", 1)
+    cs = code("move-wall-ends")
+    write = "location.Curve = fresh;"
+    for text, shows in (("wall.Pinned", "a pinned wall"), ("wall.GroupId", "a wall in a group"),
+                        ("CheckoutStatus.OwnedByOtherUser", "a wall held by another user"),
+                        ("wall.IsStackedWallMember", "a part of a stacked wall"),
+                        ("DesignOption.GetActiveDesignOptionId", "a wall in another design option"),
+                        ("typeof(Sketch)", "a wall with an edited profile"),
+                        ("it would lose", "a wall that would lose a door"),
+                        ("step.Start();", "nothing before its own step is open, so it")):
+        before(cs, text, write, "move-wall-ends: " + shows + " is left out before the change")
+    for text, shows in (("the end that had to stay came out at", "the end that stays"),
+                        ("Revit left its end at", "the end that moves"), ("in it moved from", "every door and window"),
+                        ("moved with it", "the walls joined to it"), ("step.RollBack();", "and what is wrong is put back:")):
+        before(cs, write, text, "move-wall-ends: " + shows + " read again after the change")
+    check("new ElementId(" not in cs, "move-wall-ends: no element id is built from a number")
 
 
 def main():
