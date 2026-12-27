@@ -1,0 +1,37 @@
+# NOT RUN IN REVIT. Every case below is owed.
+positive:
+  - given: three model lines on a level, convertTo "detail", view a plan of that level
+    expect: >
+      newLines 3, removed 3; the lines are in that plan and in NO other view,
+      where before they showed in 3D too. The line styles read as before, or the
+      answer says what they were. One Undo brings the model lines back
+
+  - given: those three detail lines, convertTo "model"
+    expect: three model lines again, seen in the 3D view
+
+  - given: a model line on a sloping plane, convertTo "detail" in a plan
+    expect: >
+      converted, and the report says one line did not lie flat and is not drawn
+      at its real length - CHECKED with a dimension
+
+  - given: two model lines and a room separation line, convertTo "detail"
+    expect: >
+      two converted; the separation line in leftOut by name, the room it bounds
+      still closed
+
+negative:
+  - given: only room separation lines, convertTo "detail"
+    expect: outcome REFUSED, nothing converted, every room still closed
+
+  - given: a model line with a dimension on it
+    expect: left out, saying the dimension would go with it; the dimension still there
+
+  - given: a detail line in a drafting view, convertTo "model"
+    expect: refused - a drafting view shows no model
+
+  - given: convertTo "detail" with no view, then with a 3D view, then in a family
+    expect: refused each time before anything is touched
+
+second_route:
+  - count the lines of the view with SELECT_BY_CATEGORY_NAME before and after
+  - select one new line and read its Properties - "Detail Lines" or "Model Lines"

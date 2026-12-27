@@ -1,0 +1,198 @@
+// NOT STANDALONE. Assumes `doc`, `elements`, `convertTo` and `view` are in scope;
+// leaves `newLines`, `removed`, `report`, `leftOut` and `refused` behind.
+//
+// ASSUMES AN OPEN TRANSACTION (Golden Rule 16).
+//
+// THE ORIGINALS GO. Revit makes a new line and deletes the old one, so every id
+// changes, and whatever hung on the old line would go with it. A line with a
+// dimension or a tag on it is therefore left out and named, never converted
+// quietly.
+//
+// ONLY PLAIN LINES. Room, area and space separation lines, reference lines,
+// symbolic lines, insulation and the lines of a sketch are curves in Revit too,
+// and turning one of those into a detail line would open a room or break a floor.
+// Asked by Revit's own kind AND by the Lines category, both.
+//
+// MODEL TO DETAIL goes into the view named. A line that does not lie flat to
+// that view is drawn as the view sees it - shorter, or an arc as an ellipse -
+// and is counted in the answer; one seen end-on would be a point, so it is left
+// out. DETAIL TO MODEL happens in the view each line is drawn in, on that view's
+// work plane, which Revit needs to be parallel to the view.
+//
+// ALL OR NOTHING, once the ones that cannot be converted are set aside: the whole
+// conversion is one sub-transaction, and a new line missing takes it all back.
+
+var newLines = new List<ElementId>();
+var removed = new List<ElementId>();
+var report = new List<string>();
+var leftOut = new List<string>();
+var refused = "";
+
+var wanted = (convertTo ?? "").Trim().ToLowerInvariant();
+if (wanted.EndsWith(" lines")) wanted = wanted.Substring(0, wanted.Length - " lines".Length).Trim();
+else if (wanted.EndsWith(" line")) wanted = wanted.Substring(0, wanted.Length - " line".Length).Trim();
+var toDetail = wanted == "detail";
+
+var noDetailHere = new HashSet<ViewType> { ViewType.ThreeD, ViewType.Schedule, ViewType.PanelSchedule,
+    ViewType.ColumnSchedule, ViewType.Walkthrough, ViewType.Rendering };
+var noModelHere = new HashSet<ViewType> { ViewType.DraftingView, ViewType.Legend, ViewType.DrawingSheet };
+Func<XYZ, XYZ, bool> sameWay = (a, b) => a.CrossProduct(b).GetLength() < 1e-6;
+
+if (doc.IsFamilyDocument)
+    refused = "This is a family. Revit converts lines in a project only.";
+else if (wanted != "detail" && wanted != "model")
+    refused = string.Format("'{0}' is not a kind of line to convert to. Say detail or model.", convertTo);
+else if (elements == null || !elements.Any(e => e != null))
+    refused = "No line was handed in, so nothing was converted.";
+else if (toDetail && view == null)
+    refused = "Say the view the detail lines go in - a detail line belongs to one view.";
+else if (toDetail && (view.IsTemplate || noDetailHere.Contains(view.ViewType)))
+    refused = string.Format("'{0}' takes no detail lines ({1}).", view.Name,
+        view.IsTemplate ? "a view template" : view.ViewType.ToString());
+
+// ---- which of them are plain lines that can go ------------------------------
+
+var byView = new Dictionary<ElementId, List<CurveElement>>();
+var notFlat = 0;
+if (refused.Length == 0)
+{
+    var linesCategory = new ElementId(BuiltInCategory.OST_Lines);
+    var wantedKind = toDetail ? CurveElementType.ModelCurve : CurveElementType.DetailCurve;
+    var hangsOn = new LogicalOrFilter(new ElementClassFilter(typeof(Dimension)), new ElementClassFilter(typeof(IndependentTag)));
+    var seen = new HashSet<ElementId>();
+    foreach (var element in elements)
+    {
+        if (element == null || !seen.Add(element.Id)) continue;
+        var line = element as CurveElement;
+        var label = "id " + element.Id;
+        if (line == null) { leftOut.Add(label + " is not a line"); continue; }
+        if (line.CurveElementType != wantedKind || line.Category == null || line.Category.Id != linesCategory)
+        {
+            leftOut.Add(string.Format("{0} is not a plain {1} line - it is {2}", label, toDetail ? "model" : "detail",
+                line.CurveElementType == (toDetail ? CurveElementType.DetailCurve : CurveElementType.ModelCurve)
+                    && line.Category != null && line.Category.Id == linesCategory
+                    ? "a " + (toDetail ? "detail" : "model") + " line already"
+                    : "a " + (line.Category == null ? line.CurveElementType.ToString() : line.Category.Name) + " line"));
+            continue;
+        }
+        if (line.GroupId != null && line.GroupId != ElementId.InvalidElementId)
+        {
+            leftOut.Add(label + " is in a group - edit the group and convert it there");
+            continue;
+        }
+        if (line.Pinned) { leftOut.Add(label + " is pinned"); continue; }
+        if (doc.IsWorkshared)
+        {
+            string holder;
+            if (WorksharingUtils.GetCheckoutStatus(doc, line.Id, out holder) == CheckoutStatus.OwnedByOtherUser)
+            {
+                leftOut.Add(label + " is borrowed by " + holder);
+                continue;
+            }
+        }
+        var hanging = line.GetDependentElements(hangsOn).Count(id => id != line.Id);
+        if (hanging > 0)
+        {
+            leftOut.Add(string.Format("{0} has {1} dimension(s) or tag(s) on it, which would go with it", label, hanging));
+            continue;
+        }
+
+        var into = toDetail ? view : doc.GetElement(line.OwnerViewId) as View;
+        if (into == null) { leftOut.Add(label + " belongs to no view Heron can find"); continue; }
+        var curve = line.GeometryCurve;
+        if (toDetail)
+        {
+            var straightLine = curve as Line;
+            if (straightLine != null && sameWay(straightLine.Direction, into.ViewDirection))
+            {
+                leftOut.Add(string.Format("{0} is seen end-on in '{1}', so it would be a point", label, into.Name));
+                continue;
+            }
+            var flat = straightLine != null
+                ? Math.Abs(straightLine.Direction.DotProduct(into.ViewDirection)) < 1e-6
+                : line.SketchPlane != null && sameWay(line.SketchPlane.GetPlane().Normal, into.ViewDirection);
+            if (!flat) notFlat++;
+        }
+        else if (noModelHere.Contains(into.ViewType))
+        {
+            leftOut.Add(string.Format("{0} is in '{1}' ({2}), which shows no model", label, into.Name, into.ViewType));
+            continue;
+        }
+        else if (into.SketchPlane == null || !sameWay(into.SketchPlane.GetPlane().Normal, into.ViewDirection))
+        {
+            leftOut.Add(string.Format("{0} is in '{1}', whose work plane is {2}. Set one parallel to the view first, "
+                + "with SET_VIEW_WORK_PLANE", label, into.Name,
+                into.SketchPlane == null ? "not set" : "not parallel to the view"));
+            continue;
+        }
+
+        List<CurveElement> list;
+        if (!byView.TryGetValue(into.Id, out list)) byView[into.Id] = list = new List<CurveElement>();
+        list.Add(line);
+    }
+    if (byView.Count == 0) refused = "No line was converted. " + string.Join(". ", leftOut) + ".";
+}
+
+// ---- converted, counted and read back ---------------------------------------
+
+if (refused.Length == 0)
+{
+    Func<IEnumerable<CurveElement>, string> styles = lines => string.Join(", ", lines
+        .GroupBy(l => l.LineStyle == null ? "no style" : l.LineStyle.Name).OrderBy(g => g.Key)
+        .Select(g => g.Count() + " " + g.Key));
+
+    using (var step = new SubTransaction(doc))
+    {
+        step.Start();
+        try
+        {
+            foreach (var pair in byView)
+            {
+                var into = doc.GetElement(pair.Key) as View;
+                var oldIds = pair.Value.Select(l => l.Id).ToList();
+                var oldStyles = styles(pair.Value);
+                var fresh = new List<CurveElement>();
+                if (toDetail)
+                {
+                    var given = new ModelCurveArray();
+                    foreach (var line in pair.Value) given.Append((ModelCurve)line);
+                    var got = doc.ConvertModelToDetailCurves(into, given);
+                    if (got != null) foreach (DetailCurve line in got) fresh.Add(line);
+                }
+                else
+                {
+                    var given = new DetailCurveArray();
+                    foreach (var line in pair.Value) given.Append((DetailCurve)line);
+                    var got = doc.ConvertDetailToModelCurves(into, given);
+                    if (got != null) foreach (ModelCurve line in got) fresh.Add(line);
+                }
+                doc.Regenerate();
+
+                var stillThere = oldIds.Count(id => doc.GetElement(id) != null);
+                if (fresh.Count != oldIds.Count || stillThere > 0)
+                    throw new InvalidOperationException(string.Format("in '{0}' {1} line(s) went in, {2} came out and {3} "
+                        + "of the old ones are still there", into.Name, oldIds.Count, fresh.Count, stillThere));
+                newLines.AddRange(fresh.Select(l => l.Id));
+                removed.AddRange(oldIds);
+
+                var newStyles = styles(fresh);
+                report.Add(string.Format("'{0}': {1} {2} line(s) made, the {1} {3} line(s) they came from are gone. "
+                    + "Line styles: {4}{5}", into.Name, fresh.Count, toDetail ? "detail" : "model",
+                    toDetail ? "model" : "detail", newStyles,
+                    newStyles == oldStyles ? " - as before" : " - they were " + oldStyles));
+            }
+            step.Commit();
+            if (notFlat > 0)
+                report.Add(string.Format("{0} line(s) did not lie flat to the view, so they are drawn as the view sees "
+                    + "them - not at their real length", notFlat));
+        }
+        catch (Exception thrown)
+        {
+            if (step.GetStatus() == TransactionStatus.Started) step.RollBack();
+            newLines.Clear();
+            removed.Clear();
+            report.Clear();
+            refused = "Revit did not convert them: " + thrown.Message.TrimEnd('.') + ". Nothing was changed.";
+        }
+    }
+}
