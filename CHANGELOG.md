@@ -21,6 +21,17 @@ DRAFT again until it is proved again; it still runs in a chat, saying DRAFT
 ([D-249](docs/decisions/D-249.md)). What was found and not repaired is in rows 5b-2328 to 5b-2352, each with
 its issue.
 
+### New tools and options, 27 December 2026 (not run in Revit)
+
+Each is DRAFT and says so when it runs. The checks owed are [Group UJ](docs/needs-checking/group-uj.md).
+
+- **Create Similar** (`CREATE_SIMILAR`, new): one more element like the selected one, with its type and its settings, at a place that
+  is typed. A door may go in another wall; a copied wall leaves its doors behind (#2230).
+- **Rebar bending detail** (`PLACE_REBAR_BENDING_DETAIL`, new, Revit 2024 and later): the bent shape with its leg lengths, beside
+  each selected bar in a plan, a section or an elevation (#2227).
+- **Free-form rebar** (`PLACE_FREE_FORM_REBAR`, new): bars in a concrete host along drawn lines and arcs or typed points. It does not
+  work them out from a curved face, and says so (#2228).
+
 ### Repaired on 2026-12-26 (only partly run in Revit)
 
 A round of repairs to faults that people and earlier checks had filed, with a few more on 27 December. **Part of it ran in Revit

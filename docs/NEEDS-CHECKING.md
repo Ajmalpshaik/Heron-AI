@@ -2090,3 +2090,7 @@ Step 6 is finished, and not before. At that point:
 ## Group UE - what the last repairs of 2026-12-26 changed in Heron's replies, windows and tools - PARTLY RUN ON REVIT 2024 (2026-12-27)
 
 **Its own file:** [`needs-checking/group-ue.md`](needs-checking/group-ue.md)
+
+## Group UJ - Create Similar and the two rebar tools of 2026-12-27 - NOT RUN
+
+**Its own file:** [`needs-checking/group-uj.md`](needs-checking/group-uj.md)
