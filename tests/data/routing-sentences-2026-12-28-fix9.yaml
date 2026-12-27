@@ -1,0 +1,71 @@
+# ROUTING SENTENCES FROZEN 2026-12-28, BEFORE ANY CARD WAS CHANGED - session FIX9:
+# schedule filters, the airflow of diffusers, sheets asked for by a quoted name,
+# picking walls by their type, and the small wrong answers of this round.
+#
+# Read by tools/score-routing.py --sentences. Never reworded to buy back a rank.
+# Two wanted tools were named wrongly when it was written and are put right, no
+# sentence with them: walls of one type are SELECT_BY_PARAMETER_VALUE's (its card
+# declares it), and area boundary lines CREATE_ROOM_SEPARATION_LINES' (the routing
+# table of CREATE_AREA_PLAN). Main was scored again with both.
+groups:
+  - group: schedule filters
+    sentences:
+      - {say: filter the schedule to level 2 only, expect: want SET_SCHEDULE_FILTERS}
+      - {say: show only the supply ducts in the schedule, expect: want SET_SCHEDULE_FILTERS}
+      - {say: change the schedule filter from MFD to EDH, expect: want SET_SCHEDULE_FILTERS}
+      - {say: filter this schedule to the walls of type Generic - 200mm, expect: want SET_SCHEDULE_FILTERS}
+      - {say: filter the schedule to doors wider than 900, expect: want SET_SCHEDULE_FILTERS}
+      - {say: only show ducts on Level 2 in the schedule, expect: want SET_SCHEDULE_FILTERS}
+      - {say: show only the rows longer than 3 m in this schedule, expect: want SET_SCHEDULE_FILTERS}
+      - {say: remove the level filter from the schedule, expect: want SET_SCHEDULE_FILTERS}
+      - {say: what is this schedule filtered by, expect: want REPORT_SCHEDULE_DEFINITION}
+      - {say: sort the schedule by level, expect: want SET_SCHEDULE_SORT_GROUP}
+      - {say: how many rows does this schedule have, expect: want READ_SCHEDULE_CONTENTS}
+      - {say: select the doors wider than 900, expect: want SELECT_BY_PARAMETER_VALUE}
+      - {say: move these ducts to level 2, expect: want SET_ELEMENT_LEVEL}
+  - group: airflow of diffusers
+    sentences:
+      - {say: Set the airflow of all the diffusers to 200 L/s., expect: want SET_AIR_TERMINAL_FLOW}
+      - {say: set the airflow of all the diffusers to 200 L/s, expect: want SET_AIR_TERMINAL_FLOW}
+      - {say: make every diffuser 120 L/s, expect: want SET_AIR_TERMINAL_FLOW}
+      - {say: set the flow on these diffusers, expect: want SET_AIR_TERMINAL_FLOW}
+      - {say: set the airflow of these grilles to 90 L/s, expect: want SET_AIR_TERMINAL_FLOW}
+      - {say: update the terminal flow, expect: want SET_AIR_TERMINAL_FLOW}
+      - {say: make the leaders L-shaped, expect: want FORCE_TAG_LEADER_LSHAPE}
+      - {say: make the tag leaders L-shaped, expect: want FORCE_TAG_LEADER_LSHAPE}
+      - {say: pick all the air terminals, expect: not-a-write}
+      - {say: what is the airflow of this diffuser, expect: not-a-write}
+      - {say: how many diffusers are there, expect: not-a-write}
+      - {say: size the ducts from the flows, expect: want AUTO_SIZE_MEP}
+  - group: picking walls by type
+    sentences:
+      - {say: select all walls of type Curtain Wall, expect: want SELECT_BY_PARAMETER_VALUE}
+      - {say: select all walls of type Generic - 200mm, expect: want SELECT_BY_PARAMETER_VALUE}
+      - {say: select all the curtain walls, expect: not-a-write}
+      - {say: select all doors of this type, expect: not-a-write}
+  - group: sheets by a quoted name
+    sentences:
+      - {say: 'what does the sheet "Plant Room" hold', expect: want LIST_VIEWS_ON_SHEET}
+      - {say: 'find the sheet named "Roof"', expect: want FIND_SHEETS}
+      - {say: 'what is on the sheet "Plant Room"', expect: want LIST_VIEWS_ON_SHEET}
+      - {say: 'what is on the sheet "Roof"', expect: want LIST_VIEWS_ON_SHEET}
+      - {say: what is on the sheet, expect: want LIST_VIEWS_ON_SHEET}
+      - {say: what does this sheet hold, expect: want LIST_VIEWS_ON_SHEET}
+      - {say: 'find the sheet called "Ground Floor Ducts"', expect: want FIND_SHEETS}
+      - {say: find the sheet named Roof, expect: want FIND_SHEETS}
+      - {say: 'is there a sheet named "Details"', expect: want FIND_SHEETS}
+      - {say: make elevations of this room, expect: want CREATE_ROOM_ELEVATIONS}
+      - {say: shape the wall tops to the roof, expect: want SHAPE_WALL_TOPS_TO_ROOF}
+      - {say: what is on the sheets, expect: want FIND_SHEETS}
+  - group: small wrong answers
+    sentences:
+      - {say: how many diffusers are in each room, expect: want COUNT_BY_SPATIAL_CONTAINER}
+      - {say: replace this material with that one, expect: want REPLACE_MATERIAL}
+      - {say: save this model, expect: want SAVE_DOCUMENT}
+      - {say: load this family, expect: want LOAD_FAMILY}
+      - {say: create an area plan, expect: want CREATE_AREA_PLAN}
+      - {say: draw the area boundary lines, expect: want CREATE_ROOM_SEPARATION_LINES}
+      - {say: select all the openings, expect: want SELECT_OPENINGS}
+      - {say: draw a schematic of this system, expect: want DRAW_MEP_SCHEMATIC}
+      - {say: load the fabrication services, expect: want LOAD_FABRICATION_SERVICES}
+      - {say: add these to the saved selection, expect: want UPDATE_SAVED_SET}
