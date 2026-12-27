@@ -9,9 +9,12 @@ semantic-identity: "the tile size of this ceiling, and where its grid starts"
 kind: action
 domain: revit.geometry
 capability: READ_CEILING_GRID
-version: 2
+version: 3
 source: OFFICIAL
 risk: READ
+
+# VERSION 3 (2026-12-27, row 5b-2454) - given a wall, version 2 answered "This
+# ceiling shows no grid". What is no ceiling is now named for what it is.
 
 # VERSION 2 (2026-12-26) - A CEILING REVIT CANNOT GIVE NO LONGER STOPS IT.
 # FRAGMENT-ISSUES row 5b-2341, issue #2121: `findings` says why there is no
@@ -74,9 +77,9 @@ contract:
 
 proof-held: >
   the proof below is version 1's and is kept as the record. Version 2 says why no
-  grid was read instead of stopping, so its C# moved. It is DRAFT until version
-  1's cases are run again in Revit on version 2 - FRAGMENT-ISSUES row 5b-2341,
-  issue #2121 (D-30).
+  grid was read instead of stopping, and version 3 names what is no ceiling, so its
+  C# moved. It is DRAFT until version 1's cases are run again in Revit on version
+  3 - FRAGMENT-ISSUES row 5b-2341, issue #2121 (D-30).
 
 proof:
   date: '2026-10-18'

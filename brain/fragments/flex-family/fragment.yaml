@@ -9,9 +9,20 @@ semantic-identity: "flex the family through these sizes, read the geometry back,
 kind: action
 domain: revit.families
 capability: FLEX_FAMILY
-version: 8
+version: 9
 source: OFFICIAL
 risk: MODIFY
+
+# VERSION 9 (2026-12-27, row 5b-2462), still DRAFT - A SOLID THAT IS GONE IS SAID.
+# An extrusion tried with its start and end at one height has no body. Revit gives it
+# no box, so it was not counted: "54 solid(s)" where the others said 55, and the size
+# read as held. The solids of every trial, and of every type, are held against the
+# family as it was, each by its own id. One that is gone, or has no body, or had none
+# before, is the first thing its line says; the size does not hold and the summary
+# begins with it. A solid whose Visible is off is neither, nor is a copy an array makes
+# or drops with its count. NOT READ: the volume of a solid that is joined or cut, and a
+# nested family that loses its body. Run on Revit 2024 that day (Group UM, UM12), not
+# proved.
 
 # VERSION 8 (2026-12-27, issue #2216), still DRAFT - THROUGH THE FAMILY'S TYPES.
 # trials "types", or "types: A; B", puts the family in each type in turn, reads its
@@ -151,7 +162,8 @@ contract:
     - name: allHeld
       # Every labelled dimension and every tied connector read its parameter
       # in every trial, and the solid moved whenever its planes did - and,
-      # from version 3, a nested family did too, where there are any. A
+      # from version 3, a nested family did too, where there are any - and,
+      # from version 9, no solid is gone or new at any size or in any type. A
       # statement about the checks this made, not a proof of anything else.
       role: result
       type: bool

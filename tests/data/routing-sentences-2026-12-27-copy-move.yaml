@@ -1,0 +1,68 @@
+# ROUTING SENTENCES FROZEN 2026-12-27, BEFORE ANY CARD WAS EDITED - session FIX3.
+#
+# "copy these ducts 500 mm to the right" reaches MOVE_ELEMENTS: the originals
+# would be moved and nothing copied, which is a wrong change to the model. This
+# set holds the copy sentences AND the move sentences beside them, because the
+# two share every word but the verb.
+#
+#   reported      the sentence as it was found
+#   copy          others a modeller types for the same job: copy, duplicate,
+#                 another one, with a distance and a direction
+#   copy, places  a copy without a distance, or up the levels
+#   move          the other way round. These must keep MOVE_ELEMENTS
+#   stays         neighbours of both that must not move
+#
+# None is taken from a card. Read by tools/score-routing.py --sentences. Never
+# reworded to buy back a rank.
+groups:
+- group: reported
+  sentences:
+  - say: copy these ducts 500 mm to the right
+    expect: want COPY_ELEMENTS
+- group: copy
+  expect: want COPY_ELEMENTS
+  sentences:
+  - copy the selected ducts 500 mm to the right
+  - copy these pipes 300 mm to the left
+  - copy the selected pipes up 200 mm
+  - copy these walls 3 metres to the north
+  - copy the selected wall 2000 mm east
+  - duplicate these ducts 500 mm to the right
+  - duplicate the selected pipes 1 metre to the left
+  - duplicate these walls 5 m along X
+  - make another one of these 600 mm to the right
+  - put another one of the selected ducts 400 mm below
+  - I need a copy of these pipes 150 mm above
+  - copy this duct down 250 mm and keep the original
+  - make a copy of the selected walls offset by 1200 mm
+- group: 'copy, places'
+  expect: want COPY_ELEMENTS
+  sentences:
+  - copy the selected fixtures next to the originals
+  - duplicate the selected ducts
+  - copy these pipes to Level 3
+- group: move
+  expect: want MOVE_ELEMENTS
+  sentences:
+  - move these ducts 500 mm to the right
+  - move the selected ducts 500 mm to the right
+  - move these pipes 300 mm to the left
+  - move the selected pipes up 200 mm
+  - move these walls 3 metres to the north
+  - shift the selected wall 2000 mm east
+  - shift these ducts down by 250 mm
+  - raise the selected pipes by 150 mm
+  - lower these ducts 100 mm
+  - push these diffusers 600 mm to the right
+- group: stays
+  sentences:
+  - say: duplicate this duct type
+    expect: want DUPLICATE_TYPE
+  - say: duplicate this view
+    expect: want DUPLICATE_VIEWS
+  - say: copy these ducts from the link into our model
+    expect: want COPY_ELEMENTS_BETWEEN_DOCUMENTS
+  - say: copy the Comments value from one parameter to another
+    expect: want COPY_PARAMETER_VALUE
+  - say: rotate these ducts 90 degrees
+    expect: want ROTATE_ELEMENTS

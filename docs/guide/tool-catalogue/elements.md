@@ -1366,7 +1366,7 @@ Other ways to ask: *"cut the column with the void family"* · *"uncut these two"
 
 ### Delete elements
 
-**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 7's and is kept as the record. Version 8 changes what the reply says after a refusal - the count of what also went, the active view named, Revit's words made readable, and what may be why in a family - so its C# moved. Version 9 also names what is pinned. It is DRAFT until those are run in Revit: the active view with other views, a refused element in a family - issues #2144 and #2149 - and a pinned element in the list, issue #2249 (D-30).
+**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 7's and is kept as the record. Version 8 changes what the reply says after a refusal - the count of what also went, the active view named, Revit's words made readable, and what may be why in a family - so its C# moved. Version 9 also names what is pinned, and version 10 lists twenty ids at most in a sentence. It is DRAFT until those are run in Revit: the active view with other views, a refused element in a family - issues #2144 and #2149 - and a pinned element in the list, issue #2249 (D-30).
 
 **What it does:** delete these elements from the model.
 
@@ -1552,7 +1552,7 @@ Other ways to ask: *"remove this grid line from the curtain wall"* · *"delete t
 
 ### Edit railing
 
-**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 1's and is kept as the record. Versions 2 and 3 put a railing back whole when one value is refused, so the C# moved. It is DRAFT until one edit kept and one refused are run in Revit (D-30).
+**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 1's and is kept as the record. Versions 2 and 3 put a railing back whole when one value is refused, and version 4 refuses to reset one with no host, so the C# moved. It is DRAFT until one edit kept and one refused are run in Revit (D-30).
 
 **What it does:** change these railings - a new path, a new host, another type, flip or reset.
 
@@ -2702,7 +2702,7 @@ Other ways to ask: *"take the mass floors off levels 5 to 8"* · *"the plant lev
 
 ### Replace material
 
-**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet.
+**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 1's and is kept as the record. It counted the layers that changed and never looked at the core, which versions 1 to 5 lost. Version 7 sets one layer's material at a time and reads the rest of the structure back. It is DRAFT until a wall with one core layer, and a floor or roof with a variable layer, are swapped in Revit and read as they were (D-30).
 
 **What it does:** swap this material for that one everywhere these elements use it.
 

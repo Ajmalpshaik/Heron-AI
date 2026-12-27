@@ -110,7 +110,8 @@ foreach (var layer in byLayer) layerCounts[layer.Key] = layer.Value.Count;
 if (importsRead == 0)
 {
     findings.Add("None of what was handed in is an imported or linked CAD file, so there was nothing "
-        + "to read. LIST_LINKED_MODELS is what finds them");
+        + "to read. LIST_CAD_LAYER_NAMES names each CAD file linked or imported here, with its layers - "
+        + "select the one you want in Revit and ask again");
 }
 else
 {

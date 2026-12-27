@@ -9,9 +9,14 @@ semantic-identity: "change these railings - a new path, a new host, another type
 kind: action
 domain: revit.elements
 capability: EDIT_RAILING
-version: 3
+version: 4
 source: OFFICIAL
 risk: MODIFY
+
+# VERSION 4 (2026-12-27, row 5b-2451) - A RESET NEEDS A HOST. Revit 2024 says a
+# free railing can be reset, and version 3 answered "reset to its host" for one
+# with none. The host is asked first; a free railing is refused and left whole.
+# After a reset the path is read again, and one that did not move is said so.
 
 # VERSION 3 (2026-12-26) - ONE REFUSED VALUE PUTS THAT RAILING BACK WHOLE (row
 # 5b-2341, Constitution Article 8). A path, host or reset Revit says beforehand
@@ -96,8 +101,9 @@ contract:
 
 proof-held: >
   the proof below is version 1's and is kept as the record. Versions 2 and 3
-  put a railing back whole when one value is refused, so the C# moved. It is DRAFT
-  until one edit kept and one refused are run in Revit (D-30).
+  put a railing back whole when one value is refused, and version 4 refuses to
+  reset one with no host, so the C# moved. It is DRAFT until one edit kept and
+  one refused are run in Revit (D-30).
 
 proof:
   date: '2026-10-18'

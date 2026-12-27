@@ -9,6 +9,13 @@
 // the modeller to unpin what is not pinned. The group is asked first; such an
 // element is in `heldInGroup`, not in `pinned`. What moves is unchanged.
 //
+// VERSION 13 (2026-12-27) - ROW 5b-2445. WHEN NOTHING MOVED, NOTHING IS KEPT. A
+// desk that cannot leave its level was asked up 40 mm: Revit took the move,
+// moved nothing and threw nothing, but counted the desk as changed, so an answer
+// of "0 moved, 1 did not move" opened KEPT. The moves are made in a step of
+// their own; when not one element left its place, that step is rolled back and
+// the answer says so. When one did move, all is as before.
+//
 // VERSION 11 (2026-12-21) - ROW 5b-2312 (issue #2085). TO A POINT, TEXT IS NAMED
 // AS TEXT. A text note or a label was counted in `noLocationPoint` and called
 // "positioned by a curve, or a family form", which it is not, and no tool was
@@ -162,7 +169,7 @@
 // is a fact nobody can act on; the ids are what a person selects in Revit to go
 // and look at.
 //
-// NOTHING IS ROLLED BACK HERE. A blocked element is a fact to report, and
+// WHAT MOVED IS NEVER ROLLED BACK HERE. A blocked element is a fact to report, and
 // undoing the ones that DID move because one did not would be its own surprise.
 // Whether the whole operation should fail is the caller's decision, made with
 // these four numbers in front of it.
@@ -263,6 +270,12 @@ var smallestMove = 0.01 / 304.8;
 var pointTolerance = 1.0 / 304.8;
 var askedLength = offset == null ? 0.0 : offset.GetLength();
 var tolerance = Math.Min(pointTolerance, askedLength / 10.0);
+
+// VERSION 13 (row 5b-2445): under this, an element has not left its place.
+var stoodStill = 1e-6;
+var leftPlaces = 0;
+var nothingLeft = false;
+const string NothingKept = "Nothing moved, so nothing was kept - the model is as it was";
 
 var moved = 0;
 var partly = 0;
@@ -413,6 +426,11 @@ else if (stop != null || toAPoint)
     else
     {
         var shifted = new List<Element>();
+        var startedAt = new Dictionary<ElementId, XYZ>();
+        // VERSION 13: a step of its own, kept only when something left its place.
+        using (var attempt = new SubTransaction(doc))
+        {
+        attempt.Start();
         foreach (var element in placed)
         {
             var from = ((LocationPoint)element.Location).Point;
@@ -425,6 +443,7 @@ else if (stop != null || toAPoint)
             {
                 ElementTransformUtils.MoveElement(doc, element.Id, shift);
                 shifted.Add(element);
+                startedAt[element.Id] = from;
             }
             catch
             {
@@ -435,6 +454,12 @@ else if (stop != null || toAPoint)
 
         // Positions do not update until the document regenerates.
         doc.Regenerate();
+
+        var leftItsPlace = shifted.Any(element => !(element.Location is LocationPoint)
+            || ((LocationPoint)element.Location).Point.DistanceTo(startedAt[element.Id]) > stoodStill);
+        if (shifted.Count > 0 && !leftItsPlace) { attempt.RollBack(); nothingLeft = true; }
+        else attempt.Commit();
+        }
 
         foreach (var element in placed)
         {
@@ -452,6 +477,7 @@ else if (stop != null || toAPoint)
             + "constraint, a group or a pin holds them), {3} have no location point - positioned by a curve, "
             + "or a family form, which has no location at all - and have no single answer to this",
             moved, notAtPoint.Count, blocked.Count, noLocationPoint.Count));
+        if (nothingLeft) findings.Add(NothingKept);
         // VERSION 7 (row 5b-1800): a tag is named as a tag, with the card
         // that puts one at a point.
         if (tagsNotMoved.Count > 0)
@@ -483,6 +509,11 @@ foreach (var element in elements)
     if (at != null) before[element.Id] = at;
 }
 
+var overshot = 0;
+// VERSION 13: a step of its own, kept only when something left its place.
+using (var attempt = new SubTransaction(doc))
+{
+attempt.Start();
 var attempted = new List<Element>();
 foreach (var element in elements)
 {
@@ -510,8 +541,6 @@ doc.Regenerate();
 // A zero offset never reaches here - it is refused above (version 5, row
 // 5b-2069). Version 4 counted every element as moved when asked for zero, so
 // `moved` said 6 while `movedIds` was empty.
-var overshot = 0;
-
 foreach (var element in attempted)
 {
     XYZ was;
@@ -522,6 +551,7 @@ foreach (var element in attempted)
         continue;
     }
 
+    if (now.DistanceTo(was) > stoodStill) leftPlaces++;
     if (now.DistanceTo(was) < tolerance) blocked.Add(element.Id);
     // VERSION 3: FURTHER than asked is not "part of it". A tag handed in with
     // its own element can travel with that element AND by itself - the move
@@ -531,8 +561,14 @@ foreach (var element in attempted)
     else { moved++; movedIds.Add(element.Id); }
 }
 
+// One whose position could not be read may have moved, so it is kept.
+if (attempted.Count > 0 && leftPlaces == 0 && unverified.Count == 0) { attempt.RollBack(); nothingLeft = true; }
+else attempt.Commit();
+}
+
 findings.Add(string.Format("{0} moved the whole offset, {1} part of it, {2} did not move, {3} could not "
     + "be read back", moved, partly, blocked.Count, unverified.Count - overshot));
+if (nothingLeft) findings.Add(NothingKept);
 // VERSION 4: in a family the usual cause is not a tag but a CONSTRAINT -
 // two forms locked to one reference plane, so moving the first carried the
 // second before it was moved itself.
