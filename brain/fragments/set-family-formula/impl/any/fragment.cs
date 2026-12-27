@@ -46,6 +46,20 @@
 // VERSION 6 (2026-12-26, issues #2155 and #2156): A YES/NO REVIT HAS NOT WORKED
 // OUT AGAIN IS SAID, with what uses it, and A REFUSED size_lookup SAYS WHAT ITS
 // COLUMN IS beside the parameter. What is set, and how, is unchanged.
+//
+// VERSION 7 (2026-12-27, issue #2157): SEVERAL FORMULAS IN ONE CALL, SO ONE UNDO.
+// With no `parameterName`, `formula` is read as a list: "Neck Top = Height + Neck
+// Depth; Neck Width = Width - 100 mm; Body Depth =" - a parameter, an equals sign
+// and its formula, `;` between; nothing after the sign clears that one.
+//   ALL OR NOTHING, as the issue asks: every name and every formula is looked at
+// first, and one that Revit refuses takes the whole list back, named.
+//   THE ORDER IS THE ONE GIVEN, and one Revit refuses is tried again after the
+// others, because a formula may only be taken once another has been changed. It
+// ends when a round sets nothing more.
+//   A LIST IS TWO OR MORE. One pair without a parameter's name is refused: with the
+// name forgotten, the Yes/No formula "Count = 3" would read as a formula FOR Count.
+// `formula` stays a value that must be given, so a call that leaves it out can
+// never clear a formula. A call that names its parameter runs as version 6 did.
 
 var findings = new List<string>();
 var formulaNow = "";
@@ -61,6 +75,7 @@ var wantedFormula = formula == null ? "" : formula.Trim();
 FamilyParameter target = null;
 var nothingToDo = false;
 var had = "";
+var severalAsked = false;
 
 // A TICK BOX IS FOUND BY WHAT IT IS - the version-safe check CREATE_SHEETS and
 // SET_PARAMETER_VALUES_BY_ID make: SpecTypeId.Boolean.YesNo from 2022; null on
@@ -264,6 +279,64 @@ Func<string, string, string, string, string, bool, string> columnSaid = (table, 
             + headers[wants] + "\" in the CSV and import the table again.";
     return said;
 };
+
+// VERSION 7 (issue #2157): a list of formulas, as { parameter, formula } pairs in
+// the order given. A `;` parts two pairs only outside brackets and quotes, because
+// Revit takes one inside both. A pair's name is the longest of the family's own
+// names it opens with, so a name that holds an equals sign is read whole; else it
+// is what stands before the first equals sign. What cannot be read goes to
+// `problems`, in words.
+Func<string, List<string>, List<string>, List<string[]>> formulaPairs = (text, names, problems) =>
+{
+    var parts = new List<string>();
+    var part = new System.Text.StringBuilder();
+    var depth = 0;
+    var quoted = false;
+    foreach (var c in text ?? "")
+    {
+        if (c == '"') quoted = !quoted;
+        else if (!quoted && (c == '(' || c == '[')) depth++;
+        else if (!quoted && (c == ')' || c == ']') && depth > 0) depth--;
+        if (!quoted && depth == 0 && (c == ';' || c == '\n')) { parts.Add(part.ToString()); part.Clear(); }
+        else part.Append(c);
+    }
+    parts.Add(part.ToString());
+    if (quoted) problems.Add("a quote is opened and never closed");
+    else if (depth > 0) problems.Add("a bracket is opened and never closed");
+    var pairs = new List<string[]>();
+    foreach (var one in parts.Select(p => p.Trim()).Where(p => p.Length > 0))
+    {
+        var name = names.Where(n => n.Length > 0 && one.StartsWith(n, StringComparison.Ordinal)
+                && one.Substring(n.Length).TrimStart().StartsWith("=", StringComparison.Ordinal))
+            .OrderByDescending(n => n.Length).FirstOrDefault();
+        var at = name == null ? one.IndexOf('=') : one.IndexOf('=', name.Length);
+        if (at <= 0) { problems.Add("\"" + one + "\" does not read as a parameter, an equals sign and its formula"); continue; }
+        name = name ?? one.Substring(0, at).Trim();
+        if (pairs.Any(p => p[0] == name)) problems.Add("\"" + name + "\" is given twice");
+        pairs.Add(new[] { name, one.Substring(at + 1).Trim() });
+    }
+    return pairs;
+};
+
+// Each of `count` things tried in order, and one that is refused tried again after
+// the others, until a round takes nothing more. `take` gives null when it took it,
+// and the refusal when not. What is left comes back with its LAST refusal.
+Func<int, Func<int, string>, Dictionary<int, string>> takeInRounds = (count, take) =>
+{
+    var left = Enumerable.Range(0, count).ToDictionary(i => i, i => "");
+    var before = count + 1;
+    while (left.Count > 0 && left.Count < before)
+    {
+        before = left.Count;
+        foreach (var i in left.Keys.OrderBy(k => k).ToList())
+        {
+            var why = take(i);
+            if (why == null) left.Remove(i);
+            else left[i] = why;
+        }
+    }
+    return left;
+};
 // ---- RUN WITHOUT REVIT: end
 
 // WHAT THE PARAMETER HOLDS IN A TYPE, read by its kind. Empty only when the
@@ -282,6 +355,87 @@ Func<FamilyType, FamilyParameter, string> valueIn = (type, p) =>
     return type.AsValueString(p) ?? "";
 };
 
+// ---- WHAT ONE FORMULA AND A LIST OF THEM SHARE (version 7) ----
+Func<string> noTypeSaid = () => "This family has no type yet, and a formula needs a current type to hold its "
+    + "result - Revit refuses it with \"There is no valid family type\". Make the first type "
+    + "with SET_FAMILY_TYPE_VALUES: typeName=<a name for the type, e.g. Standard> and in values at "
+    + "least ONE row for a parameter that has no formula, e.g. \"Width=600\" (that card "
+    + "refuses a call with no values, so the type cannot be made from a name alone) - then run "
+    + "this again. NOTHING WAS CHANGED.";
+
+// THE FAMILY'S OWN NAMES, IN QUOTES. The one mistake Revit's refusal does not
+// explain.
+Func<string, List<string>> namesInQuotes = text =>
+{
+    var quoted = new List<string>();
+    foreach (FamilyParameter other in doc.FamilyManager.Parameters)
+    {
+        var name = other.Definition.Name;
+        if (text.Contains("\"" + name + "\"") || text.Contains("'" + name + "'")) quoted.Add(name);
+    }
+    return quoted;
+};
+
+// THE ONE PLACE A FORMULA IS SET, always inside the caller's SubTransaction.
+Action<FamilyParameter, string> setFormula = (p, text) =>
+{
+    doc.FamilyManager.SetFormula(p, text.Length == 0 ? null : text);
+    doc.Regenerate();
+};
+
+// VERSION 6 (issue #2156): a refused size_lookup is looked into - whether the
+// family holds that table and that column, and what kind the column is. Read
+// after the rollback, only to add to the words; what cannot be read is said to be
+// so. It reads `wantedName` and `wantedFormula`.
+Func<string> aboutLookups = () =>
+{
+    var fm = doc.FamilyManager;
+    var said = "";
+    foreach (var lookup in lookups(wantedFormula))
+    {
+        try
+        {
+            var table = lookup[0].Trim('"');
+            if (!lookup[0].StartsWith("\""))
+            {
+                var naming = fm.get_Parameter(lookup[0]);
+                if (naming == null || naming.StorageType != StorageType.String)
+                {
+                    said += " Its size table was not looked at: no Text parameter of this family is called \""
+                        + lookup[0] + "\".";
+                    continue;
+                }
+                table = fm.CurrentType.AsString(naming) ?? "";
+            }
+            var tables = FamilySizeTableManager.GetFamilySizeTableManager(doc, doc.OwnerFamily.Id);
+            var names = tables == null ? new List<string>() : tables.GetAllSizeTableNames().ToList();
+            var held = names.FirstOrDefault(n => string.Equals(n, table, StringComparison.OrdinalIgnoreCase));
+            if (held == null)
+            {
+                said += " This family holds no size table called \"" + table + "\" - it holds "
+                    + (names.Count == 0 ? "none" : string.Join(", ", names)) + ". WRITE_FAMILY_SIZE_TABLE imports one.";
+                continue;
+            }
+            var sizes = tables.GetSizeTable(held);
+            var columns = Enumerable.Range(0, sizes.NumberOfColumns).Select(i => sizes.GetColumnHeader(i)).ToList();
+            var column = columns.FirstOrDefault(c => string.Equals(c.Name, lookup[1], StringComparison.OrdinalIgnoreCase));
+            if (column == null)
+                said += " The size table \"" + table + "\" has no column \"" + lookup[1] + "\" - it has "
+                    + string.Join(", ", columns.Select(c => c.Name).Where(n => !string.IsNullOrEmpty(n))) + ".";
+            else
+                said += columnSaid(table, column.Name, kindWord(column, "GetSpecTypeId", "UnitType"), wantedName,
+                    kindWord(fm.get_Parameter(wantedName).Definition, "GetDataType", "ParameterType"),
+                    System.Text.RegularExpressions.Regex.IsMatch(wantedFormula, @"^\s*size_lookup\s*\([^()]*\)\s*$",
+                        System.Text.RegularExpressions.RegexOptions.IgnoreCase));
+        }
+        catch (Exception)
+        {
+            said += " The size table and its column \"" + lookup[1] + "\" could not be read, so they were not checked.";
+        }
+    }
+    return said;
+};
+
 if (!doc.IsFamilyDocument)
 {
     notAFamily = true;
@@ -290,7 +444,9 @@ if (!doc.IsFamilyDocument)
 }
 else if (wantedName.Length == 0)
 {
-    refused = "No parameter was named, so no formula was set.";
+    // VERSION 7: a list, read below - or nothing at all, refused as before.
+    if (wantedFormula.Length > 0) severalAsked = true;
+    else refused = "No parameter was named, so no formula was set.";
 }
 else
 {
@@ -304,12 +460,7 @@ else
     }
     else if (fm.CurrentType == null)
     {
-        refused = "This family has no type yet, and a formula needs a current type to hold its "
-            + "result - Revit refuses it with \"There is no valid family type\". Make the first type "
-            + "with SET_FAMILY_TYPE_VALUES: typeName=<a name for the type, e.g. Standard> and in values at "
-            + "least ONE row for a parameter that has no formula, e.g. \"Width=600\" (that card "
-            + "refuses a call with no values, so the type cannot be made from a name alone) - then run "
-            + "this again. NOTHING WAS CHANGED.";
+        refused = noTypeSaid();
     }
     else if (!target.CanAssignFormula)
     {
@@ -324,16 +475,7 @@ else
     }
     else
     {
-        // THE FAMILY'S OWN NAMES, IN QUOTES. The one mistake Revit's refusal
-        // does not explain.
-        var quoted = new List<string>();
-        foreach (FamilyParameter other in fm.Parameters)
-        {
-            var name = other.Definition.Name;
-            if (wantedFormula.Contains("\"" + name + "\"") || wantedFormula.Contains("'" + name + "'"))
-                quoted.Add(name);
-        }
-
+        var quoted = namesInQuotes(wantedFormula);
         if (quoted.Count > 0)
         {
             refused = "The formula puts " + string.Join(", ", quoted.Select(n => "\"" + n + "\""))
@@ -346,7 +488,6 @@ else
 
 if (refused == null && !nothingToDo && target != null)
 {
-    var fm = doc.FamilyManager;
     had = target.Formula ?? "";
 
     // VERSION 3: REVIT'S REFUSAL IS A REFUSAL, NOT A THROW. The formula and
@@ -354,64 +495,11 @@ if (refused == null && !nothingToDo && target != null)
     // formula - a loop through the parameter it sets, a name it cannot find - it
     // is rolled back and Revit's words come back through `refused`, so nothing
     // is kept and the call still ends normally.
-    //
-    // VERSION 6 (issue #2156): and a refused size_lookup is looked into - whether
-    // the family holds that table and that column, and what kind the column is.
-    // Read after the rollback, only to add to the words; what cannot be read is
-    // said to be so.
-    Func<string> aboutLookups = () =>
-    {
-        var said = "";
-        foreach (var lookup in lookups(wantedFormula))
-        {
-            try
-            {
-                var table = lookup[0].Trim('"');
-                if (!lookup[0].StartsWith("\""))
-                {
-                    var naming = fm.get_Parameter(lookup[0]);
-                    if (naming == null || naming.StorageType != StorageType.String)
-                    {
-                        said += " Its size table was not looked at: no Text parameter of this family is called \""
-                            + lookup[0] + "\".";
-                        continue;
-                    }
-                    table = fm.CurrentType.AsString(naming) ?? "";
-                }
-                var tables = FamilySizeTableManager.GetFamilySizeTableManager(doc, doc.OwnerFamily.Id);
-                var names = tables == null ? new List<string>() : tables.GetAllSizeTableNames().ToList();
-                var held = names.FirstOrDefault(n => string.Equals(n, table, StringComparison.OrdinalIgnoreCase));
-                if (held == null)
-                {
-                    said += " This family holds no size table called \"" + table + "\" - it holds "
-                        + (names.Count == 0 ? "none" : string.Join(", ", names)) + ". WRITE_FAMILY_SIZE_TABLE imports one.";
-                    continue;
-                }
-                var sizes = tables.GetSizeTable(held);
-                var columns = Enumerable.Range(0, sizes.NumberOfColumns).Select(i => sizes.GetColumnHeader(i)).ToList();
-                var column = columns.FirstOrDefault(c => string.Equals(c.Name, lookup[1], StringComparison.OrdinalIgnoreCase));
-                if (column == null)
-                    said += " The size table \"" + table + "\" has no column \"" + lookup[1] + "\" - it has "
-                        + string.Join(", ", columns.Select(c => c.Name).Where(n => !string.IsNullOrEmpty(n))) + ".";
-                else
-                    said += columnSaid(table, column.Name, kindWord(column, "GetSpecTypeId", "UnitType"), wantedName,
-                        kindWord(fm.get_Parameter(wantedName).Definition, "GetDataType", "ParameterType"),
-                        System.Text.RegularExpressions.Regex.IsMatch(wantedFormula, @"^\s*size_lookup\s*\([^()]*\)\s*$",
-                            System.Text.RegularExpressions.RegexOptions.IgnoreCase));
-            }
-            catch (Exception)
-            {
-                said += " The size table and its column \"" + lookup[1] + "\" could not be read, so they were not checked.";
-            }
-        }
-        return said;
-    };
     var trial = new SubTransaction(doc);
     try
     {
         trial.Start();
-        fm.SetFormula(target, wantedFormula.Length == 0 ? null : wantedFormula);
-        doc.Regenerate();
+        setFormula(target, wantedFormula);
         trial.Commit();
     }
     catch (Exception ex)
@@ -421,6 +509,132 @@ if (refused == null && !nothingToDo && target != null)
             + ex.Message + " Names are written bare, spaces and all; a unit may follow a number (60 mm); "
             + "and a formula cannot use the parameter it sets, directly or through another." + aboutLookups()
             + " Nothing was kept.";
+    }
+}
+
+// ---- VERSION 7 (issue #2157): SEVERAL FORMULAS. Kept in one block, so none of
+// its lists leaves the script beside the answer.
+if (severalAsked)
+{
+    var fm = doc.FamilyManager;
+    var problems = new List<string>();
+    var nothing = new List<string>();
+    var own = fm.Parameters.Cast<FamilyParameter>().Where(p => p != null && p.Definition != null)
+        .Select(p => p.Definition.Name ?? "").ToList();
+    var pairs = formulaPairs(wantedFormula, own, problems);
+    var work = new List<string[]>();
+
+    if (pairs.Count == 0 || (pairs.Count == 1 && problems.Count == 0))
+        refused = "No parameter was named, so no formula was set. For one formula give its parameterName. For "
+            + "several leave parameterName out and give two or more in formula, a semicolon between: \"Neck Top = "
+            + "Height + Neck Depth; Neck Width = Width - 100 mm\".";
+    else if (fm.CurrentType == null) refused = noTypeSaid();
+    else
+    {
+        // EVERY ONE IS LOOKED AT BEFORE ANY IS SET, and all that is wrong is said
+        // at once.
+        foreach (var pair in pairs)
+        {
+            var p = fm.get_Parameter(pair[0]);
+            if (p == null)
+                problems.Add("\"" + pair[0] + "\" is not a parameter of this family (ADD_FAMILY_PARAMETERS makes one)");
+            else if (!p.CanAssignFormula)
+                problems.Add("Revit does not allow a formula on \"" + pair[0] + "\" - a reporting parameter, or one of "
+                    + "the category's own built-in fields");
+            else if (namesInQuotes(pair[1]).Count > 0)
+                problems.Add("the formula for \"" + pair[0] + "\" puts "
+                    + string.Join(", ", namesInQuotes(pair[1]).Select(n => "\"" + n + "\""))
+                    + " in quotes, and names are written BARE in a Revit formula, spaces and all");
+            else if (pair[1].Length == 0 && string.IsNullOrEmpty(p.Formula)) nothing.Add("\"" + pair[0] + "\"");
+            else work.Add(new[] { pair[0], pair[1], p.Formula ?? "" });
+        }
+        if (problems.Count > 0)
+            refused = "None of the " + pairs.Count + " formulas was set, because the list is all or nothing: "
+                + string.Join("; ", problems) + ".";
+    }
+
+    if (refused == null && work.Count > 0)
+    {
+        // ALL OR NOTHING: each formula in a step of its own inside one step that
+        // holds them all. A refused one leaves only its own step; when any is still
+        // refused after the last round the outer step goes back whole. A failure to
+        // put that back is thrown, never swallowed: the call is then rolled back.
+        var all = new SubTransaction(doc);
+        all.Start();
+        var left = takeInRounds(work.Count, i =>
+        {
+            var step = new SubTransaction(doc);
+            try
+            {
+                step.Start();
+                setFormula(fm.get_Parameter(work[i][0]), work[i][1]);
+                step.Commit();
+                return null;
+            }
+            catch (Exception ex)
+            {
+                if (step.HasStarted() && !step.HasEnded()) step.RollBack();
+                return ex.Message;
+            }
+        });
+        if (left.Count == 0) all.Commit();
+        else
+        {
+            all.RollBack();
+            refused = "None of the " + pairs.Count + " formulas was kept, because the list is all or nothing. Revit "
+                + "refused " + left.Count + " of them, tried again after the others: ";
+            foreach (var i in left.Keys.OrderBy(k => k))
+            {
+                wantedName = work[i][0];
+                wantedFormula = work[i][1];
+                refused += "\"" + wantedFormula + "\" on \"" + wantedName + "\" - " + left[i] + aboutLookups() + "  ||  ";
+            }
+            wantedName = "";
+            refused += "Names are written bare, spaces and all; a unit may follow a number (60 mm); and a formula "
+                + "cannot use the parameter it sets, directly or through another.";
+        }
+    }
+
+    // READ BACK, for every parameter of the list this family has - after a refusal
+    // too, when it is what they still hold.
+    var read = pairs.Select(p => fm.get_Parameter(p[0])).Where(p => p != null).ToList();
+    formulaNow = string.Join("; ", read.Select(p => p.Definition.Name + " = " + (p.Formula ?? "")));
+    valueNow = string.Join("; ", read.Select(p => p.Definition.Name + ": " + valueIn(fm.CurrentType, p)));
+
+    if (refused == null)
+    {
+        var unread = new List<string>();
+        var old = oldValues(fm, unread);
+        var said = new List<string>();
+        var clearedCount = 0;
+        foreach (var one in work)
+        {
+            var p = fm.get_Parameter(one[0]);
+            var now = p == null ? "" : p.Formula ?? "";
+            var value = valueIn(fm.CurrentType, p);
+            if (one[1].Length == 0)
+            {
+                if (now.Length == 0) clearedCount++;
+                said.Add(now.Length == 0
+                    ? "\"" + one[0] + "\" cleared of \"" + one[2] + "\", keeping " + (value.Length > 0 ? value : "no value")
+                    : "\"" + one[0] + "\" was cleared and reads \"" + now + "\" afterwards - Revit did not keep that");
+                continue;
+            }
+            if (now.Length > 0) formulaSet++;
+            said.Add(now.Length == 0
+                ? "\"" + one[0] + "\" was given \"" + one[1] + "\" and holds NO formula afterwards - Revit did not keep that"
+                : "\"" + one[0] + "\" = " + now + ", gives " + (value.Length > 0 ? value : "no value Revit would show")
+                  + ageOf(one[0], old) + (one[2].Length > 0 && one[2] != now ? ", in place of \"" + one[2] + "\"" : ""));
+        }
+        cleared = clearedCount > 0;
+        if (work.Count > 0)
+            findings.Add(formulaSet + " formula(s) set" + (clearedCount > 0 ? " and " + clearedCount + " cleared" : "")
+                + ", read back in type \"" + fm.CurrentType.Name + "\": " + string.Join("  ||  ", said) + ".");
+        if (nothing.Count > 0)
+            findings.Add("No formula to clear on " + string.Join(", ", nothing)
+                + (work.Count == 0 ? ", so nothing changed." : "."));
+        if (old.Count > 0) findings.Insert(0, string.Join("  ||  ", old.Select(o => o.Item2)));
+        if (unread.Count > 0) findings.Add(unreadSaid(unread));
     }
 }
 

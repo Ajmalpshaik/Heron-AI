@@ -62,14 +62,29 @@ capability: SET_FAMILY_FORMULA
 # size_lookup says what its table and column are beside the parameter, where
 # version 5 spoke of names and loops only. What is set, and how, is unchanged.
 # COMPILED, NOT RUN IN ANY REVIT.
-version: 6
+#
+# VERSION 7 (2026-12-27, issue #2157), still DRAFT. SEVERAL FORMULAS IN ONE CALL.
+# One family took 42 formulas, so 42 calls and 42 entries in Revit's Undo list.
+# Left without a `parameterName`, `formula` is now a list, "A = ...; B = ...",
+# all or nothing, one Undo. `parameterName` may be left out; `formula` may not, so
+# a call that forgets it can never clear a formula. A call that names its
+# parameter runs as version 6 did, word for word. COMPILED, NOT RUN IN ANY REVIT.
+version: 7
 source: OFFICIAL
 risk: MODIFY
 
 purpose: >
   Gives one parameter of the family open in the Family Editor a FORMULA - "Neck
   Top = Height + Neck Depth", "Neck Width = Width - 100 mm" - or clears the one
-  it has, which is the Formula column of the Family Types dialog.
+  it has, which is the Formula column of the Family Types dialog. Or several
+  formulas in one call and one Undo.
+
+  **SEVERAL AT ONCE (version 7): leave parameterName out** and give a list in
+  formula, a semicolon between - "Neck Top = Height + Neck Depth; Neck Width =
+  Width - 100 mm; Body Depth =", nothing after the equals sign clearing that one.
+  All or nothing: one name that is wrong, or one formula Revit refuses, and none
+  is kept, the bad one named. They are set in the order given, and one Revit
+  refuses is tried again after the others.
 
   **A FORMULA NEEDS A TYPE TO HOLD ITS RESULT.** A new family has no type, and
   Revit refuses a formula there with "There is no valid family type" - reported
@@ -107,11 +122,15 @@ contract:
   needs:
     - name: doc
       type: Document
+    # The one parameter. Left out, `formula` is a list of two or more (version 7).
     - name: parameterName
       type: string
       source: request
+      optional: true
+      absent: ""
     # The formula as the Family Types dialog takes it - "Height + Neck Depth".
-    # Empty clears the formula the parameter has.
+    # Empty clears the formula the parameter has. With no parameterName, a list:
+    # "Neck Top = Height + Neck Depth; Neck Width = Width - 100 mm".
     - name: formula
       type: string
       source: request
@@ -119,24 +138,28 @@ contract:
     - name: formulaNow
       # The parameter's formula read back afterwards. Empty when it has none.
       # After a refusal it is the one it still has, so it is what the family
-      # HOLDS and no sign that anything was set: `state`.
+      # HOLDS and no sign that anything was set: `state`. For a list, "name =
+      # formula" for each, a semicolon between (version 7).
       role: result
       state: true
       type: string
     - name: valueNow
       # What the formula gives in the family's current type, as Revit shows it:
       # a whole number for an Integer, Yes or No for a Yes/No (version 2).
-      # Filled after a refusal too, as `formulaNow` is.
+      # Filled after a refusal too, as `formulaNow` is. For a list, "name: value"
+      # for each (version 7).
       role: result
       state: true
       type: string
     - name: formulaSet
       # 1 when a formula was asked for and the family, read back afterwards,
       # holds a formula on the parameter - the set path's count (version 4).
-      # 0 when it was cleared, refused, or there was nothing to do.
+      # 0 when it was cleared, refused, or there was nothing to do. For a list, how
+      # many of its parameters hold a formula they were given (version 7).
       role: result
       type: int
     - name: cleared
+      # That the formula was cleared; for a list, that at least one was.
       role: result
       type: bool
     - name: notAFamily
@@ -217,7 +240,8 @@ compatibility-note: >
   `FamilyManager.SetFormula`, `FamilyParameter.CanAssignFormula / Formula /
   IsDeterminedByFormula` and `FamilyType.AsValueString` read the same 2020
   through 2027 (api-surface, read 2026-09-24). Nothing here depends on a
-  parameter's kind, so the move at 2022 does not reach it.
+  parameter's kind, so the move at 2022 does not reach it. Version 7 nests one
+  `SubTransaction` in another, which Revit's reference allows on every release.
 
 # ROUTING - see SET_FAMILY_SETTINGS for the whole family-building table.
 #
@@ -243,3 +267,8 @@ utterances:
   - make Leg Height equal Height divided by 5
   - give a family parameter a formula
   - give the Width parameter a formula
+  # ADDED 2026-12-27 with version 7 (issue #2157). At the END, so the eight the
+  # re-ranker reads (D-134) are unchanged. Frozen first in
+  # tests/data/routing-sentences-2026-12-27-fam2.yaml.
+  - set several family formulas in one call
+  - give several family parameters their formulas at once
