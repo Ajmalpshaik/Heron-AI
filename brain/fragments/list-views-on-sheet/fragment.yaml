@@ -413,3 +413,9 @@ utterances:
   - what is on this sheet
   - what is there on the sheet
   - what does this sheet hold
+  # ADDED 2026-12-28 (row 5b-2523): a PROVEN card gets a small lead in the ranking.
+  # Back at DRAFT this one lost "what is on the sheet '...'" to FIND_SHEETS, which
+  # gives the sheet and not what is on it.
+  - what is on the sheet
+  - tell me what is on the sheet
+  - what is laid out on the sheet
