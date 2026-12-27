@@ -3,7 +3,7 @@
 // `criticalPathTotals`, `linksSearched`, `linkedMatches`, `skippedSections` and
 // `systemsNotRead` behind.
 //
-// VERSION 5 (2026-12-27, FRAGMENT-ISSUES rows 5b-2432 and 5b-2465):
+// VERSION 5 (2026-12-27, FRAGMENT-ISSUES rows 5b-2432 and 5b-2480):
 //   * EVERY FIGURE HAS ITS UNIT, in L/s, m/s, Pa and Pa/m, with Revit's own
 //     number in brackets. Version 4 printed Revit's own numbers alone and called
 //     them "internal units", which nobody can size a fan with.
@@ -167,6 +167,9 @@ var systems = new List<MEPSystem>();
         findings.Add("\"all\" was read as every system, not as text a name holds.");
 }
 
+// The braces keep `losses` out of the reply: it only puts the totals in order.
+{
+var losses = new List<Tuple<double, string>>();
 foreach (var system in systems)
 {
     var name = system.Name ?? "";
@@ -276,12 +279,21 @@ foreach (var system in systems)
 
     foreach (var row in rows) findings.Add(row);
 
-    criticalPathTotals.Add(criticalWhy.Length > 0
+    losses.Add(Tuple.Create(criticalWhy.Length > 0 || noCritical.Length > 0 ? double.NegativeInfinity : criticalLoss,
+        criticalWhy.Length > 0
         ? string.Format("{0} = NOT READ ({1})", name, criticalWhy)
         : string.Format("{0} = {1}", name,
                 noCritical.Length > 0 ? noCritical : inUnit(criticalLoss, PaPerRevitPressure, "Pa"))
-            + (unreadHere == 0 ? "" : string.Format(" - may be short, {0} section(s) not read", unreadHere)));
+            + (unreadHere == 0 ? "" : string.Format(" - may be short, {0} section(s) not read", unreadHere))));
     systemsCalculated++;
+}
+
+// VERSION 5: the highest total first, and past ten systems the ten highest are
+// said before the tables - in a model of 150 the worst one was 2,000 lines down.
+criticalPathTotals.AddRange(losses.OrderByDescending(l => l.Item1).Select(l => l.Item2));
+if (losses.Count > 10 && losses.Any(l => l.Item1 > double.NegativeInfinity))
+    findings.Insert(0, "Highest critical path totals: " + string.Join("; ", losses.Where(l => l.Item1 > double.NegativeInfinity)
+        .OrderByDescending(l => l.Item1).Take(10).Select(l => l.Item2)));
 }
 
 if (uncalculated.Count > 0)
