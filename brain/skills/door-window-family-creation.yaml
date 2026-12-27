@@ -253,7 +253,7 @@ purpose: |
   STAGE 12 - PROJECT TESTING
   family-creation Stage 12 and hosted-family-creation Stage 12 hold.
   1. Load it into a scratch test project.
-     -> LOAD_FAMILY (PROVEN), with the saved .rfa's path.
+     -> LOAD_FAMILY (DRAFT), with the saved .rfa's path.
   2. Place it in walls of DIFFERENT THICKNESS.
      -> PLACE_HOSTED_FAMILY (DRAFT), or the modeller places it by hand.
   3. Check it: the frame follows the wall, the swing reads in plan, Rough
@@ -263,7 +263,7 @@ purpose: |
 
   STAGE 13 - FINAL SAVE AND DELIVERY
   family-creation Stage 13 holds, its SAVE RULE above all: SAVE_DOCUMENT
-  (PROVEN, Publish), then the file's time checked. Many types:
+  (DRAFT, Publish), then the file's time checked. Many types:
   REPORT_FAMILY_TYPE_CATALOG (DRAFT).
 
 

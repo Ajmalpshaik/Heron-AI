@@ -218,7 +218,7 @@ purpose: |
         the new family, exactMatch=true and categories= its category, as
         Stage 0; one placed is the source Stage 6's copy route needs.
   2. Load it.
-     -> LOAD_FAMILY (PROVEN), familyPath= the .rfa. It REFUSES a family that
+     -> LOAD_FAMILY (DRAFT), familyPath= the .rfa. It REFUSES a family that
         is already loaded; a reload (reload=true) needs the modeller's yes for
         that one reload (Constitution 7), and a reload can overwrite
         same-named materials - its answer lists them.
@@ -455,7 +455,7 @@ purpose: |
         Mark, an element off its host.
   2. Save - only when the modeller asks; never Synchronize with Central,
      which is theirs (Constitution 10).
-     -> SAVE_DOCUMENT (PROVEN, Publish), on the modeller's word, then the
+     -> SAVE_DOCUMENT (DRAFT, Publish), on the modeller's word, then the
         file's time checked as family-creation Stage 13's SAVE RULE says -
         never called saved without it.
 

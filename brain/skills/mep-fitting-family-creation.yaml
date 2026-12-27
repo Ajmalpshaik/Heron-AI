@@ -415,7 +415,7 @@ purpose: |
         and smallest size step.
   STAGE 12 - PROJECT TESTING
   1. Load it into a scratch test project.
-     -> LOAD_FAMILY (PROVEN), with the saved .rfa's path.
+     -> LOAD_FAMILY (DRAFT), with the saved .rfa's path.
   2. Put it in the pipe or duct type's routing preferences.
      -> REPORT_ROUTING_PREFERENCES (PROVEN, a read)
         on the type FIRST: find the rule in the fitting's group whose size
@@ -454,7 +454,7 @@ purpose: |
 
   STAGE 13 - FINAL SAVE AND DELIVERY
   family-creation Stage 13 holds, its SAVE RULE above all: SAVE_DOCUMENT
-  (PROVEN, Publish), then the file's time checked - and saved BEFORE Stage
+  (DRAFT, Publish), then the file's time checked - and saved BEFORE Stage
   12's load, which reads the file. Many types: REPORT_FAMILY_TYPE_CATALOG
   (DRAFT).
 
