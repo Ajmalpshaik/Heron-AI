@@ -500,7 +500,11 @@ var layouts = new List<string>();
 var measures = new List<string>();
 var differsInAll = new List<string>();
 var skippedInAll = new List<string>();
-int changedInAll = 0, alreadyInAll = 0, chosenInAll = 0, wallsDone = 0, wallsLeftOut = 0;
+// A REBUILD THAT FAILED goes past the catch that leaves one wall out: the model
+// must not be read again, so no wall after it is tried and nothing is kept.
+var rebuildFailed = false;
+// wallsSkipped: not one panel changed, and some were skipped or did not take.
+int changedInAll = 0, alreadyInAll = 0, chosenInAll = 0, wallsDone = 0, wallsSkipped = 0, wallsLeftOut = 0;
 for (var turn = 0; turn < (onEach ? everyWall.Count : 1); turn++)
 {
 var stepOpen = false;
@@ -937,6 +941,7 @@ if (refused.Length == 0)
         }
         catch (Exception notRebuilt)
         {
+            rebuildFailed = true;
             throw new InvalidOperationException(string.Format("Revit could not rebuild curtain wall {0} with "
                 + "these panels - {1}. Nothing this call did is kept", curtainWall.Id, notRebuilt.Message));
         }
@@ -1010,11 +1015,12 @@ if (stepOpen)
         throw new InvalidOperationException("Revit would not keep the new panels. Nothing this call did is kept");
 }
 }
-catch (Exception failed) when (onEach)
+catch (Exception failed) when (onEach && !rebuildFailed && failed.GetType().Name != "RegenerationFailedException")
 {
     // This wall alone goes back; what was done on the others stays.
     if (stepOpen && wallStep.HasStarted() && !wallStep.HasEnded()) wallStep.RollBack();
     changed = 0;
+    chosen = 0;
     alreadyThatType = 0;
     differs.Clear();
     skipped.Clear();
@@ -1037,6 +1043,7 @@ if (onEach)
         .Replace("Nothing was changed", "Nothing was changed on this wall");
     if (refused.Length > 0) { wallsLeftOut++; line = "LEFT OUT, wall " + curtainWall.Id + ": " + line; }
     else if (changed > 0) wallsDone++;
+    else if (skipped.Count > 0 || differs.Count > 0) wallsSkipped++;
     wallLines.Add(line);
     if (layout.Length > 0) layouts.Add(layout);
     if (measured.Length > 0) measures.Add(measured);
@@ -1066,9 +1073,13 @@ if (onEach)
         : "";
     findings.Clear();
     findings.Add(string.Format("The same on each of {0} curtain walls, rows and columns counted on each "
-        + "wall: panels changed on {1}, nothing to change on {2}, {3} left out. {4} panel(s) in all - see "
+        + "wall: panels changed on {1}, nothing to change on {2}, {3} left out{5}. {4} panel(s) in all - see "
         + "eachWall, one line a wall", everyWall.Count, wallsDone,
-        everyWall.Count - wallsDone - wallsLeftOut, wallsLeftOut, changed));
+        everyWall.Count - wallsDone - wallsSkipped - wallsLeftOut, wallsLeftOut, changed,
+        wallsSkipped == 0 ? "" : ", and on " + wallsSkipped + " NO PANEL WAS CHANGED because the ones to change were "
+            + "skipped or did not take - see skipped and differs"));
+    if (changed > 0)
+        findings.Add("If Revit shows an error when this is kept, every wall of this call goes back, not only the one it names");
     if (differs.Count > 0)
         findings.Add(string.Format("{0} panel(s) took the call and do NOT show '{1}' - see differs",
             differs.Count, fullName(newType)));

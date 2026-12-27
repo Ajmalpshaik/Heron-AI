@@ -172,6 +172,9 @@ var requestWhy = "";
 var wallLines = new List<string>();
 var wallReads = new List<string>();
 var skippedInAll = new List<string>();
+// A REBUILD THAT FAILED goes past the catch that leaves one wall out: the model
+// must not be read again, so no wall after it is tried and nothing is kept.
+var rebuildFailed = false;
 int addedInAll = 0, mullionsInAll = 0, wallsDone = 0, wallsLeftOut = 0;
 for (var turn = 0; turn < (onEach ? curtainWalls.Count : 1) && requestWhy.Length == 0; turn++)
 {
@@ -726,6 +729,7 @@ if (refused.Length == 0)
         try { doc.Regenerate(); }
         catch (Exception notRebuilt)
         {
+            rebuildFailed = true;
             throw new InvalidOperationException(string.Format(
                 "Revit could not rebuild {0} with the new grid lines - {1}. Nothing this call did is kept",
                 label, notRebuilt.Message));
@@ -815,6 +819,7 @@ if (refused.Length == 0)
         try { doc.Regenerate(); }
         catch (Exception notRebuilt)
         {
+            rebuildFailed = true;
             throw new InvalidOperationException(string.Format(
                 "Revit could not rebuild {0} with the new mullions - {1}. Nothing this call did is kept",
                 label, notRebuilt.Message));
@@ -918,7 +923,7 @@ if (stepOpen)
     stepOpen = false;
 }
 }
-catch (Exception failed) when (onEach)
+catch (Exception failed) when (onEach && !rebuildFailed && failed.GetType().Name != "RegenerationFailedException")
 {
     // This wall alone goes back; what was done on the others stays.
     if (stepOpen && wallStep.HasStarted() && !wallStep.HasEnded()) wallStep.RollBack();
@@ -977,6 +982,8 @@ if (onEach)
             + "to {1}, {2} already had every one, {3} left out. {4} grid line(s) in all - see eachWall, one "
             + "line a wall", curtainWalls.Count, wallsDone, curtainWalls.Count - wallsDone - wallsLeftOut,
             wallsLeftOut, added));
+        if (added > 0)
+            findings.Add("If Revit shows an error when this is kept, every wall of this call goes back, not only the one it names");
         if (notCurtain.Count > 0)
             findings.Add(string.Format("{0} other element{1} given and left alone - see notCurtain",
                 notCurtain.Count, notCurtain.Count == 1 ? "" : "s"));

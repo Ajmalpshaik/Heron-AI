@@ -36,8 +36,9 @@ purpose: >
   **ONE CURTAIN WALL AT A TIME, unless the same is asked for on each**
   (`sameOnEach`, version 2). Then each wall is measured from its own start and
   base and given the same lines; a wall that is curved, too short, in a group or
-  held by another user is left out by name and the rest are done. Without it,
-  exactly one among what is handed in.
+  held by another user is left out by name and the rest are done. An error Revit
+  shows when the job is kept takes every wall back, and so does a rebuild that
+  fails. Without `sameOnEach`, exactly one among what is handed in.
   Anything else handed in that is not a curtain wall is named in `notCurtain`
   and left alone; two curtain walls are refused, so each position lands on
   the wall it was meant for. A basic or stacked wall alone is refused by

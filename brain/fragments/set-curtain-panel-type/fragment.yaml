@@ -101,7 +101,8 @@ purpose: >
   change - nothing else on the wall or its type. The answer says how the rows and
   columns were counted, what was skipped, and the wall's panels counted
   before and after, read again off Revit. With `sameOnEach` it does the same on
-  each one given, a line of result apiece.
+  each one given, a line of result apiece; an error Revit shows when the job is
+  kept, or a rebuild that fails, takes every wall back.
 
 contract:
   needs:
