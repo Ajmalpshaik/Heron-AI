@@ -484,10 +484,13 @@ def _provides_lines(provides, entries=None, items=None, constants=None, units=No
         provides, entries = _in_units(provides, entries, units)
 
     def of_sentences(name):
-        """An output that holds a card's own sentences, by name or by role."""
+        """An output that holds a card's own sentences, by name or by role:
+        what was found, and what was refused, skipped, left or failed and why."""
         name = str(name)
-        return (name in ("findings", "report", "problem") or name.endswith("Why")
-                or name.lower().startswith("refus") or name in set(str(one) for one in whole or ()))
+        low = name.lower()
+        return (name in ("findings", "report", "left") or low.startswith(("leftout", "leftalone"))
+                or any(word in low for word in ("why", "refus", "skip", "fail", "problem", "reason"))
+                or name in set(str(one) for one in whole or ()))
 
     def without_code_tail(text):
         import re
@@ -507,11 +510,19 @@ def _provides_lines(provides, entries=None, items=None, constants=None, units=No
         return re.sub(r"\s*(?:(?:\r?\n|\\r\\n|\\n)\s*(?P<said>Parameter name: \w+)"
                       r"|(?P<net>\(Parameter '\w+'\)))(?!\w|\.\w)(?P<stop>\.?)", tail, text)
 
+    def cleaned_table(held):
+        """One table's entries, and its keys: `whyRefused` is keyed by the
+        reason. Two reasons that differ only by the tail keep it, or one of
+        them would be lost."""
+        keys = [without_code_tail(str(key)) for key in held]
+        if len(set(keys)) < len(held):
+            keys = list(held)
+        return dict((key, without_code_tail(value) if isinstance(value, str) else value)
+                    for key, value in zip(keys, held.values()))
+
     def cleaned(sent):
-        return dict((name, dict((key, without_code_tail(value) if isinstance(value, str) else value)
-                                for key, value in held.items())
-                     if of_sentences(name) and isinstance(held, dict) else held)
-                    for name, held in sent.items()) if isinstance(sent, dict) else sent
+        return dict((name, cleaned_table(held) if of_sentences(name) and isinstance(held, dict)
+                     else held) for name, held in sent.items()) if isinstance(sent, dict) else sent
 
     provides = dict((name, without_code_tail(value) if isinstance(value, str)
                      and of_sentences(name) else value) for name, value in provides.items())

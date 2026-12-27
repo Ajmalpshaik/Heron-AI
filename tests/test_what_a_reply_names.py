@@ -160,6 +160,21 @@ def main():
     listed = "\n".join(values._provides_lines(
         {"refused": "1 item(s) [No...]"}, {}, {"refused": {"1": "No.\r\nParameter name: curve"}}))
     check("1. No." in listed and "Parameter" not in listed, "in a list's own lines too")
+    for name in ("skipped", "left", "failed", "leftOut", "problems"):
+        listed = "\n".join(values._provides_lines(
+            {name: "1 item(s) [No...]"}, {}, {name: {"1": "No.\r\nParameter name: transform - nothing left"}}))
+        check("1. No. - nothing left" in listed, "a list called %s: %r" % (name, listed))
+    tail = "\r\nParameter name: "
+    keyed = "\n".join(values._provides_lines({"whyRefused": "1 entry(ies)"}, {
+        "whyRefused": {"Not that view." + tail + "desiredViewId": "2 item(s) [1, 2]"}}))
+    check("Not that view.: 2 item(s) [1, 2]" in keyed and "Parameter" not in keyed,
+          "a table keyed by the reason: %r" % keyed)
+    keyed = "\n".join(values._provides_lines({"whyRefused": "2 entry(ies)"}, {
+        "whyRefused": {"No." + tail + "a": "1 item(s) [1]", "No." + tail + "b": "1 item(s) [2]"}}))
+    check("item(s) [1]" in keyed and "item(s) [2]" in keyed, "two reasons alike but for it both stay")
+    keyed = "\n".join(values._provides_lines({"byValue": "1 entry(ies)"}, {
+        "byValue": {"Spare" + tail + "Flow": "2"}}))
+    check("Parameter name: Flow" in keyed, "a table keyed by the model's own text is not touched")
     note = "Spare\r\nParameter name: Flow"
     said = printed("findings", "Its text is " + note, values={"9001": note})
     check(said.count(note) == 2, "a text read from the model stays, where it is held and where it is quoted")
