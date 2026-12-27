@@ -9,9 +9,16 @@ semantic-identity: "which of these elements are inside this room"
 kind: filter
 domain: revit.elements
 capability: FILTER_ELEMENTS_IN_ROOM
-version: 4
+version: 5
 source: OFFICIAL
 risk: READ
+
+# VERSION 5 (2026-12-27, FRAGMENT-ISSUES row 5b-2526) - A PLACED ROOM WITH NO
+# AREA IS SAID. Version 4 put everything outside a room that was placed and not
+# enclosed, with no word why (Revit 2024: 0 inside, 9 outside, no finding).
+# `findings` now says it is NOT ENCLOSED and what to look at, or, where a
+# boundary does close round it, that another room already fills it. What is in
+# and out does not move. NOT RUN in Revit: NEEDS-CHECKING Group US.
 
 # VERSION 4 (2026-12-26) - NOT TESTED IS NOT "OUTSIDE". FRAGMENT-ISSUES row
 # 5b-2342, issue #2122: an element whose ceiling-void test Revit refused was put
@@ -122,17 +129,19 @@ contract:
       role: accounting
       type: IList<ElementId>
     - name: findings
-      # VERSION 4. Empty when the room read whole. Else that it is not placed,
-      # or what of it Revit would not give and how many elements that leaves
-      # neither inside nor outside.
+      # VERSION 4. Empty when the room read whole. Else that it is not placed -
+      # since version 5, or not enclosed, or redundant - or what of it Revit
+      # would not give and how many elements that leaves neither inside nor
+      # outside.
       type: IList<string>
 
 proof-held: >
   the proof below is version 3's and is kept as the record. Version 4 judges a
   full circle by its centre and keeps an element Revit would not test out of
-  `outside`, so its C# moved. It is DRAFT until version 3's cases, and a full
-  circle, are run in Revit on version 4 - FRAGMENT-ISSUES row 5b-2342, issue
-  #2122 (D-30).
+  `outside`, and version 5 says why a placed room holds nothing, so its C#
+  moved. It is DRAFT until version 3's cases, a full circle and a room that is
+  not enclosed are run in Revit on version 5 - FRAGMENT-ISSUES rows 5b-2342
+  (issue #2122) and 5b-2526 (D-30).
 
 proof:
   date: '2026-12-03'
@@ -181,7 +190,9 @@ compatibility-note: >
   version 3 adds `Element.get_BoundingBox`, `SpatialElement.Level`,
   `Level.ProjectElevation`, `BuiltInParameter.LEVEL_IS_BUILDING_STORY` and
   `Space.IsPointInSpace`, the members COUNT_BY_SPATIAL_CONTAINER already
-  calls 2020 to 2027;
+  calls 2020 to 2027; version 5 adds `SpatialElement.Area` and
+  `SpatialElement.GetBoundarySegments`, which READ_ROOM_GEOMETRY and
+  SELECT_UNENCLOSED_ROOMS call on all eight;
   categories are compared as `new ElementId(BuiltInCategory)`, never as
   numbers.
 

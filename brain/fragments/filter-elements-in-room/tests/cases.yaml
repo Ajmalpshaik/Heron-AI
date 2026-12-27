@@ -43,6 +43,20 @@ positive:
       Version 3 stopped on the circle and gave no answer at all
 
 negative:
+  # VERSION 5 (2026-12-27, row 5b-2526). NOT RUN in Revit.
+  - given: (version 5) a room that is placed where the walls do not close, and 9 elements
+    expect: >
+      elements empty, 9 outside as in version 4, and one finding: NOT ENCLOSED,
+      with the gap, Room Bounding and room separation lines to look at
+
+  - given: (version 5) the second of two rooms in one enclosure, and those elements
+    expect: >
+      elements empty, and a finding that another room already fills the same
+      walls - never that this one is not enclosed
+
+  - given: (version 5) an enclosed room with nothing in it
+    expect: elements empty, every element in outside and NO finding
+
   # VERSION 4 (2026-12-26, row 5b-2342). NOT RUN in Revit.
   - given: (version 4) an element whose test at the room's mid-height Revit refuses
     expect: >
