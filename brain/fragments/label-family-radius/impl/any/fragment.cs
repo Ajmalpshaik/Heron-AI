@@ -2,6 +2,16 @@
 // are in scope; leaves `labelled`, `valueMm`, `notAFamily`, `refused` and
 // `findings` behind.
 //
+// VERSION 10 (2026-12-27, FRAGMENT-ISSUES 5b-2224, issue #1995) - A PLAIN BLEND
+// TOO. A blend between two circles was refused, so a cone's base or top radius
+// could not follow a parameter. Its base and top sketches (Blend.BottomSketch
+// and TopSketch) are read as a swept blend's profiles are, and every circle or
+// arc of the size takes a radial or diameter dimension. `form` may say which
+// end - "9659268 top", "9659268 base", or both; with neither, a size that both
+// ends have is refused, because which is meant cannot be told. The centres are
+// not held by a label: LOCK_FORM_SKETCH_TO_PLANES does that. Every other form
+// takes the path it took. Not run in Revit when written.
+//
 // VERSION 9 (2026-12-21, FRAGMENT-ISSUES 5b-2284, 5b-2238 and 5b-2278; issues
 // #2036, #1993, #2029).
 //   A PARAMETER WITH A FORMULA. Revit takes one as a label only when the size
@@ -292,6 +302,25 @@ ReferencePlane axisPlane = null;
 Line along = null;
 var problems = new List<string>();
 
+// VERSION 10: a plain blend, and which end was named - "base", "top", "both" or
+// nothing - and the ends whose circles are labelled.
+Blend plainBlend = null;
+var endNamed = "";
+var endsLabelled = new List<Tuple<string, Sketch>>();
+
+// ---- RUN WITHOUT REVIT: begin (tests/test_family_tools_widened.py compiles the
+// text between these markers, as it is, with no Revit type in it.)
+// VERSION 10: "9659268 top" is the form 9659268 and its top. (the form, the end.)
+Func<string, Tuple<string, string>> formAndEnd = text =>
+{
+    var words = (text ?? "").Trim();
+    var cut = words.LastIndexOfAny(new[] { ' ', '\t' });
+    var last = cut < 0 ? "" : words.Substring(cut + 1).ToLowerInvariant();
+    return last == "base" || last == "bottom" || last == "top" || last == "both"
+        ? Tuple.Create(words.Substring(0, cut).Trim(), last == "bottom" ? "base" : last) : Tuple.Create(words, "");
+};
+// ---- RUN WITHOUT REVIT: end
+
 // A SWEPT BLEND's sizes - see the header. Each list or field is filled only
 // for the kind of size the parameter's value picked.
 SweptBlend blend = null;
@@ -439,7 +468,9 @@ if (!doc.IsFamilyDocument)
 }
 else
 {
-    var said = (form ?? "").Trim();
+    var formAsked = formAndEnd(form);
+    var said = formAsked.Item1;
+    endNamed = formAsked.Item2;
     Element chosen = null;
     if (string.Equals(said, "selected", StringComparison.OrdinalIgnoreCase)
         || string.Equals(said, "selection", StringComparison.OrdinalIgnoreCase))
@@ -493,12 +524,16 @@ else
         if (target == null)
             problems.Add("\"" + (chosen.Name ?? said) + "\" is not a form - an extrusion, revolve, blend, sweep or "
                 + "swept blend - nor a detail or symbolic line that is an arc.");
-        else if (!(target is Extrusion) && !(target is Revolution) && !(target is SweptBlend))
+        else if (!(target is Extrusion) && !(target is Revolution) && !(target is SweptBlend) && !(target is Blend))
             problems.Add("\"" + (chosen.Name ?? said) + "\" is a " + target.GetType().Name.ToLowerInvariant() + ". A round "
-                + "size is labelled on an extrusion's circle, a revolve's radius or a swept blend's path and profiles; "
-                + "for any other form, label it by hand in the form's sketch.");
+                + "size is labelled on an extrusion's circle, a revolve's radius, a blend's base and top circles or a "
+                + "swept blend's path and profiles; for any other form, label it by hand in the form's sketch.");
         blend = target as SweptBlend;
+        plainBlend = target as Blend;
     }
+    if (chosen != null && endNamed.Length > 0 && plainBlend == null)
+        problems.Add("\"" + endNamed + "\" names an end of a blend, and \"" + (chosen.Name ?? said) + "\" is not one. Give "
+            + "its id alone.");
 
     var fm = doc.FamilyManager;
     var wantedParameter = (parameterName ?? "").Trim();
@@ -573,6 +608,14 @@ else
             foreach (CurveArray loop in ((Extrusion)target).Sketch.Profile)
                 foreach (Curve curve in loop)
                     if (curve is Arc) drawnSizes.Add(((Arc)curve).Radius);
+        // VERSION 10: a blend's named end, as an extrusion's one sketch.
+        if (plainBlend != null && endNamed.Length > 0)
+            foreach (var sketch in new[] { endNamed == "top" ? null : plainBlend.BottomSketch,
+                                           endNamed == "base" ? null : plainBlend.TopSketch })
+                if (sketch != null)
+                    foreach (CurveArray loop in sketch.Profile)
+                        foreach (Curve curve in loop)
+                            if (curve is Arc) drawnSizes.Add(((Arc)curve).Radius);
         if (drawnSizes.Count > 0 && drawnSizes.All(s => Math.Abs(s - drawnSizes[0]) <= halfMillimetre))
             wanted = drawnSizes[0];
     }
@@ -1112,6 +1155,79 @@ else
         }
     }
 
+    // VERSION 10 (row 5b-2224) - A PLAIN BLEND: the circles and arcs of its base
+    // and top sketches, each found by the size the parameter holds.
+    if (problems.Count == 0 && plainBlend != null)
+    {
+        var sizes = new List<string>();
+        var found = new List<Tuple<string, Sketch, Arc, List<ElementId>>>();
+        foreach (var end in new[] { Tuple.Create("base", plainBlend.BottomSketch), Tuple.Create("top", plainBlend.TopSketch) })
+        {
+            if (end.Item2 == null) continue;
+            var radii = new List<double>();
+            foreach (CurveArray loop in end.Item2.Profile)
+                foreach (Curve curve in loop)
+                {
+                    var round = curve as Arc;
+                    if (round == null) continue;
+                    radii.Add(round.Radius);
+                    if (round.Reference == null || Math.Abs(round.Radius - wanted) > halfMillimetre) continue;
+                    if ((endNamed == "base" || endNamed == "top") && endNamed != end.Item1) continue;
+                    // The two halves of one circle share a centre: one circle, one label.
+                    var same = found.FirstOrDefault(f => f.Item1 == end.Item1
+                        && f.Item3.Center.IsAlmostEqualTo(round.Center, halfMillimetre));
+                    if (same != null) same.Item4.Add(round.Reference.ElementId);
+                    else found.Add(Tuple.Create(end.Item1, end.Item2, round, new List<ElementId> { round.Reference.ElementId }));
+                }
+            sizes.Add("its " + end.Item1 + (radii.Count == 0 ? " has no circle or arc"
+                : " has radii of " + string.Join(", ", radii.OrderBy(x => x).Select(x => mm(x)).Distinct()) + " mm"));
+        }
+        var ends = found.Select(f => f.Item1).Distinct().ToList();
+        if (found.Count == 0)
+            problems.Add("No circle in the blend's " + (endNamed == "base" || endNamed == "top" ? endNamed : "base or top")
+                + " has a radius of " + mm(wanted) + " mm" + (diameter ? " (a diameter of " + mm(wanted * 2) + " mm)" : "")
+                + ". In the blend, " + string.Join("; ", sizes) + " - " + setFirst + ".");
+        else if (endNamed.Length == 0 && ends.Count > 1)
+            problems.Add("The blend's base and its top both have a radius of " + mm(wanted) + " mm, and which is meant cannot "
+                + "be told. Say it after the form - \"" + target.Id + " base\", \"" + target.Id + " top\" or \"" + target.Id
+                + " both\".");
+        else if (endNamed == "both" && ends.Count < 2)
+            problems.Add("Only the blend's " + ends[0] + " has a radius of " + mm(wanted) + " mm - " + string.Join("; ", sizes)
+                + ". One parameter gives both ends one size, so nothing was labelled. Name the end meant.");
+        else
+        {
+            var labels = labelledWith(parameter);
+            var straight = labels.FirstOrDefault(d => !isRound(d));
+            if (straight != null)
+                problems.Add("\"" + parameter.Definition.Name + "\" already labels a straight dimension in this family (id "
+                    + straight.Id + "). A round size shares its parameter only with other round sizes.");
+            foreach (var one in found)
+            {
+                var seen = viewFacing(one.Item3.Normal);
+                if (seen == null)
+                {
+                    problems.Add("No plan or elevation of this family looks straight at the blend's " + one.Item1 + ", so its "
+                        + "circle cannot be dimensioned.");
+                    break;
+                }
+                circles.Add(Tuple.Create(one.Item3, seen, labels.Any(d => one.Item4.Any(h => measures(d, h)))));
+                if (!endsLabelled.Any(e => e.Item1 == one.Item1)) endsLabelled.Add(Tuple.Create(one.Item1, one.Item2));
+            }
+            // ANOTHER PARAMETER ON THE SAME CIRCLE would fight this one.
+            if (problems.Count == 0)
+                foreach (var d in new FilteredElementCollector(doc).OfClass(typeof(Dimension)).Cast<Dimension>())
+                {
+                    if (!isRound(d) || labels.Any(l => l.Id == d.Id) || !found.Any(f => f.Item4.Any(h => measures(d, h)))) continue;
+                    FamilyParameter other = null;
+                    try { other = d.FamilyLabel; } catch (Exception) { }
+                    if (other == null) continue;
+                    problems.Add("The blend's circle of that size is already labelled \"" + other.Definition.Name + "\" (dimension "
+                        + d.Id + "). Two parameters on one circle would fight - use that one, or take its label off first.");
+                    break;
+                }
+        }
+    }
+
     // VERSION 7 (row 180) - ONE PARAMETER ON SEVERAL CIRCLES. A symmetric
     // family - a valve's left and right caps - puts one diameter on two
     // separate circles, as a swept blend's half-turns already share theirs.
@@ -1152,7 +1268,7 @@ else
     // the axis's plane, its circle not yet locked to it - Family4's rim on
     // 2026-10-03, built by hand that way before this tool could do it - and a
     // circle's own size, just above. A swept blend's own rule is above that.
-    if (problems.Count == 0 && already != null && blend == null && arc == null
+    if (problems.Count == 0 && already != null && blend == null && plainBlend == null && arc == null
         && !(centreArc != null && centrePlane != null && joins(already, axisPlane, centrePlane)))
         problems.Add("\"" + parameter.Definition.Name + "\" already labels a dimension in this family. A second label "
             + "on it would fight the first as soon as anything moves.");
@@ -1261,7 +1377,7 @@ if (refused == null && line2d != null)
         + "following. Where the arc's ends are locked to planes, those planes hold its ends while its radius moves.");
 }
 
-if (refused == null && blend == null && line2d == null)
+if (refused == null && blend == null && plainBlend == null && line2d == null)
 {
     Dimension dimension;
     var what = arc != null ? (diameter ? "diameter" : "radius") + " of the " + (target is Extrusion
@@ -1469,8 +1585,10 @@ if (refused == null && blend == null && line2d == null)
 // A SWEPT BLEND: LABEL, LOCK, THEN READ EVERY SIZE BACK
 // ---------------------------------------------------------------------------
 
-if (refused == null && blend != null)
+if (refused == null && (blend != null || plainBlend != null))
 {
+    // VERSION 10: a plain blend's circles take the profile circles' road.
+    var formSaid = plainBlend != null ? "blend" : "swept blend";
     var made = new List<Dimension>();
     var notes = new List<string>();
     var name = parameter.Definition.Name;
@@ -1524,12 +1642,14 @@ if (refused == null && blend != null)
         }
         else if (circles.Count > 0)
         {
-            what = (diameter ? "diameter" : "radius") + " of " + circles.Count + " profile circle(s) of the swept blend";
+            what = (diameter ? "diameter" : "radius") + " of " + circles.Count + (plainBlend != null
+                ? " circle(s) or arc(s) of the blend's " + string.Join(" and ", endsLabelled.Select(e => e.Item1))
+                : " profile circle(s) of the swept blend");
             foreach (var circle in circles)
             {
                 if (circle.Item3)
                 {
-                    notes.Add("A profile circle already carried \"" + name + "\".");
+                    notes.Add((plainBlend != null ? "A circle" : "A profile circle") + " already carried \"" + name + "\".");
                     continue;
                 }
                 var d = diameter
@@ -1597,7 +1717,7 @@ if (refused == null && blend != null)
     }
     catch (Exception ex)
     {
-        throw new InvalidOperationException("Revit refused to label the swept blend with \"" + name + "\": " + ex.Message
+        throw new InvalidOperationException("Revit refused to label the " + formSaid + " with \"" + name + "\": " + ex.Message
             + " NOTHING from this call was kept.");
     }
 
@@ -1643,13 +1763,28 @@ if (refused == null && blend != null)
         }
     }
 
+    // VERSION 10: THE BLEND'S OWN CIRCLES, read again.
+    foreach (var end in endsLabelled)
+    {
+        var radiusHeld = diameter ? holds.Value / 2 : holds.Value;
+        var radiiRead = end.Item2.Profile.Cast<CurveArray>().SelectMany(loop => loop.Cast<Curve>()).OfType<Arc>()
+            .Select(a => a.Radius).ToList();
+        if (!radiiRead.Any(x => Math.Abs(x - radiusHeld) <= halfMillimetre))
+            throw new InvalidOperationException("After the label the blend's " + end.Item1 + " has "
+                + (radiiRead.Count == 0 ? "no circle" : "radii of " + string.Join(", ", radiiRead.Select(x => mm(x)).Distinct()) + " mm")
+                + ", not the " + mm(radiusHeld) + " mm \"" + name + "\" gives it. NOTHING from this call was kept.");
+    }
+
     valueMm = Math.Round(holds.Value * 304.8, 2);
-    labelled = "The " + what + ", labelled \"" + name + "\" inside the swept blend's sketches"
+    labelled = "The " + what + ", labelled \"" + name + "\" inside the " + formSaid + "'s sketches"
         + (made.Count > 1 ? " (" + made.Count + " dimensions)" : "") + ", reading " + mm(holds.Value) + " mm."
         + (notes.Count > 0 ? " " + string.Join(" ", notes) : "");
     findings.Add(labelled);
-    findings.Add("The dimensions are in the sketches, where Edit Swept Blend shows them. FLEX_FAMILY with \"" + name
-        + "\" at two different sizes is what shows the form following.");
+    findings.Add("The dimensions are in the sketches, where Edit " + (plainBlend != null ? "Blend" : "Swept Blend")
+        + " shows them. FLEX_FAMILY with \"" + name + "\" at two different sizes is what shows the form following.");
+    if (plainBlend != null)
+        findings.Add("The label holds the size, not the place. LOCK_FORM_SKETCH_TO_PLANES locks the centres of the blend's "
+            + "base and top circles to the planes through them, so they stay where they are when the family flexes.");
 }
 
 // ---------------------------------------------------------------------------
@@ -1703,7 +1838,10 @@ if (refused == null && formulaAside)
         foreach (CurveArray loop in ((Extrusion)target).Sketch.Profile)
             foreach (Curve curve in loop)
                 if (curve is Arc) radiiNow.Add(((Arc)curve).Radius);
-    if ((line2d != null || target is Extrusion) && !radiiNow.Any(r => Math.Abs(r - radiusGiven) <= halfMillimetre))
+    foreach (var end in endsLabelled)
+        radiiNow.AddRange(end.Item2.Profile.Cast<CurveArray>().SelectMany(loop => loop.Cast<Curve>()).OfType<Arc>()
+            .Select(a => a.Radius));
+    if ((line2d != null || target is Extrusion || plainBlend != null) && !radiiNow.Any(r => Math.Abs(r - radiusGiven) <= halfMillimetre))
         throw new InvalidOperationException("With its formula back, \"" + driving + "\" gives a radius of " + mm(radiusGiven)
             + " mm and the circle reads " + (radiiNow.Count == 0 ? "none" : string.Join(", ", radiiNow.Select(r => mm(r)).Distinct()))
             + " mm. NOTHING from this call was kept.");

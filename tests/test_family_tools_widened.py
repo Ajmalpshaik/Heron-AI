@@ -26,6 +26,8 @@ WHY THIS EXISTS
                         its name, so one was deleted by its place in a list.
   SET_FAMILY_CONNECTOR_ROLES  row 5b-2251 - one call gave every connector the same
                         settings, so each connector of a coupling took its own call.
+  LABEL_FAMILY_RADIUS   row 5b-2224 - a plain blend's base and top circles were
+                        refused, so a cone could not follow a parameter.
 
 HOW IT RUNS WITHOUT REVIT
 -------------------------
@@ -110,6 +112,10 @@ Func<string, string> pick = asked =>
     var went = whichFamilies(asked, loaded);
     return string.Join(",", went.Item1) + "/" + went.Item2;
 };
+"""
+
+END_HELPERS = """
+Func<string, string> ended = text => { var went = formAndEnd(text); return went.Item1 + "/" + went.Item2; };
 """
 
 SET_HELPERS = """
@@ -247,6 +253,14 @@ PARTS = [
          'parted("1,2", ">flow=In;2>flow-direction=Out")',
          "1 gets flow=In | 2 gets flow=In + flow-direction=Out !! 2 (flow=In, flow-direction=Out)"),
     ]),
+    ("label-family-radius", ("formAndEnd",), "row 5b-2224", END_HELPERS, [
+        ("a form alone is as it was", 'ended(" 9659268 ")', "9659268/"),
+        ("and its top", 'ended("9659268 Top")', "9659268/top"),
+        ("bottom is the base", 'ended("selected bottom")', "selected/base"),
+        ("both ends", 'ended("9659268  both")', "9659268/both"),
+        ("the word alone is no form's end", 'ended("top")', "top/"),
+        ("nothing given", "ended(null)", "/"),
+    ]),
 ]
 
 
@@ -290,6 +304,12 @@ def main():
         return text[begin:end] if 0 <= begin < end else None
     check(measuring("report-family-forms") is not None and measuring("report-family-forms") == measuring("flex-family"),
           "#2216: both cards measure a finished shape with the same text")
+
+    code = re.sub(r"//[^\n]*", "", fragment("label-family-radius"))
+    check("!(target is Blend)" in code and "plainBlend.BottomSketch" in code and "plainBlend.TopSketch" in code,
+          "row 5b-2224: a blend is taken, and both its sketches are read")
+    check("After the label the blend's " in code,
+          "row 5b-2224: and the blend's own circle is read again after the label")
 
     code = re.sub(r"//[^\n]*", "", fragment("set-family-connector-roles"))
     apply_from = code.find("foreach (var set in takeOut)")

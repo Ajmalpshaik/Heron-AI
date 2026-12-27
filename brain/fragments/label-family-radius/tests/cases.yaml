@@ -182,7 +182,34 @@ positive:
   - given: the same family, the circle drawn at 196.6 and a formula giving 196.5625
     expect: labelled, the circle 196.5625 after - version 6 rolled back with "defined by formula"
 
+  # VERSION 10 (2026-12-27, row 5b-2224) - NOT RUN IN REVIT.
+  - given: >
+      a new metric Generic Model family with a blend on Ref. Level, base
+      "circle 0,0 100", top "circle 0,0 60", 200 high; length parameters "Base
+      Radius" 100 and "Top Radius" 60; the blend's id, "Base Radius", diameter
+      false, and then "Top Radius"
+    expect: >
+      each labelled, "1 circle(s) or arc(s) of the blend's base" and "... top",
+      valueMm 100 and 60. FLEX_FAMILY "Base Radius=150; Top Radius=40" measures
+      the base 300 across and the top 80, and the axis has not moved
+
+  - given: >
+      the same blend made with base and top both 80 and a parameter holding
+      80; the form given as "<its id> top"
+    expect: only the top is labelled; the base still measures 160 after a flex
+
 negative:
+  # VERSION 10 (2026-12-27, row 5b-2224) - NOT RUN IN REVIT.
+  - given: the same blend, base and top both 80, the form given with no end named
+    expect: refused, showing the form with base, top and both after it; nothing labelled
+
+  - given: >
+      the first blend with "Base Radius" holding 75, a size neither end has
+    expect: refused naming the base's 100 and the top's 60; nothing labelled
+
+  - given: an extrusion's id with "top" after it
+    expect: refused - only a blend has a base and a top; nothing labelled
+
   # VERSION 9 (2026-12-21, rows 5b-2284, 5b-2278) - NOT RUN IN REVIT.
   - given: >
       the same family, the extrusion a plate with two circles in its sketch,
