@@ -62,23 +62,9 @@ jobs:
       is where it was set". RECORD any piece the read-back names (row
       5b-1458). Rolled back.
 
-  - fragment: insert-views-from-file
-    in: "Heron MO Insert"
-    expect: newViews
-    set:
-      filePath: "C:/Users/<you>/AppData/Local/Temp/heron-work/Heron MO Source.rvt"
-      viewNames: "MO Detail; MO Legend"
-    negative-set:
-      filePath: "C:/Users/<you>/AppData/Local/Temp/heron-work/Heron MO Source.rvt"
-      viewNames: "Level 1"
-    note: >
-      MO3. Write the real path in both before running. RUN THE NEGATIVE
-      FIRST. Negative - "Level 1", a floor plan in the file: newViews empty,
-      notFound "Level 1 (a FloorPlan view, ...)", NOTHING WAS COPIED, Heron
-      MO Source not left open. Positive: newViews 2, copied "MO Detail (4 of
-      4 element(s))" and "MO Legend (2 of 2 element(s))", "the file was
-      closed without saving"; its file time on disk unchanged. RECORD whether
-      the legend component arrived (row 5b-1459). Rolled back.
+  # Moved 2026-12-27 to archive/jobs-that-cannot-run-2026-12-27.yaml (row 5b-2219):
+  # the job of insert-views-from-file, whose path held a blank. The same job with its path written in is
+  # mo-ready-revit2024-2026-12-09.yaml - run that one for MO3.
 
   - fragment: run-systems-analysis
     in: "Heron MO Systems"

@@ -17,17 +17,20 @@ that is a retired card has the live card's name where it does the same thing wit
 one to run still says so. Five jobs could not follow, each in a file that also holds live jobs, and a line in the
 job says why: `find-clashes` in `c4-heron-c3-test-2026-09-23.yaml`, `report-mirrored-instances` and `report-areas`
 in `revit2020-scratch-round5-2026-10-18.yaml`, `report-areas` in `revit2020-scratch-round6-2026-10-18.yaml` and
-`select-unenclosed-rooms` in `revit2020-scratch-round7-2026-10-18.yaml`. Read, and asked of the dry run's own
-rules; nothing was run in Revit.
+`select-unenclosed-rooms` in `revit2020-scratch-round7-2026-10-18.yaml`. The same day those five jobs, and five that
+held `<...>` blanks (row [5b-2219](../../docs/fragment-issues/row-5b-2219.md)), were cut into
+[`archive/jobs-that-cannot-run-2026-12-27.yaml`](archive/jobs-that-cannot-run-2026-12-27.yaml), and a line
+in each file says where its job went. Read, and asked of the dry run's own rules; nothing was run in Revit.
 **One rule of the live card to know:** it takes ONE way of naming a category, so a job whose own card takes
 `category` or `categories` gives the chain its `categoryName` in `setup-set:` and `negative-setup-set:`.
 
 **[`archive/`](archive/) holds the files in which EVERY job proves a retired card**, moved there on 2026-12-26 (row
 [5b-2350](../../docs/fragment-issues/row-5b-2350.md)). `batch-prove` refuses each of their jobs and names the card
 to use instead; they are kept as the record of their round. A new file that comes to that state goes there too, with
-whatever names it. **What stays here though a dry run refuses it:** a retired card's job in a file that also holds a
-live card's job (the file is one round's record, and is not split), the jobs named above whose set-up step has no
-live card that takes the same values, and a job with a blank for the modeller's own value (filled when that round
+whatever names it. Two more are there since 2026-12-27: `jobs-that-cannot-run-2026-12-27.yaml`, the ten jobs named above, and
+`report-view-settings-2026-10-14.yaml`, whose card is proven and whose sheet name was never filled in. **What stays
+here though a dry run refuses it:** a retired card's job in a file that also holds a live card's job (the file is one
+round's record), and a job with a `FILL IN` or `# OWNER:` blank for the modeller's own value (filled when that round
 is run).
 
 ## The files of 2026-12-09 (J8) - owed Revit checks of issues #983, #984 and #985
@@ -414,7 +417,7 @@ here are DEPRECATED since: `check-datums-against-link` (its file is
 | `create-rebar-shape` | MN | [`rebar-shape-symbols-sketch-stair-mn-2026-11-02.yaml`](rebar-shape-symbols-sketch-stair-mn-2026-11-02.yaml) |
 | `draw-mep-from-cad` | MX | [`draw-mep-from-cad-mx-2026-11-09.yaml`](draw-mep-from-cad-mx-2026-11-09.yaml) |
 | `import-gbxml` | MM | [`mechanical-energy-gbxml-mm-2026-11-02.yaml`](mechanical-energy-gbxml-mm-2026-11-02.yaml) |
-| `insert-views-from-file` | MO | [`offset-insert-views-systems-analysis-mo-2026-11-03.yaml`](offset-insert-views-systems-analysis-mo-2026-11-03.yaml) |
+| `insert-views-from-file` | MO | [`mo-ready-revit2024-2026-12-09.yaml`](mo-ready-revit2024-2026-12-09.yaml) |
 | `optimize-fabrication-lengths` | LO | [`fabrication-setup-and-convert-lo-2026-11-02.yaml`](fabrication-setup-and-convert-lo-2026-11-02.yaml) |
 | `pick-on-screen` | NH | [`pick-on-screen-nh-2026-11-11.yaml`](pick-on-screen-nh-2026-11-11.yaml) |
 | `place-column-rebar` | HY | [`rebar-hy-2026-10-19.yaml`](rebar-hy-2026-10-19.yaml) |

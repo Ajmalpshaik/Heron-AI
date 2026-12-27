@@ -125,39 +125,9 @@ jobs:
       view: "AJ7 Duct Schedule"
       overrides: "halftone=true; transparency=50"
 
-  # AJ6. find-clashes is READ, but its second set is `against=selected`, so the
-  # chain puts the six walls into Revit's selection first and then builds the
-  # batch from the chain: --keep-chain makes the fragment take the chain's
-  # `elements` (the batch) while `selected` reads Revit's selection (the walls).
-  #
-  # POSITIVE: Ducts and Model Groups in the plan - the two AJ1 ducts (clear), the
-  # duct pushed through the AJ5 room's west wall (clashing) and group 926493
-  # (Revit's intersection test refuses a group: notChecked, never clear).
-  #
-  # NEGATIVE: Air Terminals in the plan instead - eight diffusers, none of them
-  # touching a wall. Nothing may clash.
-  - fragment: find-clashes
-    write: false
-    keep-chain: true
-    expect: clashing
-    setup:
-      # NOT CHANGED 2026-12-21, so it is refused: both retired steps became ONE card, and one card run twice in
-      # a chain is given the same values twice.
-      - select-by-category-name
-      - set-selection
-      - select-by-categories
-    setup-set:
-      categoryName: Walls
-      categories: "Ducts, Model Groups"
-      inViewOnly: "1 - Mech"
-    negative-setup-set:
-      categoryName: Walls
-      categories: Air Terminals
-      inViewOnly: "1 - Mech"
-    set:
-      against: selected
-    negative-set:
-      against: selected
+  # Moved 2026-12-27 to archive/jobs-that-cannot-run-2026-12-27.yaml (row 5b-2350):
+  # AJ6, the job of find-clashes, arranged by two retired steps that became ONE card. Its card is DRAFT, and
+  # its new proof needs a new arrangement, not this one.
 
   # 05-pc-proving section 3: one of the owner's three most-used jobs still DRAFT.
   # The owner placed ONE room tag by hand in "AJ5 Room", deliberately off-centre:

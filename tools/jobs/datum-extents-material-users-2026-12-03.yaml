@@ -7,20 +7,13 @@
 # in docs/needs-checking/group-rt.md say: in the Level 1 plan, grid A's top end
 # clicked from 3D to 2D and dragged, grid B left as drawn; and a material
 # "HERON Purge Test" on a placed wall type's layer, an unplaced wall type and
-# Object Styles > Generic Models. Fill in the grid ids below once made.
+# Object Styles > Generic Models.
 model: "a scratch copy arranged as Group RT says - write down which"
 
 jobs:
-  - fragment: report-datum-extents
-    expect: twoD
-    setup: [filter-elements-by-id, set-selection]
-    setup-set: {elementIds: "<grid A id>, <grid B id>"}
-    negative-setup-set: {elementIds: "<grid A id>, <grid B id>"}
-    set: {view: "Level 1"}
-    negative-set:
-      # The SAME grids, a DIFFERENT VIEW where nothing was set 2D: twoD must
-      # come back 0, because a 2D end belongs to the one view it was set in.
-      view: "<a section grid A crosses>"
+  # Moved 2026-12-27 to archive/jobs-that-cannot-run-2026-12-27.yaml (row 5b-2219):
+  # the job of report-datum-extents, which held blanks for two grid ids and a section. RT1 and RT2 passed on
+  # 2026-12-03 with a real model's own ids (docs/needs-checking/group-rt.md) and the card is PROVEN.
 
   - fragment: report-material-users
     expect: holderCount

@@ -31,9 +31,10 @@ WHAT THIS HOLDS
      composition - tools/run-skill.py - and not the one from before it.
   4. Of the other job files in tools/jobs/ (not archive/, which keeps the
      retired cards' own): each fragment and set-up step named is a card in the
-     library, and no live card's job is arranged by a retired step - but for
-     the five in LEFT_REFUSED, each with a line in the file saying why (row
-     5b-2350). Eight files named `create-duct-runs`, a card the library had not
+     library, and no live card's job is arranged by a retired step. The five
+     that were (row 5b-2350) went to archive/ on 2026-12-27, so LEFT_REFUSED
+     is empty; one named there again needs a line in its file saying why.
+     Eight files named `create-duct-runs`, a card the library had not
      held since it was renamed, and 73 live jobs a retired step.
 
 WHAT IT DOES NOT HOLD
@@ -67,14 +68,9 @@ RETIRED = ("DEPRECATED", "ARCHIVED")
 JOBS = os.path.join(ROOT, "tools", "jobs", "skills")
 
 # (file, fragment): the step's live card does not take the job's values as they
-# are, and the job says so where it stands. A sixth is a question, not a line.
-LEFT_REFUSED = {
-    ("c4-heron-c3-test-2026-09-23.yaml", "find-clashes"),
-    ("revit2020-scratch-round5-2026-10-18.yaml", "report-mirrored-instances"),
-    ("revit2020-scratch-round5-2026-10-18.yaml", "report-areas"),
-    ("revit2020-scratch-round6-2026-10-18.yaml", "report-areas"),
-    ("revit2020-scratch-round7-2026-10-18.yaml", "select-unenclosed-rooms"),
-}
+# are, and the job says so where it stands. Empty since 2026-12-27: a new one is
+# a question, not a line.
+LEFT_REFUSED = set()
 
 
 def check(condition, what):
