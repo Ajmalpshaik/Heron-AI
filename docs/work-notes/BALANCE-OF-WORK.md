@@ -7,7 +7,7 @@
 
 # The balance of work
 
-> **GENERATED 2026-12-27 11:30 by `python tools/balance-of-work.py --write`.**
+> **GENERATED 2026-12-27 11:38 by `python tools/balance-of-work.py --write`.**
 > **If that stamp is not today, this page is history and not a work list.** Every figure
 > below was read back out of the tool that owns it, and each row names the command that
 > derives it. Nothing here is typed by hand, so where this page and a register disagree,
@@ -31,12 +31,12 @@ business here. When every row does, delete the file and the tool with it.
 | 3 | **Agents left to build** | **0** of **252** | `python tools/agent-count.py` |
 | 3b | — and **deferred by a decision**, which is neither left nor done | **2** | `python tools/agent-count.py` |
 | 4 | **Agent proofs drafted but unsigned** | **0** | `ls brain/agent-proof-drafts/*.yaml` |
-| 5 | **Proving-register rows still open** | **3285** of **4340** | `python tools/owner-queue.py` |
-| 6 | **Heron's own defects still open** | **4** of **1839** | `python tools/open-defects.py` |
+| 5 | **Proving-register rows still open** | **3288** of **4343** | `python tools/owner-queue.py` |
+| 6 | **Heron's own defects still open** | **4** of **1842** | `python tools/open-defects.py` |
 | 7 | **Questions unanswered** | **29** | `python tools/check-docs.py` |
 | 8 | **Proposals awaiting the owner** | **11** of **37** | `python tools/owner-queue.py` |
 | 9 | **Signatures gone stale — proved, then the code moved under them** | **99** | `python tools/check-signatures.py` |
-| 10 | **Everything waiting on the owner personally**, in every register `owner-queue.py` reads | **3353** | `python tools/owner-queue.py` |
+| 10 | **Everything waiting on the owner personally**, in every register `owner-queue.py` reads | **3357** | `python tools/owner-queue.py` |
 
 > **ROWS 1a TO 1c ARE ABOUT THIS CHECKOUT, NOT ABOUT THE PROJECT.** They count what has never
 > been run *here*, and `brain/proof-drafts/runs/` is gitignored, so every worktree starts almost

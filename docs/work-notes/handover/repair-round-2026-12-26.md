@@ -12,7 +12,7 @@ an independent review, and they are merged one after another. The round's pull r
 `gh pr list --label session-20261226 --state all`.
 
 **In main, when this was written on 2026-12-27:** #2232 to #2248, #2260, #2268 to #2270, #2280, #2281, #2283 to #2287, #2292 to #2296, #2298
-to #2302, #2304, #2307, #2311, #2312, #2315 to #2318, and the pull request that carries this note. #2282 is in main too and does not carry the label.
+to #2302, #2304, #2307, #2311, #2312, #2315 to #2319, and the pull request that carries this note. #2282 is in main too and does not carry the label.
 
 **The last seven parts**
 
@@ -38,6 +38,7 @@ The owner answered on 2026-12-27, and [D-254](../../decisions/D-254.md) is accep
 | TIDY | [#2316](https://github.com/Ajmalpshaik/Heron-AI/pull/2316) | check lists and saved jobs say what each card reads today |
 | PANE | [#2317](https://github.com/Ajmalpshaik/Heron-AI/pull/2317) | the report of family size tables stops in time; Select and Zoom take only what can be picked |
 | SEARCH | [#2318](https://github.com/Ajmalpshaik/Heron-AI/pull/2318) | a name typed between quotes no longer chooses the tool |
+| OUTCOME | [#2319](https://github.com/Ajmalpshaik/Heron-AI/pull/2319) | a refusal that hands back the old value reads REFUSED, not KEPT |
 
 **The add-in.** 0.5.0, built from main `9c8ab8b09`, was installed on the owner's PC on 2026-12-27, on Revit 2020, 2024, 2026 and 2027.
 PANE changed the add-in after that, so **main has a newer one that is not installed.**
@@ -46,7 +47,6 @@ PANE changed the add-in after that, so **main has a newer one that is not instal
 
 | Part | What | Why it waits |
 |---|---|---|
-| OUTCOME, [#2319](https://github.com/Ajmalpshaik/Heron-AI/pull/2319) | a refusal that hands back the old value reads REFUSED, not KEPT | open when this was written |
 | Two proofs | see *What waits for the owner* | each takes a proven tool back to DRAFT until a new run is signed |
 
 **Where everything is kept**
@@ -57,17 +57,18 @@ PANE changed the add-in after that, so **main has a newer one that is not instal
 | What a real Revit must show, and the cards to prove again | [Group UB](../../needs-checking/group-ub.md) first, then [Group UC](../../needs-checking/group-uc.md) and [Group UE](../../needs-checking/group-ue.md) |
 | What a test PC must show | [Group UD](../../needs-checking/group-ud.md) - never on the PC somebody works on |
 | Rows fixed, partly fixed or left | their own state cells: `grep -lE "2026-12-2[67]" docs/fragment-issues/row-5b-*.md` |
-| New findings | rows [5b-2359](../../fragment-issues/row-5b-2359.md) to [5b-2405](../../fragment-issues/row-5b-2405.md), each with its issue |
+| New findings | rows [5b-2359](../../fragment-issues/row-5b-2359.md) to [5b-2408](../../fragment-issues/row-5b-2408.md), each with its issue |
 
 **What ran in Revit:** the first round, on Revit 2024 alone. Part of Groups UB and UC in the night of 26 December, with the add-in from
 main `f0afca3de`; then part of Groups UB, UC and UE on 27 December, with the one from `9c8ab8b09`. All on scratch projects that were
-not workshared. The results are in those three files and prove no tool. **Not run in Revit:** #2317. **No real install or uninstall was run
+not workshared. The results are in those three files and prove no tool. **Not run in Revit:** #2317 and #2319. **No real install or uninstall was run
 as a check of Group UD.** Left: the rest of the three groups, Revit 2020, 2026 and 2027, a workshared model, and the proofs to sign.
 
 **What waits for the owner**
 
 - Whether uninstalling Heron should delete the saved switches. Today it does not: [D-254](../../decisions/D-254.md), *Not decided here*.
-- [D-252](../../decisions/D-252.md) and [D-253](../../decisions/D-253.md), both Proposed.
+- [D-252](../../decisions/D-252.md) and [D-253](../../decisions/D-253.md), both Proposed, and [D-255](../../decisions/D-255.md), Proposed: when a refusal
+  that hands back the old value reads REFUSED.
 - Two proofs held on branches, not lost: `session/READS-held-20261226` (`SELECT_UNENCLOSED_ROOMS`) and
   `session/REPORTS2-held-20261226` (`REPORT_EXTERNAL_REFERENCES`). Each sends a proven tool that a starter checklist uses back
   to DRAFT until a new run is signed; both the change and the signature are his.
@@ -93,7 +94,7 @@ as a check of Group UD.** Left: the rest of the three groups, Revit 2020, 2026 a
 
 **Being repaired now**
 
-- OUTCOME, [#2319](https://github.com/Ajmalpshaik/Heron-AI/pull/2319).
+- Nothing. OUTCOME was the last part.
 
 **Left to repair, nothing waiting for the owner**
 
@@ -102,6 +103,8 @@ as a check of Group UD.** Left: the rest of the three groups, Revit 2020, 2026 a
 - **Four sentences with a name in quotes** that got a wrong report before #2318 get a wrong changing tool now: [row 5b-2402](../../fragment-issues/row-5b-2402.md).
 - **Three smaller findings of 27 December:** commands in the check lists that name a retired card ([row 5b-2403](../../fragment-issues/row-5b-2403.md)), a false alarm of
   heron-guard ([row 5b-2404](../../fragment-issues/row-5b-2404.md)), and the time limit of the model geometry report ([row 5b-2405](../../fragment-issues/row-5b-2405.md)).
+- **The outcome line, two cases left:** a change by a tool whose only result is a yes/no can read NOTHING CHANGED
+  ([row 5b-2407](../../fragment-issues/row-5b-2407.md), it needs a decision), and a refused size table import does not read REFUSED ([row 5b-2408](../../fragment-issues/row-5b-2408.md)).
 - **The other plain sentences still wrong** are in the state cells of rows 5b-1924 and 5b-2049, and in the texts of [#2300](https://github.com/Ajmalpshaik/Heron-AI/pull/2300)
   and [#2318](https://github.com/Ajmalpshaik/Heron-AI/pull/2318).
 - **Five saved proving jobs** whose old step has no live tool that takes the same values, and the blanks in others, filled when a
