@@ -327,9 +327,8 @@ negative_version_12:
   - given: >
       key=Type Name|in=Walls|types=yes, one row giving Function=Interior
     expect: >
-      refused "Revit would not take 'Interior' for Function - it is a list,
-      now '...', and WRITE_ELEMENT_PARAMETERS sets it by the word Properties
-      shows, or names the choices"; Function as it was
+      version 12 refused this and named WRITE_ELEMENT_PARAMETERS. Since version
+      14 it is written - see the positive cases there
 
   - given: >
       a keyed row whose text value Revit changes as it stores it
@@ -338,3 +337,63 @@ negative_version_12:
       finding "1 written, but Revit stored something else: ..." naming the
       element; the next gives asked and held. Version 11 counted the row as
       written
+
+# VERSION 13 (row 5b-2247, issue #1995) - id|parameter|new. RUN IN PART on Revit
+# 2024, 2026-12-27 (Group UI, UI3): two walls, and the refusals but the borrowed one.
+# Version 12 answers every one of these with "(unreadable row)".
+positive_id_alone:
+  - given: >
+      <a wall's id>|Comments|Checked;<a door type's id>|Type Comments|Checked,
+      nothing selected
+    expect: >
+      written 2; rowFindings says "<id> is Walls '<name>': Comments was '...',
+      now 'Checked'" and the same for the door type as Family: Type; each
+      readBack entry carries category, element and was; one Ctrl+Z puts both back
+  - given: NOT RUN. <a wall's id>|Comments|Open 50%25
+    expect: >
+      Comments reads "Open 50%", and findings says '50%25' was read so - a percent
+      code is never turned into a character in silence
+  - given: the same wall in a full row id|uniqueId|Comments|was|new
+    expect: version 12's answer unchanged - no category or was in readBack, rowFindings empty
+
+negative_id_alone:
+  - given: <a wall's id>|Comments|Checked;999999999|Comments|Checked
+    expect: >
+      NOTHING written - stale names 999999999 "no element in this model has this
+      id", and the wall keeps its Comments
+  - given: <a wall's id>|Type Comments|Checked
+    expect: >
+      written 0; stale says Type Comments is on its TYPE, with the type's name
+      and id; the type is not written
+  - given: <a wall's id>|Comments|A;<the same id>|Comments|B
+    expect: written 0; "Comments is given twice for it"; Comments as it was
+  - given: a shared model, <an element another user has borrowed>|Comments|A
+    expect: >
+      written 0; stale names that user; nothing asked of Revit. Should Revit not
+      say who holds it, findings names the id as not read - never as free
+
+# VERSION 14 (issue #2192) - a list value by the word Properties shows. Run in
+# part on Revit 2024, 2026-12-27: Group UI's UI4. No proof.
+positive_list_word:
+  - given: key=Type Name|in=Walls|types=yes and one wall type's row with Function=Interior
+    expect: >
+      written 1, readBack value Interior, and Function reads Interior in Type
+      Properties. The wall type's other properties are as they were, and Revit's
+      undo list has one entry
+  - given: <a structural wall's id>|Structural Usage|shear (small letters)
+    expect: written 1; Structural Usage reads Shear
+  - given: two wall types in one call, one Function=Interior, one Function=Soffit
+    expect: written 2, each its own word - the choices are read once and used for both
+
+negative_list_word:
+  - given: key=Type Name|in=Walls|types=yes and one wall type's row with Function=Inside
+    expect: >
+      written 0; refused says 'Inside' is not one of the choices Revit shows for
+      Function and names each of them; Function as it was - reading the choices
+      left nothing changed
+  - given: the same with Function=1
+    expect: refused the same way - a number is not taken for a choice (issue #919)
+  - given: <an element's id>|Workset|<a workset's name> in a shared model
+    expect: written 0; the refusal names SET_ELEMENT_WORKSET; the element's workset as it was
+  - given: a whole-number parameter shown as a number, given "abc"
+    expect: version 13's answer unchanged - "Revit would not take 'abc'"
