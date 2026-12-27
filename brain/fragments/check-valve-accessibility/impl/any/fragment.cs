@@ -2,7 +2,8 @@
 // and `includeLinks` are in scope; leaves `findings`, `obstructed`,
 // `needAccessPanel`, `outOfReach`, `linksSearched` and `linkedMatches` behind.
 //
-// READ ONLY. Opens no transaction and needs none. Distances are internal FEET.
+// READ ONLY. Opens no transaction and needs none. `envelope` and
+// `maxReachHeight` arrive in MILLIMETRES and are divided below.
 //
 // THREE SEPARATE QUESTIONS, EACH ANSWERED SEPARATELY, because each has a
 // different fix:
