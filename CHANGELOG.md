@@ -27,7 +27,7 @@ A round of repairs to faults that people and earlier checks had filed, with a fe
 2024 on 26 and 27 December**; Groups [UB](docs/needs-checking/group-ub.md), [UC](docs/needs-checking/group-uc.md) and
 [UE](docs/needs-checking/group-ue.md) hold what was seen and what is still owed. Those runs prove no tool. **Not run in Revit:** any
 other release than 2024, a shared model, and what was merged after those runs: the two lines below on what nobody can pick by
-hand and on Zoom, the one on the report of family size tables, and the two on a refused formula and a refused size table. The installer's checks are
+hand and on Zoom, the one on the report of family size tables, the two on a refused formula and a refused size table, and the one on naming the step before. The installer's checks are
 [Group UD](docs/needs-checking/group-ud.md). A tool whose code moved is DRAFT again and still runs.
 
 **Installing and removing**
