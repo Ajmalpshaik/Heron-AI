@@ -21,6 +21,13 @@ positive:
       The tray is set to 310 though Cable Tray Settings may not list it: Revit's
       tray list is one for the whole project, so it is not a refusal
 
+  # VERSION 5, 2026-12-27, row 5b-2525. NOT RUN. Version 4 said nothing of the size.
+  - given: one cable tray, width 310, which Cable Tray Settings > Size does not list; then a width it does list
+    expect: >
+      sized = 1 both times. The first says "'Cable Tray Settings > Size' has no
+      310 mm size" with the nearest two and the tray's id. The second says nothing
+      of the list
+
   # VERSION 3, 2026-12-27, row 5b-2409. NOT RUN.
   - given: >
       a pipe type with two segment rules by size, the first listing up to 50 mm

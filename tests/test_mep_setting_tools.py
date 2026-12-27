@@ -167,6 +167,16 @@ for asked, answer, shows in [
         (80, "'RMC' has no 80 mm size - its nearest is 53 mm", "80, over the largest")]:
     CASES.append(("set-mep-size", 0, FEET, 'hasNoSize("RMC", %s, %r / 304.8)' % (RMC, float(asked)), answer,
                   "a conduit standard: " + shows))
+TRAYS = "new List<double> { 50 / 304.8, 100 / 304.8, 300 / 304.8, 350 / 304.8 }"
+for sizes, asked, ids, answer, shows in [
+        (TRAYS, 310, ["7"], "1 cable tray(s) have a width of 310 mm, which Revit keeps, but 'Cable Tray Settings > Size' has "
+                            "no 310 mm size - its nearest are 300 and 350 mm: 7", "310 is said, with the nearest two"),
+        (TRAYS, 300, ["7"], "", "a size it lists: nothing is said"),
+        (TRAYS, 310, [], "", "no tray holds it: nothing is said"),
+        ("null", 310, ["7", "8"], "Whether 310 mm is one of the project's cable tray sizes could not be read, so the width of "
+                                  "2 cable tray(s) was not checked against them: 7, 8", "the list not read: it says so")]:
+    CASES.append(("set-mep-size", 0, FEET, 'traySays(%s, %r / 304.8, "width", new List<string> { %s })'
+                  % (sizes, float(asked), ", ".join('"%s"' % one for one in ids)), answer, "a cable tray, " + shows))
 for width, height, diameter, stop, shows in [
         (400, 250, 0, 0, "400 x 250 goes on"),
         (0, 0, 6, 0, "a 6 mm pipe goes on"),
@@ -261,6 +271,9 @@ check(in_order(size, "element is Conduit && request.Item1 == \"diameter\"", "if 
                "toWrite = listedSize(sizes, request.Item3)", "refused.Add(element.Id)",
                "hasNoSize(named, sizes, request.Item3)", "continue;", "plan.Add(Tuple.Create(element, held, toWrite,"),
       "SET_MEP_SIZE refuses a conduit size its standard does not list, before the write (row 5b-2456)")
+check(in_order(size, "trayAsked.Add(Tuple.Create(element, held,", "Math.Abs(was - toWrite) <= 1e-9", "parameter.Set(step.Item3)",
+               "CableTraySizes.GetCableTraySizes(doc)", "numericValue(holds) - one.Item3", "traySays(traySizes,"),
+      "    and sets a cable tray as asked, then looks up the size it holds in the project's list (row 5b-2525)")
 check(in_order(size, "var toWrite = request.Item3", "Math.Abs(was - toWrite) <= 1e-9", "continue;", "allAlready = false;",
                "plan.Add(Tuple.Create(element, held, toWrite,"),
       "    and does not write a size the run holds already (row 5b-2457)")
