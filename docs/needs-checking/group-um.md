@@ -9,6 +9,8 @@
 
 ## Group UM - answers that did not say what happened, and a material swap that lost the core, repaired on 2026-12-27 - PARTLY RUN ON REVIT 2024 (2026-12-27)
 
+**Tracked as GitHub issue [#2399](https://github.com/Ajmalpshaik/Heron-AI/issues/2399) since 2026-12-27** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+
 **Why:** each of these was seen in a real Revit 2024 and repaired the same day with no Revit. What ran since is at the end.
 **Nothing here is a proof.**
 
