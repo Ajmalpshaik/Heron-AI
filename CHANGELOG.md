@@ -21,6 +21,25 @@ DRAFT again until it is proved again; it still runs in a chat, saying DRAFT
 ([D-249](docs/decisions/D-249.md)). What was found and not repaired is in rows 5b-2328 to 5b-2352, each with
 its issue.
 
+### Schedule filters by type, level and number, and answers that say what is so, 28 December 2026 (not run in Revit)
+
+The checks owed are [Group UV](docs/needs-checking/group-uv.md).
+
+- **Set Schedule Filters** takes a type, a family, a level, a phase or a material by its name, a number in the column's own unit or
+  the one you write, and *greater than*, *less than* and the two like them. A rule the schedule has already is not added again
+  (row 5b-2590).
+- **The building load run** asks once about a kind of room whose Space numbers hold letters, such as P1 and P2 (row 5b-2591).
+- **Count By Spatial Container** refuses a word it does not count by, where it said that 0 were counted (row 5b-2592).
+- **Replace Material** says which types have layers By Category, so that there was nothing to replace on them (row 5b-2593).
+- **Save Document** says that a save was asked for; only SAVED or NOT SAVED says whether it was made (row 5b-2594).
+- **Load Family** reads which Revit a family was saved in, and no longer blames a newer Revit for every family that would not load
+  (row 5b-2595).
+- **Set Family Form Ends** names the one type it read, where it said *the same in every type* (row 5b-2596).
+- **Create Area Plan** names the tools that draw area boundaries and place areas today (row 5b-2597).
+- **Select Openings** and **Draw MEP Schematic** show no code marks in their replies (row 5b-2598, #2433).
+- **Update Saved Set** writes nothing, and says so, when the set holds the element already (row 5b-2599).
+- *Set the airflow of all the diffusers to 200 L/s* reaches **Set Air Terminal Flow**, not a tag tool (row 5b-2600).
+
 ### A heat map that runs, and an earlier tool's answer used as asked, 27 December 2026 (partly run on Revit 2024)
 
 The checks owed are [Group UN](docs/needs-checking/group-un.md).
