@@ -183,7 +183,7 @@ namespace HeronStands.Stand
     {
         public XYZ RightDirection = XYZ.BasisX, UpDirection = XYZ.BasisY, ViewDirection = XYZ.BasisZ;
         public ElementId ViewTemplateId = ElementId.InvalidElementId;
-        public HashSet<string> Off = new HashSet<string>(); 
+        public HashSet<string> Off = new HashSet<string>();
         public bool CanCategoryBeHidden(ElementId id) { return true; }
         public bool GetCategoryHidden(ElementId id) { return Off.Contains(id.ToString()); }
         public void SetCategoryHidden(ElementId id, bool hide)

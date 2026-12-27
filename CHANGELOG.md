@@ -70,7 +70,9 @@ Each tool named here is DRAFT and says so when it runs. The checks owed are [Gro
   no such parameter, or the view template that holds the setting, by its name (#2424).
 - **Energy, mechanical, structural and reinforcement settings are written all together or not at all**, and a refused call reads *REFUSED* (#2453).
 - **A flex of a family with no labelled dimension says that no size could be compared** (`FLEX_FAMILY`). It had said *NOT EVERYTHING
-  HELD* with no trial marked.
+  HELD* with no trial marked (#2459).
+- **"Copy these ducts 500 mm to the right" now copies them.** It had reached the tool that moves the ducts themselves. The move tool's own words
+  are as they were (#2394).
 - **A view copied from another project says how many elements were hidden in it and stayed behind**, and a view name the file has not
   got is answered with the names it has (#2455).
 
