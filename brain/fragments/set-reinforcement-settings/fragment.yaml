@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-DOC-004
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,7 +9,12 @@ semantic-identity: "change Structure > Reinforcement Settings for the whole mode
 kind: action
 domain: revit.document
 capability: SET_REINFORCEMENT_SETTINGS
-version: 1
+# VERSION 2 (2026-12-28, row 5b-2530) - A REFUSED CALL READS REFUSED. Asked for
+# two settings where Revit takes the first and refuses the second, version 1 put
+# the first back by writing it again: the answer said NOTHING WAS CHANGED under
+# a line that said KEPT. The settings are now written in a step of their own,
+# rolled back whole.
+version: 2
 source: OFFICIAL
 # ADMIN, BEHIND THE OWNER'S ADMIN SWITCH (D-106) - graded as SET_PROJECT_UNITS
 # and SET_AREA_VOLUME_COMPUTATIONS are. Reinforcement Settings is how the
@@ -65,9 +70,8 @@ risk: ADMIN
 #
 # A SETTING REVIT REFUSES is caught with Revit's own words - "include hooks in
 # rebar shape definition" once the model has rebar is the one the modeller will
-# meet - every setting this call already wrote is put back, and `refused` says
-# so: NOTHING WAS CHANGED. A put-back that fails throws, and the caller's
-# transaction rolls back.
+# meet - every setting this call already wrote is rolled back with it (VERSION
+# 2), and `refused` says so: NOTHING WAS CHANGED.
 #
 # REFUSED BY NAME, NOTHING CHANGED: a name not in the list (the list given); a
 # value that is not a yes/no, a presentation, a rounding or a method; a
@@ -120,6 +124,12 @@ contract:
       type: string
     - name: findings
       type: IList<string>
+
+proof-held: >
+  the proof below is version 1's and is kept as the record. Version 2 rolls a
+  refused call back instead of writing the old values again, so its C# moved. It
+  is DRAFT until a kept change and a call Revit refuses half way are run in
+  Revit - FRAGMENT-ISSUES row 5b-2530, issue #2453 (D-30).
 
 proof:
   date: '2026-11-14'

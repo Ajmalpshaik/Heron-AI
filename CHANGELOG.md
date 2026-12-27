@@ -68,7 +68,9 @@ Each tool named here is DRAFT and says so when it runs. The checks owed are [Gro
   keeps any size, as in Revit, and the reply says when the project does not list it (#2393).
 - **Room tags, L-shaped tag leaders, rotate, mirror, renumber and category visibility say why** an element or category was left out: pinned,
   no such parameter, or the view template that holds the setting, by its name (#2424).
-- **Energy and mechanical settings are written all together or not at all**, and a refused call reads *REFUSED* (#2453).
+- **Energy, mechanical, structural and reinforcement settings are written all together or not at all**, and a refused call reads *REFUSED* (#2453).
+- **A flex of a family with no labelled dimension says that no size could be compared** (`FLEX_FAMILY`). It had said *NOT EVERYTHING
+  HELD* with no trial marked.
 - **A view copied from another project says how many elements were hidden in it and stayed behind**, and a view name the file has not
   got is answered with the names it has (#2455).
 

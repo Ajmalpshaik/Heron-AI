@@ -100,7 +100,8 @@ check(said is not None and all(re.search(r"\b%s\b" % m, said.group(0)) for m in 
       "an unknown mode is told every mode there is")
 
 print("\nA settings card rolls a refused call back whole (row 5b-2530)")
-for name, write in (("set-energy-settings", "p.Item4(p.Item2)"), ("set-mechanical-settings", "p.Item5(p.Item3)")):
+for name, write in (("set-energy-settings", "p.Item4(p.Item2)"), ("set-mechanical-settings", "p.Item5(p.Item3)"),
+                    ("set-structural-settings", "p.Item4(ss)"), ("set-reinforcement-settings", "p.Item4(rs)")):
     cs = code(name)
     check(in_order(cs, "new SubTransaction(doc)", "attempt.Start();", "foreach (var p in plans)", write,
                    "if (refused != null || written.Count == 0) attempt.RollBack();", "else attempt.Commit();"),

@@ -53,6 +53,15 @@ negative:
       changed 0, a finding that every setting asked is already so, and the
       outcome NOTHING CHANGED - it read KEPT until 2026-12-27 (row 5b-2510)
 
+  - given: >
+      VERSION 2 (row 5b-2530, NOT RUN): settings "beam/truss cutback=50; column
+      cutback=99999999" - the first Revit takes, the second it refuses. KEPT,
+      not rolled back. Fails on version 1
+    expect: >
+      the outcome line reads REFUSED, never KEPT; changed 0; refused gives Revit's
+      own reason and "the 1 setting(s) already written were put back"; the
+      beam/truss cutback reads what it read before
+
   - given: settings "loads display scaling=yes" on Revit 2020 to 2023
     expect: refused as a Revit 2024 setting; nothing changed
 

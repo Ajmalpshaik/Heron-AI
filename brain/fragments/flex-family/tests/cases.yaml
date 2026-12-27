@@ -54,6 +54,16 @@ positive:
       size reads its parameter ("N of N driven sizes read their parameters")
       with no NOT HELD, and the family back as it was
 
+  # VERSION 10, added 2026-12-28 - row 5b-2533. NOT RUN - NEEDS-CHECKING Group UT,
+  # UT11. FAILS on version 9, which ended "NOT EVERYTHING HELD" with no trial marked.
+  - given: >
+      a family with a revolve whose End Angle is linked to the parameter Swing, and
+      no labelled dimension; trials "Swing=100"
+    expect: >
+      allHeld false, restored true. The trial's line has another size and no NOT
+      HELD, and the last finding starts "NO SIZE COULD BE COMPARED". "NOT EVERYTHING
+      HELD" is nowhere
+
   # VERSION 9, added 2026-12-27 - row 5b-2462, issue #2400. Run on
   # Revit 2024 that day, NEEDS-CHECKING Group UM, UM12. FAILS on version 8, which said the second held.
   - given: >
