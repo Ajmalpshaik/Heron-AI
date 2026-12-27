@@ -53,7 +53,7 @@ Each is DRAFT and says so when it runs. The checks owed are [Group UF](docs/need
 - **Place Rooms** gives rooms and spaces at points their names and numbers in one go (#2189).
 - **Add Curtain Grid Lines** and **Set Curtain Panel Type** can do the same on several curtain walls at once (#2190).
 
-### Create Similar and two rebar tools, 27 December 2026 (not run in Revit)
+### Create Similar and two rebar tools, 27 December 2026 (only partly run in Revit)
 
 Each is DRAFT and says so when it runs. The checks owed are [Group UJ](docs/needs-checking/group-uj.md).
 

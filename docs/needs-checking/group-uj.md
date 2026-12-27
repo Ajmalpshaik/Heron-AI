@@ -7,13 +7,13 @@
 > exactly as it was seen there. Written by
 > [`tools/split-needs-checking.py`](../../tools/split-needs-checking.py).
 
-## Group UJ - Create Similar and the two rebar tools of 2026-12-27 - NOT RUN
+## Group UJ - Create Similar and the two rebar tools of 2026-12-27 - PARTLY RUN ON REVIT 2024 (2026-12-27)
 
 **Tracked as GitHub issue [#2347](https://github.com/Ajmalpshaik/Heron-AI/issues/2347) since 2026-12-27** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 **Why:** three new tools, written with no Revit. The code compiles on every release each one claims, and
-`tests/test_similar_and_rebar_tools.py` runs the sums that need no Revit. **Nothing here has run in a model, and nothing here
-is a proof.**
+`tests/test_similar_and_rebar_tools.py` runs the sums that need no Revit. **What ran in Revit since is in the results
+below the table; nothing here is a proof.**
 
 **Where:** **a new scratch model only, never a real job model.** Revit 2024 first; UJ7 needs Revit 2020. The models each check
 stands on are written at the top of the three `tests/cases.yaml`.
@@ -31,3 +31,18 @@ stands on are written at the top of the three `tests/cases.yaml`.
 | **UJ6** | **Bars along drawn lines and typed points.** A structural arc wall and three model arcs in it; then a line and an arc joined, the arc standing up; then two bars of three typed points; then a closed loop, and a spline | One free-form set of 3 bars with each length equal to its arc, on the drawn arcs in a 3D view; the drawn lines stay. Write down whether Revit takes the closed loop and the spline, and whether the bar's middle runs on the line. **Must refuse:** no lines and no points; a wall that is not structural; metres; a bar 20 m away; three lines that meet; a leg too short to bend, and no bar is left. |
 | | *Revit 2020* | |
 | **UJ7** | **The oldest release.** UJ1's first call, UJ3's wall and UJ6's three arcs. Then ask to *show the rebar bending detail on this view* | The first three as on 2024. **Must refuse:** the last - the bending detail came with Revit 2024, so the tool is not offered and nothing runs. |
+
+### Run on Revit 2024, 2026-12-27
+
+A scratch project, the three tools as they stood at `20563dc54`. Two of them were repaired after this run, and the repairs have
+**not run in Revit yet**. A row not named here has not run.
+
+| ID | Result | Left |
+|---|---|---|
+| UJ1 | **Part, PASS.** Two doors, one in the original's own wall and one in a second wall, each opening as the first; the second call made none. Refused, or left out with the reason: a place with no wall, one on another door, one too near the wall's end, two elements selected | the Comments value on both |
+| UJ2 | **Part, PASS.** The desk turned 30 degrees, twice, both turned the same. A light on a ceiling, copied in the same ceiling. Refused: 2.4 mm apart, as metres; a third number of another height. Left out with the reason: a place past the ceiling's edge | a fitting on a wall's face; the light's Host read apart from the tool's own answer |
+| UJ3 | **Part, and the wall FAILED.** An 8 m wall with two doors, copied by `runs` 5 m long and by `at`: each copy kept **both** doors, one of them hanging past the end of the 5 m wall, and the answer said nothing of them. **Repaired after the run:** the ids Revit gives back for a copy name the wall and not its doors, so the tool now compares the model before and after the copy, takes out what came with it, looks again, and takes the new one back if anything is left. A connected duct by `at` and by a slanted `runs`, and a pipe: PASS, said *NOT CONNECTED* | **the wall again, both ways, first**; a wall with a curtain wall already standing on the new line; insulation; an attached top; a wall or a column with bars or a face fixture on it |
+| UJ4 | **Part, and with no point it FAILED.** With points typed: an L-shaped bar; a second one for it refused; bar 2 of a set; the wall left out; bar 40 of 2 left out; turned 90 degrees with `barNumber=1`, seen in a picture. **With `points` left out it was refused every time**, *"none" has 1 number in it*. **Repaired after the run:** the card said `absent: none` for a list of points. `tests/test_left_out_values.py` now reads every `absent:` in the library | **the first call again, with no points**; stirrups; a set whose bars change in length; a model with no bending detail type |
+| UJ5 | **Part, PASS.** A section takes it. Refused: a 3D view, and two plans that do not show the bar | a plan that shows it, an elevation, a detail view, a drafting view |
+| UJ6 | **Part, PASS.** Two bars by typed points; an L of three points; one drawn line, which stays; **a closed loop of four sides: Revit takes it.** Refused: no lines and no points, metres, a bar 20 m away, a wall that is not structural, an unknown bar type. A leg too short to bend: Revit refused it, everything was taken back and no bar was left | arcs, a spline, lines that meet |
+| UJ7 | **Not run** | all of it |

@@ -2099,6 +2099,6 @@ Step 6 is finished, and not before. At that point:
 
 **Its own file:** [`needs-checking/group-ug.md`](needs-checking/group-ug.md)
 
-## Group UJ - Create Similar and the two rebar tools of 2026-12-27 - NOT RUN
+## Group UJ - Create Similar and the two rebar tools of 2026-12-27 - PARTLY RUN ON REVIT 2024 (2026-12-27)
 
 **Its own file:** [`needs-checking/group-uj.md`](needs-checking/group-uj.md)
