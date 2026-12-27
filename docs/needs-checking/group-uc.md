@@ -6,7 +6,7 @@
 > reads it back into the register for every tool that reads the register, so a row here is seen
 > exactly as it was seen there.
 
-## Group UC - everything the 2026-12-26 round changed that a real Revit must show, most dangerous first - PARTLY RUN ON REVIT 2024 (2026-12-26)
+## Group UC - everything the 2026-12-26 round changed that a real Revit must show, most dangerous first - PARTLY RUN ON REVIT 2024 (2026-12-26 and 2026-12-27)
 
 **Tracked as GitHub issue [#2259](https://github.com/Ajmalpshaik/Heron-AI/issues/2259) since 2026-12-26** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
@@ -152,6 +152,27 @@ in one Revit adds about 230 MB, and Revit gives none of it back. *Dry* is a dry 
 
 Heron refused a second chat on the same model at once, and nothing was sent. The gap report counted the refused 600 mm as a tool
 that *ran and crashed* ([row 5b-2374](../fragment-issues/row-5b-2374.md)).
+
+### Run on Revit 2024, 2026-12-27
+
+Scratch copies of one small project and a scratch family, **not workshared**; Changes, Admin and Publish on, both *Ask*
+switches off, the add-in 0.5.0 built from main `9c8ab8b09`. Called through the Heron server's own functions from a fresh
+process, not typed in a chat; for UC15 and UC21 the owner also pressed and looked in Revit himself. A row not named here did
+not run on this day.
+
+| ID | Result | Left |
+|---|---|---|
+| UC15 | **Part, PASS.** The PC was restarted and the owner pressed **Heron**: Changes, Admin and Publish were on again, and *Ask to Delete* was still off, as left. The Settings window has six rows, no *Remember my switches*, and says *Heron keeps your switches* | Settings before the press, with Changes off there; the hover text, Bridge Status, no box; *Leave off* saves nothing |
+| UC21 | **Part, PASS**, the look alone: the Settings window in the dark look at one size, from the owner's picture | the light look; 150 and 200 %; Tab order, the focus ring, Esc, scrolling; 2020 |
+| UC31 | **Part, PASS.** `CREATE_WALL` for a wall 0.1 mm long: none built, and the reply says one was skipped as too short | the other ten tools |
+| UC35 | **Part, PASS.** `WRITE_ELEMENT_PARAMETERS` on *Area*, which is read-only: refused, nothing changed. Comments was written | Update Saved Set; a set borrowed by another user |
+| UC44 | **Part, PASS.** A floor plan made; *area* and *site* refused, naming what to use; a drafting view with a floor plan's name made; a second of that name refused | Duplicate Views and its rename advice |
+| UC49 | **Not reached.** The picture of a family was asked with another family in front and was refused | small parts in a family |
+| UC50 | **Part, PASS.** With *1* on Kit Number the answer says OLD VALUE and names Body | the formula with a unit that must say nothing: the one tried referred back to itself and Revit refused it |
+| UC51 | **Part, PASS**, in a family with no table at first. The `##OTHER##` import names KIT; the formula is refused with THEY DO NOT MATCH, the column being of no kind Revit names; after `##NUMBER##GENERAL` the formula is taken and gives 10; a column the table has not got is refused | a CSV with a bad header |
+| UC61 | **Part.** Room limits, bounding box (20 elements), constraints, view references, energy settings and global parameters answered; no figure was compared with Revit's own. Material takeoff asked by *level* says that is not a way to group and uses material. **Found:** family tables asked with no name stopped at 50 s ([row 5b-2400](../fragment-issues/row-5b-2400.md)) | pipe schedules, view template control, pressure drop, filterable parameters, connector loads, duct weight, family type catalogue, sprinkler and space reports, a box of 60, a family already open; comparing with Revit |
+| UC63 | **Part, PASS.** A second chat on a model another chat held was refused at once, told it would be free in about 3 minutes at the latest, and its wall was not made | while a long job is really running, and how long the first has held it |
+| UC77 | **Part, PASS.** Align Elements, Create Extrusion Roof, Extend Roof To Roof, Select By Parameter Value and Set Framing Justification each ran or refused for its own reason; none said *"NaN" is not a real number* | Create Floor, with and without a height, and the typed NaN: every try was refused on the type name before the height was read |
 
 ### Cards to prove again
 
