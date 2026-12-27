@@ -1,0 +1,53 @@
+# D-30: the negative case is what catches "succeeded and did nothing".
+#
+# THE ARRANGEMENT (NEEDS-CHECKING Group UJ): a scratch project only, saved. An arc
+# concrete wall W1, structural, 3000 high and 300 thick; three model arcs drawn in
+# plan along its middle at heights 500, 1000 and 1500; a line and an arc joined end to
+# end, the arc standing up; a brick wall W2 that is not structural; bar types 12 M and
+# 16 M.
+
+positive:
+  - given: W1 and the three arcs selected, barType "12"
+    expect: >
+      ONE free-form rebar of 3 bars in W1, bar type 12 M; eachBar gives three lines, each
+      with a length equal to its arc within a millimetre. The three arcs are still there
+
+  - given: W1 and the joined line and arc selected, barType "16 M"
+    expect: one bar of two curves, out of one plane
+
+  - given: W1 selected, bars with two bars of three points each inside the wall
+    expect: one set of 2 bars
+
+negative:
+  - given: W1 selected with no lines and no bars
+    expect: >
+      refused in words that say what to draw or type, and that Heron works no bar out of
+      a curved face; nothing placed. THE FIRST CASE TO RUN
+
+  - given: W2 with the arcs
+    expect: refused, Revit says it cannot hold rebar
+
+  - given: W1 with bars="0,0,0.5; 3,0,0.5" - metres
+    expect: refused, the bar is 3 mm long
+
+  - given: W1 with a bar 20 m away from it
+    expect: refused, the bar is nowhere inside the extents of the wall
+
+  - given: W1 with three lines that meet in one point
+    expect: refused, more than two lines meet there
+
+  - given: W1 with a chain whose middle leg is 20 mm, barType "16"
+    expect: >
+      refused in words about the bend; no bar left in the model
+
+  - given: W1 with the arcs and barType "T99"
+    expect: refused with the bar types the model has
+
+  - given: any run at all
+    expect: NO TRANSACTION OPENED. Undo is the caller's
+
+second_route:
+  - >
+    Select the set - Properties shows it hosted by W1, its bar type and a quantity of 3;
+    in a 3D view with the bars shown unobscured they run on the drawn arcs
+  - Schedule Structural Rebar with Quantity and Bar Length - the same numbers

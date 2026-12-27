@@ -12,8 +12,8 @@
 // whatever Revit's default happens to be is what the detail gets drawn at - and
 // a detail drawn at 1:100 and issued at 1:5 is a redraw, not an adjustment.
 //
-// A NAME CLASH THROWS, so it is checked first - the same order as CREATE_SHEET,
-// CREATE_LEVEL and CREATE_GRID, and for the same reason: Revit creates the view
+// A NAME CLASH THROWS, so it is checked first - the same order as CREATE_SHEETS,
+// CREATE_LEVELS and CREATE_GRIDS, and for the same reason: Revit creates the view
 // and then refuses the name, leaving an unnamed view in the browser.
 //
 // VERSION 2 (2026-12-26, row 5b-2341, issue #2121) - ONLY AGAINST OTHER DRAFTING

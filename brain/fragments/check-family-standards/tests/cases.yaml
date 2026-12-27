@@ -135,7 +135,7 @@ negative:
 
   - given: >
       row 5b-2243. A Pipe Accessories family, Part Type Valve Normal, two pipe
-      connectors at 90 degrees (TRG_PAC_InspectorsTestDrain); then the same
+      connectors at 90 degrees (an inspector's test and drain); then the same
       with both connectors facing the same way
     expect: >
       the first: PASS "at 90 degrees - right for an angle valve", and no

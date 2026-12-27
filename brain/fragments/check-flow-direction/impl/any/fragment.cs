@@ -11,7 +11,7 @@
 // stops calculating sensible flow past that point, and the equipment gets
 // blamed.
 //
-// THE OTHER HALF OF FIND_SYSTEM_ISLANDS. That asks whether the pieces are
+// THE OTHER HALF OF TRACE_CONNECTIVITY. That asks whether the pieces are
 // joined. This asks whether the joins make sense. A system can be perfectly
 // whole with two pumps facing each other, and a connectivity check calls that
 // one healthy network.

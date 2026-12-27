@@ -1,0 +1,109 @@
+# ROUTING SENTENCES FROZEN 2026-12-27, BEFORE ANY CARD WAS EDITED - session
+# LAST3: issues #2227, #2228 and #2230, and the two sentences the word round of
+# the same day left (row 5b-2402).
+#
+# Three kinds, kept in groups of their own:
+#   issue    the sentences the issues name, as they were typed
+#   plain    others a modeller would type for the same tool, written before any
+#            wording was chosen and not taken from the card
+#   stays    the neighbours. These must NOT move
+#
+# A sentence whose capability main does not have yet is `want` all the same: main
+# is expected to miss it and the branch to find it.
+#
+# Read by tools/score-routing.py --sentences. Never reworded to buy back a rank.
+groups:
+- group: 'issue 2230'
+  sentences:
+  - say: create similar to this door
+    expect: want CREATE_SIMILAR
+- group: 'plain 2230'
+  sentences:
+  - say: create similar
+    expect: want CREATE_SIMILAR
+  - say: make another one like this here
+    expect: want CREATE_SIMILAR
+  - say: place one more diffuser like the selected one at this point
+    expect: want CREATE_SIMILAR
+  - say: add another wall the same as this one from here to there
+    expect: want CREATE_SIMILAR
+  - say: draw a new duct like the selected duct between these two points
+    expect: want CREATE_SIMILAR
+  - say: another window with the same settings as this one, 2 m along the wall
+    expect: want CREATE_SIMILAR
+- group: 'issue 2227'
+  sentences:
+  - say: show the rebar bending detail on this view
+    expect: want PLACE_REBAR_BENDING_DETAIL
+- group: 'plain 2227'
+  sentences:
+  - say: add bending details for these bars
+    expect: want PLACE_REBAR_BENDING_DETAIL
+  - say: put a bending detail next to the selected rebar in this section
+    expect: want PLACE_REBAR_BENDING_DETAIL
+- group: 'issue 2228'
+  sentences:
+  - say: place free-form rebar in this curved wall
+    expect: want PLACE_FREE_FORM_REBAR
+- group: 'plain 2228'
+  sentences:
+  - say: make free form rebar from these model lines
+    expect: want PLACE_FREE_FORM_REBAR
+  - say: put a freeform bar along this arc in the wall
+    expect: want PLACE_FREE_FORM_REBAR
+- group: 'two sentences'
+  sentences:
+  - say: draw a floor from this outline
+    expect: want CREATE_FLOOR
+  - say: make walls with type Generic 200 on the ground level
+    expect: want CREATE_WALL
+- group: stays
+  sentences:
+  - say: copy these walls onto the selected levels
+    expect: want COPY_ELEMENTS
+  - say: put a second set 3 metres over
+    expect: want COPY_ELEMENTS
+  - say: put another door of this type in that wall
+    expect: want PLACE_HOSTED_FAMILY
+  - say: the same door in another wall as well
+    expect: want PLACE_HOSTED_FAMILY
+  - say: select all doors of this type
+    expect: neutral
+  - say: which doors open into this room
+    expect: neutral
+  - say: select all instances like this one
+    expect: neutral
+  - say: make another type like this one
+    expect: neutral
+  - say: duplicate this view
+    expect: want DUPLICATE_VIEWS
+  - say: place a diffuser
+    expect: want PLACE_FAMILY_INSTANCES
+  - say: add a wall from here to there on this level
+    expect: want CREATE_WALL
+  - say: draw a duct from here to there
+    expect: want CREATE_MEP_RUNS
+  - say: place a T16 bar of shape 21 along this wall at 200 spacing
+    expect: want PLACE_REBAR
+  - say: sketch a rebar along this line in the wall
+    expect: want PLACE_REBAR
+  - say: draw a T12 L-bar in this slab through these points
+    expect: want PLACE_REBAR
+  - say: what rebar is in these columns
+    expect: want REPORT_HOST_REBAR
+  - say: show the rebar unobscured in this view
+    expect: want SET_REBAR_VIEW_STATE
+  - say: add a multi-rebar annotation to these bars
+    expect: want PLACE_MULTI_REBAR_ANNOTATION
+  - say: place path reinforcement symbols in this plan
+    expect: want PLACE_REINFORCEMENT_SYMBOLS
+  - say: which shape do these bars have
+    expect: neutral
+  - say: put a skirting along the walls of this room
+    expect: neutral
+  - say: change the outline of this floor
+    expect: neutral
+  - say: divide this toposolid along this outline
+    expect: want EDIT_TOPOSOLID
+  - say: select walls whose type is Generic 200
+    expect: want SELECT_BY_PARAMETER_VALUE
