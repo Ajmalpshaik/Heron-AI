@@ -1,6 +1,21 @@
-// NOT STANDALONE. Assumes `doc`, `view`, `filter`, `overrides`, `visible`,
-// `enabled`, `keepOtherSettings` and `solidFill` are in scope; leaves
-// `applied`, `findings` and `summary` behind.
+// NOT STANDALONE. Assumes `doc`, `view`, `filter`, `moreFilters`, `moreViews`,
+// `overrides`, `visible`, `enabled`, `keepOtherSettings` and `solidFill` are in
+// scope; leaves `applied`, `findings`, `summary`, `appliedCount`, `leftOut` and
+// `refused` behind.
+//
+// VERSION 5 (2026-12-27, issue #2168) - SEVERAL FILTERS ON SEVERAL VIEWS, ONE
+// CALL AND ONE UNDO. `view` and `filter` are the first of each, exactly as
+// before; `moreFilters` and `moreViews` are the rest. Every filter goes on
+// every view with the SAME row. Two rules:
+//
+//   ASKED BEFORE THE FIRST WRITE. A filter name the model does not have refuses
+//   the whole call: half a list done is a drawing nobody asked for.
+//   A VIEW THAT CANNOT TAKE THEM IS LEFT OUT AND NAMED, the rest done - its
+//   template owns the filters, somebody else has it, or Revit refused.
+//
+// Each filter on each view is its own sub-transaction, so one Revit refuses
+// half-way leaves nothing of itself. Version 4 could leave a filter added with
+// no override. With neither new value given the answer is version 4's.
 //
 // ASSUMES AN OPEN TRANSACTION (Golden Rule 16).
 //
@@ -47,6 +62,9 @@
 var applied = false;
 var findings = new List<string>();
 var summary = "";
+var appliedCount = 0;
+var leftOut = new List<string>();
+var refused = "";
 
 // ---- the pieces every step below uses ---------------------------------------
 
@@ -165,10 +183,10 @@ Func<string, int> tick = text =>
 var setEnabled = typeof(View).GetMethod("SetIsFilterEnabled", new[] { typeof(ElementId), typeof(bool) });
 var getEnabled = typeof(View).GetMethod("GetIsFilterEnabled", new[] { typeof(ElementId) });
 
-Func<string> enabledNow = () =>
+Func<View, FilterElement, string> enabledNow = (onView, oneFilter) =>
 {
     if (getEnabled == null) return "not in this Revit release";
-    try { return (bool)getEnabled.Invoke(view, new object[] { filter.Id }) ? "ON" : "OFF"; }
+    try { return (bool)getEnabled.Invoke(onView, new object[] { oneFilter.Id }) ? "ON" : "OFF"; }
     catch { return "could not be read"; }
 };
 
@@ -258,40 +276,113 @@ if (refusal == null && (solidSurface || solidCut))
 // its control (row 5b-1854). A view template itself may be named as the view,
 // and then every view following it changes. A test that cannot be read is a
 // refusal, never a pass.
-if (refusal == null && view != null && !view.IsTemplate && view.ViewTemplateId != ElementId.InvalidElementId)
+Func<View, string> ownedByTemplate = onView =>
 {
+    if (onView == null || onView.IsTemplate || onView.ViewTemplateId == ElementId.InvalidElementId) return null;
     try
     {
-        var owner = doc.GetElement(view.ViewTemplateId) as View;
+        var owner = doc.GetElement(onView.ViewTemplateId) as View;
         if (owner == null) throw new InvalidOperationException("its view template could not be found");
         var leftFree = new HashSet<ElementId>(owner.GetNonControlledTemplateParameterIds());
-        if (!leftFree.Contains(new ElementId(BuiltInParameter.VIS_GRAPHICS_FILTERS)))
-            refusal = string.Format("The view template '{0}' controls the filters on '{1}', so a filter put on "
+        return leftFree.Contains(new ElementId(BuiltInParameter.VIS_GRAPHICS_FILTERS)) ? null
+            : string.Format("The view template '{0}' controls the filters on '{1}', so a filter put on "
                 + "the view itself would be taken off when the template reasserts. Nothing was changed. Ask "
                 + "again with '{0}' as the view - every view following it gets the filter - or untick "
-                + "V/G Overrides Filters in that template first.", owner.Name, view.Name);
+                + "V/G Overrides Filters in that template first.", owner.Name, onView.Name);
     }
     catch (Exception thrown)
     {
-        refusal = string.Format("Heron could not read whether the view template of '{0}' controls its "
+        return string.Format("Heron could not read whether the view template of '{0}' controls its "
             + "filters - Revit says: {1}. Nothing was changed: a filter the template then takes off would not "
-            + "stay.", view.Name, (thrown.InnerException ?? thrown).Message);
+            + "stay.", onView.Name, (thrown.InnerException ?? thrown).Message);
+    }
+};
+
+// VERSION 5: every filter and every view of the call, each once.
+var everyFilter = new List<FilterElement>();
+var everyView = new List<View>();
+if (refusal == null)
+{
+    everyFilter.Add(filter);
+    everyView.Add(view);
+    if (moreViews != null)
+        foreach (var another in moreViews)
+            if (another != null && !everyView.Any(v => v != null && v.Id == another.Id)) everyView.Add(another);
+
+    var typedFilters = (moreFilters ?? "").Trim();
+    if (typedFilters.Length > 0)
+    {
+        var inModel = new FilteredElementCollector(doc).OfClass(typeof(FilterElement)).Cast<FilterElement>().ToList();
+        // Its exact name, or the one name that matches with capitals ignored.
+        Func<string, FilterElement> called = name =>
+        {
+            var same = inModel.Where(f => f.Name == name).ToList();
+            if (same.Count == 0)
+                same = inModel.Where(f => string.Equals(f.Name, name, StringComparison.OrdinalIgnoreCase)).ToList();
+            return same.Count == 1 ? same[0] : null;
+        };
+        var unknown = new List<string>();
+        foreach (var piece in typedFilters.Split(';').Select(p => p.Trim()).Where(p => p.Length > 0))
+        {
+            // A filter whose own name holds a comma is tried whole first.
+            var whole = called(piece);
+            var names = whole != null ? new List<string> { piece }
+                : piece.Split(',').Select(p => p.Trim()).Where(p => p.Length > 0).ToList();
+            foreach (var name in names)
+            {
+                var found = called(name);
+                if (found == null) unknown.Add(name);
+                else if (!everyFilter.Any(f => f.Id == found.Id)) everyFilter.Add(found);
+            }
+        }
+        if (unknown.Count > 0)
+            refusal = string.Format("No one filter is called '{0}'. Nothing was changed on any view. This model has: "
+                + "{1}.", string.Join("', nor '", unknown), string.Join(", ", inModel.Select(f => f.Name).OrderBy(n => n)));
     }
 }
+var several = everyFilter.Count * everyView.Count > 1;
+
+// One view alone is refused before anything is written, as in version 3.
+if (refusal == null && everyView.Count == 1) refusal = ownedByTemplate(view);
 
 if (refusal != null)
 {
+    refused = refusal;
     findings.Add(refusal);
     summary = "NOTHING CHANGED. " + refusal;
+    everyView.Clear();
 }
-else
+
+var answers = new List<string>();   // one summary for each filter on each view
+foreach (var onView in everyView)
 {
+    // VERSION 5: with several views, one that cannot take a filter is left out
+    // and named, and the others are done.
+    if (everyView.Count > 1)
+    {
+        var why = ownedByTemplate(onView);
+        var ownerInCall = everyView.FirstOrDefault(v => v.IsTemplate && v.Id == onView.ViewTemplateId);
+        if (why != null && ownerInCall != null)
+            why = string.Format("'{0}' follows the view template '{1}', which is in this call too, so it gets the "
+                + "filter from there.", onView.Name, ownerInCall.Name);
+        if (why == null && doc.IsWorkshared)
+        {
+            string holder;
+            if (WorksharingUtils.GetCheckoutStatus(doc, onView.Id, out holder) == CheckoutStatus.OwnedByOtherUser)
+                why = string.Format("'{0}' is borrowed by {1}, so nothing was put on it.", onView.Name, holder);
+        }
+        if (why != null) { leftOut.Add(why); findings.Add(why); continue; }
+    }
+
+    foreach (var oneFilter in everyFilter)
+    using (var step = new SubTransaction(doc))
     try
     {
+        step.Start();
         // ---- which of the filter's categories can be cut ----------------------
         var categoryIds = new List<ElementId>();
-        var asRule = filter as ParameterFilterElement;
-        var asSet = filter as SelectionFilterElement;
+        var asRule = oneFilter as ParameterFilterElement;
+        var asSet = oneFilter as SelectionFilterElement;
         if (asRule != null) categoryIds.AddRange(asRule.GetCategories());
         else if (asSet != null)
         {
@@ -315,15 +406,15 @@ else
 
         // ---- the view as it stands ---------------------------------------------
         var alreadyOn = false;
-        foreach (var id in view.GetFilters())
+        foreach (var id in onView.GetFilters())
         {
             // ElementId to ElementId. Never as a number.
-            if (id == filter.Id) { alreadyOn = true; break; }
+            if (id == oneFilter.Id) { alreadyOn = true; break; }
         }
 
-        var before = alreadyOn ? view.GetFilterOverrides(filter.Id) : blank;
-        var beforeVisible = alreadyOn ? (view.GetFilterVisibility(filter.Id) ? "ON" : "OFF") : "";
-        var beforeEnabled = alreadyOn ? enabledNow() : "";
+        var before = alreadyOn ? onView.GetFilterOverrides(oneFilter.Id) : blank;
+        var beforeVisible = alreadyOn ? (onView.GetFilterVisibility(oneFilter.Id) ? "ON" : "OFF") : "";
+        var beforeEnabled = alreadyOn ? enabledNow(onView, oneFilter) : "";
 
         // ---- what will be written ----------------------------------------------
         // `asked` is the request alone, solid fill included; `wanted` is it
@@ -359,29 +450,28 @@ else
         }
 
         // ---- write ----------------------------------------------------------------
-        if (!alreadyOn) view.AddFilter(filter.Id);
-        view.SetFilterOverrides(filter.Id, wanted);
-        view.SetFilterVisibility(filter.Id, visible);
-        if (wantEnabled >= 0) setEnabled.Invoke(view, new object[] { filter.Id, wantEnabled == 1 });
+        if (!alreadyOn) onView.AddFilter(oneFilter.Id);
+        onView.SetFilterOverrides(oneFilter.Id, wanted);
+        onView.SetFilterVisibility(oneFilter.Id, visible);
+        if (wantEnabled >= 0) setEnabled.Invoke(onView, new object[] { oneFilter.Id, wantEnabled == 1 });
 
         // ---- READ IT BACK OFF THE VIEW. The view is what decides, not the call. ---
         var stuck = false;
-        foreach (var id in view.GetFilters()) if (id == filter.Id) { stuck = true; break; }
-
-        applied = stuck;
+        foreach (var id in onView.GetFilters()) if (id == oneFilter.Id) { stuck = true; break; }
 
         if (!stuck)
         {
             var why = string.Format("'{0}' was accepted by '{1}' and is not on it - a view template "
-                + "usually controls the filters", filter.Name, view.Name);
+                + "usually controls the filters", oneFilter.Name, onView.Name);
             findings.Add(why);
-            summary = "NOTHING KEPT. " + why + ".";
+            if (several) leftOut.Add(why);
+            answers.Add("NOTHING KEPT. " + why + ".");
         }
         else
         {
-            var after = view.GetFilterOverrides(filter.Id);
-            var afterVisible = view.GetFilterVisibility(filter.Id) ? "ON" : "OFF";
-            var afterEnabled = enabledNow();
+            var after = onView.GetFilterOverrides(oneFilter.Id);
+            var afterVisible = onView.GetFilterVisibility(oneFilter.Id) ? "ON" : "OFF";
+            var afterEnabled = enabledNow(onView, oneFilter);
 
             var rowBefore = row(before);
             var rowAfter = row(after);
@@ -412,7 +502,7 @@ else
 
             var parts = new List<string>();
             parts.Add(string.Format("'{0}' {1} on '{2}'. {3}, Visibility {4}.",
-                filter.Name, alreadyOn ? (changed.Count == 0 ? "was already there" : "was already there and was updated") : "is now", view.Name,
+                oneFilter.Name, alreadyOn ? (changed.Count == 0 ? "was already there" : "was already there and was updated") : "is now", onView.Name,
                 getEnabled == null ? "No Enable Filter tick in this release"
                     : "Enable Filter " + afterEnabled + (wantEnabled < 0 ? " (left as it was)" : ""),
                 afterVisible));
@@ -445,8 +535,8 @@ else
             }
 
             findings.Insert(0, string.Format("'{0}' {1} on '{2}', and what it matches is {3}",
-                filter.Name, alreadyOn ? (changed.Count == 0 ? "was already there" : "was already there and was updated") : "is now",
-                view.Name, visible ? "visible" : "HIDDEN in this view"));
+                oneFilter.Name, alreadyOn ? (changed.Count == 0 ? "was already there" : "was already there and was updated") : "is now",
+                onView.Name, visible ? "visible" : "HIDDEN in this view"));
 
             // Only where cut can show - otherwise the missing cut colour is the
             // point, not a mistake.
@@ -459,15 +549,36 @@ else
                 parts.Add(warn + ".");
             }
 
-            summary = string.Join(" ", parts);
+            answers.Add(string.Join(" ", parts));
         }
+
+        // Kept only now, when everything on it has been read back.
+        step.Commit();
+        if (stuck) { applied = true; appliedCount++; }
     }
     catch (Exception ex)
     {
+        // Half-made on this view is taken back: added and never coloured, a
+        // filter reads as done.
+        if (step.GetStatus() == TransactionStatus.Started) step.RollBack();
         var reason = ex is System.Reflection.TargetInvocationException && ex.InnerException != null
             ? ex.InnerException.Message : ex.Message;
-        var failed = string.Format("'{0}' could not be applied to '{1}': {2}", filter.Name, view.Name, reason);
+        var failed = string.Format("'{0}' could not be applied to '{1}': {2}", oneFilter.Name, onView.Name, reason);
         findings.Add(failed);
-        summary = "NOTHING KEPT. " + failed;
+        if (several) leftOut.Add(failed);
+        answers.Add("NOTHING KEPT. " + failed);
     }
+}
+
+if (refusal == null && !several) summary = string.Join(" ", answers);
+else if (refusal == null)
+{
+    // A line for each filter on each view, and first how many of the whole.
+    summary = string.Format("{0} of {1} done: {2} filter(s) on {3} view(s), one Undo.", appliedCount,
+        everyFilter.Count * everyView.Count, everyFilter.Count, everyView.Count);
+    if (leftOut.Count > 0) summary += "\nLEFT OUT: " + string.Join("\nLEFT OUT: ", leftOut);
+    if (answers.Count > 0) summary += "\n" + string.Join("\n", answers);
+    findings.Insert(0, string.Format("{0} of {1} done - {2} filter(s) on {3} view(s)", appliedCount,
+        everyFilter.Count * everyView.Count, everyFilter.Count, everyView.Count));
+    if (appliedCount == 0) refused = "No filter was put on any view. " + string.Join(" ", leftOut);
 }

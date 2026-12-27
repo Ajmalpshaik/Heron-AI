@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-VIE-013
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -22,7 +22,14 @@ capability: APPLY_VIEW_FILTER
 # list, where it named CREATE_SELECTION_FILTER, retired into it on 2026-11-01.
 # Nothing runs differently; still DRAFT until Group OR's OR27 and Group PE's
 # check of this sentence run (D-30).
-version: 4
+#
+# VERSION 5 (2026-12-27, issue #2168): SEVERAL FILTERS ON SEVERAL VIEWS in one
+# call and one Undo - `moreFilters` and `moreViews` beside `filter` and `view`,
+# all with the same row. A filter name the model does not have refuses the whole
+# call before anything is written; a view that cannot take them is left out and
+# named. With neither given, `applied`, `findings` and `summary` are version 4's.
+# Its C# moved, so it is DRAFT until it is run (D-30).
+version: 5
 source: OFFICIAL
 risk: MODIFY
 # A settings change: after it runs from the chat, the Companion page offers its values
@@ -85,6 +92,13 @@ purpose: >
   invisible hides everything it matches in that view - the ordinary way to take
   a discipline out of a drawing without deleting anything.
 
+  **Several filters on several views, one Undo** (version 5). `moreFilters` and
+  `moreViews` go with `filter` and `view`: every filter goes on every view or
+  template named, with the same colours and ticks. A view that cannot take them
+  - its template owns the filters, somebody else has it - is left out and named
+  and the rest are done. Filters that need DIFFERENT colours are one call each.
+  COPY_VIEW_FILTERS copies what one view already has; this sets what it is told.
+
   ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
 
 contract:
@@ -99,6 +113,22 @@ contract:
     - name: filter
       type: FilterElement
       source: request
+    # More filters to put on beside `filter`, by name, separated by commas or
+    # semicolons, all with the same row. A name this model does not have refuses
+    # the whole call.
+    # HISTORY. VERSION 5 (issue #2168).
+    - name: moreFilters
+      type: string
+      source: request
+      optional: true
+      absent: ""
+    # More views or view templates to put them on beside `view`, separated by
+    # commas. One whose template owns its filters is left out and named.
+    # HISTORY. VERSION 5 (issue #2168).
+    - name: moreViews
+      type: IList<View>
+      source: request
+      optional: true
     # Built by the add-in's parser from "key=value; key=value", or `none`.
     - name: overrides
       type: OverrideGraphicSettings
@@ -135,6 +165,26 @@ contract:
     - name: summary
       role: accounting
       type: string
+    # VERSION 5 (issue #2168). How many times a filter is on a view after the
+    # call - 4 for two filters on two views.
+    - name: appliedCount
+      role: result
+      type: int
+    # Each view, or filter on a view, that was left out of a call for several,
+    # with the reason. Empty for one filter on one view.
+    - name: leftOut
+      role: accounting
+      type: IList<string>
+    # Why nothing at all was changed. Empty otherwise.
+    - name: refused
+      role: accounting
+      type: string
+
+proof-held: >
+  the proof below is version 4's and is kept as the record. Version 5 takes
+  several filters and several views in one call. It is DRAFT until two filters
+  are put on two view templates in one call and one Undo takes them off, and one
+  filter on one view answers as version 4 did - issue #2168 (D-30).
 
 proof:
   date: '2026-11-26'
@@ -220,8 +270,8 @@ compatibility-note: >
 #   "copy the view filters from this view to the other views" -> COPY_VIEW_FILTERS
 #                                        - the WHOLE set, with the overrides
 #                                          and the on/off state. This one puts
-#                                          ONE filter on with an override the
-#                                          caller built
+#                                          the filters NAMED on, with the one
+#                                          override the caller built
 #   "take that filter off the view"      -> REMOVE_VIEW_FILTER - the other end
 #                                        of this one
 #
@@ -253,3 +303,6 @@ utterances:
   - turn off a filter's visibility in the view template
   - make the filter invisible in this view
   - turn the filter off in this view template
+  # ADDED 2026-12-27 (issue #2168, version 5): several in one call.
+  - put these filters on these view templates
+  - apply these filters to several views at once

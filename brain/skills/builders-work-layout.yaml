@@ -145,7 +145,7 @@ purpose: |
      * The parameter must be one THIS model can filter those categories by:
        the call asks every category first and creates nothing, naming the
        category, when one cannot take it.
-     -> APPLY_VIEW_FILTER (PROVEN) for each on the plan, its whole row at
+     -> APPLY_VIEW_FILTER (DRAFT) for each on the plan, its whole row at
         once: the not-an-opening filter with the grey of step 1 and
         visible=true; the openings filter with overrides "none" and
         visible=true, so the openings draw normal; the level and grid filter

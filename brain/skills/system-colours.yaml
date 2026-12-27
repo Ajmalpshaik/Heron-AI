@@ -173,7 +173,7 @@ purpose: |
        A view template is refused as the view: a filter goes on a real view.
      * A filter in alreadyExists that should be on this view, or one whose
        colour is to be the modeller's own:
-       -> APPLY_VIEW_FILTER (PROVEN): view; filter, by its name; overrides, as
+       -> APPLY_VIEW_FILTER (DRAFT): view; filter, by its name; overrides, as
           "projection-line-colour=0,0,255; surface-colour=0,0,255" or the
           word none; visible=true; and enabled=, keepOtherSettings= and
           solidFill= each typed with nothing after the equals sign, which

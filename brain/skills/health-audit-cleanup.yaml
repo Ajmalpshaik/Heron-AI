@@ -158,7 +158,7 @@ purpose: |
        they see WHAT would go. Each of these acts on step 3 run again right
        before it - the chain names the last run - with
        expect_from="find-duplicate-elements":
-       -> DESCRIBE_ELEMENTS (PROVEN): each extra's category, family, type
+       -> DESCRIBE_ELEMENTS (DRAFT): each extra's category, family, type
           and id.
        -> READ_ELEMENT_PHASE (PROVEN): the phase each was created in and the
           phase it is demolished in.

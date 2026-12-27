@@ -33,7 +33,33 @@ positive:
       the pattern set by name, read back by REPORT_VIEW_FILTERS. NOT YET RUN -
       the add-in in Revit on 2026-09-28 predates the keys (NEEDS-CHECKING BC2)
 
+  - given: >
+      VERSION 5 (issue #2168). view "Template A", filter "Supply", moreViews
+      "Template B", moreFilters "Return", overrides a red projection line
+    expect: >
+      appliedCount 4 and "4 of 4 done"; both filters red on both templates in the
+      Filters tab; ONE Undo takes all four away. The same call again with another
+      colour is one more change, not four
+
+  - given: >
+      VERSION 5. Three views in the call, one of them following a template that
+      owns its filters
+    expect: >
+      the other two done, and that one in leftOut naming its template. When the
+      template itself is in the call too, the reason says the view gets the
+      filter from there
+
+  - given: VERSION 5. One filter on one view, moreFilters and moreViews left out
+    expect: >
+      `applied` and `summary` word for word as version 4 gave them, appliedCount 1
+
 negative:
+  - given: >
+      VERSION 5 (issue #2168). Two views, moreFilters "Return, No Such Filter"
+    expect: >
+      outcome REFUSED before anything is written: the wrong name said, the filters
+      of the model listed, and `Return` on NEITHER view
+
   - given: >
       version 3 - a plan whose view template includes V/G Overrides Filters,
       any filter and override (row 5b-1916)
