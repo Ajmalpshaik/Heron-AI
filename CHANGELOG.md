@@ -126,6 +126,16 @@ repaired, and most of the repairs ran there too. What was seen and what is still
 - **Label Family Radius** labels a blend's base and top circles (#1995).
 - **Lock Form Sketch to Planes** holds the two end shapes of a swept blend (#1995).
 
+### Views copied from another project, 27 December 2026 (run in part in Revit 2024)
+
+Both tools are DRAFT. The checks owed are [Group UL](docs/needs-checking/group-ul.md).
+
+- **Transfer Views Between Documents** and **Insert Views From File**: one drafting view or legend asked for is one view here, with
+  what is drawn in it once. Before, Revit 2024 brought a second view. A copy that still brings two, or its contents twice, is
+  taken back and named (#2381).
+- **Transfer Views Between Documents** gives the name each view has here, and says when one of that name was here already. A kind of
+  view it does not copy is refused, with the four it does (#2382).
+
 ### Repaired on 2026-12-26 (only partly run in Revit)
 
 A round of repairs to faults that people and earlier checks had filed, with a few more on 27 December. **Part of it ran in Revit

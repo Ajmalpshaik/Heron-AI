@@ -54,7 +54,17 @@ positive:
   - given: a CLOUD model in front (its path reads "BIM 360://..." or "Autodesk Docs://..."), the same file, viewNames "MO Detail"
     expect: copied as above - never stopped by the front model's own path not being a path on disk
 
+  # VERSION 3 (2026-12-27, row 5b-2441). Each fails on version 2.
+  - given: version 3 - the same file, viewNames "MO Detail; MO Legend", and the views counted before and after
+    expect: >
+      TWO new views for two named, each with its contents ONCE. Select
+      everything in the new legend: as many as in the file's, not twice as many
+      lying on each other. On Revit 2024 version 2 left two for each one named
+
 negative:
+  - given: version 3 - the same file, viewNames "MO Detail, MO Legend" (a comma between the names)
+    expect: nothing copied; notFound saying that ";" goes between two names, not a comma
+
   - given: Heron MO Insert, the same file, viewNames "Level 1" (a floor plan in it) - the job's negative
     expect: >
       newViews empty; elementsCopied 0; notFound "Level 1 (a FloorPlan view,
