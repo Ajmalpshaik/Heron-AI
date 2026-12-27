@@ -95,6 +95,30 @@ The tools below were run on a scratch model, and what went wrong was put right. 
   roof from one that crosses (#2357).
 - **Create Edge Sweeps** says REFUSED for a fascia, gutter or slab edge type the project has not got (#2358).
 
+### Placing tools and reports, repaired 27 December 2026 (partly run on Revit 2024)
+
+Each is DRAFT and says so when it runs. What ran and what is owed is [Group UO](docs/needs-checking/group-uo.md).
+
+- **Report MEP Pressure Drop** gives L/s, m/s, Pa and Pa/m beside Revit's own numbers, the highest total first. It says when no
+  system has the name, and when a system has no critical path (#2371).
+- **Report Duct Weight** rounds to a gram and gives the total in kilograms.
+- **Place Line Based Family** also places a line-based family that is not structural on its level, and a line-based detail item in a
+  view. A family of another kind is refused by the name of the tool that does it.
+- **Place Fabric Sheet** puts a sheet the slab's edge cuts where it was asked and says what is left of it, works on a slab that never held
+  one, and leaves nothing behind when it refuses.
+- **Place Adaptive Components** refuses a wrong number of points, or points all in one place, with nothing changed.
+- **Create From Room Boundaries** does not lay a second floor or ceiling of the same type at the same height; it names the one that is there.
+  Say `evenIfThere=true` to have it all the same (#2395).
+- **Report View Filters** over every view in brief no longer counts what each filter catches, and counting stops after 20 seconds
+  (#2195).
+- **Place Hosted Family**, **Place Accessory on Run**, **Place Flow Arrows**, **Place Reinforcement Symbols** and **Place Span Direction
+  Symbols** change nothing when they place nothing. Flow Arrows says why a run took no arrow,
+  one end that knows the flow direction is enough, a second run does not lay arrows on the first ones,
+  and a duct the view does not show gets none.
+- **A reply has a limit.** Past about 60,000 characters its tables and lists share the room and say what was left out; what was found, refused
+  or failed is never cut, a card's long `report` aside. One long text of data shows its start and which tool reads it whole, and a single element is no longer printed
+  as its class (#2388).
+
 ### Create Similar and two rebar tools, 27 December 2026 (only partly run in Revit)
 
 Each is DRAFT and says so when it runs. The checks owed are [Group UJ](docs/needs-checking/group-uj.md).

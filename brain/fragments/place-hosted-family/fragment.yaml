@@ -26,9 +26,13 @@ capability: PLACE_HOSTED_FAMILY
 # run, statement for statement. Version 4 was PROVEN (the proof block below,
 # kept as the record of what it proved); its C# moved, so it is DRAFT until
 # NEEDS-CHECKING Group OU is run (D-30).
-version: 6
+version: 7
 source: OFFICIAL
 risk: MODIFY
+
+# VERSION 7 (2026-12-27, row 5b-2486) - The type is activated only when a point is
+# found that takes one, so a call that places nothing changes nothing. NOT RUN in
+# Revit.
 
 # VERSION 6 (2026-12-26) - A CURVED WALL IS SAID TO BE CURVED (issue #2172). A
 # point on one answered "no wall there". It is still not placed into: the
@@ -431,7 +435,9 @@ contract:
 
 proof-held: >
   the proof below is version 5's and is kept as the record. Version 6 says when
-  the wall at a point is curved, so its C# moved. It is DRAFT until a door in a
+  the wall at a point is curved, and version 7 activates the type later, so its C#
+  moved. It is DRAFT until a type never used before is placed once and refused
+  once - row 5b-2486 - and until a door in a
   straight wall and one asked for in a curved wall are run in Revit - issue
   #2172 (D-30).
 

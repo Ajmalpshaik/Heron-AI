@@ -150,9 +150,7 @@ if (refused.Length == 0)
 {
     var planLevel = view.GenLevel;
 
-    // A family type must be active before Revit places it.
     var symbol = chosenType as FamilySymbol;
-    if (symbol != null && !symbol.IsActive) symbol.Activate();
 
     // A DEPENDENT VIEW SHARES ITS ANNOTATION with its primary and the primary's
     // other dependents, so a floor shown in any of them is shown here too.
@@ -245,6 +243,12 @@ if (refused.Length == 0)
             lines.Add(floor.Id + " (" + typeName + "): on another level than \"" + view.Name + "\" - left alone.");
             continue;
         }
+
+        // A family type must be active before Revit places it. VERSION 2
+        // (2026-12-27, row 5b-2486): here, once a floor is found that takes a
+        // symbol - version 1 did it first, so a call that placed none still
+        // changed the project.
+        if (symbol != null && !symbol.IsActive) symbol.Activate();
 
         var floorLink = new LinkElementId(floor.Id);
         SpanDirectionSymbol made = null;

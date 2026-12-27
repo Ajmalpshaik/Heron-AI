@@ -660,7 +660,7 @@ Other ways to ask: *"offset selected model lines or detail lines by a distance"*
 
 ### Place adaptive components
 
-**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 1's and is kept as the record. Version 2 moved the C#: an instance Revit refuses half-way is rolled back alone. It is DRAFT until version 1's cases and the refused one in tests/cases.yaml are run in Revit on version 2 (row 5b-2341, D-30).
+**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 1's and is kept as the record. Version 2 moved the C#: an instance Revit refuses half-way is rolled back alone. Version 3 moved it again: nothing is changed when nothing is placed, and a group of no size is left out. It is DRAFT until version 1's cases and the ones marked NOT RUN in tests/cases.yaml are run in Revit on version 3 (rows 5b-2341 and 5b-2484, D-30).
 
 **What it does:** place this adaptive component on these points, or on the nodes of a divided path or surface.
 

@@ -65,12 +65,14 @@ def in_order(text, *parts):
 
 print("PLACE_ADAPTIVE_COMPONENTS - an instance Revit refuses is taken back alone")
 cs = code("place-adaptive-components")
-loop = cs[cs.find("foreach (var group in groups)"):cs.find("foreach (var pair in placedHere)")]
+# Since version 3 the groups that cannot be placed are left out first, so the
+# loop that places runs over the numbers of the good ones.
+loop = cs[cs.find("foreach (var at in good)"):cs.find("foreach (var pair in placedHere)")]
 check(in_order(loop, "new SubTransaction(doc)", ".Start()", "CreateAdaptiveComponentInstance(",
                ".Position = group[i]", ".Commit()", "placedHere.Add(", "catch (Exception ex)", ".RollBack()",
                "ex.Message"),
       "made, its points set and committed as one step; a throw rolls that step back and gives the reason")
-check(in_order(loop, "number++", '"group " + number'), "and the line says which group it was")
+check(in_order(loop, "var number = at + 1;", "var group = groups[at];", '"group " + number'), "and the line says which group it was")
 
 print("SELECT_BY_PARAMETER_VALUE - what it cannot match is refused, never thrown")
 cs = code("select-by-parameter-value")

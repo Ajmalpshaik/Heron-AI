@@ -53,7 +53,22 @@ negative:
   - given: S1, a point outside S1's edge
     expect: >
       placed 0; S1 skipped - Revit says the sheet does not lie within it, or
-      Revit's own refusal - and nothing left in S1
+      Revit's own refusal - and nothing left in S1. VERSION 2: outcome REFUSED
+      with 0 modified, `refused` giving the reason; version 1 read KEPT with 3
+      modified
+  - given: >
+      VERSION 2. a slab shorter than the sheet type is long, pointMm its middle -
+      as a 6096 mm sheet on a slab 6000 mm long
+    expect: >
+      placed 1, "centred at <the point>", CUT BY THE EDGE OF THE HOST with about
+      the slab's length less its cover left, readBackWrong empty; in the plan the
+      mesh runs to both ends of the slab. Version 1 put it 740 mm off. The same
+      call again: placed 0 and the sheet in alreadyThere
+  - given: >
+      VERSION 2. a slab larger than the sheet, pointMm 500 mm from one edge
+    expect: >
+      placed 1, cut by the edge, the uncut end of the mesh half the sheet's
+      length from the point, readBackWrong empty
   - given: W1, pointMm with no height
     expect: placed 0; W1 skipped - "a wall needs the height too"
   - given: any run at all
