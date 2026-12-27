@@ -52,8 +52,9 @@
 // view shows; the rest is counted in `notShown`, and `findings` says both
 // numbers. Shown is what Revit's own collector for the view gives back. A room,
 // a space, an area or a zone is also taken as shown on the plan of its own
-// level: whether that collector gives them back when their category draws
-// nothing has not been seen in Revit, and dropping them would undo version 2.
+// level, unless its category is turned off there. Version 3 counted them with
+// the category off too, and on Revit 2024 that gave 7 of the 18 spaces a plan
+// shows with it on - neither all nor none. Off is not shown, as for a duct.
 // Something this view shows a tag on is tagged, as before. A space
 // of a lower level whose height reaches the plan is shown there too, and counted:
 // seen on Revit 2024, three of them on one plan.
@@ -167,6 +168,22 @@ Func<Element, bool> onThisPlan = element =>
     catch (Exception) { return false; }
 };
 
+// VERSION 4: A CATEGORY TURNED OFF IN THIS VIEW IS NOT SHOWN, whatever its level,
+// and it is named: asked once for each category.
+var offHere = new List<string>();
+var turnedOff = new Dictionary<ElementId, bool>();
+Func<Element, bool> isOff = element =>
+{
+    if (element.Category == null) return false;
+    bool off;
+    if (turnedOff.TryGetValue(element.Category.Id, out off)) return off;
+    try { off = view.GetCategoryHidden(element.Category.Id); }
+    catch (Exception) { off = false; }
+    turnedOff[element.Category.Id] = off;
+    if (off) offHere.Add(element.Category.Name);
+    return off;
+};
+
 // The untagged set REPLACES `elements`, which is deliberate: it is what the
 // next step acts on, and it is the name every action in this library consumes.
 // Read the incoming list first, then rebind - the two cannot be the same object
@@ -176,7 +193,7 @@ foreach (var element in elements)
     if (element == null) continue;
 
     if (withShownTag.Contains(element.Id)) alreadyTagged.Add(element.Id);
-    else if (!shownHere.Contains(element.Id) && !onThisPlan(element)) notShown++;
+    else if (!shownHere.Contains(element.Id) && (isOff(element) || !onThisPlan(element))) notShown++;
     else if (tagged.Contains(element.Id))
     {
         alreadyTagged.Add(element.Id);
@@ -184,13 +201,16 @@ foreach (var element in elements)
     }
     else remaining.Add(element);
 }
-}
 
 findings.Add(string.Format("{0} shown in '{1}' without a tag; {2} already tagged there{3}", remaining.Count, view.Name,
     alreadyTagged.Count,
     notShown > 0 ? string.Format("; {0} not shown in this view and not counted", notShown) : ""));
+if (offHere.Count > 0)
+    findings.Add(string.Format("Turned off in '{0}': {1}. None of these is shown there, so none is counted as missing a tag",
+        view.Name, string.Join(", ", offHere)));
 if (hiddenTags > 0)
     findings.Add(string.Format("{0} of those already tagged carry a tag that '{1}' does not show - its category is "
         + "turned off there or it was hidden - so they look untagged on the drawing", hiddenTags, view.Name));
+}
 
 elements = remaining;

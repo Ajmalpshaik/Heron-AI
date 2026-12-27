@@ -24,7 +24,9 @@ capability: FIND_UNTAGGED_ELEMENTS
 #
 # VERSION 4 (2026-12-27, row 5b-2543): A TAG THE VIEW HIDES COUNTS AS A TAG. The
 # view's own list leaves it out, so this said untagged where TAG_ELEMENTS_IN_VIEW
-# said tagged. `hiddenTags` counts them and `findings` says it. Version 3 was run
+# said tagged. `hiddenTags` counts them and `findings` says it. A category turned
+# off in the view is not shown - rooms and spaces too, whatever their level - and
+# `findings` names it. Version 3 was run
 # on Revit 2024 the day it was written: 118 untagged, 73 tagged, 872 not shown of
 # 1,063 ducts, and the plan lists 191.
 version: 4
@@ -96,7 +98,7 @@ contract:
       type: int
     - name: findings
       # VERSION 3. One sentence with the three counts; version 4, one more when
-      # some tags are hidden.
+      # some tags are hidden, and one naming the categories turned off in the view.
       role: accounting
       type: IList<string>
 

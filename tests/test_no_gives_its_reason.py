@@ -174,8 +174,8 @@ def the_word():
 
 # name: (version, [must be in the code], [must NOT be in the code], [outputs])
 RULES = {
-    "find-untagged-elements": (4, ["else if (!shownHere.Contains(element.Id) && !onThisPlan(element)) notShown++; "
-                                   "else if (tagged.Contains(element.Id))", "not shown in this view and not counted"],
+    "find-untagged-elements": (4, ["else if (!shownHere.Contains(element.Id) && (isOff(element) || !onThisPlan(element))) notShown++; "
+                                   "else if (tagged.Contains(element.Id))", "not shown in this view and not counted", "Turned off in '{0}': {1}."],
                                [], ["notShown", "hiddenTags", "findings"]),
     "split-mep-run": (3, ["it is only {3} mm long", "catch (Exception notBroken)", "\"Revit refused it: \" + revitSaid"],
                       [], ["findings"]),
@@ -287,6 +287,8 @@ def the_tags():
     check(text.count("var shownHere = new HashSet<ElementId>(") == 1 and shown < text.find("in refused =="),
           "and the view is asked once, before the elements")
     check("notShown.Count == inOrder.Count) refused =" in text, "none shown is refused")
+    check(0 < text.find("view is View3D && !((View3D)view).IsLocked) refused =") < shown,
+          "and a 3D view that is not locked, before any element is looked at")
     check(0 < text.find("spatialTagged++;") < left_out,
           "rooms, spaces and zones keep their own rule, before it")
     find = code("find-untagged-elements")
