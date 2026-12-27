@@ -69,7 +69,8 @@ negative_version_2:
       rules left with it, and the filter STILL on the Filter tab. Version 1
       took the filter away and answered refused
 
-# VERSION 4 (row 5b-2577). NOT RUN in Revit (Group UU, UU26).
+# VERSION 4 (row 5b-2577). The first seen on Revit 2024, 2026-12-28 (Group UU,
+# UU26); the second NOT RUN.
 negative_version_4:
   - given: one schedule and hideOnly, the column hidden already
     expect: >

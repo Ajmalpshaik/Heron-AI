@@ -89,5 +89,5 @@ By the parent session through Heron, on scratch models, at 9727c81cc.
 | UU23 | **PASS.** A round floor to a square of 4000: no line about dimensions |
 | UU24 | NOT RUN |
 | UU25 | NOT RUN |
-| UU26 | **THE FAULT IS THERE,** at version 3: the second hiding was KEPT, and Revit counted no change. Version 4 is the repair, **NOT RUN** |
+| UU26 | **THE FAULT WAS THERE** at version 3: the second hiding was KEPT, and Revit counted no change. **PASS at version 4,** at 7929e392d, on a schedule's *Length* column. First call: KEPT, `hidden` 1, one schedule modified. Second: NOTHING CHANGED, the column in `alreadyHidden`. *Length* with a column that is not there: REFUSED, naming the one not there and the one hidden already. A shown and a hidden one together: NOT RUN |
 | UU27 | NOT RUN |

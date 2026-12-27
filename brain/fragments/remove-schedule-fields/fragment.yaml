@@ -22,7 +22,7 @@ capability: REMOVE_SCHEDULE_FIELDS
 # same day (Group UU, UU6).
 # VERSION 4 (2026-12-28, row 5b-2577): a column hidden before the call is named in
 # `alreadyHidden` and not counted as hidden. A second run of one call read KEPT with
-# nothing changed (Revit 2024, UU26). NOT RUN in Revit.
+# nothing changed (Revit 2024, UU26). Seen right there the same day; not a proof.
 version: 4
 source: OFFICIAL
 risk: MODIFY
