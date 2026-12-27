@@ -62,7 +62,7 @@ Nothing is signed or promoted.
 
 | ID | Result | Left |
 |---|---|---|
-| UO2 | **PASS.** Three ducts and one flex duct: *3 duct(s) weigh 1.07 kg in all. Fittings are not in it. NOT WEIGHED: 1 flex duct, which is not sheet metal.* It is also the flex-among-rigid case [row 5b-2340](../../fragment-issues/row-5b-2340.md) waits for, in part, on version 2 | - |
+| UO2 | **PASS.** Three ducts and one flex duct: *3 duct(s) weigh 1.07 kg in all. Fittings are not in it. NOT WEIGHED: 1 flex duct, which is not sheet metal.* It is also the flex-among-rigid case [row 5b-2340](../fragment-issues/row-5b-2340.md) waits for, in part, on version 2 | - |
 | UO12 | **PASS**, both halves: no `category BuiltInCategory` and no `curve Duct` line; one line at the end names them as not printed | - |
 | UO7 | **Part, PASS** (main `da5dcaaa2`), the arrows of a section: 1,053 ducts handed on, 1 arrow, 1,051 in `notShown`, 1 with no direction and said | the one arrow that a single known end gave, against the system; a reinforcement; the floor symbols |
 | UO8 | **PASS**, complete (main `da5dcaaa2`): a room half over a floor is REFUSED, naming the floor and *covers 50% of it* | - |
