@@ -38,7 +38,7 @@ import binascii
 from heron_server_core import (NEWLINE, _Image, _ended, _ended_by_reply,   # noqa: E402
                                NOT_RUN, _outcome, binding, pinned, server)
 from heron_session import NotBound                          # noqa: E402
-from heron_pinned_model import _aim_at_pin                  # noqa: E402
+from heron_pinned_model import _aim_at_pin, _read_pinned    # noqa: E402
 # heron_server_core has loaded heron_brain, which put brain/ on the path.
 from heron_install import install_line                      # noqa: E402
 
@@ -78,7 +78,7 @@ def revit_phases() -> str:
     except NotBound as unbound:
         return _ended("refused", str(unbound))
 
-    reply = session.request("list_phases", op_args=_aim_at_pin({}))
+    reply = _read_pinned(session, "list_phases")
     session.close()
     _ended_by_reply("revit_phases", reply)
 
@@ -168,7 +168,7 @@ def revit_levels() -> str:
     except NotBound as unbound:
         return _ended("refused", str(unbound))
 
-    reply = session.request("list_levels", op_args=_aim_at_pin({}))
+    reply = _read_pinned(session, "list_levels")
     session.close()
     _ended_by_reply("revit_levels", reply)
 
@@ -283,7 +283,7 @@ def revit_worksets() -> str:
     except NotBound as unbound:
         return _ended("refused", str(unbound))
 
-    reply = session.request("list_worksets", op_args=_aim_at_pin({}))
+    reply = _read_pinned(session, "list_worksets")
     session.close()
     _ended_by_reply("revit_worksets", reply)
 
@@ -428,7 +428,7 @@ def revit_views() -> str:
     except NotBound as unbound:
         return _ended("refused", str(unbound))
 
-    reply = session.request("list_views", op_args=_aim_at_pin({}))
+    reply = _read_pinned(session, "list_views")
     session.close()
     _ended_by_reply("revit_views", reply)
 
@@ -1033,7 +1033,7 @@ def revit_sheets() -> str:
     except NotBound as unbound:
         return _ended("refused", str(unbound))
 
-    reply = session.request("list_sheets", op_args=_aim_at_pin({}))
+    reply = _read_pinned(session, "list_sheets")
     session.close()
     _ended_by_reply("revit_sheets", reply)
 
@@ -1146,7 +1146,7 @@ def revit_rooms() -> str:
     except NotBound as unbound:
         return _ended("refused", str(unbound))
 
-    reply = session.request("list_rooms", op_args=_aim_at_pin({}))
+    reply = _read_pinned(session, "list_rooms")
     session.close()
     _ended_by_reply("revit_rooms", reply)
 
@@ -1258,7 +1258,7 @@ def revit_schedules() -> str:
     except NotBound as unbound:
         return _ended("refused", str(unbound))
 
-    reply = session.request("list_schedules", op_args=_aim_at_pin({}))
+    reply = _read_pinned(session, "list_schedules")
     session.close()
     _ended_by_reply("revit_schedules", reply)
 
@@ -1343,7 +1343,7 @@ def revit_families() -> str:
     except NotBound as unbound:
         return _ended("refused", str(unbound))
 
-    reply = session.request("list_families", op_args=_aim_at_pin({}))
+    reply = _read_pinned(session, "list_families")
     session.close()
     _ended_by_reply("revit_families", reply)
 
@@ -1479,7 +1479,7 @@ def revit_export_check() -> str:
     except NotBound as unbound:
         return _ended("refused", str(unbound))
 
-    reply = session.request("check_export", op_args=_aim_at_pin({}))
+    reply = _read_pinned(session, "check_export")
     session.close()
     _ended_by_reply("revit_export_check", reply)
 
@@ -1552,7 +1552,7 @@ def revit_imports() -> str:
     except NotBound as unbound:
         return _ended("refused", str(unbound))
 
-    reply = session.request("list_imports", op_args=_aim_at_pin({}))
+    reply = _read_pinned(session, "list_imports")
     session.close()
     _ended_by_reply("revit_imports", reply)
 
@@ -1651,7 +1651,7 @@ def revit_annotation() -> str:
     except NotBound as unbound:
         return _ended("refused", str(unbound))
 
-    reply = session.request("list_annotation", op_args=_aim_at_pin({}))
+    reply = _read_pinned(session, "list_annotation")
     session.close()
     _ended_by_reply("revit_annotation", reply)
 
@@ -1812,7 +1812,7 @@ def revit_systems() -> str:
     except NotBound as unbound:
         return _ended("refused", str(unbound))
 
-    reply = session.request("list_systems", op_args=_aim_at_pin({}))
+    reply = _read_pinned(session, "list_systems")
     session.close()
     _ended_by_reply("revit_systems", reply)
 
@@ -1868,9 +1868,8 @@ def revit_parameters(category: str = "ducts", parameter: str = "") -> str:
     # one writes nothing, so a late check would cost no model - but it would
     # still hand back a completeness report for the wrong building, and a
     # report from the wrong model reads exactly like one from the right model.
-    reply = session.request("read_parameters",
-                            op_args=_aim_at_pin({"category": category,
-                                                 "parameter": parameter or ""}))
+    reply = _read_pinned(session, "read_parameters",
+                         {"category": category, "parameter": parameter or ""})
     session.close()
     _ended_by_reply("revit_parameters", reply)
 
@@ -2069,8 +2068,7 @@ def revit_groups(category: str = "") -> str:
     except NotBound as unbound:
         return _ended("refused", str(unbound))
 
-    reply = session.request("list_groups",
-                            op_args=_aim_at_pin({"category": category or ""}))
+    reply = _read_pinned(session, "list_groups", {"category": category or ""})
     session.close()
     _ended_by_reply("revit_groups", reply)
 

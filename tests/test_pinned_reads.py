@@ -88,7 +88,7 @@ class Revit(object):
         model = self.front
         if self.knows and args.get("document"):
             named = [one for one in self.opened
-                     if one["documentPath"] == args.get("documentPath")]
+                     if one.get("documentPath") == args.get("documentPath")]
             if not named:
                 return {"ok": False, "error": "no_such_document",
                         "message": "No open model saved at \"%s\"." % args.get("documentPath")}
@@ -226,6 +226,67 @@ def the_tools(server):
     check("No open model saved at" in said and "Tower (Revit 2024" not in said,
           "the add-in's own refusal is what the modeller reads: %s" % said[:80])
 
+    print("\n3b. saved by hand under a new name, a list still answers where the model has an id")
+    # REVIT 2024 AND LATER: a project's own id goes with it through a Save As.
+    own = dict(MINE, creationGuid="own-id")
+    saved = dict(own, document="Tower R01", documentPath=r"C:\jobs\Tower R01.rvt")
+    silent = []
+    for tool, op, given in READERS:
+        pin(own)
+        revit = Revit(True, front=saved, opened=(saved,))
+        said = ask(revit, tool, *given)
+        if ("Tower R01 (Revit 2024" not in said or [one for one, _args in revit.asked] != [op, op]
+                or named(revit.asked[0][1]) != mine or named(revit.asked[1][1]) != (None, None)
+                or revit.asked[1][1].get("expectProject") != "template-id"):
+            silent.append("%s: %s" % (tool, said[:80]))
+    check(not silent, "each read is asked once more without the names, and shown - not: %s"
+          % ("; ".join(silent[:3]) or "none"))
+
+    def refused(what, pinned_to, front, asks, tool="revit_sheets", *given):
+        pin(pinned_to)
+        revit = Revit(True, front=front, opened=(front,))
+        said = ask(revit, tool, *given)
+        check("No open model" in said and "(Revit 2024" not in said and len(revit.asked) == asks
+              and server.pinned.document_path == pinned_to["documentPath"],
+              "%s: refused, naming the file that is not open, after %d request(s)" % (what, len(revit.asked)))
+
+    refused("Revit 2020 to 2023, saved under a new name", MINE, dict(saved, creationGuid=None), 1)
+    refused("Revit 2020 to 2023, another file of that name and template", MINE, OTHER, 1)
+    # WHERE Revit gives no path, the title is all the pin could compare - so this
+    # must not be left to it.
+    unsaid = dict(OTHER)
+    del unsaid["documentPath"]
+    refused("the same, when Revit does not say that file's path", MINE, unsaid, 1)
+    family = {"document": "Panel", "documentPath": r"C:\fam\Panel.rfa", "projectKey": None,
+              "creationGuid": None}
+    refused("another family of that name", family,
+            dict(family, documentPath=r"C:\old\Panel.rfa"), 1)
+    refused("Revit 2024, another project of that template in front", own,
+            dict(OTHER, creationGuid="another-id"), 2)
+    refused("Revit 2024, and a family in front whose path is not said", own,
+            {"document": "Tower", "projectKey": None}, 2)
+
+    pin(own)
+    revit = Revit(True, front=saved, opened=(saved,))
+    said = ask(revit, "revit_select_by_category", "ducts")
+    check(len(revit.asked) == 1 and revit.selected_in is None and "No open model" in said,
+          "a selection is refused after a Save As, and never asked again")
+
+    class Refuses(Revit):
+        def request(self, op, op_args=None, **_named):
+            self.asked.append((op, dict(op_args or {})))
+            return {"ok": False, "error": self.code, "message": "No: %s" % self.code}
+
+    twice = []
+    for word in ("revit_busy", "wrong_document", "ambiguous_document", "model_in_use"):
+        pin(own)
+        revit = Refuses(True)
+        revit.code = word
+        said = ask(revit, "revit_sheets")
+        if len(revit.asked) != 1 or ("No: %s" % word) not in said:
+            twice.append(word)
+    check(not twice, "and no other refusal is asked twice - not: %s" % (", ".join(twice) or "none"))
+
     print("\n4. what needs the screen still asks about the screen")
     pin()
     revit = Revit(True)
@@ -313,6 +374,15 @@ def the_addin():
            and "HeronPicture.Pinned(" in code(name)] == []
           and "RevitPinnedModel.NotInFront(app, request, " in code("RevitCapture.cs"),
           "and the picture asks the same helper: one copy")
+
+    # A CHAT OF THE LAST VERSION sends no names, only the project id - for
+    # parameters, groups and a selection. That id must still be compared.
+    reads = body(shared, "internal static Document ToRead(")
+    other = body(shared, "internal static string OtherProject(")
+    check("OtherProject(app, doc, request, " in reads and '"expectProject"' in other
+          and "RevitOperations.ProjectKey(doc) == expected" in other
+          and 'Json.Error("wrong_document"' in other,
+          "a request that sends only the project id is still refused in another project")
 
     select = body(operations, "private static string SelectByCategory(")
     asked = select.find("RevitPinnedModel.NotInFront(app, request, ")

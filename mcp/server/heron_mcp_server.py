@@ -188,7 +188,7 @@ from heron_fragment_values import (                         # noqa: E402,F401
     _provides_lines, _card_constants)
 from heron_pinned_model import (                            # noqa: E402,F401
     SESSION_READS, _reads_the_session, SESSION_SWITCHES, _switches_the_session,
-    _aim_at_pin, _FRONT_SAID, _pin_and_front,
+    _aim_at_pin, _read_pinned, _FRONT_SAID, _pin_and_front,
     _front_sentence, _said_front, _front_refusal, _why_no_project, _project_note,
     _with_project_note, _asks_project)
 from heron_why_facts import (                               # noqa: E402,F401
@@ -741,7 +741,7 @@ def revit_links() -> str:
     except NotBound as unbound:
         return _ended("refused", str(unbound))
 
-    reply = session.request("list_links", op_args=_aim_at_pin({}))
+    reply = _read_pinned(session, "list_links")
     session.close()
     _ended_by_reply("revit_links", reply)
 

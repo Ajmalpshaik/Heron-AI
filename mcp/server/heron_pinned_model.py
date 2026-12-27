@@ -15,6 +15,8 @@ of it, and its own record of answers.
     SESSION_SWITCHES,     the cards that change which window is in front, and
     _switches_the_session so are aimed at no pin either (row 5b-2281)
     _aim_at_pin           the pinned model's identity, put on a request
+    _read_pinned          one list read from the pinned model, also after a Save
+                          As by hand (row 5b-2389)
     _FRONT_SAID,          a pinned model and a different one in front, said
     _pin_and_front,       once for each pair, before any write (issue #1031)
     _front_sentence,
@@ -28,7 +30,7 @@ of it, and its own record of answers.
 NOT RUN, AND NO TOOL HERE. revit_health, revit_change, revit_read, revit_show,
 revit_undo_last and the knowledge and calculation tools call these, and all of
 them stay in heron_mcp_server.py, which imports this file near its top. The
-inventory reads take _aim_at_pin alone (row 5b-2389). A file
+inventory reads take _aim_at_pin and _read_pinned (row 5b-2389). A file
 that holds no tool registers nothing, so where it is imported changes nothing a
 host is served (heron_tools.served_order).
 
@@ -174,6 +176,42 @@ def _aim_at_pin(args):
         if pinned.document_path:
             args["documentPath"] = pinned.document_path
     return args
+
+
+def _read_pinned(session, op, args=None):
+    """
+    The reply to one LIST read, of the model this chat is pinned to.
+
+    SAVED BY HAND UNDER A NEW NAME, the pinned model is open and its old name is
+    not, so the add-in refuses `no_such_document`. Saving a revision that way is
+    ordinary work, and until row 5b-2389 a list still answered after it. So the
+    read is asked ONCE more without the names, which the model in front answers.
+
+    ONLY FOR A MODEL WITH AN ID OF ITS OWN, and only an answer that carries that
+    same id is taken: Document.CreationGUID, which goes with a project through a
+    Save As. Revit 2020 to 2023 and every family have none. There a path, or a
+    title where Revit gives no path, is all there is to compare, and neither can
+    tell a renamed model from another file - so it stays refused, and is not even
+    asked. A COPY of a project carries the same id: with the pinned file closed
+    and a copy of it in front, the copy answers, as it did before (5b-324).
+
+    THE FIRST REFUSAL IS THE ONE SHOWN when the second answer is not taken: it
+    names the file that is not open. The caller still puts what comes back to
+    pinned.check().
+
+    NEVER FOR ANYTHING BUT A LIST. A selection, a picture and a change act in the
+    model that answers, and are refused until the modeller says 'use this model'.
+    """
+    reply = session.request(op, op_args=_aim_at_pin(dict(args or {})))
+    own = pinned.project_key
+    if not own or not isinstance(reply, dict) or reply.get("error") != "no_such_document":
+        return reply
+    again = session.request(op, op_args=dict(
+        args or {}, expectProject=pinned.project_information_id or ""))
+    if (isinstance(again, dict) and again.get("ok") and again.get("creationGuid") == own
+            and pinned.check(again) is None):
+        return again
+    return reply
 
 
 # THE PAIRS OF MODELS THIS CHAT HAS ALREADY BEEN TOLD ABOUT - issue #1031. A
