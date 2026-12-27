@@ -8,6 +8,9 @@
 #               views and texts are made up
 #   names       held out: a name or a text typed between quotes, which is the
 #               modeller's own and says nothing about the job
+#   any name    held out: fourteen plain sentences, each asked with two different
+#               names in its quotes. Added after the rule for quoted text was
+#               written and before any card's words were changed
 #   quoted      held out: Revit's own words between quotes, which DO say the job,
 #               and inch and foot marks. Added the same day after leaving quoted
 #               text out had been tried in memory and before any code was changed
@@ -159,3 +162,61 @@ groups:
   - {say: create a level at 12000, expect: want CREATE_LEVELS}
   - {say: tag all the doors in this view, expect: want TAG_ELEMENTS_IN_VIEW}
   - {say: connect these grilles to the duct, expect: want CONNECT_AIR_TERMINALS}
+- group: 'one sentence, any name in quotes, held out'
+  sentences:
+  - say: is there a view called "move this duct"
+    expect: want FIND_VIEWS
+  - say: is there a view called "Riser 3 Rooms"
+    expect: want FIND_VIEWS
+  - say: find the view named "move this duct"
+    expect: want FIND_VIEWS
+  - say: find the view named "Riser 3 Rooms"
+    expect: want FIND_VIEWS
+  - say: is there a sheet named "move this duct"
+    expect: want FIND_SHEETS
+  - say: is there a sheet named "Riser 3 Rooms"
+    expect: want FIND_SHEETS
+  - say: what is on the sheet "move this duct"
+    expect: want LIST_VIEWS_ON_SHEET
+  - say: what is on the sheet "Riser 3 Rooms"
+    expect: want LIST_VIEWS_ON_SHEET
+  - say: which elements have the Comments "move this duct"
+    expect: want SELECT_BY_PARAMETER_VALUE
+  - say: which elements have the Comments "Riser 3 Rooms"
+    expect: want SELECT_BY_PARAMETER_VALUE
+  - say: show me the ducts with the Comments "move this duct"
+    expect: want SELECT_BY_PARAMETER_VALUE
+  - say: show me the ducts with the Comments "Riser 3 Rooms"
+    expect: want SELECT_BY_PARAMETER_VALUE
+  - say: pick the walls with the Comments "move this duct"
+    expect: want SELECT_BY_PARAMETER_VALUE
+  - say: pick the walls with the Comments "Riser 3 Rooms"
+    expect: want SELECT_BY_PARAMETER_VALUE
+  - say: select the doors with the Mark "move this duct"
+    expect: want SELECT_BY_PARAMETER_VALUE
+  - say: select the doors with the Mark "Riser 3 Rooms"
+    expect: want SELECT_BY_PARAMETER_VALUE
+  - say: how many elements have the Mark "move this duct"
+    expect: not-a-write
+  - say: how many elements have the Mark "Riser 3 Rooms"
+    expect: not-a-write
+  - say: is there a level named "move this duct"
+    expect: not-a-write
+  - say: is there a level named "Riser 3 Rooms"
+    expect: not-a-write
+  - say: which views use the view template "move this duct"
+    expect: not-a-write
+  - say: which views use the view template "Riser 3 Rooms"
+    expect: not-a-write
+  - say: set the Comments of these ducts to "move this duct"
+    expect: want WRITE_ELEMENT_PARAMETERS
+  - say: set the Comments of these ducts to "Riser 3 Rooms"
+    expect: want WRITE_ELEMENT_PARAMETERS
+  - say: write "move this duct" in the Comments of these walls
+    expect: want WRITE_ELEMENT_PARAMETERS
+  - say: write "Riser 3 Rooms" in the Comments of these walls
+    expect: want WRITE_ELEMENT_PARAMETERS
+  - say: create a workset called "move this duct"
+    expect: want CREATE_WORKSET
+  - say: create a workset called "Riser 3 Rooms"
+    expect: want CREATE_WORKSET
