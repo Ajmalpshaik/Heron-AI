@@ -27,6 +27,10 @@ THE ADD-IN'S SIDE IS READ AS TEXT. The rule it follows is run without Revit by
 tests/Heron.Picture.TestHost (test_picture_fit.py) and over the real pipe by
 tests/test_bridge_roundtrip.py. Whether Revit then answers right is a PC's to
 say: NEEDS-CHECKING Group UE.
+
+AND WHAT ACTS IN THE MODEL IN FRONT, since row 5b-2395: isolate, hide, reset and
+the preview of a move sent only an id every model of one template shares, or
+nothing, so they acted in the other file and the chat refused afterwards.
 """
 
 import io
@@ -73,6 +77,15 @@ READERS = (
     ("revit_links", "list_links", ()))
 
 
+# The operations that act in the view or on the elements in front, with the tool
+# and the values that send each.
+ACTORS = (("revit_isolate_temporary", "isolate_temporary", ("", "ducts")),
+          ("revit_isolate_temporary", "hide_temporary", ("", "ducts", "hide")),
+          ("revit_reset_temporary", "reset_temporary", ()),
+          ("revit_preview_move", "preview_move", ("ducts", "200")))
+ACTS = tuple(one[1] for one in ACTORS)
+
+
 class Revit(object):
     """Two open files called Tower: the chat's own, and OTHER in front.
 
@@ -84,7 +97,7 @@ class Revit(object):
 
     def __init__(self, knows, front=OTHER, opened=(MINE, OTHER)):
         self.knows, self.front, self.opened = knows, front, opened
-        self.asked, self.selected_in = [], None
+        self.asked, self.selected_in, self.acted_in = [], None, None
 
     def request(self, op, op_args=None, **_named):
         args = dict(op_args or {})
@@ -102,6 +115,14 @@ class Revit(object):
                 return {"ok": False, "error": "document_not_in_front",
                         "message": "NOTHING was selected. Bring it to the front."}
             self.selected_in = model["documentPath"]
+        if op in ACTS:
+            if model is not self.front:
+                return {"ok": False, "error": "document_not_in_front",
+                        "message": "NOTHING was %s. Bring it to the front." % op}
+            self.acted_in = model["documentPath"]
+            return dict(model, ok=True, isolated=2, isolatedBy="category", categories="Ducts",
+                        view="Level 1", reset=True, said="It is off.", approvalToken="yes-1",
+                        willMove=2, willSkip=0, category="ducts", expiresInSeconds=120)
         front = model is self.front
         return dict(model, ok=True, selected=2, category="Ducts",
                     activeView="Level 1" if front or not self.knows else None,
@@ -229,6 +250,58 @@ def the_tools(server):
     said = ask(revit, "revit_select_by_category", "ducts")
     check(revit.selected_in == OTHER["documentPath"] and said.startswith("Heron SELECTED"),
           "an add-in of 0.5.0 selects first, and the chat still says so")
+
+    print("\n2b. isolate, hide, reset and the preview of a move are made in it, or not at all")
+    late, front, pinless, old, closed = [], [], [], [], []
+    for tool, op, given in ACTORS:
+        pin()
+        server.approval.clear()
+        revit = Revit(True)
+        said = ask(revit, tool, *given)
+        if (revit.asked[0][0] != op or named(revit.asked[0][1]) != mine or len(revit.asked) != 1
+                or revit.acted_in is not None or ("NOTHING was %s" % op) not in said
+                or server.approval.take()[0] is not None):
+            late.append("%s: %s" % (op, said[:70]))
+        revit = Revit(True, front=MINE)
+        said = ask(revit, tool, *given)
+        waiting = server.approval.take()[0]
+        if (revit.acted_in != MINE["documentPath"] or "Tower" not in said
+                or waiting != ("yes-1" if op == "preview_move" else None)):
+            front.append("%s: %s" % (op, said[:70]))
+        pin(None)
+        revit = Revit(True)
+        ask(revit, tool, *given)
+        if (named(revit.asked[0][1]) != (None, None) or revit.asked[0][1].get("expectProject")
+                or revit.acted_in != OTHER["documentPath"]
+                or server.pinned.document_path != OTHER["documentPath"]):
+            pinless.append(op)
+        # AN ADD-IN OF 0.5.0 acts first. The chat says so, as before, and leaves
+        # no move to approve.
+        pin()
+        server.approval.clear()
+        revit = Revit(False)
+        said = ask(revit, tool, *given)
+        if (revit.acted_in != OTHER["documentPath"] or server.approval.take()[0] is not None
+                or not any(word in said for word in ("before it could tell", "Reset the temporary",
+                                                     "No move has been sent"))):
+            old.append("%s: %s" % (op, said[:70]))
+        # CLOSED, or saved by hand under a new name: refused, and asked once only.
+        pin(dict(MINE, creationGuid="own-id"))
+        revit = Revit(True, opened=(OTHER,))
+        said = ask(revit, tool, *given)
+        if len(revit.asked) != 1 or revit.acted_in is not None or "No open model" not in said:
+            closed.append("%s: %s" % (op, said[:70]))
+    server.approval.clear()
+    check(not late, "with another file in front nothing is done there, and nothing waits for a yes - "
+                    "not: %s" % ("; ".join(late) or "none"))
+    check(not front, "with the chat's own model in front each is done as before - not: %s"
+          % ("; ".join(front) or "none"))
+    check(not pinless, "with no pin yet nothing is named and the model in front answers - not: %s"
+          % (", ".join(pinless) or "none"))
+    check(not old, "an add-in of 0.5.0 acts first, and the chat still says so - not: %s"
+          % ("; ".join(old) or "none"))
+    check(not closed, "the chat's model closed is refused, and never asked again - not: %s"
+          % ("; ".join(closed) or "none"))
 
     print("\n3. a closed model is refused, and never answered from the one in front")
     pin()
@@ -400,8 +473,43 @@ def the_addin():
           and "if (notInFront != null) return notInFront;" in select,
           "Select by Category refuses before a category is looked up and before the selection "
           "is touched")
+    # ISOLATE, HIDE, RESET AND THE MOVE (row 5b-2395).
+    temporary, write = code("RevitTemporaryView.cs"), code("RevitWrite.cs")
+    active = body(temporary, "private static string ActiveView(")
+    guard = active.find("RevitPinnedModel.NotInFront(app, request, ")
+    check(0 <= guard < active.find("RevitPinnedModel.OtherProject(app, doc, request, ")
+          < active.find("doc.ActiveView")
+          and "HeronPicture.BehindView(" in active and "ProjectKey(doc) !=" not in active,
+          "isolate, hide and reset refuse before the view is read, by the shared rule and no "
+          "second copy")
+    unasked = []
+    for start, act in (("private static string Apply(", "Within("),
+                       ("public static string Reset(", "Within(")):
+        text = body(temporary, start)
+        if not 0 <= text.find("ActiveView(app, request, ") < text.find(act):
+            unasked.append(start)
+    routed = [op for op in ("isolate_temporary", "hide_temporary", "reset_temporary")
+              if re.search(r'case "%s":\s*return RevitTemporaryView\.\w+\(app,[^;]*\brequest\);' % op,
+                           operations) is None]
+    check(not unasked and not routed, "each of the three asks it first, with the request that names "
+          "the model - not: %s" % (", ".join(unasked + routed) or "none"))
+    preview = body(write, "private static string PreviewMove(")
+    guard = preview.find('RevitPinnedModel.NotInFront(app, request, "moved", HeronPicture.BehindMove)')
+    check(0 <= guard < preview.find("PinnedDocument(app, out doc)")
+          < preview.find('RevitPinnedModel.OtherProject(app, doc, request, "moved")')
+          < preview.find("ScopeOf(") < preview.find("_pending = preview"),
+          "the preview of a move refuses before anything is counted or remembered")
+    apply = body(write, "private static string ExecuteMove(")
+    kept = apply.find("!SamePath(PathOf(doc), preview.DocumentPath)")
+    twin = apply.find("RevitPinnedModel.NotInFront(app, previewed, ")
+    check(re.search(r'previewed = Json\.Obj\(Json\.Str\("document", preview\.DocumentTitle\),\s*'
+                    r'Json\.Str\("documentPath", preview\.DocumentPath\)\)', apply)
+          and 0 <= kept < twin < apply.find("new TransactionGroup("),
+          "and a yes is held to the model that was previewed, by its name too: two never saved have "
+          "no file to tell them apart")
     check(not re.search(r"OpenAndActivateDocument|RequestViewChange|\.ActiveView\s*=",
-                        select + shared), "and nothing here switches a window")
+                        select + shared + active + preview + apply),
+          "and nothing here switches a window")
 
     said = [name for name in ("Views", "Levels", "Phases")
             if "RevitPinnedModel.ViewInFront(app, doc)" not in code("Revit%s.cs" % name)

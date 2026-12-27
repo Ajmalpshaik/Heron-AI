@@ -120,6 +120,7 @@ of it is a finding, very likely a card's words you changed:
 ```bash
 for t in tests/test_*.py; do python "$t" >/dev/null 2>&1; [ $? -eq 3 ] && echo "waiting $t"; done
 python brain/heron_unit_test.py     # the sweep CI runs: every suite WAITING here, and why
+                                    # not on a Windows PC with Revit open: a chat there sees the test host
 ```
 
 **A suite that exits 3 is waiting on a dependency; one that exits 1 is a finding, and probably yours** - say so

@@ -80,9 +80,9 @@ namespace Heron.Revit.Addin
         /// what an earlier isolate left would show something nobody asked for.
         /// </summary>
         public static string Isolate(UIApplication app, string ids, string category,
-                                     string expectProject)
+                                     string request)
         {
-            return Apply(app, ids, category, expectProject, false);
+            return Apply(app, ids, category, request, false);
         }
 
         /// <summary>
@@ -105,9 +105,9 @@ namespace Heron.Revit.Addin
         /// name an older add-in answers unknown_op and nothing is done.
         /// </summary>
         public static string Hide(UIApplication app, string ids, string category,
-                                  string expectProject)
+                                  string request)
         {
-            return Apply(app, ids, category, expectProject, true);
+            return Apply(app, ids, category, request, true);
         }
 
         /// <summary>
@@ -115,7 +115,7 @@ namespace Heron.Revit.Addin
         /// and the words; every check before it is the same for both.
         /// </summary>
         private static string Apply(UIApplication app, string ids, string category,
-                                    string expectProject, bool hide)
+                                    string request, bool hide)
         {
             var typedIds = (ids ?? "").Trim();
             var words = (category ?? "").Trim();
@@ -143,7 +143,7 @@ namespace Heron.Revit.Addin
 
             Document doc;
             View view;
-            var refusal = ActiveView(app, expectProject, done, out doc, out view);
+            var refusal = ActiveView(app, request, done, out doc, out view);
             if (refusal != null) return refusal;
 
             var wanted = new List<ElementId>();
@@ -380,11 +380,11 @@ namespace Heron.Revit.Addin
         /// for it: there is nothing to end, and an undo entry for nothing is
         /// noise in somebody's undo list.
         /// </summary>
-        public static string Reset(UIApplication app, string expectProject)
+        public static string Reset(UIApplication app, string request)
         {
             Document doc;
             View view;
-            var refusal = ActiveView(app, expectProject, "reset", out doc, out view);
+            var refusal = ActiveView(app, request, "reset", out doc, out view);
             if (refusal != null) return refusal;
 
             var wasOn = view.IsTemporaryHideIsolateActive();
@@ -428,14 +428,21 @@ namespace Heron.Revit.Addin
         ///
         /// GOLDEN RULE 20 BEFORE THE TRANSACTION, the guard SelectByCategory
         /// carries and for its reason: a refusal that arrives after the act is
-        /// a description, not a guard. `expectProject` empty means "do not
-        /// check" - a first request has nothing to compare against.
+        /// a description, not a guard. BY THE MODEL THE CHAT NAMES, since row
+        /// 5b-2395: the project id alone is the template's, so with two jobs of
+        /// one template open the elements went from view in the other one. A
+        /// request that names none - a chat's first, or an older chat's - gets
+        /// the model in front, with only that id to compare, as before.
         /// </summary>
-        private static string ActiveView(UIApplication app, string expectProject, string notDone,
+        private static string ActiveView(UIApplication app, string request, string notDone,
                                          out Document doc, out View view)
         {
             doc = null;
             view = null;
+
+            var notInFront = RevitPinnedModel.NotInFront(app, request, notDone,
+                (pinned, front) => HeronPicture.BehindView(pinned, front, notDone));
+            if (notInFront != null) return notInFront;
 
             var uiDoc = app == null ? null : app.ActiveUIDocument;
             doc = uiDoc == null ? null : uiDoc.Document;
@@ -445,13 +452,8 @@ namespace Heron.Revit.Addin
                     "No model is open in Revit. Open one and ask again.");
             }
 
-            if (!string.IsNullOrEmpty(expectProject) && RevitOperations.ProjectKey(doc) != expectProject)
-            {
-                return Json.Error("wrong_document",
-                    "This chat has been working on another model, and the one in front of Revit "
-                    + "now is \"" + doc.Title + "\". NOTHING was " + notDone + ". Say so "
-                    + "explicitly if you meant to change model.");
-            }
+            var otherProject = RevitPinnedModel.OtherProject(app, doc, request, notDone);
+            if (otherProject != null) return otherProject;
 
             view = doc.ActiveView;
             if (view == null)

@@ -257,6 +257,21 @@ namespace Heron.Picture.TestHost
             Check(message.Contains("another file of the same name is in front")
                   && message.Contains("Bring the other \"Tower\" to the front"),
                   "and of two files of one name, it says the other one");
+            foreach (var done in new[] { "isolated", "hidden", "reset" })
+            {
+                message = HeronPicture.BehindView("Tower", "Annexe", done);
+                Check(message.Contains("NOTHING was " + done) && message.Contains("\"Annexe\"")
+                      && message.Contains("Bring \"Tower\" to the front")
+                      && !message.Contains("selected"),
+                      "a view behind another model is refused in its own words: " + done);
+            }
+            message = HeronPicture.BehindMove("Tower", "Annexe");
+            Check(message.Contains("NOTHING was moved") && message.Contains("nothing to approve")
+                  && message.Contains("Bring \"Tower\" to the front"),
+                  "and so is a move, with nothing left to say yes to");
+            Check(HeronPicture.BehindMove("Tower", "Tower").Contains("Bring the other \"Tower\"")
+                  && HeronPicture.BehindView("Tower", "Tower", "reset").Contains("Bring the other \"Tower\""),
+                  "both say the other one, of two files of one name");
             Check(HeronPicture.Refusal("Old", @"C:\gone\Old.rvt", open, "Tower", "read", null,
                                        out found, out message) == "no_such_document"
                   && message.Contains(@"C:\gone\Old.rvt") && message.Contains(family.Title)
