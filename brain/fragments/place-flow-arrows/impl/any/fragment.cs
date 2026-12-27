@@ -8,8 +8,9 @@
 //
 // A duct's location curve runs whichever way somebody drew it. The connectors
 // know: one is an inlet and one an outlet, and the arrow runs from the first
-// to the second. Using the curve puts half a drawing's arrows backwards with
-// nothing to warn anybody - and once printed, an arrow is read as fact.
+// to the second; one end that knows and carries a flow is enough (version 4).
+// Using the curve puts half a drawing's arrows backwards with nothing to warn
+// anybody - and once printed, an arrow is read as fact.
 //
 // A RUN THAT WILL NOT SAY GETS NOTHING.
 //
@@ -84,7 +85,7 @@ else if (spacing <= 0)
 
 if (refused.Length == 0)
 {
-    int notARun = 0;
+    int notARun = 0, endsDisagree = 0, oneEndOnly = 0;
     foreach (var element in elements)
     {
         if (element == null) continue;
@@ -95,6 +96,13 @@ if (refused.Length == 0)
 
         // Which way the flow goes, from the connectors.
         XYZ from = null, to = null;
+        var ends = new List<XYZ>();
+        var endFlows = new List<double>();
+        int waysIn = 0, waysOut = 0, knownEnd = -1;
+        // The branches off its side: how much they take out and bring in, and
+        // whether every one of them says which.
+        double branchesOut = 0, branchesIn = 0;
+        bool branchesSay = true;
         ConnectorManager manager = null;
         var curve = element as MEPCurve;
         if (curve != null) { try { manager = curve.ConnectorManager; } catch { } }
@@ -108,15 +116,59 @@ if (refused.Length == 0)
                 foreach (Connector connector in set)
                 {
                     if (connector == null) continue;
+                    // The run's own ends give the way, never a branch off its side.
+                    bool isEnd = false;
+                    try { isEnd = connector.ConnectorType == ConnectorType.End; } catch { }
+                    if (isEnd)
+                    {
+                        try { ends.Add(connector.Origin); endFlows.Add(0); } catch { continue; }
+                    }
+                    bool goesIn = false, goesOut = false;
                     try
                     {
-                        // The run's own ends, not a branch off its side.
-                        if (connector.ConnectorType != ConnectorType.End) continue;
-                        if (connector.Direction == FlowDirectionType.In) from = connector.Origin;
-                        else if (connector.Direction == FlowDirectionType.Out) to = connector.Origin;
+                        goesIn = connector.Direction == FlowDirectionType.In;
+                        goesOut = connector.Direction == FlowDirectionType.Out;
                     }
                     catch { }
+                    double amount = 0;
+                    try { amount = Math.Abs(connector.Flow); } catch { }
+                    if (isEnd)
+                    {
+                        endFlows[endFlows.Count - 1] = amount;
+                        if (goesIn) { from = connector.Origin; waysIn++; knownEnd = ends.Count - 1; }
+                        if (goesOut) { to = connector.Origin; waysOut++; knownEnd = ends.Count - 1; }
+                    }
+                    else if (goesIn) branchesIn += amount;
+                    else if (goesOut) branchesOut += amount;
+                    else branchesSay = false;
                 }
+            }
+        }
+
+        if (waysIn > 1 || waysOut > 1) { endsDisagree++; noDirection.Add(element.Id); continue; }
+
+        // VERSION 4 (2026-12-27, row 5b-2487): ONE END THAT KNOWS IS ENOUGH. What
+        // comes in at one end goes out at the other, so an end that carries a flow
+        // and says In or Out gives the way, though the other end is open or says
+        // nothing. With branches between, it holds only while they take no more
+        // than came in (or, the other way about, bring no more than goes out) - past
+        // that the far end is feeding too, and an arrow would be a guess.
+        if (waysIn + waysOut == 1)
+        {
+            double flowing = endFlows[knownEnd];
+            bool enough = waysIn == 1
+                ? branchesIn == 0 && branchesOut <= flowing * 1.001
+                : branchesOut == 0 && branchesIn <= flowing * 1.001;
+            if (ends.Count == 2 && flowing > 1e-9 && branchesSay && enough)
+            {
+                if (waysIn == 1) to = ends[1 - knownEnd];
+                else from = ends[1 - knownEnd];
+            }
+            else if (flowing > 1e-9)
+            {
+                oneEndOnly++;
+                noDirection.Add(element.Id);
+                continue;
             }
         }
 
@@ -187,8 +239,15 @@ if (refused.Length == 0)
     }
     if (notARun > 0)
         findings.Add(notARun + " element(s) are not a straight duct, pipe, conduit or tray, so they take no flow arrow.");
-    if (noDirection.Count > notARun)
-        findings.Add((noDirection.Count - notARun) + " straight run(s) have no flow direction in Revit, so no arrow was "
+    if (endsDisagree > 0)
+        findings.Add(endsDisagree + " straight run(s) have both ends saying In, or both saying Out, so the flow meets or parts "
+            + "inside them and no arrow was drawn. The ids are in noDirection.");
+    if (oneEndOnly > 0)
+        findings.Add(oneEndOnly + " straight run(s) know the way at one end only, and the branches between do not settle the "
+            + "other, so no arrow was drawn. The ids are in noDirection.");
+    int noFlowKnown = noDirection.Count - notARun - endsDisagree - oneEndOnly;
+    if (noFlowKnown > 0)
+        findings.Add(noFlowKnown + " straight run(s) have no flow direction in Revit, so no arrow was "
             + "drawn - which way it points would be a guess. Revit knows it once the run is connected, in one system, to "
             + "the terminals or equipment that give and take the flow. The ids are in noDirection.");
     if (tooVertical.Count > 0)

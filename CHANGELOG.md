@@ -91,7 +91,8 @@ Each is DRAFT and says so when it runs. What ran and what is owed is [Group UO](
 - **Report View Filters** over every view in brief no longer counts what each filter catches, and counting stops after 20 seconds
   (#2195).
 - **Place Hosted Family**, **Place Accessory on Run**, **Place Flow Arrows**, **Place Reinforcement Symbols** and **Place Span Direction
-  Symbols** change nothing when they place nothing. Flow Arrows says why a run took no arrow.
+  Symbols** change nothing when they place nothing. Flow Arrows says why a run took no arrow,
+  and one end that knows the flow direction is enough.
 
 ### Create Similar and two rebar tools, 27 December 2026 (only partly run in Revit)
 

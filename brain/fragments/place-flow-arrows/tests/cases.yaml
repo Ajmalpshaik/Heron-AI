@@ -26,7 +26,20 @@ positive:
   - given: a supply duct with three branches taken off its side, in a plan
     expect: every arrow along the duct's own line, none turned towards a branch
 
+  # VERSION 4 (2026-12-27, row 5b-2487). NOT RUN.
+  - given: a duct with a flow whose one end says In and whose other end is open
+    expect: arrows from the end that says In towards the open one. Version 3 left it alone
+  - given: a return duct, one end Out at 700 CFM, the other capped, its branches bringing 700 CFM in
+    expect: arrows towards the end that says Out
+
 negative:
+  # VERSION 4 (2026-12-27, row 5b-2487). NOT RUN.
+  - given: a duct whose two ends both say In, with a branch between them
+    expect: its id in `noDirection`, no arrow, and a finding that both ends say the same
+  - given: a duct where one end says In and its branches take out more than comes in there
+    expect: its id in `noDirection`, no arrow, and a finding that one end only is known
+  - given: a duct with no flow, one end saying In
+    expect: its id in `noDirection` and no arrow
   # VERSION 3 (row 5b-2486). NOT RUN.
   - given: an arrow type never used in the project, and elements that are all walls
     expect: >

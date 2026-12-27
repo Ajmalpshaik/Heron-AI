@@ -16,8 +16,13 @@ capability: PLACE_FLOW_ARROWS
 # Revit.
 # VERSION 3 (2026-12-27, row 5b-2486): the arrow type is activated only when a
 # run is found that takes an arrow, so a call that places none changes nothing,
-# and `findings` (new) says why an element took none. An arrow placed: NOT RUN.
-version: 3
+# and `findings` (new) says why an element took none. Run on Revit 2024 the same
+# day (Group UO, UO7); not a proof.
+# VERSION 4 (2026-12-27, row 5b-2487): a run where ONE end carries a flow and says
+# In or Out takes its arrows, though the other end is open or says nothing;
+# version 3 wanted both. Branches off its side must not take more than came in.
+# Both ends saying In, or both Out, is its own finding. NOT RUN in Revit.
+version: 4
 source: OFFICIAL
 risk: MODIFY
 
@@ -31,6 +36,8 @@ purpose: >
   and the arrow points from the first toward the second. Drawing along the
   curve instead puts half the arrows on a drawing backwards, with nothing to
   warn anybody, and a backwards arrow on an issued drawing is read as fact.
+  One end that knows, and carries a flow, is enough: what comes in at one end
+  goes out at the other.
 
   **A RUN WHOSE CONNECTORS DO NOT SAY IS LEFT ALONE.** Plenty of ductwork is
   modelled without a system, and its connectors carry no direction at all.
@@ -102,7 +109,8 @@ contract:
       type: string
     - name: findings
       # VERSION 3. One sentence for each kind of element that took no arrow -
-      # not a run, no flow direction, straight at the reader - and what to do.
+      # not a run, no flow direction, both ends the same way (VERSION 4), one end
+      # only (VERSION 4), straight at the reader - and what to do.
       role: accounting
       type: IList<string>
 

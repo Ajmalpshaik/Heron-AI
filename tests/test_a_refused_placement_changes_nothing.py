@@ -97,6 +97,18 @@ for slug, last_check, places in [
         check(text.count("arrow.Activate();") == 1 and in_order(text, last_check, "arrow.Activate();", places),
               slug + ": after the runs that take no arrow, before the arrow")
 check("straightrun(s)havenoflowdirection" in code("place-flow-arrows"), "place-flow-arrows: a run with no flow direction is said in words")
+
+print("place-flow-arrows, one end that knows (5b-2487)")
+text = code("place-flow-arrows")
+check("if(waysIn+waysOut==1)" in text
+      and in_order(text, "if(waysIn==1)to=ends[1-knownEnd];", "elsefrom=ends[1-knownEnd];", "NewFamilyInstance("),
+      "one end that says In or Out gives the way to the other end")
+check("ends.Count==2&&flowing>1e-9&&branchesSay&&enough" in text,
+      "only where it carries a flow, and the branches between agree")
+check(in_order(text, "if(isEnd){endFlows[endFlows.Count-1]=amount;", "elseif(goesIn)branchesIn+=amount;"),
+      "a branch off the side never gives the way")
+check(in_order(text, "if(waysIn>1||waysOut>1){endsDisagree++;noDirection.Add(element.Id);continue;}", "arrow.Activate();")
+      and "bothendssayingIn,orbothsayingOut" in text, "both ends the same: no arrow, and said as its own reason")
 text = code("place-accessory-on-run")
 ready = "if(!accessorySymbol.IsActive){accessorySymbol.Activate();doc.Regenerate();}"
 check(text.count("accessorySymbol.Activate();") == 2
