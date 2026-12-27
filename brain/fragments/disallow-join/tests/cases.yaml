@@ -55,6 +55,12 @@ negative:
       group and the group's id, never that it is pinned. Whether Revit refuses is
       NOT KNOWN until run. WRITE DOWN which
 
+  - given: VERSION 5 (row 5b-2571) - one floor and nothing else
+    expect: >
+      changed 0, its id in `unsupported` and in `refused`, `refusedWhy` saying it is
+      neither a wall nor structural framing, and the outcome line REFUSED. Version 4
+      read NOTHING CHANGED. NOT RUN (Group UU)
+
 second_route:
   - >
     right-click the wall end in Revit and read whether Disallow Join is ticked,

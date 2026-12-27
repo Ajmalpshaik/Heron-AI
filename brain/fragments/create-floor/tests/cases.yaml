@@ -85,6 +85,11 @@ positive:
       findings word for word - no structural sentence
 
 negative:
+  # VERSION 7, added 2026-12-28 (row 5b-2571). NOT RUN (Group UU).
+  - given: version 7 - four boundary points, one of them two numbers and not three
+    expect: >
+      created the invalid id, no new floor, `problem` naming the point, and the
+      outcome line REFUSED. Version 6 read NOTHING CHANGED
   # VERSION 5, added 2026-12-03 (row 5b-1529). NOT RUN (Group RV, RV2).
   - given: >
       version 5 - the same rectangle with a roof type ("Basic Roof: Generic -

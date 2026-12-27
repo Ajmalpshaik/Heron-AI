@@ -245,3 +245,13 @@ if (refused == null && handed > 0 && schedulesSeen == 0)
         + "category 'Schedule Graphics'",
         handed);
 }
+
+// VERSION 3 (row 5b-2571): a column no schedule has, or one still in use, gave its
+// reason in a list, and with nothing taken out or hidden that is the whole answer.
+if (refused == null && removed == 0 && hidden == 0 && notPresent.Count + refusedInUse.Count > 0)
+{
+    refused = "NOTHING WAS CHANGED. "
+        + (notPresent.Count == 0 ? "" : "No such column: " + string.Join("; ", notPresent) + ". "
+            + "`presentFields` lists the ones there are. ")
+        + string.Join(" ", refusedInUse);
+}

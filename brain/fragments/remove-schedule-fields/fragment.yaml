@@ -16,7 +16,10 @@ capability: REMOVE_SCHEDULE_FIELDS
 # everything, while the answer said refused. Each column is one step now,
 # taken back whole, and rulesRemoved counts a rule only once its column is
 # gone. A schedule given twice is done once.
-version: 2
+# VERSION 3 (2026-12-28, FRAGMENT-ISSUES row 5b-2571): with nothing taken out or
+# hidden, a column the schedule has not got, or one still in use, is in `refused`
+# too, so the answer reads REFUSED. It read NOTHING CHANGED. NOT RUN in Revit.
+version: 3
 source: OFFICIAL
 risk: MODIFY
 

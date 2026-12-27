@@ -68,3 +68,10 @@ negative_version_2:
       removed 0, rulesRemoved 0, refusedInUse giving Revit's words and the
       rules left with it, and the filter STILL on the Filter tab. Version 1
       took the filter away and answered refused
+
+# VERSION 3 (row 5b-2571). NOT RUN in Revit (Group UU).
+negative_version_3:
+  - given: one schedule, and one column name it has not got
+    expect: >
+      removed 0, hidden 0, the name in notPresent and in `refused`, and the
+      outcome line REFUSED. Version 2 read NOTHING CHANGED
