@@ -104,7 +104,44 @@ foreach (var w in unknownWords)
 var lines = new List<string>();
 var config = FabricationConfiguration.GetFabricationConfiguration(doc);
 
-if (config == null)
+// VERSION 3 (2026-12-27): A PROJECT WITH NONE CHOSEN STILL HANDS BACK A
+// CONFIGURATION, seen in Revit 2024 - and reading that one throws "No
+// configuration loaded yet." Which call threw was not seen, so all of them are
+// asked here first. A throw counts as none to read only when Revit also says
+// there is no valid one, asked as LOAD_FABRICATION_SERVICES asks it; with a
+// valid one it is still a fault.
+FabricationConfigurationInfo info = null;
+var noneChosen = config == null;
+var valid = config != null && config.HasValidConfiguration();
+if (config != null)
+{
+    try
+    {
+        info = config.GetFabricationConfigurationInfo();
+        config.GetProfile();
+        config.GetAllLoadedServices();
+        config.GetAllServices();
+        config.GetAllUsedServices();
+    }
+    catch (Exception)
+    {
+        if (valid) throw;
+        noneChosen = true;
+    }
+    if (!valid && (info == null || string.IsNullOrEmpty(info.Name))) noneChosen = true;
+}
+
+if (noneChosen && info != null && !string.IsNullOrEmpty(info.Name))
+{
+    // One is named, but nothing of it can be read.
+    configurationName = info.Name;
+    report = "Revit says the fabrication configuration " + quoted(info.Name) + " is not valid, and its services could not be "
+           + "read - reload it, or choose another, in Systems > Fabrication > MEP Fabrication Settings";
+    findings.Add(report);
+    foreach (var e in picked)
+        notFabrication.Add(named(e) + ": not read - the fabrication configuration of this model is not valid");
+}
+else if (noneChosen)
 {
     report = "This model has no fabrication configuration - one is chosen in Systems > Fabrication > MEP "
            + "Fabrication Settings. Without one there are no fabrication services or parts to read";
@@ -115,9 +152,8 @@ if (config == null)
 else
 {
     // ---- Configuration -----------------------------------------------------
-    var info = config.GetFabricationConfigurationInfo();
     configurationName = info == null ? "" : info.Name ?? "";
-    if (!config.HasValidConfiguration())
+    if (!valid)
         findings.Add("Revit says the fabrication configuration " + quoted(configurationName)
                    + " is not valid - reload it in MEP Fabrication Settings before relying on it");
     if (wantConfiguration && info != null)

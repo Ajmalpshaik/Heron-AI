@@ -1,0 +1,108 @@
+heron-agent: HERON-REVIT-PAR-011
+heron-step: 17
+heron-status: DRAFT
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-PAR-039
+semantic-identity: "set another shared parameter file as the one in use, and leave it set"
+kind: action
+domain: revit.parameters
+capability: SET_SHARED_PARAMETER_FILE
+version: 1
+source: OFFICIAL
+risk: ADMIN
+
+# WHY IT EXISTS - a comment, not `purpose`, because `purpose` is searched.
+# Issue #2163, 2026-12-21: a modeller asked Heron to point Revit at another
+# shared parameter file and it was done by hand in Manage > Shared Parameters.
+#
+# WRITTEN NEW, NOT WIDENED - the near cards read first:
+#   REPORT_SHARED_PARAMETER_FILE   PROVEN, READ. A card cannot be a read and a
+#                                  change of a setting at once.
+#   ADD_PROJECT_PARAMETER          sets the path for its own run and puts the
+#                                  old one back; that is what makes it safe.
+#   TRANSFER_PROJECT_PARAMETERS_BETWEEN_DOCUMENTS   the same.
+#
+# ADMIN, NOT MODIFY. Nothing in the model changes, so there is nothing for Undo,
+# the Keep box or a dry run to take back: it is behind the owner's Admin switch
+# as a new family file is, and declares noGroupOpen (D-192) for the same reason.
+purpose: >
+  Changes the shared parameter file setting and leaves it changed. The new one
+  has to exist and be of that kind; anything else is refused with the setting
+  as it was. Says the old and the new. It is an application setting and not the
+  model's, so Undo does not take it back and it holds for every project and
+  family open.
+
+contract:
+  needs:
+    # D-192: it changes nothing in the model it is aimed at, so it runs with no
+    # transaction group open there and Heron counts that model before and after.
+    - name: noGroupOpen
+      type: bool
+    - name: doc
+      type: Document
+    # The full path from the drive or the server on -
+    # C:\Standards\Shared Parameters.txt. Never invented: ask the modeller.
+    # To put an old file back, give the old path the last reply named.
+    - name: sharedParameterFile
+      type: string
+      source: request
+  provides:
+    - name: newFile
+      # The path Revit holds now, read back from it after the change. It is
+      # filled on every run, so it is marked as what Revit HOLDS: a refusal
+      # then reads REFUSED, not KEPT (seen in Revit 2024, 2026-12-27).
+      role: result
+      type: string
+      state: true
+    - name: changed
+      # False when Revit was already on this file - said, never passed off as
+      # a change.
+      role: result
+      type: bool
+    - name: oldFile
+      # The path Revit held before. Empty when none was set (D-52).
+      role: accounting
+      type: string
+    - name: groupCount
+      # Groups and parameters in the new file as Revit opened it - to see at a
+      # glance that it is the right file (D-52).
+      role: accounting
+      type: int
+    - name: parameterCount
+      role: accounting
+      type: int
+    - name: refused
+      # Why the setting is as it was, in the modeller's words. Null when it ran.
+      # `refusal` so the reply prints it every time (D-52, row 5b-1505).
+      role: refusal
+      type: string
+    - name: findings
+      type: IList<string>
+
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. Application.SharedParametersFilename and
+  Application.OpenSharedParameterFile() read the same in the API documents of
+  2020 and 2027. ONLY THE REFUSALS WERE SEEN IN REVIT, on 2024 on 2026-12-27:
+  no file has been set yet (D-30), and whether Revit still holds the path after
+  it is closed and opened again is not known.
+
+# ROUTING.
+#
+#   "set the shared parameter file path"             -> here
+#   "which shared parameter file is Revit using"     -> REPORT_SHARED_PARAMETER_FILE
+#   "add a project parameter from the shared file"   -> ADD_PROJECT_PARAMETER
+#
+# These sentences were written by the agent that made the card on 2026-12-27,
+# but for the first, which is issue #2163's.
+utterances:
+  - set the shared parameter file path
+  - point Revit at another shared parameter file
+  - change to another shared parameter file
+  - use this shared parameter file from now on
+  - switch the shared parameters file to another one
