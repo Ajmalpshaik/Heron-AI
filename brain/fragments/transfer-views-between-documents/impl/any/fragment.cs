@@ -321,10 +321,8 @@ else
         "Not copied, because Revit keeps them for the view itself or they point at another view: " + counted(leftOut) + ".";
     // ---- SAME IN BOTH CARDS: end
 
-    ElementId shownBefore = null;
-    try { if (doc.ActiveView != null) shownBefore = doc.ActiveView.Id; } catch { }
-    var madeHere = new HashSet<ElementId>();
-
+    // REVIT OPENS A DRAFTING VIEW IT COPIED, once the change is kept (seen on
+    // Revit 2024), so the view in front cannot be read here.
     foreach (var view in wanted)
     {
         string name = "";
@@ -389,7 +387,6 @@ else
 
         moving.Commit();
         settle();
-        madeHere.Add(landed.Id);
 
         // THE NAME IT HAS HERE. Revit never overwrites a view: a name already
         // used gets a number, and the copy is a second one.
@@ -451,11 +448,4 @@ else
     }
 
     if (leftOut.Count > 0) findings.Add(leftBehind());
-    try
-    {
-        var shown = doc.ActiveView;
-        if (shown != null && shown.Id != shownBefore && madeHere.Contains(shown.Id))
-            findings.Add("Revit now shows '" + shown.Name + "'.");
-    }
-    catch { }
 }

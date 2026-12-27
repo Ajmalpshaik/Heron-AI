@@ -78,7 +78,8 @@ purpose: >
   the view, takes the copy back with both counts said; fewer after the second
   copy is named in `weakened`. Reference planes are counted as new ones in the
   project, because a view just copied does not show them. Only
-  what the source view SHOWS is copied: what is hidden in it is not. An error
+  what the source view SHOWS is copied: what is hidden in it is not. Revit
+  opens a drafting view it copied (seen on Revit 2024). An error
   Revit raises when the change is kept takes the whole transfer back.
 
   **A VIEW TEMPLATE'S VALUE IS THE FILTERS IT CARRIES, and those are separate

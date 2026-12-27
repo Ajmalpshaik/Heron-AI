@@ -2106,3 +2106,7 @@ Step 6 is finished, and not before. At that point:
 ## Group UJ - Create Similar and the two rebar tools of 2026-12-27 - PARTLY RUN ON REVIT 2024 (2026-12-27)
 
 **Its own file:** [`needs-checking/group-uj.md`](needs-checking/group-uj.md)
+
+## Group UL - drafting views and legends copied from another project or a file, once and whole - PARTLY RUN ON REVIT 2024 (2026-12-27)
+
+**Its own file:** [`needs-checking/group-ul.md`](needs-checking/group-ul.md)

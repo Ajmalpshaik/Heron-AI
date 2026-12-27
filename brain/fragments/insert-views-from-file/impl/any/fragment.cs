@@ -178,7 +178,8 @@ try
             if (byName.TryGetValue(name, out view)) found.Add(view);
             else if (otherKind.TryGetValue(name, out kind))
                 notFound.Add(name + " (a " + kind + " view, not a drafting view or legend)");
-            else notFound.Add(name + " (no view of that name in the file)");
+            else notFound.Add(name + " (no view of that name in the file"
+                + (name.Contains(",") ? "; between two names goes \";\", not a comma)" : ")"));
         }
         if (found.Count == 0)
             refused = "None of the " + wanted.Count + " view(s) named is a drafting view or legend in \"" + source.Title + "\". "
@@ -400,9 +401,8 @@ try
             var present = element as View;
             try { if (present != null && !present.IsTemplate) namesHere.Add(present.ViewType + "/" + present.Name); } catch { }
         }
-        ElementId shownBefore = null;
-        try { if (doc.ActiveView != null) shownBefore = doc.ActiveView.Id; } catch { }
-
+        // REVIT OPENS A DRAFTING VIEW IT COPIED, once the change is kept (seen
+        // on Revit 2024), so the view in front cannot be read here.
         foreach (var view in found)
         {
             var name = view.Name;
@@ -461,14 +461,6 @@ try
                 findings.Add("\"" + nameHere + "\" holds " + drawnHere + " element(s) for the " + drawnThere
                     + " the file's view holds - look before keeping.");
         }
-
-        try
-        {
-            var shown = doc.ActiveView;
-            if (shown != null && shown.Id != shownBefore && newViews.Contains(shown.Id))
-                findings.Add("Revit now shows '" + shown.Name + "'.");
-        }
-        catch { }
     }
     if (leftOut.Count > 0) findings.Add(leftBehind());
 }

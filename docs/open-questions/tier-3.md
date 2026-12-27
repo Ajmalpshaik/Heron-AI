@@ -2187,3 +2187,18 @@ No option is recommended here: the session that found this was asked to record t
 **Recommended: (a).**
 
 **Nothing is changed until this is answered.**
+
+### 🔵 Q-141 — When a view of the same name is here already, should copying it from another project leave it out? *(asked 2026-12-27)*
+
+**Tracked as GitHub issue [#2384](https://github.com/Ajmalpshaik/Heron-AI/issues/2384) since 2026-12-27** - the owner answers there.
+
+**Where it comes from.** [Row 5b-2442](../fragment-issues/row-5b-2442.md). Revit never overwrites a view: copying *Door Legend* a second time makes *Door Legend2*. `TRANSFER_VIEWS_BETWEEN_DOCUMENTS` and `INSERT_VIEWS_FROM_FILE` do as Revit does, and since 2026-12-27 the reply gives the new name and says that one was here already.
+
+**The question, in a modeller's words: Sent twice by mistake, should the second time copy nothing?**
+
+- **(a)** **Leave it out and say so**, unless you ask for one more copy. The one here is never compared with the other project's: only its name is the same.
+- **(b)** **Copy it again**, with Revit's number after the name, and say so - as today.
+
+**Recommended: (a).** A second copy nobody asked for is left in the Project Browser, and a newer legend from the other project is still one word away.
+
+**Nothing is changed until this is answered.**

@@ -132,7 +132,6 @@ namespace HeronViews.Stand
         public string Title;
         public string PathName = "";
         public Application Application;
-        public View ActiveView;
         public int Closed;
         public bool Close(bool save) { if (save) throw new InvalidOperationException("saved"); Closed++; return true; }
         public bool IsFamilyDocument, IsLinked;
@@ -259,7 +258,6 @@ namespace HeronViews.Stand
                 if (view.Template != null) made.Add(to.Bring(view.Template).Id);
                 var copy = to.Bring(view);
                 to.BringContents(from, view, copy);
-                to.ActiveView = view.ViewType == ViewType.DraftingView ? copy : to.ActiveView;
                 made.Add(copy.Id);
             }
             return made;
@@ -451,6 +449,7 @@ CASES = {
     "file part": case("", "Symbols", file="yes", trouble="part"),
     "file refused": case("", "Two Lines", file="yes", trouble="contents"),
     "file no rebuild": case("", "Two Lines", file="yes", trouble="no rebuild"),
+    "file comma": case("", "Two Lines, Symbols", file="yes"),
     "file into": case("", "Two Lines", file="yes", into="Target"),
     "file into refused": case("", "Two Lines", file="yes", into="Target", trouble="contents"),
 }
@@ -540,8 +539,6 @@ def main():
           "the contents twice: taken back, both counts said - %r" % said["twice"]["clashed"])
     check(said["planes only"]["copied"] == ["Planes Only"] and said["planes only"]["planes"] == 1,
           "a view holding only a reference plane brings that one plane")
-    check("Revit now shows 'Two Lines'." in found("lines") and "Revit now shows" not in found("legends"),
-          "the view Revit moves the screen to is named, and only then")
     check([v["name"] for v in said["template"]["views"] if not v["template"]] == ["With Template"]
           and ("With Template", ["Text Notes"]) in views("template") and "Detail Template" in found("template"),
           "a view that brings its template keeps its contents, is kept, and the template is named")
@@ -597,6 +594,8 @@ def main():
           "from a file: contents Revit refuses leave no empty view, and none is counted")
     check(said["file no rebuild"]["threw"] == "Revit could not rebuild" and said["file no rebuild"]["same"]
           and said["file no rebuild"]["closed"] == 1, "from a file: no rebuild ends the call, the file still closed")
+    check(said["file comma"]["same"] and "between two names goes" in found("file comma"),
+          "from a file: a comma between the names is told that a semicolon goes there")
     check(said["file into"]["inTarget"] == 3 and not said["file into"]["views"] and said["file into"]["elements"] == 2,
           "2D elements into a view here: the two lines beside the one it had, and no new view - %r" % said["file into"]["copied"])
     check(said["file into refused"]["same"] and "its contents were refused" in clashed("file into refused"),

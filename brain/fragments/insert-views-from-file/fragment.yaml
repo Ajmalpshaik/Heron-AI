@@ -71,7 +71,9 @@ purpose: >
   Revit puts a number after a view name already here, and the reply gives the
   name each view got. Every view is counted back against what the file's view
   shows; one that brought a second view, or its contents twice, is taken back
-  and named, and so is one whose contents Revit refuses.
+  and named, and so is one whose contents Revit refuses. With a target view
+  the elements are added to what that view holds already. Revit opens a
+  drafting view it copied (seen on Revit 2024).
 
 contract:
   needs:
