@@ -1,0 +1,139 @@
+heron-agent: HERON-REVIT-DIM-031
+heron-step: 17
+heron-status: DRAFT
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-VIEW-187
+semantic-identity: "place the rebar bending detail of these bars in a view - the bent shape of the bar drawn beside it with its leg lengths"
+kind: action
+domain: revit.annotation
+capability: PLACE_REBAR_BENDING_DETAIL
+version: 1
+source: OFFICIAL
+risk: MODIFY
+
+# WHY IT EXISTS - issue #2227, 2026-12-27. Revit 2024 brought Structure >
+# Reinforcement > Bending Detail, and no card made one: "show the rebar bending
+# detail on this view" reached SET_REBAR_VIEW_STATE.
+#
+# THE NEAREST CARDS, AND WHY THIS IS ITS OWN:
+#   PLACE_MULTI_REBAR_ANNOTATION  (PROVEN) one dimension line and one tag across
+#                                 the bars. It shows spacing and not a shape.
+#   PLACE_REINFORCEMENT_SYMBOLS   (DRAFT) the symbol of an area, a path or a
+#                                 fabric sheet, never of a bar.
+#   SET_REBAR_VIEW_STATE          turns the bars themselves on in a view.
+#   TAG_ELEMENTS_IN_VIEW          a tag, from a loaded tag family.
+# A bending detail is an element of its own with its own Revit call, its own type
+# and one bar it belongs to.
+#
+# WHICH VIEWS. Revit's help (2024, "Rebar Bending Details") says any 2D view that
+# holds the bar, inside or outside the crop: plan, section, elevation. RevitAPI.xml
+# does not say. Others are refused here before anything is made.
+
+purpose: >
+  Places Revit's rebar bending detail for the selected bars in a plan, a section or an
+  elevation: the bent shape of the bar with its leg lengths. REVIT 2024 AND LATER - the
+  API has no bending detail before that.
+
+  A rebar set gets ONE detail, drawn from its first bar or from the one named. Each goes
+  to the right of its bar, clear of the other bending details, or at the point given.
+  One that has a detail in the view already is left alone, unless a bar is named.
+
+  Each one is read back - view, bar, type and place - and one that did not come out
+  right is taken back alone, with its reason. But an error Revit shows when the job is
+  kept takes them all back. It makes no bending detail type: the project's own is used,
+  and named when there are several. Not tested in Revit.
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    # The view, BY NAME. Left out, none is guessed.
+    - name: view
+      type: View
+      source: request
+    # The bars or the bar sets, from the selection.
+    - name: elements
+      type: IList<Element>
+    # The bending detail type, by its name. May be left out when there is only one.
+    - name: detailType
+      type: string
+      source: request
+      optional: true
+      absent: none
+    # Where the MIDDLE of each detail goes, one point for each bar in the order they
+    # were given, in MILLIMETRES. Left out: to the right of each bar.
+    - name: points
+      type: IList<XYZ>
+      source: request
+      optional: true
+      absent: none
+    # Which bar of a set the detail is drawn from, 1 for the first. Left out: the
+    # first one that is there. Naming one adds a second detail to a set that has one.
+    - name: barNumber
+      type: string
+      source: request
+      optional: true
+      absent: none
+    # Turned by this many degrees, against the clock.
+    - name: rotationDegrees
+      type: double
+      source: request
+      optional: true
+      absent: 0
+  provides:
+    - name: placed
+      # The bending details, each read back.
+      role: result
+      type: IList<ElementId>
+    - name: eachBar
+      # One line a detail: the bar, the detail's id and where it stands. A STRING,
+      # because a reply cuts a list to three items.
+      role: accounting
+      type: string
+    - name: leftOut
+      # Each element that got no detail, and why.
+      role: refusal
+      type: string
+    - name: typesLoaded
+      # The bending detail types this model has.
+      role: accounting
+      type: string
+    - name: refused
+      # Why nothing was placed at all. Empty when it ran.
+      role: refusal
+      type: string
+    - name: findings
+      type: IList<string>
+
+# NOT 2020 TO 2023, and not an oversight: RebarBendingDetail came with Revit 2024.
+revit: ["2024", "2025", "2026", "2027"]
+runtime: [net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  ONE #if. `RebarBendingDetail.Create(Document, ElementId, ElementId, int,
+  RebarBendingDetailType, XYZ, double)` is "since 2024" and one signature on 2024 to
+  2027, looked up in RevitAPI.xml and compiled on each. The bars of a detail are
+  `GetHost` on 2024 and 2025 and `GetHosts` from 2026, when one detail may stand for
+  several bars. `RebarBendingDetailType.Create` is not called: 2026 replaced it by two
+  others, and a type is the project's own. NOT MEASURED, and each a Revit check: where
+  the position given to Create is counted from (so the detail is measured and moved),
+  what the sub-element index means for a set, and which views Revit takes.
+
+# ROUTING
+#
+#   "show the rebar bending detail on this
+#    view"                                    -> here
+#   "add bending details for these bars"      -> here
+#   "show the rebar unobscured in this view"  -> SET_REBAR_VIEW_STATE
+#   "add a multi-rebar annotation"            -> PLACE_MULTI_REBAR_ANNOTATION
+#   "add a bar schedule with the shapes"      -> CREATE_SCHEDULE
+#   "place a detail item"                     -> PLACE_DETAIL_COMPONENTS
+
+utterances:
+  - show the rebar bending detail on this view
+  - add bending details for the selected rebar
+  - place a bending detail beside this bar in the section
+  - draw the bent shape of these bars with the leg lengths
