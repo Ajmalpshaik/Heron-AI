@@ -96,6 +96,7 @@ for slug, last_check, places in [
     else:
         check(text.count("arrow.Activate();") == 1 and in_order(text, last_check, "arrow.Activate();", places),
               slug + ": after the runs that take no arrow, before the arrow")
+check("straightrun(s)havenoflowdirection" in code("place-flow-arrows"), "place-flow-arrows: a run with no flow direction is said in words")
 text = code("place-accessory-on-run")
 ready = "if(!accessorySymbol.IsActive){accessorySymbol.Activate();doc.Regenerate();}"
 check(text.count("accessorySymbol.Activate();") == 2
@@ -123,6 +124,8 @@ check(in_order(text, "varstep=newSubTransaction(doc);step.Start();", "FabricShee
                "if(failure!=null||twin.Length>0)step.RollBack();elsestep.Commit();"),
       "a sheet refused after it was made is taken back")
 check("if(regenerating)thrownew" in text, "a model Revit cannot work out again stops the call")
+check("doc.Regenerate();" in text.partition("made=FabricSheet.Create(")[2].partition("made.PlaceInHost(")[0],
+      "the model is worked out again before the new sheet is placed - a host that never held one refuses it otherwise")
 
 print("create-from-room-boundaries (5b-2461)")
 text = code("create-from-room-boundaries")
