@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-DIM-031
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -46,7 +46,12 @@ semantic-identity: "put an area tag on each of these areas in this area plan - R
 kind: action
 domain: revit.annotation
 capability: TAG_AREAS
-version: 1
+# VERSION 2 (2026-12-28, FRAGMENT-ISSUES row 5b-2544) - AN AREA THE PLAN DOES NOT
+# SHOW TAKES NO TAG, and back to DRAFT. One of the plan's own scheme and level,
+# hidden there or cut away, is in `notShown` and said; none shown is refused. A plan
+# that lists no area at all is not read as hiding them, so there every area not
+# hidden by hand is tagged as version 1 did. NOT RUN in Revit.
+version: 2
 source: OFFICIAL
 risk: MODIFY
 
@@ -122,6 +127,11 @@ contract:
       # for (that tag removed again), and areas of another model (D-52).
       role: accounting
       type: IList<ElementId>
+    - name: notShown
+      # Version 2. Areas of this scheme and level the plan does not show, so
+      # given no tag (D-52).
+      role: accounting
+      type: IList<ElementId>
     - name: typesLoaded
       # The area tag types the model has - what to name.
       role: accounting
@@ -132,6 +142,12 @@ contract:
       type: string
     - name: findings
       type: IList<string>
+
+proof-held: >
+  the proof below is version 1's and is kept as the record. Version 2 leaves out
+  an area the plan does not show, so its C# moved. It is DRAFT until two areas, one
+  of them hidden in the plan, are tagged in Revit - FRAGMENT-ISSUES row 5b-2544,
+  issue #2451, NEEDS-CHECKING Group UU (D-30).
 
 proof:
   date: '2026-11-16'

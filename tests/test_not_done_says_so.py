@@ -212,10 +212,48 @@ def a_space_by_the_id_revit_shows():
     version_is("report-sprinkler-layout-spaces", 3)
 
 
+def what_the_view_does_not_show():
+    print("5. What the view does not show takes no mark (row 5b-2544)")
+    shown = "new FilteredElementCollector(doc, view.Id).WhereElementIsNotElementType().ToElementIds()"
+    # (card, version, what the view is asked, where one is left, the first line that makes a mark)
+    for name, least, asked, left, made in (
+            ("tag-material-or-multi-category", 2, shown,
+             "if (!isShown(element)) { notShown.Add(element.Id); continue; }", "IndependentTag.Create("),
+            ("add-spot-elevations", 2, shown,
+             "if (!isShown(element)) { notShown.Add(element.Id); continue; }", "NewSpotElevation("),
+            ("add-spot-coordinates", 2, shown, "if (!isShown(element)) { notShown.Add(element.Id);",
+             "if (!isShown(host)) { notShown.Add(host.Id);"),
+            ("place-stair-tread-numbers", 2, shown.replace("view.Id", "target.Id"),
+             "if (!multistorey && !inView.Contains(run.Id) && (stair == null || !inView.Contains(stair.Id)))"
+             " { notShown.Add(run.Id);", "NumberSystem.Create("),
+            ("place-span-direction-symbols", 3, shown,
+             "if (!inView.Contains(floor.Id)) { notShown.Add(floor.Id);", "SpanDirectionSymbol.Create("),
+            ("tag-areas", 2, "new FilteredElementCollector(doc, view.Id).OfCategory(BuiltInCategory.OST_Areas)",
+             "if (area.IsHidden(view) || (areasInView.Count > 0 && !areasInView.Contains(area.Id)))"
+             " { notShown.Add(area.Id); continue; }", "NewAreaTag(")):
+        text = code(name)
+        check(in_order(text, asked, left, made), "%s: the view is asked once, and one it does not show is left" % name)
+        check("notShown" in [out.get("name") for out in load(name).provides()], "%s: it is held in notShown" % name)
+        listed = "refused" in reply(name)["provides"] and str(reply(name)["provides"].get("refused")).startswith("0 item")
+        why = "None of the 2 element(s) given is shown."
+        check(tight("refused.Add(string.Format(\"None of the" if listed else "refused = \"None of the") in text
+              or tight("refused = string.Format(\"None of the") in text,
+              "%s: none shown is refused in the tool's own words" % name)
+        check(word(name, refused="1 item(s) [%s]" % why if listed else why, notShown="2 item(s) [1, 2]") == "REFUSED",
+              "%s: such a reply reads REFUSED" % name)
+        version_is(name, least)
+    check(in_order(code("add-spot-elevations"), "!element.Document.Equals(doc) || inView.Contains(element.Id)) return true;"),
+          "add-spot-elevations: an element of another model is not judged by this view's ids")
+    for name in ("tag-material-or-multi-category", "tag-areas"):
+        check(in_order(code(name), "notShown.Add(", "tagSymbol.Activate()"),
+              "%s: a refused call does not activate the tag type" % name)
+
+
 no_crop_of_its_own()
 a_no_reads_refused()
 no_phase_of_its_own()
 a_space_by_the_id_revit_shows()
+what_the_view_does_not_show()
 
 print()
 if failures:

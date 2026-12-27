@@ -47,6 +47,12 @@ positive:
       this view" - no second spot stacked on the first
 
 negative:
+  # VERSION 2 (row 5b-2544). NOT RUN.
+  - given: F1 and a floor F2 of Level 2, view "Level 1", the positive's type
+    expect: >
+      placed 1, on F1; F2 in `notShown`, and report "not shown in this view - left
+      alone". F2 alone is REFUSED, "None of the 1 element(s) given is shown". Grids A
+      and 1 with F2 place nothing and are REFUSED the same way
   - given: >
       the text notes of Level 1 instead - SELECT_BY_CATEGORY_NAME with Text
       Notes - with the same plan and the same spot type
