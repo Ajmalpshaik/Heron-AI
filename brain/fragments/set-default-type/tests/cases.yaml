@@ -1,7 +1,11 @@
 # SET_DEFAULT_TYPE - built 2026-12-27, issue #2223. D-30: the negative case is
 # what catches "succeeded and did nothing".
 #
-# NOT RUN: not one case below has been run in a Revit.
+# PARTLY RUN on Revit 2024, 2026-12-27, before the words of version 1 were
+# corrected: the refusals held; the positive cases were ROLLED BACK by the
+# add-in, because Revit counts no element for a default type (row 5b-2413).
+# "changed true" below is what Revit took while it ran. Whether it holds is
+# owed until the add-in can keep such a change.
 #
 # THE ARRANGEMENT: a scratch project from the mechanical template with two round
 # duct types, "Taps" and "Tees", two door types of one loaded family, and two
@@ -38,6 +42,12 @@ negative:
     expect: >
       refused "There is no type called", choices listing the door types, the
       default as it was
+
+  - given: >
+      NOT RUN. typeName = the id of a wall type, category = "Pipes"
+    expect: >
+      refused "The type with the id", naming the wall type and Walls; the
+      defaults as they were
 
   - given: >
       NOT RUN. category = "Doors" alone, nothing selected

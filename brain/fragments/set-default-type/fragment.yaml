@@ -65,10 +65,13 @@ contract:
       absent: none
   provides:
     - name: changed
+      # True when Revit took the new default while this ran. NOT THAT IT HOLDS:
+      # today's add-in rolls it back (row 5b-2413) - the outcome line says.
       role: result
       type: bool
     - name: newDefault
-      # Family: Type and id, as Revit holds it after the change.
+      # Family: Type and id - what the default would become, read from Revit
+      # while this ran.
       role: result
       type: string
     - name: oldDefault
@@ -102,8 +105,12 @@ compatibility-note: >
   One implementation for every release. Document.SetDefaultElementTypeId and
   SetDefaultFamilyTypeId, with their Get and Is...Valid calls, are the same in
   the API documents of 2020 and 2027. The kinds of system type are more in later
-  releases, so they are read from the running Revit and none is named. NOT SEEN
-  IN REVIT: not one case has been run (D-30). Two things to look at there:
+  releases, so they are read from the running Revit and none is named. IT DOES
+  NOT HOLD YET, seen in Revit 2024 on 2026-12-27: Revit takes the new default and
+  counts no element for it, and the add-in rolls back a change Revit counted
+  nothing in (D-160). So the answer says what the default would become, never
+  that it is so (row 5b-2413). The refusals were seen and hold: three types with
+  one name, a name no type has, two walls of different types. Still to look at:
   whether Revit calls one type valid for several kinds, which is refused with
   the places named; and whether picking another type by hand in the Type
   Selector moves the default again.

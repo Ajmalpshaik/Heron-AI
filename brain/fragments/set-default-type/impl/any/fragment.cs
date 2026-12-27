@@ -78,7 +78,11 @@ if (askedType.Length > 0)
         var exact = hits.Where(t => t.Name == askedType || full(t) == askedType).ToList();
         if (exact.Count == 1) hits = exact;
     }
-    if (hits.Count == 1) wanted = hits[0];
+    if (byId.Count == 1 && !inCategory(byId[0]))
+        refused = "The type with the id " + askedType + " is '" + full(byId[0]) + "'"
+            + (byId[0].Category == null ? "" : " in " + byId[0].Category.Name) + ", not in '" + askedCategory
+            + "'. Nothing was changed. Give a type of that category, or leave the category out.";
+    else if (hits.Count == 1) wanted = hits[0];
     else if (hits.Count > 1)
     {
         refused = hits.Count + " types are called '" + askedType + "'. Say which - by Family: Type, by its category, or by id.";
@@ -203,8 +207,16 @@ if (refused == null)
         newDefault = named(place.Item2());
         if (changed)
         {
-            findings.Add("The default for " + defaultKind + " was " + oldDefault + " and is now " + newDefault + ".");
-            findings.Add("Nothing already drawn was changed. Only the next one placed starts with it.");
+            // NEVER "IS NOW". This is written before the job is kept, and it is
+            // not kept today: Revit counts no element for a default type, and
+            // the add-in rolls back a change Revit counted nothing in (D-160,
+            // row 5b-2413, seen in Revit 2024 on 2026-12-27).
+            findings.Add("The default for " + defaultKind + " is " + oldDefault + ". It would become " + newDefault
+                + ", and Revit took that while this ran.");
+            findings.Add("HERON CANNOT KEEP IT YET: Revit counts no element for a default type, so Heron rolls the change back and "
+                + "the default stays " + oldDefault + ", unless the outcome line says KEPT. To set it by hand, start the tool, pick the "
+                + "type in the Type Selector and place one.");
+            findings.Add("Nothing already drawn would change type.");
         }
     }
 }
