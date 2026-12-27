@@ -494,17 +494,26 @@ if (refused == null && !nothingToDo && target != null)
     // formula - a loop through the parameter it sets, a name it cannot find - it
     // is rolled back and Revit's words come back through `refused`, so nothing
     // is kept and the call still ends normally.
+    // VERSION 7: a formula Revit TOOK and could not rebuild the family with is a
+    // throw. Its reference forbids reading the document after that, and the look
+    // into the size tables below is a read.
     var trial = new SubTransaction(doc);
+    var tookIt = false;
     try
     {
         trial.Start();
         setFormula(target, wantedFormula);
+        tookIt = true;
         doc.Regenerate();
         trial.Commit();
     }
     catch (Exception ex)
     {
         try { if (trial.HasStarted() && !trial.HasEnded()) trial.RollBack(); } catch (Exception) { }
+        if (tookIt)
+            throw new InvalidOperationException("Revit took \"" + wantedFormula + "\" on \"" + wantedName + "\" and could not "
+                + "rebuild the family with it: " + ex.Message + " NOTHING from this call was kept. Look at what that "
+                + "parameter drives.");
         refused = "Revit refused the formula \"" + wantedFormula + "\" on \"" + wantedName + "\": "
             + ex.Message + " Names are written bare, spaces and all; a unit may follow a number (60 mm); "
             + "and a formula cannot use the parameter it sets, directly or through another." + aboutLookups()

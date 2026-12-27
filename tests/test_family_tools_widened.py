@@ -345,6 +345,16 @@ def main():
     check(0 < listed.find("took = true;") < listed.find("doc.Regenerate();") < listed.find("if (took)\n") < listed.find("throw new"),
           "#2157: a family Revit could not rebuild stops the whole list, and is not tried again")
 
+    single = code[code.find("setFormula(target, wantedFormula);"):code.find("if (severalAsked)\n")]
+    check(0 < single.find("tookIt = true;") < single.find("doc.Regenerate();") < single.find("if (tookIt)")
+          < single.find("throw new") < single.find("aboutLookups()"),
+          "#2157: so does one formula, before the size tables are looked into")
+    flexed = re.sub(r"//[^\n]*", "", fragment("flex-family"))
+    flexed = flexed[flexed.find("var between = new SubTransaction(doc);"):]
+    check(0 < flexed.find("rebuilding = true;") < flexed.find("doc.Regenerate();") < flexed.find("if (rebuilding)")
+          < flexed.find("throw new") < flexed.find("over = "),
+          "#2216: and a flex, when the family's own values cannot be rebuilt between trials")
+
     code = re.sub(r"//[^\n]*", "", fragment("combine-family-forms"))
     tried = code[code.find("Func<Element, string> triedWith"):code.find("List<Element> leftOut;")]
     check("alone.RollBack();" in tried and "Commit" not in tried,

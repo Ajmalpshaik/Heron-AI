@@ -22,7 +22,7 @@ first; UH17 needs Revit 2020.
 |---|---|---|
 | | *SET_FAMILY_FORMULA version 7* (#2157) | |
 | **UH1** | **Three formulas in one call.** Four length parameters. `parameterName` left out, `formula=` a list of three, one of them needing the one after it | All three are in Family Types, and one Undo takes all three back. **Must refuse:** a list with one name that is not there, and one with a formula of the wrong unit; none of the list is kept, and the bad one is named. |
-| **UH2** | **One formula, as before.** `parameterName` and `formula` of version 6's proof | **Must not change:** the same answer as version 6's. |
+| **UH2** | **One formula, as before.** `parameterName` and `formula` of version 6's proof | **Must not change:** the same answer as version 6's. A formula Revit takes and then cannot rebuild the family with - a thickness of a negative value - now fails the call, where version 6 answered with a refusal; nothing is kept either way. |
 | | *COMBINE_FAMILY_FORMS version 5* (#2214) | |
 | **UH3** | **A void Revit will not cut with.** A solid and three voids, one of them drawn to graze a face by 0.05 mm | Refused as before, and the reply names that void and where it nearly meets the face; the other two are said to be good. No trial cut is left. With the void moved clear, all three cut. |
 | | *REPORT_FAMILY_FORMS version 10 and FLEX_FAMILY version 8* (#2216) | |
@@ -38,7 +38,7 @@ first; UH17 needs Revit 2020.
 | **UH9** | **A swept blend's end shapes held.** A swept blend on a straight path along *Center (Front/Back)*, both circles labelled. The form with `profiles` after it, `planes=Center (Front/Back)`. Change both radii, and back | Two locks, and both centres stay on the plane. Write down whether they drift without the locks. **Must refuse:** `profiles` after a sweep. |
 | **UH10** | **The same swept blend without the word** | **Must not change:** its path is locked, and its end shapes are not. |
 | | *SET_FAMILY_FORM_ENDS, new* (#2213) | |
-| **UH11** | **An extrusion made shorter.** A solid from 0 to 100, cut by a void, with a material. `end=by -0.1`; then `start=150 end=250` | Properties shows 99.9, then 150 and 250. The id, the material and the cut are as they were. One Undo a call. A connector on that end is named as moved with it, or as not read. `end=0.5 mm` is taken. |
+| **UH11** | **An extrusion made shorter.** A solid from 0 to 100, cut by a void, with a material. `end=by -0.1`; then `start=150 end=250` | Properties shows 99.9, then 150 and 250. The id, the material and the cut are as they were. One Undo a call. A connector on that end is named as moved with it, or as not read. `end=0.5 mm` is taken. Write down whether the void, a 2D nested part or a connector is said as not read on every call: then the answer never says that the cuts and joins are the same. |
 | **UH12** | **A blend and a revolve.** The blend's `end=1' 6"`; the revolve's `end=180` | Second End 457.2 mm. Half a turn. |
 | **UH13** | **An end that something holds.** An extrusion whose end is locked to a plane; one whose Extrusion End is linked to a parameter; one with a labelled dimension on its end face | **Must refuse:** each, naming what holds it, and neither the form nor the plane has moved. |
 | **UH14** | **What it must leave alone.** A sweep; a form in a group; a start equal to the end; `end=+50`; `end=0.15` on a form 100 deep; an extrusion and a sweep named together | **Must refuse:** each with its own reason. In the last, the extrusion is not changed either. |

@@ -29,7 +29,8 @@ risk: MODIFY
 #   refuse one of trial 2's, though the purpose below says each trial starts
 #   from the family as it was. The family's own values are put back before every
 #   trial after the first. Where Revit will not put them back, the trial is
-#   written over the last one, as before, and its line says so.
+#   written over the last one, as before, and its line says so. Since version 8,
+#   values that went back and could not be REBUILT end the call instead.
 # NOT RUN IN REVIT.
 # VERSION 6 (2026-12-21) - THREE FAULTS OF ISSUE #1992, and back to DRAFT.
 #   Row 5b-2254: "A=100; A=150; A=200" - no pipe between - ran as one trial,

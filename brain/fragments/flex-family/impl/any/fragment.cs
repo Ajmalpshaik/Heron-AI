@@ -835,15 +835,23 @@ if (refused == null)
         {
             var between = new SubTransaction(doc);
             between.Start();
+            var rebuilding = false;
             try
             {
                 apply(null);
+                rebuilding = true;
                 doc.Regenerate();
                 between.Commit();
             }
             catch (Exception ex)
             {
                 if (between.HasStarted() && !between.HasEnded()) between.RollBack();
+                // VERSION 8: a family Revit could not REBUILD may not be read or
+                // changed after that, says its reference - so no further trial.
+                if (rebuilding)
+                    throw new InvalidOperationException("Before trial " + number + " the family's own values went back and Revit "
+                        + "could not rebuild it with them: " + ex.Message + " NOTHING from this flex was kept. Trials: "
+                        + string.Join(" / ", trialResults));
                 over = " (written over trial " + (number - 1) + ", because Revit would not put the family's own values "
                     + "back first: " + ex.Message + ")";
             }

@@ -611,4 +611,4 @@ utterances:
   # undeclared, reached LINK_FAMILY_PARAMETER on the model backend.
   - set this connector's parameter by its id
   # ADDED 2026-12-27 (row 5b-2251, version 12).
-  - set one connector to In and the other to Out in one go
+  - make the inlet connector flow In and the outlet connector flow Out together
