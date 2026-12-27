@@ -1,0 +1,50 @@
+# Needs checking — Group UO
+
+> One group of [the register](../NEEDS-CHECKING.md), in its own file since 2026-12-27 so that it can be read
+> alone. **The register's rules, and every group's place in it, are on that page.** A new row
+> for this group goes in this file. [`tools/needs-checking-register.py`](../../tools/needs-checking-register.py)
+> reads it back into the register for every tool that reads the register, so a row here is seen
+> exactly as it was seen there. Written by
+> [`tools/split-needs-checking.py`](../../tools/split-needs-checking.py).
+
+## Group UO - placing tools that changed a project they placed nothing in, and reports with no units, repaired on 2026-12-27 - PARTLY RUN ON REVIT 2024 (2026-12-27)
+
+**Tracked as GitHub issue [#2413](https://github.com/Ajmalpshaik/Heron-AI/issues/2413) since 2026-12-27** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+
+**Why:** each was seen in a real Revit 2024 and repaired the same day by a session with no Revit. What ran since is at the
+end. **Nothing here is a proof.**
+
+**Where:** **a new scratch model only, never a real job model.** Revit 2024 first; UO7's floor symbols need Revit 2025 or later.
+For UO1, UO2 and UO9 use a copy of Revit's own HVAC sample.
+
+**How the calls are written:** each line of `values` is one `name=value`. `[ ]` is what to fill in from the scratch model.
+
+| ID | Do this | Pass looks like |
+|---|---|---|
+| **UO1** | **What the fan has to overcome.** `revit_read` `REPORT_MEP_PRESSURE_DROP` ([row 5b-2480](../fragment-issues/row-5b-2480.md)): one supply system by its name; `systemNameContains=zzz`; then left out, on a model of more than ten systems | L/s, m/s, Pa and Pa/m, each with Revit's own number in brackets; the loss of one section agrees with the duct's own properties. `zzz`: no name holds it, and some of the names there are. Left out: *Highest critical path totals* first, falling; a system with none says so and not 0 |
+| **UO2** | **How many kilos.** `REPORT_DUCT_WEIGHT` ([row 5b-2485](../fragment-issues/row-5b-2485.md)) on three ducts and one flex duct | Three weights to a gram, one sentence with the total in kg, the flex duct not weighed, fittings not in it |
+| **UO3** | **A mesh sheet in a slab that never held one.** `PLACE_FABRIC_SHEET` ([row 5b-2482](../fragment-issues/row-5b-2482.md)), a new structural slab for each call: the middle of a large one; 500 mm from an edge; a point far outside, and then a good point in the same slab; the middle of a slab shorter than the sheet. Repeat the last | Placed at the first call, centred on the point. Near the edge and in the short slab: *CUT BY THE EDGE OF THE HOST* with the size left, and nothing in `readBackWrong`. **Must refuse** the point outside, with nothing changed. The repeat: already there, by its id |
+| **UO4** | **Along a line.** `PLACE_LINE_BASED_FAMILY` ([row 5b-2483](../fragment-issues/row-5b-2483.md)): a beam with and without `structuralType`; a line-based generic model on a level, from a line at another height, and from a line that rises; a line-based detail item with and without a view; a family that is placed at a point | Placed with both ends on the line, on the level or in the view. **Must refuse,** with nothing changed: the beam with no `structuralType`, the line that rises, the detail item with no view, the family of another kind, which names the tool for it |
+| **UO5** | **Three points or two.** `PLACE_ADAPTIVE_COMPONENTS` ([row 5b-2484](../fragment-issues/row-5b-2484.md)), a family of three points: three good ones; two; three in one place; three of which two meet | One placed. **Must refuse** the second and the third with nothing changed. The last is placed, and it says which two meet |
+| **UO6** | **Nothing placed, nothing changed** ([row 5b-2486](../fragment-issues/row-5b-2486.md)). A type only just loaded and never used, for each: `PLACE_HOSTED_FAMILY`, a door at a point far from any wall, then on a wall; `PLACE_ACCESSORY_ON_RUN`, a damper on a duct with a tap at that place, then on a plain duct | The first call of each places nothing, says why, and Revit's Undo list has nothing new. The second places it as before |
+| **UO7** | **Symbols and arrows** ([row 5b-2486](../fragment-issues/row-5b-2486.md)). A type only just loaded, for each: `PLACE_FLOW_ARROWS` on walls, on ducts with no flow, then on a duct with flow; `PLACE_REINFORCEMENT_SYMBOLS` on a wall, then on an area reinforcement; `PLACE_SPAN_DIRECTION_SYMBOLS` on a floor that is not structural, then on one that is | As UO6. The ducts with no flow are said in words, with what to do |
+| **UO8** | **One floor, not two.** `CREATE_FROM_ROOM_BOUNDARIES` (issue #2395): a room, the same call again, then with `evenIfThere=true`; two rooms of which one is done; a ceiling at 2700, the same type at 2400, then 2700 again; a room half over a floor drawn by hand | One floor. **Must refuse** the second call, naming the room and the floor's id, with nothing changed. With `evenIfThere` a second is built. Only the room that has none gets one. Another height is built |
+| **UO9** | **Every view's filters, without the wait.** `revit_read` `REPORT_VIEW_FILTERS` (issue #2195) on a model just opened: `viewName=*` with `detail=brief`; one view by its name; `viewName=*` with `detail=full` | The first is quick and says once that what each filter catches is not counted. The second counts. The third ends by itself: past 20 seconds the views that are left say *catches not counted, time*, and a finding names them |
+
+### Run on Revit 2024, 2026-12-27
+
+By the parent session through Heron: a scratch project, and a copy of Revit's own HVAC sample for UO1 and UO2. A check not named here has not
+run.
+
+| ID | Result | Left |
+|---|---|---|
+| UO1 | **Part, PASS.** One section read 338.668 Pa and 1649.578 Pa/m; the duct's own properties, 1.36 in-wg and 202.05 in-wg/100ft, are 338.4 and 1649.6. *zzz*, *all*, the name left out and a system with no critical path read right | the highest total first |
+| UO2 | **PASS.** 0.937, 0.309 and 18.887 kg, 20.13 kg in all | a flex duct among them |
+| UO3 | **FAIL, then the cure tried.** At `003993584` a fresh slab refused every point, five calls on two slabs. With the model worked out again right after the sheet is made, in a private copy of the card, all of it passed on four fresh slabs | all of it on the card as it is now |
+| UO4 | **PASS,** eight calls, every refusal with nothing changed | a family document; a line that is not straight |
+| UO5 | **PASS,** four calls | |
+| UO6 | **Part, PASS.** A window far from any wall: nothing placed, nothing changed; on a wall: placed, sill as asked. A damper refused at the very end of a duct with nothing changed, and placed at its middle | types known never to have been used; a run with a tap |
+| UO7 | **Part, PASS.** Arrows on walls and on two ducts with no flow, and the reinforcement symbol on a wall: nothing placed, nothing changed. The ducts with no flow were not said in words; that sentence was added after | the sentence; a duct with flow; a reinforcement; the floor symbols |
+| UO8 | **PASS,** all but the last | a room half over a floor drawn by hand |
+
+Nothing here signs or promotes anything.

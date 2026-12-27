@@ -2110,3 +2110,7 @@ Step 6 is finished, and not before. At that point:
 ## Group UJ - Create Similar and the two rebar tools of 2026-12-27 - PARTLY RUN ON REVIT 2024 (2026-12-27)
 
 **Its own file:** [`needs-checking/group-uj.md`](needs-checking/group-uj.md)
+
+## Group UO - placing tools that changed a project they placed nothing in, and reports with no units, repaired on 2026-12-27 - PARTLY RUN ON REVIT 2024 (2026-12-27)
+
+**Its own file:** [`needs-checking/group-uo.md`](needs-checking/group-uo.md)
