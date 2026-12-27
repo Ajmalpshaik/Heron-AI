@@ -51,6 +51,17 @@ as on main `f8e4d65a5`.
 | UO2 | **PASS.** Three ducts and one flex duct: *3 duct(s) weigh 1.07 kg in all. Fittings are not in it. NOT WEIGHED: 1 flex duct, which is not sheet metal.* It is also the flex-among-rigid case [row 5b-2340](../../fragment-issues/row-5b-2340.md) waits for, in part, on version 2 | - (strike the row) |
 | UO12 | **PASS**, both halves: no `category BuiltInCategory` and no `curve Duct` line; one line at the end names them as not printed | - (strike the row) |
 
+## Tenth batch, pages that are on main only
+
+Main `da5dcaaa2`.
+
+| ID | Result | Left |
+|---|---|---|
+| UO8 | **PASS**, complete: a room half over a floor is REFUSED, naming the floor and *covers 50% of it* | - (strike the row; [row 5b-2461](../../fragment-issues/row-5b-2461.md)) |
+| UO7 | **PASS**, the owed section: 1,053 ducts handed on, 1 arrow, 1,051 in `notShown`, 1 with no direction and said | strike the row only if the page leaves nothing else; row 5b-2490 becomes FIXED |
+| UN, `DUPLICATE_VIEWS` | **PASS**: `elements=selected` made 1 copy | - (row 5b-2465 may become FIXED) |
+| UN, heat map | **Part, PASS.** Fine pipes: 6 painted, red in the picture; equal values say *all one colour*; Undo is said and *clear* works after it; a dry run of *clear* is refused (UN6); a template made from a clean view did not hold the style, and colours and legend show. The legend prints 4000.199995 | UN7: not caused |
+
 ## Runs with no check row of their own
 
 All Revit 2024, 2026-12-27. The commit is not named for every one of these.
@@ -77,6 +88,8 @@ All Revit 2024, 2026-12-27. The commit is not named for every one of these.
 - **Slow or long reads on the HVAC copy** (`831bc8597`): `REPORT_FAMILY_TABLES_IN_PROJECT` 31.2 s;
   `REPORT_SPACE_ENVELOPE` 807,915 characters and `REPORT_MODEL_GEOMETRY` 2,983,916, both passed to the
   session whose repair is pull request #2402.
+- `LOAD_FAMILY` of an adaptive family was refused, with a guess that it comes from a newer Revit
+  (`da5dcaaa2`).
 - `PLACE_FABRIC_SHEET` v1: no type and a duct refused, a sheet placed on a slab. **FAIL:** a point far
   outside the slab read KEPT with 3 modified - passed to another session, which holds the repair.
 

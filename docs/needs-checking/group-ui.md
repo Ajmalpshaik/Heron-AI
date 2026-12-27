@@ -22,7 +22,7 @@ setting of Revit itself: write down the file Revit is on before, and put it back
 | ID | Do this | Pass looks like |
 |---|---|---|
 | | *SET_MEP_SIZE version 3* (#2330) | |
-| **UI1** | **A pipe size its segment does not list.** A copper pipe with no 47 mm size, diameter 47; then a size the segment lists; then a pipe whose type has two segments, a size only the second has | First: `sized` 0, the pipe is as it was, and the nearest sizes are named. The other two are set, with a wall thickness. **Since the first run:** 9.5 on a segment that lists 9.525 puts 9.525 on the pipe and says so; a flexible pipe is set and the reply says nothing checked its size. **Must refuse:** width 0.4 and height 0.25 on a duct - metres typed for millimetres; nothing changes. |
+| ~~**UI1**~~ | **A pipe size its segment does not list.** A copper pipe with no 47 mm size, diameter 47; then a size the segment lists; then a pipe whose type has two segments, a size only the second has | First: `sized` 0, the pipe is as it was, and the nearest sizes are named. The other two are set, with a wall thickness. **Since the first run:** 9.5 on a segment that lists 9.525 puts 9.525 on the pipe and says so; a flexible pipe is set and the reply says nothing checked its size. **Must refuse:** width 0.4 and height 0.25 on a duct - metres typed for millimetres; nothing changes. |
 | **UI2** | **What is joined to it.** A duct between two elbows with a tap along it, made smaller than the tap; and ducts, a tray and a conduit as version 2 sized them | Write down what Revit does with the tap. A pipe type with two segment rules by size: a pipe Revit leaves on the segment without the size is rolled back, with its fittings as they were, and the others of the call are still set. If a joint is lost, the reply names the duct and how many places it was joined at before and after. The others: version 2's answer. A duct in a model group beside one that is not: write down whether one is refused or both go back. **Must refuse:** in the scratch central file, a duct another user has borrowed; the one beside it is sized. |
 | | *SET_PARAMETER_VALUES_BY_ID versions 13 and 14* (row 5b-2247 of #1995, #2192) | |
 | **UI3** | **An id alone.** Two walls, a row of three for each - its id, Comments, Checked; then the same wall as a full row | Both are written, each named with its category, name and old value; the full row answers as version 12 did. A Comments value typed `50%25` is written as 50%, and the reply says so. **Must refuse, nothing written:** an id that is not there beside a good one; Type Comments on a wall; one id given twice; a wall another user has borrowed. |
@@ -110,3 +110,13 @@ signed or promoted. A row not named here did not run.
 | UI1 | **Part, PASS.** 47 mm refused with 40 and 50, the pipe stays; 0.4 x 0.25 on a duct refused | 9.5 written as 9.525; a flexible pipe; a size only the second segment has |
 | UI2 | **Part, PASS**, the conduit after the repair: a 200 x 100 tray and a 53 conduit set; conduit 40 refused with 35 and 41 | a pipe type with two segment rules, a borrowed duct, a pipe that is rolled back |
 | UI12 | **PASS.** All seven: made with two rows; the same name again, two numbers, a viscosity in Pa.s, 68, 1.0, 62.4 with no units, a copy of a fluid that is not there (it lists the fluids) and a name alone: each refused with its own reason | - |
+
+### Later run on Revit 2024, 2026-12-28 (tenth batch)
+
+Main `da5dcaaa2`, scratch models made for the tests. Nothing is signed or
+promoted. A row not named here did not run.
+
+| ID | Result | Left |
+|---|---|---|
+| UI1 | **PASS**, complete: 9.5 not listed is refused naming the nearest; 9.525 in the second segment is given as 9.525 and said; 47 refused; a flexible pipe set to 33, with no list to check, and said | - |
+| UI2 | **Part, PASS.** A type with two segment rules: 9.5 and 25 go to the right segment; 15.875 rolled back, *holds 25 mm, as before*, nearest 15 and 20 | a borrowed duct |

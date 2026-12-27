@@ -124,3 +124,12 @@ signed or promoted. A row not named here did not run.
 | UF19 | **Part.** A grouped wall: `MOVE_ELEMENTS` names the group's id and what to do (its outcome reads NOTHING CHANGED, [issue #2325](https://github.com/Ajmalpshaik/Heron-AI/issues/2325)); `MOVE_WALL_ENDS` says *it is in a group. Change it in Edit Group*, **with no group id**; `DISALLOW_JOIN` refused it. A pinned wall in no group: said to be pinned by the first two, kept by `DISALLOW_JOIN` with 1 in `wasPinned`. A grouped floor: refused, **with no group id** | the id on `MOVE_WALL_ENDS` and `EDIT_FLOOR_BOUNDARY` ([row 5b-2541](../fragment-issues/row-5b-2541.md)) |
 | UF21 | **PASS.** Longer and shorter on a joined end refused, naming the wall at the corner and `DISALLOW_JOIN`; after it the end moves | - |
 | UF22 | **PASS.** With a partition on the wall: refused by name before anything moved, both walls where they were | - |
+
+### Later run on Revit 2024, 2026-12-28 (tenth batch)
+
+Main `da5dcaaa2`, scratch models made for the tests. Nothing is signed or
+promoted. A row not named here did not run.
+
+| ID | Result | Left |
+|---|---|---|
+| UF2 | **Part, PASS**, again: two host ids refused | an ellipse wall |

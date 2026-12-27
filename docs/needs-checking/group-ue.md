@@ -208,3 +208,12 @@ signed or promoted. A row not named here did not run.
 |---|---|---|
 | UE14 | **Part, PASS.** Two alike ducts, cable trays and conduits: one extra each, no *LOOK AT THESE EXTRAS FIRST*; both ducts insulated: it names *Duct Insulations* | pipes (not named in this run), flex, fabrication parts, a tag |
 | UE17 | **Part, PASS.** A room on Level 2 asked for an upper limit of Level 1 and 0: changed 0, in `topBelowFloor` | the room's limits read back |
+
+### Later run on Revit 2024, 2026-12-28 (tenth batch)
+
+Main `da5dcaaa2`, scratch models made for the tests. Nothing is signed or
+promoted. A row not named here did not run.
+
+| ID | Result | Left |
+|---|---|---|
+| UE16 | **FAIL** on `CREATE_OPENING` (version 7, a floor): a last corner 0.5 mm from the first, and a last corner equal to it, are both REFUSED as an edge with no length. The row asks for both to be taken ([row 5b-2546](../fragment-issues/row-5b-2546.md)). Nothing wrong was cut | `CREATE_OPENING` on the repair; detail lines; the profile that must be refused |

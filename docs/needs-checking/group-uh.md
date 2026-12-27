@@ -49,10 +49,10 @@ first; UH17 needs Revit 2020.
 | **UH19** | **Solids that do not go together.** Two solids Revit refuses to join, with one void, then with three | It says that the solids do not go together even without a void and that no void was tried, and gives no advice on a void. |
 | **UH20** | **What the finished size leaves out.** A solid with its Visible off; one with Fine unticked in its Visibility Settings; a cut with one of its solids so; a nested family with one solid at Coarse only; the nested family's Visible off | The two solids and the hidden nested family are left out and counted. The nested solid at Coarse only is not in the size. The cut is in it and said as not read. The reply says that nested parts are as shown at Fine, and that a nested part's own Visibility Settings are not read. |
 | **UH21** | **A void that no longer reaches.** A solid from 0 to 100 with a void through its top 10 mm. `end=by -20` on the solid. Then `end=by 5` on another solid that is joined to nothing | *THE VOLUME CHANGED*, with both volumes and a word on the void; the word *same* is not said. On the second, nothing is said of a volume. |
-| **UH22** | **A revolve with a labelled angle** on a flat end. `end=180` | **Must refuse**, naming the label's parameter. Write down whether Revit lets that label be made at all. |
+| ~~**UH22**~~ | **A revolve with a labelled angle** on a flat end. `end=180` | **Must refuse**, naming the label's parameter. Write down whether Revit lets that label be made at all. |
 | **UH23** | **A blend that would turn over.** A blend that lies at Z 0 to 300 and reads First End 0, Second End -300. `end=457.2` alone; then `start=0 end=457.2` | **Must refuse** the first, with where it lies and what to type. The second is taken: Z 0 to 300 before, 300 to 757.2 after, both told. Every other form in UH11 and UH12 is told with its place, as Measure gives it. |
 | **UH24** | **A label that moves a blend.** Four blends 300 high, made one after another in a new family that got its first type just before. Each one's place in an elevation; label base and top; its place again; then change both values and look again | Each lies where it lay, or the call fails with both places. If one moves when a value is changed, write down which tool changed it: the label tool cannot see that. |
-| **UH25** | **A nested family that is chosen and not placed.** Two types; a Family Type parameter that chooses it in the type that is not current. Pick it by its name | *nothing placed, BUT CHOSEN by the Family Type parameter*, with the parameter and the type. |
+| ~~**UH25**~~ | **A nested family that is chosen and not placed.** Two types; a Family Type parameter that chooses it in the type that is not current. Pick it by its name | *nothing placed, BUT CHOSEN by the Family Type parameter*, with the parameter and the type. |
 | | *A parameter with a formula, [row 5b-2414](../fragment-issues/row-5b-2414.md)* | |
 | **UH26** | **Refused by name.** `XD` 100, `XF` with the formula `XD * 4`. `SET_FAMILY_TYPE_VALUES` `XF=300`; `FLEX_FAMILY` `XF=300`; then `REPORT_FAMILY_TYPE_CATALOG`. Then one text into every type of a family with three types, as Group NG did | **Must refuse** the first two, quoting the formula, with nothing tried. The catalog has no column for `XF` and names it as left out. The text is in all three types, and the reply says that no type was made current, as before: another route means that Revit still shows a formula that was cleared. |
 | **UH27** | **A formula set aside, and what uses it.** After TX2 of [Group TX](group-tx.md): the same, with `Rim` holding the parameter `+ 10 mm`, `Lip` holding `Rim + 10 mm`, and a second type | Labelled. Both read what they did before, in both types, with their formulas. **Must fail whole** if one does not, naming it - but for a formula that uses a reporting parameter, which is named and kept. |
@@ -121,3 +121,13 @@ signed or promoted. A row not named here did not run.
 |---|---|---|
 | UH14 | **PASS**, the rest: a form in a group is refused (*is in a group or an array. Edit the group by hand, or ungroup it first*), also when named beside a free form, which is not changed either | - |
 | UH16 | **Not run.** No tool locks a form's face to another form's face, so this check is for the owner's hands | all of it, by hand |
+
+### Later run on Revit 2024, 2026-12-28 (tenth batch)
+
+Main `da5dcaaa2`, scratch models made for the tests. Nothing is signed or
+promoted. A row not named here did not run.
+
+| ID | Result | Left |
+|---|---|---|
+| UH22 | **PASS**, by a parameter link: an End Angle driven by *Swing* refused by name, and the other end takes 30. Seen beside it: the reply says the ends are the same in every type while the angle follows a type parameter ([row 5b-2547](../fragment-issues/row-5b-2547.md)) | - |
+| UH25 | **PASS** | - |

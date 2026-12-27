@@ -77,3 +77,15 @@ signed or promoted. A row not named here did not run.
 |---|---|---|
 | UJ1 | **PASS**, the rest: the Comments value is on the copied doors | - |
 | UJ6 | **Part, PASS.** A structural arc wall and three model arcs of radius 5950 at three heights: one free-form set of 3 bars, its box exactly on the arcs, and the lines stay. An arc and a straight line that join: one bar. Three lines that meet: refused, the point named | a spline (no tool draws one in a project); an arc that stands up |
+
+### Later run on Revit 2024, 2026-12-28 (tenth batch)
+
+Main `da5dcaaa2`, scratch models made for the tests. Nothing is signed or
+promoted. A row not named here did not run.
+
+| ID | Result | Left |
+|---|---|---|
+| UJ1 | **PASS**, complete: one in its own wall and one in another, the Comments copied, none the second time; a door touching one at 900 made, one overlapping by 100 left out naming the door | - |
+| UJ3 | **Part, PASS.** The wall: 3 doors taken out, and said. An attached top needs Revit 2025 or later, or a hand | the attached top; a curtain wall already standing on the new line; bars or a face fixture on the original |
+| UJ5 | **Part.** A section keeps it, and a 3D view and a drafting view are REFUSED: PASS. Plans, elevations and a detail view that do not show the bar are left out with the reason, and the outcome reads *NOTHING CHANGED* where the row says these must be refused | a plan, an elevation and a detail view that show the bar |
+| UJ8 | **Part, PASS.** A pinned wall: *NOT PINNED* said. An insulated duct: *NOT CONNECTED, 2*. Doors in a face-located wall made | a door in a stacked wall |
