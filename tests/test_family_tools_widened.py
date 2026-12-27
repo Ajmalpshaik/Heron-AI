@@ -18,6 +18,7 @@ WHY THIS EXISTS
 ---------------
   SET_FAMILY_FORMULA  issue #2157 - a family with 42 formulas took 42 calls and 42
                       entries in Revit's Undo list. A list of them is one call.
+  COMBINE_FAMILY_FORMS  issue #2214 - a refusal named the solid, never the void.
 
 HOW IT RUNS WITHOUT REVIT
 -------------------------
@@ -67,6 +68,17 @@ Func<string, string> rounds = needs =>
 };
 """
 
+# A void clear of a solid, and what is said of the voids one at a time.
+VOID_HELPERS = """
+Func<string, string, string> clear = (a, b) =>
+{
+    var gap = clearBy(a.Split(',').Select(double.Parse).ToArray(), b.Split(',').Select(double.Parse).ToArray());
+    return gap == null ? "not clear" : gap.Item1 + gap.Item2;
+};
+var bad = new[] { "void A", "Revit leaves out solid S", "0.04 mm from a face" };
+var good = new[] { "void B", null, "" };
+"""
+
 # (card, what must be in a marked region of it, helpers,
 #  [(what it holds, the C# asked, what it must say)])
 PARTS = [
@@ -102,6 +114,23 @@ PARTS = [
          "032/1 refused at try 7"),
         ("two that need each other end it", 'rounds("1,0,")', "2/0 refused at try 4;1 refused at try 5"),
     ]),
+    ("combine-family-forms", ("clearBy", "voidsSaid"), "#2214", VOID_HELPERS, [
+        ("a box clear in one direction", 'clear("0,0,0,1,1,1", "3,0,0,4,1,1")', "X2"),
+        ("clear in two is said by the larger", 'clear("0,0,0,1,1,1", "3,0,6,4,1,7")', "Z5"),
+        ("boxes that touch are not clear", 'clear("0,0,0,1,1,1", "1,0,0,2,1,1")', "not clear"),
+        ("nor is one inside the other", 'clear("0,0,0,9,9,9", "3,3,3,4,4,4")', "not clear"),
+        ("the void that fails is named, with where, and the one that cuts apart from it",
+         "voidsSaid(null, new List<string[]> { bad, good }, 0)",
+         " WHICH VOID: the void A cannot cut on its own (Revit leaves out solid S) - 0.04 mm from a face. What is "
+         "measured here may be why; Revit does not say. Moving that side of the void a millimetre or two is worth "
+         "trying. These cut on their own: void B."),
+        ("when each cuts alone, it is said to be the two together",
+         "voidsSaid(null, new List<string[]> { good }, 3)",
+         " EACH VOID CUTS ON ITS OWN, so it is two or more of them together that fail: void B. 3 more void(s) were "
+         "not tried one at a time."),
+        ("solids that fail without a void are said first", 'voidsSaid("left out S", new List<string[]>(), 0)',
+         " THE SOLIDS DO NOT GO TOGETHER EVEN WITHOUT A VOID - left out S."),
+    ]),
 ]
 
 
@@ -132,6 +161,11 @@ def main():
     kept = code.find("if (left.Count == 0) all.Commit();")
     check(0 < code.find("all.Start();") < kept < code.find("all.RollBack();", max(kept, 0)),
           "#2157: a list is one step, kept whole or put back whole")
+
+    code = re.sub(r"//[^\n]*", "", fragment("combine-family-forms"))
+    tried = code[code.find("Func<Element, string> triedWith"):code.find("List<Element> leftOut;")]
+    check("alone.RollBack();" in tried and "Commit" not in tried,
+          "#2214: a void tried alone is always taken back")
 
     if asked:
         out, why = REGION.run("\n".join(["using System;", "using System.Collections.Generic;",
