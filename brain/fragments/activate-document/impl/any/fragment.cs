@@ -64,7 +64,7 @@
 //
 // VERSION 5, 2026-12-18 - AN OPEN DOCUMENT'S TITLE IS TAKEN, AND EVERY "NOT
 // ACTIVATED" SAYS WHY (row 5b-2281). On Revit 2024 on 2026-12-17 a chat gave
-// the title of a family that was OPEN - TRG_PAC_Fireking_GateValve_OSandY_OSF -
+// the title of a family that was OPEN - say ABC_PAC_GateValve_OSandY -
 // and was told "There is no file at ..." with nothing switched. The path road
 // is unchanged and still goes first. Only when the value given is not a file
 // is it matched against the TITLES of the documents open in this Revit (links
