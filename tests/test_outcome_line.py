@@ -1838,8 +1838,9 @@ def a_long_dictionary_stops_where_the_record_holds_it(stage):
     whole, _reply = said()
     # Until 2026-12-27 a reply with no record was printed whole. Row 5b-2443: a
     # read of 2,102 elements then answered with 266,412 characters.
-    unkept = "and 2113 more: the first 100 of 2213 are shown, and no run record holds the rest"
-    check(printed(whole, 700000, 2213) == 100 and unkept in whole
+    # Past 100 it goes on while the table is under 15,000 characters.
+    unkept = "of 2213 are shown, and no run record holds the rest"
+    check(100 < printed(whole, 700000, 2213) < 600 and unkept in whole
           and "every one is in the run record" not in whole,
           "with no run record named it stops too, and never points at one - found %d"
           % printed(whole, 700000, 2213))

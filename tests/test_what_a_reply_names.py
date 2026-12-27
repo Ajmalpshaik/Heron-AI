@@ -21,7 +21,9 @@ Three replies seen on Revit 2024, 2026-12-27:
   3. every WRITE_ELEMENT_PARAMETERS reply began with a list of Revit's colour
      parameters, which is the card's code and no answer;
   4. FIND_DUPLICATE_ELEMENTS on 2,102 air terminals answered with 266,412
-     characters, two of the card's own working tables printed whole (row 5b-2443).
+     characters, two of the card's own working tables printed whole (row 5b-2443);
+  5. a refusal in Revit's words ended "Parameter name: desiredViewId", the
+     code's name for a value and nothing a modeller has (row 5b-2460).
 
 EXITS 3 when the MCP server will not import here (no MCP SDK), after everything
 that does not need it - NOT RUN, which is not a pass.
@@ -114,25 +116,61 @@ def main():
     types = "(System.String[], System.Collections.Generic.Dictionary`2[System.String,System.Double[][]])"
     sent = {"readSoFar": dict((str(k), types) for k in range(many)),
             "endsKnown": dict((str(k), "0") for k in range(many)),
-            "values": dict((str(9000 + k), "CD-%d" % k) for k in range(100)),
+            "values": dict((str(9000 + k), "CD-%d" % k) for k in range(150)),
             "mixed": {"1": types, "2": "(System.String[], 4)", "3": "Supply"}}
     left = {"readSoFar": "%d entry(ies)" % many, "endsKnown": "%d entry(ies)" % many,
-            "values": "100 entry(ies)", "mixed": "3 entry(ies)", "found": "1050"}
+            "values": "150 entry(ies)", "mixed": "3 entry(ies)", "found": "1050"}
     shown = values._provides_lines(left, sent)
     text = "\n".join(shown)
     check("NOT PRINTED, holding code rather than data: readSoFar." in text and "Dictionary`2" not in text,
           "a table of type names, or tuples of them, is named and not printed")
-    check(sum(1 for line in shown if line.endswith(": 0")) == 100
-          and "... and 2000 more: the first 100 of 2100 are shown, and no run record holds the rest" in text
-          and "2100 entry(ies)" in text, "a table of 2,100 stops at 100, counted, and says so")
-    check(all("    %d: CD-%d" % (9000 + k, k) in shown for k in range(100)),
-          "one of 100 is whole, with no such line")
+    more = re.search(r"\.\.\. and (\d+) more: the first (\d+) of 2100 are shown, and no run record "
+                     r"holds the rest\. Read fewer at a time", text)
+    ends = sum(1 for line in shown if line.endswith(": 0"))
+    check(more is not None and 100 < ends < many and int(more.group(2)) == ends
+          and int(more.group(1)) == many - ends and "2100 entry(ies)" in text,
+          "a table of 2,100 is cut under 15,000 characters, counted, and says so: %d shown" % ends)
+    check(len([line for line in shown if line.endswith(": 0")]) * 10 < 16000, "and is no longer than that")
+    check(all("    %d: CD-%d" % (9000 + k, k) in shown for k in range(150)),
+          "one of 150 is whole, with no such line")
+    wide = "\n".join(values._provides_lines({"a": "300 entry(ies)"}, {
+        "a": dict((str(k), "w" * 400) for k in range(300))}))
+    check("the first 100 of 300 are shown" in wide, "long values stop at 100, and never before it")
+    short = "\n".join(values._provides_lines({"a": "300 entry(ies)"}, {
+        "a": dict((str(700000 + k), "Supply Air") for k in range(300))}))
+    check("more" not in short, "300 short values are whole")
     check("    1: each holds code rather than data - not printed." in shown
           and "    2: (System.String[], 4)" in shown and "    3: Supply" in shown,
           "a table with one value in it keeps every entry that holds one")
-    check(len(text) < 6000, "the whole reply is %d characters" % len(text))
+    check(len(text) < 40000, "the whole reply is %d characters" % len(text))
 
-    print("5. The reply itself")
+    print("5. Revit's code tail")
+
+    def printed(name, said, **tables):
+        return "\n".join(values._provides_lines(
+            dict([(name, said)] + [(k, "%d entry(ies)" % len(v)) for k, v in tables.items()]), tables))
+    for name in ("findings", "refused", "refusedWhy", "report", "problem"):
+        said = printed(name, "Revit refused it - that view is not one.\r\nParameter name: desiredViewId.")
+        check("not one." in said and "not one.." not in said and "Parameter" not in said,
+              "%s: the tail goes, the reason stays: %r" % (name, said))
+    said = printed("report", "invalid.\\r\\nParameter name: typeId - the insulation it had is kept")
+    check("invalid. - the insulation it had is kept" in said, "written out, and what follows is kept: %r" % said)
+    said = printed("report", "That type is invalid. (Parameter 'typeId') Nothing was kept.")
+    check("invalid. Nothing was kept." in said and "typeId" not in said, "the later .NET form: %r" % said)
+    listed = "\n".join(values._provides_lines(
+        {"refused": "1 item(s) [No...]"}, {}, {"refused": {"1": "No.\r\nParameter name: curve"}}))
+    check("1. No." in listed and "Parameter" not in listed, "in a list's own lines too")
+    note = "Spare\r\nParameter name: Flow"
+    said = printed("findings", "Its text is " + note, values={"9001": note})
+    check(said.count(note) == 2, "a text read from the model stays, where it is held and where it is quoted")
+    check("\rParameter name: Flow" in printed("findings", "Its text is Spare\rParameter name: Flow"),
+          "a text note's own mark, a bare \\r, is not .NET's line break")
+    check(note in printed("elementText", note), "and an output that holds no sentence of the card's is not touched")
+    for kept in ("Parameter name: Flow is not on it", "x\r\nParameter names: a, b", "x (Parameter 'Fire Rating')",
+                 "x\r\nParameter name: a.b"):
+        check(kept in printed("report", kept), "left alone, another shape: %r" % kept)
+
+    print("6. The reply itself")
     try:
         import heron_mcp_server as server
     except (ImportError, SystemExit) as why:

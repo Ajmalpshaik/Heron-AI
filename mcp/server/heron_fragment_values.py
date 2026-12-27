@@ -454,12 +454,19 @@ def _provides_lines(provides, entries=None, items=None, constants=None, units=No
     card's refusals - are never stopped. Only the printing stops; the reply's
     values are not touched.
 
-    AND AT 100 WHERE NO RECORD HOLDS THEM TOO, SINCE 2026-12-27 (row 5b-2443).
-    A read leaves no record, so until then it was never stopped (row 5b-1341),
-    and FIND_DUPLICATE_ELEMENTS on 2,102 air terminals answered with 266,412
-    characters, nearly all of it the card's own working tables. The line says
-    that nothing kept the rest, and to read fewer at a time: a table of up to
-    100 elements, which is what 5b-1341 was about, is still whole.
+    AND WHERE NO RECORD HOLDS THEM, PAST 100 AND 15,000 CHARACTERS, SINCE
+    2026-12-27 (row 5b-2443). A read leaves no record, so until then it was
+    never stopped (row 5b-1341), and FIND_DUPLICATE_ELEMENTS on 2,102 air
+    terminals answered with 266,412 characters, nearly all of it the card's own
+    working tables. The first 100 are always printed, and more while the table
+    stays under 15,000 characters: 300 short values are still whole, because
+    nothing else holds them. The line says so, and to read fewer at a time.
+
+    REVIT'S CODE TAIL IS LEFT OFF A CARD'S SENTENCES (row 5b-2460): the
+    "Parameter name: <word>" .NET puts on a line of its own under Revit's
+    reason, or "(Parameter '<word>')". Only that shape, only in the outputs
+    that hold a card's own sentences, and never where a table of this reply
+    holds the same words - then it is the model's text, being quoted.
 
     A TABLE THAT HOLDS NOTHING BUT .NET TYPE NAMES GOES ON THE CODE LINE,
     keys and all - `(System.String[], System.Collections.Generic.Dictionary`2[...])`
@@ -475,6 +482,40 @@ def _provides_lines(provides, entries=None, items=None, constants=None, units=No
     # where a suite lifts it out of this file.
     if units:
         provides, entries = _in_units(provides, entries, units)
+
+    def of_sentences(name):
+        """An output that holds a card's own sentences, by name or by role."""
+        name = str(name)
+        return (name in ("findings", "report", "problem") or name.endswith("Why")
+                or name.lower().startswith("refus") or name in set(str(one) for one in whole or ()))
+
+    def without_code_tail(text):
+        import re
+
+        def tail(match):
+            said = match.group("said") or match.group("net")
+            for name in entries if isinstance(entries, dict) else ():
+                held = entries[name]
+                if not of_sentences(name) and isinstance(held, dict) \
+                        and any(said in str(value) for value in held.values()):
+                    return match.group(0)
+            # "...by that id.\r\nParameter name: x." has a full stop on both sides.
+            double = match.string[:match.start()].endswith(".")
+            return "" if double else match.group("stop")
+        # A Revit text's own line mark is a bare \r, and .NET's is \r\n: one is
+        # never taken for the other. Written out, it is the same four characters.
+        return re.sub(r"\s*(?:(?:\r?\n|\\r\\n|\\n)\s*(?P<said>Parameter name: \w+)"
+                      r"|(?P<net>\(Parameter '\w+'\)))(?!\w|\.\w)(?P<stop>\.?)", tail, text)
+
+    def cleaned(sent):
+        return dict((name, dict((key, without_code_tail(value) if isinstance(value, str) else value)
+                                for key, value in held.items())
+                     if of_sentences(name) and isinstance(held, dict) else held)
+                    for name, held in sent.items()) if isinstance(sent, dict) else sent
+
+    provides = dict((name, without_code_tail(value) if isinstance(value, str)
+                     and of_sentences(name) else value) for name, value in provides.items())
+    entries, items = cleaned(entries), cleaned(items)
 
     def is_code(value):
         text = str(value).strip()
@@ -742,7 +783,15 @@ def _provides_lines(provides, entries=None, items=None, constants=None, units=No
                 continue
             first = list(sent)
             if str(name) not in whole_names:
-                first = first[:100]
+                stop = min(100, len(first))
+                if not record:
+                    taken = sum(len(str(key)) + len(str(sent[key])) + 7 for key in first[:stop])
+                    while stop < len(first):
+                        taken += len(str(first[stop])) + len(str(sent[first[stop]])) + 7
+                        if taken > 15000:
+                            break
+                        stop += 1
+                first = first[:stop]
             coded = [key for key in first if is_code(sent[key]) or only_types(sent[key])]
             for key in first:
                 if key not in coded:
