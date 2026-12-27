@@ -25,7 +25,17 @@ positive:
       nothing in `shapeInferred`. Every id that appears there is a duct whose
       shape was guessed, and that guess is where this goes wrong
 
+  - given: several ducts of known size and length (version 3). NOT RUN
+    expect: >
+      each weight in kg with no more than three decimals, `totalKg` their sum in
+      kg, and one finding saying the total and how many ducts have no weight
+
 negative:
+  - given: only a flex duct and a fitting, bands and thickness supplied (version 3). NOT RUN
+    expect: >
+      `totalKg` 0, `weights` empty, and the finding naming one flex duct and one
+      with no size or length as NOT WEIGHED
+
   - given: a flex duct among rigid ducts, bands and thickness supplied (version 2)
     expect: >
       its id in `flexDuct`, and in none of `weights`, `sheetAreas` or `bandUsed`.

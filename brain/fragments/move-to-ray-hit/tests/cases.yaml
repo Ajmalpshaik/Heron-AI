@@ -30,6 +30,22 @@ positive:
       zero offset looks like on most families
 
 negative:
+  # VERSION 3, 2026-12-27 (row 5b-2453). Run on Revit 2024 (Group UM, UM3). Version 2 on Revit
+  # 2024 answered snapped 1 and KEPT, twice, with the desk still at height 0.
+  - given: >
+      a desk whose Elevation from Level is read-only, under a ceiling at 2600,
+      direction 0,0,1, maxDistance 4000
+    expect: >
+      snapped 0, the desk in `notMoved`, and `findings` saying it did not move, that
+      it stands at height 0 and that its Elevation from Level is read-only. The
+      outcome is not KEPT and the change count is 0
+  - given: the same desk together with one air terminal that can move
+    expect: >
+      snapped 1, the terminal at 2600 by its own Elevation from Level, and the desk
+      in `notMoved` as before - KEPT, for the terminal
+  - given: an air terminal that is PINNED together with one that is not
+    expect: the free one moved, the pinned one in `notMoved` with "it is pinned"
+
   # VERSION 2, added 2026-12-26 (row 5b-2337). NOT RUN.
   - given: >
       terminals on the underside of a ceiling type with NO thickness, sent UP,

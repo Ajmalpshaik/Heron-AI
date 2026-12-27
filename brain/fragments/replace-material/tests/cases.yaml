@@ -55,11 +55,34 @@ negative:
       counted as accepted-and-did-nothing, not as changed. Revit returns quite
       happily from that write
 
-  - given: the layer copies edited without setting the structure back
+  - given: the structure edited without setting it back
     expect: >
-      NOTHING changed - which is what happens if the SetLayers and
-      SetCompoundStructure calls are ever removed as redundant. The layers that
-      come back are copies, and that is the trap this fragment is built around
+      NOTHING changed - which is what happens if the SetCompoundStructure call is
+      ever removed as redundant. The structure that comes back is a copy
+
+  # VERSION 7 (2026-12-27, row 5b-2458). The first run on Revit 2024 on four wall types and a
+  # floor (Group UM, UM11), the others NOT RUN. The first two fail on version 5.
+  - given: >
+      VERSION 7 - a wall type of four layers, 20 | 100 Structure | 16 | 16, whose
+      core is layer 2 alone, and the material of layers 3 and 4 swapped
+    expect: >
+      layersChanged 2, and REPORT_COMPOUND_STRUCTURE says as before that the core
+      starts and ends at layer 2. Version 5 left all four layers in the core
+  - given: >
+      VERSION 7 - a roof type with a variable insulation layer, and a wall type
+      split into regions with a reveal in it, one material of each swapped
+    expect: >
+      the material changed and the variable layer, the regions and the reveal as
+      they were. SetLayers unsets the first and flattens the second
+  - given: VERSION 7 - a type where something else would change, or whose material Revit refuses
+    expect: >
+      the type as it was, its id in `putBack`, a finding that names the type and
+      what would have changed; the other types swapped
+  - given: VERSION 7 - the same, and no other type or material parameter was changed
+    expect: >
+      the answer reads REFUSED, `refused` saying how many types were not changed,
+      their names, and that nothing was changed. NOT RUN in Revit: no known
+      type brings it about. Run on a stand-in in tests/test_replace_material_core.py
 
   - given: >
       VERSION 3 (row 5b-2341) - findMaterial and replaceMaterial the same material, on

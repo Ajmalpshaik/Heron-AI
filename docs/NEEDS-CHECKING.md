@@ -2115,6 +2115,18 @@ Step 6 is finished, and not before. At that point:
 
 **Its own file:** [`needs-checking/group-uk.md`](needs-checking/group-uk.md)
 
+## Group UL - drafting views and legends copied from another project or a file, once and whole - PARTLY RUN ON REVIT 2024 (2026-12-27)
+
+**Its own file:** [`needs-checking/group-ul.md`](needs-checking/group-ul.md)
+
+## Group UM - answers that did not say what happened, and a material swap that lost the core, repaired on 2026-12-27 - PARTLY RUN ON REVIT 2024 (2026-12-27)
+
+**Its own file:** [`needs-checking/group-um.md`](needs-checking/group-um.md)
+
 ## Group UN - the heat map, and a tool told to use what an earlier one found, 2026-12-27 - PARTLY RUN on Revit 2024
 
 **Its own file:** [`needs-checking/group-un.md`](needs-checking/group-un.md)
+
+## Group UO - placing tools that changed a project they placed nothing in, and reports with no units, repaired on 2026-12-27 - PARTLY RUN ON REVIT 2024 (2026-12-27)
+
+**Its own file:** [`needs-checking/group-uo.md`](needs-checking/group-uo.md)

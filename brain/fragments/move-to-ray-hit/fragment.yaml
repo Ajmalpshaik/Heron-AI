@@ -9,9 +9,16 @@ semantic-identity: "move each element until it meets whatever is in the directio
 kind: action
 domain: revit.geometry
 capability: MOVE_TO_RAY_HIT
-version: 2
+version: 3
 source: OFFICIAL
 risk: MODIFY
+
+# VERSION 3 (2026-12-27, row 5b-2453) - `snapped` IS WHAT STANDS WHERE IT WAS
+# SENT. A desk that cannot leave its level was sent up to a ceiling on Revit 2024:
+# Revit moved nothing, and version 2 answered snapped 1. Each one is read again
+# after the model is regenerated; what is not within 1 mm of its place is in
+# `notMoved`, and `findings` says where it stands and why, if Revit says why. When
+# nothing moved at all, nothing is kept. A pinned element is not tried.
 
 # VERSION 2 (2026-12-26) - AN ELEMENT ALREADY ON ITS SURFACE STAYS THERE.
 # FRAGMENT-ISSUES row 5b-2337, issue #2120: a surface at distance 0 was dropped,
@@ -72,16 +79,24 @@ contract:
       # (D-52).
       role: accounting
       type: IList<ElementId>
+    - name: notMoved
+      # VERSION 3. Sent to what the ray met and not standing there after the
+      # regeneration - it did not move, or went part of the way. Never counted
+      # in `snapped` (D-52).
+      role: accounting
+      type: IList<ElementId>
     - name: findings
       # The elements on a surface with only one face, where reached and leaving
-      # look the same (version 2).
+      # look the same (version 2). VERSION 3: each one in `notMoved`, with where
+      # it was sent, where it stands and what holds it.
       type: IList<string>
 
 proof-held: >
   the proof below is version 1's and is kept as the record. Version 2 stops at a
-  surface the element is already on, so its C# moved. It is DRAFT until version
-  1's cases, the second run and the floor case are run in Revit -
-  FRAGMENT-ISSUES row 5b-2337, issue #2120 (D-30).
+  surface the element is already on, and version 3 reads each move back, so its C#
+  moved. It is DRAFT until version 1's cases, the second run, the floor case and
+  one that cannot leave its level are run in Revit - FRAGMENT-ISSUES row 5b-2337,
+  issue #2120, and row 5b-2453 (D-30).
 
 proof:
   date: '2026-09-13'

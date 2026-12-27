@@ -58,7 +58,10 @@ negative:
       its own limit looks like a layer that was smaller than it is
 
   - given: nothing that is a CAD import handed in
-    expect: refused, pointing at LIST_LINKED_MODELS. Not an empty result
+    expect: >
+      nothing read, and a finding pointing at LIST_CAD_LAYER_NAMES, which names
+      each CAD file here - version 4 (row 5b-2447). Never LIST_LINKED_MODELS,
+      which lists Revit links only. Not an empty result
 
 second_route: >
   Open the DWG in its own CAD program, isolate the same layer and count the

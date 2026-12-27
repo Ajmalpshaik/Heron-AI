@@ -127,9 +127,15 @@
 // and a new view Revit made but would not name stayed under Revit's own name
 // beside "NOTHING WAS MADE". Each is done in a SubTransaction now, taken back
 // before that sentence is written. What a run that works does did not move.
+//
+// VERSION 10 (2026-12-27, row 5b-2452) - REVIT'S REASON ON ONE LINE, without the
+// name of its own argument: a refused view name read "...\r\nParameter name: name".
 
 const double MmPerFoot = 304.8;
 var findings = new List<string>();
+Func<Exception, string> saidBy = failure => System.Text.RegularExpressions.Regex.Replace(
+    System.Text.RegularExpressions.Regex.Replace(failure.Message ?? "", @"\s*(Parameter name:\s*\S+|\(Parameter '[^']*'\))", ""),
+    @"\s+", " ").Trim().TrimEnd('.');
 string refused = null;
 View3D camera = null;
 var madeNew = false;
@@ -535,7 +541,7 @@ if (refused == null)
             catch (Exception ex)
             {
                 if (making.HasStarted() && !making.HasEnded()) making.RollBack();
-                refused = "Revit refused the new perspective view: " + ex.Message + ". NOTHING WAS MADE.";
+                refused = "Revit refused the new perspective view: " + saidBy(ex) + ". NOTHING WAS MADE.";
                 camera = null;
             }
         }
@@ -598,7 +604,7 @@ if (refused == null && madeNew && camera != null)
     }
     catch (Exception ex)
     {
-        findings.Add("The new view's phase could not be set (" + ex.Message + ") - it keeps Revit's default, which may draw "
+        findings.Add("The new view's phase could not be set (" + saidBy(ex) + ") - it keeps Revit's default, which may draw "
             + "earlier phases grey.");
     }
 }
@@ -624,7 +630,7 @@ if (refused == null && camera != null && typed)
     catch (Exception ex)
     {
         if (turning.HasStarted() && !turning.HasEnded()) turning.RollBack();
-        refused = "Revit refused the camera: " + ex.Message + ". "
+        refused = "Revit refused the camera: " + saidBy(ex) + ". "
             + (madeNew ? "The new view was made; its camera was not set." : "NOTHING WAS CHANGED.");
     }
 
@@ -635,7 +641,7 @@ if (refused == null && camera != null && typed)
             camera.get_Parameter(BuiltInParameter.VIEWER_BOUND_ACTIVE_FAR).Set(typedFarOff ? 0 : 1);
             if (typedFarClip != null) camera.get_Parameter(BuiltInParameter.VIEWER_BOUND_OFFSET_FAR).Set(typedFarClip.Value);
         }
-        catch (Exception ex) { findings.Add("Revit refused the far clip: " + ex.Message); }
+        catch (Exception ex) { findings.Add("Revit refused the far clip: " + saidBy(ex)); }
     }
 
     if (refused == null)
@@ -719,7 +725,7 @@ Action<View3D, double> reachFar = (view, deepest) =>
     if (why == null)
     {
         try { if (!farClip.Set(deepest * 1.1)) why = "Revit did not take the new offset"; }
-        catch (Exception ex) { why = ex.Message; }
+        catch (Exception ex) { why = saidBy(ex); }
     }
     if (why != null)
         farClipProblem = "The far clip could not be pushed out to " + mm(deepest * 1.1) + " mm (" + why + "), so elements "
@@ -800,7 +806,7 @@ if (reachedCamera && !cinematic)
     catch (Exception ex)
     {
         if (framing.HasStarted() && !framing.HasEnded()) framing.RollBack();
-        refused = "Revit refused the camera: " + ex.Message + ". " + (madeNew ? "The new view was made; it is not framed."
+        refused = "Revit refused the camera: " + saidBy(ex) + ". " + (madeNew ? "The new view was made; it is not framed."
             : "NOTHING WAS CHANGED.");
     }
 }
@@ -1166,7 +1172,7 @@ if (reachedCamera && cinematic)
                     if (e.Category != null && e.Category.CategoryType == CategoryType.Model && !notSolid.Contains(e.Category.Id))
                         found.Add(e);
             }
-            catch (Exception ex) { clearanceUnread = ex.Message; }
+            catch (Exception ex) { clearanceUnread = saidBy(ex); }
             return found;
         };
         Func<List<Element>, string> nameThem = list => string.Join(", ", list.Take(3).Select(e => e.Category.Name + " '"
@@ -1412,7 +1418,7 @@ if (reachedCamera && cinematic)
     catch (Exception ex)
     {
         if (framing.HasStarted() && !framing.HasEnded()) framing.RollBack();
-        refused = "Revit refused the camera: " + ex.Message + ". " + (madeNew ? "The new view was made; it is not framed."
+        refused = "Revit refused the camera: " + saidBy(ex) + ". " + (madeNew ? "The new view was made; it is not framed."
             : "NOTHING WAS CHANGED.");
     }
 }

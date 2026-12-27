@@ -23,6 +23,8 @@ The values a fragment door sends, and the lines it prints of what came back:
     _script_constants  which of what it left its own script set once from
                        literals and never changed - named, not printed (5b-2113);
                        `_card_constants` asks it for one card on disk
+    _only_kinds        which values are only the class of one element or setting
+                       - named, not printed (5b-2488)
 
 NOT RUN, AND NO TOOL HERE. The doors - revit_change, revit_read, revit_show -
 call them all, and revit_offer_settings, heron_commands and heron_checklist
@@ -351,7 +353,7 @@ def _never_read_lines(names, needs, ended=RUN_AGAIN, inputs=None, undo=False):
 
 
 def _provides_lines(provides, entries=None, items=None, constants=None, units=None,
-                    unprinted=False, record=None, whole=()):
+                    unprinted=False, record=None, whole=(), kinds=()):
     """
     What a fragment left behind, one aligned line each - both doors, one copy.
 
@@ -472,6 +474,10 @@ def _provides_lines(provides, entries=None, items=None, constants=None, units=No
     keys and all - `(System.String[], System.Collections.Generic.Dictionary`2[...])`
     said nothing 2,100 times. A table where only some entries are code still
     prints those keys.
+
+    ONE LONG TEXT IS CUT TOO, AND SO IS THE REPLY, SINCE 2026-12-27 (rows 5b-2488
+    and 5b-2444): LIMITS below. `kinds` are the names whose value is only the
+    KIND of thing they hold - "curve Duct" - named on one line.
     """
     if not isinstance(provides, dict) or not provides:
         return ([], []) if unprinted else []
@@ -598,8 +604,11 @@ def _provides_lines(provides, entries=None, items=None, constants=None, units=No
     if unprinted:
         # ONLY THE NAMES, for the command line's `fragment` (row 5b-2153).
         return code, fixed
+    only_kind = sorted(str(name) for name in provides if str(name) in set(kinds or ())
+                       and str(name) not in code and str(name) not in fixed)
     data = dict((name, provides[name]) for name in provides
-                if str(name) not in code and str(name) not in fixed)
+                if str(name) not in code and str(name) not in fixed
+                and str(name) not in only_kind)
 
     def dictionary_size(value):
         """How many entries a value's "N entry(ies)" says, or None when it
@@ -638,192 +647,300 @@ def _provides_lines(provides, entries=None, items=None, constants=None, units=No
             return None
         return sent
 
-    # A LIST WHOSE EVERY LINE IS PRINTED ELSEWHERE IN THIS REPLY IS NAMED, NOT
-    # PRINTED AGAIN (row 5b-1941, issue #1162). The add-in sends every list of
-    # text a fragment leaves at its top level, so a card that joins one into an
-    # output, or adds it into `findings`, printed each line two or three times -
-    # 211 live cards had that shape, 171 of them PROVEN. Said here because it
-    # is how the answer is printed: no card's code changes and no proof goes
-    # stale. Where a line is printed is a text value, which arrives whole, or
-    # another list printed in full - never a list's summary, whose three items
-    # are cut at 60 characters. Only a list that arrived WHOLE qualifies: one
-    # longer than what arrived has lines nobody here has seen. The longest is
-    # kept first, so of two lists with the same lines one still prints, and
-    # where a line is printed does not depend on which name sorts first.
-    texts = dict((str(name), str(data[name])) for name in data
-                 if list_size(data[name]) is None
-                 and dictionary_size(data[name]) is None)
-    printed_elsewhere = {}
-    kept_lists = []
-
-    def word_for_word(line, text):
-        """True when `line` stands whole in `text` - "1" inside "1020206"
-        is not "1", so a list of short values is never taken as printed.
-        Plain string work, so the helper still runs on its own (no `re`)."""
-        def joins(char):
-            return char.isalnum() or char == "_"
-        start = text.find(line)
-        while start >= 0:
-            end = start + len(line)
-            if not (start > 0 and joins(text[start - 1])) \
-                    and not (end < len(text) and joins(text[end])):
-                return True
-            start = text.find(line, start + 1)
-        return False
-
-    def whole_list(name):
-        sent = items_arrived(name)
-        count = list_size(data[name])
-        if not sent or count is None or count != len(sent):
-            return None
-        return sent
-
-    candidates = [name for name in data if whole_list(name)]
-    for name in sorted(candidates, key=lambda n: (-len(whole_list(n)), str(n))):
-        found_in = []
-        for line in whole_list(name).values():
-            line = str(line)
-            where = [other for other in sorted(texts) if word_for_word(line, texts[other])]
-            if not where:
-                where = [other for other in kept_lists
-                         if line in [str(v) for v in whole_list(other).values()]]
-            if not where:
-                found_in = None
-                break
-            if where[0] not in found_in:
-                found_in.append(where[0])
-        if found_in and any(str(v).strip() for v in whole_list(name).values()):
-            printed_elsewhere[str(name)] = found_in
-        else:
-            kept_lists.append(name)
-
-    def said_once(line, owner):
-        """(One list item, or what stands for it where it repeats a value
-        printed whole in this reply - word for word, nothing summarised; and
-        True when it stands for PARTS of that value.)"""
-        if len(line) >= 80:
-            for other in sorted(texts):
-                if other != owner and texts[other].strip() == line.strip():
-                    return "[word for word %s, printed in this reply]" % other, False
-        cut = line.rstrip()
-        tail = "." if cut.endswith(".") and not cut.endswith("..") else ""
-        parts = (cut[:-1] if tail else cut).split("; ")
-        if len(parts) < 2:
-            return line, False
-        for other in sorted(texts):
-            if other == owner:
-                continue
-            ref = texts[other].rstrip()
-            ref_parts = (ref[:-1] if ref.endswith(".") else ref).split("; ")
-
-            def match(part):
-                """(index of X's part this is, True when it is that part's end
-                after its "label: " head - not the part word for word)."""
-                for j, whole_part in enumerate(ref_parts):
-                    if whole_part == part:
-                        return j, False
-                for j, whole_part in enumerate(ref_parts):
-                    if whole_part.endswith(part) and whole_part[:-len(part)].endswith(": "):
-                        return j, True
-                return None, False
-
-            marks = []
-            for k, part in enumerate(parts):
-                head, (j, ended) = "", match(part)
-                if j is None and k == 0 and ": " in part[:40]:
-                    head, rest = part.split(": ", 1)
-                    head += ": "
-                    j, ended = match(rest) if len(rest) >= 40 else (None, False)
-                marks.append((j, head, ended))
-            same = set(k for k, (j, _head, _ended) in enumerate(marks)
-                       if j is not None and len(parts[k]) - len(marks[k][1]) >= 40)
-            if len(same) < 2:
-                continue
-            out, k = [], 0
-            while k < len(parts):
-                j, head, ended = marks[k]
-                if k not in same:
-                    out.append(parts[k])
-                    k += 1
-                    continue
-                if ended:
-                    # Not X's part word for word: say what it is - the end of
-                    # that part, after its label - and never fold it into a run.
-                    out.append("%s[the end of part %d of %s, after its label, word for word]"
-                               % (head, j + 1, other))
-                    k += 1
-                    continue
-                last = k
-                while last + 1 in same and not marks[last + 1][1] \
-                        and not marks[last + 1][2] \
-                        and marks[last + 1][0] == marks[last][0] + 1:
-                    last += 1
-                first_no, last_no = j + 1, marks[last][0] + 1
-                out.append("%s[%s of %s, word for word]" % (
-                    head, "part %d" % first_no if first_no == last_no
-                    else "parts %d-%d" % (first_no, last_no), other))
-                k = last + 1
-            return "; ".join(out) + tail, True
-        return line, False
-
-    lines = [""]
-    parted = []
+    # LIMITS. On Revit 2024 two reads printed 807,915 and 2,983,916 characters,
+    # nearly all of it one text of JSON that another part of Heron reads. Past
+    # 15,000 characters a text of data shows how it starts, its length and which
+    # of Heron's tools reads it whole; a text of lines stops at the end of a line
+    # and says how many are left; a list of JSON rows stops where a table does.
+    # Then the whole reply: past 60,000 the tables, lists and texts are given one
+    # share, and what is shorter stays whole. A card's own sentences - what it
+    # found, refused, skipped or failed - are never cut, `report` aside. ONLY THE
+    # PRINTING STOPS: Heron's own tools read the reply's values, never this text
+    # (tests/test_a_reply_has_a_limit.py).
     whole_names = set(str(one) for one in whole or ())
-    if data:
-        width = max(len(str(name)) for name in data)
-        for name in sorted(data):
-            lines.append("  %-*s  %s" % (width, name, data[name]))
-            whole = items_arrived(name)
-            where = printed_elsewhere.get(str(name))
-            if where:
-                lines.append("    its %d line(s) are printed under %s - not printed again."
-                             % (len(whole), " and ".join(where)))
-            elif whole:
-                for number in whole:
-                    shown, in_parts = said_once(str(whole[number]), str(name))
-                    if in_parts:
-                        parted.append(str(name))
-                    lines.append("    %s. %s" % (number, shown))
-                count = list_size(data[name])
-                if count and count > len(whole):
-                    lines.append("    ... and %d more: the first %d of %d are shown."
-                                 % (count - len(whole), len(whole), count))
-            size = dictionary_size(data[name])
-            sent = arrived(name) if size else None
-            if not sent:
-                continue
-            first = list(sent)
-            if str(name) not in whole_names:
-                stop = min(100, len(first))
-                if not record:
-                    taken = sum(len(str(key)) + len(str(sent[key])) + 7 for key in first[:stop])
-                    while stop < len(first):
-                        taken += len(str(first[stop])) + len(str(sent[first[stop]])) + 7
-                        if taken > 15000:
+    rest_is = (" - the rest is in the run record: heron_run_record run=%s" % record if record
+               else ", and no run record holds the rest. Read fewer at a time to see every one.")
+
+    def long_text(name, text, most, width):
+        """One text too long to print, cut where it can be read: a text of data
+        shows how it starts, one of lines stops at the end of a line."""
+        # "Read fewer", as under a table: a text comes from what was asked about.
+        fewer = (" It is in the run record: heron_run_record run=%s" % record if record
+                 else " Ask for fewer elements to see it all.")
+        head = text.strip()
+        if (head[:1], head[-1:]) in (("{", "}"), ("[", "]")) and '"' in head[:200]:
+            reader = {"takeoffJson": "revit_building_loads", "geometryJson":
+                      "revit_model_dashboard, with view3d=true", "dashboardJson": "revit_model_dashboard",
+                      "networkJson": "revit_sprinkler_hydraulics", "layoutJson":
+                      "revit_sprinkler_layout"}.get(name)
+            return ["  %-*s  %s" % (width, name, " ".join(head[:300].split())),
+                    "    ... data, {:,} characters in all, the first 300 shown.".format(len(text))
+                    + (" Heron's own %s reads it whole." % reader if reader else fewer)]
+        rows = text.replace("\r\n", "\n").split("\n")
+        if len(rows) < 2:
+            rows = text.replace("\\r\\n", "\\n").split("\\n")
+        shown, taken = [], 0
+        for row in rows:
+            taken += len(row) + 5
+            if taken > most:
+                break
+            shown.append(row)
+        if not shown:
+            return ["  %-*s  %s" % (width, name, text[:most]),
+                    "    ... cut: {:,} characters in all, the first {:,} shown.".format(len(text), most)
+                    + fewer]
+        return ["  %-*s  %d line(s)" % (width, name, len(rows))] + ["    " + row for row in shown] + [
+            "    ... %d more line(s) not printed, {:,} characters in all.".format(len(text))
+            % (len(rows) - len(shown)) + fewer]
+
+    def printed_with(share, unsafe):
+        """(The lines, which names carry a [part N of X], which were cut) when
+        no table, list or text is given more than `share` characters - None for
+        their own limits alone. `unsafe` are the names cut before: what is cut
+        cannot stand for another line."""
+        # A LIST WHOSE EVERY LINE IS PRINTED ELSEWHERE IN THIS REPLY IS NAMED, NOT
+        # PRINTED AGAIN (row 5b-1941, issue #1162). The add-in sends every list of
+        # text a fragment leaves at its top level, so a card that joins one into an
+        # output, or adds it into `findings`, printed each line two or three times -
+        # 211 live cards had that shape, 171 of them PROVEN. Said here because it
+        # is how the answer is printed: no card's code changes and no proof goes
+        # stale. Where a line is printed is a text value, which arrives whole, or
+        # another list printed in full - never a list's summary, whose three items
+        # are cut at 60 characters. Only a list that arrived WHOLE qualifies: one
+        # longer than what arrived has lines nobody here has seen. The longest is
+        # kept first, so of two lists with the same lines one still prints, and
+        # where a line is printed does not depend on which name sorts first.
+        texts = dict((str(name), str(data[name])) for name in data
+                     if list_size(data[name]) is None
+                     and dictionary_size(data[name]) is None
+                     and str(name) not in unsafe)
+        printed_elsewhere = {}
+        kept_lists = []
+
+        def word_for_word(line, text):
+            """True when `line` stands whole in `text` - "1" inside "1020206"
+            is not "1", so a list of short values is never taken as printed.
+            Plain string work, so the helper still runs on its own (no `re`)."""
+            def joins(char):
+                return char.isalnum() or char == "_"
+            start = text.find(line)
+            while start >= 0:
+                end = start + len(line)
+                if not (start > 0 and joins(text[start - 1])) \
+                        and not (end < len(text) and joins(text[end])):
+                    return True
+                start = text.find(line, start + 1)
+            return False
+
+        def whole_list(name):
+            sent = items_arrived(name)
+            count = list_size(data[name])
+            if not sent or count is None or count != len(sent) or str(name) in unsafe:
+                return None
+            return sent
+
+        candidates = [name for name in data if whole_list(name)]
+        for name in sorted(candidates, key=lambda n: (-len(whole_list(n)), str(n))):
+            found_in = []
+            for line in whole_list(name).values():
+                line = str(line)
+                where = [other for other in sorted(texts) if word_for_word(line, texts[other])]
+                if not where:
+                    where = [other for other in kept_lists
+                             if line in [str(v) for v in whole_list(other).values()]]
+                if not where:
+                    found_in = None
+                    break
+                if where[0] not in found_in:
+                    found_in.append(where[0])
+            if found_in and any(str(v).strip() for v in whole_list(name).values()):
+                printed_elsewhere[str(name)] = found_in
+            else:
+                kept_lists.append(name)
+
+        def said_once(line, owner):
+            """(One list item, or what stands for it where it repeats a value
+            printed whole in this reply - word for word, nothing summarised; and
+            True when it stands for PARTS of that value.)"""
+            if len(line) >= 80:
+                for other in sorted(texts):
+                    if other != owner and texts[other].strip() == line.strip():
+                        return "[word for word %s, printed in this reply]" % other, False
+            cut = line.rstrip()
+            tail = "." if cut.endswith(".") and not cut.endswith("..") else ""
+            parts = (cut[:-1] if tail else cut).split("; ")
+            if len(parts) < 2:
+                return line, False
+            for other in sorted(texts):
+                if other == owner:
+                    continue
+                ref = texts[other].rstrip()
+                ref_parts = (ref[:-1] if ref.endswith(".") else ref).split("; ")
+
+                def match(part):
+                    """(index of X's part this is, True when it is that part's end
+                    after its "label: " head - not the part word for word)."""
+                    for j, whole_part in enumerate(ref_parts):
+                        if whole_part == part:
+                            return j, False
+                    for j, whole_part in enumerate(ref_parts):
+                        if whole_part.endswith(part) and whole_part[:-len(part)].endswith(": "):
+                            return j, True
+                    return None, False
+
+                marks = []
+                for k, part in enumerate(parts):
+                    head, (j, ended) = "", match(part)
+                    if j is None and k == 0 and ": " in part[:40]:
+                        head, rest = part.split(": ", 1)
+                        head += ": "
+                        j, ended = match(rest) if len(rest) >= 40 else (None, False)
+                    marks.append((j, head, ended))
+                same = set(k for k, (j, _head, _ended) in enumerate(marks)
+                           if j is not None and len(parts[k]) - len(marks[k][1]) >= 40)
+                if len(same) < 2:
+                    continue
+                out, k = [], 0
+                while k < len(parts):
+                    j, head, ended = marks[k]
+                    if k not in same:
+                        out.append(parts[k])
+                        k += 1
+                        continue
+                    if ended:
+                        # Not X's part word for word: say what it is - the end of
+                        # that part, after its label - and never fold it into a run.
+                        out.append("%s[the end of part %d of %s, after its label, word for word]"
+                                   % (head, j + 1, other))
+                        k += 1
+                        continue
+                    last = k
+                    while last + 1 in same and not marks[last + 1][1] \
+                            and not marks[last + 1][2] \
+                            and marks[last + 1][0] == marks[last][0] + 1:
+                        last += 1
+                    first_no, last_no = j + 1, marks[last][0] + 1
+                    out.append("%s[%s of %s, word for word]" % (
+                        head, "part %d" % first_no if first_no == last_no
+                        else "parts %d-%d" % (first_no, last_no), other))
+                    k = last + 1
+                return "; ".join(out) + tail, True
+            return line, False
+
+        lines = [""]
+        parted = []
+        cut = set()
+        if data:
+            width = max(len(str(name)) for name in data)
+            for name in sorted(data):
+                text = str(data[name])
+                whole = items_arrived(name)
+                # NOT CUT: the card's sentences. `report` is often the whole answer
+                # of a report card, so it is cut only when the reply is too long.
+                kept = (of_sentences(name) or str(name) in whole_names) and str(name) != "report"
+                most = 0 if kept else share if str(name) == "report" else min(share or 15000, 15000)
+                if list_size(text) is None and dictionary_size(text) is None \
+                        and most and len(text) > most:
+                    cut.add(str(name))
+                    lines.extend(long_text(str(name), text, most, width))
+                    continue
+                lines.append("  %-*s  %s" % (width, name, data[name]))
+                where = printed_elsewhere.get(str(name))
+                if where:
+                    lines.append("    its %d line(s) are printed under %s - not printed again."
+                                 % (len(whole), " and ".join(where)))
+                elif whole:
+                    rows = all(str(whole[number]).lstrip()[:1] in ("{", "[") for number in whole)
+                    most = 0 if kept else 15000 if rows and not share else share
+                    taken, printed = 0, 0
+                    for number in whole:
+                        shown, in_parts = said_once(str(whole[number]), str(name))
+                        taken += len(str(number)) + len(shown) + 7
+                        if most and printed and taken > most:
+                            cut.add(str(name))
                             break
-                        stop += 1
-                first = first[:stop]
-            coded = [key for key in first if is_code(sent[key]) or only_types(sent[key])]
-            for key in first:
-                if key not in coded:
-                    lines.append("    %s: %s" % (key, sent[key]))
-            if coded:
-                lines.append("    %s: each holds code rather than data - not printed."
-                             % ", ".join(str(key) for key in coded))
-            if len(first) < len(sent) and not record:
-                lines.append("    ... and %d more: the first %d of %d are shown, and no run "
-                             "record holds the rest. Read fewer at a time to see every one."
-                             % (size - len(first), len(first), size))
-            elif len(first) < len(sent):
-                lines.append("    ... and %d more: the first %d of %d are shown - %s in the run "
-                             "record: heron_run_record run=%s"
-                             % (size - len(first), len(first), size,
-                                "every one is" if size <= len(sent)
-                                else "the first %d are" % len(sent), record))
-            elif size > len(sent):
-                lines.append("    ... and %d more: the first %d of %d are shown. "
-                             "Read fewer at a time to see every one."
-                             % (size - len(sent), len(sent), size))
+                        if in_parts:
+                            parted.append(str(name))
+                        lines.append("    %s. %s" % (number, shown))
+                        printed += 1
+                    count = max(list_size(data[name]) or 0, len(whole))
+                    if printed < len(whole):
+                        lines.append("    ... and %d more: the first %d of %d are shown, to keep this "
+                                     "reply short%s" % (count - printed, printed, count, rest_is
+                                                        if not record or count == len(whole) else
+                                                        " - the first %d are in the run record: "
+                                                        "heron_run_record run=%s" % (len(whole), record)))
+                    elif count > len(whole):
+                        lines.append("    ... and %d more: the first %d of %d are shown."
+                                     % (count - len(whole), len(whole), count))
+                size = dictionary_size(data[name])
+                sent = arrived(name) if size else None
+                if not sent:
+                    continue
+                first = list(sent)
+                if str(name) not in whole_names:
+                    stop = min(100, len(first))
+                    if not record:
+                        taken = sum(len(str(key)) + len(str(sent[key])) + 7 for key in first[:stop])
+                        while stop < len(first):
+                            taken += len(str(first[stop])) + len(str(sent[first[stop]])) + 7
+                            if taken > 15000:
+                                break
+                            stop += 1
+                    if share and not kept:
+                        taken = 0
+                        for at, key in enumerate(first[:stop]):
+                            taken += len(str(key)) + len(str(sent[key])) + 7
+                            if at and taken > share:
+                                stop = at
+                                break
+                    first = first[:stop]
+                coded = [key for key in first if is_code(sent[key]) or only_types(sent[key])]
+                for key in first:
+                    if key not in coded:
+                        lines.append("    %s: %s" % (key, sent[key]))
+                if coded:
+                    lines.append("    %s: each holds code rather than data - not printed."
+                                 % ", ".join(str(key) for key in coded))
+                if len(first) < len(sent) and not record:
+                    lines.append("    ... and %d more: the first %d of %d are shown, and no run "
+                                 "record holds the rest. Read fewer at a time to see every one."
+                                 % (size - len(first), len(first), size))
+                elif len(first) < len(sent):
+                    lines.append("    ... and %d more: the first %d of %d are shown - %s in the run "
+                                 "record: heron_run_record run=%s"
+                                 % (size - len(first), len(first), size,
+                                    "every one is" if size <= len(sent)
+                                    else "the first %d are" % len(sent), record))
+                elif size > len(sent):
+                    lines.append("    ... and %d more: the first %d of %d are shown. "
+                                 "Read fewer at a time to see every one."
+                                 % (size - len(sent), len(sent), size))
+        return lines, parted, cut
+
+    def settled(share):
+        unsafe = set()
+        while True:
+            lines, parted, cut = printed_with(share, unsafe)
+            if cut <= unsafe:
+                return lines, parted
+            unsafe |= cut
+
+    # THE WHOLE REPLY, 60,000 CHARACTERS (row 5b-2444): the most each may have
+    # that keeps it under, found by halving. The card's sentences alone may be
+    # longer; then every table still shows its start.
+    lines, parted = settled(None)
+    if sum(len(line) + 1 for line in lines) > 60000:
+        low, high = 500, 60000
+        best = settled(low)
+        while high - low > 500:
+            middle = (low + high) // 2
+            tried = settled(middle)
+            if sum(len(line) + 1 for line in tried[0]) <= 60000:
+                low, best = middle, tried
+            else:
+                high = middle
+        lines, parted = best
     if parted:
         lines.append("  A [part N of X] in %s is the Nth \"; \"-separated part of X, printed "
                      "in this reply - word for word. A [the end of part N of X, after its "
@@ -832,6 +949,9 @@ def _provides_lines(provides, entries=None, items=None, constants=None, units=No
     if code:
         lines.append("  NOT PRINTED, holding code rather than data: %s."
                      % ", ".join(code))
+    if only_kind:
+        lines.append("  NOT PRINTED, because the add-in sends only what kind of thing it is: %s."
+                     % ", ".join("%s (%s)" % (name, str(provides[name]).strip()) for name in only_kind))
     if fixed:
         lines.append("  NOT PRINTED, set once in the card's script and never changed: %s."
                      % ", ".join(fixed))
@@ -868,6 +988,61 @@ def _card_constants(source, card_path):
         return _script_constants(source, card_text)
     except Exception:                                  # noqa: BLE001 - see above
         return []
+
+
+def _only_kinds(source, card_path, provides):
+    """
+    The names of `provides` whose value is only the KIND of thing they hold: the
+    add-in's `Describe` sends a single element, line or setting as its class
+    ("curve Duct"), where in a list the same element gives its name (row
+    5b-2488). Its repair is there, in C#; until then the line says nothing.
+
+    BY THE CARD AND THE SCRIPT, NEVER BY THE WORD ALONE: "Duct" can be a real
+    answer. The value must be one bare word, and the name must be declared as
+    something that is no text, number or list - in the card's contract, or at
+    the left margin of the script. What cannot be read for certain is printed.
+    """
+    import io
+    import re
+    try:
+        with io.open(card_path, "r", encoding="utf-8") as handle:
+            card = handle.read()
+    except (OSError, UnicodeDecodeError):
+        return []
+    plain = ("string", "bool", "int", "long", "double", "float", "decimal", "short", "byte", "char",
+             "object", "dynamic", "var", "ElementId", "Guid", "DateTime")
+
+    def is_thing(kind):
+        kind = kind.strip().strip("'\"").rstrip("?").split(".")[-1]
+        return bool(re.match(r"^[A-Za-z_]\w*$", kind)) and kind not in plain
+
+    declared = {}
+    for found in re.finditer(r"(?m)^    - name: (\w+)[^\n]*\n((?:      [^\n]*\n|\s*\n)*)", card):
+        kind = re.search(r"(?m)^      type: ([^#\n]+)", found.group(2))
+        if kind:
+            declared.setdefault(found.group(1), kind.group(1).strip())
+    out = []
+    for name, value in (provides or {}).items():
+        value = str(value).strip()
+        if not re.match(r"^[A-Z]\w*$", value) or value in ("NaN", "Infinity"):
+            continue
+        name = str(name)
+        if name in declared:
+            if is_thing(declared[name]):
+                out.append(name)
+            continue
+        made = re.search(r"(?m)^([A-Za-z_][\w.]*\??)\s+%s\s*(?:=(?!=)([^;]*))?;" % re.escape(name), source or "")
+        if not made or made.group(1) in ("return", "else", "throw"):
+            continue
+        given = (made.group(2) or "").strip()
+        if '"' in given:
+            continue        # a text, whatever its last words are
+        if is_thing(made.group(1)) or (made.group(1) == "var" and (
+                re.match(r"^%s\s*\.\s*\w+$" % re.escape(value), given)
+                or any(is_thing(cast) for cast in
+                       re.findall(r"\bas\s+([A-Za-z_][\w.]*)\s*(?::\s*null\s*)?$", given)))):
+            out.append(name)
+    return sorted(out)
 
 
 def _declared_outputs(card_text):

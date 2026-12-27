@@ -25,10 +25,24 @@
 // origin, "x,y" on a slab (the height is the slab's own) or "x,y,z" on a wall.
 // What PlaceInHost's transform origin means - the sheet's corner, its centre,
 // or a move from where Create left it - is NOT KNOWN from the assemblies, so
-// it is not assumed: the sheet is placed with its origin at the point, its
-// centre is MEASURED from its own wires, and when the centre is more than a
+// it is not assumed: the sheet is placed with its origin at the point, where it
+// lies is MEASURED from its own wires, and when its centre is more than a
 // millimetre off the point the sheet is placed again by the difference, then
 // measured again. Millimetres become feet by / 304.8 (D-20).
+//
+// VERSION 2 (2026-12-27, row 5b-2482):
+//   * A SHEET THE EDGE OF THE HOST CUTS IS PLACED WHERE IT WAS ASKED. The wires
+//     are cut there too, so their middle is not the sheet's: version 1 moved the
+//     sheet by half of what was left of it, and a 6096 mm sheet centred on a
+//     6000 mm slab ended 740 mm off. A direction in which the sheet is cut is
+//     now measured from the edge that is NOT cut, where that edge is the origin
+//     or half a sheet from it, and the type's own size gives the rest. Where
+//     neither is so, its centre cannot be worked out and nothing is placed.
+//   * IT SAYS "cut by the edge of the host" with the size left, and that alone
+//     is not `readBackWrong`.
+//   * WHAT IS REFUSED CHANGES NOTHING. All of it is one SubTransaction, rolled
+//     back on any refusal, and `refused` gives the reason. Version 1 deleted
+//     the sheet again and the call still counted as a change.
 //
 // REFUSED, BY NAME: anything that is not a floor, a wall, a foundation slab or
 // a Part; a floor or wall whose Structural box is off; one Revit does not take
@@ -272,48 +286,129 @@ if (refused.Length == 0)
         placement.BasisY = minor;
         placement.BasisZ = normal;
 
+        // VERSION 2. Where the sheet's wires reach along its two directions, from
+        // a point: { least along major, most, least along minor, most }.
+        Func<FabricSheet, XYZ, double[]> reachOf = (s, from) =>
+        {
+            var ends = new List<XYZ>();
+            try
+            {
+                foreach (var w in s.GetWireCenterlines())
+                    if (w != null && w.IsBound) { ends.Add(w.GetEndPoint(0)); ends.Add(w.GetEndPoint(1)); }
+            }
+            catch (Exception) { ends.Clear(); }
+            if (ends.Count == 0) return null;
+            var alongMajor = ends.Select(q => q.Subtract(from).DotProduct(major)).ToList();
+            var alongMinor = ends.Select(q => q.Subtract(from).DotProduct(minor)).ToList();
+            return new[] { alongMajor.Min(), alongMajor.Max(), alongMinor.Min(), alongMinor.Max() };
+        };
+        const double Near = 5 / 304.8;
+        // Is the sheet cut in one direction, and how far its middle lies from the
+        // placing origin in it: measured when whole, worked out from its uncut
+        // edge when cut, null when neither edge says.
+        Func<double, double, double, bool> cutIn = (low, high, whole) => high - low < whole - Near;
+        Func<double, double, double, bool, double?> middleFrom = (low, high, whole, cut) =>
+            !cut ? (low + high) / 2
+            : Math.Abs(low) <= Near ? whole / 2
+            : Math.Abs(high) <= Near ? -whole / 2
+            : Math.Abs(low + whole / 2) <= Near || Math.Abs(high - whole / 2) <= Near ? (double?)0
+            : null;
+
         FabricSheet made = null;
         XYZ centre = null;
         string failure = null;
-        var within = true;
+        var twin = "";
+        var cutText = "";
+        var regenerating = false;
+        var step = new SubTransaction(doc);
+        step.Start();
         try
         {
             made = FabricSheet.Create(doc, host, sheetType.Id);
             if (made == null) throw new InvalidOperationException("Revit made no fabric sheet");
+            // BEFORE IT IS PLACED, and not to be taken out: in a host that has never
+            // held a fabric sheet Revit answers "transform defines the placement out
+            // of the host" for every point, the middle included, until the model has
+            // been worked out again with the new sheet in it (Revit 2024, 2026-12-27,
+            // five calls on two fresh slabs; with this line, placed at the first call).
+            regenerating = true; doc.Regenerate(); regenerating = false;
             made.PlaceInHost(host, placement);
             if (wantTop.HasValue) made.FabricLocation = wantTop.Value ? FabricLocation.TopOrExternal : FabricLocation.BottomOrInternal;
-            doc.Regenerate();
-            centre = centreOf(made);
-            if (centre != null)
+            regenerating = true; doc.Regenerate(); regenerating = false;
+
+            var reach = reachOf(made, centreAsked);
+            var cutMajor = reach != null && cutIn(reach[0], reach[1], sheetType.OverallLength);
+            var cutMinor = reach != null && cutIn(reach[2], reach[3], sheetType.OverallWidth);
+            double? toMajor = null, toMinor = null;
+            XYZ shift = null;
+            if (reach != null)
             {
-                var shift = inPlane(centreAsked.Subtract(centre));
-                if (shift.GetLength() > 1 / 304.8)
+                toMajor = middleFrom(reach[0], reach[1], sheetType.OverallLength, cutMajor);
+                toMinor = middleFrom(reach[2], reach[3], sheetType.OverallWidth, cutMinor);
+                if (!toMajor.HasValue || !toMinor.HasValue)
+                    throw new InvalidOperationException("the edge of the host cuts the sheet, and where its centre lies could "
+                        + "not be worked out from what is left - move the point further in");
+                shift = major.Multiply(-toMajor.Value).Add(minor.Multiply(-toMinor.Value));
+            }
+            else
+            {
+                centre = centreOf(made);
+                if (centre != null) shift = inPlane(centreAsked.Subtract(centre));
+            }
+            // What Revit gives back as the sheet's place, against what it was given.
+            var firstPlace = made.GetSheetLocation();
+            var fromGiven = firstPlace == null ? null : inPlane(firstPlace.Origin.Subtract(placement.Origin));
+            if (shift != null && shift.GetLength() > 1 / 304.8)
+            {
+                placement.Origin = placement.Origin.Add(shift);
+                made.PlaceInHost(host, placement);
+                if (wantTop.HasValue) made.FabricLocation = wantTop.Value ? FabricLocation.TopOrExternal : FabricLocation.BottomOrInternal;
+                regenerating = true; doc.Regenerate(); regenerating = false;
+            }
+            centre = centreOf(made);
+            reach = reachOf(made, centreAsked);
+            if (reach != null)
+            {
+                cutMajor = cutIn(reach[0], reach[1], sheetType.OverallLength);
+                cutMinor = cutIn(reach[2], reach[3], sheetType.OverallWidth);
+            }
+            if (cutMajor || cutMinor)
+            {
+                cutText = ", CUT BY THE EDGE OF THE HOST - " + mm(reach[1] - reach[0]) + " x " + mm(reach[3] - reach[2]) + " mm of it is left";
+                // The wires no longer say where the middle is. What Revit gives back
+                // as the sheet's place does, moved as the first one showed.
+                var nowPlace = made.GetSheetLocation();
+                centre = nowPlace == null || fromGiven == null || !toMajor.HasValue || !toMinor.HasValue ? null
+                    : nowPlace.Origin.Subtract(fromGiven).Add(major.Multiply(toMajor.Value)).Add(minor.Multiply(toMinor.Value));
+
+                // A sheet cut the same way is already there: version 1's look, by the
+                // wires, misses it, because its wires' middle is not its centre.
+                foreach (var other in new FilteredElementCollector(doc).OfClass(typeof(FabricSheet)).Cast<FabricSheet>())
                 {
-                    placement.Origin = placement.Origin.Add(shift);
-                    made.PlaceInHost(host, placement);
-                    if (wantTop.HasValue) made.FabricLocation = wantTop.Value ? FabricLocation.TopOrExternal : FabricLocation.BottomOrInternal;
-                    doc.Regenerate();
-                    centre = centreOf(made);
+                    if (nowPlace == null || other.Id == made.Id || other.HostId != host.Id || other.GetTypeId() != sheetType.Id
+                        || other.FabricAreaOwnerId != ElementId.InvalidElementId) continue;
+                    var place = other.GetSheetLocation();
+                    if (place == null || inPlane(place.Origin.Subtract(nowPlace.Origin)).GetLength() > 10 / 304.8
+                        || !place.BasisX.IsAlmostEqualTo(nowPlace.BasisX, 0.01)) continue;
+                    twin = name + ": already holds fabric sheet id " + other.Id + " of '" + sheetType.Name
+                        + "' in the same place, cut by the edge of the host - a second would double it, so it was left as it was";
+                    break;
                 }
             }
-            within = made.IsSingleFabricSheetWithinHost(host, placement);
+            if (twin.Length == 0 && !made.IsSingleFabricSheetWithinHost(host, placement))
+                failure = "Revit says a sheet of '" + sheetType.Name + "' (" + mm(sheetType.OverallLength) + " x " + mm(sheetType.OverallWidth)
+                    + " mm) centred there does not lie within it - move the point further in";
         }
         catch (Exception ex)
         {
             failure = ex.Message;
         }
-        if (failure == null && !within)
-            failure = "Revit says a sheet of '" + sheetType.Name + "' (" + mm(sheetType.OverallLength) + " x " + mm(sheetType.OverallWidth)
-                + " mm) centred there does not lie within it - move the point further in";
-        if (failure != null)
-        {
-            if (made != null && made.IsValidObject)
-            {
-                try { doc.Delete(made.Id); }
-                catch (Exception) { }
-            }
-            skipped.Add(name + ": " + failure + " - nothing was left in it");
-        }
+        // A roll-back that fails is not caught: the whole run is then taken back.
+        if (failure != null || twin.Length > 0) step.RollBack();
+        else step.Commit();
+        if (regenerating) throw new InvalidOperationException("Revit could not work the model out again with the sheet in it: " + failure);
+        if (twin.Length > 0) alreadyThere.Add(twin);
+        else if (failure != null) skipped.Add(name + ": " + failure + " - nothing was left in it");
         else
         {
             // ---- read back ----------------------------------------------------------------------
@@ -344,7 +439,7 @@ if (refused.Length == 0)
             }
             placed.Add(made.Id);
             lines.Add(name + ": fabric sheet id " + made.Id + " of '" + sheetType.Name + "' (" + mm(sheetType.OverallLength) + " x "
-                + mm(sheetType.OverallWidth) + " mm), centred at " + centreText + ", major direction " + directionNow
+                + mm(sheetType.OverallWidth) + " mm), centred at " + centreText + cutText + ", major direction " + directionNow
                 + (isWall ? " from horizontal" : " from the model's x axis") + ", " + faceNow + " face");
         }
     }
@@ -361,7 +456,10 @@ else
 {
     findings.Insert(0, placed.Count + " fabric sheet(s) placed and read back; " + alreadyThere.Count + " already there; "
         + skipped.Count + " skipped" + (readBackWrong.Count > 0 ? "; " + readBackWrong.Count + " read back other than asked" : "") + ".");
+    findings.AddRange(lines.Where(l => l.Contains("CUT BY THE EDGE")));
     findings.AddRange(alreadyThere);
     findings.AddRange(skipped);
     findings.AddRange(readBackWrong);
+    // VERSION 2: the one host took no sheet, which is a no to what was asked.
+    if (placed.Count == 0 && alreadyThere.Count == 0) refused = "Nothing was placed. " + string.Join(" ", skipped);
 }

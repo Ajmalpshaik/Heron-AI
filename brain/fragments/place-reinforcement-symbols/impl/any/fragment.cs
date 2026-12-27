@@ -204,9 +204,6 @@ if (refused.Length == 0)
                 + "- name one; the loaded ones are in typesLoaded.");
             continue;
         }
-        var symbol = type as FamilySymbol;
-        if (symbol != null && !symbol.IsActive && activated.Add(symbol.Id)) symbol.Activate();
-
         var box = host.get_BoundingBox(view) ?? host.get_BoundingBox(null);
         if (box == null)
         {
@@ -215,6 +212,10 @@ if (refused.Length == 0)
             continue;
         }
         var head = (box.Min + box.Max) / 2.0;
+        // VERSION 2 (2026-12-27, row 5b-2486): after the last thing this card
+        // itself can turn the host away for, so what it leaves alone changes nothing.
+        var symbol = type as FamilySymbol;
+        if (symbol != null && !symbol.IsActive && activated.Add(symbol.Id)) symbol.Activate();
 
         IndependentTag made = null;
         try

@@ -29,6 +29,12 @@ negative:
       their ids in `blocked`. The same silent no-op as every other move - Revit
       reports no error and the element stays put
 
+  # VERSION 3 (2026-12-27, row 5b-2453). NOT RUN.
+  - given: VERSION 3 - only members of a Revit group handed in, none on a centre
+    expect: >
+      snapped 0, every id in `blocked`, the outcome not KEPT and the change count
+      0. With one free diffuser among them, that one is on its centre and counted
+
   - given: a duct or other curve-based element in the list
     expect: its id in `notPointBased`, and no attempt made
 

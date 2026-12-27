@@ -9,9 +9,15 @@ semantic-identity: "move each element sideways onto the nearest cell centre of a
 kind: action
 domain: revit.geometry
 capability: SNAP_TO_GRID
-version: 2
+version: 3
 source: OFFICIAL
 risk: MODIFY
+
+# VERSION 3 (2026-12-27, row 5b-2453) - `snapped` IS WHAT STANDS ON ITS CENTRE.
+# Each one is read after the model is regenerated and against the centre it was
+# sent to; version 2 read it before, and asked only whether it had moved at all,
+# so one that went part of the way was counted. When nothing moved, nothing is
+# kept. Which centre each one goes to is unchanged.
 
 # VERSION 2 (2026-12-26) - A spacing of 1 mm or less is refused with its reason
 # in the new `problem`; version 1 changed nothing and said nothing (row
@@ -62,7 +68,8 @@ contract:
     - name: blocked
       # Elements that would not move - pinned, grouped, or owned by somebody
       # else. Never a thing it snapped, and a run that moved nothing must not
-      # read as work because of it (D-52).
+      # read as work because of it (D-52). VERSION 3: also one that moved and is
+      # not on its centre, within 1 mm.
       role: accounting
       type: IList<ElementId>
     - name: problem
@@ -74,8 +81,9 @@ contract:
 
 proof-held: >
   the proof below is version 1's and is kept as the record. Version 2 says why a
-  spacing of 1 mm or less moves nothing, so its C# moved. It is DRAFT until one
-  snap and one refused are run in Revit (D-30).
+  spacing of 1 mm or less moves nothing, and version 3 reads each one back on its
+  centre, so its C# moved. It is DRAFT until one snap and one refused are run in
+  Revit (D-30).
 
 proof:
   date: '2026-09-13'

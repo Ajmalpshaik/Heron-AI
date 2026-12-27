@@ -16,6 +16,19 @@ positive:
       read the same way as a duct system - MEPSection comes from the Mechanical
       namespace for both, which is the thing that looks wrong and is right
 
+  # VERSION 5. NOT RUN.
+  - given: one connected, sized duct system, and one of its ducts' own Pressure Drop and Friction in Properties
+    expect: >
+      the section holding that duct reads the same Pa and Pa/m as Properties does
+      (set the project to Pa and Pa/m, or convert by hand), and the flow and
+      velocity the same L/s and m/s. IF THEY DISAGREE THE FACTOR IS WRONG, and
+      the number in brackets says by how much
+
+  - given: systemNameContains left out, then "all"
+    expect: >
+      every system both times, the same figures, and the second saying that "all"
+      was read as every system
+
   # D-59, added 2026-09-28 with version 2. NOT RUN.
   - given: >
       a model with the plumbing model linked, one of its pipe systems fully
@@ -53,13 +66,16 @@ negative:
       zero calculated and zero uncalculated, said plainly - distinguishable from a
       run that failed
 
-  - given: a systemNameContains matching nothing
-    expect: nothing reported and nothing claimed
+  - given: a systemNameContains matching nothing (version 5)
+    expect: >
+      the first finding says that no system's name holds it, how many systems the
+      model has and up to eight of their names; `systems` empty, where version 4
+      handed on every system in the model
 
   - given: a system that is sectioned but names no critical path
     expect: >
-      "no critical path reported" IN WORDS with the likely cause, not a silent
-      zero total. A zero critical-path loss reads as a system that needs no fan
+      "no critical path" IN WORDS, in findings with the likely cause and in its
+      criticalPathTotals line (version 5), not a zero total. A zero critical-path loss reads as a system that needs no fan
 
   # D-59, added 2026-09-28 with version 2. NONE OF THESE HAS BEEN RUN.
   - given: includeLinks ABSENT, on a model that HAS loaded links
