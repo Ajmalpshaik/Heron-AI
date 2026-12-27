@@ -133,7 +133,7 @@ def wiring():
     words = literal("RevitShowElements.cs")
     asked = words.find('RevitPinnedModel.NotInFront(app, request, "selected", ')
     check(0 <= words.find("string.IsNullOrEmpty(document)") < asked
-          < words.find("RevitPinnedModel.HasFile(doc)") < words.find("SetElementIds(")
+          < words.find("SetElementIds(")
           and "string.Equals(doc.Title" not in words,
           "only in the model the change was made in, by the shared rule and before anything is "
           "selected - and a record that names no model selects nothing")

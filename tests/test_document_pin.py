@@ -350,6 +350,35 @@ def readers_send_the_path():
               "%s leaves documentPath out when Revit would not give it, and sends null only "
               "for a model with no file" % name)
 
+    # WHAT A REQUEST CAN SAY OF IT (row 5b-2398): the add-in has to know that the
+    # pinned model had no file, or it takes a saved one of the same title for it.
+    print()
+    print("The pin knows that its model had no file")
+    pin = DocumentPin()
+    check(pin.no_file is False, "nothing pinned, nothing said")
+    pin.check(model(None, TEMPLATE_UID))
+    check(pin.no_file is True, "a model never saved is pinned as one with no file")
+    pin.check(model(here, TEMPLATE_UID))
+    check(pin.no_file is True and pin.document_path is None,
+          "and a file of its title does not change that, where only the title matched")
+    pin.repin(model(here, TEMPLATE_UID))
+    check(pin.no_file is False, "'use this model' does")
+    pin.repin(model(None, TEMPLATE_UID, MODEL))
+    check(pin.no_file is True, "both ways")
+    pin.check(model(here, TEMPLATE_UID, MODEL))
+    check(pin.no_file is False and pin.document_path == here,
+          "a model with an id of its own is followed to its first file")
+    pin.repin(model(None, TEMPLATE_UID))
+    followed = pin.follow_save_as(dict(model(None, TEMPLATE_UID), save={
+        "kind": "saveAs", "done": True, "document": "Tower", "documentPath": here}))
+    check(followed == "Tower" and pin.no_file is False and pin.document_path == here,
+          "and so is one that Heron itself saved, on every release")
+    pin.repin(older)
+    check(pin.no_file is False, "an answer that does not speak of the file says nothing of it")
+    pin.repin(model(None, TEMPLATE_UID))
+    pin.forget()
+    check(pin.no_file is False, "forgotten with the rest")
+
     print()
     print("A Save As by hand, same name, another folder, cannot be told from another file")
     pin = DocumentPin()

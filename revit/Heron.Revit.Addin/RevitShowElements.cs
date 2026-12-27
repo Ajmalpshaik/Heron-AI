@@ -53,10 +53,6 @@ namespace Heron.Revit.Addin
             {
                 var refusal = RevitPinnedModel.NotInFront(app, request, "selected", (made, inFront) => made);
                 if (refusal != null) code = Json.ReadString(refusal, "error");
-                // MADE IN A MODEL WITH NO FILE, and the one of its name in front has
-                // one: that model saved since, or another. Nothing here can tell.
-                else if (file != null && file.Length == 0 && RevitPinnedModel.HasFile(doc))
-                    code = "no_such_document";
             }
             if (code != null)
                 return Json.Error(code, HeronPicture.ForAChange(code, document, file, doc.Title));

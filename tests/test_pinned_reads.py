@@ -403,6 +403,38 @@ def the_tools(server):
           "in front, the active view is given as before")
 
 
+def the_names(server):
+    print("\n   what a request says of the model it is about (row 5b-2398)")
+
+    def sent(model, door=None):
+        server.pinned.forget()
+        if model is not None:
+            server.pinned.check(dict(model))
+        if door is None:
+            args = server._aim_at_pin({})
+        else:
+            revit = Revit(True)
+            server.binding.resolve = lambda: revit
+            door("this")
+            args = revit.asked[0][1]
+        return dict((key, args[key]) for key in ("document", "documentPath", "creationGuid")
+                    if key in args)
+
+    draft = {"document": "Tower", "documentPath": None, "projectKey": "T"}
+    for what, door in (("a request", None), ("revit_release", server.revit_release)):
+        check(sent(dict(draft, creationGuid="A1"), door)
+              == {"document": "Tower", "documentPath": "", "creationGuid": "A1"},
+              "%s says its model has no file, and gives its id" % what)
+        check(sent(draft, door) == {"document": "Tower", "documentPath": ""},
+              "%s says it on Revit 2020 to 2023 too, where there is no id" % what)
+        check(sent(dict(draft, documentPath="C:/a/Tower.rvt", creationGuid="A1"), door)
+              == {"document": "Tower", "documentPath": "C:/a/Tower.rvt", "creationGuid": "A1"},
+              "%s names a saved model by its file and its id" % what)
+        check(sent({"document": "Tower", "projectKey": "T"}, door) == {"document": "Tower"},
+              "%s says nothing of a file it was not told about" % what)
+    check(sent(None) == {}, "and a chat with no model yet names none")
+
+
 # ----------------------------------------------------- the add-in, as text
 
 FILES = ("Sheets", "Views", "Levels", "Rooms", "Schedules", "Systems", "Parameters", "Families",
@@ -449,7 +481,21 @@ def the_addin():
     check(not unrouted, "and is handed the request that names it - not: %s"
           % (", ".join(unrouted) or "none"))
 
+    # THREE PLACES FIND A MODEL BY NAME: the rule, a tool's run and the hold.
+    # Each leaves out a model that is not the one named (row 5b-2398).
+    for where, text in (("RevitFragment.Run", code("RevitFragment.cs")),
+                        ("HoldTarget", body(operations, "internal static Document HoldTarget("))):
+        looks = text[text.find("foreach (Document candidate in app.Application.Documents)"):][:4500]
+        check('Json.ReadString(request, "creationGuid")' in text
+              and "HeronPicture.OtherModel(wantedId, " in looks
+              and "HeronPicture.HasAFileNow(wantedPath, wantedId, " in looks
+              and looks.find("OtherModel(") < looks.find("arget = candidate" if "Fragment" in where
+                                                         else "return candidate"),
+              "%s takes no model with another id, nor a saved one for one with no file" % where)
     shared = code("RevitPinnedModel.cs")
+    check('Json.ReadString(request, "creationGuid")' in shared
+          and "RevitOperations.CreationGuid(" in shared,
+          "and so does the shared rule, with the id of each open model")
     check("HeronPicture.Refusal(" in shared and "IsLinked" in shared
           and '"document"' in shared and '"documentPath"' in shared,
           "RevitPinnedModel asks HeronPicture's rule, and never takes a link for the model")
@@ -535,7 +581,9 @@ def main():
     GUARD.Guard.around(bridge).install()
     bridge.DISCOVERY_DIR = os.path.join(home, "bridges")
     os.makedirs(bridge.DISCOVERY_DIR)
-    the_tools(the_server())
+    server = the_server()
+    the_tools(server)
+    the_names(server)
     the_addin()
     print()
     if FAILURES:

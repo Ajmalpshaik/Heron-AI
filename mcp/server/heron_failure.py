@@ -234,7 +234,8 @@ _KNOWN = {
     # until now it was reported on the write path as an unknown outcome that
     # told them to go and check the model.
     "no_such_document":  (REFUSED, FIX_FIRST,
-                          "the model this was aimed at is not open - nothing was written, "
+                          "the model this was aimed at is not open, or the open one of that name "
+                          "is not shown to be it - nothing was written, "
                           "and Heron will not open a project by itself"),
     "ambiguous_document": (REFUSED, FIX_FIRST,
                           "two open models share that name, so naming one cannot say which "

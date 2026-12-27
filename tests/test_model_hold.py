@@ -549,6 +549,13 @@ def wiring():
     forget = NOTE_SUITE.body_of(code(DISPATCHER), "public void ForgetActiveModel(")
     check("BridgeActiveModel.Key = null" in forget,
           "a closing model in front leaves no key behind")
+    # BY ITS KEY (row 5b-2399): two open files can share a title.
+    closed = NOTE_SUITE.body_of(application, "private static void OnDocumentClosing(")
+    check("dispatcher.ForgetActiveModel(document.Title, RevitOperations.DocumentKey(document)," in closed
+          and "string.Equals(front, key" in forget
+          and forget.count("if (closesFront") == 1
+          and forget.find("var closesFront") < forget.find("_activeModel = null"),
+          "and one closing behind it, of the same name, leaves the front's name and key alone")
     check("string.Equals(BridgeActiveModel.Title, title" in forget,
           "asked of the bridge's own title, not of the banner's - a job in another model "
           "changes the banner's (row 5b-2327)")

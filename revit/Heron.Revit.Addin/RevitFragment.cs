@@ -173,6 +173,13 @@ namespace Heron.Revit.Addin
             // changes nothing for them.
             var wantedPath = Json.ReadString(request, "documentPath");
 
+            // AND WHAT RULES A MODEL OUT (row 5b-2398). A path sent EMPTY says the
+            // chat's model had no file, so a saved one of its title is not taken
+            // for it; `creationGuid` is the model's own id, where Revit has one.
+            // Both are HeronPicture's questions, as for every other request.
+            var wantedId = Json.ReadString(request, "creationGuid");
+            string notTaken = null;
+
             Document target = null;
             var openTitles = new List<string>();
             var titleMatches = 0;
@@ -202,7 +209,10 @@ namespace Heron.Revit.Addin
                     if (!string.IsNullOrEmpty(here)
                         && string.Equals(here, wantedPath, StringComparison.OrdinalIgnoreCase))
                     {
-                        target = candidate;
+                        if (HeronPicture.OtherModel(wantedId, RevitPinnedModel.IdOf(candidate)))
+                            notTaken = HeronPicture.NotTaken(candidate.Title, true);
+                        else
+                            target = candidate;
                     }
                     continue;
                 }
@@ -210,8 +220,19 @@ namespace Heron.Revit.Addin
                 if (!string.IsNullOrEmpty(wanted)
                     && string.Equals(candidate.Title, wanted, StringComparison.OrdinalIgnoreCase))
                 {
-                    target = candidate;
+                    var id = RevitPinnedModel.IdOf(candidate);
+                    if (HeronPicture.OtherModel(wantedId, id))
+                    {
+                        notTaken = HeronPicture.NotTaken(candidate.Title, true);
+                        continue;
+                    }
                     titleMatches++;
+                    if (HeronPicture.HasAFileNow(wantedPath, wantedId, RevitPinnedModel.PathOf(candidate), id))
+                    {
+                        notTaken = HeronPicture.NotTaken(candidate.Title, false);
+                        continue;
+                    }
+                    target = candidate;
                 }
             }
 
@@ -234,6 +255,13 @@ namespace Heron.Revit.Addin
             if (target == null
                 && (!string.IsNullOrEmpty(wanted) || !string.IsNullOrEmpty(wantedPath)))
             {
+                if (notTaken != null)
+                {
+                    return Json.Error("no_such_document",
+                        notTaken + ". NOTHING has been run. If it is the model you mean, bring it to "
+                        + "the front and say 'use this model'.");
+                }
+
                 // Say which one was looked for. When a path was sent, the path
                 // is what failed to match - naming the title instead would send
                 // a reader looking at a model that IS open under that name.
