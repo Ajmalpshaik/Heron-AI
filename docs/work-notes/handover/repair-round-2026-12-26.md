@@ -39,7 +39,7 @@ REFUSE and PIN changed the add-in, so **the add-in is built again from the newes
 | What a real Revit must show, and the cards to prove again | [Group UB](../../needs-checking/group-ub.md) first, then [Group UC](../../needs-checking/group-uc.md) and [Group UE](../../needs-checking/group-ue.md) |
 | What a test PC must show | [Group UD](../../needs-checking/group-ud.md) - never on the PC somebody works on |
 | Rows fixed, partly fixed or left | their own state cells: `grep -l "2026-12-26" docs/fragment-issues/row-5b-*.md` |
-| New findings | rows [5b-2359](../../fragment-issues/row-5b-2359.md) to [5b-2393](../../fragment-issues/row-5b-2393.md), each with its issue |
+| New findings | rows [5b-2359](../../fragment-issues/row-5b-2359.md) to [5b-2394](../../fragment-issues/row-5b-2394.md), each with its issue |
 
 **What ran in Revit:** part of Groups UB and UC, on Revit 2024 in the night of 26 December, with the add-in built from main
 `f0afca3de`, on scratch projects that were not workshared. The results are in those two files and prove no tool. **Nothing merged
@@ -69,6 +69,11 @@ after it has run in Revit, and no real install or uninstall was run.**
 - **Every tool that went from PROVEN to DRAFT in the round.** The list, with versions and the command that makes it, is *Cards to
   prove again* in [Group UC](../../needs-checking/group-uc.md); it is kept there alone. They still run meanwhile.
 
+**Being repaired now**
+
+- **Hide, isolate and reset for a while, and the preview of a move,** act in the model in front before the chat refuses it. The part is
+  called PIN2, on `session/PIN2-20261226`, and its row is 5b-2395. It was not in main when this was written.
+
 **Left to repair, nothing waiting for the owner**
 
 - **Sentences that no wording of a card can win.** They need the question flag, or a change in the search: whether a linked model
@@ -76,12 +81,13 @@ after it has run in Revit, and no real install or uninstall was run.**
   given by two quoted names (issue [#2162](https://github.com/Ajmalpshaik/Heron-AI/issues/2162)).
 - **Two sentences that got a wrong report before get a wrong changing tool now**: *"change these walls to another type"*
   (`WRITE_ELEMENT_PARAMETERS`) and *"put 'Level 3 riser' into the Comments of these pipes"* (`CAP_OPEN_PIPE_ENDS`). No card declares
-  them, so Heron shows the tool and does not start it.
+  them, so Heron shows the tool and does not start it: [row 5b-2394](../../fragment-issues/row-5b-2394.md), issue
+  [#2303](https://github.com/Ajmalpshaik/Heron-AI/issues/2303).
 - **The other plain sentences still wrong** are in the state cells of rows 5b-1924 and 5b-2049, and in the text of [#2300](https://github.com/Ajmalpshaik/Heron-AI/pull/2300).
 - **Five saved proving jobs** whose old step has no live tool that takes the same values, and the blanks in others, filled when a
   round runs that job: [row 5b-2350](../../fragment-issues/row-5b-2350.md).
 
-**Order from here:** the merged main is tested again; the add-in is built from it; the owner says yes and closes Revit; install; then
+**Order from here:** PIN2 is merged; the merged main is tested again; the add-in is built from it; the owner says yes and closes Revit; install; then
 Groups UB, UC and UE with him on Revit 2024 and then 2020 - a sample or a scratch model, never a job. UE35 comes before the install.
 Group UD is for a test PC, whenever there is one. #2288 and the two held proofs wait for his word and hold up none of this.
 
