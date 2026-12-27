@@ -2,7 +2,8 @@
 // `structural`, `baseOffset` and `noJoinAt` are in scope; leaves `created`, `tooShort`,
 // `refused` and `findings` behind.
 //
-// ASSUMES AN OPEN TRANSACTION (Golden Rule 16). Lengths are internal FEET.
+// ASSUMES AN OPEN TRANSACTION (Golden Rule 16). `points`, `height` and
+// `baseOffset` arrive in MILLIMETRES and are divided below.
 //
 // A RUN OF POINTS, like CREATE_DUCT and CREATE_PIPE - two points is the single
 // wall. A room needs four and a corridor needs two, so the run is the general
