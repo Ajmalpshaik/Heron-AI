@@ -49,7 +49,9 @@ negative:
     expect: refused - beam/truss cutback named twice - nothing changed
 
   - given: settings "beam/truss cutback=<the value MF1 recorded>"
-    expect: changed 0, a finding that every setting asked is already so
+    expect: >
+      changed 0, a finding that every setting asked is already so, and the
+      outcome NOTHING CHANGED - it read KEPT until 2026-12-27 (row 5b-2510)
 
   - given: settings "loads display scaling=yes" on Revit 2020 to 2023
     expect: refused as a Revit 2024 setting; nothing changed

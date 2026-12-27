@@ -153,9 +153,9 @@ def the_word():
     # Rows 5b-2510 and 5b-2511: the state of every setting is no sign of a change.
     for name in ("set-structural-settings", "set-reinforcement-settings"):
         has = load(name).provides()
-        so = {"before": "a setting: yes", "after": "a setting: yes"}
+        so = {"before": "a setting: yes", "after": "a setting: yes", "refused": "(null)"}
         check(KEPT_NOTHING(reply(name, **so), has) == "NOTHING CHANGED", "%s, already so: NOTHING CHANGED" % name)
-        check(KEPT_NOTHING(reply(name, refused="No setting is called that.", **so), has) == "REFUSED",
+        check(KEPT_NOTHING(reply(name, **dict(so, refused="No setting is called that.")), has) == "REFUSED",
               "%s, a setting it does not have: REFUSED" % name)
         check(KEPT_NOTHING(reply(name, changed="1", **so), has) is None, "%s, one setting changed: KEPT" % name)
     stopped = reply("tag-elements-in-view", tagged="40", notReached="60 item(s) [101, ...]")
