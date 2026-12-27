@@ -64,7 +64,7 @@ def wiring():
     run = NOTE.body_of(code, "public static string Run(UIApplication app, string request, bool writing")
     print("1. a keep Revit counted nothing in is rolled back, not kept")
     rule = re.search(r"if\s*\(\s*apply\s*&&\s*!sendsOut\s*&&\s*described\s*!=\s*null\s*&&\s*"
-                     r"described\.Witnessed\s*&&\s*described\.Total\s*==\s*0\s*\)\s*\{\s*"
+                     r"described\.Witnessed\s*&&\s*described\.Total\s*==\s*0\s*&&\s*!uncounted\s*\)\s*\{\s*"
                      r"apply\s*=\s*false;\s*keptNothing\s*=\s*true;", run)
     check(rule is not None,
           "only when asked to keep, not a publish, Revit's report WITNESSED and its total - setup "
@@ -119,6 +119,46 @@ def wiring():
           "only with no event and none unreadable (run in Heron.ChangeReport.TestHost)")
 
 
+def uncounted():
+    """D-256, Proposed (issue #2349): the type a tool starts with is a setting Revit
+    counts no element for, so D-160 rolled it back every time. THE CONDITION ITSELF
+    IS RUN: its words are lifted out of Run and asked for each case. What makes
+    `uncounted` true is run in Heron.ChangeReport.TestHost, by test_change_report."""
+    print("\n1c. a setting Revit counts no element for is kept, when the card declares it and it changed")
+    code = NOTE.code_only(NOTE.read(EXECUTOR) or "")
+    run = NOTE.body_of(code, "public static string Run(UIApplication app, string request, bool writing")
+    found = re.search(r"if\s*\((\s*apply\s*&&\s*!sendsOut\s*&&\s*described\s*!=\s*null[^{]*)\)\s*\{\s*"
+                      r"apply\s*=\s*false;\s*keptNothing\s*=\s*true;", run)
+    check(found is not None, "the rule that rolls an empty keep back is found")
+    if found is None:
+        return
+    rule = " ".join(found.group(1).replace("&&", " and ").replace("!=", " is not ").replace("!", " not ")
+                    .replace("null", "None").split())
+
+    class Said(object):
+        Witnessed, Total = True, 0
+
+    def rolled_back(declared, changed, total=0):
+        said = Said()
+        said.Total = total
+        return bool(eval(rule, {"apply": True, "sendsOut": False, "described": said,       # noqa: S307
+                                "uncounted": declared and changed}))
+    check(rolled_back(True, True) is False, "declared, and the run says it changed it: KEPT")
+    check(rolled_back(True, False) is True, "declared, and it changed nothing: rolled back as D-160 says")
+    check(rolled_back(False, True) is True, "not declared: rolled back, whatever the run says of itself")
+    check(rolled_back(False, True, total=3) is False, "and a change Revit counted is kept as before")
+    at = run.find("var uncounted = SaysUncounted(DeclaresNeed(needs, UncountedNeed), state);")
+    check(0 < at < run.find("answered = AskTheModeller(") < found.start(),
+          "decided from the declared need and the run's own results, before the box and before the rule")
+    says = NOTE.body_of(code, "private static bool SaysUncounted(")
+    check(says.count('variable.Name == ') == 2 and "catch (Exception) { return false; }" in says
+          and "return HeronChangeReport.Uncounted(declared, changed, refused);" in says,
+          "a result that cannot be read is no, and the rule is the change report's own")
+    check(re.search(r"described\s*!=\s*null\s*&&\s*described\.Unreadable\s*==\s*0\s*&&\s*!uncounted\s*,", run)
+          is not None,
+          "and the undo guard is told it cannot vouch, so Heron sends no Undo for it")
+
+
 def server():
     print("\n2. the server reads 'unchanged' as rolled back")
     # heron_server_core imports the MCP SDK, which CI does not install, so
@@ -150,6 +190,7 @@ def server():
 
 def main():
     wiring()
+    uncounted()
     server()
     print()
     if FAILURES:

@@ -289,6 +289,14 @@ namespace Heron.Revit.Addin
         public const string AnswerDiscard = "discard";
 
         /// <summary>
+        /// Said in the box beside counts of zero, for a setting Revit counts no
+        /// element for (D-256, Proposed) - or it reads as nothing to keep.
+        /// </summary>
+        public const string UncountedSentence =
+            "What it changed is a setting of the project, which Revit counts as no element "
+            + "and cannot show on screen. Keep keeps that setting.";
+
+        /// <summary>
         /// The box was closed with no link chosen - Esc, its X, or anything
         /// else that shut it - which discards.
         /// </summary>

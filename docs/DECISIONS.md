@@ -297,6 +297,7 @@
 | [D-253](#d-253--remember-my-switches-a-modeller-may-ask-heron-to-bring-changes-admin-publish-and-ask-to-delete-back-at-his-own-press-of-the-heron-button) | Remember my switches: a modeller may ask Heron to bring Changes, Admin, Publish and Ask to Delete back at his own press of the Heron button | ⏳ Proposed - **the owner signs this by merging the pull request that carries it** · 2026-12-26 |
 | [D-254](#d-254--heron-always-keeps-changes-admin-publish-and-ask-to-delete-as-the-modeller-leaves-them-for-everybody-and-the-row-remember-my-switches-goes) | Heron always keeps Changes, Admin, Publish and Ask to Delete as the modeller leaves them, for everybody, and the row "Remember my switches" goes | • Accepted · built, not yet run in Revit |
 | [D-255](#d-255--a-result-that-a-card-marks-as-what-the-model-holds-does-not-hide-the-cards-own-refusal-for-the-word-refused-alone) | A result that a card marks as what the model holds does not hide the card's own refusal, for the word REFUSED alone | ⏳ Proposed - **the code is in main, and the owner has not answered** · 2026-12-27 |
+| [D-256](#d-256--a-setting-revit-counts-no-element-for-is-kept-when-its-card-declares-it-and-the-run-says-it-changed-it) | A setting Revit counts no element for is kept when its card declares it and the run says it changed it | ⏳ Proposed - **the owner has not answered** · 2026-12-27 |
 
 ## Format
 
@@ -2475,3 +2476,13 @@ The row D-253 put in Heron's Settings goes, and Heron always keeps the four swit
 A formula Revit refused read KEPT when the parameter already had one, because the tool hands back the formula it still has and D-168 asks for every result to read zero. A card may now mark such a result `state: true`, and the word is REFUSED past it when Revit counted no change, the card's own `refused` holds a sentence, and every other result reads zero or false. The mark never gives NOTHING CHANGED.
 
 **Full record:** [`decisions/D-255.md`](decisions/D-255.md)
+
+## D-256 — A setting Revit counts no element for is kept when its card declares it and the run says it changed it
+
+**Status:** Proposed - **the owner has not answered, and nothing of it is installed** · **Date:** 2026-12-27
+**Numbering:** the id `tools/next-id.py` printed free on 2026-12-27, with `origin/main` at `dba1e2284` ending at D-255.
+**Narrows, once accepted:** [D-160](decisions/D-160.md) item 1
+
+Heron rolls back a keep Revit counted nothing in, so that no empty entry is left in the Undo list. A default type is a setting of the project, and Revit counts no element for it, so it never held. A card may declare `changesUncounted`; its change is then kept when the run's own `changed` is true and its `refused` is empty. Ask to Keep still asks, and Heron sends no Undo for it. Not known: whether Revit's Undo list has an entry for such a change.
+
+**Full record:** [`decisions/D-256.md`](decisions/D-256.md)

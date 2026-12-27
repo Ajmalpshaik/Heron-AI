@@ -168,6 +168,12 @@ AMBIENT = {
     # read is and refused if the model moved. The add-in binds it true; a card
     # sent as a change to the model is refused.
     "noGroupOpen": "bool",
+    # D-256, Proposed. Declaring it says what the fragment changes is a setting
+    # Revit counts no element for - the type a tool starts with. The add-in
+    # binds it true, and keeps a change Revit counted nothing in when the run's
+    # own `changed` is true and its `refused` is empty, where D-160 rolls one
+    # back. A card with it provides `changed` as a bool, read back from Revit.
+    "changesUncounted": "bool",
     # Q-86, decided 2026-11-15. Declaring it says the fragment WAITS FOR THE
     # MODELLER - Revit's own pick, which returns when they click or press Esc.
     # The add-in binds it true and, on the read and show paths, holds its

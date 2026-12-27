@@ -212,9 +212,12 @@ def wiring():
           "and it only asks - it never keeps or rolls back the group itself")
     check(before(ask, "changed.End();", "Isolate("),
           "the collector stops before anything is shown, so showing is not counted as the change")
-    check(re.search(r"if\s*\(\s*!triedOnce\s*&&\s*!HeronKeepQuestion\.Asks\(", ask) is not None
+    check(re.search(r"if\s*\(\s*!triedOnce\s*&&\s*!uncounted\s*&&\s*!HeronKeepQuestion\.Asks\(", ask) is not None
           and before(ask, "HeronKeepQuestion.Asks(", "box.Show()"),
-          "a keep from a chat that Revit counted no change in is not asked - a DRAFT's run always is")
+          "a keep from a chat that Revit counted no change in is not asked - a DRAFT's run always is, "
+          "and so is a setting Revit counts no element for (D-256, Proposed)")
+    check(re.search(r"uncounted\s*\?\s*\"[^\"]*\"\s*\+\s*HeronKeepQuestion\.UncountedSentence", ask) is not None,
+          "whose box says so beside its counts of zero")
     check("front.Document.Equals(target)" in ask,
           "it draws on the model only when that model is the one in front")
     check(before(ask, "var theirs = front.Selection.GetElementIds();",
