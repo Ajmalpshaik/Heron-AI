@@ -46,6 +46,12 @@ elements' temporary 3D view looks from. Their rules - which scale, which
 words, which direction - are HeronPicture's and run in the host; their wiring
 is read here; NEEDS-CHECKING Group RQ is their run in Revit.
 
+ROW 5b-2610, issue #2208 (Revit 2024, 2026-12-28): in a family View.HideElements
+throws nothing and hides nothing, and the reply named as hidden what was drawn.
+Which of the ids are truly gone is HeronPicture.Judge's and runs in the host;
+that a family hides temporarily and a project as before is read here;
+NEEDS-CHECKING Group UV is the run in Revit.
+
 MEASURED AGAINST THE CODE AS IT STOOD: with RevitCapture.cs from before the
 change and no HeronPicture.cs, every wiring check fails and the host does not
 build - and this suite says so and exits 1 rather than raising.
@@ -128,28 +134,75 @@ def wiring():
     print("\n2. in a family, what reaches out of the box is hidden; in a project, not")
     elements = NOTE.body_of(code, "static string OfElements(")
     family = re.search(r"if\s*\(\s*!doc\.IsFamilyDocument\s*\)\s*\{[^}]*HideCoversAbove\([^}]*\}"
-                       r"\s*else\s*\{[^}]*crossing\s*=\s*HideReachingOut\(", elements)
-    check(family is not None,
-          "HideReachingOut runs in a family's branch only; a project keeps HideCoversAbove")
+                       r"\s*else\s*\{([^}]*)\}", elements)
+    branch = family.group(1) if family else ""
+    check("reaching = ReachingOut(" in branch and code.count("ReachingOut(") == 2,
+          "what reaches out is looked for in a family's branch only; a project keeps "
+          "HideCoversAbove")
     check(re.search(r"Exported\([^;]*crossing\s*:\s*crossing\s*\)", elements) is not None,
           "and what it hid is handed to the reply")
-    reach = NOTE.body_of(code, "static string HideReachingOut(")
-    check(bool(reach), "HideReachingOut is there")
+    reach = NOTE.body_of(code, "static Dictionary<string, string> ReachingOut(")
+    check(bool(reach), "ReachingOut is there")
     check(re.search(r"framed\.Exists\(", reach) is not None
           and re.search(r"is\s+ConnectorElement", reach) is not None,
-          "it never hides an element asked for, and leaves connectors to Prepare")
+          "it never takes an element asked for, and leaves connectors to Connectors")
     check(re.search(r"CategoryType\s*!=\s*CategoryType\.Model", reach) is not None,
           "it passes over every category that is not a model one")
     check("HeronPicture.ReachesOut(" in reach and "CanBeHidden(view)" in reach,
           "HeronPicture decides what reaches out, and only what Revit can hide is hidden")
     hide = NOTE.body_of(code, "static List<ElementId> Hide(")
-    check("Hide(view, ids)" in reach
-          and re.search(r"try\s*\{\s*view\.HideElements\(ids\);[^}]*\}\s*catch", hide) is not None
-          and re.search(r"foreach[^}]*try\s*\{\s*view\.HideElements\(new List<ElementId> \{ id \}\);"
+    check(re.search(r"try\s*\{\s*call\(ids\);[^}]*\}\s*catch", hide) is not None
+          and re.search(r"foreach[^}]*try\s*\{\s*call\(new List<ElementId> \{ id \}\);"
                         r"[^}]*\}\s*catch", hide) is not None,
           "and a hide Revit refuses costs that one element, never the rest or the picture")
-    check("notes.Add(" in reach and "left.Add(" not in reach,
-          "one that reaches out and is still drawn is named (issue #2208)")
+
+    print("\n2a. row 5b-2610: a family hides temporarily, and only what is gone is said to be hidden")
+    in_family = NOTE.body_of(code, "static void HideInFamily(")
+    at = [in_family.find(step) for step in
+          ("Hide(ids, view.HideElementsTemporary);", "doc.Regenerate();", "Shown(doc, view)",
+           "Hide(rest, view.HideElements);")]
+    check(-1 not in at and at == sorted(at)
+          and "doc.Regenerate();" in in_family[at[-1]:],
+          "the temporary hide first, the view drawn again and read, the lasting hide only for "
+          "what is still listed")
+    order = [branch.find(step) for step in
+             ("before = Shown(doc, view);", "reaching = ReachingOut(", "connectors = Connectors(",
+              "HideInFamily(doc, view, ids);")]
+    check(-1 not in order and order == sorted(order),
+          "what the view lists is read before anything is hidden, and all of it is hidden in one go")
+    settled = elements.find("HeronPicture.Settled(reaching, connectors, before,")
+    check(0 <= elements.find("transaction.Commit()") < settled < elements.find("return Exported(")
+          and re.search(r"if \(before != null\)\s*crossing = HeronPicture\.Settled\([^;]*"
+                        r"Shown\(doc, view\), notes\);", elements) is not None,
+          "and what is said of it is read off the committed view, before it is exported")
+    apart = NOTE.body_of(code, "static List<string> Connectors(")
+    check("OfClass(typeof(ConnectorElement))" in apart and "asked.Contains(connector.Id)" in apart
+          and "Connectors(doc, view, inFrame, ids)" in branch,
+          "every connector not asked for goes with it, and one that was asked for stays")
+    check(".HideElements" not in NOTE.body_of(code, "static void Prepare("),
+          "and none is hidden where the reply would not hear of it")
+    keep = NOTE.body_of(code, "static void KeepToCrop(")
+    project = re.search(r"if \(!doc\.IsFamilyDocument\)\s*\{([^{}]*)\}", keep)
+    check(project is not None and "Hide(able, copy.HideElements)" in project.group(1)
+          and "tell();" in project.group(1) and "return;" in project.group(1)
+          and "Temporary" not in keep and "Regenerate" not in keep,
+          "a project's region is hidden and told as it was, with no second look")
+    after = keep[project.end():] if project else ""
+    lands = after.find("past.AfterCommit = () =>")
+    check(0 <= after.find("Connectors(doc, copy, askedIds, able)")
+          < after.find("HideInFamily(doc, copy, able);") < lands
+          < after.find("Shown(doc, copy)") < after.find("tell();"),
+          "a family's region hides its connectors on the copy too, and tells once it is committed")
+    way = NOTE.body_of(code, "static string OfRegion(")
+    check(0 <= way.find("transaction.Commit()") < way.find("past.AfterCommit()")
+          < way.find("return Exported("),
+          "which is asked after the commit and before the export")
+    check(len(re.findall(r"\.HideElementsTemporary\b", code)) == 1
+          and len(re.findall(r"\.HideElements\b", code)) == 3
+          and not re.search(r"ConvertTemporaryHideIsolateToPermanent|\.IsHidden\(", code),
+          "and nothing else in the file hides an element, or asks IsHidden, which a temporary "
+          "hide never sets")
+
     check(re.search(r"Margin\(Math\.Max\([^;]*doc\.IsFamilyDocument\)", elements) is not None
           and "Margin(span, doc.IsFamilyDocument)" in NOTE.body_of(code, "static string OfRegion(")
           and "HeronPicture.MarginMm(" in code,
@@ -180,7 +233,7 @@ def wiring():
           "a throw there costs the tidying and is said, never the picture")
     kept = NOTE.body_of(code, "static void KeepToCrop(")
     check("Shorten(plane, copy," in kept and "HeronPicture.BoxReach(cropLow, cropHigh" in kept
-          and "Hide(copy, able)" in kept and "SetCategoryHidden" not in kept,
+          and "Hide(able, copy.HideElements)" in kept and "SetCategoryHidden" not in kept,
           "each grid, level and note is judged by itself, and no category goes whole")
     check(re.search(r"Reach\.Inside\)\s*\{\s*past\.Whole\.Add\(plane\);\s*"
                     r"Put\(past\.Inside, element\);\s*continue;", kept) is not None,
@@ -235,7 +288,8 @@ def wiring():
     print("\n2d. the modeller's own view is never set: every write is on what Heron made")
     owned = {"OfRegion": "copy", "OfView": None, "KeepToCrop": "copy", "ClearLinked": "copy", "CropTo": "copy"}
     writes = (r"\b(\w+)\.(?:CropBox|CropBoxActive|Scale|ViewTemplateId|DetailLevel|DisplayStyle)"
-              r"\s*=[^=]|\b(\w+)\.(?:HideElements|UnhideElements|SetCategoryHidden|IsolateElements\w*)\(")
+              r"\s*=[^=]|\b(\w+)\.(?:HideElements\w*|UnhideElements|SetCategoryHidden|IsolateElements\w*|"
+              r"DisableTemporaryViewMode)\b")
     returns = {"CropTo": "void", "KeepToCrop": "void", "ClearLinked": "bool"}
     for name, made in sorted(owned.items()):
         body = NOTE.body_of(code, "static %s %s(" % (returns.get(name, "string"), name))
