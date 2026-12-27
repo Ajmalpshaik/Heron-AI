@@ -50,6 +50,13 @@ positive:
       left "Template A Copy 1" or the like and named a second tool
 
   - given: >
+      VERSION 5. One plan selected and handed in, no duplicateOption,
+      templateName "Template A", newName "Template B"
+    expect: >
+      the plan is not copied and is named in notDuplicated; the template's copy
+      is "Template B", and no line says the name was not used
+
+  - given: >
       VERSION 5. One plan and one template handed in, copyTemplates true,
       duplicateOption "Duplicate", newName "X"
     expect: >

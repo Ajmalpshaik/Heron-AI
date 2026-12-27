@@ -6,7 +6,9 @@
 // VERSION 5 (2026-12-27, issue #2167) - ONE TEMPLATE COPIED TAKES `newName`.
 // Version 4 left the copy under Revit's own name and sent the modeller to a
 // second call, so one job was two Undo steps. The name is put on the copy here
-// and read back. ALL OR NOTHING: a name another template has, or one Revit does
+// and read back inside the open change - NOT after it is kept, and version 4 held
+// that a template's name settles only then, so the answer says what was read and
+// when. ALL OR NOTHING: a name another template has, or one Revit does
 // not allow, is refused with nothing copied - the copy is made inside a
 // sub-transaction and taken back when the name does not stick. With several
 // copies in one call a template still keeps the name Revit gives it, and that is said.
@@ -251,8 +253,11 @@ if (wantedTemplate.Length > 0)
 }
 
 // VERSION 5: `newName` belongs to the template only when it is the ONE thing
-// this call copies. Beside a view it stays the view's, as before.
-var nameTheTemplate = wantedName.Length > 0 && templatesToCopy.Count == 1 && plainViews.Count == 0;
+// this call copies. Beside a view that is copied it stays the view's, as before.
+// A view handed in with no way to duplicate it named - the view that happened to
+// be selected - is not copied, so it does not take the name from the template.
+var nameTheTemplate = wantedName.Length > 0 && templatesToCopy.Count == 1
+    && (plainViews.Count == 0 || !optionRecognised);
 if (nameTheTemplate)
 {
     // Asked BEFORE anything is copied. A template already so called is named by
@@ -307,8 +312,10 @@ foreach (var source in templatesToCopy)
                         step.Commit();
                         templateCopyIds.Add(named.Id);
                         copyName = readBack;
-                        findings.Add(string.Format("The template '{0}' was copied and the copy is called '{1}' "
-                            + "(id {2}) - read back", source.Name, readBack, named.Id));
+                        findings.Add(string.Format("The template '{0}' was copied and the copy reads '{1}' (id {2}). "
+                            + "That was read before the change was kept, and whether Revit alters a template's name "
+                            + "when it is kept is NOT KNOWN - look at it once in View Templates", source.Name, readBack,
+                            named.Id));
                     }
                     else refused = string.Format("The copy of '{0}' came out as '{1}' and not as '{2}'", source.Name,
                         readBack, wantedName);
@@ -351,8 +358,8 @@ foreach (var source in templatesToCopy)
         templateCopyIds.Add(copyId);
         copyName = copyName.Length == 0 ? called : copyName + ", " + called;
 
-        findings.Add(string.Format("The template '{0}' was copied. Revit named the copy '{1}' (id {2}) - template "
-            + "names must be unique, so it adds a suffix of its own. {3}EDIT_TEXT_VALUES, field Name, renames it "
+        findings.Add(string.Format("The template '{0}' was copied. Revit named the copy '{1}' (id {2}), read before the "
+            + "change was kept - template names must be unique, so it adds a suffix of its own. {3}EDIT_TEXT_VALUES, field Name, renames it "
             + "after the commit, using that id", source.Name,
             string.IsNullOrEmpty(called) ? "(name not readable yet)" : called, copyId, wantedName.Length == 0
                 ? "To copy one template under a name of your own in one step, give newName. "

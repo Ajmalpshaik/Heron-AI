@@ -62,9 +62,10 @@ purpose: >
   Revit's suffixed name for the copy is read back.
 
   **Version 5: copy a view template and name the copy in one job.** One
-  template copied takes `newName`, read back. A name another template already
-  has is refused before anything is copied, and a copy whose name does not
-  stick is taken back.
+  template copied takes `newName`, read back before the change is kept. Whether
+  Revit alters it when it is kept is not known yet, and the answer says so. A
+  name another template already has is refused before anything is copied, and a
+  copy whose name does not stick is taken back.
 
   ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16), so
   duplicating forty views is one undo entry.
@@ -93,7 +94,8 @@ contract:
     # The name for the copy when ONE view, or one view template, is copied,
     # read back; with several copied it is not applied and EDIT_TEXT_VALUES is
     # named. On a template a name already in use is refused and nothing is
-    # copied. Left out: `none`, Revit's own name.
+    # copied. A view handed in with no duplicateOption is not copied, so the
+    # name still goes on the one template. Left out: `none`, Revit's own name.
     # HISTORY. VERSION 3, from CREATE_LEGEND_VIEW. On a template copy since
     # version 5 (issue #2167).
     - name: newName
@@ -145,9 +147,11 @@ contract:
       type: IList<ElementId>
     - name: copyName
       # VERSION 3, from DUPLICATE_VIEW_TEMPLATE. The name each template copy
-      # ACTUALLY carries - `newName` when one was named, else Revit's own
-      # suffix, 'Mechanical Plan' becomes 'Mechanical Plan1' - comma
-      # separated. Empty when none was copied.
+      # carried when it was read, BEFORE the change was kept - `newName` when
+      # one was named, else Revit's own suffix, 'Mechanical Plan' becomes
+      # 'Mechanical Plan1' - comma separated. Revit may still settle it when the
+      # change is kept; that has not been seen either way. Empty when none was
+      # copied.
       role: result
       type: string
     - name: findings
