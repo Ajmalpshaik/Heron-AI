@@ -90,7 +90,28 @@ positive:
       both trials run, trial 2 saying nothing about trial 1, and the family back
       as it was
 
+  # VERSION 8 (2026-12-27, issue #2216). NOT RUN IN REVIT.
+  - given: >
+      a family of three types with Width 400, 600 and 900, its solid cut short by a
+      void at each end, the second type current; trials "types", then "types: " and
+      the first type's name
+    expect: >
+      three lines then one, each the finished size in that type as Measure gives it -
+      the voids not counted; restored true, the second type still current, and Revit's
+      Undo list one entry a call
+
 negative:
+  # VERSION 8 (2026-12-27, row 5b-2414). Run once on Revit 2024 (UH26), refused as asked.
+  - given: a parameter with a formula, "Half = Width / 2"; trials "Half=80"
+    expect: refused quoting the formula, to flex what it reads; nothing tried
+
+  # VERSION 8 (2026-12-27, issue #2216). NOT RUN IN REVIT.
+  - given: >
+      the same; trials "types: Nowhere", then "types:"
+    expect: >
+      refused both times with the family's types listed, nothing tried and the
+      second type still current
+
   # VERSION 7, added 2026-12-26 - row 5b-2249. NOT RUN IN REVIT.
   - given: the same family; one trial "End To End=80; Groove=90" - Half would be -50
     expect: >

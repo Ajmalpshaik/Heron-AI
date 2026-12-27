@@ -296,7 +296,49 @@ positive:
       asked "Demand", set Fixture Units"; no field reads Demand as if it
       were set. Version 7 printed wantFlowConfiguration Demand alone
 
+  # VERSION 12, row 5b-2251. NOT RUN in any Revit.
+  - given: >
+      a scratch family with two pipe connectors, 3130 and 3131, both reading
+      flow Bidirectional; settings "3130:flowDirection=In;
+      3131:flowDirection=Out; system=Global", connectors "all"
+    expect: >
+      one call: 3130 reads flow In and 3131 flow Out, both Global; changed
+      names each on its own connector; one Undo puts all of it back
+
+  - given: >
+      the same family put back; settings "3131:description=Outlet",
+      connectors left out
+    expect: >
+      3131 reads described "Outlet"; 3130 is unchanged
+
+  - given: >
+      the same family put back; connectors "3130, 3131", settings
+      "flowDirection=In; description=Port" - the form version 11 took
+    expect: >
+      both read flow In and described "Port", and the reply's words are
+      version 11's
+
 negative:
+  # VERSION 12, row 5b-2251. NOT RUN in any Revit.
+  - given: >
+      the same family; connectors "all", settings "flowDirection=In;
+      3131:flow=Out" - Flow Direction asked twice of 3131
+    expect: >
+      refused naming 3131 and both settings; 3130 is not changed either
+
+  - given: >
+      the same family; settings "3130:flowDirection=In; 9999:flip=true" - no
+      connector has the id 9999
+    expect: >
+      refused, listing this family's connectors; 3130 is not changed
+
+  - given: >
+      a scratch family with two electrical connectors; settings
+      "<first id>:voltage=230 V [Voltage]; <second id>:voltage=400 V [Voltage]"
+    expect: >
+      refused - a family parameter holds one value in a type; no parameter is
+      made and neither connector changes
+
   # VERSION 11, row 5b-2277.
   - given: links "Water In = Water Out = 6901" - two equals signs and no ">"
     expect: >

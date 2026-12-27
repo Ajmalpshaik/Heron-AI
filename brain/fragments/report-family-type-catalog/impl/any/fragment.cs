@@ -132,6 +132,9 @@ else
     types = types.Where(t => !string.IsNullOrEmpty(t.Name) && t.Name.Trim().Length > 0).OrderBy(t => t.Name).ToList();
     typeCount = types.Count;
 
+    // DOES THIS PARAMETER HAVE A FORMULA. Asked of the formula itself: Revit 2024 answered
+    // IsDeterminedByFormula false for a length with one (2026-12-27).
+    Func<FamilyParameter, bool> hasFormula = p => !string.IsNullOrEmpty(p.Formula) || p.IsDeterminedByFormula;
     var skipped = new List<string>();
     // Each column: the parameter, its header, and how one type's value is written.
     var columns = new List<Tuple<FamilyParameter, string, Func<FamilyType, string>>>();
@@ -140,7 +143,7 @@ else
         var name = p.Definition == null ? "" : p.Definition.Name;
         if (p.IsInstance) { skipped.Add(name + " (instance)"); continue; }
         if (p.IsReporting) { skipped.Add(name + " (reporting)"); continue; }
-        if (p.IsDeterminedByFormula) { skipped.Add(name + " (formula)"); continue; }
+        if (hasFormula(p)) { skipped.Add(name + " (formula)"); continue; }
         if (p.StorageType == StorageType.ElementId) { skipped.Add(name + " (holds an element)"); continue; }
         if (p.StorageType == StorageType.None) continue;
         var parameter = p;
