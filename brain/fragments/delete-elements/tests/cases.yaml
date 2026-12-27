@@ -62,7 +62,7 @@ positive:
       (no category) Element 3."; refused and refusedWhy empty
 
 negative:
-  # VERSION 10 (2026-12-27, row 5b-2455). NOT RUN on version 10. Version 9 wrote
+  # VERSION 10 (2026-12-27, row 5b-2455). The stop run on Revit 2024, dry (Group UM, UM10). Version 9 wrote
   # every id: 28,748 characters for 2,102 diffusers.
   - given: >
       VERSION 10. Several hundred elements that take others with them, and an

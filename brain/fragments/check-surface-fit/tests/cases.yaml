@@ -20,7 +20,7 @@ positive:
   - given: a unit half over the edge of a slab
     expect: OVERHANGING, with how many sample points found nothing
 
-  # VERSION 4 (2026-12-27, row 5b-2446). NOT RUN.
+  # VERSION 4 (2026-12-27, row 5b-2446). Run on Revit 2024 (Group UM, UM5).
   - given: >
       VERSION 4 - two units standing on a slab and one 40 mm above it, all well
       inside its edges, direction down
@@ -39,7 +39,7 @@ positive:
       verdict against the linked ceiling - checked with one in a section
 
 negative:
-  # VERSION 4 (2026-12-27, row 5b-2446). NOT RUN. Version 3 read "3 sit flat".
+  # VERSION 4 (2026-12-27, row 5b-2446). Run on Revit 2024 (UM5). Version 3 read "3 sit flat".
   - given: >
       VERSION 4 - three units whose middles are INSIDE a slab, the ground slab
       3.5 m below, direction down

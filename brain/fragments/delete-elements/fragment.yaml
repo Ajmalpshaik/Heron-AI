@@ -20,7 +20,7 @@ risk: MODIFY
 # as before. The refused ids and the detached walls are whole in `refused` and
 # `detachedWalls`; what else would go is not in this reply beyond the twenty. What
 # is deleted, and when it stops, is version 9's. Run in tests/test_delete_reply.py
-# on a stand-in model; NOT RUN IN REVIT.
+# on a stand-in model, and its stop on Revit 2024, dry (Group UM, UM10); not proved.
 
 # VERSION 9 (2026-12-26) - WHAT IS PINNED IS SAID, still DRAFT. FRAGMENT-ISSUES
 # row 5b-2359 (issue #2249): this delete takes a pinned element on Revit 2020 to

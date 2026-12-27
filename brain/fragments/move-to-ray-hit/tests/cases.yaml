@@ -30,7 +30,7 @@ positive:
       zero offset looks like on most families
 
 negative:
-  # VERSION 3, 2026-12-27 (row 5b-2453). NOT RUN on version 3. Version 2 on Revit
+  # VERSION 3, 2026-12-27 (row 5b-2453). Run on Revit 2024 (Group UM, UM3). Version 2 on Revit
   # 2024 answered snapped 1 and KEPT, twice, with the desk still at height 0.
   - given: >
       a desk whose Elevation from Level is read-only, under a ceiling at 2600,

@@ -60,7 +60,8 @@ negative:
       NOTHING changed - which is what happens if the SetCompoundStructure call is
       ever removed as redundant. The structure that comes back is a copy
 
-  # VERSION 7 (2026-12-27, row 5b-2458). NOT RUN. The first two fail on version 5.
+  # VERSION 7 (2026-12-27, row 5b-2458). The first run on Revit 2024 on four wall types and a
+  # floor (Group UM, UM11), the others NOT RUN. The first two fail on version 5.
   - given: >
       VERSION 7 - a wall type of four layers, 20 | 100 Structure | 16 | 16, whose
       core is layer 2 alone, and the material of layers 3 and 4 swapped

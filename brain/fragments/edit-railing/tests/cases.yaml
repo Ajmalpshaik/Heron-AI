@@ -31,13 +31,13 @@ negative:
       `report` says it cannot be reset - it has no host - and that nothing on
       it was changed, and it is still on its OLD type. Version 2 left it on the new
       one. Version 3 on Revit 2024 answered "reset to its host" for the free one,
-      because Revit says it can be reset (VERSION 4, row 5b-2451). NOT RUN on
-      version 4
+      because Revit says it can be reset (VERSION 4, row 5b-2451). Version 4
+      refused it whole there (Group UM, UM7)
 
   - given: VERSION 4 (row 5b-2451) - the stair railing just reset, reset true again and nothing else
     expect: >
       `report` says the reset changed nothing, because the railing was on its
-      host's own path already; edited 0. NOT RUN
+      host's own path already; edited 0. Run on Revit 2024 (UM7)
 
 second_route:
   - Revit's Edit Path and the Flip arrow on the same railing
