@@ -81,8 +81,8 @@ negative:
   - given: VERSION 7 - the same, and no other type or material parameter was changed
     expect: >
       the answer reads REFUSED, `refused` saying how many types were not changed,
-      their names, and that nothing was changed. NOT RUN in Revit; run on a
-      stand-in in tests/test_replace_material_core.py
+      their names, and that nothing was changed. NOT RUN in Revit: no known
+      type brings it about. Run on a stand-in in tests/test_replace_material_core.py
 
   - given: >
       VERSION 3 (row 5b-2341) - findMaterial and replaceMaterial the same material, on

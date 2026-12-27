@@ -37,13 +37,13 @@ elements are selected first.
 
 ### Run on Revit 2024, 2026-12-27
 
-A scratch project, at `708039752`, and UM11 at `aeb215d78`. MOVE_ELEMENTS was version 12 there; 13 is the same change with
-#2360's words for a member of a group beside it, not run.
+A scratch project, at `708039752`, and UM11 at `aeb215d78`. MOVE_ELEMENTS was version 12 there; 13, with
+#2360's words for a member of a group beside it, ran at `1979eaecf`.
 
 | Check | Result |
 |---|---|
 | UM1 | **Part, PASS.** The conduit: 40 refused with *nearest are 35 and 41 mm*, 41 KEPT, 41 again NOTHING CHANGED. A pipe twice and the tray: NOT RUN |
-| UM2 | **PASS.** Also: a duct up and down, KEPT; a pinned member of a group named, NOTHING CHANGED |
+| UM2 | **PASS.** Also: a duct up and down, KEPT; a pinned member of a group named, NOTHING CHANGED. Version 13: a duct in a model group with the desk, `offset=0,0,40`: *0 moved*, *2 did not move*, the duct in `heldInGroup` with the group's id, nothing kept, NOTHING CHANGED; the duct alone the same. An id that is no model element: refused whole |
 | UM3 | **PASS.** The desk in `notMoved`, nothing kept; a diffuser to 2600, KEPT. Both in one call: NOT RUN |
 | UM4 | **Part, PASS.** A free desk, KEPT. The member of a group: NOT RUN, because no tool makes a group |
 | UM5 | **PASS.** Three INSIDE the floor; one *is against*; one *39.9 mm above*, placed at 40 |
@@ -52,5 +52,5 @@ A scratch project, at `708039752`, and UM11 at `aeb215d78`. MOVE_ELEMENTS was ve
 | UM8 | **PASS** |
 | UM9 | **PASS** |
 | UM10 | **PASS.** 124 walls, 4,211 characters for the whole reply |
-| UM11 | **Part, PASS.** Four wall types, their finish and one core layer, and a floor, its finish and its core: only the materials differ, the core stays, and the same swap again reads NOTHING CHANGED. No *would not say*. Two roofs whose shape was edited: core and volume as they were. A roof with a layer ticked Variable, the split regions and the sweep: NOT RUN |
+| UM11 | **Part, PASS.** Four wall types, their finish and one core layer, and a floor, its finish and its core: only the materials differ, the core stays, and the same swap again reads NOTHING CHANGED. No *would not say*. Two roofs whose shape was edited: core and volume as they were. A roof with a layer ticked Variable, the split regions and the sweep: NOT RUN. The answer when every type had to be put back: NOT RUN, because no known type in Revit brings it about; it has run on a stand-in only, and nobody owes it by hand |
 | UM12 | **PASS,** version 9 before it was merged here, on a family of 55 solids: the first finding *1 of 3 trial(s) DO NOT WORK - trial 2 (EStart=200, EEnd=200): 1 solid DISAPPEARS (Extrusion id 6273)*, that line NOT HELD with 54 solids, 55 in the others, values back. An extrusion hidden by its Yes/No parameter: 55 solids, not named, and only the flat one named when both are in one trial. Types: *2 of 3 type(s) DO NOT WORK*, on those types' own lines, the third clean. Beyond what is asked: an array whose count follows a length gave 58, 60 and 57 solids at 300, 500 and 200 and none was named; at 800 with the flat extrusion only that one was, and the family came back whole |

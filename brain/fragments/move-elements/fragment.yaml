@@ -19,7 +19,8 @@ risk: MODIFY
 # Revit counted the desk as changed. The moves are now a step of their own, rolled
 # back when not one element left its place, and `findings` says nothing was kept.
 # When one did move, or could not be read back, all is as in version 12. Run on
-# Revit 2024 that day, before version 12 was beside it (Group UM, UM2); not proved.
+# Revit 2024 that day, a member of a group beside the desk (Group UM, UM2); not
+# proved.
 #
 # VERSION 12 (2026-12-27): a member of a group is said to be in a group
 # (`heldInGroup`, new), with the group's id. Revit 2024 reads Pinned as true on
