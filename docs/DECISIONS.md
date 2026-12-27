@@ -296,6 +296,7 @@
 | [D-252](#d-252--a-trial-that-deletes-a-view-a-type-or-a-family-is-taken-back-before-it-is-finished-and-every-rollback-is-checked-against-the-whole-model) | A trial that deletes a view, a type or a family is taken back before it is finished, and every rollback is checked against the whole model | ⏳ Proposed - **the owner signs this by merging the pull request that carries it** · 2026-12-23 |
 | [D-253](#d-253--remember-my-switches-a-modeller-may-ask-heron-to-bring-changes-admin-publish-and-ask-to-delete-back-at-his-own-press-of-the-heron-button) | Remember my switches: a modeller may ask Heron to bring Changes, Admin, Publish and Ask to Delete back at his own press of the Heron button | ⏳ Proposed - **the owner signs this by merging the pull request that carries it** · 2026-12-26 |
 | [D-254](#d-254--heron-always-keeps-changes-admin-publish-and-ask-to-delete-as-the-modeller-leaves-them-for-everybody-and-the-row-remember-my-switches-goes) | Heron always keeps Changes, Admin, Publish and Ask to Delete as the modeller leaves them, for everybody, and the row "Remember my switches" goes | • Accepted · built, not yet run in Revit |
+| [D-255](#d-255--a-result-that-a-card-marks-as-what-the-model-holds-does-not-hide-the-cards-own-refusal-for-the-word-refused-alone) | A result that a card marks as what the model holds does not hide the card's own refusal, for the word REFUSED alone | ⏳ Proposed - **the code is in main, and the owner has not answered** · 2026-12-27 |
 
 ## Format
 
