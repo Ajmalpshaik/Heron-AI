@@ -100,6 +100,12 @@ namespace Heron.Revit.Addin
             return Same(doc, RevitOperations.ActiveDocument(app));
         }
 
+        /// <summary>Has this model been saved to a file?</summary>
+        internal static bool HasFile(Document doc)
+        {
+            return PathOf(doc).Length > 0;
+        }
+
         /// <summary>
         /// The view on the screen, when DOC is the model in front - else null. A
         /// model behind another has no view on the screen: Revit's own

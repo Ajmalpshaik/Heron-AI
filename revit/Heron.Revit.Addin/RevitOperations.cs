@@ -380,7 +380,7 @@ namespace Heron.Revit.Addin
                 case "show_elements":
                     return RevitShowElements.Show(app, Json.ReadString(request, "ids"),
                         string.Equals(Json.ReadString(request, "zoom"), "true", StringComparison.Ordinal),
-                        Json.ReadString(request, "document"));
+                        request);
 
                 // THE WRITE PATH FOR FRAGMENTS. It stays in RevitFragment
                 // rather than moving to RevitWrite.cs, and that is the one

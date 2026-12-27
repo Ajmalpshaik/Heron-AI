@@ -272,6 +272,28 @@ namespace Heron.Picture.TestHost
             Check(HeronPicture.BehindMove("Tower", "Tower").Contains("Bring the other \"Tower\"")
                   && HeronPicture.BehindView("Tower", "Tower", "reset").Contains("Bring the other \"Tower\""),
                   "both say the other one, of two files of one name");
+            // THE ACTIVITY PANE'S SELECT AND ZOOM (row 5b-2397): nobody there can
+            // say "use this model", so its words are its own.
+            var said = new[]
+            {
+                HeronPicture.ForAChange("document_not_in_front", "Tower", @"C:\A\Tower.rvt", "Annexe"),
+                HeronPicture.ForAChange("document_not_in_front", "Tower", @"C:\A\Tower.rvt", "Tower"),
+                HeronPicture.ForAChange("no_such_document", "Tower", @"C:\A\Tower.rvt", "Tower"),
+                HeronPicture.ForAChange("no_such_document", "Tower", null, "Annexe"),
+                HeronPicture.ForAChange("no_such_document", "Tower", "", "Tower"),
+                HeronPicture.ForAChange("ambiguous_document", "Tower", null, "Tower"),
+                HeronPicture.ForAChange("ambiguous_document", "Tower", "", "Tower"),
+                HeronPicture.ForAChange("wrong_document", "", null, "Tower"),
+            };
+            foreach (var one in said)
+                Check(one.Contains("Nothing was selected") && !one.Contains("use this model")
+                      && !one.Contains("chat"), "a change's elements are not shown, and it says so: " + one);
+            Check(said[0].Contains("Bring \"Tower\" to the front") && said[0].Contains("\"Annexe\"")
+                  && said[1].Contains("Bring the other \"Tower\" to the front"),
+                  "which model to bring forward, also of two of one name");
+            Check(said[2].Contains(@"C:\A\Tower.rvt") && said[3].Contains("not open")
+                  && said[4].Contains("no file") && said[5].Contains("More than one open model"),
+                  "a file that is not open, a model that is not open, one that had no file, and two of one name");
             Check(HeronPicture.Refusal("Old", @"C:\gone\Old.rvt", open, "Tower", "read", null,
                                        out found, out message) == "no_such_document"
                   && message.Contains(@"C:\gone\Old.rvt") && message.Contains(family.Title)

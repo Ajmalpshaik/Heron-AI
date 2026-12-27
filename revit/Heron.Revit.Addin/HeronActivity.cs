@@ -40,6 +40,9 @@ namespace Heron.Revit.Addin
             internal string Run;
             internal string Fragment;
             internal string Document;
+            /// <summary>The file it was made in, "" when the model had none, null when the
+            /// record does not say: one written before row 5b-2397.</summary>
+            internal string File;
             internal DateTime? AtUtc;
             internal string Kind;
             internal int Added;
@@ -122,6 +125,7 @@ namespace Heron.Revit.Addin
                 Run = Json.ReadString(json, "workflow"),
                 Fragment = Json.ReadString(json, "fragment") ?? "(a change)",
                 Document = Json.ReadString(json, "document") ?? "",
+                File = Json.ReadString(json, "documentPath"),
                 Kind = Json.ReadString(json, "kind") ?? "",
             };
             DateTime at;
@@ -197,6 +201,7 @@ namespace Heron.Revit.Addin
                 Json.Str("ids", string.Join(",", row.Ids.ToArray())),
                 Json.Str("zoom", zoom ? "true" : "false"),
                 Json.Str("document", row.Document),
+                row.File == null ? null : Json.Str("documentPath", row.File),
                 // NEVER TAKES THE MODEL FROM A CHAT (D-141): a look only.
                 Json.Str("claim", "no"));
         }

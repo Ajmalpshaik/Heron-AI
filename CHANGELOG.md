@@ -90,6 +90,9 @@ moved is DRAFT again and still runs.
   bring forward. Before, it could change the selection in the other file.
 - **Isolate, hide, reset and moving elements** need it in front too. If another model is there, nothing is hidden or worked out in it,
   and Heron says which one to bring forward. Before, the view of the other model could change first.
+- **Select and Zoom in the Activity pane** go by the file a change was made in, not only by its name. With two open files of one name
+  they no longer select in the other one: the pane says which model to bring forward. For a change made before this version, they
+  refuse when two open models have its name.
 - **After you save a model yourself under a new name or in another folder**, Heron may ask you to say *use this model* before it
   goes on. In a project on Revit 2024 and later the lists still answer without that. Opening the same file through a path
   typed in other capitals no longer makes it another model.

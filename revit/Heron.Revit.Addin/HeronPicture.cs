@@ -185,6 +185,45 @@ namespace Heron.Revit.Addin
         }
 
         /// <summary>
+        /// Refusal's codes in the words of the Activity pane's Select and Zoom (row
+        /// 5b-2397), which show the elements of a change made earlier. The modeller
+        /// reads them beside the button, with no chat to say 'use this model' to.
+        /// PATH is the file the change was made in, "" when the model had none,
+        /// null when its record does not say.
+        /// </summary>
+        internal static string ForAChange(string code, string title, string path, string front)
+        {
+            const string nothing = " Nothing was selected.";
+            if (string.IsNullOrEmpty(title))
+                return "This change's record does not say which model it was made in." + nothing;
+
+            var made = "This change was made in \"" + title + "\"";
+            if (code == "document_not_in_front")
+            {
+                var twins = string.Equals(title, front, StringComparison.OrdinalIgnoreCase);
+                return made + (twins ? ", and another file of the same name is in front."
+                                     : ", and the model in front is \"" + front + "\".")
+                     + nothing + " Bring " + (twins ? "the other " : "") + "\"" + title + "\" to the front.";
+            }
+            if (code == "ambiguous_document")
+            {
+                return made + ". More than one open model is called that, and "
+                     + (path == null ? "its record does not say which file it was."
+                                     : "it had no file then to tell them apart by.") + nothing;
+            }
+            if (!string.IsNullOrEmpty(path))
+            {
+                return "This change was made in the file \"" + path + "\", and that file is not open."
+                     + nothing + " If the model was saved under another name or place since, Heron does not "
+                     + "guess which one it is now.";
+            }
+            return path != null && string.Equals(title, front, StringComparison.OrdinalIgnoreCase)
+                ? made + " when it had no file, and the \"" + front + "\" in front has one, so it may be "
+                  + "another model." + nothing
+                : made + ", which is not open in Revit now." + nothing;
+        }
+
+        /// <summary>
         /// Why a request that names its model cannot be answered from it, as the
         /// refusal's CODE and MESSAGE - or null when it can, or names none.
         ///
