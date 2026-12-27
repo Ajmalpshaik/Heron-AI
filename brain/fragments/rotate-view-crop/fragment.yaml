@@ -1,0 +1,124 @@
+heron-agent: HERON-REVIT-VIE-013
+heron-step: 17
+heron-status: DRAFT
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-VIEW-183
+semantic-identity: "turn a plan view by rotating its crop region, by an angle or to match another plan"
+kind: action
+domain: revit.views
+capability: ROTATE_VIEW_CROP
+version: 1
+source: OFFICIAL
+risk: MODIFY
+
+purpose: >
+  Rotates the crop region of a plan view, so the plan stands at an angle on the
+  sheet - what clicking the crop region and pressing Rotate does by hand. One
+  plan or several, by an angle in degrees, to match how another plan stands, or
+  `straight` to put a turned plan back square to the project.
+
+  **The model is not turned.** Only how the view stands. Turning elements is
+  ROTATE_ELEMENTS.
+
+  **The answer is read off the view, never taken from the call.** Revit's API has
+  no named way to reach a crop region, so it is looked for, and the plan is then
+  asked which way it stands. If it has not turned by the angle asked, it is put
+  back as it was and named.
+
+  **Plans only** - floor, ceiling, structural and area plans. A section or an
+  elevation is turned by its mark, a 3D view by its camera. A view on a scope box
+  stands as the scope box does: it is left out and the scope box to turn is
+  named. So is a view template, and a view somebody else has borrowed.
+
+  **A dependent view is turned on its own.** Its primary and its sister views are
+  read before and after. If one that was not asked for turned too, the step is
+  put back and it is named.
+
+  ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    # The plans to turn, one or several. A primary and its dependents may be
+    # named together: each ends at its own angle, never turned twice.
+    - name: views
+      type: IList<View>
+      source: request
+    # How far, in DEGREES, anti-clockwise as Revit's Rotate counts: 30, -30,
+    # 22.5. "straight" puts the plan back square to the project's own X. Left
+    # out, `matchView` says it.
+    - name: angle
+      type: string
+      source: request
+      optional: true
+      absent: ""
+    # A plan to stand the same way as, never a view template. Give this or
+    # `angle`, never both.
+    - name: matchView
+      type: View
+      source: request
+      optional: true
+  provides:
+    - name: rotated
+      role: result
+      type: int
+    - name: rotatedViews
+      role: result
+      type: IList<ElementId>
+    - name: report
+      # One line for each plan: the angle turned, where it stood and where it
+      # stands, read back - or that it already stood there. Beside it, how its
+      # primary, sister and dependent views stand, as read. For a callout, that
+      # its box in the parent view may have turned too and was not read.
+      role: accounting
+      type: IList<string>
+    - name: leftOut
+      # Each view that was not turned, and why. The others stay turned - unless
+      # Revit itself raises an error when the change is kept: that takes the
+      # whole call back.
+      role: accounting
+      type: IList<string>
+    - name: refused
+      # Why nothing was turned at all. Empty otherwise.
+      role: accounting
+      type: string
+
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. `View.CropBox`, `CropBoxActive`,
+  `CropBoxVisible`, `RightDirection`, `GetPrimaryViewId`, `GetDependentViewIds`,
+  `ElementTransformUtils.RotateElement` and the `ID_PARAM` value are in the 2020,
+  2024, 2026 and 2027 references. That turning the crop region's element turns
+  the view is NOT written in any of them, which is why the view is read back and
+  the step undone when it did not. NOT KNOWN UNTIL IT IS RUN: whether a dependent
+  view turns on its own, whether a primary takes its dependents round with it,
+  and whether a callout's box in its parent view turns with the callout. Not
+  tested in Revit on any release.
+
+# WHY A NEW CARD (issue #2191). Compared with SET_VIEW_CROP, which sizes or shapes
+# one view's crop and says nothing of turning it; SET_CROP_BOX_SETTINGS, which
+# switches three flags; and ROTATE_ELEMENTS, which turns model elements handed
+# in. None of the three is given an angle and a view, and a card that sizes a crop
+# would have had to refuse most of its own inputs to turn one.
+#
+# ROUTING
+#
+#   "rotate the crop region of this view" -> here
+#   "match the rotation of that view"     -> here, matchView
+#   "crop the view around these"          -> SET_VIEW_CROP
+#   "turn the crop on"                    -> SET_CROP_BOX_SETTINGS
+#   "rotate this duct 90 degrees"         -> ROTATE_ELEMENTS
+
+utterances:
+  - rotate the crop region of this view
+  - rotate this plan view by an angle
+  - turn this plan view 30 degrees
+  - rotate these plan views by the same angle
+  - match the rotation of one plan view to another
+  - put the rotated plan view back straight

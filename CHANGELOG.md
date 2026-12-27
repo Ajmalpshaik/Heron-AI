@@ -21,10 +21,27 @@ DRAFT again until it is proved again; it still runs in a chat, saying DRAFT
 ([D-249](docs/decisions/D-249.md)). What was found and not repaired is in rows 5b-2328 to 5b-2352, each with
 its issue.
 
+### New view tools and options, 27 December 2026 (not run in Revit)
+
+Each is DRAFT and says so when it runs. The checks owed are [Group UG](docs/needs-checking/group-ug.md).
+
+- **Turn a plan view's crop region** (`ROTATE_VIEW_CROP`, new): by an angle, to stand as another plan does, or back to square
+  (#2191).
+- **Draw a reference section, callout or elevation** (`CREATE_REFERENCE_VIEW`, new) that opens a view already in the project
+  (#2220).
+- **Convert model lines to detail lines, and back** (`CONVERT_LINES`, new). Separation lines and lines that carry a dimension or a
+  tag are left out by name (#2221).
+- **Make an exploded 3D view** (`DISPLACE_ELEMENTS`, new): elements are drawn away from where they are in one 3D view, and put back.
+  Nothing in the model moves (#2222).
+- **Apply View Filter** takes several filters and several views in one go, with one Undo (#2168).
+- **Duplicate Views** gives the copy of a view template its name in the same job (#2167).
+- **Report View Filters** reads several views at once and names a view that was not found. It and **Report Category Overrides**,
+  which reads one view, now take the view under either of the two names they used apart (#2170).
+- **Find Views**, **Select View Templates** and **Describe Elements** give a view's name and its id together (#2148).
+
 ### New tools and options, 27 December 2026 (not run in Revit)
 
-Each is DRAFT and says so when it runs. The checks owed are [Group UF](docs/needs-checking/group-uf.md) and
-[Group UJ](docs/needs-checking/group-uj.md).
+Each is DRAFT and says so when it runs. The checks owed are [Group UF](docs/needs-checking/group-uf.md).
 
 - **Move a wall's end** (`MOVE_WALL_ENDS`, new): to a point, to a new length, or trim and extend one wall or many to a wall, a
   grid, a line or a reference plane. The other end and the doors stay (#2178, #2229).
@@ -35,6 +52,11 @@ Each is DRAFT and says so when it runs. The checks owed are [Group UF](docs/need
 - **Replace Material** can leave out the types behind the elements Revit names (#2187).
 - **Place Rooms** gives rooms and spaces at points their names and numbers in one go (#2189).
 - **Add Curtain Grid Lines** and **Set Curtain Panel Type** can do the same on several curtain walls at once (#2190).
+
+### Create Similar and two rebar tools, 27 December 2026 (not run in Revit)
+
+Each is DRAFT and says so when it runs. The checks owed are [Group UJ](docs/needs-checking/group-uj.md).
+
 - **Create Similar** (`CREATE_SIMILAR`, new): one more element like the selected one, with its type and its settings, at a place that
   is typed. A door may go in another wall; a copied wall leaves its doors behind (#2230).
 - **Rebar bending detail** (`PLACE_REBAR_BENDING_DETAIL`, new, Revit 2024 and later): the bent shape with its leg lengths, beside

@@ -16,9 +16,26 @@
 // NO TYPE IS A REPORTABLE ANSWER, NOT A SKIP. A detail line, a group, a view
 // has no ElementType. Dropping them would answer about fewer elements than were
 // asked about, and a caller comparing counts is the only one who would notice.
+//
+// VERSION 2 (2026-12-27, issue #2148) - A VIEW'S OWN NAME, AT THE END OF ITS
+// LINE. Every floor plan read "Views | Floor Plan : Floor Plan | id N", so the
+// ids of forty views could not be told apart. The rule above still holds: a
+// view's name is not a type name or a mark, it is what the Project Browser
+// shows. A sheet gives its number and its name. It goes LAST so the old line is
+// still the whole start of the new one, and only a view gets it.
 
 var described = new Dictionary<ElementId, string>();
 var noType = new List<ElementId>();
+
+Func<Element, string> ownViewName = one =>
+{
+    var asView = one as View;
+    if (asView == null) return "";
+    var asSheet = one as ViewSheet;
+    if (asSheet != null && !asSheet.IsTemplate)
+        return " | sheet '" + asSheet.SheetNumber + " - " + asSheet.Name + "'";
+    return (asView.IsTemplate ? " | view template '" : " | view '") + asView.Name + "'";
+};
 
 foreach (var element in elements)
 {
@@ -32,7 +49,7 @@ foreach (var element in elements)
     {
         noType.Add(element.Id);
         described[element.Id] = string.Format("{0} | (no type) | id {1}",
-                                              category, element.Id.ToString());
+                                              category, element.Id.ToString()) + ownViewName(element);
         continue;
     }
 
@@ -41,11 +58,11 @@ foreach (var element in elements)
     {
         noType.Add(element.Id);
         described[element.Id] = string.Format("{0} | (no type) | id {1}",
-                                              category, element.Id.ToString());
+                                              category, element.Id.ToString()) + ownViewName(element);
         continue;
     }
 
     described[element.Id] = string.Format("{0} | {1} : {2} | id {3}",
                                           category, type.FamilyName, type.Name,
-                                          element.Id.ToString());
+                                          element.Id.ToString()) + ownViewName(element);
 }

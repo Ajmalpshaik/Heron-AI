@@ -9,6 +9,17 @@ positive:
     expect: >
       described has 30 entries and every element asked about appears exactly once
 
+  - given: >
+      VERSION 2 (issue #2148). Two floor plans, a view template and a sheet, handed
+      over from FIND_VIEWS, SELECT_VIEW_TEMPLATES and FIND_SHEETS
+    expect: >
+      each line ends with the view's own name - view 'Level 1', view template
+      'Plans', sheet 'A-101 - Plans' - as the Project Browser shows it. FAILS on
+      version 1, where both floor plans read "Floor Plan : Floor Plan"
+
+  - given: VERSION 2. The 30 mixed elements above, on both versions
+    expect: the same 30 lines, letter for letter - only a view's line is longer
+
 negative:
   - given: >
       an element whose INSTANCE name was changed to something unlike its type

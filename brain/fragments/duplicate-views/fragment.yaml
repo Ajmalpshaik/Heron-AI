@@ -14,7 +14,13 @@ capability: DUPLICATE_VIEWS
 # EDIT_TEXT_VALUES on 2026-11-01 and DEPRECATED since; both now name
 # EDIT_TEXT_VALUES, field Name. Words only - what is copied and how did not
 # move. The proof below is version 3's; the C# moved, so DRAFT until run.
-version: 4
+#
+# VERSION 5 (2026-12-27, issue #2167) - ONE VIEW TEMPLATE COPIED TAKES `newName`
+# in the same job, so a copy and its name are one Undo. A name another template
+# has, or one Revit does not allow, is refused with NOTHING copied. Several
+# copies in one call keep the names Revit gives them, and the answer says so.
+# Without `newName` nothing changed. DRAFT until it is run.
+version: 5
 source: OFFICIAL
 risk: MODIFY
 
@@ -52,8 +58,14 @@ purpose: >
   at once - and with nothing handed in, a project with no legend is told that
   Revit's API cannot make the first one. A view template is copied only when
   asked for - by name in `templateName`, or with `copyTemplates` - through
-  CopyElements, because View.Duplicate cannot copy one; Revit's suffixed name
-  for the copy is read back and the copy is not renamed here.
+  CopyElements, because View.Duplicate cannot copy one; with no `newName`,
+  Revit's suffixed name for the copy is read back.
+
+  **Version 5: copy a view template and name the copy in one job.** One
+  template copied takes `newName`, read back before the change is kept. Whether
+  Revit alters it when it is kept is not known yet, and the answer says so. A
+  name another template already has is refused before anything is copied, and a
+  copy whose name does not stick is taken back.
 
   ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16), so
   duplicating forty views is one undo entry.
@@ -79,10 +91,13 @@ contract:
       source: request
       optional: true
       absent: none
-    # The name for the copy when ONE view is copied, read back; with several
-    # copied it is not applied and EDIT_TEXT_VALUES is named. Never put on a
-    # template copy. Left out: `none`, Revit's own name.
-    # HISTORY. VERSION 3, from CREATE_LEGEND_VIEW.
+    # The name for the copy when ONE view, or one view template, is copied,
+    # read back; with several copied it is not applied and EDIT_TEXT_VALUES is
+    # named. On a template a name already in use is refused and nothing is
+    # copied. A view handed in with no duplicateOption is not copied, so the
+    # name still goes on the one template. Left out: `none`, Revit's own name.
+    # HISTORY. VERSION 3, from CREATE_LEGEND_VIEW. On a template copy since
+    # version 5 (issue #2167).
     - name: newName
       type: string
       source: request
@@ -116,7 +131,8 @@ contract:
     - name: notDuplicated
       # Views Revit said could not be duplicated that particular way. *An id
       # that does not resolve is not a duplicated view* - never one it made
-      # (D-52).
+      # (D-52). The others are copied - unless Revit itself raises an error when
+      # the change is kept: that takes the whole call back.
       role: accounting
       type: IList<ElementId>
     - name: newNames
@@ -131,20 +147,30 @@ contract:
       type: IList<ElementId>
     - name: copyName
       # VERSION 3, from DUPLICATE_VIEW_TEMPLATE. The name each template copy
-      # ACTUALLY carries - Revit auto-suffixes it, 'Mechanical Plan' becomes
-      # 'Mechanical Plan1' - comma separated. Empty when none was copied.
+      # carried when it was read, BEFORE the change was kept - `newName` when
+      # one was named, else Revit's own suffix, 'Mechanical Plan' becomes
+      # 'Mechanical Plan1' - comma separated. Revit may still settle it when the
+      # change is kept; that has not been seen either way. Empty when none was
+      # copied.
       role: result
       type: string
     - name: findings
       # VERSION 3. A summary line, then the template refusals, the name read
       # back or refused, a legend's note, and the first-legend sentence.
       type: IList<string>
+    - name: refused
+      # VERSION 5 (issue #2167). Why a view template was not copied - none by
+      # that name, or the new name is taken or not allowed. Empty otherwise.
+      role: accounting
+      type: string
 
 proof-held: >
   the proof below is version 3's and is kept as the record. Version 4 changes
   two sentences of the answer, so its C# moved. It is DRAFT until several views
   copied with one new name, and a view template, are each copied in Revit and
-  the finding names EDIT_TEXT_VALUES - issue #2166 (D-30).
+  the finding names EDIT_TEXT_VALUES - issue #2166 (D-30). Version 5 names the
+  copy of one view template in the same job - DRAFT until the name is read in
+  Revit after Keep, and a name already in use copies nothing - issue #2167.
 
 proof:
   date: '2026-11-02'
@@ -228,9 +254,9 @@ compatibility-note: >
 #                                       template out of a view's settings,
 #                                       rather than a copy of one that exists
 #   "rename the copy"                -> EDIT_TEXT_VALUES field Name (RENAME_ELEMENTS
-#                                       until it was merged there, 2026-11-01), and for a template
-#                                       copy a SEPARATE call: its name is
-#                                       settled once this transaction commits
+#                                       until it was merged there, 2026-11-01).
+#                                       Copy AND name in one sentence is here,
+#                                       with newName (version 5)
 #   "make a detail view"             -> CREATE_DRAFTING_VIEW
 #   "add a colour fill legend"       -> APPLY_COLOR_FILL_SCHEME - Revit's
 #                                       Color Fill Legend, placed IN a plan,
@@ -283,3 +309,6 @@ utterances:
   - copy a template to make a new one
   - duplicate this template
   - make a variant of this template
+  # ADDED 2026-12-27 (issue #2167, version 5): the copy and its name, one job.
+  - copy this view template and give the copy a new name
+  - duplicate the view template under a new name

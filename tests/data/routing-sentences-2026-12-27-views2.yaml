@@ -1,0 +1,87 @@
+# ROUTING SENTENCES FROZEN 2026-12-27, BEFORE ANY CARD WAS CHANGED - session
+# VIEWS2: views, filters, crop regions, reference marks, lines and exploded
+# views, issues #2148, #2167, #2168, #2170, #2191, #2220, #2221 and #2222.
+#
+# ROTATE_VIEW_CROP, CREATE_REFERENCE_VIEW, CONVERT_LINES and DISPLACE_ELEMENTS do
+# not exist on main: a miss there on main is the gap itself, not a fault of the
+# search.
+#
+# Read by tools/score-routing.py --sentences. Never reworded to buy back a rank.
+groups:
+  - group: 2148 names and ids of views
+    sentences:
+      - {say: list the views with their names and ids, expect: want FIND_VIEWS}
+      - {say: give me the id of each floor plan, expect: want FIND_VIEWS}
+      - {say: view names with element ids, expect: want FIND_VIEWS}
+      - {say: list the view templates with their ids, expect: want SELECT_VIEW_TEMPLATES}
+      - {say: what is the id of this view template, expect: want SELECT_VIEW_TEMPLATES}
+      - {say: which views are in this model, expect: want FIND_VIEWS}
+      - {say: which views are not on a sheet, expect: want FIND_VIEWS}
+      - {say: give me the view templates, expect: want SELECT_VIEW_TEMPLATES}
+      - {say: what is this element, expect: want DESCRIBE_ELEMENTS}
+  - group: 2170 filters and overrides on several views
+    sentences:
+      - {say: check the filters on these two plans, expect: want REPORT_VIEW_FILTERS}
+      - {say: what filters are on these views, expect: want REPORT_VIEW_FILTERS}
+      - {say: read the view filters of several views at once, expect: want REPORT_VIEW_FILTERS}
+      - {say: which filters are on this view, expect: want REPORT_VIEW_FILTERS}
+      - {say: which categories are overridden in this view, expect: want REPORT_CATEGORY_OVERRIDES}
+  - group: 2167 copy a template and name it
+    expect: want DUPLICATE_VIEWS
+    sentences:
+      - copy this view template and call it something else
+      - duplicate a view template with a new name
+      - make a new view template from this one and name it
+      - copy this template
+      - duplicate this view
+      - duplicate these views with detailing
+  - group: 2168 filters on views
+    sentences:
+      - {say: put these filters on these view templates, expect: want APPLY_VIEW_FILTER}
+      - {say: apply two filters to several views, expect: want APPLY_VIEW_FILTER}
+      - {say: add this filter to all these views, expect: want APPLY_VIEW_FILTER}
+      - {say: apply this filter to the view, expect: want APPLY_VIEW_FILTER}
+      - {say: copy the filters from this view to those views, expect: want COPY_VIEW_FILTERS}
+      - {say: remove this filter from the view, expect: want REMOVE_VIEW_FILTER}
+      - {say: make a filter for supply air ducts, expect: neutral}
+  - group: 2191 rotate the crop region
+    sentences:
+      - {say: rotate a plan view crop region by an angle, expect: want ROTATE_VIEW_CROP}
+      - {say: rotate the crop region of this view, expect: want ROTATE_VIEW_CROP}
+      - {say: turn this plan view 30 degrees, expect: want ROTATE_VIEW_CROP}
+      - {say: match the rotation of this view to that view, expect: want ROTATE_VIEW_CROP}
+      - {say: rotate this duct 90 degrees, expect: neutral}
+      - {say: rotate these elements about their own axis, expect: neutral}
+      - {say: crop this view around these elements, expect: want SET_VIEW_CROP}
+      - {say: turn the crop on for these views, expect: want SET_CROP_BOX_SETTINGS}
+      - {say: rotate the viewport on the sheet, expect: neutral}
+  - group: 2220 reference views
+    sentences:
+      - {say: create a reference section that points to an existing drafting view, expect: want CREATE_REFERENCE_VIEW}
+      - {say: make a reference callout to this drafting view, expect: want CREATE_REFERENCE_VIEW}
+      - {say: place a reference elevation that points to an existing elevation, expect: want CREATE_REFERENCE_VIEW}
+      - {say: draw a section mark that references another view, expect: want CREATE_REFERENCE_VIEW}
+      - {say: draw a callout around this part of a view, expect: want CREATE_CALLOUT}
+      - {say: cut a section through these, expect: want CREATE_SECTION_VIEW}
+      - {say: make these section marks open the new views, expect: want REPOINT_VIEW_REFERENCE}
+      - {say: what view does this section mark open, expect: want REPORT_VIEW_REFERENCES}
+      - {say: make a drafting view, expect: want CREATE_DRAFTING_VIEW}
+      - {say: make interior elevations of this room, expect: want CREATE_ROOM_ELEVATIONS}
+  - group: 2221 model lines and detail lines
+    sentences:
+      - {say: convert these model lines to detail lines, expect: want CONVERT_LINES}
+      - {say: turn these detail lines into model lines, expect: want CONVERT_LINES}
+      - {say: change model lines to detail lines, expect: want CONVERT_LINES}
+      - {say: draw a detail line in this view, expect: neutral}
+      - {say: change the line style of these lines, expect: neutral}
+      - {say: draw lines in the family, expect: neutral}
+  - group: 2222 exploded view
+    sentences:
+      - {say: make an exploded view of the plant room by displacing elements, expect: want DISPLACE_ELEMENTS}
+      - {say: displace these elements in the 3d view, expect: want DISPLACE_ELEMENTS}
+      - {say: put the displaced elements back, expect: want DISPLACE_ELEMENTS}
+      - {say: explode this 3d view, expect: want DISPLACE_ELEMENTS}
+      - {say: move these elements up 500, expect: want MOVE_ELEMENTS}
+      - {say: how big is this element, expect: neutral}
+      - {say: put a section box around these, expect: want SET_VIEW_SECTION_BOX}
+      - {say: make a 3d view, expect: neutral}

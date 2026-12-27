@@ -1,8 +1,8 @@
 // NOT STANDALONE. Assumes `doc`, `viewType`, `nameContains`, `placement` and
 // `withoutTemplate` are in scope, and leaves `elements`, `skippedTemplates`,
 // `skippedNonDrawing`, `skippedInternal`, `skippedOtherType` (version 3),
-// `matchedButExcluded`, `byType`, `placedCount`, `onSheets` and `findings`
-// behind.
+// `matchedButExcluded`, `byType`, `placedCount`, `onSheets`, `findings` and
+// `viewNames` (version 4) behind.
 //
 // READ ONLY. Opens no transaction and needs none.
 //
@@ -102,6 +102,16 @@
 //   type, another view type, the placement asked, a template held. When the
 //   answer is empty, the views whose NAME matched are named with the reason
 //   each was passed over, so "found it and refused it" names what it refused.
+//
+// VERSION 4 (2026-12-27, issue #2148) - `viewNames`: THE NAME AND THE ID
+// TOGETHER. `elements` prints names with no ids, and DESCRIBE_ELEMENTS printed
+// ids with no names, so before a delete the two were matched by their order.
+// It is keyed by id because two views of different types may share one name.
+// It is the first 100 of `elements`, in the same order: a project of 2,000 views
+// would answer with 2,000 lines. `elements` itself stays whole for the next
+// step, and `findings` says how many more there are and how to narrow the
+// search. For the same reason `placedOn` is a lookup and not a dictionary: the
+// add-in sends every dictionary a script leaves, entry by entry.
 
 var wantedType = (viewType ?? "").Trim();
 var wantedName = (nameContains ?? "").Trim();
@@ -181,8 +191,9 @@ var notDrawings = new HashSet<ViewType>
 // view id -> the sheet number showing it, by all three routes. Built once, on
 // every call - placedCount, onSheets and byType are answered every time -
 // because asking per view would be a pass over every sheet for every view.
-var placedOn = new Dictionary<ElementId, string>();
+ILookup<ElementId, string> placedOn;
 {
+    var sheetOf = new Dictionary<ElementId, string>();
     var sheetNumber = new Dictionary<ElementId, string>();
     foreach (var sheet in new FilteredElementCollector(doc).OfClass(typeof(ViewSheet)).Cast<ViewSheet>())
     {
@@ -199,7 +210,7 @@ var placedOn = new Dictionary<ElementId, string>();
         foreach (var viewId in shown)
         {
             if (viewId == null || viewId == ElementId.InvalidElementId) continue;
-            if (!placedOn.ContainsKey(viewId)) placedOn[viewId] = number;
+            if (!sheetOf.ContainsKey(viewId)) sheetOf[viewId] = number;
         }
     }
 
@@ -213,7 +224,7 @@ var placedOn = new Dictionary<ElementId, string>();
     {
         var viewport = element as Viewport;
         if (viewport == null) continue;
-        try { if (!placedOn.ContainsKey(viewport.ViewId)) placedOn[viewport.ViewId] = numberOf(viewport.SheetId); }
+        try { if (!sheetOf.ContainsKey(viewport.ViewId)) sheetOf[viewport.ViewId] = numberOf(viewport.SheetId); }
         catch { }
     }
 
@@ -222,9 +233,10 @@ var placedOn = new Dictionary<ElementId, string>();
     {
         var instance = element as ScheduleSheetInstance;
         if (instance == null) continue;
-        try { if (!placedOn.ContainsKey(instance.ScheduleId)) placedOn[instance.ScheduleId] = numberOf(instance.OwnerViewId); }
+        try { if (!sheetOf.ContainsKey(instance.ScheduleId)) sheetOf[instance.ScheduleId] = numberOf(instance.OwnerViewId); }
         catch { }
     }
+    placedOn = sheetOf.ToLookup(p => p.Key, p => p.Value);
 }
 int placedCount = placedOn.Count;
 
@@ -313,11 +325,11 @@ else
 
         if (!nameMatches) continue;
 
-        bool onASheet = placedOn.ContainsKey(v.Id);
+        bool onASheet = placedOn.Contains(v.Id);
         if ((wantedPlacement == "unplaced" && onASheet) || (wantedPlacement == "placed" && !onASheet))
         {
             skippedByPlacement++;
-            refusedOne(v, onASheet ? "on sheet " + placedOn[v.Id] + ", and unplaced was asked"
+            refusedOne(v, onASheet ? "on sheet " + placedOn[v.Id].First() + ", and unplaced was asked"
                                    : "on no sheet, and placed was asked");
             continue;
         }
@@ -354,11 +366,22 @@ else
 // about what "the third view" means. WITH withoutTemplate, the views on
 // sheets come first (version 2) - they are the drawings being issued.
 var ordered = withoutTemplate
-    ? found.OrderBy(v => placedOn.ContainsKey(v.Id) ? 0 : 1)
+    ? found.OrderBy(v => placedOn.Contains(v.Id) ? 0 : 1)
            .ThenBy(v => v.Name, StringComparer.OrdinalIgnoreCase).ToList()
     : found.OrderBy(v => v.Name, StringComparer.OrdinalIgnoreCase).ToList();
 
 var elements = ordered.Cast<Element>().ToList();
+
+// VERSION 4 - the id beside the name, for the first 100 views above (issue
+// #2148). How many more there are is said FIRST in `findings`.
+var viewNames = new Dictionary<ElementId, string>();
+foreach (var v in ordered.Take(100))
+    viewNames[v.Id] = v.Name + "  (" + v.ViewType
+        + (placedOn.Contains(v.Id) ? ", on sheet " + placedOn[v.Id].First() : "") + ")";
+if (ordered.Count > viewNames.Count)
+    findings.Insert(0, string.Format("{0} view(s) answer, and viewNames lists the first {1} with their ids - {2} more "
+        + "are NOT listed. All {0} go on to the next step. To see the rest, ask for fewer: nameContains, viewType, or "
+        + "placement placed or unplaced", ordered.Count, viewNames.Count, ordered.Count - viewNames.Count));
 
 int working = 0;
 foreach (var v in ordered)
@@ -367,11 +390,11 @@ foreach (var v in ordered)
     if (byType.ContainsKey(kind)) byType[kind] = byType[kind] + 1;
     else byType[kind] = 1;
 
-    if (placedOn.ContainsKey(v.Id))
+    if (placedOn.Contains(v.Id))
     {
         onSheets.Add(v.Id);
         if (withoutTemplate)
-            findings.Add(string.Format("{0}  - ON SHEET {1}, no view template", v.Name, placedOn[v.Id]));
+            findings.Add(string.Format("{0}  - ON SHEET {1}, no view template", v.Name, placedOn[v.Id].First()));
     }
     else working++;
 }
