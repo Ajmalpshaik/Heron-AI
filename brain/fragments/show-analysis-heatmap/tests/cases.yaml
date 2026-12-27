@@ -1,5 +1,6 @@
 # D-30: the negative case is what catches "succeeded and did nothing".
-# VERSION 3 (2026-12-27, row 5b-2463). NOT RUN, any of them. The cases marked
+# VERSION 3 (2026-12-27, row 5b-2463). Run in part on Revit 2024 the same day,
+# by hand and not as a proof: Group UN says which. The cases marked
 # version 3 fail on version 2, which had no parameter to read.
 
 positive:
@@ -91,6 +92,11 @@ negative:
     expect: >
       alone, `refused`: not shown in this view. With one it does, that one
       painted and the others in `leftOut`
+
+  - given: version 3 - 191 ducts after MEASURE_MEP_VELOCITY, 114 with no flow
+    expect: >
+      the legend title "Velocity (m/s)" with no "(No units)" after it, and
+      `findings` giving 114 left out, where `leftOut` names the first hundred
 
   - given: version 3 - walls a plan cuts
     expect: >
