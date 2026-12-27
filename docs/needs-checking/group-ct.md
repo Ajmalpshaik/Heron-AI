@@ -30,11 +30,14 @@ Generic Model* gives a family; with it in front, and `HERON_CLIENT_ID=heron-pc`,
 and `< /dev/null` on every line, four boxes in a row along X - A and B on the left, C and D on the right:
 
 ```
-python mcp/client/heron_bridge_client.py fragment create-family-extrusion --write --apply --set "workPlane=Ref. Level" --set "profile=rect -500,-50 -400,50" --set startMm=0 --set endMm=200 --set solid=true
-python mcp/client/heron_bridge_client.py fragment create-family-extrusion --write --apply --set "workPlane=Ref. Level" --set "profile=rect -250,-50 -150,50" --set startMm=0 --set endMm=200 --set solid=true
-python mcp/client/heron_bridge_client.py fragment create-family-extrusion --write --apply --set "workPlane=Ref. Level" --set "profile=rect 150,-50 250,50" --set startMm=0 --set endMm=200 --set solid=true
-python mcp/client/heron_bridge_client.py fragment create-family-extrusion --write --apply --set "workPlane=Ref. Level" --set "profile=rect 400,-50 500,50" --set startMm=0 --set endMm=200 --set solid=true
+python mcp/client/heron_bridge_client.py fragment create-family-forms --write --apply --set "forms=kind=extrusion workPlane=Ref. Level profile=rect -500,-50 -400,50 startMm=0 endMm=200 solid=true"
+python mcp/client/heron_bridge_client.py fragment create-family-forms --write --apply --set "forms=kind=extrusion workPlane=Ref. Level profile=rect -250,-50 -150,50 startMm=0 endMm=200 solid=true"
+python mcp/client/heron_bridge_client.py fragment create-family-forms --write --apply --set "forms=kind=extrusion workPlane=Ref. Level profile=rect 150,-50 250,50 startMm=0 endMm=200 solid=true"
+python mcp/client/heron_bridge_client.py fragment create-family-forms --write --apply --set "forms=kind=extrusion workPlane=Ref. Level profile=rect 400,-50 500,50 startMm=0 endMm=200 solid=true"
 ```
+
+The four lines name `create-family-forms` since 2026-12-27 ([row 5b-2403](../fragment-issues/row-5b-2403.md)): the tool they named
+before, `create-family-extrusion`, is retired and was merged into it. The boxes are the same; nothing was run.
 
 Then A and B selected by hand (Ctrl+click in the 3D view) and grouped KEPT under the name the negative
 case collides with:
@@ -75,7 +78,7 @@ and no new job file is the route. CT1 to CT9 and CT11 are the table's own lines 
 (never Family1 or any saved family), Revit 2020, `HERON_CLIENT_ID=heron-pc`, `--session <pid>`, `< /dev/null`.
 
 1. **Arrange (kept).** The arrangement block above: `CREATE_FAMILY_DOCUMENT` from *Metric Generic Model*, the
-   four `create-family-extrusion` lines, A and B selected by hand, then `group-elements --set "name=Taken name"`.
+   four `create-family-forms` lines, A and B selected by hand, then `group-elements --set "name=Taken name"`.
    Note the family's title (`OWNER:` it is the `--in` below).
 2. **CT1, CT2.** `python mcp/client/heron_bridge_client.py validate --in "<family>" --write --setup select-in-region --setup set-selection --set "minMm=100,-100,-10" --set "maxMm=600,100,300" --set exact=false --set "categories=Generic Models" --set "name=Bracket parts" --negative-set "minMm=100,-100,-10" --negative-set "maxMm=600,100,300" --negative-set exact=false --negative-set "categories=Generic Models" --negative-set "name=Taken name" group-elements < /dev/null`.
    **PASS:** positive `grouped` 2 or more, `groupName` "Bracket parts", rolled back; negative `refused` true,

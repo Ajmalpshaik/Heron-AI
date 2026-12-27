@@ -27,13 +27,16 @@ reads every setting back on it; its header and this card's say why. Compiled for
 
 ```
 python mcp/client/heron_bridge_client.py fragment create-reference-planes --write --apply --set "planes=Conn A=-100; Conn B=100" --set axis=left-right
-python mcp/client/heron_bridge_client.py fragment create-family-extrusion --write --apply --set "workPlane=Ref. Level" --set "profile=rect -100,-100 100,100" --set startMm=0 --set endMm=200 --set solid=true
+python mcp/client/heron_bridge_client.py fragment create-family-forms --write --apply --set "forms=kind=extrusion workPlane=Ref. Level profile=rect -100,-100 100,100 startMm=0 endMm=200 solid=true"
 python mcp/client/heron_bridge_client.py fragment add-family-parameters --write --apply --set "parameterNames=Conn Dia, Conn W, Conn H" --set kind=Length --set instance=false --set parameterGroup=Dimensions
 python mcp/client/heron_bridge_client.py fragment set-family-type-values --write --apply --set typeName=T1 --set "values=Conn Dia=50; Conn W=150; Conn H=100"
 python mcp/client/heron_bridge_client.py fragment add-family-connector --write --apply --set "facePlane=Conn A" --set "system=Domestic Cold Water" --set "sizeParameters=Conn Dia"
 python mcp/client/heron_bridge_client.py fragment add-family-connector --write --apply --set "facePlane=Conn B" --set "system=Supply Air" --set "sizeParameters=Conn W, Conn H"
 python mcp/client/heron_bridge_client.py fragment report-family-connectors
 ```
+
+The box line names `create-family-forms` since 2026-12-27 ([row 5b-2403](../fragment-issues/row-5b-2403.md)): the tool it named before,
+`create-family-extrusion`, is retired and was merged into it. The box is the same; nothing was run.
 
 So a pipe connector lies on `Conn A` and a duct connector on `Conn B`. Every run below is rolled back
 (`validate --write`).

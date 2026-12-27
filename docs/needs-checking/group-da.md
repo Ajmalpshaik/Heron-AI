@@ -67,10 +67,11 @@ the family - and prints the words of each refusal. It says nothing about what Re
   from a PROVEN fragment, and `create-family-forms` is DRAFT. A DRAFT's change is kept one way:
   `try-once` ([D-119](../decisions/D-119.md)) - the run, then Revit's Keep or Discard box, once per
   version kept.
-- **DA4 cannot keep the five extrusions.** `create-family-extrusion` and `create-family-revolution` are
-  both DEPRECATED - merged into `CREATE_FAMILY_FORMS` on 2026-11-01 - so a command naming either is
-  refused (read 2026-12-09; the DA4 commands below name them as they ran on 2026-10-17). Run DA4 again
-  as ten one-row calls of `create-family-forms`, rolled back, and compare each call's own `built`.
+- **DA4's two single-form tools are retired.** `create-family-extrusion` and `create-family-revolution` are
+  both DEPRECATED - merged into `CREATE_FAMILY_FORMS` on 2026-11-01. **Such a command is not refused**, as this
+  page said until 2026-12-27: since [D-249](../decisions/D-249.md) the command line runs the retired tool's old
+  code and does not say so ([row 5b-2403](../fragment-issues/row-5b-2403.md)). The DA4 commands below are ten
+  one-row calls of `create-family-forms` now; compare each call's own `built`.
 - **REPORT_FAMILY_FORMS does not list in row order.** Its `formList` is sorted by kind, then id
   ([`report-family-forms`](../../brain/fragments/report-family-forms/impl/any/fragment.cs)), so DA2
   checks every id of `formIds` is on it, not the order.
@@ -135,28 +136,31 @@ Every one: `formCount` 0, `formIds` empty, the scratch family's forms unchanged.
 
 #### DA4 - the same ten, one call each, rolled back, on a second family
 
+**Commands corrected 2026-12-27, nothing run.** Until then the ten lines named `create-family-extrusion` and
+`create-family-revolution`, and the result of 2026-10-17 in the table was taken with those two, now retired. The
+ten rows below are the same shapes for `create-family-forms`, and have not been run.
+
 A second scratch family the same way: the metric Generic Model template, saved as
 **Heron Forms Scratch 2**, open and in front.
 
 ```bash
-HERON_CLIENT_ID=heron-pc python mcp/client/heron_bridge_client.py fragment --write --in "Heron Forms Scratch 2" create-family-extrusion --set "workPlane=Ref. Level" --set "profile=circle 0,0 150" --set startMm=0 --set endMm=500 --set solid=true < /dev/null
-HERON_CLIENT_ID=heron-pc python mcp/client/heron_bridge_client.py fragment --write --in "Heron Forms Scratch 2" create-family-extrusion --set "workPlane=Ref. Level" --set "profile=rect -300,-200 300,200 | circle 0,0 50" --set startMm=-20 --set endMm=0 --set solid=true < /dev/null
-HERON_CLIENT_ID=heron-pc python mcp/client/heron_bridge_client.py fragment --write --in "Heron Forms Scratch 2" create-family-extrusion --set "workPlane=Center (Front/Back)" --set "profile=0,0; 600,0; 600,100; 100,100; 100,400; 0,400" --set startMm=-50 --set endMm=50 --set solid=true < /dev/null
-HERON_CLIENT_ID=heron-pc python mcp/client/heron_bridge_client.py fragment --write --in "Heron Forms Scratch 2" create-family-extrusion --set "workPlane=Center (Left/Right)" --set "profile=polygon 0,250 60 6" --set startMm=-100 --set endMm=100 --set solid=true < /dev/null
-HERON_CLIENT_ID=heron-pc python mcp/client/heron_bridge_client.py fragment --write --in "Heron Forms Scratch 2" create-family-extrusion --set "workPlane=Ref. Level" --set "profile=rect -20,-20 20,20" --set startMm=100 --set endMm=400 --set solid=false < /dev/null
-HERON_CLIENT_ID=heron-pc python mcp/client/heron_bridge_client.py fragment --write --in "Heron Forms Scratch 2" create-family-revolution --set "workPlane=Center (Front/Back)" --set "profile=0,600; 150,600; 0,800" --set "axisLine=0,0 0,1000" --set startDegrees=0 --set endDegrees=360 --set solid=true < /dev/null
-HERON_CLIENT_ID=heron-pc python mcp/client/heron_bridge_client.py fragment --write --in "Heron Forms Scratch 2" create-family-revolution --set "workPlane=Center (Front/Back)" --set "profile=0,0; 40,0; 40,80; 0,80" --set "axisLine=0,0 0,100" --set startDegrees=0 --set endDegrees=360 --set solid=false < /dev/null
-HERON_CLIENT_ID=heron-pc python mcp/client/heron_bridge_client.py fragment --write --in "Heron Forms Scratch 2" create-family-revolution --set "workPlane=Center (Left/Right)" --set "profile=circle 300,100 20" --set "axisLine=0,0 0,1000" --set startDegrees=0 --set endDegrees=360 --set solid=true < /dev/null
-HERON_CLIENT_ID=heron-pc python mcp/client/heron_bridge_client.py fragment --write --in "Heron Forms Scratch 2" create-family-revolution --set "workPlane=Center (Front/Back)" --set "profile=0,900; arc 50,950 0,1000" --set "axisLine=0,0 0,1000" --set startDegrees=0 --set endDegrees=360 --set solid=true < /dev/null
-HERON_CLIENT_ID=heron-pc python mcp/client/heron_bridge_client.py fragment --write --in "Heron Forms Scratch 2" create-family-revolution --set "workPlane=Center (Front/Back)" --set "profile=200,0; 260,0; 260,40; 200,40" --set "axisLine=0,0 0,1000" --set startDegrees=0 --set endDegrees=180 --set solid=true < /dev/null
+HERON_CLIENT_ID=heron-pc python mcp/client/heron_bridge_client.py fragment --write --in "Heron Forms Scratch 2" create-family-forms --set "forms=kind=extrusion workPlane=Ref. Level profile=circle 0,0 150 startMm=0 endMm=500 solid=true" < /dev/null
+HERON_CLIENT_ID=heron-pc python mcp/client/heron_bridge_client.py fragment --write --in "Heron Forms Scratch 2" create-family-forms --set "forms=kind=extrusion workPlane=Ref. Level profile=rect -300,-200 300,200 | circle 0,0 50 startMm=-20 endMm=0 solid=true" < /dev/null
+HERON_CLIENT_ID=heron-pc python mcp/client/heron_bridge_client.py fragment --write --in "Heron Forms Scratch 2" create-family-forms --set "forms=kind=extrusion workPlane=Center (Front/Back) profile=0,0; 600,0; 600,100; 100,100; 100,400; 0,400 startMm=-50 endMm=50 solid=true" < /dev/null
+HERON_CLIENT_ID=heron-pc python mcp/client/heron_bridge_client.py fragment --write --in "Heron Forms Scratch 2" create-family-forms --set "forms=kind=extrusion workPlane=Center (Left/Right) profile=polygon 0,250 60 6 startMm=-100 endMm=100 solid=true" < /dev/null
+HERON_CLIENT_ID=heron-pc python mcp/client/heron_bridge_client.py fragment --write --in "Heron Forms Scratch 2" create-family-forms --set "forms=kind=extrusion workPlane=Ref. Level profile=rect -20,-20 20,20 startMm=100 endMm=400 solid=false" < /dev/null
+HERON_CLIENT_ID=heron-pc python mcp/client/heron_bridge_client.py fragment --write --in "Heron Forms Scratch 2" create-family-forms --set "forms=kind=revolve workPlane=Center (Front/Back) profile=0,600; 150,600; 0,800 axisLine=0,0 0,1000 startDegrees=0 endDegrees=360 solid=true" < /dev/null
+HERON_CLIENT_ID=heron-pc python mcp/client/heron_bridge_client.py fragment --write --in "Heron Forms Scratch 2" create-family-forms --set "forms=kind=revolve workPlane=Center (Front/Back) profile=0,0; 40,0; 40,80; 0,80 axisLine=0,0 0,100 startDegrees=0 endDegrees=360 solid=false" < /dev/null
+HERON_CLIENT_ID=heron-pc python mcp/client/heron_bridge_client.py fragment --write --in "Heron Forms Scratch 2" create-family-forms --set "forms=kind=revolve workPlane=Center (Left/Right) profile=circle 300,100 20 axisLine=0,0 0,1000 startDegrees=0 endDegrees=360 solid=true" < /dev/null
+HERON_CLIENT_ID=heron-pc python mcp/client/heron_bridge_client.py fragment --write --in "Heron Forms Scratch 2" create-family-forms --set "forms=kind=revolve workPlane=Center (Front/Back) profile=0,900; arc 50,950 0,1000 axisLine=0,0 0,1000 startDegrees=0 endDegrees=360 solid=true" < /dev/null
+HERON_CLIENT_ID=heron-pc python mcp/client/heron_bridge_client.py fragment --write --in "Heron Forms Scratch 2" create-family-forms --set "forms=kind=revolve workPlane=Center (Front/Back) profile=200,0; 260,0; 260,40; 200,40 axisLine=0,0 0,1000 startDegrees=0 endDegrees=180 solid=true" < /dev/null
 ```
 
 Look for: call N's `built` reads the same X, Y and Z extents, and a solid the same volume, as entry N of
 DA1's positive `built` (in `brain/proof-drafts/runs/create-family-forms.json`, `||` between entries).
-`CREATE_FAMILY_FORMS` writes a volume under one litre in mm³ and the single-form tools always in litres -
-compare the number, not the words. Rows 1 and 3's material and visibility are not single-form values,
-so compare their shape only. **Owed, and not runnable today:** the same ten kept, REPORT_FAMILY_FORMS on
-both families and the ten undo entries - to be run on `create-family-forms`, since `create-family-extrusion` is DEPRECATED.
+Rows 1 and 3 leave out the material and visibility the list gives them, so compare their shape only.
+**Owed:** the same ten kept, REPORT_FAMILY_FORMS on both families and the ten undo entries - the steps are under
+*Ready to run* at the end of this page.
 
 #### DA5 - about 100 rows, timed
 
@@ -345,7 +349,7 @@ boxes, Undo or a restart of Revit.
 
 **DA4 - the kept half.** The single-form tools it names, `create-family-extrusion` and
 `create-family-revolution`, are DEPRECATED since 2026-11-01 (merged into `CREATE_FAMILY_FORMS`, their
-`deprecated:` blocks), so the commands under *DA4 - the same ten* above can no longer be sent. The second route
+`deprecated:` blocks), so the second route
 today is the same ten forms as **ten separate `CREATE_FAMILY_FORMS` calls, one row each**. On Revit 2024, two
 scratch families from Metric Generic Model.rft, **Heron Forms Scratch** and **Heron Forms Scratch 2**, saved.
 In Scratch, type once:
