@@ -15,7 +15,7 @@
 [#2284](https://github.com/Ajmalpshaik/Heron-AI/pull/2284), [#2285](https://github.com/Ajmalpshaik/Heron-AI/pull/2285), [#2286](https://github.com/Ajmalpshaik/Heron-AI/pull/2286),
 [#2293](https://github.com/Ajmalpshaik/Heron-AI/pull/2293), [#2294](https://github.com/Ajmalpshaik/Heron-AI/pull/2294),
 [#2296](https://github.com/Ajmalpshaik/Heron-AI/pull/2296), [#2299](https://github.com/Ajmalpshaik/Heron-AI/pull/2299), [#2301](https://github.com/Ajmalpshaik/Heron-AI/pull/2301),
-[#2302](https://github.com/Ajmalpshaik/Heron-AI/pull/2302), [#2307](https://github.com/Ajmalpshaik/Heron-AI/pull/2307), [#2311](https://github.com/Ajmalpshaik/Heron-AI/pull/2311), [#2312](https://github.com/Ajmalpshaik/Heron-AI/pull/2312) [#2317](https://github.com/Ajmalpshaik/Heron-AI/pull/2317) and [#2319](https://github.com/Ajmalpshaik/Heron-AI/pull/2319) were merged after [Group UC](group-uc.md) was written. What they changed in a check that
+[#2302](https://github.com/Ajmalpshaik/Heron-AI/pull/2302), [#2307](https://github.com/Ajmalpshaik/Heron-AI/pull/2307), [#2311](https://github.com/Ajmalpshaik/Heron-AI/pull/2311), [#2312](https://github.com/Ajmalpshaik/Heron-AI/pull/2312), [#2317](https://github.com/Ajmalpshaik/Heron-AI/pull/2317) and [#2319](https://github.com/Ajmalpshaik/Heron-AI/pull/2319) were merged after [Group UC](group-uc.md) was written. What they changed in a check that
 is already in Group UC is in that row: UC7, UC8, UC28, UC30, UC37, UC41 and UC76.
 
 **What has been checked, and where:** without Revit only. The code compiles, the suites named in the rows run its rules, and the
