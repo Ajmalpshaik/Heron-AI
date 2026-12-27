@@ -174,7 +174,37 @@ Func<Element, double, string> segmentSays = (e, asked) =>
 var pendingWas = new List<double>();
 var sizeNotChecked = new List<string>();
 
+// VERSION 3: UNDER 1 mm IS METRES TYPED FOR MILLIMETRES. No run is that small,
+// so 0.4 is a 400 mm duct asked for in the wrong unit, and nothing is touched.
+var tooSmall = new[] { width, height, diameter }.Where(v => v > 0 && v * MillimetresPerFoot < 1).ToList();
+if (tooSmall.Count > 0)
+{
+    foreach (var element in elements) if (element != null) refused.Add(element.Id);
+    findings.Add("Nothing was changed - " + (tooSmall[0] * MillimetresPerFoot).ToString("0.####",
+        System.Globalization.CultureInfo.InvariantCulture) + " mm is no duct or pipe size. Sizes are in millimetres: 0.4 m is 400.");
+}
+
+// VERSION 3: WHAT A RUN IS JOINED TO, at its ends and along it, counted before
+// and after, so a join the new size cost is named. -1 - could not be counted.
+Func<Element, int> joinsOf = e =>
+{
+    try
+    {
+        var curve = e as MEPCurve;
+        if (curve == null || curve.ConnectorManager == null) return -1;
+        var joined = 0;
+        foreach (Connector connector in curve.ConnectorManager.Connectors)
+            if ((connector.ConnectorType == ConnectorType.End || connector.ConnectorType == ConnectorType.Curve)
+                && connector.IsConnected) joined++;
+        return joined;
+    }
+    catch (Exception) { return -1; }
+};
+var joinsBefore = new Dictionary<ElementId, int>();
 foreach (var element in elements)
+    if (element != null && tooSmall.Count == 0) joinsBefore[element.Id] = joinsOf(element);
+
+foreach (var element in tooSmall.Count > 0 ? new List<Element>() : elements)
 {
     if (element == null) continue;
 
@@ -352,6 +382,21 @@ if (pending.Count > 0)
         // Nor is it when Revit refused the other size of the two.
         if (!snappedIds.Contains(id) && !refused.Contains(id)) sized++;
     }
+
+    // VERSION 3: the neighbours. Read after the last regeneration.
+    var joinsNotRead = 0;
+    foreach (var element in pending.GroupBy(e => e.Id).Select(g => g.First()))
+    {
+        int before;
+        if (!joinsBefore.TryGetValue(element.Id, out before)) before = -1;
+        var after = joinsOf(element);
+        if (before < 0 || after < 0) joinsNotRead++;
+        else if (after < before)
+            findings.Add(label(element) + ": CAME APART - it was joined at " + before + " place(s) and is at " + after
+                + " now. Look at its ends and its taps, or undo");
+    }
+    if (joinsNotRead > 0)
+        findings.Add("Whether " + joinsNotRead + " of the runs are still joined to their neighbours could not be read");
 }
 if (sizeNotChecked.Count > 0)
     findings.Add(sizeNotChecked.Count + " pipe(s) were set without being checked against a segment, because their size "

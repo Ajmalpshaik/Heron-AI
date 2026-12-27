@@ -71,6 +71,19 @@ negative:
       is not a success, and this is the row that catches a fragment counting the
       good half
 
+  # VERSION 3, the wrong unit and the neighbours. NOT RUN.
+  - given: a rectangular duct, width 0.4 and height 0.25 (metres typed for millimetres)
+    expect: >
+      sized = 0, the duct in `refused` and its size as it was; the reply says
+      sizes are in millimetres. 6 on a 6 mm copper pipe is still set
+
+  - given: >
+      a duct between two elbows, with one tap along it, set to a size smaller
+      than the tap
+    expect: >
+      whatever Revit really does, recorded. If the tap or an elbow comes loose
+      the reply names the duct, how many places it was joined at and how many now
+
   - given: round duct given width and height only, no diameter
     expect: >
       notApplicable holds those elements, sized = 0, and NOTHING was refused.
