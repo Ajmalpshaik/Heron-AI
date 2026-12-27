@@ -36,14 +36,14 @@
 // silently (FRAGMENT-ISSUES row 75, 2 of 1128 measured).
 //
 // NESTED LINKS ARE NOT READ, AND THE ANSWER COUNTS THEM - see
-// SELECT_BY_CATEGORY_NAME, which carries the same rule.
+// FILTER_ELEMENTS_BY_CATEGORY, which carries the same rule.
 //
 // FOR MEP COORDINATION THE OPENINGS ARE USUALLY IN A LINK - the shafts and
 // slab holes are the architect's and the structural engineer's - so this is
 // one of the fragments host-only answers most confidently wrong.
 //
 // A VIEW IS READ THROUGH EACH PLACEMENT, AND ONLY FROM 2023 - see
-// SELECT_BY_CATEGORY_NAME, which carries the same rule. On 2020-2022 the
+// FILTER_ELEMENTS_BY_CATEGORY, which carries the same rule. On 2020-2022 the
 // answer says the links were not read, never the whole link as the view.
 
 var elements = new List<Element>();

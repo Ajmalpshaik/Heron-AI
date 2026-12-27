@@ -278,11 +278,25 @@ def a_no_by_its_role():
           "a refused import into a family that has a table, 9 rows before and 9 after: REFUSED")
 
 
+def the_shared_parameter_file():
+    """Seen on Revit 2024, 2026-12-27: four refusals in words, and KEPT above each."""
+    print("5. SET_SHARED_PARAMETER_FILE, whose `newFile` is filled on every run")
+    found, _problems = HF.load_all()
+    card = next(f for f in found.values() if f.data.get("capability") == "SET_SHARED_PARAMETER_FILE")
+    provides = [p for p in card.provides() if p.get("name")]
+    held = dict((p["name"], nothing_of(p.get("type"))) for p in provides)
+    held.update(newFile="C:\\Standards\\A.txt", oldFile="C:\\Standards\\A.txt", refused=NO)
+    check(word(provides, held) == "REFUSED", "refused, the old file still set: REFUSED")
+    check(word(provides, dict(held, refused="(null)", changed="true", newFile="C:\\Standards\\B.txt")) is None,
+          "another file set: KEPT")
+
+
 def main():
     card_checker()
     the_rule()
     the_library()
     a_no_by_its_role()
+    the_shared_parameter_file()
     print()
     if FAILURES:
         print("FAILED  %d check(s):" % len(FAILURES))

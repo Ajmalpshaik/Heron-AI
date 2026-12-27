@@ -31,20 +31,20 @@
 //                          "all": a material or a sketch plane is filed under a
 //                          model category and has no extent. Not a Level, as
 //                          REPORT_LEVEL_ELEVATIONS counts them
-//   an element's level     SELECT_WITHOUT_LEVEL's four steps, in its order -
-//                          a duct keeps its level ONLY on its start level
+//   an element's level     as FILTER_ELEMENTS_BY_CATEGORY finds it, in its
+//                          order - a duct keeps its level ONLY on its start level
 //   worksets               LIST_WORKSETS: user worksets only, by name
 //   warnings               READ_MODEL_WARNINGS: grouped by the text, Error the
 //                          harshest in a group, worst first then commonest; an
 //                          id not in this model is left out of the ids
-//   views on a sheet       FIND_UNPLACED_VIEWS: a viewport OR a schedule on a
+//   views on a sheet       FIND_VIEWS, not on a sheet: a viewport OR a schedule on a
 //                          sheet; templates, sheets and Revit's browser views
 //                          are not views here
-//   views with no template FIND_VIEWS_WITHOUT_TEMPLATE: sheets, schedules and
+//   views with no template FIND_VIEWS, with no template: sheets, schedules and
 //                          legends take none and are not counted
-//   unused families        FIND_UNUSED_FAMILIES: no type of the family is the
-//                          type of anything placed, counted in one pass
-//   unused group types     FIND_UNUSED_GROUP_TYPES: nothing placed AND not
+//   unused families        FIND_PURGEABLE_ELEMENTS: no type of the family is
+//                          the type of anything placed, counted in one pass
+//   unused group types     FIND_PURGEABLE_ELEMENTS: nothing placed AND not
 //                          attached to a placed model group
 //   links                  LIST_LINKED_MODELS: one row per link FILE, loaded
 //                          when a placement hands back its document
@@ -458,8 +458,8 @@ var sectionsNotRead = 0;
         var levelOf = new Dictionary<ElementId, Level>();
         var onLevel = new Dictionary<ElementId, int>();
         // KEYED BY THE WorksetId ITSELF, as COPY_ELEMENTS keys its worksets -
-        // no number is read off an id (tests/test_api_changes.py
-        // reads IntegerValue as the member 2026 removed from ElementId).
+        // no number is read off an id: Revit 2026 took IntegerValue away from
+        // ElementId, and a search for that name would stop on this one too.
         var onWorkset = new Dictionary<WorksetId, int>();
         var noLevel = 0;
         var unreadable = 0;
@@ -807,7 +807,7 @@ var sectionsNotRead = 0;
                 try
                 {
                     // Every placed thing's type is in use - a tag, a wall, a
-                    // duct - whatever its category (FIND_UNUSED_FAMILIES).
+                    // duct - whatever its category (FIND_PURGEABLE_ELEMENTS).
                     var typeId = element.GetTypeId();
                     var hasType = typeId != null && typeId != ElementId.InvalidElementId;
                     if (hasType) usedTypes.Add(typeId);
@@ -1288,7 +1288,7 @@ var sectionsNotRead = 0;
             lines.Add("Warnings: NOT READ - " + why(ex));
         }
 
-        // ---- what is on a sheet: views (FIND_UNPLACED_VIEWS) and sheets ------
+        // ---- what is on a sheet: views (FIND_VIEWS) and sheets ---------------
 
         var placedViews = new HashSet<ElementId>();
         var sheetsWithSomething = new HashSet<ElementId>();
@@ -1409,7 +1409,7 @@ var sectionsNotRead = 0;
             }
         }
 
-        // ---- families (FIND_UNUSED_FAMILIES) ---------------------------------
+        // ---- families (FIND_PURGEABLE_ELEMENTS) ------------------------------
 
         if (scanFailed != null)
         {
@@ -1431,7 +1431,7 @@ var sectionsNotRead = 0;
                     if (symbolIds == null || symbolIds.Count == 0) continue;
                     types += symbolIds.Count;
                     // A FAMILY PLACED ONLY INSIDE ANOTHER FAMILY reads unused
-                    // here, as in FIND_UNUSED_FAMILIES - it has no instance of
+                    // here, as in FIND_PURGEABLE_ELEMENTS - it has no instance of
                     // its own in the project, and Purge Unused knows better.
                     if (!symbolIds.Any(usedTypes.Contains)) unused.Add(family.Name ?? "");
                 }
@@ -1451,7 +1451,7 @@ var sectionsNotRead = 0;
             }
         }
 
-        // ---- group types (FIND_UNUSED_GROUP_TYPES) ---------------------------
+        // ---- group types (FIND_PURGEABLE_ELEMENTS) ---------------------------
 
         try
         {

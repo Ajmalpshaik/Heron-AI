@@ -291,6 +291,29 @@ CHANGES = [
      "5b-2188: answered REPORT_DOOR_ROOM_LINKS"),
     ("change this wall's location line from wall centerline to core centerline",
      "WRITE_ELEMENT_PARAMETERS", "5b-2188: answered REPORT_COMPOUND_STRUCTURE"),
+    # 2026-12-27, from tests/data/routing-sentences-2026-12-27-mep2.yaml, where
+    # it says which were frozen before the cards. Each answer below is main
+    # bcf575c5's, on the lexical backend; for the last seven no tool did it.
+    # "set the default duct type" is on NO card: SET_DEFAULT_TYPE runs with
+    # nothing typed, on what is selected, so it must be found by rank.
+    ("set the Mark of element 123456 to P-12", "SET_PARAMETER_VALUES_BY_ID",
+     "issue #1995: answered REPOINT_VIEW_REFERENCE"),
+    ("set Comments to Checked on element id 123456", "SET_PARAMETER_VALUES_BY_ID",
+     "issue #1995: answered COPY_TAGS_TO_REPLACEMENTS"),
+    ("switch to the client's shared parameter file", "SET_SHARED_PARAMETER_FILE",
+     "issue #2163: answered ADD_FAMILY_PARAMETERS"),
+    ("change which shared parameter file revit uses", "SET_SHARED_PARAMETER_FILE",
+     "issue #2163: answered REPORT_SHARED_PARAMETER_FILE, a read"),
+    ("set the default duct type", "SET_DEFAULT_TYPE",
+     "issue #2223: answered AUTO_SIZE_MEP"),
+    ("set the default type for doors", "SET_DEFAULT_TYPE",
+     "issue #2223: answered GROUP_AND_COUNT"),
+    ("make a new pipe fluid called glycol 30 percent", "CREATE_PIPE_FLUID",
+     "issue #2224: answered CREATE_ASSEMBLY"),
+    ("load these two fabrication services", "LOAD_FABRICATION_SERVICES",
+     "issue #2226: answered REPORT_FABRICATION_SETUP, a read"),
+    ("take this fabrication service out of the project", "LOAD_FABRICATION_SERVICES",
+     "issue #2226: answered REPORT_FABRICATION_SETUP, a read"),
     # Held 2026-12-27. The words between quotes are left out of the ranking
     # (heron_search.without_quoted), so what a view is called no longer decides.
     ("change these walls to another type", "CHANGE_ELEMENT_TYPE",
@@ -348,6 +371,19 @@ CHANGES = [
      "issue #2222: answered REPORT_BOUNDING_BOX"),
     ("move these elements up 500", "MOVE_ELEMENTS",
      "issue #2222: right on main too, and held beside the new displace"),
+    # 2026-12-27, three jobs that had no tool. Frozen first in
+    # routing-sentences-2026-12-27-last3.yaml and declared on no card.
+    ("make another one like this here", "CREATE_SIMILAR",
+     "issue #2230: no tool made one more like the selected one"),
+    ("put a bending detail next to the selected rebar in this section",
+     "PLACE_REBAR_BENDING_DETAIL", "issue #2227: no tool placed one"),
+    ("put a freeform bar along this arc in the wall", "PLACE_FREE_FORM_REBAR",
+     "issue #2228: no tool placed one"),
+    # Right on main too, and held beside them.
+    ("copy these walls onto the selected levels", "COPY_ELEMENTS",
+     "issue #2230: a copy onto levels stays a copy"),
+    ("divide this toposolid along this outline", "EDIT_TOPOSOLID",
+     "beside CREATE_FLOOR's new line about an outline"),
 ]
 
 _WORDS = "2026-12-26: a read on main b508d5c6, a write once the write beside it was reworded"
@@ -565,6 +601,13 @@ READS = [
     ("select grid line 4 by its name", "SELECT_BY_PARAMETER_VALUE"),
     ("select the level named Level 4", "SELECT_BY_PARAMETER_VALUE"),
     ("select level 2", "SELECT_BY_PARAMETER_VALUE"),
+    # 2026-12-27, right on main too, and held: questions beside the new tools of
+    # issues #2163 and #2226. In a trial the new cards' words took the last three.
+    ("where is the shared parameter file", "REPORT_SHARED_PARAMETER_FILE"),
+    ("show me the shared parameter file path", "REPORT_SHARED_PARAMETER_FILE"),
+    ("which services does the fabrication configuration have", "REPORT_FABRICATION_SETUP"),
+    ("which fabrication services are not used", "REPORT_FABRICATION_SETUP"),
+    ("tell me which Revit made E:\\Share\\Struct.rvt", "READ_MODEL_FILE_INFO"),
     ("select all walls of type Curtain Wall", "SELECT_BY_PARAMETER_VALUE"),
     ("which sheets show these dampers", "FIND_VIEWS_SHOWING_ELEMENT"),
 ]
@@ -655,6 +698,12 @@ DECLARED = [
      "5b-2172: answered JOIN_GEOMETRY on lexical"),
     ("which equipment serves these terminals", "TRACE_CONNECTIVITY",
      "5b-2172: answered CREATE_MEP_SYSTEM on lexical"),
+    # Issue #2163, 2026-12-27: each answered by the new SET_SHARED_PARAMETER_FILE
+    # in a trial, before the read's card said it.
+    ("what is in the shared parameter file", "REPORT_SHARED_PARAMETER_FILE",
+     "issue #2163: answered SET_SHARED_PARAMETER_FILE"),
+    ("what is the shared parameter file path", "REPORT_SHARED_PARAMETER_FILE",
+     "issue #2163: said so that 'show me the shared parameter file path' reaches the read"),
 ]
 
 OWN = [

@@ -83,7 +83,7 @@
 // silently (FRAGMENT-ISSUES row 75, 2 of 1128 measured).
 //
 // NESTED LINKS ARE NOT READ, AND THE ANSWER COUNTS THEM - see
-// SELECT_BY_CATEGORY_NAME, which carries the same rule.
+// FILTER_ELEMENTS_BY_CATEGORY, which carries the same rule.
 //
 // A TYPE OR A REFERENCED ELEMENT IS LOOKED UP IN THE ELEMENT'S OWN DOCUMENT,
 // not in `doc`. A linked element's ids belong to the link; asked of the host

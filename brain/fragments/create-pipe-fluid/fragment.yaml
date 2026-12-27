@@ -1,0 +1,127 @@
+heron-agent: HERON-REVIT-SYS-030
+heron-step: 17
+heron-status: DRAFT
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-MEP-109
+semantic-identity: "add a new pipe fluid, with the viscosity and density I give at each temperature"
+kind: action
+domain: revit.mep
+capability: CREATE_PIPE_FLUID
+version: 1
+source: OFFICIAL
+risk: MODIFY
+
+# WHY IT EXISTS - a comment, not `purpose`, because `purpose` is searched.
+# Issue #2224: "add propylene glycol as a new pipe fluid" reached CREATE_MEP_RUNS,
+# a write for another job. No card named FluidType.
+#
+# WRITTEN NEW, NOT WIDENED - the near cards read first:
+#   CREATE_PIPE_SEGMENT   a material and a size table; shares no input.
+#   EDIT_MEP_SIZES        PROVEN; the size lists of segments and ducts.
+#   SET_MEP_SYSTEM_TYPE   the system a run belongs to, not what is in it.
+purpose: >
+  Adds a fluid type to Mechanical Settings - propylene glycol, say - with the
+  temperatures given, each with its viscosity and density. Every number comes
+  from the modeller, off the maker's sheet; none is filled in. It can also add
+  temperatures to a fluid that is there, or start as a copy of one. All or
+  nothing: a row that is not three numbers, or that no fluid could be, stops
+  the whole job with nothing made. What Revit holds is read back.
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    # The fluid's name as Mechanical Settings > Fluids will show it.
+    - name: fluidName
+      type: string
+      source: request
+    # temperature|viscosity|density, with ; between: 10|3.1|1041;20|2.5|1035.
+    # Degrees C, dynamic viscosity in centipoise (1 mPa.s is 1 cP), kg/m3. A dot
+    # is the decimal mark. NEVER FILL ONE IN: ask the modeller for the maker's
+    # numbers, and say which units they were read in. Left out only with
+    # copyFrom.
+    - name: temperatures
+      type: string
+      source: request
+      optional: true
+      absent: none
+    # imperial reads degrees F, centipoise and lb/ft3. Left out, metric.
+    - name: units
+      type: string
+      source: request
+      optional: true
+      absent: metric
+    # A fluid already in the project to start from, by name - its temperatures
+    # come with it. Left out, the new one starts empty.
+    - name: copyFrom
+      type: string
+      source: request
+      optional: true
+      absent: none
+    # true adds the temperatures to the fluid of that name instead of making
+    # one. A temperature it has with other values is refused.
+    - name: addToExisting
+      type: bool
+      source: request
+      optional: true
+      absent: "false"
+  provides:
+    - name: fluidId
+      role: result
+      type: ElementId
+    - name: created
+      # True when a fluid was made; false when temperatures went into one that
+      # was there.
+      role: result
+      type: bool
+    - name: temperaturesAdded
+      # The rows written and read back, never those a copy brought with it.
+      role: result
+      type: int
+    - name: heldNow
+      # The fluid as Revit holds it, every temperature with its viscosity and
+      # density, in the units asked for - to set against the maker's sheet
+      # (D-52).
+      role: accounting
+      type: string
+    - name: refused
+      # Why nothing was made, in the modeller's words. Null when it ran.
+      # `refusal` so the reply prints it every time (D-52, row 5b-1505).
+      role: refusal
+      type: string
+    - name: findings
+      type: IList<string>
+
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  FluidType.Create, AddTemperature and FluidTemperature are the same in the API
+  documents of 2020, 2024 and 2027. The units are named the old way on 2020
+  (DisplayUnitType) and by UnitTypeId from 2021. SEEN IN REVIT IN
+  PART, on 2024 on 2026-12-27, and not proven (D-30): a first run was refused in
+  every project from the template, because Revit's own glycol tables hold rows of
+  zero, and with those passed over fluids were made and read back as typed. The
+  API documents do not say which units FluidTemperature takes; Revit's internal
+  ones are assumed, and what was read back is through the same units, so one
+  look at Mechanical Settings is still owed. Before anything is written
+  each fluid already in the project is read the same way, and the job stops if
+  one comes out as no fluid could be, or Water as water is not. A project whose
+  fluids hold no number has nothing to check by, and is refused.
+
+# ROUTING.
+#
+#   "add propylene glycol as a new pipe fluid"    -> here
+#   "create a new pipe segment"                   -> CREATE_PIPE_SEGMENT
+#   "draw a pipe from here to there"              -> CREATE_MEP_RUNS
+#
+# These sentences were written by the agent that made the card on 2026-12-27,
+# but for the first, which is issue #2224's.
+utterances:
+  - add propylene glycol as a new pipe fluid
+  - add a new fluid to the pipe settings
+  - create a fluid type with its temperatures, viscosity and density
+  - add a temperature to a pipe fluid

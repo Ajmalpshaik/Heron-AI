@@ -336,7 +336,7 @@ else
     scanned = families.Count;
 
     // ONE FAMILY NARROWED TO is read whole as well (version 2) - the answer
-    // to "what is in TRG_Cap_Copper's lookup table" without opening it.
+    // to "what is in ABC_Cap_Copper's lookup table" without opening it.
     var matching = families.Count(f => needle.Length == 0
         || (f.Name ?? "<unnamed>").IndexOf(needle, StringComparison.OrdinalIgnoreCase) >= 0);
 

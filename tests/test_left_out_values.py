@@ -39,6 +39,9 @@ WHAT IT CHECKS
   4. THE SWEEP AS A STANDING CHECK: no live card has a request need whose
      words say what empty or left out means and which is still refused when
      left out, unless it is named below with its reason.
+  6. Every `absent:` text can be read as the type of its need, by the rules of
+     the add-in's own reader. A word on a list of points is refused on every
+     run that leaves the points out (Group UJ, 2026-12-27).
 
 WHAT IT CANNOT SAY. Nothing about Revit: no call is sent. The left-out call
 on Revit 2020 is OWED LOCAL (row 5b-2109). A pass moves no row and proves no
@@ -47,6 +50,7 @@ card.
 
 import glob
 import io
+import math
 import os
 import re
 import sys
@@ -355,6 +359,85 @@ def the_sweep(cards):
           % (" - not: " + ", ".join(stale) + "; take it off its list" if stale else ""))
 
 
+# What the add-in can read out of an `absent:` text, by the type of the need
+# (RevitFragment.FromRequest). A card's `absent:` goes through the same reader as a
+# value that was typed, so a word where three numbers belong is refused on EVERY run
+# that leaves the value out: PLACE_REBAR_BENDING_DETAIL's `points` said `absent: none`,
+# and "none" was read as a point (Group UJ, Revit 2024, 2026-12-27).
+WORDS_OR_LISTS = ("string", "IList<string>", "ICollection<string>", "List<string>")
+IDS = ("ElementId", "IList<ElementId>", "ICollection<ElementId>", "List<ElementId>")
+NO_ID = ("", "none", "invalid", "invalidelementid")
+
+
+def one_number(text):
+    try:
+        return math.isfinite(float(text))
+    except ValueError:
+        return False
+
+
+def one_point(text):
+    parts = [part.strip() for part in text.split(",")]
+    return len(parts) == 3 and all(one_number(part) for part in parts)
+
+
+def absent_reads(type_, name, text):
+    """Can the add-in turn this `absent:` text into a value of this type?"""
+    kind, text = str(type_ or "").replace(" ", ""), text.strip()
+    if kind in WORDS_OR_LISTS:
+        return True
+    if kind == "double":
+        return text == "NaN" or one_number(text)
+    if kind == "int":
+        return re.match(r"[+-]?\d+$", text) is not None
+    if kind == "bool":
+        return text.lower() in ("true", "false")
+    if kind in ("IList<double>", "IList<int>"):
+        return all(one_number(part) for part in text.split(",") if part.strip())
+    if kind == "XYZ":
+        return one_point(text)
+    if kind == "IList<XYZ>":
+        points = [part for part in text.split(";") if part.strip()]
+        return bool(points) and all(one_point(part) for part in points)
+    if kind in IDS:
+        return text.lower() in NO_ID
+    if kind == "FamilyInstance":
+        return name == "panel" and text.lower() in ("", "none")
+    if kind in ("BuiltInCategory", "IList<BuiltInCategory>"):
+        return text == "INVALID"
+    if kind == "OverrideGraphicSettings":
+        return text.lower() in ("none", "no override")
+    if kind.startswith("IDictionary<string,"):
+        return all("=" in part for part in text.split(";") if part.strip())
+    # Everything else is LOOKED UP by its name - a view, a level, a type - and
+    # nothing in a model is named by a card. A new type is added here with its rule.
+    return False
+
+
+def absent_is_readable(cards):
+    print("6. What a card says an input left out is read as, the add-in can read as that type")
+    for type_, name, text in (("IList<XYZ>", "points", "none"), ("IList<XYZ>", "points", ""), ("XYZ", "at", "none"),
+                              ("double", "angle", "none"), ("int", "count", "none"), ("bool", "all", "none"),
+                              ("IList<double>", "bores", "none"), ("View", "view", "none"), ("WallType", "wallType", "none")):
+        check(not absent_reads(type_, name, text), "%s with absent: %r is caught" % (type_, text))
+    for type_, name, text in (("string", "which", "none"), ("double", "angle", "0"), ("double", "height", "NaN"),
+                              ("XYZ", "offset", "0,0,0"), ("ElementId", "levelId", "none"), ("IList<double>", "bores", "")):
+        check(absent_reads(type_, name, text), "%s with absent: %r is right" % (type_, text))
+    wrong, seen = [], 0
+    for capability, (folder, data) in sorted(cards.items()):
+        for need in (data.get("contract") or {}).get("needs") or []:
+            text = HF.need_absent_text(need) if isinstance(need, dict) else None
+            if text is None:
+                continue
+            seen += 1
+            if not absent_reads(need.get("type"), need.get("name"), text):
+                wrong.append("%s.%s (%s, absent: %r)" % (capability, need.get("name"), need.get("type"), text))
+    check(seen > 0 and not wrong,
+          "all %d `absent:` texts in the library can be read%s"
+          % (seen, " - not: " + ", ".join(wrong) + ". Leave `absent:` out where the type has a value of its own "
+             "(HF.ABSENT_BINDS), or write one the type can be read from" if wrong else ""))
+
+
 FIXED_KEYS = [(capability, name) for capability, names in FIXED.items() for name in names]
 
 
@@ -365,6 +448,7 @@ def main():
     kept_refused(cards)
     the_sweep(cards)
     the_pattern()
+    absent_is_readable(cards)
     print()
     if FAILURES:
         print("FAIL - %d check(s)" % len(FAILURES))

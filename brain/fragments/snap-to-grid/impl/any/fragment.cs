@@ -2,7 +2,8 @@
 // `spacingY` are in scope; leaves `snapped`, `notPointBased`, `blocked` and
 // `problem`.
 //
-// ASSUMES AN OPEN TRANSACTION (Golden Rule 16). Distances are internal FEET.
+// ASSUMES AN OPEN TRANSACTION (Golden Rule 16). `spacingX` and `spacingY`
+// arrive in MILLIMETRES and are divided below.
 //
 // PLAN ONLY. Z IS NEVER TOUCHED, and that is a decision rather than a
 // simplification. Putting a diffuser in the right place on the ceiling and
