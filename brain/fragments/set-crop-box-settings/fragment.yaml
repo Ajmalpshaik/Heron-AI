@@ -138,3 +138,7 @@ utterances:
   - hide the crop boundary lines
   - switch the annotation crop on
   - turn cropping off on these views
+  # ADDED 2026-12-27 (issue #2303): the setting by the name Properties gives it.
+  # A name in quotes stays in the ranking only where a card writes it, and no
+  # card wrote this one.
+  - untick Crop Region Visible on these views

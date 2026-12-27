@@ -324,3 +324,10 @@ utterances:
   # REPORT_VIEW_TEMPLATE_CONTROL then says which template each one follows.
   - list all views with their view templates
   - show the names of the views and their templates
+  # ADDED 2026-12-27 (issue #2303): with a view's own name in quotes left out of
+  # the ranking, "is there a view called '...'" reached
+  # EXPORT_VIEWS_TO_CAD_FORMAT and "which views use the view template '...'"
+  # APPLY_VIEW_TEMPLATE. The second is answered as the two lines above are.
+  - is there any view called this
+  - are there plans called this
+  - which views use this view template

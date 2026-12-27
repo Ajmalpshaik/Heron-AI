@@ -484,3 +484,7 @@ utterances:
   # ADDED 2026-12-27 (issue #2219), with the shorter purpose above: the change
   # stays here while "does this pipe type use tees or taps" goes to the read.
   - change the preferred junction type from tees to taps
+  # ADDED 2026-12-27 (issue #2219), a second time: "use tees not taps for this
+  # pipe type" still reached the read. Its twin on REPORT_ROUTING_PREFERENCES
+  # keeps the question there; one without the other moves the question here.
+  - use taps, not tees, on this type

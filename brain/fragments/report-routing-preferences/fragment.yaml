@@ -242,3 +242,7 @@ utterances:
   # SET_ROUTING_PREFERENCE, a write.
   - does this type branch with tees or taps
   - what is the preferred junction type of this type
+  # ADDED 2026-12-27 (issue #2219), beside "use taps, not tees, on this type" on
+  # SET_ROUTING_PREFERENCE, so "do these pipes branch with tees or with taps"
+  # stays a question.
+  - do these ducts branch with taps or tees

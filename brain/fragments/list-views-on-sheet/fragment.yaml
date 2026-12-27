@@ -372,3 +372,9 @@ utterances:
   - check that every legend sits inside the sheet border
   - which schedules and legends overlap the title block
   - find the legends placed beyond the sheet border
+  # ADDED 2026-12-27 (issue #2303): with a sheet's own name in quotes left out of
+  # the ranking, "what is on the sheet '...'" reached SET_SHEET_COLLECTION, a
+  # write.
+  - what is on this sheet
+  - what is there on the sheet
+  - what does this sheet hold

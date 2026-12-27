@@ -307,3 +307,7 @@ utterances:
   - replace these with another family at the same place
   - replace these with the other family
   - replace these openings with the new family at the same place
+  # ADDED 2026-12-27 (issue #2303): no line here named walls, so "change these
+  # walls to another type" reached WRITE_ELEMENT_PARAMETERS, this card 37th by
+  # words. Said in other words than that sentence, which stays a test.
+  - give these walls another type

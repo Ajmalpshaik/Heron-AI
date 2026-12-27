@@ -102,8 +102,10 @@ groups:
     expect: want FILTER_ELEMENTS_BY_CATEGORY
   - say: hide the "Duct Insulation" category in this view
     expect: want SET_CATEGORY_VISIBILITY
+  # Frozen as SET_VIEW_CROP, and that was wrong: it sizes a crop. The setting of
+  # this name is SET_CROP_BOX_SETTINGS' cropVisible. Corrected the same day.
   - say: turn off "Crop Region Visible" in this view
-    expect: want SET_VIEW_CROP
+    expect: want SET_CROP_BOX_SETTINGS
   - say: what is the "System Classification" of this duct
     expect: want READ_MEP_SYSTEM
   - say: set the "Base Offset" of these walls to 300
