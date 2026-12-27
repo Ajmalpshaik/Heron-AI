@@ -153,6 +153,17 @@ for typed, answer, shows in [
     case("replace-material", "", 'string.Join(" ", leftOutWords(%s).Select(w => w[0] + ":" + w[1]))' % quoted(typed),
          answer, "replace-material, leaveOut: " + shows)
 
+for names, numbers, count, answer, shows in [
+        ("STORE", "01", 1, "ok", "one name and one number for one point"),
+        ("Office,,Store", "S1,S2,S3", 3, "ok", "an empty name in the middle is not a fault"),
+        ("", "1,2,3", 2, "refused", "more numbers than points"),
+        ("A,B", "", 1, "refused", "more names than points"),
+        ("", "02,02", 2, "refused", "one number typed twice"),
+        ("", "03,07", 2, "refused", "a number another room already has"),
+        ("A,A", "03,04", 2, "ok", "two rooms may share a name")]:
+    case("place-rooms", "", 'labelProblem(commaList(%s), commaList(%s), %d, new HashSet<string> { "07" }, "rooms") '
+         '== null ? "ok" : "refused"' % (quoted(names), quoted(numbers), count), answer, "place-rooms: " + shows)
+
 
 def program():
     lines = ["using System;", "using System.Collections.Generic;", "using System.Linq;", "using System.Text;",
@@ -237,6 +248,16 @@ def as_text():
     before(cs, "leftOut.Contains(typeElement.Id)) { leftOutElements++; continue; }", "SetCompoundStructure(structure)",
            "a type left out is passed over before its layers are read")
     check("- name: leftOut" in card, "the card provides `leftOut`")
+
+    print("PLACE_ROOMS (#2189)")
+    card = held_back("place-rooms", 7)
+    cs = code("place-rooms")
+    before(cs, "labelWhy = labelProblem(", "doc.Create.NewRoom(level, where)",
+           "names and numbers are checked before the first room is placed")
+    check("else if (!wantAreas && !atPoints && (nameList.Count > 0 || numberList.Count > 0))" in cs,
+          "names without points are still refused for rooms and spaces")
+    check(cs.count("did not take the number") == 2 and cs.count("did not take the name") == 2,
+          "a name or number that does not read back undoes the call, for areas and for rooms")
 
 
 def main():
