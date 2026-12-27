@@ -5540,9 +5540,9 @@ def revit_release(model: str = "all") -> str:
         if not pinned.title:
             return _ended("refused", "This chat is not working on a model yet, so it holds "
                                      "none. Nothing was sent to Revit.")
-        args["document"] = pinned.title
-        if pinned.document_path:
-            args["documentPath"] = pinned.document_path
+        # Named as every request names it. The project's id is not asked here.
+        _aim_at_pin(args)
+        args.pop("expectProject", None)
 
     # NOT RUN until a reply says otherwise (row 5b-1563): no Revit to ask.
     _outcome(NOT_RUN)

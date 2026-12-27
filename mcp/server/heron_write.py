@@ -376,6 +376,7 @@ class DocumentPin(object):
         # EVERY identity field of the pinned document, not just the winning
         # one. See check() for why keeping only the winner was the bug.
         self._seen = {}
+        self._no_file = False
 
     @property
     def key(self):
@@ -444,6 +445,7 @@ class DocumentPin(object):
         self._key = None
         self._title = None
         self._seen = {}
+        self._no_file = False
 
     @staticmethod
     def key_of(reply):
@@ -529,7 +531,12 @@ class DocumentPin(object):
         with no such field - an add-in older than it - has not answered.
         """
         return (field == "document" and bool(self._seen.get("documentPath"))
-                and "documentPath" in reply and not reply["documentPath"])
+                and self._says_no_file(reply))
+
+    @staticmethod
+    def _says_no_file(reply):
+        """Did this reply say that its model has no file? Not when it left the field out."""
+        return "documentPath" in reply and not reply["documentPath"]
 
     @staticmethod
     def _same(field, held, seen):
@@ -597,6 +604,7 @@ class DocumentPin(object):
 
         if self._key is None:
             self._seen = dict(seen)
+            self._no_file = self._says_no_file(reply)
             self._key = self.key_of(reply)
             self._title = title
             return None
@@ -709,8 +717,21 @@ class DocumentPin(object):
         """
         return self._seen.get("documentPath")
 
+    @property
+    def no_file(self):
+        """
+        True when the pinned model said it has no file, and none is known since.
+
+        A request sends it on (row 5b-2398), so the add-in does not take a saved
+        model of the same title for this one. Once a reply matched on the model's
+        own id brings a path, or Heron's own Save As moved the pin, there is a
+        file. A match on the title alone brings none: that may be another model.
+        """
+        return self._no_file and not self.document_path
+
     def repin(self, reply):
         """Move the pin, deliberately, because the user said so."""
+        self._no_file = self._says_no_file(reply or {})
         self._seen = self.identity_of(reply)
         self._key = self.key_of(reply)
         self._title = reply.get("document") if reply else None

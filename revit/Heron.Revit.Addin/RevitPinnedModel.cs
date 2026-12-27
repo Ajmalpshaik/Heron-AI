@@ -35,6 +35,11 @@ namespace Heron.Revit.Addin
     /// than this. An add-in older than this reads the front whatever is named, and
     /// the chat's own pin refuses that answer, as before.
     ///
+    /// AND WHAT TELLS TWO OF ONE TITLE APART (row 5b-2398): `documentPath` sent
+    /// EMPTY is a model that had no file, and `creationGuid` is the model's own
+    /// id where Revit has one. RevitFragment.Run and RevitOperations.HoldTarget
+    /// ask the same two questions of HeronPicture.
+    ///
     /// Never run in Revit: NEEDS-CHECKING Group UE.
     /// </summary>
     internal static class RevitPinnedModel
@@ -100,12 +105,6 @@ namespace Heron.Revit.Addin
             return Same(doc, RevitOperations.ActiveDocument(app));
         }
 
-        /// <summary>Has this model been saved to a file?</summary>
-        internal static bool HasFile(Document doc)
-        {
-            return PathOf(doc).Length > 0;
-        }
-
         /// <summary>
         /// The view on the screen, when DOC is the model in front - else null. A
         /// model behind another has no view on the screen: Revit's own
@@ -125,6 +124,7 @@ namespace Heron.Revit.Addin
             named = null;
             var title = Json.ReadString(request, "document");
             var path = Json.ReadString(request, "documentPath");
+            var id = Json.ReadString(request, "creationGuid");
             if (app == null || (string.IsNullOrEmpty(title) && string.IsNullOrEmpty(path))) return null;
 
             var docs = new List<Document>();
@@ -135,14 +135,14 @@ namespace Heron.Revit.Addin
                 if (candidate == null || candidate.IsLinked) continue;
                 docs.Add(candidate);
                 open.Add(new HeronPicture.OpenModel(candidate.Title, PathOf(candidate),
-                                                    Same(candidate, front)));
+                                                    Same(candidate, front), IdOf(candidate)));
             }
             if (docs.Count == 0) return null;
 
             HeronPicture.OpenModel found;
             string message;
             var code = HeronPicture.Refusal(title, path, open, front == null ? "" : front.Title,
-                                            nothing, behind, out found, out message);
+                                            nothing, behind, out found, out message, id);
             if (code != null) return Json.Error(code, message);
             named = docs[open.IndexOf(found)];
             return null;
@@ -160,7 +160,13 @@ namespace Heron.Revit.Addin
                     && string.Equals(PathOf(one), PathOf(other), StringComparison.OrdinalIgnoreCase));
         }
 
-        private static string PathOf(Document doc)
+        /// <summary>The model's own id, or null where Revit gives none.</summary>
+        internal static string IdOf(Document doc)
+        {
+            try { return RevitOperations.CreationGuid(doc); } catch (Exception) { return null; }
+        }
+
+        internal static string PathOf(Document doc)
         {
             try { return doc.PathName ?? ""; } catch (Exception) { return ""; }
         }

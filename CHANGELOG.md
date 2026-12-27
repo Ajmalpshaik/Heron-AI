@@ -93,6 +93,10 @@ moved is DRAFT again and still runs.
 - **Select and Zoom in the Activity pane** go by the file a change was made in, not only by its name. With two open files of one name
   they no longer select in the other one: the pane says which model to bring forward. For a change made before this version, they
   refuse when two open models have its name.
+- **A chat that works on a model never saved** no longer goes over to a saved project of the same name when its own model is closed.
+  Before, a change could be made in that other project. Save the chat's model yourself for the first time, and on Revit 2020 to 2023,
+  or in a family, Heron asks you to say *use this model* once.
+- **Closing one of two open models of the same name** no longer takes the name of the other one off Heron's banner.
 - **After you save a model yourself under a new name or in another folder**, Heron may ask you to say *use this model* before it
   goes on. In a project on Revit 2024 and later the lists still answer without that. Opening the same file through a path
   typed in other capitals no longer makes it another model.

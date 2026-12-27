@@ -422,19 +422,28 @@ namespace Heron.Revit.Addin
         ///
         /// Cleared only when the model closing IS the one being named.
         /// Closing a background model while working in another must
-        /// leave the foreground name alone, and comparing the names is
-        /// the only way to tell those two apart from here.
+        /// leave the foreground name alone. The names were compared to
+        /// tell those two apart, and two open files can share one (row
+        /// 5b-2399), so the keys are: KEY is the closing model's, FRONT the
+        /// key of the one in front as it is NOW - read by the caller, since
+        /// a remembered one can be from before a save. No FRONT: by the
+        /// names, as before.
         /// </summary>
-        public void ForgetActiveModel(string title)
+        public void ForgetActiveModel(string title, string key = null, string front = null)
         {
             if (string.IsNullOrEmpty(title)) return;
+            var closesFront = string.IsNullOrEmpty(front) || string.Equals(front, key, StringComparison.Ordinal);
 
             // BY VALUE. The same API is used correctly forty lines below -
             // TakeBannerEnd compares an int, where CompareExchange means
             // exactly what it reads as. On a string it does not.
             lock (_modelLock)
             {
-                if (string.Equals(_activeModel, title, StringComparison.Ordinal))
+                // The banner has only a name: kept while the model that stays
+                // in front has the same one.
+                var staysNamed = !closesFront
+                    && string.Equals(BridgeActiveModel.Title, title, StringComparison.Ordinal);
+                if (!staysNamed && string.Equals(_activeModel, title, StringComparison.Ordinal))
                     _activeModel = null;
 
                 // THE BRIDGE'S OWN TITLE IS COMPARED ON ITS OWN. The banner's
@@ -442,7 +451,7 @@ namespace Heron.Revit.Addin
                 // may be one behind the front; the bridge's is always the
                 // front's. One comparison for both left the closed model's name
                 // in `info` after a job in another one.
-                if (string.Equals(BridgeActiveModel.Title, title, StringComparison.Ordinal))
+                if (closesFront && string.Equals(BridgeActiveModel.Title, title, StringComparison.Ordinal))
                 {
                     BridgeActiveModel.Title = null;
                     BridgeActiveModel.Key = null;

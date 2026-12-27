@@ -172,10 +172,20 @@ def _aim_at_pin(args):
     #
     # Nothing is sent before a pin exists - the first request has no model to
     # aim at and is what obtains the pin.
+    #
+    # AND WHAT RULES ANOTHER MODEL OUT (row 5b-2398). An EMPTY path says that
+    # the pinned model had no file, so a saved one of its title is not taken for
+    # it - for a change either. The model's own id, where Revit has one, refuses
+    # another model under the same name or file. An add-in older than this reads
+    # an empty path as none and does not know the id: it answers as it did.
     if pinned.title:
         args["document"] = pinned.title
         if pinned.document_path:
             args["documentPath"] = pinned.document_path
+        elif pinned.no_file:
+            args["documentPath"] = ""
+        if pinned.project_key:
+            args["creationGuid"] = pinned.project_key
     return args
 
 

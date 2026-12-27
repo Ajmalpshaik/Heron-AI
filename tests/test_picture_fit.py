@@ -333,7 +333,7 @@ def wiring():
           "it reads the request's `document` and `documentPath`, the keys a write is aimed by")
     rule_text = NOTE.body_of(NOTE.read(PICTURE) or "", "static string Refusal(")
     check("HeronPicture.Refusal(" in refusal and "HeronPicture.BehindSentence)" in capture
-          and "Pinned(title, path, open, out found)" in rule_text
+          and "Pinned(title, path, open, out found, id)" in rule_text
           and '"document_not_in_front"' in rule_text and '"no_such_document"' in rule_text
           and '"ambiguous_document"' in rule_text,
           "HeronPicture decides where the pinned model stands; behind, missing and "

@@ -926,6 +926,7 @@ namespace Heron.Revit.Addin
 
             var wantedPath = Json.ReadString(request, "documentPath");
             var wanted = Json.ReadString(request, "document");
+            var wantedId = Json.ReadString(request, "creationGuid");
             if (string.IsNullOrEmpty(wantedPath) && string.IsNullOrEmpty(wanted))
                 return ActiveDocument(app);
 
@@ -940,15 +941,21 @@ namespace Heron.Revit.Addin
                     var here = "";
                     try { here = candidate.PathName ?? ""; } catch (Exception) { here = ""; }
                     if (here.Length > 0
-                        && string.Equals(here, wantedPath, StringComparison.OrdinalIgnoreCase))
+                        && string.Equals(here, wantedPath, StringComparison.OrdinalIgnoreCase)
+                        && !HeronPicture.OtherModel(wantedId, RevitPinnedModel.IdOf(candidate)))
                         return candidate;
                     continue;
                 }
 
                 if (string.Equals(candidate.Title, wanted, StringComparison.OrdinalIgnoreCase))
                 {
-                    found = candidate;
+                    // Nor one with another id, nor a saved one for a model that
+                    // had no file (row 5b-2398).
+                    var id = RevitPinnedModel.IdOf(candidate);
+                    if (HeronPicture.OtherModel(wantedId, id)) continue;
                     matches++;
+                    if (HeronPicture.HasAFileNow(wantedPath, wantedId, RevitPinnedModel.PathOf(candidate), id)) continue;
+                    found = candidate;
                 }
             }
             return matches == 1 ? found : null;

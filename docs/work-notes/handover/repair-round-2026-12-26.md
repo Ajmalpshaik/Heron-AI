@@ -11,9 +11,9 @@ an independent review, and they are merged one after another. The round's pull r
 `gh pr list --label session-20261226 --state all`.
 
 **In main, when this was written on 2026-12-27:** #2232 to #2248, #2260, #2268 to #2270, #2280, #2281, #2283 to #2287, #2292 to #2296, #2298
-to #2302, #2304 and #2307, and the pull request that carries this note. #2282 is in main too and does not carry the label.
+to #2302, #2304, #2307 and #2311, and the pull request that carries this note. #2282 is in main too and does not carry the label.
 
-**The last six parts**
+**The last seven parts**
 
 | Part | Pull request | What it did |
 |---|---|---|
@@ -23,8 +23,9 @@ to #2302, #2304 and #2307, and the pull request that carries this note. #2282 is
 | PIN | [#2301](https://github.com/Ajmalpshaik/Heron-AI/pull/2301) | a list is read from the model the chat works on, not from the one in front |
 | PIN2 | [#2307](https://github.com/Ajmalpshaik/Heron-AI/pull/2307) | isolate, hide, reset and the preview of a move refuse before they act when the chat's model is not in front; the test sweep refuses a word it does not know |
 | PIN3 | [#2311](https://github.com/Ajmalpshaik/Heron-AI/pull/2311) | Select and Zoom in the Activity pane go by the file a change was made in |
+| PIN4 | [#2312](https://github.com/Ajmalpshaik/Heron-AI/pull/2312) | a chat on a model never saved is not taken to a saved one of the same name; closing a model behind another of its name |
 
-REFUSE, PIN, PIN2 and PIN3 changed the add-in, so **the add-in is built again from the newest main before it is installed.**
+REFUSE and PIN to PIN4 changed the add-in, so **the add-in is built again from the newest main before it is installed.**
 
 **Not in main then**
 
@@ -73,7 +74,7 @@ after it has run in Revit, and no real install or uninstall was run.**
 
 **Being repaired now**
 
-- Nothing. PIN3 was the last part.
+- Nothing. PIN4 was the last part.
 
 **Left to repair, nothing waiting for the owner**
 
@@ -85,10 +86,6 @@ after it has run in Revit, and no real install or uninstall was run.**
   them, so Heron shows the tool and does not start it: [row 5b-2394](../../fragment-issues/row-5b-2394.md), issue
   [#2303](https://github.com/Ajmalpshaik/Heron-AI/issues/2303).
 - **The other plain sentences still wrong** are in the state cells of rows 5b-1924 and 5b-2049, and in the text of [#2300](https://github.com/Ajmalpshaik/Heron-AI/pull/2300).
-- **Two places that still go by a model's name.** A chat on a model never saved can reach a saved project of the same name once its own is
-  closed, for a change too: [row 5b-2398](../../fragment-issues/row-5b-2398.md), issue
-  [#2309](https://github.com/Ajmalpshaik/Heron-AI/issues/2309). Closing a model behind another one of its name makes the banner forget the
-  one in front: [row 5b-2399](../../fragment-issues/row-5b-2399.md), issue [#2310](https://github.com/Ajmalpshaik/Heron-AI/issues/2310).
 - **Five saved proving jobs** whose old step has no live tool that takes the same values, and the blanks in others, filled when a
   round runs that job: [row 5b-2350](../../fragment-issues/row-5b-2350.md).
 

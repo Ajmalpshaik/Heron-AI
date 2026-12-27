@@ -57,16 +57,19 @@ namespace Heron.Revit.Addin
         /// <summary>One open model, as the pin rule needs it - no Revit type.</summary>
         internal sealed class OpenModel
         {
-            internal OpenModel(string title, string path, bool inFront)
+            internal OpenModel(string title, string path, bool inFront, string id = null)
             {
                 Title = title ?? "";
                 Path = path ?? "";
                 InFront = inFront;
+                Id = id;
             }
 
             internal readonly string Title;
             internal readonly string Path;
             internal readonly bool InFront;
+            /// <summary>Document.CreationGUID, or null: before Revit 2024, and for a family.</summary>
+            internal readonly string Id;
         }
 
         /// <summary>Where the model a chat is pinned to stands among the open ones.</summary>
@@ -91,10 +94,13 @@ namespace Heron.Revit.Addin
         /// alone (case-insensitive); with no path the title does, and two of
         /// one title are ambiguous rather than a tie broken by order. `found`
         /// is the matching model, or null.
+        ///
+        /// AN EMPTY PATH IS AN ANSWER, null is none (row 5b-2398): the chat's
+        /// model had no file. See HasAFileNow, and OtherModel for the ID.
         /// </summary>
         internal static PinState Pinned(string title, string path,
                                         System.Collections.Generic.IList<OpenModel> open,
-                                        out OpenModel found)
+                                        out OpenModel found, string id = null)
         {
             found = null;
             var hasPath = !string.IsNullOrEmpty(path);
@@ -108,9 +114,10 @@ namespace Heron.Revit.Addin
                     ? one.Path.Length > 0
                       && string.Equals(one.Path, path, StringComparison.OrdinalIgnoreCase)
                     : string.Equals(one.Title, title, StringComparison.OrdinalIgnoreCase);
-                if (!same) continue;
-                found = one;
+                if (!same || OtherModel(id, one.Id)) continue;
                 matches++;
+                if (HasAFileNow(path, id, one.Path, one.Id)) continue;
+                found = one;
             }
 
             if (matches > 1)
@@ -120,6 +127,38 @@ namespace Heron.Revit.Addin
             }
             if (found == null) return PinState.NotOpen;
             return found.InFront ? PinState.InFront : PinState.Behind;
+        }
+
+        /// <summary>
+        /// Are these the ids of two different models? Both must be known. An id
+        /// only ever rules a model out: every copy of a project carries the same
+        /// one, so it never says which of two open models was meant.
+        /// </summary>
+        internal static bool OtherModel(string wantedId, string id)
+        {
+            return !string.IsNullOrEmpty(wantedId) && !string.IsNullOrEmpty(id)
+                && !string.Equals(wantedId, id, StringComparison.OrdinalIgnoreCase);
+        }
+
+        /// <summary>
+        /// The chat's model had NO FILE and this one has. It is that model saved
+        /// since, which only the same id shows, or another one of its title: then
+        /// it is not taken, and still counts as a second one of the name.
+        /// </summary>
+        internal static bool HasAFileNow(string wantedPath, string wantedId, string path, string id)
+        {
+            return wantedPath != null && wantedPath.Length == 0 && !string.IsNullOrEmpty(path)
+                && (string.IsNullOrEmpty(wantedId)
+                    || !string.Equals(wantedId, id, StringComparison.OrdinalIgnoreCase));
+        }
+
+        /// <summary>Why an open model of that file or title was not taken.</summary>
+        internal static string NotTaken(string title, bool otherModel)
+        {
+            return otherModel
+                ? "The \"" + title + "\" that is open is another model than the one this chat works on"
+                : "The \"" + title + "\" this chat works on had no file, and the one open now has. Heron "
+                  + "cannot tell whether it is the same model, saved since";
         }
 
         /// <summary>
@@ -238,10 +277,10 @@ namespace Heron.Revit.Addin
         internal static string Refusal(string title, string path,
                                        System.Collections.Generic.IList<OpenModel> open, string front,
                                        string nothing, Func<string, string, string> behind,
-                                       out OpenModel found, out string message)
+                                       out OpenModel found, out string message, string id = null)
         {
             message = null;
-            switch (Pinned(title, path, open, out found))
+            switch (Pinned(title, path, open, out found, id))
             {
                 case PinState.Behind:
                     if (behind == null) return null;
@@ -249,10 +288,20 @@ namespace Heron.Revit.Addin
                     return "document_not_in_front";
                 case PinState.NotOpen:
                     var titles = new List<string>();
-                    foreach (var one in open) if (one != null) titles.Add(one.Title);
-                    message = (string.IsNullOrEmpty(path)
-                               ? "No open model called \"" + title + "\""
-                               : "No open model saved at \"" + path + "\"")
+                    string notTaken = null;
+                    foreach (var one in open)
+                    {
+                        if (one == null) continue;
+                        titles.Add(one.Title);
+                        if (string.Equals(string.IsNullOrEmpty(path) ? one.Title : one.Path,
+                                          string.IsNullOrEmpty(path) ? title : path,
+                                          StringComparison.OrdinalIgnoreCase))
+                            notTaken = NotTaken(one.Title, OtherModel(id, one.Id));
+                    }
+                    message = (notTaken
+                               ?? (string.IsNullOrEmpty(path)
+                                   ? "No open model called \"" + title + "\""
+                                   : "No open model saved at \"" + path + "\""))
                         + ". Open: "
                         + (titles.Count == 0 ? "(none)" : string.Join(", ", titles.ToArray()))
                         + ". NOTHING was " + nothing + ". Say 'use this model' to move this chat onto "
