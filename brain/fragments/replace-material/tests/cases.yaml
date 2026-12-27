@@ -74,5 +74,18 @@ negative:
     expect: >
       "1 write(s) were accepted and did nothing". Version 3 said 2. NOT RUN
 
+  - given: >
+      VERSION 5 (issue #2187) - walls of three types carrying the material, and
+      leaveOut set to the id of one wall of the first type
+    expect: >
+      the other two types swapped, the first type's layers as they were, `leftOut`
+      holding its id and a finding that names it. The same call with leaveOut left
+      out swaps all three. NOT RUN
+
+  - given: VERSION 5 - leaveOut naming a type none of the elements is of, or an id no element has
+    expect: >
+      layersChanged 0, parametersChanged 0 and a finding that says which word was not
+      found and that nothing was changed. NOT RUN
+
 second_route:
   - Revit's own type dialog for one changed type, and Manage then Purge Unused to see whether the old material is finally gone

@@ -13,9 +13,13 @@ capability: REPLACE_MATERIAL
 # changed on - version 1 counted every type it looked at, and said a type was
 # edited when nothing was - and a wall, floor, roof or ceiling type's own
 # material parameters are swapped beside its layers, as the purpose always said.
-version: 4
+version: 5
 source: OFFICIAL
 risk: MODIFY
+
+# VERSION 5 (2026-12-27, issue #2187) - `leaveOut`: the types behind the ids Revit
+# names, or types by name, are left alone and the rest is swapped. Left out, the
+# calls and the words are version 4's.
 
 # VERSION 4 (2026-12-27) - an element handed in twice is done once. Only the count
 # of writes Revit accepted and did nothing with was too high (row 5b-2341).
@@ -56,6 +60,14 @@ purpose: >
   and basic ceilings. They report a compound structure that is not a real layer
   stack, and writing to it misbehaves.
 
+  **WHEN REVIT ANSWERS "Can't keep elements joined" (version 5, issue #2187)** the
+  whole swap is rolled back, because one pair of walls could not stay joined.
+  Run it again with `leaveOut` set to the element ids Revit named: the types
+  behind those elements are left alone and every other type is swapped. A type's
+  name works too. Each type left out is named in the answer, and still holds the
+  old material. Revit says it only when the job is kept, so this cannot see it
+  coming or leave the pair out by itself. Not tested in Revit.
+
   ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16). There is
   no dry-run switch: previewing is the host's approval gate.
 
@@ -73,6 +85,15 @@ contract:
     - name: replaceMaterial
       type: Material
       source: request
+    # VERSION 5 (issue #2187). What to leave alone, parted by ";" - the ids Revit
+    # named ("352516, 352517"), whose TYPES are left out, or a type's name as the
+    # elements handed in have it. Anything not found refuses the whole call before
+    # a change. Left out, every type is swapped.
+    - name: leaveOut
+      type: string
+      source: request
+      optional: true
+      absent: none
   provides:
     - name: layersChanged
       role: result
@@ -100,6 +121,11 @@ contract:
       # What it passed over. The evidence it looked, never a thing it
       # FOUND - so it must not count toward "did this come back empty"
       # (D-52).
+      role: accounting
+      type: IList<ElementId>
+    - name: leftOut
+      # VERSION 5: the types left alone because `leaveOut` asked for it. Never a
+      # thing it changed (D-52).
       role: accounting
       type: IList<ElementId>
     - name: findings
@@ -224,3 +250,5 @@ utterances:
   # finish for that one": CHANGE_ELEMENT_TYPE on the trained backend answered
   # it.
   - swap this finish for that one
+  # ADDED 2026-12-27, version 5 (issue #2187).
+  - replace this material but leave out these wall types

@@ -143,6 +143,16 @@ case("create-opening", "double startX = 13, startY = 7, centreX = 3, centreY = 7
      "0.000/0.000 3.000/0.000 12.000/0.000 25.000/0.000",
      "create-opening, a curved wall: a distance put on the curve reads back as that distance")
 
+for typed, answer, shows in [
+        ("", "", "left out asks for nothing"),
+        ("none", "", "none asks for nothing"),
+        ("352516, 352517", "id:352516 id:352517", "the ids Revit names, commas between"),
+        ("352516;352517", "id:352516 id:352517", "the ids with a semicolon"),
+        ("Brick, 200 mm; Block 100", "name:Brick, 200 mm name:Block 100", "a type's name keeps its commas"),
+        ("352516; Block 100", "id:352516 name:Block 100", "an id and a name together")]:
+    case("replace-material", "", 'string.Join(" ", leftOutWords(%s).Select(w => w[0] + ":" + w[1]))' % quoted(typed),
+         answer, "replace-material, leaveOut: " + shows)
+
 
 def program():
     lines = ["using System;", "using System.Collections.Generic;", "using System.Linq;", "using System.Text;",
@@ -218,6 +228,15 @@ def as_text():
           "the id is matched as text; none is built from a number (D-05)")
     check("has not been checked" not in cs.replace("\"\n            + \"", ""),
           "a wall along an arc is no longer refused unchecked")
+
+    print("REPLACE_MATERIAL (#2187)")
+    card = held_back("replace-material", 5)
+    cs = code("replace-material")
+    before(cs, "if (sameMaterial || leaveOutWhy.Count > 0) break;", "host.SetCompoundStructure(structure)",
+           "a leaveOut that is not found stops the swap before the first change")
+    before(cs, "leftOut.Contains(typeElement.Id)) { leftOutElements++; continue; }", "SetCompoundStructure(structure)",
+           "a type left out is passed over before its layers are read")
+    check("- name: leftOut" in card, "the card provides `leftOut`")
 
 
 def main():
