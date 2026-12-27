@@ -368,6 +368,8 @@ def as_text():
                         ("DesignOption.GetActiveDesignOptionId", "a wall in another design option"),
                         ("typeof(Sketch)", "a wall with an edited profile"),
                         ("it would lose", "a wall that would lose a door"),
+                        ("wall.CurtainGrid != null", "a curtain wall"),
+                        (".Concat(hangs)", "a wall that would lose what hangs on it"),
                         ("step.Start();", "nothing before its own step is open, so it")):
         before(cs, text, write, "move-wall-ends: " + shows + " is left out before the change")
     for text, shows in (("the end that had to stay came out at", "the end that stays"),
@@ -386,6 +388,8 @@ def as_text():
                         ("outside.Count > 0", "a light that would hang outside")):
         before(cs, text, write, "edit-floor-boundary: " + shows + " is refused before a line goes")
     before(cs, write, "throw new InvalidOperationException(label", "edit-floor-boundary: what reads back wrong is thrown, so all of it is put back")
+    check(not re.search(r"(?m)^(?!\s*//).*HostObjectUtils", cs),
+          "edit-floor-boundary: whether it slopes is read off its faces, not off a call that throws for a basic ceiling")
     check("if (scope.IsActive) scope.Cancel();" in cs, "edit-floor-boundary: a sketch that failed is not left open")
     check(re.search(r'(?m)^revit: \["2022"', card) is not None and "name: editScopeFailures" in card,
           "edit-floor-boundary: offered from 2022, where Revit has sketch editing")
