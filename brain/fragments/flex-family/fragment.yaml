@@ -9,9 +9,15 @@ semantic-identity: "flex the family through these sizes, read the geometry back,
 kind: action
 domain: revit.families
 capability: FLEX_FAMILY
-version: 7
+version: 8
 source: OFFICIAL
 risk: MODIFY
+
+# VERSION 8 (2026-12-27, issue #2216), still DRAFT - THROUGH THE FAMILY'S TYPES.
+# trials "types", or "types: A; B", puts the family in each type in turn, reads its
+# finished size there - after the voids have cut - and puts its own type back. It is
+# here and not on REPORT_FAMILY_FORMS because Revit measures a type only by being in
+# it, and a read may not do that. Trials of values are version 7's. NOT RUN IN REVIT.
 
 # VERSION 7 (2026-12-26) - TWO MORE FAULTS OF ISSUE #1992, still DRAFT.
 #   Row 5b-2249: Revit solves the family at every value written, so a trial
@@ -89,6 +95,10 @@ purpose: >
   The test a modeller runs by typing new sizes into Family Types and watching
   the family follow, with the watching done by measurement.
 
+  **OR IT GOES THROUGH THE FAMILY'S TYPES** (version 8) - "types", or "types: A;
+  B" - and gives the finished overall size in each, after the voids have cut, then
+  puts the family's own type back.
+
   **IT MEASURES THE GEOMETRY, NOT THE PLANES.** Planes that move prove the
   dimensions work, not that anything followed them - reported from an earlier
   family build, where a box drawn without locks looked parametric right up to
@@ -128,6 +138,8 @@ contract:
     # Depth=700". Lengths in millimetres - a Duct Size or Pipe Size parameter
     # too, since version 4 - angles in degrees.
     # One name once in a trial - twice is refused (version 6).
+    # VERSION 8 (issue #2216): or "types" - every type, forty at most - or "types:
+    # A; B", those types, named exactly. A type that is not there refuses the call.
     - name: trials
       type: string
       source: request
@@ -296,12 +308,16 @@ compatibility-note: >
   removes `ParameterType.HVACDuctSize` and `.PipeSize` only at 2022 to 2023 and
   never `SpecTypeId.DuctSize` or `.PipeSize`, and ADD_FAMILY_CONNECTOR names
   all four directly, compiled 2020 to 2027. The 2022-on path is run only by
-  QP9 on Revit 2024.
+  QP9 on Revit 2024. Version 8 adds setting `FamilyManager.CurrentType`,
+  `FamilyManager.Types` and `FamilyType.Name`, with the calls REPORT_FAMILY_FORMS
+  version 10 measures by; in RevitAPI.xml on all eight (read 2026-12-27).
 
 # ROUTING - see SET_FAMILY_SETTINGS for the whole family-building table.
 #
 #   "flex the family"                         -> here
 #   "try it at 900 wide and put it back"      -> here
+#   "how big is it in every type"             -> here, trials "types" (version 8)
+#   "how big is it, finished"                 -> REPORT_FAMILY_FORMS, a read
 #   "make it 900 wide"                        -> SET_FAMILY_TYPE_VALUES - kept
 #   "check the family meets our standard"     -> CHECK_FAMILY_STANDARDS
 
@@ -311,3 +327,5 @@ utterances:
   - try the family at different sizes and put it back
   - resize test the family and check the geometry follows
   - try it at 900 wide and put it back
+  # ADDED 2026-12-27 with version 8 (issue #2216), trials "types".
+  - go through every type of this family and read its finished size

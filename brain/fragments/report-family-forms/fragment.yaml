@@ -79,7 +79,15 @@ capability: REPORT_FAMILY_FORMS
 # to. A void has none and says nothing; every other word of a line is version
 # 8's. Version 8 was PROVEN on 2026-12-04 (the proof block below, kept as the
 # record of what it proved); its C# moved, so it is DRAFT until run again (D-30).
-version: 9
+#
+# Version 10 (2026-12-27, GitHub issue #2216), still DRAFT: THE FINISHED SIZE.
+# "Together reaching" counts the voids and each solid as drawn, so a family with
+# cut ends read wider than it is. New output `finishedSize`: what is left once the
+# voids have cut, with the nested families, in the current type; and each join or
+# cut says its own. The opening line keeps its words and adds "as drawn, before any
+# cut" where that matters. Every type in turn needs the family changed and put
+# back: FLEX_FAMILY, trials "types". COMPILED, NOT RUN IN ANY REVIT.
+version: 10
 source: OFFICIAL
 risk: READ
 
@@ -166,7 +174,8 @@ purpose: >
   Lists what the family open in the Family Editor is made of. Its forms -
   extrusion, revolve, blend, sweep, swept blend, solid or void - with id, plane,
   extent in millimetres, volume, material, subcategory, visibility and the cut or join
-  each is in. And its 2D side - detail lines, symbolic lines, filled and masking
+  each is in. The family's finished overall size, after its voids have cut, in the
+  current type. And its 2D side - detail lines, symbolic lines, filled and masking
   regions, nested families - with ends, line style and visibility, and whether
   each line is locked to a reference plane, labelled or EQ. Past 60 forms the
   rest are one line of ids. `which` narrows it by kind, side or id; the forms or
@@ -229,7 +238,18 @@ contract:
       # Every join or cut in the family, with its members, on one line - in
       # the reply ONCE since version 6.
       # VERSION 8 (row 5b-295): each with its own volume - "... - 31796.287 L
-      # as joined or cut", or "no volume read on it".
+      # as joined or cut", or "no volume read on it". VERSION 10 (issue #2216):
+      # then ", finished size X a to b, Y c to d, Z e to f mm - w x d x h mm".
+      role: result
+      type: string
+    - name: finishedSize
+      # VERSION 10 (issue #2216): the whole family as it is left - solids once cut
+      # and joined, and nested families - voids left out and what a Visible that is
+      # off hides left out and counted: "X a to b, Y c to d, Z e to f mm - w x d x h
+      # mm; ...". Where a curved side makes the reading fall short of Revit's own
+      # box it says by how much. In the current type, which it names. Read for the
+      # WHOLE family whatever kinds were named; empty when ids or only 2D kinds were
+      # named, when the call was refused, and when the family has no 3D.
       role: result
       type: string
     - name: scanned
@@ -279,7 +299,8 @@ proof-held: >
   the proof below is version 8's and is kept as the record. Version 9 adds each
   solid's material to its line, so its C# moved. It is DRAFT until that is run in
   Revit: solids By Category, with a material, and linked to a family parameter -
-  issue #2210 (D-30).
+  issue #2210 (D-30). Version 10 adds the finished size (issue #2216), not run
+  either.
 
 # WRITTEN ABOVE AN EARLIER PROOF, since replaced by the `proof:` block below -
 # read that block's own date and fingerprint, not this comment, for what ran.
@@ -401,7 +422,11 @@ compatibility-note: >
   `LocationPoint.Rotation` and `FamilyInstance.Mirrored`, the same 2020
   through 2027 (read 2026-11-11). Version 9 adds
   `BuiltInParameter.MATERIAL_ID_PARAM` and `Material`, as
-  LINK_FAMILY_PARAMETER reads them. One implementation, no #if.
+  LINK_FAMILY_PARAMETER reads them. Version 10 adds `Edge.Tessellate`,
+  `Face.Triangulate(double)`, `Solid.GetBoundingBox`,
+  `GeometryInstance.GetInstanceGeometry` and
+  `BuiltInParameter.IS_VISIBLE_PARAM`, in RevitAPI.xml on all eight (read
+  2026-12-27). One implementation, no #if.
 
 # ROUTING - see SET_FAMILY_SETTINGS for the whole family-building table.
 #
@@ -427,6 +452,10 @@ compatibility-note: >
 #   "what is locked to the planes in this family" -> here (version 5), the
 #                                                   2D side with its locks -
 #                                                   NOT WON YET, see below
+#   "how big is it once the voids have cut"      -> here, `finishedSize`
+#                                                   (version 10, #2216)
+#   "how big is it in every type"                -> FLEX_FAMILY, trials "types",
+#                                                   which changes it and back
 #   "list the symbolic lines in this family"     -> here, which="symbolic line"
 #   "what is the nested arrow linked to"         -> here, which="nested"
 #   "what labels are in this family"             -> REPORT_FAMILY_LABELS
@@ -495,3 +524,6 @@ utterances:
   # tests/data/routing-sentences-2026-12-26-form-materials.yaml.
   - which material does each form in this family have
   - what material is each form in this family
+  # ADDED 2026-12-27 with version 10 (issue #2216). At the END, as above.
+  - how big is this family once its voids have cut
+  - what is the finished overall size of this family

@@ -19,6 +19,9 @@ WHY THIS EXISTS
   SET_FAMILY_FORMULA  issue #2157 - a family with 42 formulas took 42 calls and 42
                       entries in Revit's Undo list. A list of them is one call.
   COMBINE_FAMILY_FORMS  issue #2214 - a refusal named the solid, never the void.
+  REPORT_FAMILY_FORMS   issue #2216 - the size said was of the forms as drawn, the
+  FLEX_FAMILY           voids with them. The size left once they have cut, in the
+                        current type and in each type.
 
 HOW IT RUNS WITHOUT REVIT
 -------------------------
@@ -79,6 +82,19 @@ var bad = new[] { "void A", "Revit leaves out solid S", "0.04 mm from a face" };
 var good = new[] { "void B", null, "" };
 """
 
+REACH_HELPERS = """
+Func<string, double[]> box = t => t.Split(',').Select(v => double.Parse(v) / 304.8).ToArray();
+Func<string> grown = () =>
+{
+    var reach = noReach();
+    takeIn(reach, 1, -2, 3); takeIn(reach, -4, 5, 3);
+    return string.Join(",", reach);
+};
+"""
+TYPE_HELPERS = """
+Func<string, string> asked = t => { var names = typesAsked(t); return names == null ? "values" : names.Count + ":" + string.Join("|", names); };
+"""
+
 # (card, what must be in a marked region of it, helpers,
 #  [(what it holds, the C# asked, what it must say)])
 PARTS = [
@@ -131,6 +147,40 @@ PARTS = [
         ("solids that fail without a void are said first", 'voidsSaid("left out S", new List<string[]>(), 0)',
          " THE SOLIDS DO NOT GO TOGETHER EVEN WITHOUT A VOID - left out S."),
     ]),
+    ("report-family-forms", ("takeIn", "reachSaid"), "#2216", REACH_HELPERS, [
+        ("nothing taken in says nothing", "reachSaid(noReach(), noReach())", ""),
+        ("each point stretches it", "grown()", "-4,-2,3,1,5,3"),
+        ("a finished size, exact", 'reachSaid(box("-400,-100,0,400,100,200"), box("-400,-100,0,400,100,200"))',
+         "X -400 to 400, Y -100 to 100, Z 0 to 200 mm - 800 x 200 x 200 mm"),
+        ("a curved side that may reach further is said, with how far",
+         'reachSaid(box("-400,-100,0,400,100,200"), box("-400,-101.5,0,400,100,200"))',
+         "X -400 to 400, Y -100 to 100, Z 0 to 200 mm - 800 x 200 x 200 mm, read from points on its faces: a curved "
+         "side may reach up to 1.5 mm further"),
+        ("and where that is not known it is said too", 'reachSaid(box("0,0,0,1,1,1"), null)',
+         "X 0 to 1, Y 0 to 1, Z 0 to 1 mm - 1 x 1 x 1 mm, read from points on its faces, so a curved side may read a "
+         "little small"),
+    ]),
+    ("flex-family", ("takeIn", "reachSaid"), "#2216", REACH_HELPERS, [
+        ("nothing taken in says nothing", "reachSaid(noReach(), noReach())", ""),
+        ("each point stretches it", "grown()", "-4,-2,3,1,5,3"),
+        ("a finished size, exact", 'reachSaid(box("-400,-100,0,400,100,200"), box("-400,-100,0,400,100,200"))',
+         "X -400 to 400, Y -100 to 100, Z 0 to 200 mm - 800 x 200 x 200 mm"),
+        ("a curved side that may reach further is said, with how far",
+         'reachSaid(box("-400,-100,0,400,100,200"), box("-400,-101.5,0,400,100,200"))',
+         "X -400 to 400, Y -100 to 100, Z 0 to 200 mm - 800 x 200 x 200 mm, read from points on its faces: a curved "
+         "side may reach up to 1.5 mm further"),
+        ("and where that is not known it is said too", 'reachSaid(box("0,0,0,1,1,1"), null)',
+         "X 0 to 1, Y 0 to 1, Z 0 to 1 mm - 1 x 1 x 1 mm, read from points on its faces, so a curved side may read a "
+         "little small"),
+    ]),
+    ("flex-family", ("typesAsked",), "#2216", TYPE_HELPERS, [
+        ("every type", 'asked(" Types ")', "0:"),
+        ("the types named, each once", 'asked("types: A; B 200;A;")', "2:A|B 200"),
+        ("none named after the colon", 'asked("types:")', "0:"),
+        ("a trial of values is still one", 'asked("Width=900; Depth=500 | Width=400")', "values"),
+        ("a parameter called Types is a value too", 'asked("Types=3")', "values"),
+        ("and nothing at all is not a list of types", "asked(null)", "values"),
+    ]),
 ]
 
 
@@ -166,6 +216,14 @@ def main():
     tried = code[code.find("Func<Element, string> triedWith"):code.find("List<Element> leftOut;")]
     check("alone.RollBack();" in tried and "Commit" not in tried,
           "#2214: a void tried alone is always taken back")
+
+    def measuring(slug):
+        text = fragment(slug)
+        begin = text.find("// VERSION 10 (issue #2216): HOW FAR A FINISHED SHAPE REACHES")
+        end = text.find("// ---- END OF WHAT")
+        return text[begin:end] if 0 <= begin < end else None
+    check(measuring("report-family-forms") is not None and measuring("report-family-forms") == measuring("flex-family"),
+          "#2216: both cards measure a finished shape with the same text")
 
     if asked:
         out, why = REGION.run("\n".join(["using System;", "using System.Collections.Generic;",

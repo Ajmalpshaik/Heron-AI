@@ -1,6 +1,15 @@
 // NOT STANDALONE. Assumes `doc` and `which` are in scope; leaves `formCount`,
 // `formList`, `combinationList`, `scanned`, `notAFamily`, `elements`,
-// `twoDCount`, `twoDList`, `refused` and `findings` behind.
+// `twoDCount`, `twoDList`, `finishedSize`, `refused` and `findings` behind.
+//
+// VERSION 10 (2026-12-27, GitHub issue #2216) - THE FINISHED SIZE. "Together
+// reaching" counts the voids and every solid as drawn, so a family with cut ends
+// read wider than it is and no line gave its size. `finishedSize` is what is left:
+// the solids once cut and joined and the nested families, voids left out, in the
+// current type, and each join or cut says its own. Measured from points on the
+// finished faces beside Revit's own box, and where a curved side makes the two
+// differ it says by how much. Every type in turn needs the family changed and put
+// back, which a read cannot do: FLEX_FAMILY with trials=types.
 //
 // VERSION 9 (2026-12-26, GitHub issue #2210) - EACH SOLID'S MATERIAL. "Which
 // material does each form in this family have" had no answer: a line gave the
@@ -114,6 +123,8 @@ var formList = "";
 var twoDCount = 0;
 var twoDList = "";
 var combinationList = "";
+// VERSION 10 (issue #2216).
+var finishedSize = "";
 var scanned = 0;
 var notAFamily = false;
 // VERSION 4, from SELECT_FAMILY_FORMS.
@@ -152,6 +163,147 @@ Func<GenericForm, string> planeOf = f =>
 // rest - stay inside the read and are not sent whole beside the answer. Only
 // the outputs above leave the script. (Not re-indented, so the change reads.)
 {
+// ---- RUN WITHOUT REVIT: begin (tests/test_family_tools_widened.py compiles the
+// text between these markers, as it is, with no Revit type in it.)
+// VERSION 10 (issue #2216): HOW FAR A FINISHED SHAPE REACHES. A reach is X Y Z low
+// then high, in feet. `least` is made of points ON the shape, so it is never too
+// big; `most` is Revit's own box round it, so it is never too small. The same text
+// is in FLEX_FAMILY.
+Func<double[]> noReach = () => new[] { double.MaxValue, double.MaxValue, double.MaxValue,
+                                       double.MinValue, double.MinValue, double.MinValue };
+Action<double[], double, double, double> takeIn = (reach, x, y, z) =>
+{
+    var p = new[] { x, y, z };
+    for (var axis = 0; axis < 3; axis++)
+    {
+        reach[axis] = Math.Min(reach[axis], p[axis]);
+        reach[axis + 3] = Math.Max(reach[axis + 3], p[axis]);
+    }
+};
+// In words: where it reaches, its three sizes, and - where a curved side makes the
+// two differ - by how much the points may fall short. `most` null: not known.
+Func<double[], double[], string> reachSaid = (least, most) =>
+{
+    if (least[0] > least[3]) return "";
+    Func<double, string> inMm = feet => Math.Round(feet * 304.8, 1).ToString(System.Globalization.CultureInfo.InvariantCulture);
+    var said = "X " + inMm(least[0]) + " to " + inMm(least[3]) + ", Y " + inMm(least[1]) + " to " + inMm(least[4])
+        + ", Z " + inMm(least[2]) + " to " + inMm(least[5]) + " mm - " + inMm(least[3] - least[0]) + " x "
+        + inMm(least[4] - least[1]) + " x " + inMm(least[5] - least[2]) + " mm";
+    if (most == null) return said + ", read from points on its faces, so a curved side may read a little small";
+    var beyond = Enumerable.Range(0, 3).Max(axis => Math.Max(least[axis] - most[axis], most[axis + 3] - least[axis + 3])) * 304.8;
+    return beyond <= 0.05 ? said : said + ", read from points on its faces: a curved side may reach up to "
+        + Math.Round(beyond, 1).ToString(System.Globalization.CultureInfo.InvariantCulture) + " mm further";
+};
+// ---- RUN WITHOUT REVIT: end
+
+// VERSION 10: one finished body into both reaches. A body of flat faces and
+// straight edges needs only its corners. Answers whether `most` still holds: Revit
+// gives a body's box in the body's own axes, and one turned against the family's
+// would read too big.
+Func<Solid, double[], double[], bool> takeBody = (body, least, most) =>
+{
+    var straight = true;
+    foreach (Edge edge in body.Edges)
+    {
+        var line = edge.AsCurve() is Line;
+        straight = straight && line;
+        foreach (var p in edge.Tessellate()) takeIn(least, p.X, p.Y, p.Z);
+    }
+    foreach (Face face in body.Faces)
+    {
+        if (face is PlanarFace) continue;
+        straight = false;
+        Mesh mesh = null;
+        try { mesh = face.Triangulate(1.0); } catch (Exception) { mesh = null; }
+        if (mesh != null) foreach (XYZ p in mesh.Vertices) takeIn(least, p.X, p.Y, p.Z);
+    }
+    if (straight)
+    {
+        foreach (Edge edge in body.Edges)
+            foreach (var p in edge.Tessellate()) takeIn(most, p.X, p.Y, p.Z);
+        return true;
+    }
+    var box = body.GetBoundingBox();
+    if (box == null || !box.Transform.BasisX.IsAlmostEqualTo(XYZ.BasisX) || !box.Transform.BasisY.IsAlmostEqualTo(XYZ.BasisY))
+        return false;
+    var low = box.Transform.OfPoint(box.Min);
+    var high = box.Transform.OfPoint(box.Max);
+    takeIn(most, low.X, low.Y, low.Z);
+    takeIn(most, high.X, high.Y, high.Z);
+    return true;
+};
+// Every body an element shows, a nested family's own included. A void has none.
+Func<GeometryElement, List<Solid>> shownBodies = null;
+shownBodies = geometry =>
+{
+    var bodies = new List<Solid>();
+    if (geometry == null) return bodies;
+    foreach (GeometryObject piece in geometry)
+    {
+        var body = piece as Solid;
+        var placed = piece as GeometryInstance;
+        if (body != null && body.Volume > 0) bodies.Add(body);
+        else if (placed != null) bodies.AddRange(shownBodies(placed.GetInstanceGeometry()));
+    }
+    return bodies;
+};
+// The two reaches of what a geometry shows: `least`, and `most` or null.
+Func<GeometryElement, Tuple<double[], double[]>> reachOf = geometry =>
+{
+    var least = noReach();
+    var most = noReach();
+    var known = true;
+    foreach (var body in shownBodies(geometry)) known = takeBody(body, least, most) && known;
+    return Tuple.Create(least, known ? most : null);
+};
+Func<Element, bool> switchedOff = e =>
+{
+    var visible = e.get_Parameter(BuiltInParameter.IS_VISIBLE_PARAM);
+    return visible != null && visible.StorageType == StorageType.Integer && visible.AsInteger() == 0;
+};
+// THE FINISHED SIZE OF THE WHOLE FAMILY, in the type it is in now: the solids as
+// they are left once cut and joined, and every nested family, read at Fine. Voids
+// are left out, and so is what a Visible that is off hides, which is counted. A
+// join or cut is hidden when every solid in it is. Empty when there is nothing.
+Func<string> finishedNow = () =>
+{
+    var shapes = new List<Tuple<double[], double[], bool>>();
+    Action<GeometryElement, bool> add = (geometry, off) =>
+    {
+        var reach = reachOf(geometry);
+        if (reach.Item1[0] <= reach.Item1[3]) shapes.Add(Tuple.Create(reach.Item1, reach.Item2, off));
+    };
+    foreach (var f in new FilteredElementCollector(doc).OfClass(typeof(GenericForm)).Cast<GenericForm>()
+        .Where(f => f.IsSolid && f.Combinations.IsEmpty))
+        add(f.get_Geometry(new Options()), switchedOff(f));
+    var alone = shapes.Count;
+    foreach (var c in new FilteredElementCollector(doc).OfClass(typeof(GeomCombination)).Cast<GeomCombination>())
+        add(c.get_Geometry(new Options()), c.AllMembers.Cast<CombinableElement>().OfType<GenericForm>()
+            .Where(m => m.IsSolid).All(m => switchedOff(m)));
+    var joined = shapes.Count - alone;
+    foreach (var nested in new FilteredElementCollector(doc).OfClass(typeof(FamilyInstance)).Cast<FamilyInstance>())
+        add(nested.get_Geometry(new Options { DetailLevel = ViewDetailLevel.Fine }), switchedOff(nested));
+    var parts = shapes.Count - alone - joined;
+    var hidden = shapes.Count(s => s.Item3);
+    if (shapes.Count == 0) return "";
+    if (hidden == shapes.Count) return "nothing shows: every solid and nested family is switched off by its Visible";
+
+    var least = noReach();
+    var most = noReach();
+    foreach (var shape in shapes.Where(s => !s.Item3))
+    {
+        takeIn(least, shape.Item1[0], shape.Item1[1], shape.Item1[2]);
+        takeIn(least, shape.Item1[3], shape.Item1[4], shape.Item1[5]);
+        if (shape.Item2 == null) continue;
+        takeIn(most, shape.Item2[0], shape.Item2[1], shape.Item2[2]);
+        takeIn(most, shape.Item2[3], shape.Item2[4], shape.Item2[5]);
+    }
+    return reachSaid(least, shapes.Any(s => !s.Item3 && s.Item2 == null) ? null : most) + "; voids left out, cuts applied: "
+        + alone + " solid(s) alone, " + joined + " join(s) or cut(s), " + parts + " nested 3D part(s)"
+        + (hidden > 0 ? ", less " + hidden + " switched off by its Visible" : "");
+};
+// ---- END OF WHAT FLEX_FAMILY HOLDS TOO
+
 var known = new[] { "solid", "void", "extrusion", "revolve", "revolution", "blend", "sweep", "sweptblend",
                     "freeform" };
 // LEFT OUT, `which` is the card's "not named": every form read, none handed
@@ -418,10 +570,24 @@ else
                 var body = piece as Solid;
                 if (body != null && body.Volume > 0) combined += body.Volume;
             }
+
+        // VERSION 10 (issue #2216): and how far what is left of it reaches.
+        var left = reachOf(combinedGeometry);
+        var reaches = reachSaid(left.Item1, left.Item2);
         joins.Add(c.UniqueId + ": " + string.Join(", ", members) + " - "
             + (combined > 0
                 ? Math.Round(combined * 28.316846592, 3).ToString(invariant) + " L as joined or cut"
-                : "no volume read on it"));
+                : "no volume read on it")
+            + (reaches.Length > 0 ? ", finished size " + reaches : ""));
+    }
+
+    // VERSION 10 (issue #2216): read when the forms are and no ids narrowed the call,
+    // and always for the WHOLE family, whatever kinds were named.
+    if (ids.Count == 0 && (words.Count > 0 || words2D.Count == 0))
+    {
+        finishedSize = finishedNow();
+        var type = doc.FamilyManager.CurrentType;
+        if (finishedSize.Length > 0 && type != null) finishedSize += ". In type \"" + type.Name + "\"";
     }
 
     // ---- VERSION 5: THE FAMILY'S 2D SIDE ----------------------------------------
@@ -718,6 +884,10 @@ else
             + (overall[0] <= overall[3]
                 ? ", together reaching X " + mm(overall[0]) + " to " + mm(overall[3]) + ", Y " + mm(overall[1])
                   + " to " + mm(overall[4]) + ", Z " + mm(overall[2]) + " to " + mm(overall[5]) + " mm"
+                  // VERSION 10 (issue #2216): easy to read as the family's size, and
+                  // with a void or a cut in it, it is not.
+                  + (solids < formCount || joins.Count > 0
+                      ? " (as drawn, before any cut" + (solids < formCount ? " and with the voids" : "") + ")" : "")
                 : ""));
         listed.AddRange(rows.Take(formsDescribed));
         if (formCount > formsDescribed)
