@@ -145,6 +145,7 @@ import heron_config as configuration                # noqa: E402
 import heron_health as health                       # noqa: E402
 import heron_brain as brain                         # noqa: E402
 import heron_run_records as runs                    # noqa: E402
+import heron_chain_fit as chain_fit                 # noqa: E402 - row 5b-2464
 import heron_runtime as runtime                     # noqa: E402
 
 import heron_server_core as core                           # noqa: E402
@@ -186,7 +187,7 @@ from heron_fragment_values import (                         # noqa: E402,F401
     _values_array, _values_refusal, _ignored_lines, _never_read_lines,
     _only_from_a_step_lines,
     RUN_AGAIN, RUN_DISCARDED, RUN_KEPT, RUN_LEFT_OUTSIDE, RUN_SENT_OUT, RUN_UNKNOWN,
-    _provides_lines, _card_constants)
+    _provides_lines, _card_constants, _only_kinds)
 from heron_pinned_model import (                            # noqa: E402,F401
     SESSION_READS, _reads_the_session, SESSION_SWITCHES, _switches_the_session,
     _aim_at_pin, _read_pinned, _FRONT_SAID, _pin_and_front,
@@ -1298,6 +1299,52 @@ def _fragment_for(capability):
     return matches[0]["name"], matches[0]["status"]
 
 
+def _step_folder(expect_from):
+    """The card folder `expect_from` names, or "" - what comes before " where "."""
+    text = _expected_step(expect_from)
+    cut = re.search(" where ", text, re.IGNORECASE)
+    return (text[:cut.start()] if cut else text).strip().lower()
+
+
+def _chain_step(folder):
+    """One step of the chain as heron_chain_fit reads it, or None when its card
+    or its code cannot be read - and then nothing is refused."""
+    contract = brain.fragment_contract(folder)
+    path = bridge.card_path(_repo_root(), folder, "impl", "any", "fragment.cs")
+    if not contract or not os.path.isfile(path):
+        return None
+    try:
+        with io.open(path, "r", encoding="utf-8") as fh:
+            code = chain_fit.without_comments(fh.read())
+    except (OSError, UnicodeDecodeError):
+        return None
+    return {"capability": folder.replace("-", "_").upper(), "provides": contract["provides"],
+            "needs": contract["needs"], "code": code}
+
+
+def _chain_refusal(capability, needs, expect_from):
+    """The refusal of a call that names an earlier tool whose result is not what
+    this one takes (row 5b-2464), or None - also whenever a card, or the chain
+    itself, cannot be told. Said before a session is bound: nothing is sent."""
+    named = _step_folder(expect_from)
+    folders = _CHAIN.steps(named) if named else None
+    if not folders:
+        return None
+    steps = [_chain_step(folder) for folder in folders]
+    if None in steps:
+        return None
+    if not _CHAIN.begun():
+        steps = [chain_fit.begun_elsewhere(step) for step in steps]
+    return chain_fit.refusal(capability, needs, expect_from, steps)
+
+
+def _chain_ran(folder, expect_from, failure):
+    """Note that `folder` ran, or may have: a call the add-in refused or failed
+    leaves the chain this chat knows of as it was."""
+    if failure is None or failure.outcome in (UNKNOWN_OUTCOME, RUNNING_OUTCOME):
+        _CHAIN.ran(folder, bool((expect_from or "").strip()), failure is None)
+
+
 def _release_refusal(revit_version, capability, step=False):
     """
     What the user is told when no card for this capability is declared for the
@@ -1924,7 +1971,8 @@ def _gate_steps(root, steps, dry_run):
                                 "carries in a form Heron can read, so nothing has been sent "
                                 "to Revit." % capability)
         if dry_run:
-            untriable = tools.dry_run_refusal(risk, bridge.fragment_needs(card), capability)
+            untriable = tools.dry_run_refusal(risk, bridge.fragment_needs(card), capability,
+                                              bridge.fragment_no_dry_run(card))
             if untriable:
                 return None, None, untriable
         # D-249: a step's status is a label; only a card whose file could not
@@ -2157,7 +2205,8 @@ def revit_change(capability: str = "", values: str = "",
     if dry_run:
         card = bridge.card_path(root, folder, "fragment.yaml")
         risk = bridge.fragment_risk(card)
-        untriable = tools.dry_run_refusal(risk, bridge.fragment_needs(card), capability)
+        untriable = tools.dry_run_refusal(risk, bridge.fragment_needs(card), capability,
+                                          bridge.fragment_no_dry_run(card))
         if untriable:
             if _lookup_door(risk, capability, folder) == "revit_show":
                 untriable += (" revit_show runs it - with Changes off, and no "
@@ -2237,12 +2286,21 @@ def revit_change(capability: str = "", values: str = "",
     # on this side, while Revit is still untouched, so catching a typo there
     # would cost a round trip to learn about it.
     #
-    # IT NAMES, IT DOES NOT REFUSE - row 71's own words. Refusing would break a
-    # caller relying on today's behaviour, and the confusing part was never the
-    # drop, it was the silence.
+    # IT NAMED, AND DID NOT REFUSE, UNTIL 2026-12-27 - row 71's own words, so as
+    # not to break a caller relying on it. No method, card, saved command or
+    # Companion page was found to; the command line, which the job files use,
+    # still only names. Here a change is refused (row 5b-2465).
     undeclared, takeable = bridge.undeclared_values(_values_array(values), needs)
     # NOR A VALUE TYPED FOR AN INPUT ONLY A CHAIN OR THE SELECTION FILLS (#2159).
-    never_read = bridge.values_for_chain_needs(_values_array(values), needs)
+    never_read = chain_fit.not_read(
+        bridge.values_for_chain_needs(_values_array(values), needs), _values_array(values),
+        expect_from)
+    # REFUSED, NOT NOTED (row 5b-2465): elements typed here would have been
+    # replaced by the selection, and a change must not leave out what was asked.
+    unread = chain_fit.typed_refusal(capability, needs, never_read, undeclared, takeable,
+                                     changes=True)
+    if unread:
+        return _ended("refused", unread)
 
     # D-195: THE STEPS A SERVER JOB RUNS FIRST, each gated exactly as this
     # card was above - as if it were sent alone - and the highest operation of
@@ -2266,6 +2324,10 @@ def revit_change(capability: str = "", values: str = "",
     taken_back = _TAKEN_BACK.refusal(expect_from)
     if taken_back:
         return _ended("refused", taken_back)
+    # NOR IS WHAT THIS TOOL CANNOT READ (row 5b-2464).
+    unfit = _chain_refusal(capability, needs, expect_from)
+    if unfit:
+        return _ended("refused", unfit)
 
     try:
         session = binding.resolve()
@@ -2389,6 +2451,9 @@ def revit_change(capability: str = "", values: str = "",
     # HOW IT ENDED IS THE ADD-IN'S REPLY, NOT THE WORDS EXPLAIN WRAPS IT IN:
     # a refusal whose message never says "refused" is still one (5b-274).
     failure = analyse(reply, writes=tools.writes("revit_change"))
+    for step in steps or []:
+        _chain_ran(_fragment_for(step[0])[0], expect_from, failure)
+    _chain_ran(folder, "its own steps" if steps else expect_from, failure)
 
     # Q-89: AND HOW THIS RUN ENDED, for the next call's expect_from - a dry run
     # or a Discard is taken back; an answer the add-in refused moved nothing.
@@ -2561,7 +2626,9 @@ def revit_change(capability: str = "", values: str = "",
     # EVERY NUMBER THE CARD GIVES A UNIT FOR, IN mm, m2 OR m3 (row 5b-1158).
     lines.extend(_provides_lines(shown, reply.get("providesEntries"), reply.get("providesItems"),
                                  fixed, brain.result_units(folder), record=record,
-                                 whole=refusals)
+                                 whole=refusals,
+                                 kinds=_only_kinds(source, bridge.card_path(
+                                     root, folder, "fragment.yaml"), shown))
                  or ([""] if same else []))
     lines.extend(runs.unchanged_line(same))
 
@@ -2734,6 +2801,9 @@ _BATCH = runs.Batch()
 #: Which of this chat's runs were taken back, so nothing they left is handed on
 #: (Q-89) - see heron_run_records.TakenBack.
 _TAKEN_BACK = runs.TakenBack()
+
+#: Which tools this chat ran in the chain Revit's Heron carries (row 5b-2464).
+_CHAIN = chain_fit.Chain()
 
 
 def _new_request_id():
@@ -3955,12 +4025,23 @@ def revit_read(capability: str = "", values: str = "",
     # called from the client exactly as revit_change calls it.
     undeclared, takeable = bridge.undeclared_values(_values_array(values), needs)
     # NOR A VALUE TYPED FOR AN INPUT ONLY A CHAIN OR THE SELECTION FILLS (#2159).
-    never_read = bridge.values_for_chain_needs(_values_array(values), needs)
+    never_read = chain_fit.not_read(
+        bridge.values_for_chain_needs(_values_array(values), needs), _values_array(values),
+        expect_from)
+    # REFUSED, NOT NOTED (row 5b-2465): elements typed here would have been
+    # replaced by the selection. A mistyped name is still only named, below.
+    unread = chain_fit.typed_refusal(capability, needs, never_read)
+    if unread:
+        return _ended("refused", unread)
 
     # Q-89: NOTHING A RUN THAT WAS TAKEN BACK LEFT IS READ - revit_change's rule.
     taken_back = _TAKEN_BACK.refusal(expect_from)
     if taken_back:
         return _ended("refused", taken_back)
+    # NOR IS WHAT THIS TOOL CANNOT READ (row 5b-2464).
+    unfit = _chain_refusal(capability, needs, expect_from)
+    if unfit:
+        return _ended("refused", unfit)
 
     try:
         session = binding.resolve()
@@ -4044,6 +4125,7 @@ def revit_read(capability: str = "", values: str = "",
     # THE ADD-IN'S REPLY SAYS HOW IT ENDED - an expect_from or binding refusal
     # is one even when its first line names only the capability (5b-274).
     failure = analyse(reply, writes=tools.writes("revit_read"))
+    _chain_ran(folder, expect_from, failure)
     if failure is not None:
         return (_ended(_failure_ended(failure), explain(failure))
                 + _counted_after_stop(failure)
@@ -4103,6 +4185,7 @@ def revit_read(capability: str = "", values: str = "",
     left = _provides_lines(reply.get("provides"), reply.get("providesEntries"), reply.get("providesItems"),
                            units=brain.result_units(folder),
                            constants=_card_constants(source, card),
+                           kinds=_only_kinds(source, card, reply.get("provides")),
                            whole=_refusals_in(reply, folder))
     lines.extend(left or ["", "  It left nothing behind to report."])
 
@@ -4235,12 +4318,23 @@ def revit_show(capability: str = "", values: str = "", expect_from: str = "",
     # called from the client exactly as both other doors call it.
     undeclared, takeable = bridge.undeclared_values(_values_array(values), needs)
     # NOR A VALUE TYPED FOR AN INPUT ONLY A CHAIN OR THE SELECTION FILLS (#2159).
-    never_read = bridge.values_for_chain_needs(_values_array(values), needs)
+    never_read = chain_fit.not_read(
+        bridge.values_for_chain_needs(_values_array(values), needs), _values_array(values),
+        expect_from)
+    # REFUSED, NOT NOTED (row 5b-2465): elements typed here would have been
+    # replaced by the selection. A mistyped name is still only named, below.
+    unread = chain_fit.typed_refusal(capability, needs, never_read)
+    if unread:
+        return _ended("refused", unread)
 
     # Q-89: NOTHING A RUN THAT WAS TAKEN BACK LEFT IS SHOWN - revit_change's rule.
     taken_back = _TAKEN_BACK.refusal(expect_from)
     if taken_back:
         return _ended("refused", taken_back)
+    # NOR IS WHAT THIS TOOL CANNOT READ (row 5b-2464).
+    unfit = _chain_refusal(capability, needs, expect_from)
+    if unfit:
+        return _ended("refused", unfit)
 
     try:
         session = binding.resolve()
@@ -4303,6 +4397,7 @@ def revit_show(capability: str = "", values: str = "", expect_from: str = "",
                       % (capability, consumes, consumes))
 
     failure = analyse(reply, writes=tools.writes("revit_show"))
+    _chain_ran(folder, expect_from, failure)
     if failure is not None:
         return (_ended(_failure_ended(failure), explain(failure))
                 + _what_to_type(failure, capability)
@@ -4394,6 +4489,7 @@ def revit_show(capability: str = "", values: str = "", expect_from: str = "",
     left = _provides_lines(reply.get("provides"), reply.get("providesEntries"), reply.get("providesItems"),
                            units=brain.result_units(folder),
                            constants=_card_constants(source, card),
+                           kinds=_only_kinds(source, card, reply.get("provides")),
                            whole=_refusals_in(reply, folder))
     lines.extend(left or ["", "  It left nothing behind to report."])
 

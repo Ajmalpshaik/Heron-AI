@@ -120,7 +120,7 @@ purpose: |
 
   STAGE 4 - VERIFY
   4. Read back what Revit holds.
-     -> READ_SPACE_LOADS (PROVEN): each Space's loads, and the typed and
+     -> READ_SPACE_LOADS (DRAFT): each Space's loads, and the typed and
         actual airflow - and for each figure whether Revit calculated it or
         somebody typed it in, which is the difference between a design
         figure and a guess.

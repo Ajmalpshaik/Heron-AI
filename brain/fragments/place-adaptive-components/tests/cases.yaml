@@ -27,5 +27,21 @@ negative:
       version 1 it held two. If Revit takes the far point after all, another
       point it refuses has to be found first - this case then proves nothing
 
+  # VERSION 3 (row 5b-2484). NONE RUN.
+  - given: 'a three-point adaptive family no instance of which is placed yet, pointsMm "0,0,0; 3000,0,0"'
+    expect: >
+      outcome REFUSED with 0 modified - `refused` says group 1 of 1 has 2 points
+      and the family needs 3. Version 2 read KEPT with 2 modified
+
+  - given: 'the same family, pointsMm "0,0,0; 0,0,0; 0,0,0"'
+    expect: >
+      outcome REFUSED with 0 modified, the group named as having all its 3 points
+      in one place
+
+  - given: 'the same family, pointsMm "0,0,0; 3000,0,0; 0,3000,0 | 5000,0,0; 5000,0,0; 5000,3000,0"'
+    expect: >
+      both placed, and the report saying that points 1 and 2 of group 2 of 2 are
+      in one place. If Revit refuses that group, it is named and the first stands
+
 second_route:
   - Revit's placement of the same family, clicking the same points

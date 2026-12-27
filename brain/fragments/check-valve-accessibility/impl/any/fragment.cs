@@ -5,6 +5,12 @@
 // READ ONLY. Opens no transaction and needs none. `envelope` and
 // `maxReachHeight` arrive in MILLIMETRES and are divided below.
 //
+// VERSION 4 (2026-12-27, row 5b-2512) - ONLY WHAT IS NEAR THE VALVE IS OPENED.
+// 126 valves in a model of 18,246 elements ran past the 50 second limit with no
+// answer, 0.46 seconds each: for every valve Revit was asked about the solid of
+// every element in the model. The boxes are compared first now, and the ray for
+// the ceilings is made once. The answers are version 3's.
+//
 // THREE SEPARATE QUESTIONS, EACH ANSWERED SEPARATELY, because each has a
 // different fix:
 //   ROOM    - something inside the operating envelope. Move the obstruction.
@@ -159,6 +165,28 @@ Func<Document, Element, string> describeLinked = (linked, element) =>
         typeName, element.Id, fireRatingOf(element));
 };
 
+// VERSION 4: WHAT STANDS INSIDE A ZONE, THE QUICK QUESTION FIRST. Revit opens the
+// geometry of every element it is asked about here, so the ones whose box is
+// nowhere near the zone are put aside before that. 30 mm to spare all round, and
+// a zone whose box cannot be read is asked without it, as before.
+Func<Document, Solid, FilteredElementCollector> insideOf = (model, solid) =>
+{
+    XYZ low = null, high = null;
+    foreach (Edge edge in solid.Edges)
+    {
+        foreach (var p in edge.Tessellate())
+        {
+            low = low == null ? p : new XYZ(Math.Min(low.X, p.X), Math.Min(low.Y, p.Y), Math.Min(low.Z, p.Z));
+            high = high == null ? p : new XYZ(Math.Max(high.X, p.X), Math.Max(high.Y, p.Y), Math.Max(high.Z, p.Z));
+        }
+    }
+    var spare = new XYZ(0.1, 0.1, 0.1);
+    var near = new FilteredElementCollector(model).WhereElementIsNotElementType();
+    if (low != null)
+        near = near.WherePasses(new BoundingBoxIntersectsFilter(new Outline(low - spare, high + spare)));
+    return near.WherePasses(new ElementIntersectsSolidFilter(solid));
+};
+
 var linkBlocked = "";
 var linkBlockedCount = 0;
 var linkPanelCount = 0;
@@ -194,6 +222,25 @@ if (ceilingIds.Count == 0)
 {
     findings.Add("no ceilings in the HOST model. If the architecture is a LINK, the ceiling question "
         + "has checked nothing and every valve below will read as not needing a panel");
+}
+
+// VERSION 4: THE TWO RAYS, each made for the first valve that needs it and used
+// for the rest. The one into the links is left out only when every link was read
+// and holds no ceiling; a link inside a link is not read here, so with one of
+// those the ray is still cast.
+ReferenceIntersector upward = null;
+ReferenceIntersector upwardInLinks = null;
+var linksMayHaveCeilings = nestedLinks > 0;
+foreach (var linked in linkDocs)
+{
+    if (linksMayHaveCeilings) break;
+    try
+    {
+        linksMayHaveCeilings = new FilteredElementCollector(linked)
+            .OfCategory(BuiltInCategory.OST_Ceilings).WhereElementIsNotElementType().FirstElement() != null
+            || new FilteredElementCollector(linked).OfClass(typeof(RevitLinkInstance)).FirstElement() != null;
+    }
+    catch (Exception) { linksMayHaveCeilings = true; }
 }
 
 foreach (var accessory in accessories)
@@ -262,9 +309,7 @@ foreach (var accessory in accessories)
     {
         var intruders = new List<string>();
         var moreIntruders = 0;
-        foreach (var found in new FilteredElementCollector(doc)
-            .WhereElementIsNotElementType()
-            .WherePasses(new ElementIntersectsSolidFilter(zone)))
+        foreach (var found in insideOf(doc, zone))
         {
             if (ignore.Contains(found.Id) || found.Category == null) continue;
             var wrap = found as InsulationLiningBase;
@@ -294,9 +339,11 @@ foreach (var accessory in accessories)
     {
         try
         {
-            var intersector = new ReferenceIntersector(
-                new ElementCategoryFilter(BuiltInCategory.OST_Ceilings), FindReferenceTarget.Element, rayView);
-            var hit = intersector.FindNearest(centre, XYZ.BasisZ);
+            // VERSION 4: made once, and not at all with no ceiling to hit.
+            if (upward == null && ceilingIds.Count > 0)
+                upward = new ReferenceIntersector(
+                    new ElementCategoryFilter(BuiltInCategory.OST_Ceilings), FindReferenceTarget.Element, rayView);
+            var hit = upward == null ? null : upward.FindNearest(centre, XYZ.BasisZ);
             if (hit == null)
             {
                 verdicts.Add("CEILING: none over it");
@@ -330,9 +377,7 @@ foreach (var accessory in accessories)
                     try
                     {
                         var moved = SolidUtils.CreateTransformed(zone, placement.GetTotalTransform().Inverse);
-                        foreach (var found in new FilteredElementCollector(linkDocs[i])
-                            .WhereElementIsNotElementType()
-                            .WherePasses(new ElementIntersectsSolidFilter(moved)))
+                        foreach (var found in insideOf(linkDocs[i], moved))
                         {
                             if (found.Category == null || notObstructions.Contains(found.Category.Id)) continue;
                             if (!seen.Add(found.Id)) continue;
@@ -349,14 +394,17 @@ foreach (var accessory in accessories)
                 linkSays.Add("ROOM: BLOCKED by " + string.Join("; ", linkIntruders));
             }
         }
-        if (rayView != null)
+        if (rayView != null && linksMayHaveCeilings)
         {
             try
             {
-                var linkIntersector = new ReferenceIntersector(
-                    new ElementCategoryFilter(BuiltInCategory.OST_Ceilings), FindReferenceTarget.Element, rayView);
-                linkIntersector.FindReferencesInRevitLinks = true;
-                var linkHit = linkIntersector.FindNearest(centre, XYZ.BasisZ);
+                if (upwardInLinks == null)
+                {
+                    upwardInLinks = new ReferenceIntersector(
+                        new ElementCategoryFilter(BuiltInCategory.OST_Ceilings), FindReferenceTarget.Element, rayView);
+                    upwardInLinks.FindReferencesInRevitLinks = true;
+                }
+                var linkHit = upwardInLinks.FindNearest(centre, XYZ.BasisZ);
                 var reference = linkHit == null ? null : linkHit.GetReference();
                 if (reference != null && reference.LinkedElementId != ElementId.InvalidElementId)
                 {

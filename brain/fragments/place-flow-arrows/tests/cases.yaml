@@ -26,7 +26,57 @@ positive:
   - given: a supply duct with three branches taken off its side, in a plan
     expect: every arrow along the duct's own line, none turned towards a branch
 
+  # VERSION 4 (2026-12-27, row 5b-2487). NOT RUN.
+  - given: a duct with a flow whose one end says In and whose other end is open
+    expect: arrows from the end that says In towards the open one. Version 3 left it alone
+  - given: a return duct, one end Out at 700 CFM, the other capped, its branches bringing 700 CFM in
+    expect: arrows towards the end that says Out
+
+  # VERSION 5 (2026-12-27, row 5b-2489). NOT RUN.
+  - given: a view that holds an arrow of the type on one run, and two runs asked for
+    expect: >
+      arrows on the second run only; the first run's counted in `alreadyThere`
+
+  # VERSION 7 (2026-12-27, row 5b-2490). NOT RUN.
+  - given: every duct of a building of several levels, and the plan of one level
+    expect: >
+      arrows only on the ducts that plan shows, no place with two, and one finding
+      with how many runs are not shown, their ids in `notShown`
+  - given: two shown ducts one above the other, flowing the same way
+    expect: one arrow at a point they share, and a finding that it stands for both
+
 negative:
+  # VERSION 7 (2026-12-27, row 5b-2490). NOT RUN.
+  - given: ducts of one level only, and the plan of another
+    expect: "`refused` naming the view, placed 0, and 0 modified"
+  - given: two shown ducts one above the other, flowing opposite ways
+    expect: >
+      one arrow at a point they share, a finding with the id of the run left
+      without; the same call again places none and names nothing in `pointsAgainst`
+  # VERSION 5 (2026-12-27, row 5b-2489). NOT RUN.
+  - given: the same call twice in the same view
+    expect: >
+      the second places 0, `alreadyThere` is the first call's `placed`, a finding
+      says so, and 0 added, 0 modified
+  - given: an arrow of the type turned by hand to point the other way, then the same call
+    expect: its id in `pointsAgainst` and a finding; nothing laid on it, nothing turned
+  # VERSION 6 (2026-12-27, row 5b-2489). NOT RUN.
+  - given: two arrows of the type on one point, one with the flow and one turned against it
+    expect: counted in `alreadyThere`, the turned one in `pointsAgainst`, and a finding that 1 point holds more than one
+  - given: two arrows of the type on one point, both with the flow
+    expect: one of the two in `doubled` and a finding; both left as they were
+  # VERSION 4 (2026-12-27, row 5b-2487). NOT RUN.
+  - given: a duct whose two ends both say In, with a branch between them
+    expect: its id in `noDirection`, no arrow, and a finding that both ends say the same
+  - given: a duct where one end says In and its branches take out more than comes in there
+    expect: its id in `noDirection`, no arrow, and a finding that one end only is known
+  - given: a duct with no flow, one end saying In
+    expect: its id in `noDirection` and no arrow
+  # VERSION 3 (row 5b-2486). NOT RUN.
+  - given: an arrow type never used in the project, and elements that are all walls
+    expect: >
+      placed 0, the walls in `noDirection`, and 0 modified - the type is not
+      activated. The same type on a duct with flow is placed as before
   # VERSION 2 (2026-12-21). NOT RUN.
   - given: one run 5000 mm long and one 300 mm long, spacing 2000 mm
     expect: >

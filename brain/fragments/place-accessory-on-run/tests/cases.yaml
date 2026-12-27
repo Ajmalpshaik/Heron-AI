@@ -91,6 +91,12 @@ positive:
       uninsulated duct (unchanged from version 4)
 
 negative:
+  # VERSION 7 (row 5b-2486). NOT RUN.
+  - given: a loaded accessory type never used in the project, and a run with a tap on it
+    expect: >
+      the run refused, `placed` empty, and 0 modified - the type is not activated.
+      The same type on a plain run is placed and joined as before
+
   - given: a fitting or an air terminal in the set
     expect: >
       THE D-30 NEGATIVE, the one a batch can judge: its id in `notARun`,

@@ -17,7 +17,40 @@ positive:
   - given: spaces in a plan, some with space tags; areas in an area plan, some with area tags
     expect: the tagged ones in alreadyTagged, the rest handed on, as for rooms
 
+  # VERSION 4 (row 5b-2543). RAN on Revit 2024, 2026-12-28 - Group UR, UR19.
+  - given: version 4 - ducts tagged in the plan, Duct Tags then turned off in it
+    expect: >
+      still in alreadyTagged, hiddenTags counts them and a finding says the view
+      does not show those tags. Version 3 gave them back as untagged
+
+  # VERSION 3 (row 5b-2501). RUN on Revit 2024, 2026-12-27, a scratch copy of
+  # Autodesk's HVAC sample: 1,063 ducts, 118 untagged, 73 tagged, 872 not shown,
+  # and the plan lists 191 - NEEDS-CHECKING Group UR, UR1.
+  - given: >
+      all 1,055 ducts of a model, asked about one floor's plan that shows 152 of
+      them, 39 tagged
+    expect: >
+      elements is the 113 the plan shows without a tag, alreadyTagged 39,
+      notShown 903, and one finding with the three numbers. Version 2 gave 1,016
+      as untagged, ducts of every other floor among them
+  - given: version 3 - the rooms of the plan's own level, with no room tag, and rooms of another level
+    expect: >
+      the first in elements, the second only in notShown - unless its height
+      reaches the plan, which then shows it and counts it (three spaces on one
+      plan, Revit 2024, 2026-12-27)
+
 negative:
+  - given: >
+      version 4 - all spaces, and all rooms, asked about a plan with their
+      category turned off, some of them on the plan's own level
+    expect: >
+      elements empty, every one in notShown, and a finding "Turned off in ...:
+      Spaces". RAN on Revit 2024, 2026-12-28: 18 spaces without a tag and 49 not
+      shown with it on, 0 and 67 with it off; 32 rooms, then 0
+  - given: version 3 - ducts that are all on another floor, asked about this plan
+    expect: >
+      elements empty, notShown is all of them, and the finding says 0 shown
+      without a tag. TAG_ELEMENTS_IN_VIEW is then handed nothing
   - given: 6 rooms in a floor plan with NO room tag, the room tags shown only in another plan
     expect: >
       all 6 come back untagged - a room tag in another view does not tag the

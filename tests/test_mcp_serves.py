@@ -3687,8 +3687,8 @@ async def exercise_says_what_happened(module):
     2026-12-26 and each asked of the served tool against a stand-in Revit:
 
       - a value typed for an input the capability fills from an earlier step
-        is said to be IGNORED, with the way that works - on a result and on a
-        refusal, at each of the three doors (#2159);
+        is REFUSED with nothing sent, with the way that works, at each of the
+        three doors (#2159 named it beside the result; row 5b-2465 refuses);
       - a request whose Revit has closed is never "ask again in a minute"
         (#2153) - and one whose Revit is running, or cannot be told, still is;
       - "Freed" says what stays kept, and for how long (#2182);
@@ -3749,22 +3749,53 @@ async def exercise_says_what_happened(module):
                                  "message": "'elements' was never supplied."}, "a refusal")):
                 module.pinned.forget()
                 revit.reply = reply
+                revit.asked[:] = []
                 said = await call(tool, dict(extra, capability=capability,
                                              values="elements=101\n" + more))
-                check("IGNORED: what you typed for 'elements'" in said
+                check("What was typed for 'elements' cannot be read" in said and not revit.asked
+                      and "\noutcome: REFUSED" in said
                       and "expect_from" in said and "FILTER_ELEMENTS_BY_ID" in said,
-                      "%s %s: %s says the typed value was not read, and the way that works - %r"
-                      % (tool, capability, how, said[-160:]))
+                      "%s %s: where %s waits, the typed value is refused, nothing is sent, and "
+                      "the way that works is said - %r" % (tool, capability, how, said[-160:]))
             module.pinned.forget()
             revit.reply = good
             said = await call(tool, dict(extra, capability=capability, values=more))
             check("IGNORED" not in said, "and with none typed it says nothing of it")
+            for word in ("selected", "Selection"):
+                module.pinned.forget()
+                revit.asked[:] = []
+                said = await call(tool, dict(extra, capability=capability,
+                                             values="elements=%s\n%s" % (word, more)))
+                check(revit.asked and "cannot be read" not in said and "IGNORED" not in said,
+                      "and elements=%s is the selection, which is what it uses" % word)
+            revit.asked[:] = []
+            said = await call(tool, dict(extra, capability=capability, expect_from="x",
+                                         values="elements=selected\n" + more))
+            check(not revit.asked and "\noutcome: REFUSED" in said,
+                  "but not beside an earlier step that is named - the two disagree")
+
+        # A NAME THE CARD DOES NOT HAVE, ON A CHANGE (row 5b-2465). A read still
+        # answers and names it ("IGNORED: 'noSuchValue'", above).
+        for extra in ({}, {"dry_run": True}):
+            module.pinned.forget()
+            revit.asked[:] = []
+            said = await call("revit_change", dict(
+                extra, capability="DUPLICATE_VIEWS", values="duplicateOption=duplicate\nveiw=L2"))
+            check(not revit.asked and "\noutcome: REFUSED" in said and "'veiw'" in said
+                  and "duplicateOption" in said,
+                  "a change%s with a name it does not take is refused, naming what it takes"
+                  % (" tried" if extra else ""))
 
         # THE ADVICE FOLLOWS HOW IT ENDED (review of PR #2236). "Run this again"
         # after a kept change is a second change on top of the first, and after
         # an unknown or a running one it may be.
         print()
         print("  and what it advises is right for how the run ended")
+        # THE ADVICE STANDS BEHIND THE REFUSAL ABOVE and no call reaches it now,
+        # so the refusal is stood aside here: if one ever does, it still has to
+        # be right.
+        behind = module.chain_fit.typed_refusal
+        module.chain_fit.typed_refusal = lambda *_a, **_k: None
         kept = dict(good, verdictKind="kept", rolledBack=False, applied=True, kept=True,
                     bound="elements from the selection (1)", verdict="KEPT.",
                     changes={"events": 1, "unreadable": 0, "witnessed": True, "total": 1})
@@ -3845,6 +3876,7 @@ async def exercise_says_what_happened(module):
                 check("\noutcome: OUTCOME UNKNOWN" in said,
                       "and its outcome line is the one the note agrees with")
         revit.reply = good
+        module.chain_fit.typed_refusal = behind
 
         # THE LINE A KEPT EXPORT ENDS ON, and what its save says of Ctrl+Z.
         module.pinned.forget()

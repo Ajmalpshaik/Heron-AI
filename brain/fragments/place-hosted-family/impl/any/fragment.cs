@@ -353,12 +353,6 @@ else if (!inWall && sillAsked.HasValue)
 }
 else if (inWall)
 {
-    if (!symbol.IsActive)
-    {
-        symbol.Activate();
-        doc.Regenerate();
-    }
-
     var isDoor = symbol.Category.Id == new ElementId(BuiltInCategory.OST_Doors);
     var isWindow = symbol.Category.Id == new ElementId(BuiltInCategory.OST_Windows);
 
@@ -601,6 +595,10 @@ else if (inWall)
         }
         else
         {
+            // VERSION 7 (2026-12-27, row 5b-2486): the type is made ready here, once
+            // a point is found that takes one. Version 6 did it first of all, so a
+            // call that placed nothing still changed the project.
+            if (!symbol.IsActive) { symbol.Activate(); doc.Regenerate(); }
             try
             {
                 made = doc.Create.NewFamilyInstance(onLine, symbol, host, level,
@@ -916,12 +914,6 @@ else if (inWall)
 else
 {
     // ---- IN A FLOOR, A CEILING OR A ROOF ---------------------------------
-    if (!symbol.IsActive)
-    {
-        symbol.Activate();
-        doc.Regenerate();
-    }
-
     var kindWord = hostKind == FamilyHostingBehavior.Roof ? "roof"
         : hostKind == FamilyHostingBehavior.Floor ? "floor" : "ceiling";
     var ceiling = hostKind == FamilyHostingBehavior.Ceiling;
@@ -1112,6 +1104,8 @@ else
             // once, and the reply says how many went that way.
             var hostLevel = doc.GetElement(host.LevelId) as Level;
             string refusedHere = null;
+            // VERSION 7 (row 5b-2486): as in a wall, above.
+            if (!symbol.IsActive) { symbol.Activate(); doc.Regenerate(); }
             try
             {
                 made = doc.Create.NewFamilyInstance(spot, symbol, host, hostLevel ?? level,

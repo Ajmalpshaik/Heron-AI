@@ -13,7 +13,13 @@ capability: PLACE_ADAPTIVE_COMPONENTS
 # half-way - made, then a point it would not take - is rolled back alone. It
 # used to stay in the model, in no count and with no id. The line names the
 # group and gives Revit's own reason.
-version: 2
+# Version 3 (2026-12-27, row 5b-2484) changed impl/: a call that places nothing
+# changes nothing and says so in `refused` - the point count is read off the
+# family, with no trial instance, and the type is activated only when a group is
+# left to place. A group whose points are all in one place is left out by name;
+# two points in one place is said. Run on Revit 2024 the same day (Group UO, UO5);
+# not a proof.
+version: 3
 source: OFFICIAL
 risk: MODIFY
 
@@ -26,8 +32,8 @@ risk: MODIFY
 # instance in placement order; or from the nodes of a divided path (runs of
 # as many nodes as the family has points, each starting where the last
 # ended) or a divided surface (a four-point family fills each cell, a
-# one-point family each node). The number of placement points is read from a
-# trial instance that is deleted at once. Points are SET, not hosted: an
+# one-point family each node). The number of placement points is read off the
+# family (version 3). Points are SET, not hosted: an
 # instance does not follow a divided element changed later, and the report
 # says so.
 #
@@ -79,14 +85,20 @@ contract:
       # ONE STRING, groups left and points that read back elsewhere (D-52).
       role: accounting
       type: string
+    - name: refused
+      # VERSION 3. Why nothing was placed at all, in plain words. Empty when any
+      # instance was made, so it is never a thing it found (D-52).
+      role: accounting
+      type: string
     - name: findings
       type: IList<string>
 
 proof-held: >
   the proof below is version 1's and is kept as the record. Version 2 moved the
-  C#: an instance Revit refuses half-way is rolled back alone. It is DRAFT until
-  version 1's cases and the refused one in tests/cases.yaml are run in Revit on
-  version 2 (row 5b-2341, D-30).
+  C#: an instance Revit refuses half-way is rolled back alone. Version 3 moved it
+  again: nothing is changed when nothing is placed, and a group of no size is
+  left out. It is DRAFT until version 1's cases and the ones marked NOT RUN in
+  tests/cases.yaml are run in Revit on version 3 (rows 5b-2341 and 5b-2484, D-30).
 
 proof:
   date: '2026-11-02'
@@ -125,6 +137,7 @@ compatibility-note: >
   One implementation for every release.
   AdaptiveComponentInstanceUtils.CreateAdaptiveComponentInstance,
   GetInstancePlacementPointElementRefIds and IsAdaptiveFamilySymbol,
+  AdaptiveComponentFamilyUtils.GetNumberOfPlacementPoints,
   ReferencePoint.Position, DividedSurface.GetGridNodeReference,
   NumberOfUGridlines and NumberOfVGridlines, GridNode and DividedPath are
   present 2020 through 2027 - read off RevitAPI.xml in the Nice3point

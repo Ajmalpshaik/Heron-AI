@@ -14,7 +14,32 @@ capability: PLACE_FLOW_ARROWS
 # by run, in `notPlaced` (new); and the direction is read between the run's two
 # ends, never towards a branch off its side. Found reading the code, NOT RUN in
 # Revit.
-version: 2
+# VERSION 3 (2026-12-27, row 5b-2486): the arrow type is activated only when a
+# run is found that takes an arrow, so a call that places none changes nothing,
+# and `findings` (new) says why an element took none. Run on Revit 2024 the same
+# day (Group UO, UO7); not a proof.
+# VERSION 4 (2026-12-27, row 5b-2487): a run where ONE end carries a flow and says
+# In or Out takes its arrows, though the other end is open or says nothing;
+# version 3 wanted both. Branches off its side must not take more than came in.
+# Both ends saying In, or both Out, is its own finding. Run on Revit 2024 the
+# same day (Group UO, UO7); not a proof.
+# VERSION 5 (2026-12-27, row 5b-2489): NEVER DOUBLED. An arrow of the same type
+# already at the point in this view is left and counted in `alreadyThere` (new);
+# one that points against the flow is left and named in `pointsAgainst` (new).
+# Version 4 laid a second arrow on the first without a word. Run on Revit 2024
+# the same day (Group UO, UO7); not a proof.
+# VERSION 6 (2026-12-27, row 5b-2489): every arrow at a point is looked at, so one
+# that points against the flow is named though a right one lies on it, and the
+# points that hold more than one are counted, the repeats named in `doubled`
+# (new). Run on Revit 2024 the same day (Group UO, UO7); not a proof.
+# VERSION 7 (2026-12-27, row 5b-2490): ONLY WHAT THE VIEW SHOWS. Version 6 given
+# the ducts of a whole building laid the arrows of every level in the one plan. A
+# run the view does not show is left out and named in `notShown` (new); none
+# shown is refused. Two runs one above the other share one arrow, and the places
+# that hold more than one are counted as places. Run on Revit 2024 the same day
+# (Group UO, UO7); not a proof. A section and the arrow of version 4's rule
+# checked against the system: NOT RUN.
+version: 7
 source: OFFICIAL
 risk: MODIFY
 
@@ -28,6 +53,8 @@ purpose: >
   and the arrow points from the first toward the second. Drawing along the
   curve instead puts half the arrows on a drawing backwards, with nothing to
   warn anybody, and a backwards arrow on an issued drawing is read as fact.
+  One end that knows, and carries a flow, is enough: what comes in at one end
+  goes out at the other.
 
   **A RUN WHOSE CONNECTORS DO NOT SAY IS LEFT ALONE.** Plenty of ductwork is
   modelled without a system, and its connectors carry no direction at all.
@@ -40,7 +67,9 @@ purpose: >
 
   **THE ARROWS ARE ANNOTATION AND LIVE IN ONE VIEW.** They do not appear in any
   other view, which is correct and is what somebody notices as absence. Place
-  them per view being issued.
+  them per view being issued. Only a run that view shows takes one - and shown is
+  Revit's word: in an elevation it lists a duct that stands behind a wall too, so
+  an arrow can lie where the reader sees no duct. Look at an elevation after.
 
   **THE SYMBOL MUST ALREADY BE IN THE PROJECT AND MUST BE ACTIVATED.** This
   loads nothing - the arrow family is a drawing-office standard, not something
@@ -73,6 +102,27 @@ contract:
     - name: placed
       role: result
       type: int
+    - name: alreadyThere
+      # VERSION 5. How many arrows of this type already stood at the point, the
+      # same way, and were left as they were. Never an arrow it placed (D-52).
+      role: accounting
+      type: int
+    - name: pointsAgainst
+      # VERSION 5. Arrows of this type already at the point that point against
+      # the flow as it is now. Left as they were, for the modeller to judge.
+      role: accounting
+      type: IList<ElementId>
+    - name: doubled
+      # VERSION 6. Arrows of this type that only repeat another at the same
+      # point, pointing the same way. Left as they were, for the modeller to
+      # delete.
+      role: accounting
+      type: IList<ElementId>
+    - name: notShown
+      # VERSION 7. Runs given that this view does not show - another level, cut
+      # away, hidden - so they take no arrow in it.
+      role: accounting
+      type: IList<ElementId>
     - name: noDirection
       # Runs whose connectors carry no direction, so they are *LEFT ALONE*.
       # Plenty of ductwork is modelled without a system. Never an arrow it
@@ -97,6 +147,12 @@ contract:
       # "did this come back empty" (D-52).
       role: accounting
       type: string
+    - name: findings
+      # VERSION 3. One sentence for each kind of element that took no arrow -
+      # not a run, no flow direction, both ends the same way (VERSION 4), one end
+      # only (VERSION 4), straight at the reader - and what to do.
+      role: accounting
+      type: IList<string>
 
 revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
 runtime: [net472, net48, net8.0-windows, net10.0-windows]

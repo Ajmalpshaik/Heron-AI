@@ -39,6 +39,11 @@ positive:
     expect: S1 given a symbol, S2 in otherLevel - nothing drawn for a floor of Level 2
 
 negative:
+  # VERSION 2 (row 5b-2486). NOT RUN.
+  - given: a symbol type never used in the project, and floors that are not structural
+    expect: >
+      placed 0, the floors in `notStructural`, and 0 modified - the type is not
+      activated. The same type on a structural floor is placed as before
   - given: >
       the walls of Level 1 instead - FILTER_ELEMENTS_BY_CATEGORY with Walls - with
       the same plan and the same symbol type

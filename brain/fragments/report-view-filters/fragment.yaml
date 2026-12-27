@@ -66,7 +66,15 @@ capability: REPORT_VIEW_FILTERS
 # read too. When views were named and not one was found, `refused` says so and
 # nothing else comes back - version 8 answered with the project's unused filters
 # beside it, so the outcome said ANSWERED. DRAFT until it is run.
-version: 9
+#
+# VERSION 10 (2026-12-27, issue #2195): every view ("*") in brief does not count
+# what each filter catches - "catches not counted (brief)" - because Revit works a
+# view out the first time it is asked what it draws, and that was 17.9 seconds on
+# a sample model of 30 views. A view asked for by name is counted as before. All
+# counting stops 20 seconds into an answer, and a finding says which views are
+# left uncounted. Run on Revit 2024 the same day, 1.9 seconds (Group UO, UO9); not
+# a proof.
+version: 10
 source: OFFICIAL
 risk: READ
 
@@ -232,7 +240,9 @@ proof-held: >
   DRAFT until a filter with Visibility off and no colour, and one with Visibility
   on and no colour, are each read in Revit - issue #2160 (D-30). Version 9 reads
   several views separated by commas and refuses when none of them is found -
-  DRAFT until both are read in Revit - issue #2170.
+  DRAFT until both are read in Revit - issue #2170. Version 10 does not count
+  what a filter catches for every view in brief, nor past 20 seconds - DRAFT
+  until both are read in Revit - issue #2195.
 
 proof:
   date: '2026-11-26'

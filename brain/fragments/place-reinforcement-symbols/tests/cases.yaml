@@ -35,7 +35,21 @@ positive:
   - given: the first call again, after the first run was KEPT
     expect: placed 0, PR1 in alreadyHere - no second symbol stacked
 
+  # VERSION 3 (row 5b-2544). NOT RUN.
+  - given: AR1 of Level 1 and an area reinforcement of Level 2, view "Level 1"
+    expect: one symbol on AR1, the other in notShown and named in report
+
 negative:
+  # VERSION 3 (row 5b-2544). NOT RUN.
+  - given: only the area reinforcement of Level 2, view "Level 1"
+    expect: >
+      placed 0, REFUSED, "None of the 1 reinforcement host(s) given is shown in
+      "Level 1" ...". Version 2 placed a symbol nobody could see
+  # VERSION 2 (row 5b-2486). NOT RUN.
+  - given: a symbol type never used in the project, and only walls selected
+    expect: >
+      placed 0, the walls in `notReinforcement`, and 0 modified. The same type on
+      an area reinforcement is placed as before
   - given: >
       the walls of Level 1 instead - FILTER_ELEMENTS_BY_CATEGORY with Walls -
       with the same view

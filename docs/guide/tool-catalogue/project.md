@@ -1238,7 +1238,7 @@ Changes Structure > Reinforcement Settings for the whole model: whether hooks an
 | **Kind** | Changes project-wide settings (`ADMIN`) |
 | **Reached by** | asking in a Claude chat |
 | **You say** | **settings** - text |
-| **You get** | before, after, changed, findings |
+| **You get** | changed, findings |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | 2020 |
 | **Capability** | `SET_REINFORCEMENT_SETTINGS` |
@@ -1267,7 +1267,7 @@ Changes Manage > Structural Settings, Symbolic Representation and Boundary Condi
 | **Kind** | Changes project-wide settings (`ADMIN`) |
 | **Reached by** | asking in a Claude chat |
 | **You say** | **settings** - text |
-| **You get** | before, after, changed, findings |
+| **You get** | changed, findings |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | 2020 |
 | **Capability** | `SET_STRUCTURAL_SETTINGS` |

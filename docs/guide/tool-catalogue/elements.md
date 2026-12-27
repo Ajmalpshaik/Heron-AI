@@ -715,7 +715,7 @@ Other ways to ask: *"add a foundation slab on Level 0 from these corners"* · *"
 
 ### Create from room boundaries
 
-**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 3's and is kept as the record. Version 4 builds one floor or ceiling for a room given twice, so its C# moved. It is DRAFT until a room given twice and a wall finish are run in Revit (D-30).
+**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 3's and is kept as the record. Version 4 builds one floor or ceiling for a room given twice, and version 5 none where one already is, so its C# moved. It is DRAFT until a room given twice, a second call and a wall finish are run in Revit (D-30).
 
 **What it does:** put a ceiling or a floor in every room, the shape of the room, or line its walls with a finish.
 
@@ -726,7 +726,7 @@ Builds new floors, ceilings or wall finishes room by room, each one the shape of
 | **Kind** | Changes the model (`MODIFY`) |
 | **Reached by** | asking in a Claude chat |
 | **Works on** | what is selected in Revit: elements |
-| **You say** | **host type** - by name, as Revit writes it<br>**height above level** - a number - digits only - 250 or 250.5, not 250mm<br>**base offset** - a number - digits only - 250 or 250.5, not 250mm; optional, left out means *0*<br>**rooms** - text; optional, left out means *all*<br>**join to host** - yes or no - true or false; optional |
+| **You say** | **host type** - by name, as Revit writes it<br>**height above level** - a number - digits only - 250 or 250.5, not 250mm<br>**base offset** - a number - digits only - 250 or 250.5, not 250mm; optional, left out means *0*<br>**rooms** - text; optional, left out means *all*<br>**join to host** - yes or no - true or false; optional<br>**even if there** - yes or no - true or false; optional |
 | **You get** | created, with holes, finish walls |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | none |
@@ -2367,7 +2367,7 @@ Other ways to ask: *"make free form rebar from these model lines"* · *"put free
 
 ### Place hosted family
 
-**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 5's and is kept as the record. Version 6 says when the wall at a point is curved, so its C# moved. It is DRAFT until a door in a straight wall and one asked for in a curved wall are run in Revit - issue #2172 (D-30).
+**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 5's and is kept as the record. Version 6 says when the wall at a point is curved, and version 7 activates the type later, so its C# moved. It is DRAFT until a type never used before is placed once and refused once - row 5b-2486 - and until a door in a straight wall and one asked for in a curved wall are run in Revit - issue #2172 (D-30).
 
 **What it does:** place doors and windows into walls, skylights and vents into roofs, drains into floors and fittings into ceilings - a hosted family into its host at the points given.
 
@@ -2398,17 +2398,17 @@ Other ways to ask: *"place windows in this wall"* · *"add a door here"*
 
 ### Place line based family
 
-**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 1's and is kept as the record. Version 2 says why a line took no family, so its C# moved. It is DRAFT until one placed and one refused are run in Revit (D-30).
+**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 1's and is kept as the record. Version 2 says why a line took no family, and version 3 places the two line-based kinds that are not structural, so its C# moved. It is DRAFT until the cases marked NOT RUN in tests/cases.yaml are run in Revit (D-30).
 
 **What it does:** put a beam or a brace along each of these lines.
 
-Places a line-based family along each curve given - a beam, a brace, anything whose family is driven by a LINE rather than by a point. **EVERY OTHER PLACEMENT IN THIS LIBRARY IS POINT-BASED, AND THAT IS THE WHOLE REASON THIS EXISTS.** `PLACE_FAMILY_INSTANCES` takes `IList<XYZ>`, which is right for diffusers, sprinklers and detectors and cannot express a beam at all: a beam has a start and an end, and the family is driven by the line between them. Measured 2026-09-18 against the whole library - not one fragment called the curve overload, so braces and every curve-driven loadable family were unreachable. **THE STRUCTURAL TYPE IS ASKED FOR AND NEVER ASSUMED.** A beam and a brace are the same call with a different `StructuralType`, and Revit's analytical behaviour, the schedules and the load take-off all follow it. Guessing it is how a brace lands in the model as a beam and nothing says so. **THE SYMBOL IS ACTIVATED FIRST.** An unactivated type places nothing and reports no error - the same trap `PLACE_FAMILY_INSTANCES` exists to close. ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16), so a run of twelve beams is one undo entry rather than twelve.
+Places a line-based family along each curve given - a beam, a brace, a line-based model family on a level, or a line-based detail item in a view - anything whose family is driven by a LINE rather than by a point. **EVERY OTHER PLACEMENT IN THIS LIBRARY IS POINT-BASED, AND THAT IS THE WHOLE REASON THIS EXISTS.** `PLACE_FAMILY_INSTANCES` takes `IList<XYZ>`, which is right for diffusers, sprinklers and detectors and cannot express a beam at all: a beam has a start and an end, and the family is driven by the line between them. Measured 2026-09-18 against the whole library - not one fragment called the curve overload, so braces and every curve-driven loadable family were unreachable. **THE STRUCTURAL TYPE IS ASKED FOR AND NEVER ASSUMED.** A beam and a brace are the same call with a different `StructuralType`, and Revit's analytical behaviour, the schedules and the load take-off all follow it. Guessing it is how a brace lands in the model as a beam and nothing says so. **THE SYMBOL IS ACTIVATED FIRST.** An unactivated type places nothing and reports no error - the same trap `PLACE_FAMILY_INSTANCES` exists to close. ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16), so a run of twelve beams is one undo entry rather than twelve.
 
 | | |
 |---|---|
 | **Kind** | Changes the model (`MODIFY`) |
 | **Reached by** | asking in a Claude chat |
-| **You say** | **symbol** - by name, as Revit writes it<br>**curves** - MILLIMETRES, two points per curve with a SEMICOLON between - "0,0,0; 5000,0,0" - and one curve separated from the next by a PIPE. Every one is a straight line; an arc cannot be written<br>**level** - a level, by name - resolved BY NAME in Revit; a name matching twice is refused<br>**structural type** - text |
+| **You say** | **symbol** - by name, as Revit writes it<br>**curves** - MILLIMETRES, two points per curve with a SEMICOLON between - "0,0,0; 5000,0,0" - and one curve separated from the next by a PIPE. Every one is a straight line; an arc cannot be written<br>**level** - a level, by name - resolved BY NAME in Revit; a name matching twice is refused; optional<br>**structural type** - text; optional<br>**view** - a view, by name - resolved BY NAME in Revit; a name matching twice is refused; optional |
 | **You get** | placed, findings |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | none |

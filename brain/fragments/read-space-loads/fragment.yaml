@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-RM-028
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,9 +9,17 @@ semantic-identity: "the heating and cooling load and the airflow on these spaces
 kind: filter
 domain: revit.mep
 capability: READ_SPACE_LOADS
-version: 4
+version: 5
 source: OFFICIAL
 risk: READ
+
+# VERSION 5 (2026-12-27, row 5b-2503) - WHY A SPACE HAS NO LOAD. All 67 spaces of
+# Revit 2024's HVAC sample were told that areas and volumes were off or the
+# space unbounded, when volumes were on and every space had one: Heating and
+# Cooling Loads had never been calculated. The setting and the space's volume
+# are now read, the one reason is given, and spaces that share it share one
+# sentence with the count. Every figure read is version 4's. The C# moved, so
+# DRAFT until NEEDS-CHECKING Group UR is run (D-30).
 
 # VERSION 3 (2026-11-11) - EACH LOAD FIGURE IS READ ON ITS OWN, and back to
 # DRAFT. Version 2 was PROVEN on 2026-11-02 (the proof block below, kept as
@@ -54,7 +62,8 @@ purpose: >
 
   **A zero is not an answer, it is a question.** A space with no load usually
   means the analysis has never been run, or the space is unbounded and has no
-  volume to load. Reporting `0 W` as a result would put a real number-shaped
+  volume to load - the model is asked which, and the answer says only that.
+  Reporting `0 W` as a result would put a real number-shaped
   answer in front of somebody sizing equipment from it.
 
   **Typed, calculated and actual airflow, apart (version 2, 2026-11-01).**
@@ -158,6 +167,11 @@ contract:
       role: result
       type: IList<ElementId>
 
+proof-held: >
+  version 4's proof below no longer matches the code: version 5 (row 5b-2503)
+  changed what is said of a space with no load, and nothing that is read as a
+  load. Version 5 is owed NEEDS-CHECKING Group UR before it is signed and
+  promoted.
 proof:
   date: '2026-11-14'
   by: Ajmal PS

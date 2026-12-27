@@ -195,11 +195,6 @@ Func<Parameter, string> rawValue = p =>
 double along = positionAlong;
 if (along <= 0 || along >= 1) along = 0.5;
 
-if (accessorySymbol != null && !accessorySymbol.IsActive)
-{
-    try { accessorySymbol.Activate(); doc.Regenerate(); } catch { }
-}
-
 Func<Element, List<Connector>> freeConnectorsOf = element =>
 {
     var free = new List<Connector>();
@@ -261,6 +256,11 @@ Action<XYZ> tryPlacing = at =>
     catch { return; }
     try
     {
+        // VERSION 7 (2026-12-27, row 5b-2486): the type is made ready inside the
+        // trial, and taken back with it - and again inside the step that places
+        // the accessory. Until version 6 it was done first of all, so a call that
+        // refused every run still changed the project.
+        if (!accessorySymbol.IsActive) { accessorySymbol.Activate(); doc.Regenerate(); }
         var sample = doc.Create.NewFamilyInstance(at, accessorySymbol, StructuralType.NonStructural);
         if (sample == null) trialRefused = "Revit returned nothing";
         else
@@ -434,6 +434,9 @@ foreach (var element in elements)
             leftSevered.Add(runId);
             continue;
         }
+
+        // Outside the catch, so a model Revit cannot work out again stops the call.
+        if (!accessorySymbol.IsActive) { accessorySymbol.Activate(); doc.Regenerate(); }
 
         FamilyInstance accessory = null;
         try

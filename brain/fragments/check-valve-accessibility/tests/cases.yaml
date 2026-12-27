@@ -14,6 +14,17 @@ positive:
       ANOTHER run crossing its envelope
     expect: ROOM BLOCKED, naming that pipe and its insulation
 
+  # VERSION 4 (row 5b-2512). RAN on Revit 2024, 2026-12-27, with 10, 30 and 100
+  # (1.8 s); all 126 at once and a model with ceilings NOT RUN - NEEDS-CHECKING
+  # Group UR, UR16.
+  - given: >
+      VERSION 4 - 126 pipe accessories of an 18,000 element model, envelope 300,
+      maxReachHeight 1800, no links; and 10 and 30 of the same with version 3
+    expect: >
+      an answer for all 126 inside the limit, and for the 10 and the 30 every
+      line of `findings` the same as version 3's, the six named and the "and N
+      more" included
+
   - given: a damper with a cable tray running 100 mm from its handle
     expect: ROOM BLOCKED, naming the tray
 
