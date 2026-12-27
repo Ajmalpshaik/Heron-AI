@@ -1626,6 +1626,8 @@ namespace Heron.Revit.Addin
                 case "document_not_in_front": return "Bring that model to the front first";
                 case "read_only":       return "That model is read-only";
                 case "nothing_to_move": return "Nothing to move";
+                case "nothing_to_show": return "Nothing there to select";
+                case "not_in_open_view": return "Selected - no open view seems to show it";
                 case "no_such_view":
                 case "ambiguous_view":  return "No single view by that name";
                 case "picture_too_large": return "The picture was too large to send";

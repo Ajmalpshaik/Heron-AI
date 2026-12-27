@@ -617,10 +617,16 @@ _KNOWN = {
     # make one of those two answers wrong.
 
     # D-163: the Activity pane's Select or Zoom found none of a change's
-    # elements in the model now - deleted or undone since. Nothing selected.
+    # elements in the model now - deleted or undone since - or, since row
+    # 5b-2401, none a person could pick by hand. Nothing selected.
     "nothing_to_show":   (REFUSED, FIX_FIRST,
-                          "none of the change's elements is in the model now, so nothing was "
-                          "selected"),
+                          "none of the change's elements is in the model now and can be picked "
+                          "by hand, so nothing was selected"),
+    # Row 5b-2401: they were selected, and Revit asked to search the closed
+    # views instead of zooming. Heron opens no view by itself.
+    "not_in_open_view":  (REFUSED, FIX_FIRST,
+                          "the elements were selected and not zoomed to, because no open view "
+                          "seems to show them"),
 
     # D-162, THE CLIENT'S OWN: the pipe was served by a process that is not the
     # Revit the session names, so nothing - the token included - was sent.
