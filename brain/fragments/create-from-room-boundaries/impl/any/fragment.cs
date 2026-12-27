@@ -1,7 +1,8 @@
 // NOT STANDALONE. Assumes `doc`, `elements`, `hostType`, `heightAboveLevel`,
-// `baseOffset`, `rooms` and `joinToHost` are in scope, and leaves `created`,
-// `withHoles`, `unenclosed`, `refused`, `finishWalls`, `finishSummary`,
-// `skippedEdges`, `skippedSummary` and `notJoined` behind.
+// `baseOffset`, `rooms`, `joinToHost` and `evenIfThere` are in scope, and
+// leaves `created`, `alreadyThere`, `withHoles`, `unenclosed`, `refused`,
+// `finishWalls`, `finishSummary`, `skippedEdges`, `skippedSummary` and
+// `notJoined` behind.
 //
 // VERSION 3 (2026-11-20, WN-1 of issue #1005) - before Revit 2022 a floor is
 // made from one loop, so a room with a hole is refused BEFORE anything is built;
@@ -102,6 +103,7 @@ heightAboveLevel = heightAboveLevel / MillimetresPerFoot;
 baseOffset = baseOffset / MillimetresPerFoot;
 
 var created = new Dictionary<ElementId, ElementId>();
+var alreadyThere = new Dictionary<ElementId, ElementId>();
 var withHoles = new List<ElementId>();
 var unenclosed = new List<ElementId>();
 var refused = new List<string>();
@@ -916,6 +918,99 @@ else
     // finishes already did; version 3 laid a second floor on the first.
     var seen = new HashSet<ElementId>();
 
+    // VERSION 5 (2026-12-27, row 5b-2461) - A SECOND CALL DOES NOT LAY A SECOND
+    // FLOOR ON THE FIRST. A floor or ceiling of the same type, on the room's
+    // level, at the height this call builds at, that covers half the room or more
+    // is named and the room gets none, unless `evenIfThere` is asked. One that
+    // covers less is said and the room is built. Listed before anything is built,
+    // so two rooms of one call are never held against each other. Not looked at:
+    // one that is demolished, one in another design option, one in a link.
+    var overPart = new List<string>();
+    var standingOfType = new List<Element>();
+    if (!evenIfThere)
+    {
+        var inOption = DesignOption.GetActiveDesignOptionId(doc);
+        foreach (var other in new FilteredElementCollector(doc)
+            .OfClass(wantCeiling ? typeof(Ceiling) : typeof(Floor)).WhereElementIsNotElementType())
+        {
+            if (!other.GetTypeId().Equals(hostType.Id)) continue;
+            if (!other.DemolishedPhaseId.Equals(ElementId.InvalidElementId)) continue;
+            if (other.DesignOption != null && !other.DesignOption.Id.Equals(inOption)) continue;
+            standingOfType.Add(other);
+        }
+    }
+
+    // Those on the room's level at the height this call builds at.
+    Func<SpatialElement, List<Element>> standingAt = given =>
+    {
+        var there = new List<Element>();
+        ElementId onLevel = null;
+        try { if (given.Level != null) onLevel = given.Level.Id; } catch { }
+        if (onLevel == null) return there;
+        foreach (var other in standingOfType)
+        {
+            if (!other.LevelId.Equals(onLevel)) continue;
+            var height = other.get_Parameter(wantCeiling ? BuiltInParameter.CEILING_HEIGHTABOVELEVEL_PARAM
+                                                         : BuiltInParameter.FLOOR_HEIGHTABOVELEVEL_PARAM);
+            if (height == null || Math.Abs(height.AsDouble() - (wantCeiling ? heightAboveLevel : 0)) > 1.0 / MillimetresPerFoot) continue;
+            there.Add(other);
+        }
+        return there;
+    };
+
+    // Points spread over the room, holes left out: at least about sixty in a
+    // rectangle, more where a thin or bent room catches few.
+    Func<IList<CurveLoop>, List<XYZ>> spotsIn = outline =>
+    {
+        var edges = outline.Select(l => l.SelectMany(c => { var t = c.Tessellate(); return t.Take(t.Count - 1); }).ToList()).ToList();
+        var all = edges.SelectMany(e => e).ToList();
+        double x0 = all.Min(p => p.X), x1 = all.Max(p => p.X), y0 = all.Min(p => p.Y), y1 = all.Max(p => p.Y);
+        var inRoom = new List<XYZ>();
+        foreach (var steps in new[] { 8, 24, 60 })
+        {
+            inRoom.Clear();
+            for (var ix = 0; ix < steps; ix++)
+                for (var iy = 0; iy < steps; iy++)
+                {
+                    var x = x0 + (x1 - x0) * (ix + 0.5) / steps;
+                    var y = y0 + (y1 - y0) * (iy + 0.5) / steps;
+                    var odd = false;
+                    foreach (var ring in edges)
+                        for (int i = 0, j = ring.Count - 1; i < ring.Count; j = i++)
+                            if ((ring[i].Y > y) != (ring[j].Y > y)
+                                && x < (ring[j].X - ring[i].X) * (y - ring[i].Y) / (ring[j].Y - ring[i].Y) + ring[i].X) odd = !odd;
+                    if (odd) inRoom.Add(new XYZ(x, y, 0));
+                }
+            if (inRoom.Count >= 20) break;
+        }
+        return inRoom;
+    };
+
+    // How much of those points lie on the floor or ceiling, 0 to 1: an upright
+    // line through each one meets it, or does not.
+    Func<Element, List<XYZ>, double> shareCovered = (other, spots) =>
+    {
+        var box = other.get_BoundingBox(null);
+        if (box == null || spots.Count == 0) return 0;
+        var faces = new List<Face>();
+        var geometry = other.get_Geometry(new Options());
+        if (geometry != null)
+            foreach (var solid in geometry.OfType<Solid>())
+                foreach (Face face in solid.Faces)
+                {
+                    var flat = face as PlanarFace;
+                    if (flat == null || Math.Abs(flat.FaceNormal.Z) > 0.01) faces.Add(face);
+                }
+        var on = 0;
+        foreach (var spot in spots)
+        {
+            if (spot.X < box.Min.X || spot.X > box.Max.X || spot.Y < box.Min.Y || spot.Y > box.Max.Y) continue;
+            var upright = Line.CreateBound(new XYZ(spot.X, spot.Y, box.Min.Z - 1), new XYZ(spot.X, spot.Y, box.Max.Z + 1));
+            if (faces.Any(f => f.Intersect(upright) == SetComparisonResult.Overlap)) on++;
+        }
+        return (double)on / spots.Count;
+    };
+
     foreach (var element in elements)
     {
         var room = element as SpatialElement;
@@ -980,6 +1075,31 @@ else
             continue;
         }
         if (curveLoops.Count == 0) { unenclosed.Add(room.Id); continue; }
+
+        // VERSION 5 (row 5b-2461): one of this type is already in this room.
+        if (!evenIfThere)
+        {
+            var spots = spotsIn(curveLoops);
+            Element standing = null;
+            var share = 0.0;
+            foreach (var other in standingAt(room))
+            {
+                var covered = shareCovered(other, spots);
+                if (covered > share) { share = covered; standing = other; }
+            }
+            if (standing != null && share >= 0.5)
+            {
+                alreadyThere[room.Id] = standing.Id;
+                refused.Add(labelOf(room) + ": " + (wantCeiling ? "ceiling" : "floor") + " id " + standing.Id.ToString() + " of '"
+                    + hostType.Name + "' is already there at the same height and covers "
+                    + (share > 0.995 ? "all" : (share * 100).ToString("0", invariant) + "%")
+                    + " of it, so no second one was built on it. Asked with evenIfThere true, it is built all the same.");
+                continue;
+            }
+            if (standing != null)
+                overPart.Add(labelOf(room) + " over " + (share * 100).ToString("0", invariant) + "% by id " + standing.Id.ToString());
+        }
+
         if (curveLoops.Count > 1) withHoles.Add(room.Id);
 
         // VERSION 3 (WN-1): BEFORE 2022 A FLOOR TAKES ONE LOOP, SO A ROOM WITH A
@@ -1061,6 +1181,9 @@ else
 
     if (filteredOut > 0)
         skippedSummary = "rooms given but not named in rooms: " + filteredOut.ToString(invariant);
+    if (overPart.Count > 0)
+        skippedSummary += (skippedSummary.Length > 0 ? "; " : "") + "built where one of this type already covers part of the room: "
+            + string.Join(", ", overPart);
 }
 
 // A word in `rooms` that named no room given is said, never dropped.

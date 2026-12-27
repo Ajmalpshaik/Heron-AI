@@ -52,7 +52,19 @@ positive:
       `refused` naming "hole 1 does not close" and NOTHING built for the room.
       A floor built over the column is the failure
 
+  - given: >
+      VERSION 5 - a room that has a floor of the type, and evenIfThere true
+    expect: a second floor built, as versions 1 to 4 did unasked. NOT RUN
+
 negative:
+  - given: >
+      VERSION 5 (row 5b-2461) - the same room and floor type, the call made twice
+    expect: >
+      the second call: outcome REFUSED with 0 modified, `created` empty, the room
+      and the first floor's id in `alreadyThere` and named in `refused`. The same
+      with a ceiling type and one heightAboveLevel; another height is built.
+      NOT RUN
+
   - given: a room wrapping around a SHAFT
     expect: >
       the shaft left open and the room's id in `withHoles`. A slab over the
