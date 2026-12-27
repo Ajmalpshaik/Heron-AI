@@ -29,10 +29,15 @@
 //
 // VERSION 4: A MISSING `saveFolder` IS MADE, and one that cannot be made is
 // refused naming it, before anything is opened (row 5b-2275).
+//
+// VERSION 5: A FILE OF THAT NAME ALREADY IN THE FOLDER IS NAMED when it is
+// replaced (row 5b-2336). It is replaced as before: whether it should be left
+// alone instead is the owner's to say (Q-130).
 
 var findings = new List<string>();
 var opened = false;
 var savedTo = "";
+var replaced = "";
 var activeAfter = "";
 var problem = "";
 
@@ -105,9 +110,17 @@ else
                 findings.Add(problem + " Name a folder that exists, or one on a drive that can be written to.");
             }
 
+            // VERSION 5 (row 5b-2336): LOOKED AT FIRST, SAID AFTER. The save below
+            // replaces whatever has this name, a copy somebody edited among it,
+            // so the folder is asked while the file is still theirs.
+            var path = "";
+            var stoodThere = false;
+
             Document familyDocument = null;
             if (folderReady)
             {
+                path = System.IO.Path.Combine(folder, wanted + ".rfa");
+                stoodThere = System.IO.File.Exists(path);
                 try { familyDocument = doc.EditFamily(family); }
                 catch (Exception error)
                 {
@@ -119,7 +132,6 @@ else
 
             if (familyDocument != null)
             {
-                var path = System.IO.Path.Combine(folder, wanted + ".rfa");
                 var written = false;
                 try
                 {
@@ -128,6 +140,7 @@ else
                     familyDocument.SaveAs(path, options);
                     savedTo = path;
                     written = true;
+                    if (stoodThere) replaced = path;
                 }
                 catch (Exception error)
                 {
@@ -261,6 +274,11 @@ if (opened)
         + "the project's family. Whatever is done in that window reaches the model only when "
         + "somebody clicks Load into Project.");
 }
+
+// SECOND IN THE LIST, NOT LAST: a long list arrives as its first few lines.
+if (replaced.Length > 0)
+    findings.Insert(0, "REPLACED a file that already stood in the folder: " + replaced
+        + ". If somebody had changed that copy, those changes are not in the one now open.");
 
 findings.Insert(0, string.Format("{0}; in front now: {1}",
     opened ? "opened in Revit" : "NOT opened",

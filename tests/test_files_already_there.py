@@ -16,6 +16,10 @@ file was there. EXPORT_FAMILIES did the same. Both name what they replace now.
 Both replace it as they always did unless `overwrite` is false (Q-140 asks the
 owner whether that should turn).
 
+OPEN_FAMILY_FOR_EDITING writes the copy it then opens, and said nothing either (row
+5b-2336). It names the file now and still replaces it, always: whether it should
+stop instead is the owner's (Q-130), so nothing here asks for a refusal.
+
 It reads the C# as text: the save itself needs Revit. What this holds is that the
 folder is asked BEFORE the family is opened, that Revit is told to overwrite only
 as `overwrite` says, and that no other card starts replacing files unlisted.
@@ -72,10 +76,27 @@ def main():
         check(re.search(r"- name: overwrote\s+(#.*\s+)*role: accounting", said) is not None,
               "the list of replaced files is accounting, so it is never the answer by itself")
 
+    print("open-family-for-editing")
+    cs = read("open-family-for-editing", "impl", "any", "fragment.cs")
+    said = read("open-family-for-editing", "fragment.yaml")
+    asked = "stoodThere = System.IO.File.Exists("
+    check(order(cs, asked, "doc.EditFamily(family)"),
+          "the folder is asked before the family is opened")
+    check(order(cs, asked, "familyDocument.SaveAs(", "if (stoodThere) replaced = path;"),
+          "the file replaced is named after the save that replaced it, so a save that failed names none")
+    check(re.search(r'if \(replaced\.Length > 0\)\s+findings\.Insert\(0, "REPLACED a file that already stood in the folder: "'
+                    r'\s*\+ replaced', cs) is not None
+          and cs.find("findings.Insert(0, \"REPLACED") < cs.find("findings.Insert(0, string.Format(\"{0}; in front now"),
+          "a line says REPLACED and which, directly under the first one")
+    check(re.search(r"- name: replaced\s+(#.*\s+)*role: accounting", said) is not None,
+          "the replaced file is accounting, so it is never the answer by itself")
+    check("- name: overwrite" not in said and "is already there" not in cs,
+          "and it refuses nothing: that is the owner's to say (Q-130)")
+
     print("the rest of the library")
-    # OPEN_FAMILY_FOR_EDITING still does: it writes the copy it then opens, so a
-    # refusal there would stop an ordinary second opening. Row 5b-2420 owes it.
-    owed = {"open-family-for-editing"}
+    # OPEN_FAMILY_FOR_EDITING tells Revit to overwrite whatever is there: it writes the
+    # copy it then opens, so a refusal would stop an ordinary second opening. It names it.
+    named = {"open-family-for-editing"}
     always = set()
     for name in sorted(os.listdir(CARDS)):
         impl = os.path.join(CARDS, name, "impl")
@@ -84,8 +105,8 @@ def main():
                 with io.open(os.path.join(folder, one), encoding="utf-8") as handle:
                     if re.search(r"OverwriteExistingFile\s*=\s*true", handle.read()):
                         always.add(name)
-    check(always <= owed, "no other card tells Revit to overwrite whatever is there%s"
-          % ("" if always <= owed else " - it does: " + ", ".join(sorted(always - owed))))
+    check(always <= named, "no other card tells Revit to overwrite whatever is there%s"
+          % ("" if always <= named else " - it does: " + ", ".join(sorted(always - named))))
 
     print()
     if FAILED:

@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-FAM-012
 heron-step: 14
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,16 +9,24 @@ semantic-identity: "put a loaded family in front in Revit, so it can be worked o
 kind: action
 domain: revit.families
 capability: OPEN_FAMILY_FOR_EDITING
-version: 4
+version: 5
+# VERSION 5 (2026-12-28, row 5b-2336) - A FILE OF THAT NAME ALREADY IN THE
+# FOLDER IS NAMED. The save replaced it without a word, so a copy somebody had
+# edited there went and nobody was told. The folder is looked at before the
+# family is opened, and after the save `replaced` holds the file's full path and
+# `findings` says REPLACED under its first line. It is still replaced, as
+# before: whether it should be left alone unless asked is the owner's to say
+# (Q-130), and no input for that is added here.
+#
 # VERSION 4 (2026-12-18, row 5b-2275) - A MISSING saveFolder IS MADE, and
 # DRAFT that day. On 2026-12-17 (Revit 2024, a gate valve family build) a
 # saveFolder that did not exist yet failed with Revit's raw "COleException
 # 0x80030002" from SaveAs. Now, once the family is found and editable and
 # before EditFamily opens anything, a folder that is not there is made and
 # `findings` says so; one that cannot be made (no such drive, no rights) is
-# refused in `problem`, naming the folder, and nothing is opened. Version 3
-# was PROVEN on 2026-11-16 (the proof block below, kept as the record of what
-# it proved); its C# moved, so it is DRAFT until NEEDS-CHECKING Group TE runs.
+# refused in `problem`, naming the folder, and nothing is opened. It was
+# PROVEN on 2026-12-19 (the proof block below, kept as the record of what it
+# proved).
 source: OFFICIAL
 risk: EXECUTE
 
@@ -130,8 +138,21 @@ contract:
       # words are then in findings, and the card did what it was asked.
       role: accounting
       type: string
+    - name: replaced
+      # VERSION 5 (row 5b-2336): the full path of a file that already stood in
+      # the folder under this name and was replaced by this save; empty when
+      # there was none, and when the save failed.
+      role: accounting
+      type: string
     - name: findings
       type: IList<string>
+
+proof-held: >
+  the proof below is version 4's and is kept as the record. Version 5 looks in
+  the folder first and names the file it replaces, so its C# moved. It is DRAFT
+  until version 4's cases and a second opening into the same folder are run in
+  Revit on version 5 - FRAGMENT-ISSUES row 5b-2336, NEEDS-CHECKING Group UX
+  (D-30).
 
 proof:
   date: '2026-12-19'

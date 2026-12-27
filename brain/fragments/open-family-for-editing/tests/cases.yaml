@@ -11,10 +11,17 @@ positive:
       equal to the family's name. LOOK AT REVIT - the family window being in
       front is the whole point, and no count can stand in for it
 
-  - given: the same family opened a second time
+  # VERSION 5, row 5b-2336 - FAILS ON VERSION 4, which replaced the file and
+  # said nothing of it.
+  - given: >
+      the same family opened a second time into the same folder, the first
+      run's window closed in between
     expect: >
       the .rfa overwritten rather than refused - SaveAsOptions sets
-      OverwriteExistingFile, so running twice is not a failure
+      OverwriteExistingFile, so running twice is not a failure - with
+      `replaced` holding its full path and the second line of findings
+      beginning "REPLACED a file that already stood in the folder". Whether
+      it should stop instead is the owner's to say (Q-130)
 
   # VERSION 3, row 5b-1820 (repairing 5b-1750) - FAILS ON VERSION 2, which reported opened false
   # and Revit's "An internal error has occurred." as its problem here.
@@ -37,6 +44,11 @@ positive:
       Revit's raw COleException 0x80030002 from SaveAs
 
 negative:
+  # VERSION 5, row 5b-2336: nothing stood there, so nothing is said.
+  - given: a loaded family and a folder that holds no file of its name
+    expect: >
+      opened true, `replaced` empty and no line saying REPLACED
+
   # VERSION 4, row 5b-2275: a saveFolder that cannot be made.
   - given: >
       saveFolder on a drive that does not exist - "Q:/no-such-drive/heron" -
