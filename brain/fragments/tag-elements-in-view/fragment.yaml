@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-DIM-031
 heron-step: 14
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -34,7 +34,16 @@ capability: TAG_ELEMENTS_IN_VIEW
 # instruction ("make sure there is no duplicate tools"), and is DEPRECATED.
 # Rooms, spaces and HVAC zones are tagged here, each with Revit's own tag of
 # its kind - see the VERSION 7 block below the routing table.
-version: 7
+#
+# Version 8 (2026-12-27, row 5b-2426, seen on Revit 2024): a leader word this
+# does not know is REFUSED by name, with the words it does know, and nothing is
+# tagged. Versions 3 to 7 read every word but `straight` and `L` as none, so
+# "yes", "true" and "always" placed tags with no leader and said nothing. "yes",
+# "true" and "on" are STRAIGHT now - the one change to a call written before
+# today, and it does what the word says; "no", "false" and "off" are none, as
+# they were. Its C# moved, so version 7's proof below is kept as the record and
+# the card is DRAFT until it is proved again.
+version: 8
 source: OFFICIAL
 risk: MODIFY
 
@@ -150,9 +159,10 @@ contract:
       optional: true
       absent: none
     - name: leader
-      # none | straight. Left out it is `none` - no leader, the head on the
-      # element's own point. `L` IS ACCEPTED BUT MEANS `straight` HERE. Ask
-      # for a leader here, then bend it with FORCE_TAG_LEADER_LSHAPE.
+      # none | straight | L. Left out it is `none` - no leader, the head on the
+      # element's own point. "yes" is straight and "no" is none; any other word
+      # is refused and nothing is tagged. `L` IS ACCEPTED BUT MEANS `straight`
+      # HERE. Ask for a leader here, then bend it with FORCE_TAG_LEADER_LSHAPE.
       # HISTORY. none | straight, and `none` is the default ON PURPOSE -
       # addLeader false, the head on the element's own point. Until version 5
       # an MEP element's head went to XYZ.Zero instead, the project origin,
@@ -303,6 +313,11 @@ contract:
       # that level's plan rather than tagged where they are not drawn (D-52).
       role: accounting
       type: IList<ElementId>
+    - name: refused
+      # Version 8. Why the whole call was refused before anything was tagged -
+      # a leader word this does not know, with the ones it does. "" when it ran.
+      role: refusal
+      type: string
     - name: findings
       # Version 7. When rooms, spaces or zones were handed in: one line with
       # every count in words, a line when Room, Space or Zone Tags are turned

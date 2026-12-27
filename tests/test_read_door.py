@@ -303,7 +303,8 @@ def show_door(text, cs, door_refusal):
     check("undeclared_values(" in body and "_ignored_lines(undeclared, takeable)" in body
           and ('_provides_lines(reply.get("provides"), reply.get("providesEntries"), '
                'reply.get("providesItems"),') in body
-          and "_card_constants(source, card))" in body,
+          and "_card_constants(source, card)," in body
+          and "whole=_refusals_in(reply, folder))" in body,
           "it names an ignored value and what a fragment did not send, through the "
           "one copy each door uses - with the entries the add-in sent beside the counts")
     check("_proof_line(capability, folder)" in body
@@ -1034,7 +1035,9 @@ def main():
         # door sent (row 5b-2113).
         "revit_read": ('_provides_lines(reply.get("provides"), '
                        'reply.get("providesEntries"), reply.get("providesItems"),',
-                       "_card_constants(source, card))"),
+                       # And what was refused, never stopped at 100 (row 5b-2443).
+                       "_card_constants(source, card),",
+                       "whole=_refusals_in(reply, folder))"),
         # The card's declared refusals joined this call on 2026-12-03 (row
         # 5b-1505), so it is matched up to the batch it is placed in.
         "revit_change": ("runs.shown_values(reply, capability, _BATCH",

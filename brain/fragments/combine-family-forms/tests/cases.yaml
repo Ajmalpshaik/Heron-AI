@@ -53,7 +53,33 @@ positive:
       cut true, as with the unique ids; then taken apart. Version 3 refused
       both, "No element in this family has the id"
 
+  # VERSION 5 (2026-12-27, issue #2214). NOT RUN IN REVIT.
+  - given: >
+      the plate, the void "circle 0,0 50" that cuts it, and a void "circle 1000,0
+      50" that misses it; forms = all three
+    expect: >
+      cut true as before, and a finding CUT NOTHING naming the second void with 650
+      mm clear of the plate in X
+
 negative:
+  # VERSION 5 (2026-12-27, issue #2214). NOT RUN IN REVIT.
+  - given: >
+      a solid Revit leaves out with one void (the seat below, its void's arcs typed
+      to whole millimetres) and a second void through its middle; forms = all three
+    expect: >
+      refused as before, then WHICH VOID naming the first one only, with where an
+      edge and a face come within 2 mm; the second under "These cut on their own".
+      No combination left, and the family unchanged
+
+  - given: the same with the bad void as the only void
+    expect: refused as before, the void named and its nearest places measured
+
+  - given: >
+      two solids Revit will not join even without a void, and one void; then the same
+      two and three voids
+    expect: >
+      refused both times saying THE SOLIDS DO NOT GO TOGETHER EVEN WITHOUT A VOID, that no
+      void was tried, and nothing on moving one
   # VERSION 4 (2026-12-21, row 5b-2278). NOT RUN.
   - given: >
       VERSION 4 - forms = the plate's number and 999999999, which is no element

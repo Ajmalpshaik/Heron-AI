@@ -169,9 +169,33 @@ for names, numbers, count, answer, shows in [
         ("A,B", "", 1, "refused", "more names than points"),
         ("", "02,02", 2, "refused", "one number typed twice"),
         ("", "03,07", 2, "refused", "a number another room already has"),
-        ("A,A", "03,04", 2, "ok", "two rooms may share a name")]:
+        ("A,A", "03,04", 2, "ok", "two rooms may share a name"),
+        ("Office; Store; Pantry", "", 2, "refused", "three names with semicolons are three, more than two points")]:
     case("place-rooms", "", 'labelProblem(commaList(%s), commaList(%s), %d, new HashSet<string> { "07" }, "rooms") '
          '== null ? "ok" : "refused"' % (quoted(names), quoted(numbers), count), answer, "place-rooms: " + shows)
+
+for typed, answer, shows in [
+        ("Office; Store; Pantry", "Office|Store|Pantry", "names with a semicolon between them are parted there"),
+        ("Store, cold; Office", "Store, cold|Office", "and then a name may hold a comma"),
+        ("Store, cold;", "Store, cold", "one name with a comma is one name when a semicolon follows it"),
+        ("Office;;Store", "Office||Store", "an empty one in the middle keeps its place"),
+        ("Office,,Store", "Office||Store", "without a semicolon a comma parts them, as before"),
+        ("STORE", "STORE", "one name for one point stays one name"),
+        ("none", "", "none is no name")]:
+    case("place-rooms", "", 'string.Join("|", commaList(%s))' % quoted(typed), answer, "place-rooms, a list: " + shows)
+
+for names, numbers, count, answer, shows in [
+        ("Office", "S1;S2;S3", "0, 1, 2", "No name was given for point(s) 2, 3, so Revit's own stands there",
+         "fewer names than points: the points without one are said"),
+        ("Office,,Store", "S1", "0, 1, 2", "No name was given for point(s) 2, so Revit's own stands there. "
+         "No number was given for point(s) 2, 3, so Revit's own stands there", "names and numbers each, a gap in the middle too"),
+        ("", "S1,S2", "0, 1", "", "no names at all were not asked for, so nothing is said"),
+        ("A,B", "", "0, 1", "", "a name for every point: nothing to say"),
+        ("Office", "", "0, 2", "No name was given for point(s) 3, so Revit's own stands there",
+         "a point Revit refused is not among those without a name"),
+        ("Office", "", "0", "", "and nothing is said when it was the only one without")]:
+    case("place-rooms", "", 'notGiven(commaList(%s), commaList(%s), new List<int> { %s })' % (quoted(names), quoted(numbers), count),
+         answer, "place-rooms: " + shows)
 
 for numbers, unread, answer, shows in [
         ("01,02", '"02", "09"', "refused", "a number on a space whose phase could not be read is not passed in silence"),
@@ -188,6 +212,7 @@ var quarter = new double[] { 1, 0, 0, 1000, 0, 1, Math.PI * 500 };
 var clockwise = new double[] { 1, 0, 0, 1000, Math.PI / 2, -1, Math.PI * 500 };
 Func<double, string> r = v => (Math.Round(v, 1) + 0.0).ToString("0.#", System.Globalization.CultureInfo.InvariantCulture);
 Func<double[], string> goes = g => g == null ? "none" : g[0] < 0 ? "either" : (g[0] == 0 ? "start " : "end ") + r(g[1]);
+Func<double[], string> line = p => string.Join(" ", p.Skip(1).Select(r));
 """.strip()
 
 
@@ -195,6 +220,22 @@ def to(path, edge, which):
     """Where a wall's end goes when it is trimmed or extended to `edge`."""
     return ("goes(endFor(%s, crossings(%s, new double[] { %s }).Select(m => m[0]), %s, 100))"
             % (path, path, edge, quoted(which)))
+
+
+def cut(path, end, along, turned, x, atTheEnd=""):
+    """Which wall ends on what goes: one wall, id "a", 100 thick half, that ended at x on the X axis."""
+    return ('string.Join(" ", endsOnWhatGoes(%s, pathAfter(%s, %d, %s, %s), new Dictionary<string, double[]> '
+            '{ { "a", new double[] { %s, 0, 100 } } }, new HashSet<string> { %s }))'
+            % (path, path, end, along, turned, x, atTheEnd))
+
+
+def kept(end, aim, p0, p1):
+    """A straight wall swung to `aim`: the number Revit reads at each end of its new line."""
+    stays, goes = ("k[4]", "k[5]") if end == 1 else ("k[5]", "k[4]")
+    return ("((Func<double[], string>)(k => { Func<double, string> at = p => r(k[0] + k[2] * p) + \",\" + r(k[1] + k[3] * p) "
+            "+ \" at \" + r(p); return \"stays \" + at(%s) + \", goes \" + at(%s); }))"
+            "(keepsItsNumber(pathAfter(straight, %d, 0, new double[] { %s }), %d, %d, %d))"
+            % (stays, goes, end, aim, end, p0, p1))
 
 
 def ends(printed, wanted, shows):
@@ -242,7 +283,30 @@ for printed, wanted, shows in [
         ('r(bearingOf(slant)) + " " + r(bearingOf(new double[] { 0, 0, 0, 0, -1, 10 }))', "53.1 270",
          "the way a wall runs, in degrees round from X"),
         ('r(swungBy(new double[] { 0, 0, 0, 1, 0, 9 }, new double[] { 0, 0, 0, Math.Cos(-0.1), Math.Sin(-0.1), 9 }))', "5.7",
-         "a swing through 0 degrees is the small angle, not the long way round")]:
+         "a swing through 0 degrees is the small angle, not the long way round"),
+        # The line a wall will follow, worked out before it is changed.
+        ('line(pathAfter(straight, 1, 6000, null)) + " | " + line(pathAfter(straight, 0, -500, null))',
+         "0 0 1 0 6000 | -500 0 1 0 4500", "a longer wall runs from the end that stays"),
+        ('line(pathAfter(straight, 1, 0, new double[] { 3000, 4000 })) + " | " + line(pathAfter(straight, 0, 0, new double[] { 4000, 3000 }))',
+         "0 0 0.6 0.8 5000 | 4000 3000 0 -1 3000", "a wall swung round runs from its start to its end as before"),
+        ('r(placeAt(pathAfter(quarter, 1, Math.PI * 250, null), 0)[0]) + " " + r(placeAt(pathAfter(quarter, 0, Math.PI * 250, null), 0)[0]) '
+         '+ " " + r(lengthOf(pathAfter(clockwise, 0, Math.PI * 250, null)))', "1000 707.1 785.4", "and so does an arc"),
+        # WHAT WAS MEASURED IN REVIT 2024 ON 2026-12-27 (Group UF). A wall of
+        # 6000 cut to 4000: a partition at 5000 stopped the whole call, one at
+        # 2000 stayed. A wall made longer, or swung with nothing on it, is kept.
+        (cut("straight", 1, 3000, "null", "3500"), "a", "a partition on the piece that goes is found before the wall is touched"),
+        (cut("straight", 1, 3000, "null", "2000"), "", "one on the piece that stays is not"),
+        (cut("straight", 1, 6000, "null", "3500"), "", "nor is any when the wall is made longer"),
+        (cut("straight", 0, 1000, "null", "500"), "a", "cut from the start, the piece at the start goes"),
+        (cut("straight", 1, 0, "new double[] { 0, 4000 }", "3000"), "a", "a partition on a wall that swings away from it is found too"),
+        (cut("straight", 1, 0, "new double[] { 0, 4000 }", "0"), "", "a wall at the end that stays is not"),
+        (cut("straight", 1, 3000, "null", "4000", '"a"'), "",
+         "the wall at the corner that moves is not one of them: Revit says that one after the change"),
+        # The door stood 500 from a start whose own number had become 500, and
+        # came out 1000 from it: the end that stays has to keep its number.
+        (kept(1, "3000, 4000", 500, 4500), "stays 0,0 at 500, goes 3000,4000 at 5500", "a wall swung by its end keeps the number at its start"),
+        (kept(1, "3000, 4000", 0, 4000), "stays 0,0 at 0, goes 3000,4000 at 5000", "a wall that starts at 0 still does"),
+        (kept(0, "4000, 3000", 500, 4500), "stays 4000,0 at 4500, goes 4000,3000 at 1500", "swung by its start, the number at its end")]:
     ends(printed, wanted, shows)
 
 # EDIT_FLOOR_BOUNDARY: an outline as typed, and what is wrong with it.
@@ -296,6 +360,62 @@ for printed, wanted, shows in [
         (small(SQUARE, "1000,1000; 1003,1000; 1003,1002; 1000,1002"), "hole", "a hole of 3 by 2 is not")]:
     case("edit-floor-boundary", "", printed, wanted, "edit-floor-boundary: " + shows)
 
+
+# A reference elevation's mark: a new one's arrow is up the plan.
+for look, wanted, shows in [
+        ("0, 1", "0", "a view that looks up the plan needs no turn"),
+        ("-1, 0", "90", "one that looks left: a quarter turn anti-clockwise"),
+        ("1, 0", "-90", "one that looks right: a quarter turn clockwise"),
+        ("0, -1", "180", "one that looks down the plan: half a turn, never -180"),
+        ("1, 1", "-45", "one that looks along a slope: that slope"),
+        ("0, 0", "none", "one that looks straight down has no way along the plan")]:
+    case("create-reference-view", "", '(arrowTurn(%s) is double t ? Math.Round(t, 6).ToString(inv) : "none")' % look,
+         wanted, "create-reference-view: " + shows)
+for said, wanted, shows in [
+        ("This view cannot be referenced by elevations.\\r\\nParameter name: viewIdToReference",
+         "This view cannot be referenced by elevations", "the name of an argument is left out"),
+        ("This view cannot be referenced by elevations. (Parameter 'viewIdToReference')",
+         "This view cannot be referenced by elevations", "and as Revit 2025 and later write it"),
+        ("the new elevation mark has no free side", "the new elevation mark has no free side",
+         "a sentence without one is passed on whole")]:
+    case("create-reference-view", "", 'plainWords("%s")' % said, wanted, "create-reference-view: " + shows)
+
+
+# A roof by extrusion: Revit 2024 took a profile that crosses itself. Points in
+# millimetres; "arc" before a point makes the edge to it an arc.
+def profile_of(typed):
+    ends, mids = [], []
+    for piece in typed.split(";"):
+        piece = piece.strip()
+        if ends:
+            mids.append("new double[] { 0, 0 }" if piece.startswith("arc ") else "null")
+        ends.append("new double[] { %s }" % piece.replace("arc ", ""))
+    return ("meetsItself(new List<double[]> { %s }, new List<double[]> { %s }, 0.5, p => p[0] + \",\" + p[1])"
+            % (", ".join(ends), ", ".join(mids)))
+
+
+def says(*words):
+    return lambda got: all(word in got for word in words)
+
+
+for typed, wanted, shows in [
+        ("0,0; 6000,2000; 6000,0; 0,2000", says("crosses itself", "edge 1, from 0,0 to 6000,2000", "edge 3, from 6000,0 to 0,2000"),
+         "edges 1 and 3 cross, and both are named"),
+        ("0,0; 3000,1000; 6000,2000; 6000,0; 3000,1000; 0,2000", says("touches itself", "corner 5, at 3000,1000", "edge 1"),
+         "crossing through a typed corner is refused, naming the corner"),
+        ("0,0; 6000,0; 3000,0; 3000,2000", says("goes back over itself", "edge 2", "edge 1"),
+         "an edge folding back on the one before is refused"),
+        ("0,0; 3000,0; -1000,0", says("goes back over itself"), "and one that folds back past where the first began"),
+        ("0,0; 6000,0; 6000,2000; 3000,0", says("touches itself", "corner 4", "edge 1"), "an end that lands on an edge is refused"),
+        ("0,0; 6000,0; 6000,2000; 3000,0.4", says("touches itself"), "and one 0.4 mm short of it"),
+        ("0,0; 6000,0; 6000,2000; 3000,0.6", "", "one 0.6 mm short of it is left alone"),
+        ("0,0; 6000,2000; 12000,0", "", "a gable is not refused"),
+        ("0,0; 6000,2000; 12000,0; 18000,2000", "", "nor a zigzag"),
+        ("0,0; 3000,0; 6000,0", "", "nor two edges in line that go on the same way"),
+        ("0,0; 6000,0; 7000,-1000; 7000,1000", "", "nor edges that would cross only if they were longer"),
+        ("0,0; 0,3000; 6000,5000; 12000,3000; 12000,0", "", "nor a roof with upright sides"),
+        ("0,0; arc 6000,2000; 6000,0; arc 0,2000", "", "whether an arc crosses is left to Revit")]:
+    case("create-extrusion-roof", "", profile_of(typed), wanted, "create-extrusion-roof: " + shows)
 
 def program():
     lines = ["using System;", "using System.Collections.Generic;", "using System.Linq;", "using System.Text;",
@@ -372,9 +492,28 @@ def as_text():
     check("has not been checked" not in cs.replace("\"\n            + \"", ""),
           "a wall along an arc is no longer refused unchecked")
 
+    print("CREATE_EXTRUSION_ROOF and CREATE_EDGE_SWEEPS")
+    held_back("create-extrusion-roof", 3)
+    cs = code("create-extrusion-roof")
+    before(cs, "problem = \"The profile ends where it starts", "problem = meetsItself(points, through, halfMillimetre, said);",
+           "a closed profile keeps its own answer, given first")
+    before(cs, "problem = meetsItself(points, through, halfMillimetre, said);", "drawn = doc.Create.NewReferencePlane(",
+           "a profile that crosses itself is refused before a plane is drawn")
+    card = held_back("create-edge-sweeps", 3)
+    check("- name: refused" in card and "var refused = refusal;" in code("create-edge-sweeps"),
+          "a type name the project has not got is said as a refusal")
+
     print("REPLACE_MATERIAL (#2187)")
-    card = held_back("replace-material", 5)
+    held_back("disallow-join", 4)
+    cs = code("disallow-join")
+    before(cs, "if (pinned && element.GroupId != null", "wasPinned.Add(element.Id);",
+           "disallow-join: a wall in a group is refused before its pin is touched or listed")
+    before(cs, "ungroup it (UNGROUP_ELEMENTS) and run this again\");", "element.Pinned = false;",
+           "disallow-join: and its reason ends there, with none of Revit's words about a pin")
+    card = held_back("replace-material", 6)
     cs = code("replace-material")
+    check("- name: refused" in card and "refused = \"leaveOut could not be read as asked: \"" in cs
+          and "findings.Add(refused);" in cs, "a leaveOut that is not found is said as a refusal")
     before(cs, "if (sameMaterial || leaveOutWhy.Count > 0) break;", "host.SetCompoundStructure(structure)",
            "a leaveOut that is not found stops the swap before the first change")
     before(cs, "leftOut.Contains(typeElement.Id)) { leftOutElements++; continue; }", "SetCompoundStructure(structure)",
@@ -384,8 +523,11 @@ def as_text():
            "a type handed in itself and named in leaveOut is passed over too")
 
     print("PLACE_ROOMS (#2189)")
-    card = held_back("place-rooms", 7)
+    card = held_back("place-rooms", 8)
     cs = code("place-rooms")
+    check("- name: notNamed" in card and "notNamed = notGiven(nameList, numberList," in cs
+          and cs.count("placedFrom[i] = made.Id;") == 2,
+          "points that got no name or number are said in an output of their own")
     before(cs, "labelWhy = labelProblem(", "doc.Create.NewRoom(level, where)",
            "names and numbers are checked before the first room is placed")
     check("else if (!wantAreas && !atPoints && (nameList.Count > 0 || numberList.Count > 0))" in cs,
@@ -426,7 +568,7 @@ def as_text():
            "add-curtain-grid-lines: a request that cannot be read is refused before any wall is touched")
 
     print("MOVE_WALL_ENDS (#2178, #2229)")
-    held_back("move-wall-ends", 1)
+    held_back("move-wall-ends", 2)
     cs = code("move-wall-ends")
     write = "location.Curve = fresh;"
     for text, shows in (("wall.Pinned", "a pinned wall"), ("wall.GroupId", "a wall in a group"),
@@ -446,12 +588,24 @@ def as_text():
         before(cs, write, text, "move-wall-ends: " + shows + " read again after the change")
     before(cs, "metAt[other.Id] =", write, "move-wall-ends: a wall that ends in its middle is written down before the change")
     before(cs, "watch(edgeElement)", write, "move-wall-ends: and so is the wall it is trimmed to")
+    before(cs, "wall.GroupId != ElementId.InvalidElementId", "wall.Pinned",
+           "move-wall-ends: a wall in a group is said to be in one - Revit reads it as pinned too")
+    before(cs, "endsOnWhatGoes(path, after, metAt", write,
+           "move-wall-ends: a wall that ends on the piece that goes stops the change before it is made")
+    before(cs, "keepsItsNumber(after, end, location.Curve.GetEndParameter(0), location.Curve.GetEndParameter(1))", write,
+           "move-wall-ends: a wall that is swung keeps the number at the end that stays")
+    before(cs, "var heldThere = joinedAt(location, end, wall.Id)", write,
+           "move-wall-ends: what is joined at the end that moves is written down before the change")
+    before(cs, "Revit left its end at", "DISALLOW_JOIN (allowJoin false, whichEnd ",
+           "move-wall-ends: an end Revit puts back is told with the walls that hold it and how to let go")
     check("could not be read" in cs, "move-wall-ends: a thing whose place was not read is said to be not read")
     check("new ElementId(" not in cs, "move-wall-ends: no element id is built from a number")
 
     print("EDIT_FLOOR_BOUNDARY (#2179)")
-    card = held_back("edit-floor-boundary", 1)
+    card = held_back("edit-floor-boundary", 2)
     cs = code("edit-floor-boundary")
+    before(cs, "host.GroupId != ElementId.InvalidElementId", "host.Pinned",
+           "edit-floor-boundary: a floor in a group is said to be in one - Revit reads it as pinned too")
     write = "doc.Delete(going);"
     for text, shows in (("setWhy(cornersOf(outer)", "an outline that crosses itself"), ("host.Pinned", "a pinned floor"),
                         ("host.GroupId", "a floor in a group"), ("CheckoutStatus.OwnedByOtherUser", "a floor held by another user"),

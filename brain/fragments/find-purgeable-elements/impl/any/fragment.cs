@@ -425,7 +425,9 @@ else if (refusal == null && unusedList != null)
         elements.Add(element);
         var group = element.Category != null ? element.Category.Name : element.GetType().Name;
         counts[group] = counts.ContainsKey(group) ? counts[group] + 1 : 1;
-        if (purgeableNames.Count < 300) purgeableNames.Add(group + ": " + element.Name);
+        // VERSION 5 (issue #2211): the id beside the name - a family and its type
+        // often have the same one.
+        if (purgeableNames.Count < 300) purgeableNames.Add(group + ": " + element.Name + " (id " + element.Id + ")");
 
         if (element is Family)
         {

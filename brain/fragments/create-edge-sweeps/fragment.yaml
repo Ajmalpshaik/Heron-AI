@@ -14,7 +14,11 @@ capability: CREATE_EDGE_SWEEPS
 # so a flat roof with a skylight or shaft got a gutter round the hole too, and
 # counted its edges. The slab edge half is unchanged. The C# moved, so DRAFT
 # until it is run again (D-30); version 1's proof below is kept as the record.
-version: 2
+# VERSION 3 (2026-12-27, seen on Revit 2024) - a kind or a type name the project
+# has not got now fills `refused`, so the outcome line reads REFUSED. Version 2
+# said why in `report` alone and the line read NOTHING CHANGED. What it makes is
+# version 2's.
+version: 3
 source: OFFICIAL
 risk: MODIFY
 
@@ -63,6 +67,11 @@ contract:
       # Edges the new sweeps run along (D-52).
       role: accounting
       type: int
+    - name: refused
+      # Why NOTHING was tried: a kind it does not know, or a type name the
+      # project has not got, with the names it has. Null when it ran (D-52).
+      role: accounting
+      type: string
     - name: report
       # ONE STRING, host by host (D-52).
       role: accounting

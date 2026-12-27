@@ -96,13 +96,13 @@ What is left of UE35, and the second half of UE40, now need an older add-in put 
 | **UE49** | **Zoom with no view that shows it.** Make a wall on Level 1. Leave only a plan of another level open, one that does not show the wall, and press Zoom. Then open a plan of Level 1 and press Zoom again | **Must refuse the first zoom:** *no open view seems to show it. Open a view of its level, then press Zoom again*, in one short text, and no view opens. The second zooms to the wall. |
 | | *The report of family size tables* ([row 5b-2400](../fragment-issues/row-5b-2400.md)) - it needs no new add-in | |
 | **UE50** | **`REPORT_FAMILY_TABLES_IN_PROJECT` with no name**, in a project with many loaded families, one of them open before the run. Then again with `nameContains` one of the names it did not look at | An answer comes before 50 seconds, with what it read and the names of the families it did not look at. No family it opened is left open; the one that was open stays open. The second run reads that family whole. |
-| **UE51** | **The same with `timeLimitSeconds` 2** | **Must refuse** before any family is opened, naming 5 to 3600. |
+| ~~**UE51**~~ | **The same with `timeLimitSeconds` 2** | **Must refuse** before any family is opened, naming 5 to 3600. |
 | | *A refusal that hands back the old value* ([row 5b-2406](../fragment-issues/row-5b-2406.md), [D-255](../decisions/D-255.md)) - it needs no new add-in, only a chat started on a main with pull request [#2319](https://github.com/Ajmalpshaik/Heron-AI/pull/2319) | |
-| **UE52** | **A formula Revit refuses.** In a scratch family with a parameter that already has a formula, set one that uses the parameter itself | **Must refuse:** the outcome line says REFUSED, not KEPT. The old formula and its value are still there in Family Types, and `heron_run_record` says REFUSED too. |
-| **UE53** | **A formula that is good, then cleared.** The same parameter: set a good formula, then clear it | Both say KEPT, and Family Types shows each. If the clear says NOTHING CHANGED or REFUSED, write it down. |
+| ~~**UE52**~~ | **A formula Revit refuses.** In a scratch family with a parameter that already has a formula, set one that uses the parameter itself | **Must refuse:** the outcome line says REFUSED, not KEPT. The old formula and its value are still there in Family Types, and `heron_run_record` says REFUSED too. |
+| ~~**UE53**~~ | **A formula that is good, then cleared.** The same parameter: set a good formula, then clear it | Both say KEPT, and Family Types shows each. If the clear says NOTHING CHANGED or REFUSED, write it down. |
 | **UE54** | **Settings, the second value refused.** On a scratch project ask one of the energy, mechanical, structural or reinforcement settings tools for two values in one request, the second one Revit itself refuses | **Must refuse:** REFUSED, and the first setting reads its old value in Revit's own window. Write down the setting used; if Heron says no before Revit does, take another value. |
 | | *A size table import that is refused* ([row 5b-2408](../fragment-issues/row-5b-2408.md)) - it needs no new add-in, only a chat started on a main with pull request [#2328](https://github.com/Ajmalpshaik/Heron-AI/pull/2328) | |
-| **UE55** | **A size table Revit refuses, then one it takes.** In a scratch family with a size table, import a CSV named as the table, with one column heading Revit cannot read. Then the same with the heading put right. Then the bad one again in a scratch family with no table | **Must refuse** the first and the last: the outcome line says REFUSED, not KEPT and not NOTHING CHANGED, with Revit's reason. The table has the rows it had, and the last family has no table. The good one says KEPT. `heron_run_record` says the same three. |
+| ~~**UE55**~~ | **A size table Revit refuses, then one it takes.** In a scratch family with a size table, import a CSV named as the table, with one column heading Revit cannot read. Then the same with the heading put right. Then the bad one again in a scratch family with no table | **Must refuse** the first and the last: the outcome line says REFUSED, not KEPT and not NOTHING CHANGED, with Revit's reason. The table has the rows it had, and the last family has no table. The good one says KEPT. `heron_run_record` says the same three. |
 | | *On a developer PC with no Revit open* | |
 | **UE41** | **The test sweep's command line** ([row 5b-2396](../fragment-issues/row-5b-2396.md)): `python brain/heron_unit_test.py --help`, then `--suite test_ci_gates.py`, with the last letter of the option missing. Then `python tests/test_bridge_roundtrip.py`, and look in Heron's `bridges` folder before and after | The help is printed at once. **Must refuse:** the second, with exit 2. Nothing is run by either. After the round trip the folder holds the files it held before, and no new one. |
 
@@ -145,6 +145,21 @@ Companion and the Undo list were not looked at. For UE42 the owner pressed the b
 | UE41 | **Part, PASS.** `--help` printed the help; the misspelled option printed it and ended with exit 2, nothing run | the bridge round trip and the `bridges` folder |
 | UE42 | **Part, PASS**, the owner pressing. With the other file in front, **Select** on a change made in the first: *Nothing was selected*, with *Bring the other ... to the front*. With the first in front it selected the change's elements, one wall and one of no category; **Zoom** found no open view that shows them, said so in long words and changed nothing ([row 5b-2401](../fragment-issues/row-5b-2401.md)) | Zoom where the wall can be seen; Zoom with the other in front; the second's selection as it was; the first closed; a project never saved |
 | UE45 | **Part, PASS.** The one behind closed; asked which Revits are open, the chat still named the one in front. That reply was not kept in the run's log: this is the note made while it ran | the banner; closing the last one |
+
+### Run on Revit 2024, 2026-12-27, later the same day
+
+Cards from main `dba1e2284`, on a new scratch model that was not saved as proof of anything; not workshared. Run by the session that had Revit open and
+reported to the one that wrote this page, which had none. A row not named here did not run.
+
+| ID | Result | Left |
+|---|---|---|
+| UE2 | **Part, PASS.** 111 walls: 100 lines, *and 11 more*, and the record read from 200 on gives the rest | one that Revit refuses among them |
+| UE50 | **Part, PASS**, the first half | the second run, with `nameContains` |
+| UE51 | **PASS** | - |
+| UE52 | **PASS** | - |
+| UE53 | **PASS** | - |
+| UE54 | **Not run as written.** Heron refused each bad second value before Revit was asked, and nothing was written. The structural settings took -5 | a second value that Revit itself refuses |
+| UE55 | **PASS** | - |
 
 Nothing here signs or promotes anything.
 

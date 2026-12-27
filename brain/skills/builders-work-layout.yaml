@@ -222,7 +222,7 @@ purpose: |
      -> For openings in this model: SELECT_BY_PARAMETER_VALUE (DRAFT) with
         parameterName the shared parameter, matchText "Openings", matchMode
         contains and categories Generic Models, then TAG_ELEMENTS_IN_VIEW
-        (PROVEN) in that view with tagTypeId the tag type the modeller names
+        (DRAFT) in that view with tagTypeId the tag type the modeller names
         - that one type on every opening, whatever its category -
         tagTypeHintId=none, leader=none, minLengthMm=0 and leaderOffsetMm=0,
         expect_from naming the select.

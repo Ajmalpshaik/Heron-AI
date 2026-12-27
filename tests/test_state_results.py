@@ -29,6 +29,10 @@ WHAT IT HOLDS
   4. A CARD'S NO UNDER ANOTHER NAME (row 5b-2408): a text output declared
      `role: refusal` is read as `refused` is, by the role and never by the name.
      The cards that say it so are named here, each read in its C#.
+  5. A NAME THAT IS NOT THERE: REPLACE_MATERIAL's `leaveOut`, through its card.
+  6. SET_SHARED_PARAMETER_FILE, read by hand: its `newFile` is filled on every run.
+  7. A SETTING ALREADY SO: the two settings cards that hand back every setting
+     before and after read NOTHING CHANGED when no value moved (row 5b-2427).
 
 tests/test_outcome_line.py holds the same through the door and in the run record.
 """
@@ -278,9 +282,32 @@ def a_no_by_its_role():
           "a refused import into a family that has a table, 9 rows before and 9 after: REFUSED")
 
 
+def a_wrong_name_is_refused():
+    print("5. A name that is not there is a refusal")
+    found, _problems = HF.load_all()
+    card = next(f for f in found.values() if f.data.get("capability") == "REPLACE_MATERIAL")
+    provides = [p for p in card.provides() if p.get("name")]
+    no = dict((p["name"], nothing_of(p.get("type"))) for p in provides)
+    no.update(refused="leaveOut could not be read as asked. NOTHING WAS CHANGED", findings=filled("IList<string>"))
+    check(word(provides, no) == "REFUSED",
+          "REPLACE_MATERIAL, a leaveOut nothing is called, nothing swapped: REFUSED (seen as "
+          "NOTHING CHANGED on Revit 2024, 2026-12-27)")
+    check(word(provides, dict(no, refused="")) == "NOTHING CHANGED",
+          "REPLACE_MATERIAL, a material nothing uses: NOTHING CHANGED, as before")
+    card = next(f for f in found.values() if f.data.get("capability") == "CREATE_EDGE_SWEEPS")
+    provides = [p for p in card.provides() if p.get("name")]
+    no = dict((p["name"], nothing_of(p.get("type"))) for p in provides)
+    no.update(report="No fascia type is named so. NOTHING WAS MADE.", findings=filled("IList<string>"))
+    check(word(provides, dict(no, refused=no["report"])) == "REFUSED",
+          "CREATE_EDGE_SWEEPS, a type name the project has not got: REFUSED (seen as "
+          "NOTHING CHANGED on Revit 2024, 2026-12-27)")
+    check(word(provides, no) == "NOTHING CHANGED",
+          "CREATE_EDGE_SWEEPS, a wall handed in for a fascia: NOTHING CHANGED, as before")
+
+
 def the_shared_parameter_file():
     """Seen on Revit 2024, 2026-12-27: four refusals in words, and KEPT above each."""
-    print("5. SET_SHARED_PARAMETER_FILE, whose `newFile` is filled on every run")
+    print("6. SET_SHARED_PARAMETER_FILE, whose `newFile` is filled on every run")
     found, _problems = HF.load_all()
     card = next(f for f in found.values() if f.data.get("capability") == "SET_SHARED_PARAMETER_FILE")
     provides = [p for p in card.provides() if p.get("name")]
@@ -291,12 +318,33 @@ def the_shared_parameter_file():
           "another file set: KEPT")
 
 
+def already_so():
+    print("7. A setting asked for that is already so (row 5b-2427)")
+    # Seen on Revit 2024, 2026-12-27: "Every setting asked for is already so, so
+    # nothing was changed", under KEPT. The two cards hand back every setting
+    # before and after, whatever they did, and called both a result.
+    found, _problems = HF.load_all()
+    cards = dict((f.data.get("capability"), f) for f in found.values())
+    for name in ("SET_ENERGY_SETTINGS", "SET_MECHANICAL_SETTINGS"):
+        provides = [p for p in cards[name].provides() if p.get("name")]
+        same = dict((p["name"], nothing_of(p.get("type"))) for p in provides)
+        same.update(before="building type office", after="building type office", refused="(null)")
+        check(word(provides, same) == "NOTHING CHANGED",
+              "%s, already so: NOTHING CHANGED - said %r" % (name, word(provides, same)))
+        check(word(provides, dict(same, after="", refused=NO)) == "REFUSED",
+              "%s, refused by Revit: REFUSED" % name)
+        check(word(provides, dict(same, after="building type school", changed="1")) is None,
+              "%s, one setting changed: KEPT" % name)
+
+
 def main():
     card_checker()
     the_rule()
     the_library()
     a_no_by_its_role()
+    a_wrong_name_is_refused()
     the_shared_parameter_file()
+    already_so()
     print()
     if FAILURES:
         print("FAILED  %d check(s):" % len(FAILURES))

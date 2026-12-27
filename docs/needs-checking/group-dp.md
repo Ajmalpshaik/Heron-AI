@@ -74,3 +74,15 @@ Revit. Ask to Keep **on** for DP3 to DP6, on a scratch copy only.
 | DP7 | Revit 2027, the same model: `... --release 2027 --session <pid>` (same file); then `review <fragment>@2027`. On Revit 2020 every card but `attach-walls` is proved already and `attach-walls` is 2025 on - nothing to run | the report | the same answers as DP2 | any difference - record it |
 
 **`ATTACH_WALLS` run on 2026-11-07, Revit 2026, for issue #799 item 2** (session 35148, every run rolled back), on a scratch project `Attach Walls Scratch 2026` (Revit 2026's DefaultMetric template, made and opened by Heron, saved under the owner's Desktop\Heron Test): four Generic - 200mm walls, 3000 mm high on Level 1, in a 10 x 8 m rectangle, under a flat Basic Roof: Generic - 400mm at Level 2 (4000 mm); two more walls 20 m away with nothing over them. Each set picked with SELECT_IN_REGION. **Positive** (the four, where top): `attached 4`, *"wall 354975: top attached to Roofs 354983"* and the same for 354976 to 354978, *"4 wall(s) attached at the top and read back"*. **Negative** (the two): `attached 0`, `noTarget 2 item(s) [354979, 354980]`, *"Nothing to attach to above"*. The draft waits for the owner's signature. Not run here: a base attached to a floor below or a toposolid (DR8), and `detach`.
+
+### Run on Revit 2024, 2026-12-27
+
+Cards from main `dba1e2284`, on a new scratch model that was not saved as proof of anything; not workshared. Run by the session that had Revit open and
+reported to the one that wrote this page, which had none. A row not named here did not run.
+
+| ID | Result | Left |
+|---|---|---|
+| DP3 | **Part.** 5 door reveals painted and counted | looked at in a 3D view; a window |
+| DP4 | **Part.** A fascia made | the corners looked at, on a hip roof |
+
+Nothing here signs or promotes anything.

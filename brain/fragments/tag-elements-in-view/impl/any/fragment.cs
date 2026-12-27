@@ -2,7 +2,7 @@
 // `tagTypeId`, `leader`, `minLengthMm` and `leaderOffsetMm` are in scope, and
 // leaves `tagged`, `alreadyTagged`, `skipped`, `typeCorrections`,
 // `notTagged`, `notTaggedWhy`, `tagTypesUsed`, `newTags`, `mismatched`,
-// `unplaced`, `notEnclosed`, `otherLevel` and `findings` behind.
+// `unplaced`, `notEnclosed`, `otherLevel`, `refused` and `findings` behind.
 //
 // VERSION 7 (2026-11-01) - TAG_ROOMS MERGED IN, on the owner's instruction.
 // ROOMS, MEP SPACES AND HVAC ZONES ARE TAGGED HERE NOW, each with its OWN kind
@@ -119,9 +119,23 @@ Action<string> because = reason =>
 // 15 elbows drawn and put 15 straight diagonals on the drawing. Tag here, bend
 // there. `l` is accepted as a spelling of `straight` so a caller asking for an
 // L still gets a leader for that fragment to bend, rather than a refusal.
+//
+// VERSION 8 (2026-12-27) - A WORD THIS DOES NOT KNOW IS REFUSED, AND YES IS
+// STRAIGHT. Until then every word but `l` and `straight` read as none, so
+// "yes", "true" and "always" each tagged with no leader and said nothing. Yes,
+// true and on are straight, as TAG_VIEWS_BY_RULES reads yes; no, false and off
+// are none, which is what they did before. Anything else is refused by name
+// before a single tag is placed.
 const double MmToFeet = 1.0 / 304.8;
-var leaderMode = (leader ?? "none").Trim().ToLowerInvariant();
+var leaderSaid = (leader ?? "").Trim().ToLowerInvariant();
+var leaderMode =
+    leaderSaid == "" || leaderSaid == "none" || leaderSaid == "no" || leaderSaid == "false" || leaderSaid == "off" ? "none"
+    : leaderSaid == "straight" || leaderSaid == "yes" || leaderSaid == "true" || leaderSaid == "on" ? "straight"
+    : leaderSaid == "l" ? "l" : "";
 bool wantLeader = leaderMode == "l" || leaderMode == "straight";
+var refused = leaderMode != "" ? ""
+    : "'" + leader.Trim() + "' is not a leader this knows. Say none, straight (yes is read as straight), or L, which places a "
+        + "straight one for FORCE_TAG_LEADER_LSHAPE to bend. NOTHING WAS TAGGED.";
 
 // PAPER MILLIMETRES, so it is multiplied by the view scale. This is the house
 // idiom - force-tag-leader-lshape line 42, stack-tags line 35,
@@ -433,7 +447,8 @@ Func<HashSet<ElementId>> readSpatialTags = () =>
     return held;
 };
 
-foreach (var element in elements)
+// VERSION 8: refused is refused - no element is looked at.
+foreach (var element in refused == "" ? elements : new List<Element>())
 {
     if (element == null || element.Category == null)
     {

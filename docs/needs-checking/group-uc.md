@@ -114,7 +114,7 @@ below is trusted. Its rows are not repeated here. Each tool's full cases are in 
 | **UC75** | **Report Element Dependencies on the pinned wall of UC7**, before the delete | Write down whether it is in `undeletable`. The reply never reads as if a pin made it safe. |
 | **UC76** | **Create HVAC Zone.** *Revit 2027.* Until 2026-12-27 it made none there. Ask with no zone type; then with one the project does not have; then with a good one and three spaces, read back with `REPORT_HVAC_ZONES`; then with a space on another level and a room among them; then put one of the first three into a second zone | The good one: one zone with all three spaces, and no space of the phase asked for is left out. The space on another level and the room are named and left out. The last reply agrees with what the first zone still holds. **Must refuse or stay silent:** with no zone type, or a wrong one, nothing is made, and the zone types the project has are named, or it says that there is none. |
 | | *A value left out is not a wrong number (row 5b-2353, pull request #2138)* | |
-| **UC77** | **Six tools with the number left out**, one after another: Create Floor with no height; Align Elements; Create Extrusion Roof; Extend Roof To Roof; Select By Parameter Value; Set Framing Justification. Then Create Floor with a height given. *Scratch model* | Each runs, or refuses for a reason of its own. **Must refuse or stay silent:** none says *"NaN" is not a real number*, and a NaN that is typed is still refused. |
+| ~~**UC77**~~ | **Six tools with the number left out**, one after another: Create Floor with no height; Align Elements; Create Extrusion Roof; Extend Roof To Roof; Select By Parameter Value; Set Framing Justification. Then Create Floor with a height given. *Scratch model* | Each runs, or refuses for a reason of its own. **Must refuse or stay silent:** none says *"NaN" is not a real number*, and a NaN that is typed is still refused. |
 
 ### Run on Revit 2024, 2026-12-26
 
@@ -189,6 +189,15 @@ place of `27cfe871e` it gives the first part alone.
 before pull request [#2286](https://github.com/Ajmalpshaik/Heron-AI/pull/2286), which gave every reply its model's path and
 made that one stale too. `python tools/prove-agent.py check` names them and says why;
 the older ones are [row 5b-2345](../fragment-issues/row-5b-2345.md). Each is proved and signed again by the owner.
+
+### Run on Revit 2024, 2026-12-27, later the same day
+
+Cards from main `dba1e2284`, on a new scratch model that was not saved as proof of anything; not workshared. Run by the session that had Revit open and
+reported to the one that wrote this page, which had none. A row not named here did not run.
+
+| ID | Result | Left |
+|---|---|---|
+| UC77 | **PASS**, the sixth: Create Floor with no height made a slab on its level; a NaN that is typed is still refused. The other five passed earlier the same day, above | - |
 
 Nothing here signs or promotes anything.
 

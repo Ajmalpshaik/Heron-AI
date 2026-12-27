@@ -136,6 +136,26 @@ def main():
     check(in_order(cs, "stoodThen=relatives.ToDictionary(", "RotateElement(", "turnedToo.Add(other)",
                    "elseif(unasked.Count>0)", "step.Commit();"),
           "a dependent view turns, and the views beside it are read before it is kept (#2191)")
+    check(in_order(cs, "sothedrawingintheviewlooksturned", 'by<0?"clockwise":"anti-clockwise"',
+                   'by<0?"anti-clockwise":"clockwise"', "step.Commit();"),
+          "the answer says the drawing looks turned the other way than the crop (#2191)")
+    angle = HF.need_notes(card_path("rotate-view-crop")).get("angle", "")
+    check("30 turns the crop anti-clockwise and the drawing looks turned clockwise" in angle
+          and "-30 turns the crop clockwise and the drawing looks turned anti-clockwise" in angle,
+          "and so does the note on `angle`, both ways round")
+    cs = code("create-reference-view")
+    check(in_order(cs, "arrowTurn(-stood.X,-stood.Y)", "newSubTransaction(doc)", "RotateElement(doc,marker.Id",
+                   "rebuild();", "referencedView.ViewDirection.IsAlmostEqualTo(stood)", "turn.Commit();",
+                   "turn.RollBack();", "step.Commit();"),
+          "a reference elevation's mark is turned in a step of its own, and the elevation looked at after (#2220)")
+    check("Herondoesnotchoose" not in cs and cs.count("NOTREAD:thearrowitself") == 2,
+          "and the arrow, which cannot be read, is said to be looked at")
+    turned = cs[cs.find("if(!parentView.UpDirection.IsAlmostEqualTo(XYZ.BasisY))"):]
+    turned = turned[:turned.find("placed=string.Format(")]
+    check("whichwaythearrowpointsisNOTKNOWN" in turned and "soitsarrowpoints" not in turned and "arrowpointsup" not in turned,
+          "in a turned plan nothing is claimed of where the arrow points")
+    check("plainWords(thrown.Message))" in cs and "thrown.Message.TrimEnd" not in cs,
+          "Revit's refusal is passed on without the name of an argument")
     cs = code("apply-view-filter")
     check("elserefused=why;" in cs and "elserefused=failed;" in cs,
           "one filter refused on one view leaves its reason in refused (#2168)")
@@ -144,8 +164,34 @@ def main():
     cs = code("convert-lines")
     check(in_order(cs, "!shown.Contains(line.Id)", "line.GetDependentElements(null)", "newSubTransaction(doc)"),
           "what the view does not show and what hangs on a line are found before the change (#2221)")
-    check(code("displace-elements").count("staysBehind(") == 4,
+    check(code("displace-elements").count("staysBehind(") == 5,
           "each hosted part that does not go with its host is named (#2222)")
+    boundary = entry("set-view-crop", "needs", "boundary")
+    corners = entry("set-view-crop", "needs", "corners")
+    check(HF.need_may_be_empty(boundary) and HF.need_may_be_absent(corners)
+          and HF.need_source(corners) == "request" and corners["type"] == "IList<XYZ>",
+          "SET_VIEW_CROP: a loop is handed on, a shape is typed as its corners, and either may be left out")
+    check("typed as point" not in HF.need_notes(card_path("set-view-crop")).get("boundary", ""),
+          "and the note on `boundary` does not say it can be typed")
+    cs = code("set-view-crop")
+    check(in_order(cs, "ring.RemoveAt(ring.Count-1)", "ring.Count<3", "loopCurves.Add(Line.CreateBound(",
+                   "elseif(cornersWhy!=null)", "elseif(shapeAsked)", "view.CropBoxActive=true;"),
+          "wrong corners are refused before the crop is touched")
+    check(in_order(cs, "using(varshaping=newSubTransaction(view.Document))", "shaping.Start();", "view.CropBoxActive=true;",
+                   "manager.SetCropShape(loop);", "if(applied)shaping.Commit();elseshaping.RollBack();", "view.CropBox=region;")
+          and "view.CropBoxActive=cropWasOn" not in cs,
+          "a refused shape is rolled back, so Revit counts nothing as changed")
+    cs = code("displace-elements")
+    check(in_order(cs, "hanging=id=>", "GetAdditionalElementsToDisplace(doc,view,id)",
+                   "host.FindInserts(true,false,true,false)", "hostedOn(id)", ".Distinct()", "staysBehind="),
+          "what hangs on an element is Revit's list, its inserts and what is hosted on it (#2222)")
+    check(cs.count("OfClass(typeof(FamilyInstance))") == 1 and in_order(cs, "if(byHost==null)", "instance.Host"),
+          "and the view's hosted families are read once")
+    check("if(!(partisOpening)&&behind.Add(part.Id))" in cs, "an opening is part of its host and never named as left behind")
+    check(in_order(cs, "varset=(DisplacementElement)doc.GetElement(pair.Key);", "loose.Where(id=>!cameWith.ContainsKey(id))",
+                   "if(DisplacementElement.CanElementsBeDisplaced(view,together))", "together.Remove(id);", "loose=together;",
+                   "DisplacementElement.Create(doc,loose,far,view,null)"),
+          "a part Revit will not take along is named, and does not stop the elements asked for")
 
     print("REPORT_CATEGORY_OVERRIDES - a view template is read (#2184)")
     cs = code("report-category-overrides")

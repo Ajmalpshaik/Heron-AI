@@ -49,6 +49,12 @@ negative:
       changed 0, both in `refused`, `refusedWhy` saying "left" is not start, end or
       both, and neither corner touched. Version 1 changed both ends. NOT RUN
 
+  - given: VERSION 3 - a wall inside a Revit group
+    expect: >
+      if Revit refuses it, its id in `refused` and `refusedWhy` saying it is in a
+      group and the group's id, never that it is pinned. Whether Revit refuses is
+      NOT KNOWN until run. WRITE DOWN which
+
 second_route:
   - >
     right-click the wall end in Revit and read whether Disallow Join is ticked,

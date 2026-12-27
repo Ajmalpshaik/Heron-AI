@@ -65,4 +65,13 @@ buttons himself.
 |---|---|---|
 | UB4 | **Part, PASS**, on a wall and a floor plan view, not the UB2 delete. *Do not delete*: nothing gone, both read again. *Delete*: both gone with what went with them, and kept; the box said Ctrl+Z may not put them back, and the reply says Heron cannot take it back itself. The box showed 13 elements and the reply counts 14 deleted: the fourteenth is an id that was not in the model before, which the reply says Heron cannot name ([row 5b-2354](../fragment-issues/row-5b-2354.md)). No `FLUSH-ed` line either time | the UB2 delete, with its sheet, schedule, section and templates; a workshared model |
 
+### Run on Revit 2024, 2026-12-27, later the same day
+
+Cards from main `dba1e2284`, on a new scratch model that was not saved as proof of anything; not workshared. Run by the session that had Revit open and
+reported to the one that wrote this page, which had none. A row not named here did not run.
+
+| ID | Result | Left |
+|---|---|---|
+| UB6 | **PASS** for a move, a created wall and a delete: each rolled back and said so | the renamed type in this run; the workshared model |
+
 Nothing here signs or promotes anything.

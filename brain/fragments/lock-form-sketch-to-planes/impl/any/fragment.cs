@@ -40,7 +40,10 @@
 //   lock back after a regenerate; this one does.
 // WHICH SKETCH: an extrusion's or a revolve's own sketch, a sweep's or a swept
 // blend's PATH, a blend's base and top. A sweep's profile is not touched - it
-// rides on the path.
+// rides on the path. A swept blend's two PROFILES are locked when "profiles" is said
+// after the form (version 4, 2026-12-27, row 5b-2223): their circles drifted off the
+// path when the size changed. The alignment is the one LABEL_FAMILY_RADIUS's rise
+// makes on a swept blend's profile centre, which held on Revit 2024.
 //
 // A SKETCH IS LOCKED ONLY WHERE IT ALREADY LIES, as a face is: Revit's remarks
 // on the alignment call say the two references must already be aligned and the
@@ -108,6 +111,19 @@ if (doc.IsFamilyDocument)
             Plane.CreateByNormalAndOrigin(XYZ.BasisZ, new XYZ(0, 0, level.Elevation)), level.Name));
 }
 
+// ---- RUN WITHOUT REVIT: begin (tests/test_family_tools_widened.py compiles the
+// text between these markers, as it is, with no Revit type in it.)
+// THE FORM, and whether "profiles" stands after it: "9659268 profiles".
+Func<string, Tuple<string, bool>> formAndProfiles = text =>
+{
+    var words = (text ?? "").Trim();
+    var cut = words.LastIndexOfAny(new[] { ' ', '\t' });
+    var last = cut < 0 ? "" : words.Substring(cut + 1).ToLowerInvariant();
+    return last == "profiles" || last == "profile" ? Tuple.Create(words.Substring(0, cut).Trim(), true)
+        : Tuple.Create(words, false);
+};
+// ---- RUN WITHOUT REVIT: end
+
 Func<Plane, XYZ, double> off = (plane, point) => plane.Normal.DotProduct(point - plane.Origin);
 
 GenericForm target = null;
@@ -130,7 +146,10 @@ if (!doc.IsFamilyDocument)
 }
 else
 {
-    var said = (form ?? "").Trim();
+    // VERSION 4 (row 5b-2223): "profiles" after the form means a swept blend's two
+    // end shapes, not its path. Without the word a call does what it did.
+    var asked = formAndProfiles(form);
+    var said = asked.Item1;
     Element chosen = null;
     if (string.Equals(said, "selected", StringComparison.OrdinalIgnoreCase)
         || string.Equals(said, "selection", StringComparison.OrdinalIgnoreCase))
@@ -186,7 +205,18 @@ else
             // A sweep whose path was picked rather than sketched may give no
             // path sketch back, or refuse to - either is said below.
             Func<Func<Sketch>, Sketch> read = get => { try { return get(); } catch (Exception) { return null; } };
-            if (target is Extrusion) sketches.Add(Tuple.Create("sketch", read(() => ((Extrusion)target).Sketch)));
+            if (asked.Item2 && !(target is SweptBlend))
+                problems.Add("\"profiles\" is for a swept blend, whose two end shapes are held apart from its path. "
+                    + (target is Sweep ? "A sweep's profile rides on its path: name the sweep alone and its path is locked."
+                        : "For this form give its id alone; all its sketches are looked at."));
+            else if (asked.Item2)
+            {
+                // The path's two ends, each drawn on a plane square to it there. An end
+                // that is a loaded profile family has no sketch in this family.
+                sketches.Add(Tuple.Create("first profile", read(() => ((SweptBlend)target).BottomSketch)));
+                sketches.Add(Tuple.Create("second profile", read(() => ((SweptBlend)target).TopSketch)));
+            }
+            else if (target is Extrusion) sketches.Add(Tuple.Create("sketch", read(() => ((Extrusion)target).Sketch)));
             else if (target is Revolution) sketches.Add(Tuple.Create("sketch", read(() => ((Revolution)target).Sketch)));
             else if (target is Sweep) sketches.Add(Tuple.Create("path", read(() => ((Sweep)target).PathSketch)));
             else if (target is SweptBlend) sketches.Add(Tuple.Create("path", read(() => ((SweptBlend)target).PathSketch)));
@@ -196,13 +226,14 @@ else
                 sketches.Add(Tuple.Create("top", read(() => ((Blend)target).TopSketch)));
             }
         }
-        if (target != null && sketches.Count == 0)
+        if (target != null && sketches.Count == 0 && !asked.Item2)
             problems.Add("\"" + (chosen.Name ?? said) + "\" is a " + target.GetType().Name.ToLowerInvariant()
                 + ", which has no sketch this locks.");
         if (target != null && sketches.Any(s => s.Item2 == null))
             problems.Add("The " + string.Join(" and ", sketches.Where(s => s.Item2 == null).Select(s => s.Item1))
-                + " of this " + target.GetType().Name.ToLowerInvariant() + " is not a sketch Revit gives back - a "
-                + "path picked from existing lines, or a 3D path. Lock it by hand.");
+                + " of this " + target.GetType().Name.ToLowerInvariant() + " is not a sketch Revit gives back - " + (asked.Item2
+                    ? "a loaded profile family has none here; its place is set by its own offsets."
+                    : "a path picked from existing lines, or a 3D path. Lock it by hand."));
     }
 
     var names = (planes ?? new List<string>()).Select(n => (n ?? "").Trim()).Where(n => n.Length > 0)

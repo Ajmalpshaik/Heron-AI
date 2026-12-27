@@ -305,7 +305,8 @@ def _never_read_lines(names, needs, ended=RUN_AGAIN, inputs=None, undo=False):
                  for need in needs or [] if need)
     lists = [name for name in names if kinds.get(name) in
              ("IList<Element>", "List<Element>", "ICollection<Element>", "IEnumerable<Element>")]
-    own = [name for name in names if name not in lists]
+    maps = [name for name in names if (kinds.get(name) or "").startswith("IDictionary<")]
+    own = [name for name in names if name not in lists and name not in maps]
     lines = [""]
     if lists:
         lines.extend([
@@ -339,6 +340,10 @@ def _never_read_lines(names, needs, ended=RUN_AGAIN, inputs=None, undo=False):
                          + "and name that step in expect_from.")
         else:
             lines.append("  F" + find + "then run this again with expect_from naming that step.")
+    if maps:
+        lines.append("  IGNORED: what you typed for '%s' was not read. This capability takes %s "
+                     "only from an earlier step."
+                     % ("', '".join(maps), "it" if len(maps) == 1 else "them"))
     if own:
         lines.append("  IGNORED: what you typed for '%s' was not read. Heron fills %s itself."
                      % ("', '".join(own), "it" if len(own) == 1 else "them"))
@@ -446,9 +451,27 @@ def _provides_lines(provides, entries=None, items=None, constants=None, units=No
     revit_change's reply named: with it, the first 100 entries are printed and
     the line under them says how many more there are and how to read them. 100
     is also the most the add-in sends of a list. The names in `whole` - the
-    card's refusals - are never stopped, and nothing is stopped without
-    `record`: a read leaves no record, so its reply is the only copy (row
-    5b-1341). Only the printing stops; the reply's values are not touched.
+    card's refusals - are never stopped. Only the printing stops; the reply's
+    values are not touched.
+
+    AND WHERE NO RECORD HOLDS THEM, PAST 100 AND 15,000 CHARACTERS, SINCE
+    2026-12-27 (row 5b-2443). A read leaves no record, so until then it was
+    never stopped (row 5b-1341), and FIND_DUPLICATE_ELEMENTS on 2,102 air
+    terminals answered with 266,412 characters, nearly all of it the card's own
+    working tables. The first 100 are always printed, and more while the table
+    stays under 15,000 characters: 300 short values are still whole, because
+    nothing else holds them. The line says so, and to read fewer at a time.
+
+    REVIT'S CODE TAIL IS LEFT OFF A CARD'S SENTENCES (row 5b-2460): the
+    "Parameter name: <word>" .NET puts on a line of its own under Revit's
+    reason, or "(Parameter '<word>')". Only that shape, only in the outputs
+    that hold a card's own sentences, and never where a table of this reply
+    holds the same words - then it is the model's text, being quoted.
+
+    A TABLE THAT HOLDS NOTHING BUT .NET TYPE NAMES GOES ON THE CODE LINE,
+    keys and all - `(System.String[], System.Collections.Generic.Dictionary`2[...])`
+    said nothing 2,100 times. A table where only some entries are code still
+    prints those keys.
     """
     if not isinstance(provides, dict) or not provides:
         return ([], []) if unprinted else []
@@ -459,6 +482,51 @@ def _provides_lines(provides, entries=None, items=None, constants=None, units=No
     # where a suite lifts it out of this file.
     if units:
         provides, entries = _in_units(provides, entries, units)
+
+    def of_sentences(name):
+        """An output that holds a card's own sentences, by name or by role:
+        what was found, and what was refused, skipped, left or failed and why."""
+        name = str(name)
+        low = name.lower()
+        return (name in ("findings", "report", "left") or low.startswith(("leftout", "leftalone"))
+                or any(word in low for word in ("why", "refus", "skip", "fail", "problem", "reason"))
+                or name in set(str(one) for one in whole or ()))
+
+    def without_code_tail(text):
+        import re
+
+        def tail(match):
+            said = match.group("said") or match.group("net")
+            for name in entries if isinstance(entries, dict) else ():
+                held = entries[name]
+                if not of_sentences(name) and isinstance(held, dict) \
+                        and any(said in str(value) for value in held.values()):
+                    return match.group(0)
+            # "...by that id.\r\nParameter name: x." has a full stop on both sides.
+            double = match.string[:match.start()].endswith(".")
+            return "" if double else match.group("stop")
+        # A Revit text's own line mark is a bare \r, and .NET's is \r\n: one is
+        # never taken for the other. Written out, it is the same four characters.
+        return re.sub(r"\s*(?:(?:\r?\n|\\r\\n|\\n)\s*(?P<said>Parameter name: \w+)"
+                      r"|(?P<net>\(Parameter '\w+'\)))(?!\w|\.\w)(?P<stop>\.?)", tail, text)
+
+    def cleaned_table(held):
+        """One table's entries, and its keys: `whyRefused` is keyed by the
+        reason. Two reasons that differ only by the tail keep it, or one of
+        them would be lost."""
+        keys = [without_code_tail(str(key)) for key in held]
+        if len(set(keys)) < len(held):
+            keys = list(held)
+        return dict((key, without_code_tail(value) if isinstance(value, str) else value)
+                    for key, value in zip(keys, held.values()))
+
+    def cleaned(sent):
+        return dict((name, cleaned_table(held) if of_sentences(name) and isinstance(held, dict)
+                     else held) for name, held in sent.items()) if isinstance(sent, dict) else sent
+
+    provides = dict((name, without_code_tail(value) if isinstance(value, str)
+                     and of_sentences(name) else value) for name, value in provides.items())
+    entries, items = cleaned(entries), cleaned(items)
 
     def is_code(value):
         text = str(value).strip()
@@ -489,13 +557,36 @@ def _provides_lines(provides, entries=None, items=None, constants=None, units=No
         return any(("System.%s`" % kind) in text for kind in
                    ("Func", "Action", "Predicate", "Comparison", "Converter"))
 
+    def only_types(text):
+        """True for a .NET type's name, or a tuple of nothing else - by shape:
+        a word more, or a value beside the types, is data."""
+        text = str(text).strip()
+        if text.startswith("(") and text.endswith(")"):
+            parts, level, start = [], 0, 1
+            for at in range(1, len(text) - 1):
+                if text[at] in "([":
+                    level += 1
+                elif text[at] in ")]":
+                    level -= 1
+                elif text[at] == "," and level == 0:
+                    parts.append(text[start:at])
+                    start = at + 1
+            parts.append(text[start:-1])
+            return all(only_types(part) for part in parts)
+        return text.startswith(("System.", "Autodesk.")) and is_code(text) \
+            and all(char.isalnum() or char in "._`[],+*&" for char in text)
+
     def table_of_code(name):
         """A dictionary or list the add-in sent whole, any of whose entries
-        holds a delegate - a lookup of helpers, never data."""
+        holds a delegate - a lookup of helpers, never data - or whose every
+        entry is a type's name."""
         for sent_all in (entries, items):
             sent = sent_all.get(str(name)) if isinstance(sent_all, dict) else None
             if isinstance(sent, dict) and any(holds_delegate(key) or holds_delegate(value)
                                               for key, value in sent.items()):
+                return True
+            if isinstance(sent, dict) and sent and all(only_types(value)
+                                                       for value in sent.values()):
                 return True
         return False
 
@@ -702,16 +793,28 @@ def _provides_lines(provides, entries=None, items=None, constants=None, units=No
             if not sent:
                 continue
             first = list(sent)
-            if record and str(name) not in whole_names:
-                first = first[:100]
-            coded = [key for key in first if is_code(sent[key])]
+            if str(name) not in whole_names:
+                stop = min(100, len(first))
+                if not record:
+                    taken = sum(len(str(key)) + len(str(sent[key])) + 7 for key in first[:stop])
+                    while stop < len(first):
+                        taken += len(str(first[stop])) + len(str(sent[first[stop]])) + 7
+                        if taken > 15000:
+                            break
+                        stop += 1
+                first = first[:stop]
+            coded = [key for key in first if is_code(sent[key]) or only_types(sent[key])]
             for key in first:
                 if key not in coded:
                     lines.append("    %s: %s" % (key, sent[key]))
             if coded:
                 lines.append("    %s: each holds code rather than data - not printed."
                              % ", ".join(str(key) for key in coded))
-            if len(first) < len(sent):
+            if len(first) < len(sent) and not record:
+                lines.append("    ... and %d more: the first %d of %d are shown, and no run "
+                             "record holds the rest. Read fewer at a time to see every one."
+                             % (size - len(first), len(first), size))
+            elif len(first) < len(sent):
                 lines.append("    ... and %d more: the first %d of %d are shown - %s in the run "
                              "record: heron_run_record run=%s"
                              % (size - len(first), len(first), size,
@@ -802,6 +905,81 @@ def _declared_outputs(card_text):
             if name:
                 names.add(name)
     return names if provides else None
+
+
+def _reads_that_leave(cards, name, kind):
+    """
+    Every capability of `cards` (the paths of the cards) that ONLY READS and
+    leaves `name` with the type `kind`, sorted - or None when there is none to read.
+
+    ONLY A READ IS NAMED. A tool that changes the model can leave the same name -
+    DIMENSION_ROOMS leaves `values`, a length per dimension it draws - and naming
+    it as the way to fill an input would send a chat off to draw dimensions.
+    Read by hand for `_declared_outputs`' reason. Opens every card, so it is
+    asked under a refusal and nowhere else.
+    """
+    if not cards:
+        return None
+    found = []
+    for path in cards:
+        try:
+            with open(path, encoding="utf-8") as card:
+                text = card.read()
+        except (OSError, UnicodeDecodeError):
+            continue
+        capability, reads, contract, provides, current = None, False, False, False, None
+        for raw in text.splitlines():
+            line = raw.split(" #", 1)[0].rstrip()
+            stripped = line.strip()
+            if not stripped or stripped.startswith("#"):
+                continue
+            indent = len(line) - len(line.lstrip())
+            if indent == 0:
+                if stripped.startswith("capability:"):
+                    capability = stripped.split(":", 1)[1].strip()
+                elif stripped.startswith("risk:"):
+                    reads = stripped.split(":", 1)[1].strip().strip("'\"") in ("READ", "ANALYZE")
+                contract, provides = stripped == "contract:", False
+            elif contract and indent == 2:
+                provides = stripped == "provides:"
+            elif provides and stripped.startswith("- name:"):
+                current = stripped.split(":", 1)[1].strip().strip("'\"")
+            elif provides and stripped.startswith("type:") and current == name and reads \
+                    and stripped.split(":", 1)[1].strip().strip("'\"").replace(" ", "") == kind:
+                found.append(capability)
+    return sorted(set(c for c in found if c))
+
+
+def _only_from_a_step_lines(needs, said, cards):
+    """
+    Under "'values' was never supplied": that this input cannot be typed, and
+    which tool leaves it (row 5b-2437) - or [] when no input `said` names is one.
+
+    A MAP HERON FILLS FROM AN EARLIER STEP - a number per element, a text per
+    element. The add-in's sentence says it was not supplied, so it was typed, as
+    `<id>=10`, and typed again another way. An element list has its own line
+    (`_by_id_lines`); a map marked `source: request` IS typed.
+    """
+    lines = []
+    for need in needs or []:
+        name = (need or {}).get("name")
+        kind = ((need or {}).get("type") or "").replace(" ", "")
+        if not kind.startswith("IDictionary<") or need.get("source") in ("request", "ambient"):
+            continue
+        if "'%s'" % name not in said and "'%s (" % name not in said:
+            continue
+        left = _reads_that_leave(cards, need.get("binds") or name, kind)
+        lines.append("  '%s' cannot be typed: Heron takes it only from the step before, a "
+                     "value for each element." % name)
+        if left is None:
+            lines.append("  Which tool leaves it could not be read.")
+        elif left:
+            lines.append("  Run %s through revit_read first, then this with expect_from "
+                         "naming that step." % " or ".join(left))
+        else:
+            lines.append("  No tool that only reads the model leaves it yet, so this job cannot "
+                         "be done through Heron: tell the user, and send nothing more for it.")
+    return lines
 
 
 def _script_constants(source, card_text):

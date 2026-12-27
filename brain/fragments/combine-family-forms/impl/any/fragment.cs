@@ -68,6 +68,16 @@
 // group edited this way when the change is committed is not known either. A
 // group holding no form is refused by name. Taking a combination apart
 // ("separate") still takes a combination's or a form's id, not a group's.
+//
+// VERSION 5 (2026-12-27, issue #2214): WHEN A VOID CANNOT CUT, WHICH ONE AND WHERE.
+// The refusal named the solid Revit left out and never the void, so with two voids
+// the wrong one was found by working the coordinates out by hand. Now, only when
+// the whole is refused, each void is tried alone with the solids - and the solids
+// without a void - each taken back as the first trial is; the one that fails is
+// named, with the three places where an edge of it and a face of a solid come
+// within 2 mm, measured from their bodies before anything was combined. A void
+// clear of every solid is said to be, with how far. What is joined or cut, and what
+// is refused, is version 4's.
 
 var findings = new List<string>();
 var combinationId = "";
@@ -140,6 +150,44 @@ Func<string, Element> elementNamed = text =>
     }
     catch (Exception) { return null; }
 };
+
+// ---- RUN WITHOUT REVIT: begin (tests/test_family_tools_widened.py compiles the
+// text between these markers, as it is, with no Revit type in it.)
+// VERSION 5 (issue #2214): two boxes, each X Y Z low then high, and the direction
+// they are furthest clear of each other in, with by how much - or null when they
+// are clear in none.
+Func<double[], double[], Tuple<string, double>> clearBy = (one, other) =>
+{
+    Tuple<string, double> most = null;
+    for (var axis = 0; axis < 3; axis++)
+    {
+        var gap = Math.Max(one[axis] - other[axis + 3], other[axis] - one[axis + 3]);
+        if (gap > 0 && (most == null || gap > most.Item2)) most = Tuple.Create("XYZ".Substring(axis, 1), gap);
+    }
+    return most;
+};
+
+// What the voids did one at a time: `solidsAlone` null when the solids go together
+// without a void; each row { the void, what went wrong or null, where it nearly
+// meets }; and how many voids were not tried. Solids that fail without a void say
+// nothing about any void: none is tried then, so none is judged or measured.
+Func<string, List<string[]>, int, string> voidsSaid = (solidsAlone, rows, notTried) =>
+{
+    if (solidsAlone != null)
+        return " THE SOLIDS DO NOT GO TOGETHER EVEN WITHOUT A VOID - " + solidsAlone + ". So no void was tried, and this says "
+            + "nothing about the " + (rows.Count + notTried) + " named: put the solids right first.";
+    var said = "";
+    var bad = rows.Where(r => r[1] != null).ToList();
+    var good = rows.Where(r => r[1] == null).Select(r => r[0]).ToList();
+    if (bad.Count > 0)
+        said += " WHICH VOID: " + string.Join("; ", bad.Select(r => "the " + r[0] + " cannot cut on its own (" + r[1] + ") - " + r[2])) + "."
+            + " What is measured here may be why; Revit does not say. Moving that side of the void a millimetre or two is worth trying.";
+    if (good.Count > 0)
+        said += (bad.Count > 0 ? " These cut on their own: " : " EACH VOID CUTS ON ITS OWN, so it is two or more of them together that fail: ")
+            + string.Join(", ", good) + ".";
+    return said + (notTried > 0 ? " " + notTried + " more void(s) were not tried one at a time." : "");
+};
+// ---- RUN WITHOUT REVIT: end
 
 var members = new List<Element>();
 var problems = new List<string>();
@@ -426,8 +474,12 @@ if (refused == null && act == "combine")
         }
         return points;
     };
-    var voidBodies = voids.SelectMany(bodiesOf).ToList();
-    var samples = solids.Select(s => new KeyValuePair<Element, List<XYZ>>(s, bodiesOf(s).SelectMany(pointsIn).ToList()))
+    // VERSION 5 (issue #2214): each form's own body, kept from before anything is
+    // combined, so a void that fails can be measured against the solids.
+    var solidParts = solids.Select(s => new KeyValuePair<Element, List<Solid>>(s, bodiesOf(s))).ToList();
+    var voidParts = voids.Select(v => new KeyValuePair<Element, List<Solid>>(v, bodiesOf(v))).ToList();
+    var voidBodies = voidParts.SelectMany(kv => kv.Value).ToList();
+    var samples = solidParts.Select(kv => new KeyValuePair<Element, List<XYZ>>(kv.Key, kv.Value.SelectMany(pointsIn).ToList()))
         .ToList();
     var unsampled = samples.Where(kv => kv.Value.Count == 0).Select(kv => describe(kv.Key)).ToList();
     if (unsampled.Count > 0)
@@ -479,6 +531,129 @@ if (refused == null && act == "combine")
         + "up: a void whose sides lie exactly on a solid's faces, which cuts once its sides are moved a millimetre "
         + "past them, or the stepped segments of a coil, where overlapping them by a degree does not help.";
 
+    // ---- VERSION 5 (issue #2214): WHICH VOID, AND WHERE ------------------------
+    Func<Element, string> withNumber = element => describe(element) + " (id " + element.Id + ")";
+    Func<XYZ, string> at3 = p => "(" + string.Join(", ", new[] { p.X, p.Y, p.Z }
+        .Select(v => Math.Round(v * 304.8, 2).ToString(invariant))) + ") mm";
+    // How far a form reaches, X Y Z low then high, in feet. A body's own box is in
+    // its own axes, so its corners are turned into the family's: never too small.
+    Func<List<Solid>, double[]> extentOf = bodies =>
+    {
+        var reach = new[] { double.MaxValue, double.MaxValue, double.MaxValue,
+                            double.MinValue, double.MinValue, double.MinValue };
+        foreach (var body in bodies)
+        {
+            var box = body.GetBoundingBox();
+            for (var corner = 0; corner < 8; corner++)
+            {
+                var p = box.Transform.OfPoint(new XYZ((corner & 1) == 0 ? box.Min.X : box.Max.X,
+                    (corner & 2) == 0 ? box.Min.Y : box.Max.Y, (corner & 4) == 0 ? box.Min.Z : box.Max.Z));
+                for (var axis = 0; axis < 3; axis++)
+                {
+                    reach[axis] = Math.Min(reach[axis], p[axis]);
+                    reach[axis + 3] = Math.Max(reach[axis + 3], p[axis]);
+                }
+            }
+        }
+        return reach;
+    };
+    // A void clear of every solid cannot cut any: said with the solid it comes
+    // nearest to. Null when it is not clear of one of them.
+    Func<KeyValuePair<Element, List<Solid>>, string> missSaid = part =>
+    {
+        string nearest = null;
+        var least = double.MaxValue;
+        if (part.Value.Count == 0) return null;
+        foreach (var solid in solidParts)
+        {
+            if (solid.Value.Count == 0) return null;
+            var gap = clearBy(extentOf(part.Value), extentOf(solid.Value));
+            if (gap == null || gap.Item2 * 304.8 < 0.001) return null;
+            if (gap.Item2 >= least) continue;
+            least = gap.Item2;
+            nearest = "the " + withNumber(part.Key) + " reaches no solid named - it is "
+                + Math.Round(gap.Item2 * 304.8, 2).ToString(invariant) + " mm clear of the " + withNumber(solid.Key) + " in " + gap.Item1;
+        }
+        return nearest;
+    };
+    // WHERE THEY NEARLY MEET, MEASURED: every corner, and every point along a curved
+    // edge, of the void against the solids' faces, and of the solids against the
+    // void's. It says what is close and never that it is the reason: Revit gives
+    // none. A gap that is not nothing comes before a point lying on a face.
+    var close = 2.0 / 304.8;
+    Func<KeyValuePair<Element, List<Solid>>, string> nearSaid = part =>
+    {
+        var found = new List<Tuple<double, XYZ, string>>();
+        var looks = 0;
+        const int looksAtMost = 40000;
+        Action<List<Solid>, List<Solid>, string> look = (from, to, words) =>
+        {
+            var points = new Dictionary<string, XYZ>();
+            foreach (var body in from)
+                foreach (Edge edge in body.Edges)
+                    foreach (var p in edge.Tessellate())
+                        points[Math.Round(p.X, 6) + "/" + Math.Round(p.Y, 6) + "/" + Math.Round(p.Z, 6)] = p;
+            foreach (var p in points.Values)
+                foreach (var body in to)
+                    foreach (Face face in body.Faces)
+                    {
+                        if (++looks > looksAtMost) return;
+                        IntersectionResult on = null;
+                        try { on = face.Project(p); } catch (Exception) { on = null; }
+                        if (on != null && on.Distance <= close) found.Add(Tuple.Create(on.Distance, p, words));
+                    }
+        };
+        foreach (var solid in solidParts)
+        {
+            look(part.Value, solid.Value, "an edge of the void at {0} is {1} a face of the " + withNumber(solid.Key));
+            look(solid.Value, part.Value, "an edge of the " + withNumber(solid.Key) + " at {0} is {1} a face of the void");
+        }
+        var exact = 0.0005 / 304.8;
+        var first = found.OrderBy(f => f.Item1 <= exact ? 1 : 0).ThenBy(f => f.Item1).Take(3).ToList();
+        return (first.Count == 0
+                ? "no edge of either comes within 2 mm of a face of the other without crossing it"
+                : string.Join(", and ", first.Select(f => string.Format(f.Item3, at3(f.Item2), f.Item1 <= exact ? "right on"
+                    : Math.Round(f.Item1 * 304.8, 4).ToString(invariant) + " mm from"))))
+            + (looks > looksAtMost ? " (these forms have too many edges and faces to look at them all)" : "");
+    };
+    // ONE VOID WITH THE SOLIDS, OR THE SOLIDS ALONE, tried as the whole was and
+    // always taken back. Null when it goes together; else what went wrong. A trial
+    // that cannot be taken back is thrown, never swallowed.
+    Func<Element, string> triedWith = only =>
+    {
+        string wrong;
+        using (var alone = new SubTransaction(doc))
+        {
+            alone.Start();
+            var rebuilding = false;
+            try
+            {
+                var array = new CombinableElementArray();
+                foreach (var s in solids) array.Append((CombinableElement)s);
+                if (only != null) array.Append((CombinableElement)only);
+                var made = doc.CombineElements(array);
+                rebuilding = true;
+                doc.Regenerate();
+                rebuilding = false;
+                var gone = leftOutOf(bodiesOf(made).Where(b => b.Volume > 0).ToList());
+                wrong = gone.Count == 0 ? null : "Revit leaves out " + string.Join(", ", gone.Take(5).Select(withNumber))
+                    + (gone.Count > 5 ? " and " + (gone.Count - 5) + " more" : "");
+            }
+            catch (Exception ex)
+            {
+                // Revit's reference forbids reading a document it could not rebuild, so
+                // the looking stops there, and says what it stopped at.
+                if (rebuilding)
+                    throw new InvalidOperationException(refused + " Looking for the void that fails stopped at "
+                        + (only == null ? "the solids without a void" : "the " + withNumber(only)) + ": Revit could not rebuild "
+                        + "the family with it - " + ex.Message + " NOTHING from this call was kept.");
+                wrong = "Revit's words: \"" + ex.Message + "\"";
+            }
+            alone.RollBack();
+        }
+        return wrong;
+    };
+
     // A TRIAL FIRST, ALWAYS TAKEN BACK (5b-370): Revit reports a form it left
     // out only at commit, so the combination is made once in a sub-transaction,
     // read form by form and rolled back. A solid left out refuses the call with
@@ -495,6 +670,21 @@ if (refused == null && act == "combine")
     {
         cut = false;
         refused = "Nothing was joined or cut. " + leftOutWords(leftOut);
+
+        // VERSION 5 (issue #2214): each void tried alone, and where it nearly meets
+        // the solids. One void named is the one that failed, so it is only measured. When
+        // the solids fail without a void, no void is tried or measured at all.
+        const int voidsTried = 12;
+        if (voids.Count > 0)
+        {
+            var solidsAlone = solids.Count > 1 ? triedWith(null) : null;
+            var rows = voidParts.Take(solidsAlone == null ? voidsTried : 0).Select(part =>
+            {
+                var wrong = voids.Count == 1 ? "it is the only void named" : triedWith(part.Key);
+                return new[] { withNumber(part.Key), wrong, wrong == null ? "" : missSaid(part) ?? nearSaid(part) };
+            }).ToList();
+            refused += voidsSaid(solidsAlone, rows, voids.Count - rows.Count);
+        }
     }
     else
     {
@@ -514,7 +704,10 @@ if (refused == null && act == "combine")
             throw new InvalidOperationException("The solids measured " + volume(before, before) + " before and the "
                 + "cut combination " + volume(after, before) + ", " + volume(before - after, before - after)
                 + " apart - less than a billionth of their volume, so the void took nothing away. It does not "
-                + "pass through them, or Revit did not cut with it. NOTHING from this call was kept.");
+                + "pass through them, or Revit did not cut with it."
+                + string.Concat(voidParts.Select(missSaid).Where(m => m != null).Take(5)
+                    .Select(m => " " + m.Substring(0, 1).ToUpperInvariant() + m.Substring(1) + "."))
+                + " NOTHING from this call was kept.");
         if (!cut && after > before + noChange)
             throw new InvalidOperationException("The solids measured " + volume(before, before) + " apart and "
                 + volume(after, before) + " joined - a join cannot add material. NOTHING from this call was kept.");
@@ -530,6 +723,10 @@ if (refused == null && act == "combine")
             + watched.Sum(kv => kv.Value.Count) + " point(s) inside them that no void covers, every one found in it.";
 
         findings.Add(combined + " The combination's id is " + combinationId + ".");
+        // VERSION 5 (issue #2214): a void that reaches none of the solids cut nothing,
+        // whatever the others took away.
+        var missed = voidParts.Select(missSaid).Where(m => m != null).ToList();
+        if (missed.Count > 0) findings.Add("CUT NOTHING, though it is in the combination: " + string.Join("; ", missed) + ".");
         findings.Add("Combined: " + string.Join(", ", members.Select(describe)) + ".");
         findings.Add("Undo, or Revit's Unjoin Geometry and Uncut Geometry, take it apart again; the forms themselves "
             + "are unchanged.");
