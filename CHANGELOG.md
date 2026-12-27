@@ -33,7 +33,11 @@ The checks owed are [Group UK](docs/needs-checking/group-uk.md).
   both were read as no leader (#2364).
 - An energy or mechanical setting that is already so is answered *NOTHING CHANGED*, not *KEPT* (#2365).
 - **A list parameter such as a wall's Cross-Section can be written again** (`WRITE_ELEMENT_PARAMETERS`): reading its choices no
-  longer leaves a Revit failure behind that rolls the job back. Not run in Revit (#2375).
+  longer leaves a Revit failure behind that rolls the job back (#2375). Its reply no longer starts with a list of Revit's colour parameters.
+- **A tool made for another Revit release is refused by name before anything is sent**: *ATTACH_WALLS needs Revit 2025 or later;
+  this is Revit 2024*. Named directly, it was sent and came back as compile errors. Not run in Revit (#2378).
+- A tool that takes its numbers from an earlier step says they cannot be typed, and which tool leaves them (#2379).
+- The project browser report names a folder's parameter, and never prints its number (`REPORT_BROWSER_ORGANIZATION`). Not run in Revit (#2380).
 
 ### New view tools and options, 27 December 2026 (not run in Revit)
 

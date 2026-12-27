@@ -21,7 +21,12 @@ capability: REPORT_BROWSER_ORGANIZATION
 # since 2026 - and the sort parameter is named from the first view or sheet that
 # carries it, where version 2 looked at the first item only and could print a
 # bare "(parameter -1005166)". DRAFT until it is run.
-version: 3
+#
+# VERSION 4 (2026-12-27, row 5b-2439): a folder parameter an item does not carry is
+# named by its own element or by Revit's label, never by its number, and left out
+# where Revit gives no name and another item does. Seen on Revit 2024: "folders
+# Discipline or (parameter -1005163)". DRAFT until it is run.
+version: 4
 source: OFFICIAL
 risk: READ
 

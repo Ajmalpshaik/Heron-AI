@@ -305,7 +305,8 @@ def _never_read_lines(names, needs, ended=RUN_AGAIN, inputs=None, undo=False):
                  for need in needs or [] if need)
     lists = [name for name in names if kinds.get(name) in
              ("IList<Element>", "List<Element>", "ICollection<Element>", "IEnumerable<Element>")]
-    own = [name for name in names if name not in lists]
+    maps = [name for name in names if (kinds.get(name) or "").startswith("IDictionary<")]
+    own = [name for name in names if name not in lists and name not in maps]
     lines = [""]
     if lists:
         lines.extend([
@@ -339,6 +340,10 @@ def _never_read_lines(names, needs, ended=RUN_AGAIN, inputs=None, undo=False):
                          + "and name that step in expect_from.")
         else:
             lines.append("  F" + find + "then run this again with expect_from naming that step.")
+    if maps:
+        lines.append("  IGNORED: what you typed for '%s' was not read. This capability takes %s "
+                     "only from an earlier step."
+                     % ("', '".join(maps), "it" if len(maps) == 1 else "them"))
     if own:
         lines.append("  IGNORED: what you typed for '%s' was not read. Heron fills %s itself."
                      % ("', '".join(own), "it" if len(own) == 1 else "them"))
@@ -802,6 +807,81 @@ def _declared_outputs(card_text):
             if name:
                 names.add(name)
     return names if provides else None
+
+
+def _reads_that_leave(cards, name, kind):
+    """
+    Every capability of `cards` (the paths of the cards) that ONLY READS and
+    leaves `name` with the type `kind`, sorted - or None when there is none to read.
+
+    ONLY A READ IS NAMED. A tool that changes the model can leave the same name -
+    DIMENSION_ROOMS leaves `values`, a length per dimension it draws - and naming
+    it as the way to fill an input would send a chat off to draw dimensions.
+    Read by hand for `_declared_outputs`' reason. Opens every card, so it is
+    asked under a refusal and nowhere else.
+    """
+    if not cards:
+        return None
+    found = []
+    for path in cards:
+        try:
+            with open(path, encoding="utf-8") as card:
+                text = card.read()
+        except (OSError, UnicodeDecodeError):
+            continue
+        capability, reads, contract, provides, current = None, False, False, False, None
+        for raw in text.splitlines():
+            line = raw.split(" #", 1)[0].rstrip()
+            stripped = line.strip()
+            if not stripped or stripped.startswith("#"):
+                continue
+            indent = len(line) - len(line.lstrip())
+            if indent == 0:
+                if stripped.startswith("capability:"):
+                    capability = stripped.split(":", 1)[1].strip()
+                elif stripped.startswith("risk:"):
+                    reads = stripped.split(":", 1)[1].strip().strip("'\"") in ("READ", "ANALYZE")
+                contract, provides = stripped == "contract:", False
+            elif contract and indent == 2:
+                provides = stripped == "provides:"
+            elif provides and stripped.startswith("- name:"):
+                current = stripped.split(":", 1)[1].strip().strip("'\"")
+            elif provides and stripped.startswith("type:") and current == name and reads \
+                    and stripped.split(":", 1)[1].strip().strip("'\"").replace(" ", "") == kind:
+                found.append(capability)
+    return sorted(set(c for c in found if c))
+
+
+def _only_from_a_step_lines(needs, said, cards):
+    """
+    Under "'values' was never supplied": that this input cannot be typed, and
+    which tool leaves it (row 5b-2437) - or [] when no input `said` names is one.
+
+    A MAP HERON FILLS FROM AN EARLIER STEP - a number per element, a text per
+    element. The add-in's sentence says it was not supplied, so it was typed, as
+    `1595139=10`, and typed again another way. An element list has its own line
+    (`_by_id_lines`); a map marked `source: request` IS typed.
+    """
+    lines = []
+    for need in needs or []:
+        name = (need or {}).get("name")
+        kind = ((need or {}).get("type") or "").replace(" ", "")
+        if not kind.startswith("IDictionary<") or need.get("source") in ("request", "ambient"):
+            continue
+        if "'%s'" % name not in said and "'%s (" % name not in said:
+            continue
+        left = _reads_that_leave(cards, need.get("binds") or name, kind)
+        lines.append("  '%s' cannot be typed: Heron takes it only from the step before, a "
+                     "value for each element." % name)
+        if left is None:
+            lines.append("  Which tool leaves it could not be read.")
+        elif left:
+            lines.append("  Run %s through revit_read first, then this with expect_from "
+                         "naming that step." % " or ".join(left))
+        else:
+            lines.append("  No tool that only reads the model leaves it yet, so this job cannot "
+                         "be done through Heron: tell the user, and send nothing more for it.")
+    return lines
 
 
 def _script_constants(source, card_text):

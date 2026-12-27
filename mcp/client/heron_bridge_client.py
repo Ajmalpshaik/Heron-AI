@@ -2293,6 +2293,49 @@ def excluded_release_refusal(root, name, revit_version):
             % (name, connected, ", ".join(releases)))
 
 
+def newest_release(cards):
+    """The newest Revit any tool under `cards` is declared for, or None.
+
+    Derived from the cards, never a year typed here: it decides only whether a
+    list ends because Heron's own releases end there or because the job does.
+    """
+    years = [year for name in card_names(cards)
+             for year in fragment_releases(os.path.join(card_folder(cards, name),
+                                                        "fragment.yaml")) or []]
+    return max(years) if years else None
+
+
+def release_wall(capability, releases, revit_version, newest=None, instead=None,
+                 step=False):
+    """What a modeller is told when a tool is not for the Revit that is open, or
+    None when it is - ROW 5b-2436.
+
+    `excluded_release_refusal` is a developer's line, about a fragment and its
+    `revit:`. This is the chat's. On 2026-12-27 a tool declared from Revit 2025
+    was named directly on Revit 2024, was sent, and came back as raw compile
+    errors. `heron_resolve` had the check; the doors that send did not.
+
+    None when either release cannot be read, as there: it saves a wasted run,
+    it is no safety gate. `newest` is `newest_release`; without it the list is
+    given from and to. `instead` is the tool that does the job here, if known.
+    """
+    here = str(revit_version or "").strip()
+    years = sorted(set(str(year) for year in releases or []))
+    if not here or not years or here in years:
+        return None
+    if years[-1] == newest and here < years[0]:
+        where = "needs Revit %s or later" % years[0]
+    elif len(years) == 1:
+        where = "works on Revit %s only" % years[0]
+    else:
+        where = "works on Revit %s to %s" % (years[0], years[-1])
+    said = "%s%s %s; this is Revit %s. Nothing was sent." % (
+        capability, ", a step of this change," if step else "", where, here)
+    if instead:
+        return said + " On Revit %s, %s does this job." % (here, instead)
+    return said + " In Revit it is done by hand, where Revit %s has it." % here
+
+
 def write_operation(root, name):
     """The add-in operation that runs this fragment as a CHANGE, or None.
 
