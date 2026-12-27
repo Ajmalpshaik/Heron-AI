@@ -13,9 +13,18 @@ capability: REPLACE_MATERIAL
 # changed on - version 1 counted every type it looked at, and said a type was
 # edited when nothing was - and a wall, floor, roof or ceiling type's own
 # material parameters are swapped beside its layers, as the purpose always said.
-version: 5
+version: 7
 source: OFFICIAL
 risk: MODIFY
+
+# VERSION 7 (2026-12-27, row 5b-2458) - ONE LAYER'S MATERIAL AT A TIME, and nothing
+# else moves. Versions 1 to 5 handed the layers back with `SetLayers`, which Revit's
+# own note calls a full reset: every layer becomes core, the variable layer and the
+# structural material are unset, and a wall split into regions is flattened. Seen on
+# Revit 2024: a wall type with one core layer of four came back with all four in the
+# core, kept, and the answer said nothing. Now all a structure holds is read before
+# and after; a type where anything but the material moved, or that Revit refuses, is
+# put back and named in `putBack`. Version 6 is another pull request's (#2360).
 
 # VERSION 5 (2026-12-27, issue #2187) - `leaveOut`: the types behind the ids Revit
 # names, or types by name, are left alone and the rest is swapped. Left out, the
@@ -117,6 +126,11 @@ contract:
       # keeping for exactly that.
       role: accounting
       type: IList<ElementId>
+    - name: putBack
+      # VERSION 7: the types put back as they were, because Revit refused the
+      # material or something other than it would have changed (D-52).
+      role: accounting
+      type: IList<ElementId>
     - name: skippedInGroup
       # What it passed over. The evidence it looked, never a thing it
       # FOUND - so it must not count toward "did this come back empty"
@@ -130,6 +144,13 @@ contract:
       type: IList<ElementId>
     - name: findings
       type: IList<string>
+
+proof-held: >
+  the proof below is version 1's and is kept as the record. It counted the layers
+  that changed and never looked at the core, which versions 1 to 5 lost. Version 7
+  sets one layer's material at a time and reads the rest of the structure back. It
+  is DRAFT until a wall with one core layer, and a floor or roof with a variable
+  layer, are swapped in Revit and read as they were (D-30).
 
 proof:
   date: '2026-09-13'
@@ -179,9 +200,10 @@ tests: tests/
 
 compatibility-note: >
   `HostObjAttributes.GetCompoundStructure` / `SetCompoundStructure`,
-  `CompoundStructure.GetLayers` / `SetLayers` and `CompoundStructureLayer.MaterialId`
-  are present 2020 through 2027 - read off the reference assemblies at both ends
-  rather than remembered.
+  `CompoundStructure.GetMaterialId` / `SetMaterialId` and every member the read-back
+  uses are present 2020 through 2027 - compiled on each. `SetLayers` is there too and
+  is never to be used here (version 7). A layer's priority is on the newer releases
+  only, so it is asked for by name.
 
   TWO OF THOSE READS CORRECTED SOMETHING BEFORE IT WAS WRITTEN.
   `VariesAcrossGroups` is on **`InternalDefinition`**, NOT on `Definition`, so
