@@ -284,6 +284,10 @@ def the_tags():
     for name, body in (("tag-elements-in-view", text), ("find-untagged-elements", find)):
         check("new ElementOwnerViewFilter(view.Id)" in body and "hiddenTags++" in body,
               "%s: a tag the view hides counts as a tag, and is said" % name)
+    bars = code("place-reinforcement-symbols")
+    check(0 < bars.find("if (!isShown(host, entry.Item3)) { notShown.Add(host.Id);") < bars.find("RebarSystemSpanSymbol.Create(")
+          and "notShown.Count == hosts.Count) { refused =" in bars,
+          "place-reinforcement-symbols: the same, and none shown is refused")
 
 
 def the_zones():

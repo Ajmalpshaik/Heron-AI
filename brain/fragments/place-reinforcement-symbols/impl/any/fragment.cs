@@ -1,6 +1,6 @@
 // NOT STANDALONE. Assumes `doc`, `view`, `elements` and `symbolType` are in
 // scope, and leaves `placed`, `newSymbols`, `alreadyHere`, `notReinforcement`,
-// `notPlaced`, `typesLoaded`, `report`, `refused` and `findings` behind.
+// `notPlaced`, `notShown`, `typesLoaded`, `report`, `refused` and `findings` behind.
 //
 // ASSUMES AN OPEN TRANSACTION (Golden Rule 16). One view of symbols is one
 // undo entry, and the caller owns it; nothing here opens or commits one.
@@ -41,6 +41,7 @@ var newSymbols = new List<ElementId>();
 var alreadyHere = new List<ElementId>();
 var notReinforcement = new List<ElementId>();
 var notPlaced = new List<ElementId>();
+var notShown = new List<ElementId>();
 var typesLoaded = new List<string>();
 var lines = new List<string>();
 var findings = new List<string>();
@@ -182,6 +183,22 @@ if (refused.Length == 0)
             foreach (var id in taggedOf(tag)) shown[kind].Add(id);
     }
 
+    // VERSION 3 (row 5b-2544). WHAT THIS VIEW DOES NOT SHOW TAKES NO SYMBOL: on
+    // another floor, cut away or hidden, a symbol on it would belong to this view
+    // and never be seen. Asked once. A system is shown when it, the area it came
+    // from, or one of its bars is; whether Revit lists the system itself has not
+    // been seen.
+    var inView = new HashSet<ElementId>(
+        new FilteredElementCollector(doc, view.Id).WhereElementIsNotElementType().ToElementIds());
+    Func<Element, ElementId, bool> isShown = (host, handedIn) =>
+    {
+        if (inView.Contains(host.Id) || inView.Contains(handedIn)) return true;
+        IEnumerable<ElementId> bars = null;
+        if (host is AreaReinforcement) bars = ((AreaReinforcement)host).GetRebarInSystemIds();
+        else if (host is PathReinforcement) bars = ((PathReinforcement)host).GetRebarInSystemIds();
+        return bars != null && bars.Any(id => inView.Contains(id));
+    };
+
     var activated = new HashSet<ElementId>();
     foreach (var entry in hosts)
     {
@@ -194,6 +211,12 @@ if (refused.Length == 0)
         {
             alreadyHere.Add(host.Id);
             lines.Add(label + ": already shows a " + wordOf[kind] + " in this view - left alone.");
+            continue;
+        }
+        if (!isShown(host, entry.Item3))
+        {
+            notShown.Add(host.Id);
+            lines.Add(label + ": not shown in this view - left alone.");
             continue;
         }
         ElementType type;
@@ -259,7 +282,14 @@ if (refused.Length == 0)
     findings.Add(placed + " reinforcement symbol(s) placed in \"" + view.Name + "\""
         + (alreadyHere.Count > 0 ? ", " + alreadyHere.Count + " host(s) already showing one" : "")
         + (notReinforcement.Count > 0 ? ", " + notReinforcement.Count + " element(s) not area, path or fabric reinforcement" : "")
-        + (notPlaced.Count > 0 ? ", " + notPlaced.Count + " not placed" : "") + ".");
+        + (notPlaced.Count > 0 ? ", " + notPlaced.Count + " not placed" : "")
+        + (notShown.Count > 0 ? ", " + notShown.Count + " not shown in this view, so given no symbol" : "") + ".");
+    if (hosts.Count > 0 && notShown.Count == hosts.Count)
+    {
+        refused = "None of the " + hosts.Count + " reinforcement host(s) given is shown in \"" + view.Name + "\", so nothing was "
+            + "placed. A symbol there would belong to that view and never be seen. Name the view that shows them.";
+        findings.Add(refused);
+    }
     foreach (var kind in kinds)
         if (chosen.ContainsKey(kind) && hosts.Any(h => h.Item1 == kind))
             findings.Add(wordOf[kind] + ": '" + typeLabel(chosen[kind]) + "', " + chosenHow[kind] + ".");
