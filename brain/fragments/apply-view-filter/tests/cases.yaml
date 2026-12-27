@@ -107,6 +107,19 @@ negative:
     expect: >
       applied false and NOTHING CHANGED, the value named. Measured 2026-09-28
 
+  - given: VERSION 5. One filter on one view that takes no filters - the Project View
+    expect: >
+      outcome REFUSED, not NOTHING CHANGED: `refused` holds Revit's own reason,
+      applied false and appliedCount 0
+
+  - given: >
+      VERSION 5. Two filters on a view template and on a plan that follows it, one
+      of the filters one that Revit refuses on that template
+    expect: >
+      the plan is named as following the template, with the filter that went on
+      the template and the one that did NOT - never told it has both. Named before
+      or after its template in moreViews, the answer is the same
+
   - given: a view whose template controls its filters
     expect: >
       `applied` false and the reason named. The read-back off the view is what

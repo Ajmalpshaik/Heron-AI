@@ -177,7 +177,8 @@ contract:
     - name: leftOut
       role: accounting
       type: IList<string>
-    # Why nothing at all was changed. Empty otherwise.
+    # Why nothing at all was changed - Revit's own reason too, when one filter
+    # on one view was refused by it. Empty otherwise.
     - name: refused
       role: accounting
       type: string

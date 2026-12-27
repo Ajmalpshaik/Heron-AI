@@ -276,8 +276,10 @@ if (refusal == null && (solidSurface || solidCut))
 // its control (row 5b-1854). A view template itself may be named as the view,
 // and then every view following it changes. A test that cannot be read is a
 // refusal, never a pass.
+var controlNotRead = false;   // true when the last answer below is "could not be read"
 Func<View, string> ownedByTemplate = onView =>
 {
+    controlNotRead = false;
     if (onView == null || onView.IsTemplate || onView.ViewTemplateId == ElementId.InvalidElementId) return null;
     try
     {
@@ -292,6 +294,7 @@ Func<View, string> ownedByTemplate = onView =>
     }
     catch (Exception thrown)
     {
+        controlNotRead = true;
         return string.Format("Heron could not read whether the view template of '{0}' controls its "
             + "filters - Revit says: {1}. Nothing was changed: a filter the template then takes off would not "
             + "stay.", onView.Name, (thrown.InnerException ?? thrown).Message);
@@ -354,6 +357,10 @@ if (refusal != null)
 }
 
 var answers = new List<string>();   // one summary for each filter on each view
+// Which filters each view really took, and the views that wait for their
+// template: what reached them is said only when the template is done.
+var took = new HashSet<Tuple<ElementId, ElementId>>();   // view, filter
+var followers = new List<View>();
 foreach (var onView in everyView)
 {
     // VERSION 5: with several views, one that cannot take a filter is left out
@@ -361,10 +368,11 @@ foreach (var onView in everyView)
     if (everyView.Count > 1)
     {
         var why = ownedByTemplate(onView);
-        var ownerInCall = everyView.FirstOrDefault(v => v.IsTemplate && v.Id == onView.ViewTemplateId);
-        if (why != null && ownerInCall != null)
-            why = string.Format("'{0}' follows the view template '{1}', which is in this call too, so it gets the "
-                + "filter from there.", onView.Name, ownerInCall.Name);
+        if (why != null && !controlNotRead && everyView.Any(v => v.IsTemplate && v.Id == onView.ViewTemplateId))
+        {
+            followers.Add(onView);
+            continue;
+        }
         if (why == null && doc.IsWorkshared)
         {
             string holder;
@@ -473,6 +481,7 @@ foreach (var onView in everyView)
                 + "usually controls the filters", oneFilter.Name, onView.Name);
             findings.Add(why);
             if (several) leftOut.Add(why);
+            else refused = why;
             answers.Add("NOTHING KEPT. " + why + ".");
         }
         else
@@ -563,9 +572,16 @@ foreach (var onView in everyView)
             answers.Add(string.Join(" ", parts));
         }
 
-        // Kept only now, when everything on it has been read back.
-        step.Commit();
-        if (stuck) { applied = true; appliedCount++; }
+        // Kept only now, when everything on it has been read back - and only when
+        // the filter is there.
+        if (stuck)
+        {
+            step.Commit();
+            applied = true;
+            appliedCount++;
+            took.Add(Tuple.Create(onView.Id, oneFilter.Id));
+        }
+        else step.RollBack();
     }
     catch (Exception ex)
     {
@@ -577,8 +593,26 @@ foreach (var onView in everyView)
         var failed = string.Format("'{0}' could not be applied to '{1}': {2}", oneFilter.Name, onView.Name, reason);
         findings.Add(failed);
         if (several) leftOut.Add(failed);
+        else refused = failed;   // one filter on one view: the whole call is a no
         answers.Add("NOTHING KEPT. " + failed);
     }
+}
+
+// The views that follow a template of this call, said from what the template
+// really took - never before it was done.
+foreach (var follower in followers)
+{
+    var owner = everyView.First(v => v.Id == follower.ViewTemplateId);
+    var names = everyFilter.GroupBy(f => took.Contains(Tuple.Create(owner.Id, f.Id)))
+        .ToDictionary(g => g.Key, g => string.Join("', '", g.Select(f => f.Name)));
+    var line = string.Format("'{0}' follows the view template '{1}', which is in this call too, so nothing was put on "
+        + "the view itself.", follower.Name, owner.Name);
+    if (names.ContainsKey(true))
+        line += string.Format(" '{0}' went on the template, and the view shows what its template holds.", names[true]);
+    if (names.ContainsKey(false))
+        line += string.Format(" '{0}' did NOT go on the template, so nothing of it came to this view.", names[false]);
+    leftOut.Add(line);
+    findings.Add(line);
 }
 
 if (refusal == null && !several) summary = string.Join(" ", answers);
