@@ -366,13 +366,16 @@ def main():
               "%s: said to be not read, never counted as not lined - %r" % (label, got["findings"]))
 
     print("4. The size")
+    # Row 5b-2529: after a duct is sized, this one sentence is the last thing said, lined or not.
+    after = ("Revit works the flow out again after this is kept, and for some sizes gives none. Read the flow before you size "
+             "again; if it is gone, Undo brings it back.")
     got = said["size, not lined"]
     check(got["findings"][1:] == ["1: 356x102 -> 356x200 mm, 330.4 L/s at 4.6 m/s, aspect 1.8:1",
                                   "2: 203 -> 300 mm round, 330.4 L/s at 4.7 m/s",
                                   "2 duct(s) sized at 5.0 m/s. 1 carried NO FLOW and were left alone - if that is most of "
-                                  "them, the system is not connected and sizing is not the problem"]
+                                  "them, the system is not connected and sizing is not the problem", after]
           and got["H"][0] == 200 and got["D"][1] == 300 and got["refused"] == [],
-          "without a lining every size and every word is version 2's - got %s" % got["findings"][1:])
+          "without a lining every size and every word is version 2's, and then what can happen to the flow - got %s" % got["findings"][1:])
     got = said["size, not lined, height held"]
     check(got["findings"][1] == "1: 356x250 -> 300x250 mm, 330.4 L/s at 4.4 m/s, aspect 1.2:1",
           "nor with the height held - got %r" % got["findings"][1])
@@ -386,7 +389,8 @@ def main():
     check("lined 25 mm" in words[1] and "free size 250x300" in words[1] and "at 4.4 m/s" in words[1]
           and "lined 25 mm" in words[2] and "free size 300" in words[2] and "at 4.7 m/s" in words[2],
           "each lined duct says its lining, its free size and the speed on it - got %s" % words[1:3])
-    check("2 of them are LINED" in words[-1] and "OUTSIDE" in words[-1], "and the answer says it at the end - %r" % words[-1])
+    check("2 of them are LINED" in words[-2] and "OUTSIDE" in words[-2] and words[-1] == after,
+          "and the answer says it at the end, before the flow - %r" % words[-2:])
     got = said["size, lined, height held"]
     check(got["W"][0] == 350 and got["H"][0] == 300, "with the height held too, off the lining on it - got %s wide" % got["W"][0])
 
