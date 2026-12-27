@@ -86,8 +86,22 @@ capability: LABEL_FAMILY_RADIUS
 # takes the number Revit prints. A parameter with no formula takes version 8's
 # path unchanged; no need or output was added. The proof below is kept as the
 # record of what version 8 proved; the C# moved, so the card is DRAFT until
-# this version is proved (D-30). NOT RUN IN REVIT.
-version: 9
+# this version is proved (D-30). RUN 2026-12-27 on Revit 2024 (Group TX, TX2): FAILED -
+# Revit answered IsDeterminedByFormula false for a length that has a formula, so none of
+# it had ever run (row 5b-2414). Version 10 reads the formula itself, and reads every
+# other value again once the formula is back, for one that uses it keeps the value it
+# had meanwhile. Run on Revit 2024 the same day (TX2, UH27), as asked; not proved. A
+# value may read otherwise only where its formula uses a reporting parameter: NOT RUN.
+# VERSION 10 (2026-12-27, row 5b-2224, issue #1995) - A PLAIN BLEND'S BASE AND
+# TOP CIRCLES. A blend was refused as a form with no round size, so a cone was
+# built as a nested revolve instead. Its two sketches are read as a swept
+# blend's profiles are; `form` may end in base, top or both. Every other form
+# takes version 9's path. No need or output was added. Run once on Revit 2024 (Group
+# UH, UH8), not proved. One blend then lay 300 mm from where it had, so every form's
+# place is now read before and after: moved along its own direction, an extrusion or a
+# blend fails the call, and any other move is said. Four blends then lay where they had
+# (UH24), so the failure itself is NOT RUN IN REVIT.
+version: 10
 source: OFFICIAL
 risk: MODIFY
 
@@ -114,8 +128,8 @@ purpose: >
   Measured from the revolve's own axis line, Revit moved the axis and the
   revolve broke, so a revolve with no plane through its axis is refused - make
   one with CREATE_REFERENCE_PLANES first. A distance from the axis is a
-  radius: give it a radius parameter whose formula halves the diameter. Other
-  forms are refused.
+  radius: give it a radius parameter whose formula halves the diameter. A
+  blend and a swept blend are below; other forms are refused.
 
   **A TORUS - A REVOLVE WHOSE PROFILE IS A CIRCLE - HAS TWO MORE** (version 3,
   row 5b-306). The TUBE: the circle's own radius or diameter, labelled on its
@@ -143,6 +157,17 @@ purpose: >
   blends; a rise reuses its plane. Measured on scratch families: radius 40 to
   60 and 25, wire 5 to 8 and 3, rise 15 to 30 and 6, each followed.
   Proved again 2026-10-07 on scratch SpringProof, signed by Ajmal PS.
+
+  **A BLEND'S BASE AND TOP CIRCLES** (version 10, 2026-12-27, row 5b-2224) - a
+  cone, a reducer's body. Each end's circles and arcs of the size the
+  parameter holds take a radial or diameter dimension inside that end's
+  sketch. Which end is meant may be said after the form - "9659268 base",
+  "9659268 top", "9659268 both"; where base and top are one size and no end
+  was named, the call is refused. A circle another parameter already labels is
+  refused, naming it. A label holds the size and not the place:
+  LOCK_FORM_SKETCH_TO_PLANES locks the centres. Whether Revit takes the
+  dimension on a blend's sketch is not known until it is run. NOT TESTED IN
+  REVIT.
 
   **BOTH REFERENCES ARE CHECKED BEFORE REVIT IS ASKED** (version 5,
   2026-10-22, row 5b-1318). On Revit 2020 the revolve route threw Revit's
@@ -190,7 +215,8 @@ purpose: >
   **A PARAMETER WITH A FORMULA** (version 9, row 5b-2284). A parameter
   driven by a formula - `Cap Radius = Nominal Diameter / 2` - often does not
   hold the circle's present size, and Revit will not let a value be typed
-  into it. For an extrusion whose circles are all one size, and a 2D arc,
+  into it. For an extrusion whose circles are all one size, a blend's end
+  named and of one size (version 10), and a 2D arc,
   this card sets the formula aside, labels the size as drawn, puts the
   formula back and reads it all again - the circle then follows it, and the
   answer says from what size to what. On any other form only a rounding
@@ -229,6 +255,8 @@ contract:
     # form tool gave back (version 9) - or `selected`.
     # Version 6: a detail or symbolic line that is an arc, by the id its draw
     # tool gave back, too.
+    # Version 10: for a blend, the end may follow - "9659268 top", "selected
+    # base", or both.
     - name: form
       type: string
       source: request
@@ -263,6 +291,11 @@ contract:
       type: string
     - name: findings
       type: IList<string>
+
+proof-held: >
+  the proof below is version 8's and is kept as the record. Version 9 sets a
+  formula aside and version 10 labels a blend's base and top circles, so the C#
+  moved twice. It is DRAFT until both are run in Revit (D-30).
 
 proof:
   date: '2026-12-19'
@@ -438,3 +471,6 @@ utterances:
   - label each profile circle's radius of the swept blend
   - make Pitch drive the rise of the swept blend
   - label the arc's radius with Arc Radius
+  # ADDED 2026-12-27 (row 5b-2224, version 10).
+  - label the base radius of this blend
+  - make the top circle of the blend follow a parameter

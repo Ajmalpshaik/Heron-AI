@@ -45,7 +45,14 @@ capability: LOCK_FORM_SKETCH_TO_PLANES
 # locked is unchanged. The proof below is kept as the record of what version
 # 2 proved; the C# moved, so the card is DRAFT until this version is proved
 # (D-30). NOT RUN IN REVIT.
-version: 3
+# VERSION 4 (2026-12-27, row 5b-2223, issue #1995) - A SWEPT BLEND'S TWO END
+# SHAPES, when "profiles" stands after the form. Nothing held them, so a cone's
+# circles drifted off its axis at the first size change. Said with a word and not
+# always, so a call for the path locks what it locked before. That Revit takes a
+# lock on such a circle's centre is not a guess: LABEL_FAMILY_RADIUS's rise makes
+# the same one, and it held on Revit 2024 (2026-10-07). THIS CARD'S OWN HAS NOT
+# RUN IN REVIT.
+version: 4
 source: OFFICIAL
 risk: MODIFY
 
@@ -74,7 +81,9 @@ purpose: >
   locked itself, so the revolve's radius is what changes. The sketch is an
   extrusion's or revolve's own, a
   sweep's or swept blend's PATH, a blend's base and top; a sweep's profile is
-  not touched. An arc whose centre gives no reference is given "Center Mark
+  not touched. A swept blend's two end shapes are locked instead of its path
+  when "profiles" is said after the form (version 4), so its circles stay
+  centred. An arc whose centre gives no reference is given "Center Mark
   Visible" first, as by hand, and that is said.
 
   **LOCKED ONLY WHERE IT ALREADY LIES.** A plane with no line and no centre on
@@ -115,7 +124,9 @@ contract:
     - name: uidoc
       type: UIDocument
     # The form, by its id - the number Revit prints or the unique id its form
-    # tool gave back - or `selected`.
+    # tool gave back - or `selected`. For a swept blend's two end shapes and not
+    # its path, "profiles" after it: "9659268 profiles". Every plane named must
+    # then have a centre or a line of either end on it.
     - name: form
       type: string
       source: request
@@ -201,7 +212,9 @@ compatibility-note: >
   `Revolution.Axis` (a ModelCurve; its `GeometryCurve.Reference`, as
   LABEL_FAMILY_RADIUS takes it), `Element.get_BoundingBox` and
   `FilteredElementCollector.ToElementIds` - compiled for 2020 to 2027, run
-  nowhere yet (NEEDS-CHECKING Group SV, Revit 2024 first).
+  nowhere yet (NEEDS-CHECKING Group SV, Revit 2024 first). Version 4 adds
+  `SweptBlend.BottomSketch` and `TopSketch`, in RevitAPI.xml on all eight
+  releases (read 2026-12-27).
 
 # VERSION 1, 2026-11-10 (row 5b-1491). Written for two jobs that day on Revit
 # 2020 (session 9912): a square diffuser's cone rings as sweeps, whose face
@@ -250,3 +263,4 @@ utterances:
   - lock the path lines of this sweep to the reference planes
   - lock the revolve's axis line to the reference plane
   - align and lock the axis of revolution to the reference plane it lies on
+  - keep the swept blend's profile circles centred on the reference planes

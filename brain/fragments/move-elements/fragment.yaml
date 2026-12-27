@@ -9,9 +9,14 @@ semantic-identity: "move these elements up, down or sideways by a distance, or t
 kind: action
 domain: revit.geometry
 capability: MOVE_ELEMENTS
-version: 11
+version: 12
 source: OFFICIAL
 risk: MODIFY
+
+# VERSION 12 (2026-12-27): a member of a group is said to be in a group
+# (`heldInGroup`, new), with the group's id. Revit 2024 reads Pinned as true on
+# one, and version 11 told the modeller to unpin it. What moves is unchanged.
+# NOT RUN in Revit.
 
 # VERSION 11 (2026-12-21) - FRAGMENT-ISSUES row 5b-2312, issue #2085: to a point,
 # a text note or a label is in `textNotMoved` (new) with the reason in its own
@@ -267,6 +272,11 @@ contract:
       # moved - asked before the move, because Revit refuses a pinned one only
       # at commit and that refusal rolls back every other element. Each is in
       # `blocked` too. Printed every time, like `blocked`.
+      role: refusal
+      type: IList<ElementId>
+    - name: heldInGroup
+      # VERSION 12. Elements not moved because a group holds them: Revit reads
+      # them as pinned, and they are not in `pinned`. Each is in `blocked` too.
       role: refusal
       type: IList<ElementId>
     - name: unverified

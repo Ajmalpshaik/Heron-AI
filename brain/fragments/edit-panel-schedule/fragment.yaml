@@ -9,7 +9,15 @@ semantic-identity: "assign or remove spares and spaces in a panel schedule, or m
 kind: action
 domain: revit.mep
 capability: EDIT_PANEL_SCHEDULE
-version: 1
+# Version 2 (2026-12-27, rows 5b-2424 and 5b-2425, seen on Revit 2024): Revit
+# locks every spare and space it assigns, and version 1 refused every locked slot,
+# so it could neither remove nor move one it had put in. Revit 2024 removes one
+# as it stands (seen the same day); it would not move one, so that is unlocked,
+# moved and locked again in one step, taken back whole when any part fails.
+# A locked CIRCUIT is still refused, and "unlock" and "lock" are edits of their
+# own (Revit 2023 and later). A panel with a schedule and a blank Panel Name is
+# counted, not left out. A call written for version 1 answers as it did.
+version: 2
 source: OFFICIAL
 risk: MODIFY
 
@@ -27,21 +35,23 @@ risk: MODIFY
 #     and spares and spaces have no devices at all.
 #   REPORT_PANEL_CIRCUITS reads.
 #
-# ONE CARD, FIVE EDITS: the same view, the same cells and the same "which
+# ONE CARD, SEVEN EDITS: the same view, the same cells and the same "which
 # slot" - split, each would answer that twice.
 #
-# NOT DONE HERE: a spare's rating or load, locking a slot, Switch Phases
-# (switchboards, 2021 on), Rebalance Loads - which has no API.
+# NOT DONE HERE: a spare's rating or load, Switch Phases (switchboards, 2021
+# on), Rebalance Loads - which has no API.
 #
 # ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
 purpose: >
   Edits the slots of one panel's schedule: assigns spares or spaces to the slot
   numbers given or to every empty slot, removes them, or moves a circuit to
-  another slot of the same panel.
+  another slot of the same panel. It also locks or unlocks the slots named.
 
   A panel with no panel schedule is refused. A slot in use is never written
   over, a slot that is not a spare is never removed as one, and a locked or
-  grouped circuit is not moved. A move that would shift any other circuit is
+  grouped circuit is not moved. A spare or space Revit locked when it was
+  assigned is removed as it stands, and unlocked for its own move and locked
+  again, and the reply says so. A move that would shift any other circuit is
   rolled back whole. Every slot is read back.
 
 contract:
@@ -52,13 +62,15 @@ contract:
     - name: panelName
       type: string
       source: request
-    # "add spare", "add space", "remove spare", "remove space" or "move".
+    # "add spare", "add space", "remove spare", "remove space", "move", or -
+    # Revit 2023 and later - "unlock" or "lock". A spare or space needs no
+    # unlock first; a locked circuit does, before a move.
     - name: edit
       type: string
       source: request
     # The slot numbers - "9, 11" or "9-12". When adding, also "first free" or
     # "all free". For a move, the circuit as the schedule numbers it - "5",
-    # "1,3,5" - or "slot 5". Always needed.
+    # "1,3,5" - or "slot 5", a spare or a space too. Always needed.
     - name: slots
       type: string
       source: request
@@ -70,7 +82,8 @@ contract:
       absent: ""
   provides:
     - name: changed
-      # Slots, or the one circuit, that read back changed.
+      # Slots, or the one circuit, that read back changed. Unlocking a spare to
+      # move it is part of that one change, never counted apart.
       role: result
       type: int
     - name: report
@@ -96,8 +109,12 @@ compatibility-note: >
   IsSlotLocked, IsSlotGrouped, GetCellsBySlotNumber, GetSlotNumberByCell,
   GetCircuitByCell and GetPanel, and PanelScheduleData.NumberOfSlots, are 2020
   to 2027 with one signature each (tools/api-surface --members, 2026-12-21).
-  Ids are compared as ElementIds, never as numbers. NOT SEEN IN REVIT: every
-  line of it.
+  SetLockSlot is 2023 to 2027, so the releases without it are named in the #if -
+  the add-in hands over no REVIT2023_OR_GREATER. Before 2023 a locked spare is
+  moved as it stands, and what Revit answers is said, and "unlock" and "lock" are
+  refused in words. A locked one is removed as it stands on every release: seen on
+  2024, as are the move, "unlock" and "lock"; not on another. Ids are compared as
+  ElementIds, never as numbers.
 
 # ROUTING.
 #

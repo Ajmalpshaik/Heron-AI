@@ -20,9 +20,10 @@
 //
 // A DEPENDENT VIEW IS TURNED LIKE ANY OTHER. Whether its primary and its sister
 // views then turn with it - or a primary's dependents with the primary - is
-// written nowhere in Revit's reference and has not been run. So each of them is
-// asked which way it stands before and after. One that turned and was not handed
-// in takes the step back, and it is named; what is said of the others was read.
+// written nowhere in Revit's reference. On Revit 2024 each turned alone; no other
+// release has been run. So each of them is asked which way it stands before and
+// after. One that turned and was not handed in takes the step back, and it is
+// named; what is said of the others was read.
 //
 // WHERE EACH VIEW SHOULD END IS WORKED OUT BEFORE THE FIRST TURN, and a primary
 // goes before its dependents. If a dependent did go round with its primary, it is
@@ -256,6 +257,11 @@ if (refused.Length == 0)
                     {
                         var line = string.Format("{0}: crop region turned by {1}, from {2} to {3}, read back", label,
                             degrees(by), degrees(before), degrees(after));
+                        // VERSION 2: a crop turned one way shows the drawing turned
+                        // the other way, seen on Revit 2024.
+                        line += string.Format(". {0} is {1}, so the drawing in the view looks turned {2} {3}",
+                            by < 0 ? "A minus angle" : "A plus angle", by < 0 ? "clockwise" : "anti-clockwise",
+                            degrees(Math.Abs(by)), by < 0 ? "anti-clockwise" : "clockwise");
                         // 'straight' is square to the project's X. The view's own
                         // Orientation (Project North, True North) is said beside it.
                         var north = planView.get_Parameter(BuiltInParameter.PLAN_VIEW_NORTH);

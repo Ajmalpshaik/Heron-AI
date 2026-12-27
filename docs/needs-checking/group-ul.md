@@ -38,7 +38,10 @@ Project Browser before and after each call.**
 ### Run on Revit 2024, 2026-12-27
 
 Two scratch projects, first on `573b40b54` and then, after the second repair, on `451a81053`. Two sentences changed after that: the
-reply no longer tries to say which view Revit moved to, and a comma between names is answered with the right sign.
+reply no longer tries to say which view Revit moved to, and a comma between names is answered with the right sign. The second was
+run on `af12bd73e`; the calls above it were not run again there, and the rest of the C# is the same.
+
+**Still owed: UL3 for legends, UL5, the rest of UL6, and UL8.**
 
 | ID | Result | Left |
 |---|---|---|
@@ -46,6 +49,6 @@ reply no longer tries to say which view Revit moved to, and a comma between name
 | UL2 | **FAILED on `573b40b54`, repaired, PASS on `451a81053`.** First: two new legends and not four, but **the contents came twice**, 54 for the 29 in the source and 122 for 91; the view here shows none of the reference planes that came. Then: 66 views and then 68, *29 of 29* and *91 of 91*, and in the view Text Notes 12, Lines 8, Dimensions 7, as in the source | |
 | UL3 | **PASS**, on `573b40b54`: the new name, and *was here already*, for drafting views, templates and schedules | the same for legends |
 | UL4 | **PASS**, on `573b40b54`. Refused with the four kinds named | |
-| UL6 | **Part, PASS**, on `451a81053`. 70 views and then 72, *8 of 8* and *29 of 29*. A comma between the names was refused as one name not found; the sentence about `;` was added after the run. **Version 2, before the repair:** one drafting view named gave two new views, *holds 1 element(s) for the 3*, and one legend named gave two | the file closed in Revit first; the second call; the new sentence |
+| UL6 | **Part, PASS**, on `451a81053`. 70 views and then 72, *8 of 8* and *29 of 29*. Two names with a comma between them were refused as one name not found; **the sentence that `;` goes between two names was added after that, and PASSED on `af12bd73e`.** **Version 2, before the repair:** one drafting view named gave two new views, *holds 1 element(s) for the 3*, and one legend named gave two | the file closed in Revit first; the second call |
 | UL7 | **PASS**, on `451a81053`. No new view, *8 of 8 element(s)*, added to what the view held | |
 | UL5, UL8 | **Not run** | all of it |

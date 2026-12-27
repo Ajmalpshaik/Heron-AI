@@ -984,6 +984,30 @@ def _done_here_by(RETRIEVE, store, walled, here, ceiling):
             "words": reached[best][0]}
 
 
+def done_here_by(provider, revit):
+    """
+    The capability that does this card's job on Revit `revit`, or None - row
+    5b-2436. `_done_here_by`'s own rule, asked of a card NAMED rather than
+    reached by words: `provider` is the card's id. Nothing riskier than that
+    card is named. Used to finish a refusal, so whatever goes wrong here is
+    None and the refusal stands without a name.
+    """
+    try:
+        RETRIEVE = _brain()[5]
+        with _Open() as store:
+            row = next((r for r in store.fragments() if r["id"] == provider), None)
+            if row is None or not revit:
+                return None
+            ceiling = _risks(store).get(provider)
+            here, _excluded = RETRIEVE.eligible(store, str(revit), ceiling=ceiling)
+            found = _done_here_by(RETRIEVE, store, row, here, ceiling)
+            return found["capability"] if found else None
+    except Exception:                                          # noqa: BLE001
+        # A name for the reader's convenience, never the refusal itself: the
+        # caller says what is true without it.
+        return None
+
+
 def lookup(request, revit=None, question=False, ceiling=None):
     """
     What the user asked for, resolved to a CAPABILITY through retrieval.

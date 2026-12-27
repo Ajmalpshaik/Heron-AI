@@ -1,0 +1,82 @@
+# SET_FAMILY_FORM_ENDS - built 2026-12-27 (issue #2213). D-30: the negative case is what
+# catches "succeeded and did nothing".
+#
+# PARTLY RUN: once, on Revit 2024 on 2026-12-27, before its last repairs. What was seen
+# and what was not is NEEDS-CHECKING Group UH, UH11 to UH15. It proves nothing.
+#
+# THE ARRANGEMENT: a scratch metric Generic Model family with a solid extrusion A
+# (start 0, end 100), a void extrusion that cuts A, a blend B (first end 0, second end
+# 200), a revolve C (0 to 360 degrees), a sweep D, and an extrusion E whose end face is
+# locked to a reference plane "Top Plane" at 300 with LOCK_FORM_TO_PLANES.
+
+positive:
+  - given: A's id; start left out; end "by -0.1"
+    expect: >
+      changed 1; A reads 0 to 99.9 mm. Its id is the same, the void still cuts it, and
+      its material and visibility settings read as before. One Undo puts 100 back
+
+  - given: A's id; start "150"; end "250"
+    expect: >
+      A reads 150 to 250 - the end is written first, so the form is never turned
+      inside out on the way
+
+  - given: B's id; end "1' 6\""
+    expect: B's second end reads 457.2 mm and its two sketches are as they were
+
+  - given: C's id; end "180"
+    expect: C reads 0 to 180 degrees, half a turn
+
+  - given: A and B selected; forms "selected"; end "by 50"
+    expect: each is 50 mm longer than it was, two lines in formReport
+
+  - given: A's id; end "0.5 mm"
+    expect: A reads 0 to 0.5 mm - a thin sheet is real when its unit is written
+
+  - given: a connector on A's end face; end "by 50"
+    expect: the connector is named as moved with it, and where Revit gives no place, as not read
+
+  - given: any of the calls above but the revolve's
+    expect: the line ends with where the form lay and lies in the family, as Measure gives it
+
+  - given: a void that cuts A at its top 10 mm alone; A's end "by -20"
+    expect: >
+      THE VOLUME CHANGED, the join or cut's before and after, and a word that a void which
+      no longer reaches its solid stays joined to it. The word "same" is not said of it
+
+  - given: a blend that lies at Z 0 to 300 and reads First End 0, Second End -300; start "0", end "1' 6\""
+    expect: taken, for both ends are given; in the family Z 0 to 300 -> 300 to 757.2 mm
+
+negative:
+  - given: the same blend; end "1' 6\"" alone
+    expect: >
+      refused - Second End would pass First End and the form would turn over; where it
+      lies is told, with both ends to type if that is meant. Nothing changed
+
+  - given: C with its flat end locked to a reference plane; end "180"
+    expect: refused before anything is changed, naming the lock and the plane
+
+  - given: C with a labelled angle on one of its flat ends; end "180"
+    expect: refused, naming the label's parameter
+
+  - given: A's id; end "0.15"
+    expect: refused - a hundred times thinner, so metres typed for millimetres; A unchanged
+
+  - given: E's id; end "350"
+    expect: refused naming the lock and "Top Plane"; E and the plane have not moved
+
+  - given: >
+      A, its Extrusion End linked to a length parameter "Body Depth" with
+      LINK_FAMILY_PARAMETER; end "120"
+    expect: refused naming "Body Depth" and SET_FAMILY_TYPE_VALUES; A is unchanged
+
+  - given: A's id and D's id; end "by 50"
+    expect: refused - a sweep is as long as its path; A is not changed either
+
+  - given: A's id; start "100"
+    expect: refused - it would start and end at 100 mm; nothing changed
+
+  - given: A's id; end "+50"
+    expect: refused, asking whether 50 is the place or a step
+
+  - given: A's id in a project, not a family
+    expect: refused, notAFamily true

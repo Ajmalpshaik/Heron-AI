@@ -214,7 +214,7 @@ real edit does.
 | Every fragment's C#, against every release it claims | yes |
 | Every test suite but the ones below | yes |
 | `test_bridge_roundtrip` | yes, after the build in §3 |
-| `test_mcp_serves`, `test_served_claims`, `test_mcp_stdio`, `test_loads_finalize`, `test_outcome_line`, `test_checklist_tool`, `test_commands_tool`, `test_sheet_list_tool` | yes — the script installs `mcp` |
+| `test_mcp_serves`, `test_served_claims`, `test_mcp_stdio`, `test_loads_finalize`, `test_outcome_line`, `test_checklist_tool`, `test_commands_tool`, `test_sheet_list_tool`, `test_release_wall`, `test_what_a_reply_names` | yes — the script installs `mcp` |
 | `test_routing_phrases` | yes - on the one built-in search, as everywhere (D-203) |
 | The `heron` server's library tools - `heron_lookup`, `heron_resolve`, `heron_capabilities`, `heron_method`, `heron_standards`, `heron_why` | yes - served from 2026-10-17 (`heron_why` from 2026-11-15, [PROPOSALS F1](proposals/part-f.md)), and no `revit_` tool ([D-132](DECISIONS.md)) |
 | The brain: lookup, gaps, routing, retrieval | yes |

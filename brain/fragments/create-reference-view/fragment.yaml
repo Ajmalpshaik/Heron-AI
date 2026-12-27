@@ -9,9 +9,15 @@ semantic-identity: "draw a reference section, reference callout or reference ele
 kind: action
 domain: revit.views
 capability: CREATE_REFERENCE_VIEW
-version: 1
+version: 2
 source: OFFICIAL
 risk: MODIFY
+
+# VERSION 2 (2026-12-27) - a reference elevation's mark is turned so its arrow
+# points the way that elevation looks: on Revit 2024 it pointed up whatever the
+# elevation looked at. And Revit's "Parameter name: ..." is left out of a refusal.
+# In a plan that is itself turned the answer says how far the mark was turned and
+# that which way its arrow points is not known.
 
 purpose: >
   Draws a mark that opens a view the project ALREADY HAS - a reference section, a
@@ -35,8 +41,8 @@ purpose: >
   view is asked for its reference marks before and after; one that does not open
   the view named is taken back, an elevation's mark with it.
 
-  Which way a reference elevation's arrow points is not chosen here: Revit's
-  reference does not say which side is which. The answer says so.
+  Which way a reference elevation's arrow points is taken from the way that
+  elevation looks. If Revit does not turn it, the answer says so.
 
   ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
 
@@ -92,8 +98,10 @@ compatibility-note: >
   `CreateReferenceCallout`, `ElevationMarker.CreateReferenceElevationMarker`,
   `CreateReferenceElevation`, `View.GetReferenceSections`, `GetReferenceCallouts`,
   `GetReferenceElevations` and `ReferenceableViewUtils.GetReferencedViewId` are in
-  the 2020, 2024, 2026 and 2027 references with the same arguments. Not tested in
-  Revit on any release.
+  the 2020, 2024, 2026 and 2027 references with the same arguments, and so is the
+  remark that an elevation mark is turned with `ElementTransformUtils.RotateElement`.
+  That a new mark's arrow points up was seen on Revit 2024 (2026-12-27, version 1)
+  on a plan standing straight, and nowhere else. The turn has not been run.
 
 # WHY A NEW CARD (issue #2220). Compared with CREATE_CALLOUT (its viewName names the
 # NEW view, so an existing one would have two meanings), CREATE_SECTION_VIEW (cuts

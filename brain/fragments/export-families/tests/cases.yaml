@@ -51,6 +51,16 @@ negative:
       ONE entry in `refused` naming that folder as not there and not made,
       saved 0, and no family opened - never one "the save failed" per family
 
+  # VERSION 4. NOT RUN. Both fail on version 3.
+  - given: the same export sent again into the same folder, `overwrite` left out
+    expect: >
+      saved as the first time, every file replaced named in `overwrote`, and a
+      finding "REPLACED n file(s) that already stood in the folder: ..."
+  - given: the same with overwrite false
+    expect: >
+      saved 0, each family in `refused` naming the file already there and
+      overwrite=true, and the files byte for byte as they were
+
   - given: a family Revit refuses to open for editing
     expect: >
       it in `refused`, the rest still saved, and its document closed

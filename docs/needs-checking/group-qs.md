@@ -90,3 +90,14 @@ sideways, negative QS1), a draft waiting for the owner's signature.
 | QS18 (duct control) | PASS | 4 free 300x300 ducts, offset 0,0,200: moved 4, read back, blocked/partly/unverified 0 |
 
 Still owed: QS16 and every label leg (a label placed by hand in a scratch title block).
+
+### Run on Revit 2024, 2026-12-27
+
+Cards from main `dba1e2284`, on a new scratch model that was not saved as proof of anything; not workshared. Run by the session that had Revit open and
+reported to the one that wrote this page, which had none. A row not named here did not run.
+
+| ID | Result | Left |
+|---|---|---|
+| QS13 | **Part, PASS**, [row 5b-1828](../fragment-issues/row-5b-1828.md)'s look: `MOVE_ELEMENTS` moved an elevation marker 1500 mm and read it back | the negative, a zero offset |
+
+Nothing here signs or promotes anything.

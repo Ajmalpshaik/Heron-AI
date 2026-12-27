@@ -14,8 +14,12 @@ capability: PLACE_ROOMS
 # Found reading the code, NOT RUN in Revit; the proof below is version 5's.
 # VERSION 7 (2026-12-27, issue #2189): `names` and `numbers` go on rooms and
 # spaces at points too, in point order, as they do on areas. A number typed twice,
-# or already on a room of that phase, is refused before anything is placed. NOT RUN.
-version: 7
+# or already on a room of that phase, is refused before anything is placed.
+# VERSION 8 (2026-12-27): `names` and `numbers` are parted at ";" when one is in
+# them, and then a name may hold a comma; on Revit 2024 version 7 put "Office;
+# Store; Pantry" on one room. Points that got no name or number are said
+# (`notNamed`). NOT RUN.
+version: 8
 source: OFFICIAL
 risk: MODIFY
 
@@ -181,10 +185,11 @@ contract:
       source: request
       optional: true
       absent: none
-    # Names for what is placed at `points`, comma separated, in point order; an
-    # empty value or left out leaves Revit's. Refused without points.
+    # Names for what is placed at `points`, in point order, with commas between -
+    # or semicolons, and then a name may hold a comma. An empty value or left out
+    # leaves Revit's. Refused without points.
     # HISTORY. VERSION 3, from PLACE_AREAS, areas only. VERSION 7 (issue #2189):
-    # rooms and spaces too.
+    # rooms and spaces too. VERSION 8: semicolons.
     - name: names
       type: string
       source: request
@@ -239,6 +244,12 @@ contract:
       # rooms Revit made that came out with no area and were deleted, not
       # kept. Empty when none. A room this call did NOT keep, never a thing
       # it made or found (D-52).
+      role: accounting
+      type: string
+    - name: notNamed
+      # VERSION 8. Where some names or numbers were given, the points that got
+      # none, counted from 1. Empty when each got one, or none was asked for. A
+      # point Revit refused is in `refusedPoints` alone.
       role: accounting
       type: string
 

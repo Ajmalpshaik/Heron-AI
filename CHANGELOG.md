@@ -21,7 +21,28 @@ DRAFT again until it is proved again; it still runs in a chat, saying DRAFT
 ([D-249](docs/decisions/D-249.md)). What was found and not repaired is in rows 5b-2328 to 5b-2352, each with
 its issue.
 
-### New view tools and options, 27 December 2026 (not run in Revit)
+### Repairs after a run on Revit 2024, 27 December 2026 (partly run in Revit since)
+
+The checks owed are [Group UK](docs/needs-checking/group-uk.md).
+
+- **A spare or space in a panel schedule can be taken out and moved again** (`EDIT_PANEL_SCHEDULE`): Revit locks each one it
+  assigns, and the tool refused every locked slot. A moved one is unlocked for the move and locked again. New: *lock* and *unlock* for the slots named, Revit 2023
+  and later (#2362).
+- A panel with a schedule and no Panel Name is counted in the reply, with its id (#2363).
+- **A leader word the tag tool does not know is refused** (`TAG_ELEMENTS_IN_VIEW`), and *yes* now draws a straight leader; before,
+  both were read as no leader (#2364).
+- An energy or mechanical setting that is already so is answered *NOTHING CHANGED*, not *KEPT* (#2365).
+- **A list parameter such as a wall's Cross-Section can be written again** (`WRITE_ELEMENT_PARAMETERS`): reading its choices no
+  longer leaves a Revit failure behind that rolls the job back (#2375). Its reply no longer starts with a list of Revit's colour parameters.
+- **A tool made for another Revit release is refused by name before anything is sent**: *ATTACH_WALLS needs Revit 2025 or later;
+  this is Revit 2024*. Named directly, it was sent and came back as compile errors (#2378).
+- A tool that takes its numbers from an earlier step says they cannot be typed, and which tool leaves them (#2379).
+- The project browser report names a folder's parameter, and never prints its number (`REPORT_BROWSER_ORGANIZATION`) (#2380).
+- **A long table in a read's reply is cut and says so**, past 100 lines and 15,000 characters; one read of 2,102 elements had filled a chat with
+  266,000 characters. A table of .NET type names is not printed (#2387).
+- Revit's reason for a refusal is printed without the code's own tail, *Parameter name: desiredViewId* (#2389).
+
+### New view tools and options, 27 December 2026 (partly run on Revit 2024)
 
 Each is DRAFT and says so when it runs. The checks owed are [Group UG](docs/needs-checking/group-ug.md).
 
@@ -39,7 +60,7 @@ Each is DRAFT and says so when it runs. The checks owed are [Group UG](docs/need
   which reads one view, now take the view under either of the two names they used apart (#2170).
 - **Find Views**, **Select View Templates** and **Describe Elements** give a view's name and its id together (#2148).
 
-### New tools and options, 27 December 2026 (not run in Revit)
+### New tools and options, 27 December 2026 (partly run on Revit 2024)
 
 Each is DRAFT and says so when it runs. The checks owed are [Group UF](docs/needs-checking/group-uf.md).
 
@@ -53,6 +74,27 @@ Each is DRAFT and says so when it runs. The checks owed are [Group UF](docs/need
 - **Place Rooms** gives rooms and spaces at points their names and numbers in one go (#2189).
 - **Add Curtain Grid Lines** and **Set Curtain Panel Type** can do the same on several curtain walls at once (#2190).
 
+### Repaired after a run on Revit 2024, 27 December 2026
+
+The tools below were run on a scratch model, and what went wrong was put right. Most were run again; what was not is in Groups
+[UF](docs/needs-checking/group-uf.md), [UG](docs/needs-checking/group-ug.md) and [TU](docs/needs-checking/group-tu.md). Each is DRAFT.
+
+- **Move a wall's end** leaves a wall alone when a partition ends on the piece that would go, says which wall holds a corner and what
+  to do, and lets a wall that was moved before swing round with its doors (#2337).
+- **Change the outline of a floor or ceiling**, **Move Elements** and **Disallow Join** say that an element is in a group, and which,
+  where they said it was pinned (#2337).
+- **Place Rooms** takes names and numbers parted by semicolons, so a name may hold a comma (#2337).
+- **Replace Material** says REFUSED when a type to leave out is not found, not that nothing changed (#2337).
+- **Turn a plan view's crop region** says which way the drawing looks turned: it is the other way from the crop (#2339).
+- **Draw a reference elevation** points its arrow the way the elevation looks (#2339).
+- **Make an exploded 3D view** takes a wall's doors and windows with it, and names what Revit will not take (#2339).
+- **Set View Crop** takes a shape typed as its corners (#2339).
+- **Upgrade Family Files** and **Export Families** still replace a file that is already in the folder, and now name each one they
+  replaced. Say `overwrite=false` to leave them (#2351).
+- **Create Extrusion Roof** refuses a profile that crosses, touches or goes back over itself, naming where. Revit 2024 makes a
+  roof from one that crosses (#2357).
+- **Create Edge Sweeps** says REFUSED for a fascia, gutter or slab edge type the project has not got (#2358).
+
 ### Create Similar and two rebar tools, 27 December 2026 (only partly run in Revit)
 
 Each is DRAFT and says so when it runs. The checks owed are [Group UJ](docs/needs-checking/group-uj.md).
@@ -63,6 +105,26 @@ Each is DRAFT and says so when it runs. The checks owed are [Group UJ](docs/need
   each selected bar in a plan, a section or an elevation (#2227).
 - **Free-form rebar** (`PLACE_FREE_FORM_REBAR`, new): bars in a concrete host along drawn lines and arcs or typed points. It does not
   work them out from a curved face, and says so (#2228).
+
+### New family tools and options, 27 December 2026 (only partly run in Revit)
+
+Each is DRAFT and says so when it runs. Most ran once in Revit 2024 the same day, in a scratch family; what that run found is
+repaired, and most of the repairs ran there too. What was seen and what is still owed is [Group UH](docs/needs-checking/group-uh.md).
+
+- **Change where a family form starts and ends** (`SET_FAMILY_FORM_ENDS`, new): an extrusion, a blend or a revolve that is already
+  there, with its id, material and cuts kept. It says where the form lay and lies, and when the volume of a cut changed. Its
+  profile stays yours to edit by hand: Revit lets no add-in do that in a family (#2213).
+- **Pick a loaded family by its name** (`SELECT_LOADED_FAMILY`, new), ready to delete; **Find Purgeable** prints each id (#2211).
+- **Set Family Formula** takes several formulas in one call and one Undo, and works out again every formula that uses one of
+  them (#2157).
+- **Combine Family Forms** names the void that cannot cut, and where it nearly meets a face (#2214).
+- **Report Family Forms** and **Flex Family** give the finished size once the voids have cut, in one type or in every type (#2216).
+- **A family parameter with a formula** is now known as one when Revit itself denies it: **Set Family Type Values** and **Flex Family**
+  refuse it by name, **Label Family Dimension** says the formula is why, **Label Family Radius** labels it and puts the formula
+  back, and **Report Family Type Catalog** leaves it out. Run once in Revit 2024, not proved.
+- **Set Family Connector Roles** takes a setting for each connector, so In on one and Out on the other is one call (#1995).
+- **Label Family Radius** labels a blend's base and top circles (#1995).
+- **Lock Form Sketch to Planes** holds the two end shapes of a swept blend (#1995).
 
 ### Views copied from another project, 27 December 2026 (run in part in Revit 2024)
 

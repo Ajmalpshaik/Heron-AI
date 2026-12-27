@@ -248,10 +248,13 @@ Func<FamilyParameter, string, string> notALength = (p, what) =>
         + "ADD_FAMILY_CONNECTOR also sizes a duct or pipe connector by a Length parameter directly.";
 };
 
+// VERSION 7: DOES THIS PARAMETER HAVE A FORMULA. Asked of the formula itself: Revit 2024
+// answered IsDeterminedByFormula false for a length with one (2026-12-27).
+Func<FamilyParameter, bool> hasFormula = p => !string.IsNullOrEmpty(p.Formula) || p.IsDeterminedByFormula;
 // VERSION 6 (row 5b-2232): THE FORMULA A PARAMETER HAS, empty when it has none.
 Func<FamilyParameter, string> formulaOf = p =>
 {
-    try { return p != null && p.IsDeterminedByFormula ? (p.Formula ?? "") : ""; }
+    try { return p != null && hasFormula(p) ? (p.Formula ?? "") : ""; }
     catch (Exception) { return ""; }
 };
 // What to do about it: what the formula gives, where the planes are, the size

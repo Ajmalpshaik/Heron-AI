@@ -166,7 +166,18 @@ positive:
       size"; FLEX_FAMILY 100 and 40 spanned 500 x 100 and 440 x 40 - both
       circles followed, allHeld true. The third ask NOT RUN
 
-  # VERSION 9 (2026-12-21, rows 5b-2284, 5b-2238, 5b-2278) - NOT RUN IN REVIT.
+  # VERSION 9 (2026-12-21, rows 5b-2284, 5b-2238, 5b-2278) - RUN on Revit 2024 on
+  # 2026-12-27 and FAILED: refused with "set the parameter to one of those first". The
+  # reading of the formula is repaired (row 5b-2414) and both cases below ran there once
+  # the same day, as asked, but for the flex.
+  - given: >
+      the family of the case below with "Rim Radius" holding "Cap Radius + 10 mm" and "Lip
+      Radius" holding "Rim Radius + 10 mm", and a second type with Nominal Diameter 200
+    expect: >
+      labelled in one call; "Rim Radius" 60 and "Lip Radius" 70 as before, 110 and 120 in
+      the second type, each with its formula - or the call fails naming the one that is not.
+      Only a formula that uses a reporting parameter may read otherwise, and it is named
+
   - given: >
       a new metric Generic Model family; length parameters "Nominal Diameter"
       100 and "Cap Radius" with the formula "Nominal Diameter / 2" (50); a
@@ -182,7 +193,41 @@ positive:
   - given: the same family, the circle drawn at 196.6 and a formula giving 196.5625
     expect: labelled, the circle 196.5625 after - version 6 rolled back with "defined by formula"
 
+  # VERSION 10 (2026-12-27, row 5b-2224) - NOT RUN IN REVIT.
+  - given: >
+      a new metric Generic Model family with a blend on Ref. Level, base
+      "circle 0,0 100", top "circle 0,0 60", 200 high; length parameters "Base
+      Radius" 100 and "Top Radius" 60; the blend's id, "Base Radius", diameter
+      false, and then "Top Radius"
+    expect: >
+      each labelled, "1 circle(s) or arc(s) of the blend's base" and "... top",
+      valueMm 100 and 60. FLEX_FAMILY "Base Radius=150; Top Radius=40" measures
+      the base 300 across and the top 80, and the axis has not moved
+
+  - given: >
+      the same blend made with base and top both 80 and a parameter holding
+      80; the form given as "<its id> top"
+    expect: only the top is labelled; the base still measures 160 after a flex
+
+  - given: >
+      four blends 300 high made one after another in a new family that got its first type
+      just before; each measured in an elevation, labelled base and top, measured again
+    expect: >
+      each lies where it lay, or the call fails saying the label moved the form, with both
+      places. Never labelled and moved without a word (Revit 2024, 2026-12-27: one did)
+
 negative:
+  # VERSION 10 (2026-12-27, row 5b-2224) - NOT RUN IN REVIT.
+  - given: the same blend, base and top both 80, the form given with no end named
+    expect: refused, showing the form with base, top and both after it; nothing labelled
+
+  - given: >
+      the first blend with "Base Radius" holding 75, a size neither end has
+    expect: refused naming the base's 100 and the top's 60; nothing labelled
+
+  - given: an extrusion's id with "top" after it
+    expect: refused - only a blend has a base and a top; nothing labelled
+
   # VERSION 9 (2026-12-21, rows 5b-2284, 5b-2278) - NOT RUN IN REVIT.
   - given: >
       the same family, the extrusion a plate with two circles in its sketch,

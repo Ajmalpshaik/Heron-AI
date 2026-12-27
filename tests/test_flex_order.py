@@ -96,8 +96,9 @@ def main():
     check(0 < back < tried and "if (number > 1)" in loop[:back],
           "2. every trial after the first is begun by putting the family's own values back (row 5b-2250)")
 
-    blocks = REGION.marked(text)
-    check(len(blocks) == 1 and "writeInTurn" in blocks[0], "1. the order is marked RUN WITHOUT REVIT")
+    # Version 8 marks other text in this card too (issue #2216).
+    blocks = [b for b in REGION.marked(text) if "writeInTurn = " in b]
+    check(len(blocks) == 1, "1. the order is marked RUN WITHOUT REVIT")
     check("writeInTurn(entries.Count" in code, "1. ... and the trial's values are written through it")
     if not REGION.failures:
         out, why = REGION.run("\n".join(["using System;", "using System.Collections.Generic;", "using System.Linq;"]

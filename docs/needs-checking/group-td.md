@@ -38,7 +38,7 @@ The cases are in each card's `tests/cases.yaml` ([dimension](../../brain/fragmen
 | ID | Do this | Pass looks like |
 |---|---|---|
 | **TD1** | **What Revit itself takes - the probe, rolled back.** With a project or family open and Heron connected, run `python %TEMP%\heron-work\td\run_probe.py` (it sends `%TEMP%\heron-work\td\size-label-probe.cs` once under LABEL_FAMILY_DIMENSION's contract, never kept). It prints `probeReport` at the end, one line per kind - read that, not `findings` (a list comes back cut short). A copy of both files is in this group's shared notes folder too | One line per kind (Length, Duct Size, Pipe Size, Cable Tray Size, Conduit Size, two insulation thicknesses, Area): `acceptsMm`, whether `FamilyManager.Set` in feet holds, **FORMULA = Length twin TAKEN or REFUSED** (the route the refusal names), and **LINEAR / RADIAL / DIAMETER label TAKEN or REFUSED with Revit's own words**. Record them here verbatim. Length must be TAKEN (the control) and Area not accepted as millimetres |
-| **TD2** | **The new words, rolled back.** In *Heron TD*, LABEL_FAMILY_DIMENSION between two planes 100 mm apart with `TD_DuctWidth`, then with `TD_Area` | Duct Size: *"\"TD_DuctWidth\" is a Duct Size parameter, not a Length one. Revit measures it as a length, but this labels a straight dimension only with a Length parameter. Label a Length parameter instead ... give it that Length parameter as its formula in Family Types ..."*; Area: *"... is an Area parameter, not a Length one, and only a Length can label a straight dimension."* Nothing made, `refused` set (not thrown) |
+| ~~**TD2**~~ | **The new words, rolled back.** In *Heron TD*, LABEL_FAMILY_DIMENSION between two planes 100 mm apart with `TD_DuctWidth`, then with `TD_Area` | Duct Size: *"\"TD_DuctWidth\" is a Duct Size parameter, not a Length one. Revit measures it as a length, but this labels a straight dimension only with a Length parameter. Label a Length parameter instead ... give it that Length parameter as its formula in Family Types ..."*; Area: *"... is an Area parameter, not a Length one, and only a Length can label a straight dimension."* Nothing made, `refused` set (not thrown) |
 | **TD3** | **Nothing else moved, rolled back.** The same planes with `TD_Length` | Labelled, reading 100 mm, as version 4 did |
 | **TD4** | **The radius card, rolled back.** LABEL_FAMILY_RADIUS on the circle with `TD_PipeDia` and `diameter=true`, then `TD_Length` (radius 50) | Pipe Size refused with the same words for *"a radius or a diameter"*, nothing made; Length labels as version 7 did |
 | **TD5** | **Revit 2020** (D-131) | TD1 to TD4 answer the same; on 2020 the kind's name comes from `LabelUtils.GetLabelFor(ParameterType)` - record the words it gives |
@@ -70,3 +70,14 @@ place of *Heron TD*: planes *TD A* (X 300) and *TD B* (X 500) made by CREATE_REF
 
 Both cards signed Ajmal PS on his standing word and promoted to PROVEN. **Still owed:** TD1, TD2's Area half, TD4's
 Pipe Size half, TD5 (Revit 2020), TD6, TD7.
+
+### Run on Revit 2024, 2026-12-27
+
+Cards from main `dba1e2284`, on a new scratch model that was not saved as proof of anything; not workshared. Run by the session that had Revit open and
+reported to the one that wrote this page, which had none. A row not named here did not run.
+
+| ID | Result | Left |
+|---|---|---|
+| TD2 | **PASS**, the Area half; the Duct Size half passed on 2026-12-19, above. Duct Size and Pipe Size did not run again: `ADD_FAMILY_PARAMETERS` does not make those kinds | - |
+
+Nothing here signs or promotes anything.

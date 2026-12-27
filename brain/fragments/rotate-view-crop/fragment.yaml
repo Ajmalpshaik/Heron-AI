@@ -9,9 +9,13 @@ semantic-identity: "turn a plan view by rotating its crop region, by an angle or
 kind: action
 domain: revit.views
 capability: ROTATE_VIEW_CROP
-version: 1
+version: 2
 source: OFFICIAL
 risk: MODIFY
+
+# VERSION 2 (2026-12-27) - the answer says which way the DRAWING looks turned: the
+# crop turned anti-clockwise by 30 on Revit 2024 and the drawing looked turned
+# clockwise by 30. What turns, and by how much, is version 1's.
 
 purpose: >
   Rotates the crop region of a plan view, so the plan stands at an angle on the
@@ -47,9 +51,10 @@ contract:
     - name: views
       type: IList<View>
       source: request
-    # How far, in DEGREES, anti-clockwise as Revit's Rotate counts: 30, -30,
-    # 22.5. "straight" puts the plan back square to the project's own X. Left
-    # out, `matchView` says it.
+    # How far, in DEGREES: 30 turns the crop anti-clockwise and the drawing looks
+    # turned clockwise; -30 turns the crop clockwise and the drawing looks turned
+    # anti-clockwise. "straight" puts the plan back square to the project's own X.
+    # Left out, `matchView` says it.
     - name: angle
       type: string
       source: request
@@ -96,10 +101,9 @@ compatibility-note: >
   `ElementTransformUtils.RotateElement` and the `ID_PARAM` value are in the 2020,
   2024, 2026 and 2027 references. That turning the crop region's element turns
   the view is NOT written in any of them, which is why the view is read back and
-  the step undone when it did not. NOT KNOWN UNTIL IT IS RUN: whether a dependent
-  view turns on its own, whether a primary takes its dependents round with it,
-  and whether a callout's box in its parent view turns with the callout. Not
-  tested in Revit on any release.
+  the step undone when it did not. On Revit 2024 (2026-12-27, version 1) it did,
+  and a dependent view and a primary each turned alone. NOT KNOWN: whether a
+  callout's box in its parent view turns with the callout, and any other release.
 
 # WHY A NEW CARD (issue #2191). Compared with SET_VIEW_CROP, which sizes or shapes
 # one view's crop and says nothing of turning it; SET_CROP_BOX_SETTINGS, which

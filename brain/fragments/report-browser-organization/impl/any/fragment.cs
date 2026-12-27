@@ -19,6 +19,10 @@
 // on every item, not on the first alone: the first view may not carry it, and
 // then version 2 printed "sorted by (parameter -1005166)".
 //
+// VERSION 4 (2026-12-27, row 5b-2439) - A PARAMETER'S NUMBER IS NEVER PRINTED FOR
+// ITS NAME. "folders Discipline or (parameter -1005163)" came of one item that
+// carries the parameter and one that does not.
+//
 // READ ONLY. Opens no transaction and needs none.
 //
 // HOW THE PROJECT BROWSER IS ORGANISED, for views and for sheets: the
@@ -41,16 +45,42 @@ var hiddenByFilter = 0;
 // VERSION 2 (D-64): views and sheets whose filter test or folders would not read.
 var unresolvedItems = 0;
 
+// "" when the item does not carry it.
 Func<Element, ElementId, string> parameterName = (item, id) =>
 {
     try
     {
         foreach (Parameter p in item.Parameters)
-            if (p.Id == id) return p.Definition == null ? "(unnamed)" : p.Definition.Name;
+            if (p.Id == id) return p.Definition == null ? "" : p.Definition.Name;
     }
     catch { }
-    return "(parameter " + id + ")";
+    return "";
 };
+
+// VERSION 4: a parameter NO item carries - a project or shared one is named by
+// its own element, a built-in by Revit's label for it. "" when Revit gives no
+// name; its number is never printed for one. Asked last, and only then: a label
+// can differ from the name an item gives, and both would read as two folders.
+Func<ElementId, string> nameWithoutItem = id =>
+{
+    try
+    {
+        var own = doc.GetElement(id) as ParameterElement;
+        if (own != null) return own.Name ?? "";
+    }
+    catch { }
+    try
+    {
+#if REVIT2024_OR_GREATER
+        return LabelUtils.GetLabelFor((BuiltInParameter)id.Value) ?? "";
+#else
+        return LabelUtils.GetLabelFor((BuiltInParameter)id.IntegerValue) ?? "";
+#endif
+    }
+    catch { }
+    return "";
+};
+var noName = "(a parameter Revit gives no name for)";
 
 // VERSION 3: a path of parameter ids, followed from the item. "" when the item
 // does not lead to the last one.
@@ -70,7 +100,7 @@ Func<Element, IList<ElementId>, string> pathName = (item, path) =>
         at = next;
     }
     var last = parameterName(at, path[path.Count - 1]);
-    return through.Count == 0 ? last : last + " (through " + string.Join(", ", through) + ")";
+    return through.Count == 0 || last == "" ? last : last + " (through " + string.Join(", ", through) + ")";
 };
 
 // The parameter one folder level groups by, and the one an organisation sorts by.
@@ -99,7 +129,11 @@ Action<BrowserOrganization, IEnumerable<Element>, string> describe = (organizati
         lines.Add(kind + ": no browser organisation could be read.");
         return;
     }
-    var levels = new List<string>();
+    // VERSION 4: each level's parameters by id, and one name for each - the first
+    // an item gives.
+    var levels = new List<List<string>>();
+    var named = new Dictionary<string, string>();
+    var lastId = new Dictionary<string, ElementId>();
     var hidden = 0;
     var read = 0;
     foreach (var item in items)
@@ -113,13 +147,29 @@ Action<BrowserOrganization, IEnumerable<Element>, string> describe = (organizati
         read++;
         for (var i = 0; i < path.Count; i++)
         {
-            var name = "";
-            try { name = pathName(item, folderPath(path[i])); } catch { }
-            if (name.Length == 0) name = "(a parameter this item does not carry)";
-            if (i >= levels.Count) levels.Add(name);
-            else if (levels[i] != name && !levels[i].Contains(name)) levels[i] = levels[i] + " or " + name;
+            if (i >= levels.Count) levels.Add(new List<string>());
+            try
+            {
+                var ids = folderPath(path[i]);
+                if (ids == null || ids.Count == 0) continue;
+                var key = string.Join("/", ids.Select(id => id.ToString()));
+                if (!levels[i].Contains(key)) levels[i].Add(key);
+                if (named.ContainsKey(key)) continue;
+                lastId[key] = ids[ids.Count - 1];
+                var name = pathName(item, ids);
+                if (name.Length > 0) named[key] = name;
+            }
+            catch { }
         }
     }
+    foreach (var key in lastId.Keys)
+        if (!named.ContainsKey(key)) named[key] = nameWithoutItem(lastId[key]);
+    Func<List<string>, string> levelName = keys =>
+    {
+        var names = keys.Where(key => named.ContainsKey(key) && named[key].Length > 0)
+            .Select(key => named[key]).Distinct().ToList();
+        return names.Count == 0 ? noName : string.Join(" or ", names);
+    };
     hiddenByFilter += hidden;
 
     var sortBy = "(none)";
@@ -128,22 +178,25 @@ Action<BrowserOrganization, IEnumerable<Element>, string> describe = (organizati
         var sorting = sortPath(organization);
         if (sorting != null && sorting.Count > 0 && sorting[sorting.Count - 1] != ElementId.InvalidElementId)
         {
-            // VERSION 3: the first item that carries it, not the first item.
+            // VERSION 3: the first item that names it, not the first item.
+            sortBy = "";
             foreach (var item in items)
             {
                 var name = pathName(item, sorting);
                 if (name.Length == 0) continue;
                 sortBy = name;
-                if (!name.StartsWith("(parameter ", StringComparison.Ordinal)) break;
+                break;
             }
+            if (sortBy == "") sortBy = nameWithoutItem(sorting[sorting.Count - 1]);
         }
     }
     catch { }
+    if (sortBy == "") sortBy = noName;
     var order = "";
     try { order = organization.SortingOrder.ToString(); } catch { }
 
     lines.Add(kind + ": organised by \"" + organization.Name + "\" | folders "
-        + (levels.Count == 0 ? "(none - a flat list)" : string.Join(" > ", levels))
+        + (levels.Count == 0 ? "(none - a flat list)" : string.Join(" > ", levels.Select(levelName)))
         + " | sorted by " + sortBy + (order == "" ? "" : " " + order)
         + " | " + hidden + " hidden by its filter, " + read + " shown");
 };

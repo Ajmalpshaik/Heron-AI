@@ -24,7 +24,9 @@ WHAT THIS CHECKS - as text, with comments removed; nothing here runs a card
   4. SET_SHEET_COLLECTION: a blank name is not "none"; the collection is made
      only after the numbers were checked; an empty new one is rolled back.
   5. EDIT_PANEL_SCHEDULE: a slot in use is refused before anything is added; a
-     move asks Revit first and is rolled back when another circuit shifted.
+     move asks Revit first and is rolled back when another circuit shifted; a
+     spare or space Revit locked is unlocked in the same step that removes or
+     moves it, and a locked circuit is refused with the way to unlock it.
   6. REPORT_COPY_MONITORED: a READ that writes nothing; an element Revit would
      not answer for is not called "not monitored".
 
@@ -140,6 +142,27 @@ def main():
     check(before(text, ".CanMoveSlotTo(", ".MoveSlotTo("), "Revit is asked whether the move can be made, first")
     check(re.search(r"if \(shifted\.Count > 0\)\s+throw ", text) is not None,
           "a move that shifted another circuit is rolled back")
+    # VERSION 2 (rows 5b-2424 and 5b-2425, Revit 2024 on 2026-12-27).
+    removing = text[text.find("if (go && !locking)"):text.find('if (go && mode == "move")')]
+    check(before(removing, "new SubTransaction(doc)", ".RemoveSpare(") and "setLock(" not in removing
+          and "is locked in the schedule" not in removing,
+          "a locked spare is removed as it stands, which Revit 2024 does, inside a step of its own")
+    check(re.search(r"step\.RollBack\(\);\s*if \(stateOf\(slot\) != before[^;]*;\s*refused\.Add\(", removing) is not None,
+          "a removal that failed is taken back and read again")
+    moving = text[text.find('if (go && mode == "move")'):]
+    check(before(moving, "wasLocked && !filler", "setLock(start, false)")
+          and before(moving, "setLock(start, false)", ".MoveSlotTo(")
+          and before(moving, ".MoveSlotTo(", "setLock(destination, true)"),
+          "a locked circuit is refused; a locked spare is unlocked, moved and locked again")
+    check('ask again with edit \\"unlock\\"' in moving, "a locked circuit's refusal says how to unlock it")
+    # A symbol the add-in hands over: it has no REVIT2023_OR_GREATER (row 5b-2435).
+    check(re.search(r"#if !\(REVIT2020 \|\| REVIT2021 \|\| REVIT2022\)[^#]*SetLockSlot\([^#]*#else", text) is not None
+          and len(re.findall(r"\.SetLockSlot\(", text)) == 1,
+          "the unlocking call is compiled only where Revit has it, 2023 and later")
+    check("unnamed.Count" in text and "carry no Panel Name (ids " in text,
+          "a panel with a schedule and a blank Panel Name is counted, with its id")
+    check(re.search(r"try\s*\{\s*doc\.Regenerate\(\);\s*\}\s*catch \(Exception ex\)\s*\{\s*throw ", text) is not None,
+          "a model that would not regenerate stops the whole call")
 
     print("6. REPORT_COPY_MONITORED")
     text = code("report-copy-monitored")

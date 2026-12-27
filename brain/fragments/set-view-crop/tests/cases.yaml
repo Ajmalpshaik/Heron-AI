@@ -15,7 +15,28 @@ positive:
   - given: VERSION 2. a room's boundary curves from READ_ROOM_GEOMETRY
     expect: the crop following the room, worstGap effectively zero
 
+  # VERSION 4, 2026-12-27. NOT RUN.
+  - given: >
+      VERSION 4. a floor plan and corners "0,0,0; 9000,0,0; 9000,4000,0; 4000,4000,0;
+      4000,8000,0; 0,8000,0", no elements
+    expect: >
+      the view cropped to that L and the crop visible - LOOK at it. Then the same
+      with the first corner typed again at the end: the same L. Then a room's
+      boundary handed on from READ_ROOM_GEOMETRY and no corners: the crop follows
+      the room as before. Then neither, and six elements: the rectangle as before
+
 negative:
+  - given: >
+      VERSION 4. two corners; then the same corner twice in a row; then "0,0,0; 9,0,0;
+      9,4,0" in a 1:100 plan, metres typed for millimetres; then corners typed with a
+      loop handed on
+    expect: refused each time with what is wrong, and the view's crop as it was
+
+  - given: VERSION 4. corners that make a figure of eight
+    expect: >
+      refused as rejected by Revit, and the crop as it was. On a plan that is not
+      cropped: still not cropped, and the outcome REFUSED with nothing modified
+
   - given: VERSION 2. an L whose corner lines miss each other by half a millimetre
     expect: >
       the crop APPLIED and the bridged gap REPORTED in mm in `refused`. THE

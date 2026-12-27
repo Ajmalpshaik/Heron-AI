@@ -119,7 +119,7 @@ purpose: |
        shows. For those, the filter alone, and then step 2 with expect_from
        naming the filter: step 2 reads their own tags itself.
   2. TAG THEM - ONE CALL, ONE UNDO, straight after step 1.
-     -> TAG_ELEMENTS_IN_VIEW (PROVEN) with view the same view and
+     -> TAG_ELEMENTS_IN_VIEW (DRAFT) with view the same view and
         expect_from="find-untagged-elements" - step 1's last read, whose
         `elements` are the untagged ones. It reads the view's own tags again
         first and never puts a second tag on an element that has one, so
