@@ -71,7 +71,9 @@ var flexInsulated = 0;
 const double MillimetresPerFoot = 304.8;
 var thickness = thicknessMm / MillimetresPerFoot;
 
-// VERSION 4: which side the type is for, read once from what it IS.
+// VERSION 4: which side the type is for, read once from what it IS. Inside a
+// block to the end, so what this works with is not printed in the answer.
+{
 var typeGiven = insulationTypeId == null ? null : doc.GetElement(insulationTypeId);
 var typeFitsDucts = typeGiven is DuctInsulationType;
 var typeFitsPipes = typeGiven is PipeInsulationType;
@@ -213,3 +215,4 @@ if (ductSideLeft > 0)
 if (fittingsInsulated + accessoriesInsulated + flexInsulated > 0)
     findings.Insert(0, string.Format("Of the {0} insulated: {1} fitting(s), {2} accessory(ies), {3} flex run(s) - "
         + "the rest ducts and pipes", insulated, fittingsInsulated, accessoriesInsulated, flexInsulated));
+}
