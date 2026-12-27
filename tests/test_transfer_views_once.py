@@ -377,6 +377,7 @@ namespace HeronViews
             var off = Sheetless(doc, new View { OffCategory = "Text Notes" }, "Text Off", ViewType.DraftingView);
             doc.Draw(off, new TextElement(), "Text Notes", true);
             doc.Draw(off, new TextElement(), "Text Notes", true);
+            doc.Draw(off, new Element(), null, true);
 
             var strange = Sheetless(doc, new View(), "Strange", ViewType.DraftingView);
             doc.Draw(strange, new CurveElement(), "Lines", true);
@@ -592,6 +593,7 @@ def main():
           "a line hidden in the source view stays behind, and that is said - %r" % found("hidden"))
     check("2 element(s) hidden in 'Text Off'" in found("category off") and "shows nothing in 'Office Standards' too" in found("category off"),
           "so are two of a category switched off there - %r" % found("category off"))
+    check("Not copied, because" not in found("category off"), "only an element with no category left behind: no line about it")
     check("hidden" not in found("lines") + found("legends") + found("empty"), "with nothing hidden, nothing is said of it")
     check("1 element(s) hidden in 'One Hidden'" in found("file hidden") and "1 element(s) hidden in 'One Hidden'" in found("file hidden into"),
           "from a file, as a view and as 2D elements: the same")

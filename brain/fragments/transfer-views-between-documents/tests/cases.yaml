@@ -118,7 +118,8 @@ negative:
     expect: >
       ONE new view with the two lines that show, and `findings` saying 1
       element is hidden in the source view and was NOT copied. Version 4 said
-      "2 of 2" and nothing of the third. With none hidden, no such line
+      "2 of 2" and nothing of the third. With none hidden, no such line. A
+      LEGEND's hidden note comes along, hidden, so nothing is said of it
   - given: >
       VERSION 5 - viewKind "drafting", a drafting view with one line and a
       reference section that points at a view "Section 1"

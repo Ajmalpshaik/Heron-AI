@@ -62,8 +62,8 @@ negative:
 
   - given: a curve-based element with no pivot given
     expect: >
-      its id in `unverified` - there is no location point to turn it about, and
-      this fragment will not invent one
+      its id in `refused` since VERSION 5, in `unverified` before - there is no
+      location point to turn it about, and this fragment will not invent one
 
   # VERSION 2 (2026-11-01) - ROTATE_ELEMENTS_ABOUT_AXIS merged in. Each FAILS
   # on version 1. NOT RUN.

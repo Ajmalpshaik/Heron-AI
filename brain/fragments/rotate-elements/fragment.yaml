@@ -133,8 +133,8 @@ contract:
       role: accounting
       type: IList<ElementId>
     - name: refused
-      # VERSION 2. Elements that were not rotated at all - pinned, or refused by
-      # Revit; `findings` says which (VERSION 5). KEPT APART
+      # VERSION 2. Elements that were not rotated at all - pinned, with no point
+      # to turn about, or refused by Revit; `findings` says which (VERSION 5). KEPT APART
       # from `blocked`, which Revit accepted and did not move. Evidence, never
       # a result (D-52).
       role: accounting

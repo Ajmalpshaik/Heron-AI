@@ -240,7 +240,8 @@ else
                 if (placed == null)
                 {
                     // Nothing to turn it about, and this fragment will not invent one.
-                    unverified.Add(element.Id);
+                    // VERSION 5: never tried, so it is refused, not unverified.
+                    refused.Add(element.Id);
                     why.Add("id " + element.Id + " - it has no point of its own to turn about; give a pivot");
                     continue;
                 }

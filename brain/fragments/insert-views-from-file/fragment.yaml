@@ -78,7 +78,7 @@ purpose: >
   shows; one that brought a second view, or its contents twice, is taken back
   and named, and so is one whose contents Revit refuses. With a target view
   the elements are added to what that view holds already. What is hidden in the
-  file's view is not copied, and the reply says how many. Revit opens a
+  file's view and does not come is counted in the reply. Revit opens a
   drafting view it copied (seen on Revit 2024).
 
 contract:

@@ -490,5 +490,6 @@ else
         copied.Add(nameHere);
     }
 
-    if (leftOut.Count > 0) findings.Add(leftBehind());
+    // Said when there is something in it a modeller can name (row 5b-2532).
+    if (leftOut.Keys.Any(what => !what.EndsWith(" with no category", StringComparison.Ordinal))) findings.Add(leftBehind());
 }
