@@ -1,0 +1,32 @@
+# EDIT_FLOOR_BOUNDARY - written 2026-12-27 with no Revit. NOT RUN. Reading the
+# outline is run by tests/test_wall_floor_room_tools.py; everything below needs a
+# scratch model on Revit 2022 or later.
+# The floor in most cases: CREATE_FLOOR, 6000 x 4000 from 0,0 on Level 1.
+positive:
+  - given: the floor, outline "0,0; 6000,0; 6000,4000; 3000,4000; 3000,3000; 0,3000"
+    expect: >
+      changed 1. Its id, type, level and height as before; area 24 m2 before and 21
+      m2 now, and the same in Properties
+  - given: a ceiling with two light fittings on it, and an outline that goes round a 600 x 600 column between them
+    expect: changed 1, both lights still hosted on it and not moved
+  - given: a floor with one hole drawn in its sketch, holes left out
+    expect: changed 1, the hole unchanged; the same call with holes none fills it
+  - given: the floor, outline "circle 3000,2000 1500", holes "circle 3000,2000 300"
+    expect: changed 1, area 6.79 m2
+
+negative:
+  - given: the ceiling with two lights, and an outline that leaves one of them outside
+    expect: changed 0, that light named with its id, nothing changed
+  - given: outline "0,0; 6000,4000; 6000,0; 0,4000"
+    expect: refused, "crosses or touches itself", before the floor is looked at
+  - given: a floor with a slope arrow; and one with a shape point raised 50
+    expect: changed 0 both times, saying it slopes
+  - given: a roof; a wall; two floors selected; nothing selected
+    expect: refused each time with its own reason
+  - given: the floor pinned; and in a group
+    expect: refused, each with its own reason
+  - given: Revit 2020 or 2021
+    expect: the tool is not offered there, and the answer names the release
+
+second_route:
+  - Edit Boundary by hand on a copy of the same floor, and Area in Properties on both

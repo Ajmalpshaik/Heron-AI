@@ -215,6 +215,38 @@ for printed, wanted, shows in [
          "an arc is carried on round to another circle")]:
     ends(printed, wanted, shows)
 
+# EDIT_FLOOR_BOUNDARY: an outline as typed, and what is wrong with it.
+def area(text):
+    """How many edges an outline has and its square metres, or why it is none."""
+    return ("((Func<List<double[]>, string>)(loop => loop == null ? outlineWhy : loop.Count + \" edges, \" + (areaOf(cornersOf(loop)) "
+            "/ 1000000.0).ToString(\"0.00\", System.Globalization.CultureInfo.InvariantCulture)))(loopOf(%s))" % quoted(text))
+
+
+def faults(outer, inner):
+    return ("setWhy(cornersOf(loopOf(%s)), %s.Split('|').Where(t => t.Length > 0).Select(t => cornersOf(loopOf(t))).ToList())"
+            % (quoted(outer), quoted(inner)))
+
+
+SQUARE = "0,0; 6000,0; 6000,4000; 0,4000"
+for printed, wanted, shows in [
+        (area(SQUARE), "4 edges, 24.00", "four corners close themselves"),
+        (area(SQUARE + "; 0,0"), "4 edges, 24.00", "the first corner typed again adds no edge"),
+        (area("0,0,2700; 6000,0,2700; 6000,4000,2700"), "3 edges, 12.00", "a height is taken and not used"),
+        (area("0,0; 6000,0; arc 7000,1000 6000,2000; 0,2000"), "4 edges, 13.57", "a curved edge bulges out"),
+        (area("0,0; 6000,0; arc 5000,1000 6000,2000; 0,2000"), "4 edges, 10.43", "or in"),
+        (area("circle 3000,2000 1500"), "2 edges, 7.06", "a circle"),
+        (area("0,0; 6000,0") + ".Substring(0, 24)", "An outline needs three c", "two corners are not an outline"),
+        (area("0,0; 6 m,0; 0,4000") + ".Substring(0, 24)", '"6 m,0" is not a point -', "a unit typed is refused"),
+        (area("0,0; arc 3000,0 6000,0; 0,4000") + '.Contains("is not an arc").ToString()', "True", "a flat arc is refused"),
+        (faults(SQUARE, ""), "", "a plain outline has no fault"),
+        (faults("0,0; 6000,4000; 6000,0; 0,4000", ""), "The outline crosses or touches itself", "a bow tie"),
+        (faults("0,0; 6000,0; 3000,0; 3000,4000", ""), "The outline crosses or touches itself", "an edge doubling back"),
+        (faults(SQUARE, "circle 3000,2000 300|1000,1000; 1500,1000; 1500,1500"), "", "two holes inside"),
+        (faults(SQUARE, "circle 6000,2000 300"), "Hole 1 is not wholly inside the outline", "a hole over the edge"),
+        (faults(SQUARE, "circle 9000,2000 300"), "Hole 1 is not wholly inside the outline", "a hole outside"),
+        (faults(SQUARE, "circle 3000,2000 900|circle 3000,2000 300"), "Holes 1 and 2 meet", "a hole in a hole")]:
+    case("edit-floor-boundary", "", printed, wanted, "edit-floor-boundary: " + shows)
+
 
 def program():
     lines = ["using System;", "using System.Collections.Generic;", "using System.Linq;", "using System.Text;",
@@ -343,6 +375,21 @@ def as_text():
                         ("moved with it", "the walls joined to it"), ("step.RollBack();", "and what is wrong is put back:")):
         before(cs, write, text, "move-wall-ends: " + shows + " read again after the change")
     check("new ElementId(" not in cs, "move-wall-ends: no element id is built from a number")
+
+    print("EDIT_FLOOR_BOUNDARY (#2179)")
+    card = held_back("edit-floor-boundary", 1)
+    cs = code("edit-floor-boundary")
+    write = "doc.Delete(going);"
+    for text, shows in (("setWhy(cornersOf(outer)", "an outline that crosses itself"), ("host.Pinned", "a pinned floor"),
+                        ("host.GroupId", "a floor in a group"), ("CheckoutStatus.OwnedByOtherUser", "a floor held by another user"),
+                        ("slopes or has shape points", "a floor that slopes"),
+                        ("outside.Count > 0", "a light that would hang outside")):
+        before(cs, text, write, "edit-floor-boundary: " + shows + " is refused before a line goes")
+    before(cs, write, "throw new InvalidOperationException(label", "edit-floor-boundary: what reads back wrong is thrown, so all of it is put back")
+    check("if (scope.IsActive) scope.Cancel();" in cs, "edit-floor-boundary: a sketch that failed is not left open")
+    check(re.search(r'(?m)^revit: \["2022"', card) is not None and "name: editScopeFailures" in card,
+          "edit-floor-boundary: offered from 2022, where Revit has sketch editing")
+    check("new ElementId(" not in cs, "edit-floor-boundary: no element id is built from a number")
 
 
 def main():
