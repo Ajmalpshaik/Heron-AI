@@ -6,7 +6,7 @@
 
 **Every tool Heron has for Revit, by job** - what each one does, how you reach it, what it needs, what you get, and on which Revit releases it is built and proved. It is written by a script from Heron's own tool cards, so no count or status on these pages is typed by a person.
 
-Heron holds **655 live tools**: **371 are proved**, and 284 are not proved yet but run in a chat as a proved one does - a status is a label (D-249). 138 retired tools are left out - each one's card names the tool that replaced it.
+Heron holds **655 live tools**: **369 are proved**, and 286 are not proved yet but run in a chat as a proved one does - a status is a label (D-249). 138 retired tools are left out - each one's card names the tool that replaced it.
 
 ## How you reach a tool
 
@@ -65,7 +65,7 @@ Heron starts with every switch off, so it only reads until you turn **Changes** 
 | [Finding and selecting](tool-catalogue/selection.md) | 26 | 17 | 9 | 0 |
 | [Geometry and placement](tool-catalogue/geometry.md) | 36 | 15 | 21 | 0 |
 | [Levels and grids](tool-catalogue/datums.md) | 10 | 7 | 3 | 0 |
-| [MEP - ducts, pipes, systems and equipment](tool-catalogue/mep.md) | 90 | 46 | 44 | 0 |
+| [MEP - ducts, pipes, systems and equipment](tool-catalogue/mep.md) | 90 | 45 | 45 | 0 |
 | [Model checks](tool-catalogue/model-checks.md) | 30 | 14 | 16 | 0 |
 | [Model elements and types](tool-catalogue/elements.md) | 130 | 82 | 48 | 0 |
 | [Parameters](tool-catalogue/parameters.md) | 19 | 10 | 9 | 0 |
@@ -73,7 +73,7 @@ Heron starts with every switch off, so it only reads until you turn **Changes** 
 | [Reports](tool-catalogue/reports.md) | 11 | 7 | 4 | 0 |
 | [Rooms, spaces and areas](tool-catalogue/rooms.md) | 10 | 7 | 3 | 0 |
 | [Schedules](tool-catalogue/schedules.md) | 12 | 8 | 4 | 0 |
-| [Sheets and title blocks](tool-catalogue/sheets.md) | 30 | 24 | 6 | 0 |
+| [Sheets and title blocks](tool-catalogue/sheets.md) | 30 | 23 | 7 | 0 |
 | [The project and its settings](tool-catalogue/project.md) | 46 | 22 | 24 | 0 |
 | [Views and visibility](tool-catalogue/views.md) | 95 | 53 | 42 | 0 |
 
