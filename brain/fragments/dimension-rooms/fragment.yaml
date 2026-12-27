@@ -107,8 +107,9 @@ contract:
       type: IList<ElementId>
     - name: problem
       # VERSION 2. That `measureTo` is not inside, outside or centre, so nothing
-      # was dimensioned. Null when the word is known (D-52).
-      role: accounting
+      # was dimensioned. Null when the word is known (D-52). `refusal` (row
+      # 5b-2408): no room is looked at when it is filled.
+      role: refusal
       type: string
     - name: refusedWhy
       # VERSION 2. Room by room, Revit's own reason for a dimension it would

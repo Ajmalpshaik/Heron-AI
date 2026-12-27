@@ -67,8 +67,9 @@ contract:
       type: IList<ElementId>
     - name: problem
       # VERSION 2. That the spacing is 1 mm or less, so nothing was moved. Null
-      # when the spacing is usable (D-52).
-      role: accounting
+      # when the spacing is usable (D-52). `refusal` (row 5b-2408): no element
+      # is looked at when it is filled.
+      role: refusal
       type: string
 
 proof-held: >

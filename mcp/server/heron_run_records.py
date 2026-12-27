@@ -1180,7 +1180,9 @@ def verdict_line(reply, batch):
 # family opened. A card that declares `problem` means by it "what stopped it,
 # empty when nothing did" - every one of them, read 2026-11-15 - so a kept
 # reply with one that is not empty says so FIRST, in the card's own words.
-# The outcome word is left as it is: the group WAS kept.
+# The outcome word is left as it is: the group WAS kept. (Where the card marks
+# its `problem` `role: refusal` and nothing was changed, the word is REFUSED and
+# this line is not printed - heron_server_core._own_no, row 5b-2408.)
 PROBLEM_REPORTED = ("STOPPED, BY ITS OWN ACCOUNT - the card reports: \"%s\" The job was kept, "
                     "but what was asked may not have been done; read the reply before going on.")
 
@@ -1241,7 +1243,7 @@ EMPTY_KEEP = {
         "that would undo whatever was done before."),
     "REFUSED": (
         "'%s' SAID NO AND MADE NOTHING: the capability refused what was asked - its "
-        "own `refused` above says what - and Revit counted no change, so nothing in "
+        "own `refused`, or `problem`, above says what - and Revit counted no change, so nothing in "
         "the model changed and there is nothing to undo. Do not press Ctrl+Z for it: "
         "that would undo whatever was done before."),
 }

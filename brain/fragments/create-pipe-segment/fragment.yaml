@@ -173,7 +173,9 @@ contract:
       # segment is identified by its material AND its schedule together, and
       # only the message says which was the clash - so it is a string, which
       # is not abbreviated on the way to a reader.
-      role: accounting
+      # `refusal` (row 5b-2408): filled only where no segment was made, and
+      # then the schedule made for it is rolled back too.
+      role: refusal
       type: string
     - name: rejected
       # addSizes entries that could not be read as OD x wall, named with what

@@ -272,6 +272,11 @@ TRUST_LADDER = SUPPLY.TRUST
 # counted toward "did this come back empty" (D-52) - `NOT_A_RESULT` is that
 # pair, and every reader that excluded accounting asks it. A card that has
 # not opted in keeps today's reading by name.
+#
+# ON A TEXT OUTPUT IT IS ALSO THE CARD'S OWN NO TO WHAT WAS ASKED, since
+# 2026-12-27 (row 5b-2408), where the card has no `refused`: a kept change whose
+# results all read nothing then says REFUSED (heron_server_core._own_no). So mark
+# a text `refusal` only when the C# fills it ONLY where nothing was changed.
 ROLES = ("result", "accounting", "refusal")
 NOT_A_RESULT = ("accounting", "refusal")
 
