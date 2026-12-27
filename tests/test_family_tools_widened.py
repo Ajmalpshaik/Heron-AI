@@ -28,6 +28,8 @@ WHY THIS EXISTS
                         settings, so each connector of a coupling took its own call.
   LABEL_FAMILY_RADIUS   row 5b-2224 - a plain blend's base and top circles were
                         refused, so a cone could not follow a parameter.
+  LOCK_FORM_SKETCH_TO_PLANES  row 5b-2223 - "profiles" after a swept blend locks its
+                        two end shapes, which drifted off the path.
   SET_FAMILY_FORM_ENDS  issue #2213 - a new card: a form 0.1 mm too deep was deleted
                         and built again, for nothing changed the ends of one.
 
@@ -270,6 +272,15 @@ PARTS = [
         ("both ends", 'ended("9659268  both")', "9659268/both"),
         ("the word alone is no form's end", 'ended("top")', "top/"),
         ("nothing given", "ended(null)", "/"),
+    ]),
+    ("lock-form-sketch-to-planes", ("formAndProfiles",), "5b-2223", """
+Func<string, string> profiled = text => formAndProfiles(text).Item1 + "/" + formAndProfiles(text).Item2;
+""", [
+        ("the form alone, as before", 'profiled("9659268")', "9659268/False"),
+        ("a swept blend's end shapes", 'profiled(" 9659268  Profiles ")', "9659268/True"),
+        ("of the one selected", 'profiled("selected profiles")', "selected/True"),
+        ("the word alone names no form", 'profiled("profiles")', "profiles/False"),
+        ("nothing given", "profiled(null)", "/False"),
     ]),
     ("set-family-form-ends", ("endAsked", "startFirst"), "#2213", WHERE_HELPERS, [
         ("a number is millimetres", 'where("150", false, 100)', "150"),
