@@ -1494,7 +1494,9 @@ var idAlone = new[] { keyed ? "" : (rows ?? "") }.Select(given =>
         // By place in the plan: category, name, the value before.
         Before = new Dictionary<int, Tuple<string, string, string>>(),
         // One line for each value read back.
-        Said = new List<string>()
+        Said = new List<string>(),
+        // Ids whose borrower could not be asked.
+        OwnerNotRead = new HashSet<string>()
     };
 }).First();
 
@@ -1544,7 +1546,9 @@ foreach (var raw in (keyed ? "" : (rows ?? "")).Split(';'))
                     why = "it is borrowed by " + (string.IsNullOrEmpty(owner) ? "another user" : owner)
                         + " - they relinquish it, then ask again";
             }
-            catch (Exception) { }
+            // Not read is not free: said below, and Revit itself still refuses
+            // an element another user holds.
+            catch (Exception) { if (doc.IsWorkshared) idAlone.OwnerNotRead.Add(id); }
         }
         if (why != null) { }
         else if (alone && matches.Count == 0)
@@ -2412,6 +2416,10 @@ if (idAlone != null)
             + "rowFindings names each one, with the value it held before.");
         rowFindings = string.Join(" | ", idAlone.Said.ToArray());
     }
+    if (idAlone.OwnerNotRead.Count > 0)
+        findings.Add("Whether another user has it borrowed could not be read for id "
+            + string.Join(", ", idAlone.OwnerNotRead.Take(20).ToArray())
+            + (idAlone.OwnerNotRead.Count > 20 ? " and " + (idAlone.OwnerNotRead.Count - 20) + " more" : "") + ".");
     // Let go of the elements, as faceKeeper is above.
     idAlone = null;
 }
