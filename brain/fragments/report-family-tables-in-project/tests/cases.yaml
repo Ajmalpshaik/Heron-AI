@@ -38,7 +38,20 @@ positive:
       that family's first table read whole into rows and columnHeaders, as if
       it were in front, and the family closed again afterwards
 
+  # VERSION 4 (2026-12-27, row 5b-2400). Version 3 gives nothing: Heron stops it.
+  # NOT RUN IN REVIT; tests/test_family_tables_time_limit.py runs these on a
+  # stand-in model.
+  - given: a project holding more families than can be read in the time, every input left out
+    expect: >
+      an answer inside Heron's 50 seconds; `familiesNotLookedAt` above 0 and
+      `notLookedAt` naming each and saying how to go on; `summary` carrying the
+      ones read; no family left open. Then nameContains with one of the names
+      not looked at: that family is read, and `familiesNotLookedAt` is 0
+
 negative:
+  - given: timeLimitSeconds 2 (version 4)
+    expect: REFUSED before any family is opened, naming 5 to 3600 seconds
+
   - given: a family with a lookup table that Revit names and will not open (version 3)
     expect: >
       "(rows not read)" beside that table in `summary` - never "(-1 rows)"

@@ -1,8 +1,22 @@
 // NOT STANDALONE. Assumes `doc`, `app`, `nameContains`, `exportFolder`,
-// `tableName` and `exportTo` are in scope; leaves `familiesRead`,
+// `tableName`, `exportTo` and `timeLimitSeconds` are in scope; leaves `familiesRead`,
 // `tablesFound`, `summary`, `noTable`, `refused`, `scanned`, `leftOpen`,
 // `tableNames`, `columnHeaders`, `rows`, `rowCount`, `columnCount`,
-// `exportedTo`, `notAFamily`, `tablesNotRead`, `notClosed` and `findings` behind.
+// `exportedTo`, `notAFamily`, `tablesNotRead`, `notClosed`, `familiesNotLookedAt`,
+// `notLookedAt` and `findings` behind.
+//
+// VERSION 4 (2026-12-27, FRAGMENT-ISSUES row 5b-2400) - IT STOPS ITSELF IN TIME.
+// Asked with no name it opens every loaded family, a second or so each, and
+// Heron's own stop (HeronRunClock) came first and handed back NOTHING. Now it
+// watches its time as REPORT_MODEL_GEOMETRY does: once `timeLimitSeconds` has
+// passed since it began, no further family is OPENED, and what was read is given
+// with the names of the ones not looked at. The clock is looked at only between
+// families, never with one open, so every family opened is read and closed as
+// before; and the first is always read, so a request narrowed to one family
+// answers as it did. 30 seconds, not that card's 40: Heron's 50 are counted from
+// before the script is compiled, and the family open when the time passes still
+// has to be read and closed. Environment.TickCount, not Stopwatch, for the reason
+// written in that card.
 //
 // VERSION 3 (2026-12-26, FRAGMENT-ISSUES row 5b-2340) - A READ THAT FAILED IS SAID.
 // A table that would not open printed "(-1 rows)", a family whose tables would not
@@ -54,6 +68,18 @@
 // dimensions; no line of text holds that. The summary says which family has
 // which table and how big; the files hold what is in them.
 
+// The clock starts first, so the limit counts everything this read does.
+var started = Environment.TickCount;
+const int FewestSeconds = 5;
+const int MostSeconds = 3600;
+if (timeLimitSeconds < FewestSeconds || timeLimitSeconds > MostSeconds)
+    throw new InvalidOperationException(string.Format("timeLimitSeconds {0} is outside {1} to {2} seconds, so "
+        + "NOTHING was read. Left out it is 30. More than about 35 is of use only when Heron's own wait, "
+        + "revit.operationTimeoutSeconds in heron.config, was made longer than 60",
+        timeLimitSeconds, FewestSeconds, MostSeconds));
+// Milliseconds since `started`, unchecked so TickCount's wrap cannot turn it negative.
+Func<long> elapsedMs = () => (long)unchecked((uint)(Environment.TickCount - started));
+
 var findings = new List<string>();
 var noTable = new List<string>();
 var refused = new List<string>();
@@ -65,6 +91,10 @@ var summary = "";
 var leftOpen = new List<string>();
 var tablesNotRead = new List<string>();
 var notClosed = new List<string>();
+// VERSION 4: the families the time ran out before - how many, and in one line
+// what to do and their names. A list would show a reader three of them.
+var familiesNotLookedAt = 0;
+var notLookedAt = "";
 
 // VERSION 2, from REPORT_FAMILY_SIZE_TABLE - one table, whole.
 var tableNames = "";
@@ -310,11 +340,23 @@ else
     var matching = families.Count(f => needle.Length == 0
         || (f.Name ?? "<unnamed>").IndexOf(needle, StringComparison.OrdinalIgnoreCase) >= 0);
 
+    var begun = 0;
+    var waiting = new List<string>();
+
     foreach (var family in families)
     {
         var name = family.Name ?? "<unnamed>";
         if (needle.Length > 0 && name.IndexOf(needle, StringComparison.OrdinalIgnoreCase) < 0)
             continue;
+
+        // VERSION 4: OUT OF TIME, asked before a family is opened and never while
+        // one is open. The first is always read.
+        if (waiting.Count > 0 || (begun > 0 && elapsedMs() >= timeLimitSeconds * 1000L))
+        {
+            waiting.Add(name);
+            continue;
+        }
+        begun++;
 
         // NOT EVERY FAMILY CAN BE EDITED, and asking anyway throws rather than
         // returning null - so it is checked first where Revit offers the check.
@@ -402,6 +444,15 @@ else
             }
         }
     }
+
+    familiesNotLookedAt = waiting.Count;
+    if (waiting.Count > 0)
+    {
+        notLookedAt = string.Format("STOPPED at {0} seconds, before Heron's own wait ran out: {1} of the {2} "
+            + "family(ies) asked for were NOT looked at, so nothing is known about their tables. To go on, ask "
+            + "again with nameContains - one of the names below, or a word several of them share. Not looked "
+            + "at: {3}", timeLimitSeconds, waiting.Count, matching, string.Join(" | ", waiting.ToArray()));
+    }
 }
 
 summary = string.Join("  ||  ", summaryRows.ToArray());
@@ -428,7 +479,9 @@ if (tablesNotRead.Count > 0)
 
 findings.Insert(0, doc.IsFamilyDocument
     ? string.Format("family '{0}' in front; {1} table(s); {2} row(s) read", doc.Title, tablesFound, rowCount)
-    : string.Format("{0} family(ies) read of {1} scanned; {2} table(s) found, {3} "
+    : (familiesNotLookedAt == 0 ? "" : string.Format("STOPPED EARLY, {0} family(ies) NOT LOOKED AT - ",
+        familiesNotLookedAt))
+        + string.Format("{0} family(ies) read of {1} scanned; {2} table(s) found, {3} "
         + "family(ies) carry none, {4} refused to open, {5} left open as found",
         familiesRead, scanned, tablesFound, noTable.Count, refused.Count, leftOpen.Count)
         + (tablesNotRead.Count == 0 ? "" : string.Format(", {0} whose tables could not be read", tablesNotRead.Count))
