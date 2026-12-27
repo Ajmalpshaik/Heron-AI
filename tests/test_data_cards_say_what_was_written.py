@@ -185,12 +185,12 @@ check('findings.Insert(0, storedOther.Count + " written, but Revit stored someth
       "    and a row Revit stored differently is counted and named, not left out")
 works = between(cs, "whatWorks = (element, name) =>", "\n};")
 check("EDIT_TEXT_VALUES with field Name" in works and "ALL_MODEL_TYPE_NAME" in works
-      and "WRITE_ELEMENT_PARAMETERS" in works and "AsValueString()" in works,
-      "25. a type's name and a list value each name the tool that takes them")
+      and "ELEM_PARTITION_PARAM" in works and "SET_ELEMENT_WORKSET" in works,
+      "25. a type's name and an element's workset each name the tool that takes them")
 check(len(re.findall(r'is read-only" \+ whatWorks\(', cs)) == 2 and cs.count("+ whatWorks(") == 4
       and 'name + " is read-only";' not in cs,
       "26. both refusals say so by id and by key")
-for tool in ("edit-text-values", "write-element-parameters"):
+for tool in ("edit-text-values", "set-element-workset"):
     check(os.path.isfile(os.path.join(FRAGMENTS, tool, "fragment.yaml"))
           and re.search(r"^capability: %s$" % tool.replace("-", "_").upper(), read(tool, "fragment.yaml"), re.M)
           is not None, "    and %s is a card" % tool)
@@ -207,6 +207,17 @@ check(in_order(cs, "idAlone.Before.TryGetValue(at, out before)", "idAlone.Said.A
       "29. the reply names what each id was - category, name and the value before")
 check("doc.GetElement(uniqueId)" in parse and "wasStored = f.Length == 6" in parse,
       "    and a full row is still found by its UniqueId and held to its old value")
+
+print("SET_PARAMETER_VALUES_BY_ID - a list value by its word (#2192)")
+choices = between(cs, "listChoice = new[]", "})).First();")
+check(in_order(choices, "ELEM_PARTITION_PARAM) return null;", "reading.Start();", "p.Set(n)", "reading.RollBack();",
+               "after.AsInteger() != heldNumber", "the choices Revit shows for"),
+      "30. the choices are read in a step that is rolled back and checked, and a wrong word names them")
+check(cs.count("listChoice(") == 2 and in_order(cs, "ok = p.SetValueString(", "listChoice(step.Item1",
+                                                "ok = target.SetValueString(asked)", "listChoice(element, pair.Item1"),
+      "31. by id and by key alike, after Revit's own reading of the text")
+check("again.AsInteger() != askedNumbers[at].Value" in cs and "again.AsInteger() != numberWanted" in cs,
+      "32. and the number Revit holds afterwards is what counts as written, both ways")
 
 print()
 print("%d passed, %d failed" % (passes[0], len(failures)))

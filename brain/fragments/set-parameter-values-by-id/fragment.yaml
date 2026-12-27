@@ -261,7 +261,15 @@ capability: SET_PARAMETER_VALUES_BY_ID
 # element than the one meant and nothing here can tell, so the reply gives the
 # category, the name and the old value of each beside the new one. Not tested
 # in Revit.
-version: 13
+#
+# VERSION 14 (2026-12-27, issue #2192) - A LIST VALUE BY ITS WORD. A wall type's
+# Function or a wall's Structural Usage is a whole number Revit shows as a word,
+# and version 13 refused the word and pointed at WRITE_ELEMENT_PARAMETERS. Now
+# any row - by id, by key, from a CSV - takes the word Properties shows, read
+# the way that card reads it, and a word that is no choice is refused naming
+# them all. What Revit took as text before it still takes first. Not tested in
+# Revit.
+version: 14
 source: OFFICIAL
 risk: MODIFY
 
@@ -333,7 +341,9 @@ contract:
     # types=yes on the first row looks among the TYPES in those categories -
     # key=Type Name|in=Columns|types=yes;305mm Diameter|Material= Teak - and a
     # parameter holding another element takes a material or a level by name,
-    # or a family type as Family: Type. Two shared parameters with one name
+    # or a family type as Family: Type. A list - a wall type's Function - takes
+    # the word Properties shows, and a wrong one is refused naming the choices.
+    # Two shared parameters with one name
     # are told apart by GUID - Equipment Tag
     # {e133774c-3f62-45f1-a0c6-7e6c6238380b} - as REPORT_PARAMETER_INVENTORY
     # prints it. A key with a * names EVERY element or type whose key matches
@@ -343,6 +353,7 @@ contract:
     # both on every type of that family. A blank value writes empty text.
     # HISTORY. types=yes is VERSION 4. VERSION 6: "Two shared parameters
     # with...". VERSION 8: "A key with a...". VERSION 13: id|parameter|new.
+    # VERSION 14: a list by its word.
     - name: rows
       type: string
       source: request
@@ -489,7 +500,8 @@ proof-held: >
   and names the tool that takes a type's name or a list value, so its C# moved.
   It is DRAFT until those are seen in Revit - issues #2161, #2192 and #2121
   (D-30). Version 13 adds a row of three parts, id|parameter|new (row 5b-2247),
-  and that is not seen in Revit either.
+  and version 14 sets a list value by its word (issue #2192); neither is seen
+  in Revit either.
 proof:
   date: '2026-11-24'
   by: Ajmal PS

@@ -398,11 +398,11 @@ Func<Element, string, Parameter> theOne = (element, parameterName) =>
 };
 
 // VERSION 12 (issue #2192): a refusal says what WOULD work, where a tool of
-// Heron's does. Two kinds, each told from the parameter and never from the
-// word typed: a type's own name, which every type holds read-only and
-// EDIT_TEXT_VALUES renames; and a list - a whole number Revit shows as a word,
-// a wall type's Function - which only WRITE_ELEMENT_PARAMETERS sets by that
-// word. Empty for anything else.
+// Heron's does, told from the parameter and never from the word typed: a
+// type's own name, which every type holds read-only and EDIT_TEXT_VALUES
+// renames; and an element's workset, which SET_ELEMENT_WORKSET moves. Empty
+// for anything else. A list value was the third until version 14 - see
+// `listChoice` below, which sets it here or names the choices.
 Func<Element, string, string> whatWorks = (element, name) =>
 {
     var one = theOne(element, name) ?? parametersCalled(element, name).FirstOrDefault();
@@ -415,14 +415,83 @@ Func<Element, string, string> whatWorks = (element, name) =>
                 || definition.BuiltInParameter == BuiltInParameter.SYMBOL_NAME_PARAM)
             ? " here - EDIT_TEXT_VALUES with field Name renames a type" : "";
     }
-    if (one.StorageType != StorageType.Integer || isYesNo(one)) return "";
-    string shown = null;
-    try { shown = one.AsValueString(); } catch { shown = null; }
-    int number;
-    if (string.IsNullOrEmpty(shown) || int.TryParse(shown.Trim(), out number)) return "";
-    return " - it is a list, now '" + shown + "', and WRITE_ELEMENT_PARAMETERS sets it by the word "
-         + "Properties shows, or names the choices";
+    var known = one.Definition as InternalDefinition;
+    return known != null && known.BuiltInParameter == BuiltInParameter.ELEM_PARTITION_PARAM
+        ? " - SET_ELEMENT_WORKSET moves an element to a workset by its name" : "";
 };
+
+// ===========================================================================
+// A LIST VALUE BY THE WORD PROPERTIES SHOWS (version 14, issue #2192).
+// ===========================================================================
+//
+// A wall type's Function, a wall's Structural Usage: Revit keeps each as a
+// WHOLE NUMBER and shows a word for it, SetValueString takes neither, and
+// Revit's API has no call that lists the choices. WRITE_ELEMENT_PARAMETERS reads
+// them from the parameter itself and this is its way (version 8 there), with
+// one difference: the reading happens in a sub-transaction of its own that is
+// ROLLED BACK, so nothing is put back by hand. Each number from 0 to 63 is
+// set, and kept as a choice only where Revit then holds it and shows a word.
+// Read once for each kind of parameter and category.
+//
+// THE WORD MUST NAME ONE CHOICE: as it is spelt, ignoring case, then ignoring
+// spaces and punctuation. A number is not taken for a choice (the owner's
+// answer on issue #919). None or several - refused, with every choice named.
+//
+// Null when the parameter is no list - a plain whole number, a length, a
+// workset - and then the caller's refusal is what it was. Where EVERY number
+// shows a word (a line colour shows its RGB) there is no list to choose from
+// either.
+Func<Element, string, string, Tuple<int?, string>> listChoice = new[] { new Dictionary<string, List<Tuple<int, string>>>() }
+    .Select(seen => (Func<Element, string, string, Tuple<int?, string>>)((element, name, asked) =>
+{
+    var p = theOne(element, name);
+    if (p == null || p.StorageType != StorageType.Integer || isYesNo(p)) return null;
+    var definition = p.Definition as InternalDefinition;
+    var builtIn = definition == null ? BuiltInParameter.INVALID : definition.BuiltInParameter;
+    if (builtIn == BuiltInParameter.ELEM_PARTITION_PARAM) return null;
+    string shown = null;
+    var heldNumber = 0;
+    try { shown = p.AsValueString(); heldNumber = p.AsInteger(); } catch { shown = null; }
+    int asNumber;
+    if (string.IsNullOrEmpty(shown) || int.TryParse(shown.Trim(), out asNumber)) return null;
+
+    var kind = (builtIn != BuiltInParameter.INVALID ? builtIn.ToString() : p.Definition == null ? name : p.Definition.Name)
+        + "|" + (element.Category == null ? "" : element.Category.Id.ToString()) + "|" + (element is ElementType);
+    List<Tuple<int, string>> choices;
+    if (!seen.TryGetValue(kind, out choices))
+    {
+        choices = new List<Tuple<int, string>>();
+        using (var reading = new SubTransaction(doc))
+        {
+            reading.Start();
+            for (var n = 0; n <= 63; n++)
+            {
+                string word = null;
+                try { if (p.Set(n) && p.AsInteger() == n) word = p.AsValueString(); }
+                catch (Exception) { word = null; }
+                if (!string.IsNullOrEmpty(word)
+                    && word.Trim() != n.ToString(System.Globalization.CultureInfo.InvariantCulture))
+                    choices.Add(Tuple.Create(n, word.Trim()));
+            }
+            reading.RollBack();
+        }
+        seen[kind] = choices;
+        var after = theOne(element, name);
+        if (after == null || after.AsInteger() != heldNumber)
+            throw new InvalidOperationException(name + " of " + element.Id + " did not go back to '"
+                + shown + "' after its choices were read.");
+    }
+    if (choices.Count == 0 || choices.Count == 64) return null;
+
+    Func<string, string> plain = text => new string((text ?? "").Where(char.IsLetterOrDigit)
+        .Select(char.ToLowerInvariant).ToArray());
+    var hits = choices.Where(c => string.Equals(c.Item2, same(asked), StringComparison.OrdinalIgnoreCase)).ToList();
+    if (hits.Count == 0 && plain(asked).Length > 0) hits = choices.Where(c => plain(c.Item2) == plain(asked)).ToList();
+    if (hits.Count == 1) return Tuple.Create((int?)hits[0].Item1, (string)null);
+    return Tuple.Create((int?)null, "'" + asked + "' " + (hits.Count == 0 ? "is not one of" : "matches " + hits.Count + " of")
+        + " the choices Revit shows for " + name + ": "
+        + string.Join(", ", choices.Select(c => "'" + c.Item2 + "'").Distinct().ToArray()) + ". It holds '" + shown + "'");
+})).First();
 
 
 // THE STORED VALUE, beside the display text. A length shown as "1000 mm" can
@@ -1568,6 +1637,8 @@ else
 {
     // Version 4: the id each element reference was set to, by plan row.
     var askedIds = new List<ElementId>();
+    // Version 14: the number a list's word stands for, the same way.
+    var askedNumbers = new List<int?>();
     // VERSION 11 (row 5b-2017): A VALUE REVIT TURNS DOWN AFTER THE CHECK PASSED
     // IS A STALE ROW, NOT AN EXCEPTION. Every row is written in ONE
     // sub-transaction; one turned down - or one Revit throws on - rolls that
@@ -1614,9 +1685,19 @@ else
                 ok = false;
                 revitSaid = failure.Message;
             }
+            // Version 14: refused as text, it may be a list value by its word.
+            var choice = ok ? null : listChoice(step.Item1, step.Item2, want);
+            if (choice != null && choice.Item1.HasValue)
+            {
+                try { ok = theOne(step.Item1, step.Item2).Set(choice.Item1.Value); revitSaid = null; }
+                catch (Exception failure) { revitSaid = failure.Message; }
+            }
             askedIds.Add(askedId);
+            askedNumbers.Add(ok && choice != null ? choice.Item1 : null);
 
-            if (!ok)
+            if (!ok && choice != null && !choice.Item1.HasValue)
+                turnedDown.Add(Tuple.Create(step.Item1, step.Item2, choice.Item2));
+            else if (!ok)
                 turnedDown.Add(Tuple.Create(step.Item1, step.Item2,
                     revitSaid != null
                         ? revitSaid + " (Revit, writing '" + want + "' for " + step.Item2 + ")"
@@ -1666,6 +1747,7 @@ else
         var differs = false;
         if (again == null) differs = true;
         else if (askedIds[at] != null) differs = !askedIds[at].Equals(again.AsElementId());
+        else if (askedNumbers[at].HasValue) differs = again.AsInteger() != askedNumbers[at].Value;
         else if (isYesNo(again))
         {
             var said = same(step.Item3).ToLowerInvariant();
@@ -2105,6 +2187,8 @@ if (keyed)
     var done = new List<Tuple<string, Element, List<Tuple<string, string>>>>();
     // Version 4: the id each element reference was set to, by element and name.
     var idAsked = new Dictionary<string, ElementId>(StringComparer.Ordinal);
+    // Version 14: the number a list's word stands for, the same way.
+    var numberAsked = new Dictionary<string, int>(StringComparer.Ordinal);
     // VERSION 8: a ROW is one sub-transaction - one element for a key, every
     // element a pattern names for a pattern - so a pattern row is kept whole or
     // taken back whole.
@@ -2144,7 +2228,23 @@ if (keyed)
                         }
                         else
                         {
-                            ok = target.SetValueString(asked);
+                            // Version 14: refused as text - or thrown on - it
+                            // may be a list value by its word.
+                            Exception thrown = null;
+                            try { ok = target.SetValueString(asked); }
+                            catch (Exception failure) { thrown = failure; }
+                            var choice = ok ? null : listChoice(element, pair.Item1, asked);
+                            if (choice != null && !choice.Item1.HasValue)
+                            {
+                                turnedDown = choice.Item2;
+                                break;
+                            }
+                            if (choice != null)
+                            {
+                                ok = theOne(element, pair.Item1).Set(choice.Item1.Value);
+                                if (ok) numberAsked[element.Id + "|" + pair.Item1] = choice.Item1.Value;
+                            }
+                            else if (thrown != null) throw thrown;
                         }
                         if (!ok)
                         {
@@ -2214,9 +2314,12 @@ if (keyed)
                          + (faceKeeper == null ? "" : faceKeeper.Json(row.Item2)) + "}");
             var differs = false;
             ElementId idWanted;
+            int numberWanted;
             if (again == null) differs = true;
             else if (idAsked.TryGetValue(row.Item2.Id + "|" + pair.Item1, out idWanted))
                 differs = !idWanted.Equals(again.AsElementId());
+            else if (numberAsked.TryGetValue(row.Item2.Id + "|" + pair.Item1, out numberWanted))
+                differs = again.AsInteger() != numberWanted;
             else if (isYesNo(again))
             {
                 var said = same(pair.Item2).ToLowerInvariant();

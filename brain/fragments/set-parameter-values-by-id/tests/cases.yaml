@@ -327,9 +327,8 @@ negative_version_12:
   - given: >
       key=Type Name|in=Walls|types=yes, one row giving Function=Interior
     expect: >
-      refused "Revit would not take 'Interior' for Function - it is a list,
-      now '...', and WRITE_ELEMENT_PARAMETERS sets it by the word Properties
-      shows, or names the choices"; Function as it was
+      version 12 refused this and named WRITE_ELEMENT_PARAMETERS. Since version
+      14 it is written - see the positive cases there
 
   - given: >
       a keyed row whose text value Revit changes as it stores it
@@ -365,3 +364,28 @@ negative_id_alone:
     expect: written 0; "Comments is given twice for it"; Comments as it was
   - given: a shared model, <an element another user has borrowed>|Comments|A
     expect: written 0; stale names that user; nothing asked of Revit
+
+# VERSION 14 (issue #2192) - a list value by the word Properties shows. NOT RUN.
+positive_list_word:
+  - given: key=Type Name|in=Walls|types=yes and one wall type's row with Function=Interior
+    expect: >
+      written 1, readBack value Interior, and Function reads Interior in Type
+      Properties. The wall type's other properties are as they were, and Revit's
+      undo list has one entry
+  - given: <a structural wall's id>|Structural Usage|shear (small letters)
+    expect: written 1; Structural Usage reads Shear
+  - given: two wall types in one call, one Function=Interior, one Function=Soffit
+    expect: written 2, each its own word - the choices are read once and used for both
+
+negative_list_word:
+  - given: key=Type Name|in=Walls|types=yes and one wall type's row with Function=Inside
+    expect: >
+      written 0; refused says 'Inside' is not one of the choices Revit shows for
+      Function and names each of them; Function as it was - reading the choices
+      left nothing changed
+  - given: the same with Function=1
+    expect: refused the same way - a number is not taken for a choice (issue #919)
+  - given: <an element's id>|Workset|<a workset's name> in a shared model
+    expect: written 0; the refusal names SET_ELEMENT_WORKSET; the element's workset as it was
+  - given: a whole-number parameter shown as a number, given "abc"
+    expect: version 13's answer unchanged - "Revit would not take 'abc'"
