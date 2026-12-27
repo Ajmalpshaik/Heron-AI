@@ -21,7 +21,15 @@ capability: TRANSFER_VIEWS_BETWEEN_DOCUMENTS
 # drafting view whose contents Revit refuses is taken back, not left here empty
 # under the right name, and one whose contents could not be read is no longer
 # counted as copied. NOT RUN.
-version: 3
+#
+# VERSION 4 (2026-12-27, FRAGMENT-ISSUES rows 5b-2440 and 5b-2441): a drafting
+# view or a legend arrives ONCE. Version 3 also copied what Revit keeps for the
+# view itself, and that brought a second view: on Revit 2024 one drafting view
+# arrived as an empty one and one with its lines. Only what is drawn in the view
+# is copied now, a second view takes the copy back, and the reply gives the name
+# each view has here and how much is drawn in it. An unknown viewKind is refused
+# with the four kinds named. NOT RUN.
+version: 4
 source: OFFICIAL
 risk: MODIFY
 
@@ -53,9 +61,19 @@ purpose: >
   that the fragment shape structurally cannot do, and saying so is better than
   a workaround that half works.
 
-  **IT DOES NOT SKIP A NAME THAT ALREADY EXISTS HERE.** Revit makes a second
-  view called "Name(1)". Read the names back before committing to a big
-  transfer.
+  **IT DOES NOT SKIP A NAME THAT ALREADY EXISTS HERE.** Revit makes one more
+  view with a number after the name - "Door Legend2" - and the reply gives the
+  name each view has here and says that one of that name was here already.
+
+  **ONE VIEW ASKED FOR IS ONE VIEW HERE.** Only what is drawn in a drafting
+  view or legend is copied into the new one - lines, text, dimensions, filled
+  regions, detail items, reference planes. What Revit keeps for the view itself,
+  and a mark that points at another view, stays behind and is named: copying one
+  brings a second view with it. The views here are counted before and after, and
+  a copy that brought a second one is taken back and said. What is drawn in the
+  new view is counted against the source; fewer is named in `weakened`. Only
+  what the source view SHOWS is copied: what is hidden in it is not. An error
+  Revit raises when the change is kept takes the whole transfer back.
 
   **A VIEW TEMPLATE'S VALUE IS THE FILTERS IT CARRIES, and those are separate
   elements.** A template copied into a project that does not have them arrives
@@ -79,7 +97,8 @@ contract:
     - name: sourceDocumentTitle
       type: string
       source: request
-    # "schedules" | "legends" | "drafting" | "templates"
+    # "schedules" | "legends" | "drafting" | "templates" - any other word is
+    # refused with these four named.
     - name: viewKind
       type: string
       source: request
@@ -88,20 +107,29 @@ contract:
       source: request
   provides:
     - name: copied
+      # Each view by the name it HAS here, read back, which is not the
+      # source's name when that one was already used.
       role: result
       type: IList<string>
     - name: clashed
-      # Views whose name is already here, named rather than overwritten, and,
-      # since version 3, a legend or drafting view whose contents would not
-      # come, with Revit's words - it is not left here empty. Never a view it
-      # copied (D-52).
+      # Views Revit would not copy, with its words, and, since version 3, a
+      # legend or drafting view whose contents would not come - it is not left
+      # here empty. Since version 4 also one whose copy brought a second view.
+      # Each was taken back. Never a view it copied (D-52).
       role: accounting
       type: IList<string>
     - name: weakened
-      # Templates that arrived carrying fewer filters than the source, read
-      # back and counted - told to run the view-filter transfer first. Named
-      # here rather than reported as copied.
+      # Here, and with less than the source: a template carrying fewer
+      # filters - told to run the view-filter transfer first - or a drafting
+      # view or legend with fewer drawn elements. Read back and counted, and
+      # named here rather than reported as copied.
       role: result
+      type: IList<string>
+    - name: findings
+      # About each view copied: the name it got here and why, how many drawn
+      # elements were read back, what came along with it, and what was not
+      # copied because it is not drawn content (D-52).
+      role: accounting
       type: IList<string>
     - name: refused
       # Why it declined, in the user's words - the evidence it looked and
@@ -112,10 +140,11 @@ contract:
 
 proof-held: >
   the proof below is version 1's and is kept as the record. Version 2 never takes
-  a linked model or a guess as the source, and version 3 leaves no empty view
-  behind. It is DRAFT until a legend is brought over with its contents, and one
-  whose contents clash is refused with nothing left, in Revit - FRAGMENT-ISSUES
-  row 5b-2341, issue #2121 (D-30).
+  a linked model or a guess as the source, version 3 leaves no empty view
+  behind, and version 4 brings each view once. It is DRAFT until a drafting view
+  and a legend each arrive once with their contents, and one whose contents
+  clash is refused with nothing left, in Revit - FRAGMENT-ISSUES rows 5b-2341
+  (issue #2121), 5b-2440 and 5b-2441 (D-30).
 
 proof:
   date: '2026-09-14'
