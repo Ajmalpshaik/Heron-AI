@@ -80,9 +80,10 @@ positive:
       tagged 3 and leadersDrawn 3 each time, a straight leader on every tag.
       Version 7 answered tagged 3, leadersDrawn 0 - it read "yes" as none
 
-  # VERSION 9 (row 5b-2500). NOT RUN - NEEDS-CHECKING Group UR.
+  # VERSION 9 (row 5b-2500). NEEDS-CHECKING Group UR. The first case RAN on Revit
+  # 2024, 2026-12-27: 191 ducts of one plan, 46 tagged in 31.4 s, six calls in all.
   - given: >
-      VERSION 9. NOT RUN. every untagged duct of a full floor plan, more than 30
+      VERSION 9. every untagged duct of a full floor plan, more than 30
       seconds of tags; then the SAME call again until notReached is empty
     expect: >
       the first call is KEPT, `findings` opens with STOPPED IN TIME and the two

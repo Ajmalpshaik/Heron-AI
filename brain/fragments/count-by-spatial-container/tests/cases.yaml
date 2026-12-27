@@ -65,7 +65,8 @@ positive:
       3 in "AHU-1" and 1 in "(the space it is in has no zone)". Version 5 asked
       only Space.Zone and may have put all four in the second group
 
-  # VERSION 7 (row 5b-2505). NOT RUN - NEEDS-CHECKING Group UR.
+  # VERSION 7 (row 5b-2505). RAN on Revit 2024, 2026-12-27 - NEEDS-CHECKING Group
+  # UR, UR7.
   - given: >
       Revit 2024, air terminals in spaces nobody gave a zone and in spaces of a
       zone "AHU-1", containerKind "zone"

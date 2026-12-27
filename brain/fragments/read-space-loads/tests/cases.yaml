@@ -44,7 +44,8 @@ positive:
       no entry in heatingW or airflowLs - a refused figure is never a zero
 
 negative:
-  # VERSION 5 (row 5b-2503). NOT RUN - NEEDS-CHECKING Group UR.
+  # VERSION 5 (row 5b-2503). The first case RAN on Revit 2024, 2026-12-27, with 76
+  # spaces; the other two NOT RUN - NEEDS-CHECKING Group UR.
   - given: >
       67 placed spaces, areas and volumes on, every space with a volume, no load
       typed and Heating and Cooling Loads never calculated

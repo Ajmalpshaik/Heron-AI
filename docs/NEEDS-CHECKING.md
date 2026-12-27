@@ -2127,6 +2127,6 @@ Step 6 is finished, and not before. At that point:
 
 **Its own file:** [`needs-checking/group-uo.md`](needs-checking/group-uo.md)
 
-## Group UR - refusals that say why, and counts that hold only what they say - NOT RUN IN REVIT (2026-12-27)
+## Group UR - refusals that say why, and counts that hold only what they say - PARTLY RUN ON REVIT 2024 (2026-12-27)
 
 **Its own file:** [`needs-checking/group-ur.md`](needs-checking/group-ur.md)
