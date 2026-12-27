@@ -42,7 +42,7 @@ The checks owed are [Group UK](docs/needs-checking/group-uk.md).
   266,000 characters. A table of .NET type names is not printed (#2387).
 - Revit's reason for a refusal is printed without the code's own tail, *Parameter name: desiredViewId* (#2389).
 
-### Lined ducts and two slow reads, repaired 27 December 2026 (not run in Revit yet)
+### Duct, pipe and tray sizes and two slow reads, repaired 27 December 2026 (partly run on Revit 2024)
 
 Each was seen on Revit 2024 and repaired without it. The checks owed are [Group US](docs/needs-checking/group-us.md).
 
@@ -50,6 +50,9 @@ Each was seen on Revit 2024 and repaired without it. The checks owed are [Group 
   9.1 m/s where Revit says 20.95. It says how many ducts are lined, what a disagreement with Revit means, and names a duct whose
   lining leaves no room for air. A duct without lining keeps its figure (#2435).
 - **A lined duct gets a size with room for its lining** (`AUTO_SIZE_MEP`, DRAFT again): before, it was given one too small (#2436).
+- **Every duct and pipe that carries a flow is sized** (`AUTO_SIZE_MEP`, `AUTO_SIZE_PIPE`): the flows are read before the first size is
+  written. Read one by one between the writes, 5 of 8 ducts were left alone as having no flow (#2443, #2444).
+- A cable tray set to a size the project does not list is still set, and the reply says so, with the nearest two (`SET_MEP_SIZE`) (#2442).
 - **What is on the sheets stops by itself in time** (`LIST_VIEWS_ON_SHEET`, DRAFT again): it gives the sheets it read and names
   every one it did not, where a big project got no answer at all. One view by name is looked for by name first (#2438).
 - **Which views show an element does the same** (`FIND_VIEWS_SHOWING_ELEMENT`), with the views on sheets asked first, and gives

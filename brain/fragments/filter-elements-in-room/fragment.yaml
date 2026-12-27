@@ -18,7 +18,8 @@ risk: READ
 # enclosed, with no word why (Revit 2024: 0 inside, 9 outside, no finding).
 # `findings` now says it is NOT ENCLOSED and what to look at, or, where a
 # boundary does close round it, that another room already fills it. What is in
-# and out does not move. NOT RUN in Revit: NEEDS-CHECKING Group US.
+# and out does not move. Both seen on Revit 2024 the same day: NEEDS-CHECKING
+# Group US. No proof is signed.
 
 # VERSION 4 (2026-12-26) - NOT TESTED IS NOT "OUTSIDE". FRAGMENT-ISSUES row
 # 5b-2342, issue #2122: an element whose ceiling-void test Revit refused was put

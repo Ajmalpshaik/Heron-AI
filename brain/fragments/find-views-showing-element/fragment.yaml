@@ -21,8 +21,9 @@ risk: READ
 # the views not asked in `viewsNotAsked` and `findings`, the ones on sheets
 # always asked first. Sheets, legends and drafting views are passed over when
 # every element is a model thing, which none of them shows. And a legend on
-# several sheets gives every one: version 2 gave the first. NOT RUN in Revit:
-# NEEDS-CHECKING Group US.
+# several sheets gives every one: version 2 gave the first. Run on Revit
+# 2024 the same day, all but the legend: NEEDS-CHECKING Group US. No proof is
+# signed.
 
 # VERSION 2 (2026-12-26) - A VIEW THAT WOULD NOT ANSWER IS SAID.
 # FRAGMENT-ISSUES row 5b-2342, issue #2122: version 1 passed over it in silence,

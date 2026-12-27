@@ -20,7 +20,8 @@ risk: READ
 # all. It now begins no further sheet once `timeLimitSeconds` has passed - 35
 # left out - gives the sheets it read, and names every one it did not. One view
 # by name draws only the sheets that hold it. Every output keeps its name;
-# `sheetsNotRead` and `notRead` are new. NOT RUN in Revit: Group US.
+# `sheetsNotRead` and `notRead` are new. Run on Revit 2024 the same day: those 26
+# sheets in 23.8 s, and 6.2 s with a limit of 5 (Group US). No proof is signed.
 
 # WRITTEN 2026-10-09 FOR FRAGMENT-ISSUES ROW 146. "what views are on this
 # sheet" reached PLACE_VIEWS_ON_SHEET - a write - on both the trained model

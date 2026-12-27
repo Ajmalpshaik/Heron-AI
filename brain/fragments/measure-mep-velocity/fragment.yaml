@@ -16,7 +16,8 @@ capability: MEASURE_MEP_VELOCITY
 # `disagrees` with no reason (Revit 2024). New: `lined`, `notMeasured` for a duct
 # whose lining leaves no free area or could not be read, and `findings` in plain
 # sentences. A duct with no lining keeps version 2's figure to the last digit.
-# Version 3 is NOT RUN in Revit: NEEDS-CHECKING Group US.
+# Version 3 ran on Revit 2024 on 2026-12-27, all but the oval: NEEDS-CHECKING
+# Group US. No proof is signed.
 #
 # VERSION 2 (2026-12-21): an OVAL duct has its own area - a flat oval, straight
 # sides and half-round ends. Version 1 gave it width x height, so its velocity

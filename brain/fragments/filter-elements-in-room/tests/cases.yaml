@@ -43,7 +43,7 @@ positive:
       Version 3 stopped on the circle and gave no answer at all
 
 negative:
-  # VERSION 5 (2026-12-27, row 5b-2526). NOT RUN in Revit.
+  # VERSION 5 (2026-12-27, row 5b-2526). Seen on Revit 2024 (Group US, US10).
   - given: (version 5) a room that is placed where the walls do not close, and 9 elements
     expect: >
       elements empty, 9 outside as in version 4, and one finding: NOT ENCLOSED,
