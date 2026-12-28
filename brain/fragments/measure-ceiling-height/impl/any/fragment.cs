@@ -66,10 +66,10 @@
 // to reach another storey's ceiling. A ceiling is drawn on a level, so one
 // whose own level is at or above the room's upper limit is another storey's
 // and is left out of the count; a ceiling-less room under it stays in
-// `noCeiling` alone, with nothing said. WHAT THAT LEAVES OUT, stated: a
+// `noCeiling`, and is said to have none (version 6). WHAT THAT LEAVES OUT, stated: a
 // ceiling of this storey drawn on a level of its own above the room's limit -
 // a "Level 1 Ceiling" level at 2600 over a room that stops at 2438 - is not
-// counted either, and that room is not named.
+// counted either, and that room is not told to raise its limit.
 //
 // THE CEILINGS ARE USUALLY THE ARCHITECT'S, IN A LINK, AND THEY ARE READ ONLY
 // WHEN ASKED FOR - D-59. An MEP model's spaces sit under ceilings it does not
@@ -103,6 +103,12 @@
 // as before and said to be, perhaps, the room beside's: near the line this cannot
 // tell, and a modeller who looks can. Linked ceilings the same. Both limits are
 // this fragment's own choice.
+//
+// VERSION 6 (2026-12-28, row 5b-2361) - A ROOM WITH NO CEILING IS SAID TOO. Run on
+// Revit 2024, two rooms with no ceiling near them were in `noCeiling` and
+// `findings` was empty, so the reader saw no word of either. Every room of
+// `noCeiling` with no sentence of its own is named in ONE line now, twenty at
+// most and the rest counted.
 
 var mainCeiling = new Dictionary<ElementId, ElementId>();
 var mainHeight = new Dictionary<ElementId, double>();
@@ -118,6 +124,8 @@ var ceilingsNotRead = new List<ElementId>();
 var refusedHere = 0;
 var roomsWithoutExtent = new List<ElementId>();
 var roomsUnder = new Dictionary<ElementId, List<string>>();
+// VERSION 6 - see the header.
+var roomsWithNone = new List<string>();
 
 // Collected by CATEGORY, not by the `Ceiling` class. The class IS reachable
 // here - measured, not assumed - so this is a choice: a category collector
@@ -274,6 +282,9 @@ foreach (var element in elements)
                 + "plan, so it is taken as the room beside's and its height is not given for this one",
                 roomNameHere, element.Id, string.Join(", ", touching.Take(5).Select(id => id.ToString()))
                 + (touching.Count > 5 ? " and " + (touching.Count - 5) + " more" : "")));
+        // AND ONE WITH NOTHING ABOVE IT IS STILL NAMED (version 6), in one line below.
+        if (aboveLimit == 0 && touching.Count == 0)
+            roomsWithNone.Add(string.Format("'{0}' (id {1})", roomNameHere, element.Id));
         continue;
     }
 
@@ -288,6 +299,14 @@ foreach (var element in elements)
             + "that ceiling lies outside it - it may be the room beside's. Look at the ceiling plan before this "
             + "height is used", roomNameHere, element.Id, best, bestCovers));
 }
+
+// VERSION 6: every room with no ceiling and no sentence of its own, in one line.
+if (roomsWithNone.Count > 0)
+    findings.Add(string.Format("NO CEILING of its own in this model for {0} room(s) or space(s): {1}{2}. None was found "
+        + "between the floor and the Upper Limit. A ceiling above that limit that only touches the room's edge, or "
+        + "that is drawn on a level at or above it, is not this room's",
+        roomsWithNone.Count, string.Join(", ", roomsWithNone.Take(20)),
+        roomsWithNone.Count > 20 ? " and " + (roomsWithNone.Count - 20) + " more" : ""));
 
 // VERSION 4: a ceiling over several rooms, each room's own figures.
 var shared = roomsUnder.Where(pair => pair.Value.Count > 1).ToList();

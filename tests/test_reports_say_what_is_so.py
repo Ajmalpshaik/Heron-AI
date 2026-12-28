@@ -604,6 +604,9 @@ CASES = {
     "a canopy in a hall": edge(ceiling(301, (20000, 20000, 21000, 21000), 3000), rooms=[room("101", "Hall", (0, 0, 50000, 40000))]),
     "above the limit, at the edge": edge(ceiling(301, (0, 0, 5010, 4000), 2700), rooms=[room("101", "Office", A),
                                          room("102", "Store", B, top=2438)]),
+    "no ceiling at all": edge(),
+    "a ceiling, and a shaft": edge(ceiling(301, (0, 0, 4990, 4000), 2700)),
+    "many with none": edge(rooms=[room(str(101 + n), "Office", (n * 5000, 0, n * 5000 + 5000, 4000)) for n in range(25)]),
     "linked": case("ceiling", True, rooms=BESIDE, ceilings=[], links=[
         {"title": "Arch", "levels": LEVELS, "ceilings": [ceiling(301, (0, 0, 5010, 4000), 2700)]}]),
     "linked, 100 mm over": case("ceiling", True, rooms=BESIDE, ceilings=[], links=[
@@ -674,7 +677,7 @@ def the_ceilings(said):
     check(got["mainHeight"] == {"1101": 2700.0} and got["none"] == [1102] and "1102" not in got["over"],
           "10 mm past the wall: Office 2700, Store no ceiling - got %s, none %s" % (got["mainHeight"], got["none"]))
     words = about(got["findings"], "id 1102", "NO CEILING", "id 301", "touches its edge")
-    check(len(words) == 1, "and the ceiling at its edge is named - %r" % got["findings"])
+    check(len(words) == 1 and got["findings"] == words, "and the ceiling at its edge is named, once - %r" % got["findings"])
     check(got["heights"] == {"301": 2700.0} and got["coverage"] == {"301": 100.0},
           "the ceiling keeps the figures of the room under it - got %s" % got["coverage"])
     got = said["beside, 100 mm over"]
@@ -695,6 +698,21 @@ def the_ceilings(said):
     got = said["above the limit, at the edge"]
     check(got["limit"] == [] and got["none"] == [1102] and not about(got["findings"], "id 1102", "Raise its Upper Limit"),
           "a room is not told to raise its limit to the room beside's ceiling - %r" % got["findings"])
+    words = about(got["findings"], "NO CEILING of its own", "id 1102")
+    check(len(words) == 1 and got["findings"] == words and "id 1101" not in words[0],
+          "but it is named as a room with no ceiling of its own - %r" % got["findings"])
+    got = said["no ceiling at all"]
+    words = about(got["findings"], "NO CEILING of its own", "2 room(s)", "id 1101", "id 1102")
+    check(got["none"] == [1101, 1102] and len(words) == 1 and got["findings"] == words,
+          "two rooms with no ceiling anywhere near: one line, naming both - %r" % got["findings"])
+    got = said["a ceiling, and a shaft"]
+    words = about(got["findings"], "NO CEILING of its own", "1 room(s)", "id 1102")
+    check(got["none"] == [1102] and got["mainHeight"] == {"1101": 2700.0} and got["findings"] == words and len(words) == 1,
+          "a room under its ceiling and one with none: only the second is named - %r" % got["findings"])
+    got = said["many with none"]
+    words = about(got["findings"], "NO CEILING of its own", "25 room(s)", "and 5 more")
+    check(len(got["none"]) == 25 and len(words) == 1 and got["findings"] == words and words[0].count("(id ") == 20,
+          "25 rooms with none: one line still, 20 named and the rest counted - %r" % got["findings"])
     got = said["linked"]
     check(len(about(got["linked"], "id 1102", "no linked ceiling over it", "touches its edge")) == 1
           and len(about(got["linked"], "id 1101", "2700 mm clear")) == 1 and got["linked"][0].startswith("1 link(s) read: 1 room"),

@@ -21,7 +21,8 @@ positive:
     expect: >
       "3.12 Meeting Room, Level 2" in `identities`
 
-  # VERSION 3 (2026-12-28, row 5b-2330). NOT RUN in Revit - Group VA.
+  # VERSION 3 (2026-12-28, row 5b-2330). Both run on Revit 2024 on 2026-12-28 and
+  # held - Group VA, VA14 and VA15.
   - given: >
       (version 3) a room 8000 x 4000 mm inside its walls whose east end is a half
       circle of 2000 mm radius beyond the 8000

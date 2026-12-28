@@ -383,7 +383,7 @@ Other ways to ask: *"what is the closest one to each"* · *"find the nearest exi
 
 ### Measure ceiling height
 
-**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 3's and is kept as the record. Version 4 gives each room's own height under a ceiling that several share and says what it could not measure, and version 5 no longer gives a room the ceiling of the room beside it, so its C# moved twice. It is DRAFT until version 3's cases, the shared ceiling and the two rooms side by side are run in Revit on version 5 - FRAGMENT-ISSUES rows 5b-2342 and 5b-2361, NEEDS-CHECKING Groups UC and VA (D-30).
+**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 3's and is kept as the record. Version 4 gives each room's own height under a ceiling that several share and says what it could not measure, version 5 no longer gives a room the ceiling of the room beside it, and version 6 names the rooms with no ceiling, so its C# moved three times. Version 5 was run on Revit 2024 on 2026-12-28 with two rooms side by side, which signs nothing. It is DRAFT until version 3's cases, the shared ceiling and the two rooms side by side are run in Revit on version 6 - FRAGMENT-ISSUES rows 5b-2342 and 5b-2361, NEEDS-CHECKING Groups UC and VA (D-30).
 
 **What it does:** how much clear height there is under the ceiling in each room.
 

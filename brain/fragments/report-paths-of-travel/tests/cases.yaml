@@ -29,7 +29,8 @@ positive:
   - given: view left out with "Level 1" in front, room "Office"
     expect: the same one path as by number
 
-  # VERSION 2 (2026-12-28, row 5b-2329). NOT RUN in Revit - Group VA.
+  # VERSION 2 (2026-12-28, row 5b-2329). Run on Revit 2024 on 2026-12-28 and held,
+  # with other names and numbers - Group VA, VA12.
   - given: (version 2) view "Level 1", room "office", then room "Office 201"
     expect: >
       each time the same one path as by number, and the row says room 201

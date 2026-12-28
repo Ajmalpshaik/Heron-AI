@@ -40,8 +40,11 @@ positive:
   - given: view "Level 1", fromPoints "5000,5000", toPoint "5005,5000"
     expect: notFound one row with Revit's status (StartAndEndPointsTooClose expected), nothing drawn
 
-  # VERSION 2 (2026-12-28, row 5b-2329). NOT RUN in Revit - Group VA.
-  - given: (version 2) view "Level 1", rooms "Office; Store", toDoor "D-EXIT"
+  # VERSION 2 (2026-12-28, row 5b-2329). Run on Revit 2024 on 2026-12-28 and held,
+  # with other names - Group VA, VA11. In a plan with no crop Revit drew neither
+  # path and both rooms came back in notFound with Revit's words: use a cropped plan.
+  - given: >
+      (version 2) view "Level 1", cropped, rooms "Office; Store", toDoor "D-EXIT"
     expect: >
       the same two paths as by number, their starts room 201 "Office" and room
       202 "Store". Version 1 refused both as not there

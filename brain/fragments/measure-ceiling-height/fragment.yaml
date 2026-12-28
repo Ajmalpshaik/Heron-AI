@@ -9,9 +9,16 @@ semantic-identity: "how much clear height there is under the ceiling in each roo
 kind: action
 domain: revit.geometry
 capability: MEASURE_CEILING_HEIGHT
-version: 5
+version: 6
 source: OFFICIAL
 risk: READ
+
+# VERSION 6 (2026-12-28) - A ROOM WITH NO CEILING IS SAID, NOT ONLY LISTED.
+# FRAGMENT-ISSUES row 5b-2361. Version 5 run on Revit 2024 (Group VA): two rooms
+# with no ceiling near them were both in `noCeiling` and `findings` was empty, and
+# so was a room whose limit is below the ceiling at its edge. Every room of
+# `noCeiling` with no sentence of its own is named in ONE line of `findings` now,
+# twenty at most and the rest counted. Nothing measured has moved.
 
 # VERSION 5 (2026-12-28) - A ROOM IS NOT GIVEN THE CEILING OF THE ROOM BESIDE IT.
 # FRAGMENT-ISSUES row 5b-2361, issue #2251. A ceiling is often drawn a little past
@@ -201,7 +208,8 @@ contract:
       # coverage under a ceiling that lies over several of the rooms, and the
       # ceilings and rooms not measured. VERSION 5 (row 5b-2361) adds a room with
       # no ceiling of its own beside one, and a main ceiling that may be the room
-      # beside's. Empty when none of these is so.
+      # beside's. VERSION 6 adds one line for every other room of `noCeiling`.
+      # Empty when none of these is so.
       type: IList<string>
     - name: ceilingsNotRead
       # VERSION 4. This model's ceilings Revit gives no extent, no level or no
@@ -232,9 +240,11 @@ contract:
 proof-held: >
   the proof below is version 3's and is kept as the record. Version 4 gives each
   room's own height under a ceiling that several share and says what it could not
-  measure, and version 5 no longer gives a room the ceiling of the room beside it,
-  so its C# moved twice. It is DRAFT until version 3's cases, the shared ceiling
-  and the two rooms side by side are run in Revit on version 5 - FRAGMENT-ISSUES
+  measure, version 5 no longer gives a room the ceiling of the room beside it, and
+  version 6 names the rooms with no ceiling, so its C# moved three times. Version 5
+  was run on Revit 2024 on 2026-12-28 with two rooms side by side, which signs
+  nothing. It is DRAFT until version 3's cases, the shared ceiling and the two
+  rooms side by side are run in Revit on version 6 - FRAGMENT-ISSUES
   rows 5b-2342 and 5b-2361, NEEDS-CHECKING Groups UC and VA (D-30).
 
 proof:

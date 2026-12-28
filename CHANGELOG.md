@@ -74,12 +74,13 @@ The checks owed are [Group UK](docs/needs-checking/group-uk.md).
   266,000 characters. A table of .NET type names is not printed (#2387).
 - Revit's reason for a refusal is printed without the code's own tail, *Parameter name: desiredViewId* (#2389).
 
-### Reports and sizes that were wrong say what is so, 28 December 2026 (not run in Revit)
+### Reports and sizes that were wrong say what is so, 28 December 2026 (partly run on Revit 2024)
 
 Each tool named here is DRAFT and says so when it runs. The checks owed are [Group VA](docs/needs-checking/group-va.md).
 
 - **A room with no ceiling is no longer given the height of the room beside it** (`MEASURE_CEILING_HEIGHT`). It is listed as having none, with the ceiling that only
-  touches its edge named; one that covers a small part and lies mostly outside is measured and marked as perhaps the neighbour's (#2251).
+  touches its edge named; one that covers a small part and lies mostly outside is measured and marked as perhaps the neighbour's.
+  Every other room with no ceiling is named in one line, where the reply had said nothing of it (#2251).
 - **A routing rule set to None reads as None**, not as a family that is not loaded, and its sizes are not counted as covered (`REPORT_ROUTING_PREFERENCES`,
   `COPY_ROUTING_PREFERENCES`). A joint that fails because of one says so (`FIT_MEP_JOINTS`) (#2116).
 - **A room can be asked for by its name** in the paths of travel report, and when paths are drawn: *Office*, *Office 201* or *201* (#2117).
