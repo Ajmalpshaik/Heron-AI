@@ -11,7 +11,8 @@
 // elevation, the grid lines of a curtain wall, and - `along` a wall in a plan
 // - its ends and the jambs of every opening cut through it.
 //
-//   direction   "across"     - a wall's thickness, a floor's or roof's depth
+//   direction   "across"     - a wall's thickness, a floor's or roof's depth, a
+//                              straight duct or tray square to its run (version 4)
 //               "along"      - down a wall's length: ends and jambs
 //               "horizontal" - the view's own left to right
 //               "vertical"   - the view's own bottom to top
@@ -83,6 +84,11 @@
 // left out, named in `notShown`, and the rest are strung. `refusal` is handed
 // back too: when not one string is drawn, for this or any other reason, it says
 // why in an output of its own and not only in `measured`.
+//
+// VERSION 4 (2026-12-28, row 5b-2915) - ACROSS A DUCT IS SQUARE TO ITS RUN. Up and
+// down, a floor's way, it ran into the view of every plan, so a duct, a pipe or a
+// cable tray was refused there. Walls, floors and roofs are as version 3, and so
+// is a run that goes into the view.
 
 const double MmPerFoot = 304.8;
 var created = new List<ElementId>();
@@ -404,7 +410,18 @@ if (refusal == null)
         Line wallRun = null;
         if (way == "horizontal") dir = view.RightDirection;
         else if (way == "vertical") dir = view.UpDirection;
-        else if (way == "across") dir = wall != null ? wall.Orientation : XYZ.BasisZ;
+        else if (way == "across")
+        {
+            dir = wall != null ? wall.Orientation : XYZ.BasisZ;
+            // VERSION 4: a straight duct, pipe or tray is measured square to its
+            // run, IN THE VIEW - its width in a plan, its depth in a section
+            // along it. One that runs into the view has no such side, and keeps
+            // up and down: the depth of a duct seen end on, and no riser in a plan.
+            var alongIt = element is MEPCurve ? element.Location as LocationCurve : null;
+            var straight = alongIt != null ? alongIt.Curve as Line : null;
+            if (straight != null && Math.Abs(straight.Direction.DotProduct(normal)) < 0.99)
+                dir = straight.Direction.CrossProduct(normal);
+        }
         else
         {
             var located = element.Location as LocationCurve;
@@ -426,12 +443,13 @@ if (refusal == null)
         if (Math.Abs(dir.DotProduct(normal)) > 0.01)
         {
             noFaces.Add(element.Id);
-            lines.Add(element.Id + ": the asked direction runs into the view, not across it - a wall's layers read in a plan or a section across the wall, a floor's in a section.");
+            lines.Add(element.Id + ": the asked direction runs into the view, not across it - a wall's layers read in a plan or a section across the wall, a floor's in a section, a duct's width in a view it does not run into.");
             continue;
         }
 
         // Every reference, with where it sits along the direction.
         var stations = new List<KeyValuePair<double, Reference>>();
+        var round = false;
         var curtain = wall != null ? wall.CurtainGrid : null;
         try
         {
@@ -456,6 +474,7 @@ if (refusal == null)
                     foreach (Face face in solid.Faces)
                     {
                         var planar = face as PlanarFace;
+                        if (element is MEPCurve && face is CylindricalFace) round = true;
                         if (planar == null || face.Reference == null) continue;
                         if (Math.Abs(planar.FaceNormal.DotProduct(dir)) > 0.99)
                             stations.Add(new KeyValuePair<double, Reference>(planar.Origin.DotProduct(dir), face.Reference));
@@ -478,7 +497,8 @@ if (refusal == null)
         {
             noFaces.Add(element.Id);
             if (wallRun != null) noOpeningFaces.Add(element.Id);
-            lines.Add(element.Id + ": " + kept.Count + " face(s) facing that way - a string needs two.");
+            lines.Add(element.Id + ": " + kept.Count + " face(s) facing that way - a string needs two."
+                + (round ? " It is round, and a round side has no flat face to dimension to: tag its size." : ""));
             continue;
         }
 

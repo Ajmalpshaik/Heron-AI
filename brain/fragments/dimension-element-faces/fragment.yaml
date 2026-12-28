@@ -17,7 +17,12 @@ capability: DIMENSION_ELEMENT_FACES
 # `refusal`. Run on Revit 2024 the same day, a curtain wall asked across drew
 # nothing and read NOTHING CHANGED: now not one string drawn is a refusal,
 # whatever the reason, with the reasons in it; seen on 2024 too. Not a proof.
-version: 3
+# VERSION 4 (2026-12-28, row 5b-2915): `across` on a straight duct, pipe or cable
+# tray is square to its run, in the view - the width in a plan. It was up and down,
+# so a plan refused all three. One that runs into the view, and everything else, is
+# as version 3. A round one has no flat side, and the answer now says that. NOT RUN
+# IN REVIT (Group VP).
+version: 4
 source: OFFICIAL
 risk: MODIFY
 
@@ -72,7 +77,8 @@ contract:
       source: request
     - name: elements
       type: IList<Element>
-    # "across", "along", "horizontal" or "vertical"; an EMPTY value means across.
+    # "across", "along", "horizontal" or "vertical"; an EMPTY value means across: a
+    # wall's thickness, a floor's depth, a duct's or tray's width in a plan.
     - name: direction
       type: string
       source: request
