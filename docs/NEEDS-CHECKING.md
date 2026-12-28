@@ -2250,3 +2250,7 @@ Step 6 is finished, and not before. At that point:
 ## Group VX - a zone that needs a space, a storey that is not a slab, tags already in the middle, and a filter for a name to come, repaired on 2026-12-28 - PARTLY RUN ON REVIT 2024 (2026-12-28)
 
 **Its own file:** [`needs-checking/group-vx.md`](needs-checking/group-vx.md)
+
+## Group VY - one wall that will not take its new top, a cell joined to its neighbour, a duct with no face, and names that are said, repaired on 2026-12-28 - PARTLY RUN ON REVIT 2024 (2026-12-28)
+
+**Its own file:** [`needs-checking/group-vy.md`](needs-checking/group-vy.md)
