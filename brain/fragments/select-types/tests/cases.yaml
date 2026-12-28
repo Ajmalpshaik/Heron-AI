@@ -41,7 +41,17 @@ positive:
       which the run reads as no filter - and found is the types whose type
       name carries Damper
 
+  # VERSION 2 (row 5b-3146). NOT RUN.
+  - given: categories Text Notes, both name filters left out, a project with text types
+    expect: >
+      every text type of the Type Selector, and `findings` saying Revit gives text
+      types no category of their own. Version 1 found 0. The same for Dimensions
+
 negative:
+  # VERSION 2 (row 5b-3146). NOT RUN.
+  - given: categories Rooms
+    expect: found 0, and `findings` saying no type fits and that rooms have none
+
   - given: >
       somebody who meant "all the 600x600 diffusers on this drawing" and got
       the diffuser TYPE
