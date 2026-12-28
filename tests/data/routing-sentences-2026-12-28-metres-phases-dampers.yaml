@@ -1,13 +1,17 @@
 # Read by tools/score-routing.py --sentences. Never reworded to buy back a rank:
 # a sentence here is the instrument. Those said word for word on a card are in a
-# group of their own; the rest are declared on none.
+# group of their own; the rest are declared on none. "total the lengths by size" was
+# first wanted of MEASURE_RUN_QUANTITIES; it stayed where it was, because moving it sent
+# two right answers of the older sets to a wrong tool.
 groups:
 - group: 'said on a card'
   sentences:
   - say: how many metres of pipe of each size
     expect: want MEASURE_RUN_QUANTITIES
-  - say: total the lengths by size
+  - say: how many metres of each size
     expect: want MEASURE_RUN_QUANTITIES
+  - say: total the lengths by size
+    expect: want GROUP_AND_COUNT
   - say: this wall is not demolished any more
     expect: want SET_ELEMENT_PHASE
   - say: take the demolition back on these

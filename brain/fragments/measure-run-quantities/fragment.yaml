@@ -18,7 +18,7 @@ risk: READ
 # came back in feet with no unit: 29.53 for 9.00 m. `groupBy` gives each group's total
 # in m or m2; `quantitiesAre` says what `quantities` holds, and `quantitiesMm` or
 # `quantitiesM2` has the same numbers in mm or m2. Left out, `groupBy` changes nothing
-# version 2 gave. DRAFT until it is run in Revit (NEEDS-CHECKING Group VV).
+# version 2 gave. Run on Revit 2024 the same day (Group VV); DRAFT until it is proved.
 
 purpose: >
   Reads the two numbers a takeoff is built from - each element's length, and
@@ -151,7 +151,7 @@ contract:
 proof-held: >
   the proof below is version 2's and is kept as the record. Version 3 added the
   totals for each group and what kind of number `quantities` holds; nothing version 2
-  gave has changed, but the C# has. It is DRAFT until it is run again in Revit on
+  gave has changed, but the C# has. It is DRAFT until it is proved again on
   version 3 - FRAGMENT-ISSUES row 5b-3015 (D-30).
 
 proof:
@@ -268,8 +268,7 @@ utterances:
   # write, a question answered by a change.
   - how long is this duct run
   # ADDED 2026-12-28 (row 5b-3015): the one call that gives metres for each size. The
-  # first two MOVED from GROUP_AND_COUNT, which has no lengths of its own to add up.
+  # first MOVED from GROUP_AND_COUNT, which has no lengths of its own to add up.
   - how many metres of each size
-  - total the lengths by size
   - how many metres of pipe of each size
   - square metres of duct for each size

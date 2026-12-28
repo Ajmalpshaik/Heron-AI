@@ -86,8 +86,8 @@ negative:
       in lengthUnknown and NOT in lengths, lengthsMm or the total - a
       degenerate element to look at, not a measurement
 
-  # VERSION 3 (row 5b-3015). Run against stand-ins (tests/test_metres_per_size_run.py); in
-  # Revit, NOT RUN - NEEDS-CHECKING Group VV. Each fails on version 2, which has no groupBy.
+  # VERSION 3 (row 5b-3015). Run against stand-ins (tests/test_metres_per_size_run.py), and
+  # RAN on Revit 2024 (NEEDS-CHECKING Group VV) but for the blank value. Each fails on version 2, which has no groupBy.
   - given: VERSION 3. Five pipes - d25 6000 and 3000, d50 4000, d100 2000 and 2500 mm - with groupBy=Size
     expect: >
       findings "Total: 17.50 m, 5 pieces, in 3 group(s) by Size", then 25 mm 9.00 m 2 pieces,

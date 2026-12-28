@@ -61,8 +61,8 @@ word the answer opens with. Revit 2024 first, then 2020.
 
 ### Run on Revit 2024, 2026-12-28
 
-By the parent session through Heron, in a scratch project, at d685155ce. Each change was taken back. After it `criticalPathTotals` was made short (VV17);
-nothing else of these cards moved. Revit 2020: NOT RUN.
+By the parent session through Heron, in a scratch project, at d685155ce; VV17 to VV25 at f68a74625. Each change was taken back. After that only the
+words these cards are found by moved, and no C#. Revit 2020: NOT RUN.
 
 | ID | Result |
 |---|---|
@@ -82,5 +82,13 @@ nothing else of these cards moved. Revit 2020: NOT RUN.
 | VV14 | **PASS.** Three valves at 2990, 2960 and 2930, all on the pipe's level |
 | VV15 | **PASS.** 349 systems, the two with a pressure first |
 | VV16 | **PASS** for the name no system has. One by its name: NOT RUN |
-| VV17 | NOT RUN |
-| VV18 to VV26 | NOT RUN |
+| VV17 | **PASS.** The two with a pressure, and *and 347 with no critical path* |
+| VV18 | **PASS.** 17.50 m, and 9.00, 4.50 and 4.00 m |
+| VV19 | **PASS,** both: 12.30 m, then 11.07 m² |
+| VV20 | **PASS,** both |
+| VV21 | **PASS.** The elbow with *no length* |
+| VV22 | **PASS.** REFUSED, naming *Overall Size* and *Size* |
+| VV23 | **PASS** |
+| VV24 | **PASS.** *9000 mm (9.00 m), 2 pieces* for the 25 mm; `totals` still in feet |
+| VV25 | **PASS** |
+| VV26 | NOT RUN |
