@@ -62,7 +62,7 @@ namespace HeronOpen.Stand
         RBS_CURVE_WIDTH_PARAM, RBS_CURVE_HEIGHT_PARAM, RBS_REFERENCE_LINING_THICKNESS, RBS_VELOCITY }
     public enum BuiltInCategory { OST_PipeFitting }
     public enum StorageType { Double, Integer }
-    public enum ConnectorType { End, Curve, Logical }
+    public enum ConnectorType { End, Curve, Surface, Logical, Reference }
     public enum Domain { DomainHvac, DomainPiping, DomainElectrical }
     public enum ConnectorProfileType { Round, Rectangular, Oval }
 
@@ -128,6 +128,7 @@ namespace HeronOpen.Stand
     public class MEPModel { public ConnectorManager ConnectorManager = new ConnectorManager(); }
     public class FamilyInstance : Element { public MEPModel MEPModel = new MEPModel(); }
     public class Duct : MEPCurve { }
+    public class Insulation : Element { }
     public class DuctType : Element { public ConnectorProfileType Shape; }
     public class DuctLining : Element { public double Thickness; }
     public class InsulationLiningBase { public static ICollection<ElementId> GetLiningIds(Document doc, ElementId id) { return new List<ElementId>(); } }
@@ -200,7 +201,7 @@ namespace HeronOpen
         public static int Main(string[] args)
         {
             foreach (var card in new[] { "speed", "ducts", "pipes" })
-                foreach (var kind in new[] { "closed", "fed from an open end", "a branch open", "with equipment", "many", "two systems", "not read", "in no system" })
+                foreach (var kind in new[] { "closed", "fed from an open end", "a branch open", "insulated", "with equipment", "many", "two systems", "not read", "in no system" })
                 {
                     Document.Writes = 0;
                     var doc = new Document();
@@ -236,11 +237,18 @@ namespace HeronOpen
                             end.Refs.Add(new Connector { Owner = system, Domain = domain, ConnectorType = ConnectorType.Logical });
                             end.Refs.Add(new Connector { Owner = unit, Domain = domain, ConnectorType = ConnectorType.Logical });
                         }
+                        // An insulated run: its insulation is on every end, open or joined, by a Reference connector
+                        // (seen in Revit 2024 - the first repair took it for a joint and said nothing).
+                        if (kind == "insulated")
+                            foreach (var run in new[] { main, branch })
+                                foreach (var end in ((MEPCurve)run).ConnectorManager.Connectors)
+                                    end.Refs.Insert(0, new Connector { Owner = new Insulation { Id = new ElementId(first + 70) }, Domain = domain, ConnectorType = ConnectorType.Reference });
                         // A tap's place on the side of the main, and a power connector, are not open ends.
                         End(main, domain).ConnectorType = ConnectorType.Curve;
                         End(tee, Domain.DomainElectrical);
-                        if (kind != "a branch open" && kind != "many" && kind != "with equipment") Join(branchFar, End(terminal, domain));
-                        if (kind != "fed from an open end" && kind != "a branch open" && kind != "many") Join(mainFar, End(unit, domain));
+                        var bothOpen = kind == "a branch open" || kind == "many" || kind == "insulated";
+                        if (!bothOpen && kind != "with equipment") Join(branchFar, End(terminal, domain));
+                        if (!bothOpen && kind != "fed from an open end") Join(mainFar, End(unit, domain));
                         if (kind == "with equipment") system.BaseEquipment = unit;
                         if (kind == "not read") mainFar.Unreadable = true;
                         if (kind == "two systems") End(tee, domain);
@@ -331,6 +339,9 @@ def main():
               and "too low" in got[0] and "only as good as the system is closed" in got[0]
               and got[0].endswith("One of them may be where it is fed from"),
               "a branch open too: both counted, whatever the connector says of itself - got %s" % got)
+        got = about(card, "insulated")
+        check(len(got) == 1 and got[0].startswith("OPEN ENDS: 2 in the 1 ") and "on 1, 2." in got[0],
+              "the same two, insulated: the insulation on an open end is not a joint - got %s" % got)
         got = about(card, "with equipment")
         check(len(got) == 1 and got[0].startswith("OPEN ENDS: 1 ") and "on 2." in got[0] and "fed from" not in got[0],
               "fed by equipment: the open end is not called the feed - got %s" % got)

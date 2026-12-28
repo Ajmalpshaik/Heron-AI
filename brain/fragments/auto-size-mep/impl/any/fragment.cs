@@ -116,9 +116,10 @@ var linedSized = 0;
 
 // VERSION 4 (row 5b-2911): THE OPEN ENDS OF THE SYSTEMS THESE DUCTS ARE IN, in
 // words, or nothing where there is none. An END connector for air with no other
-// element's connector joined to it: refs to the element itself, to a system and
-// to a logical connector are not a joint, and IsConnected is not asked
-// (REPORT_CONNECTORS's rule). Revit's own network of each system is read, once,
+// element's end, curve or surface connector joined to it. A ref to the element
+// itself, to a system, or to a logical connector is not a joint - and nor is the
+// INSULATION, which stands in every end's refs by a REFERENCE connector, open or
+// joined (Revit 2024). IsConnected is not asked (REPORT_CONNECTORS's rule). Revit's own network of each system is read, once,
 // and nothing else in the model. The same words as MEASURE_MEP_VELOCITY.
 Func<string> openEndsOfTheSystems = () =>
 {
@@ -172,7 +173,8 @@ Func<string> openEndsOfTheSystems = () =>
                     {
                         var owner = other == null ? null : other.Owner;
                         if (owner == null || owner is MEPSystem || owner.Id == part.Id) continue;
-                        if (other.ConnectorType == ConnectorType.Logical) continue;
+                        if (other.ConnectorType != ConnectorType.End && other.ConnectorType != ConnectorType.Curve
+                            && other.ConnectorType != ConnectorType.Surface) continue;
                         joined = true;
                         break;
                     }

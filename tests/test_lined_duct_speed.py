@@ -100,7 +100,7 @@ namespace HeronLined.Stand
         public ElementId GetTypeId() { return Type; }
     }
     // No duct here is in a system: the open ends of one are tests/test_open_ends_lower_the_flow.py's.
-    public enum ConnectorType { End, Logical }
+    public enum ConnectorType { End, Curve, Surface }
     public enum Domain { DomainHvac }
     public class Connector { public ConnectorType ConnectorType; public Domain Domain; public ConnectorSet AllRefs; public Element Owner; }
     public class ConnectorSet : List<Connector> { }

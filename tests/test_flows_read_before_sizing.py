@@ -67,7 +67,7 @@ namespace HeronFlows.Stand
         RBS_CURVE_WIDTH_PARAM, RBS_CURVE_HEIGHT_PARAM, RBS_REFERENCE_LINING_THICKNESS }
     public enum BuiltInCategory { OST_PipeFitting }
     public enum StorageType { Double, Integer }
-    public enum ConnectorType { End, Logical }
+    public enum ConnectorType { End, Curve, Surface }
     public enum Domain { DomainPiping, DomainHvac }
 
     public class ElementId
