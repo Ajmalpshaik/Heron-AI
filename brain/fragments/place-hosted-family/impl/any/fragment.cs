@@ -751,7 +751,15 @@ else if (inWall)
         var noRoom = wanted == null;
         if (noRoom && isWindow)
         {
-            wrongRoom.Add(label + " - no room at the point given for it, so its To Room was left as Revit set it");
+            // VERSION 9 (row 5b-2814): and which room that is.
+            var left = "";
+            try
+            {
+                var kept = made.get_ToRoom(phase);
+                left = kept == null ? ": no room" : ": '" + kept.Name + "'";
+            }
+            catch { }
+            wrongRoom.Add(label + " - no room at the point given for it, so its To Room was left as Revit set it" + left);
             continue;
         }
 
@@ -879,14 +887,25 @@ else if (inWall)
         }
     }
 
+    // VERSION 9 (row 5b-2814): A WINDOW HAS NO SWING AND NO HINGE, so none is counted
+    // of one. What can be wrong of a window's room is its To Room.
+    // ---- RUN ALONE: begin (tests/test_wall_floor_room_tools.py)
+    Func<bool, int, int, int, string> stillWrong = (window, room, hinge, toRoom) => window
+        ? toRoom + " with the wrong To Room, " + room + " with no room at the point given for it"
+        : room + " swinging into the wrong room, " + hinge + " hinged at the wrong jamb, " + toRoom + " with the wrong To Room";
+    // One line for the windows whose To Room is not as asked, or nothing.
+    Func<List<string>, string> windowRooms = lines => lines.Count == 0 ? ""
+        : "A window's To Room is asked for with toRoomAt, and is not as asked on " + lines.Count + ": "
+            + string.Join("; ", lines.Take(10)) + (lines.Count > 10 ? "; and " + (lines.Count - 10) + " more" : "");
+    // ---- RUN ALONE: end
     findings.Add(string.Format(
-        "{0} placed INTO their walls and {1} already there, as '{2}' on '{3}'. Swing turned on {4}, "
-        + "hinge moved on {5}, To Room swapped on {6}. Not placed: {7} with no wall there, {14}{8} "
-        + "between two walls, {9} refused by Revit. Still wrong: {10} swinging into the wrong room, "
-        + "{11} hinged at the wrong jamb, {12} with the wrong To Room. Rooms read for phase '{13}'",
+        "{0} placed INTO their walls and {1} already there, as '{2}' on '{3}'. "
+        + (isWindow ? "" : "Swing turned on {4}, hinge moved on {5}, ")
+        + "To Room swapped on {6}. Not placed: {7} with no wall there, {12}{8} "
+        + "between two walls, {9} refused by Revit. Still wrong: {10}. Rooms read for phase '{11}'",
         placed.Count, alreadyThere.Count, symbol.Name, level.Name, flipped, handFlipped,
-        toRoomSwapped, noWall.Count - onCurved, twoWalls.Count, failed, wrongRoom.Count, wrongHinge.Count,
-        toRoomWrong.Count, phase == null ? "(none)" : phase.Name,
+        toRoomSwapped, noWall.Count - onCurved, twoWalls.Count, failed,
+        stillWrong(isWindow, wrongRoom.Count, wrongHinge.Count, toRoomWrong.Count), phase == null ? "(none)" : phase.Name,
         onCurved == 0 ? "" : onCurved + " on a CURVED wall (this places only into straight walls - put "
             + "it in by hand in Revit), "));
 
@@ -897,6 +916,9 @@ else if (inWall)
             + "given, and the To Room was NOT set - there is no room to set it to. Once the rooms are placed, "
             + "run this again with the same values: a door already there is checked and its To Room set",
             noRoomYet.Count));
+
+    if (isWindow && wrongRoom.Count + toRoomWrong.Count > 0)
+        findings.Add(windowRooms(wrongRoom.Concat(toRoomWrong).ToList()));
 
     if (isWindow)
         findings.Add(string.Format(
