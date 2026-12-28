@@ -533,7 +533,8 @@ OUTCOMES = (
      "is empty and whose own `refused` or `problem` gave the reason, with no "
      "flag of its raised (D-168's reading, carried to that door by row "
      "5b-2281) - or a capability that reads whose every result is empty and "
-     "whose own `refused` says why it did not answer (row 5b-2373)."),
+     "whose own `refused` says why it did not answer (row 5b-2373) - or a dry "
+     "run the capability itself said no to, with no change counted (row 5b-2992)."),
     (NOT_RUN,
      "nothing ran in Revit and nothing needs undoing; choose or fix what the "
      "reply names, then ask again",
@@ -576,6 +577,16 @@ OUTCOMES = (
 ROLLED_BACK_AS_ASKED = (
     "it was asked as a dry run and Heron kept nothing: Revit's Heron said the "
     "rollback held; send it without dry_run only when the modeller asks")
+
+# AND OF A DRY RUN THE CAPABILITY ITSELF SAID NO TO, OR THAT HAD NOTHING TO DO
+# (row 5b-2992). The line above told the modeller the trial was fine when the
+# tool had turned it down. `_dry_run_ending` chooses between the three.
+DRY_RUN_REFUSED = (
+    "asked as a dry run, and the tool said no to it; nothing was kept, and the "
+    "same call without dry_run would be refused too - tell the modeller the reason")
+DRY_RUN_NOTHING_TO_DO = (
+    "it was asked as a dry run, and Revit counted no change in it: there was "
+    "nothing to change, and the same call without dry_run would change nothing")
 
 # AND OF A JOB THAT STOPPED, WHEN THE ADD-IN SAID ITS ROLLBACK HELD (row
 # 5b-1901). The table's own line says only that a rollback was asked for,
@@ -1050,6 +1061,30 @@ def _nothing_to_keep(reply):
             and _change_outcome(reply) == ROLLED_BACK):
         return ROLLED_BACK_NOTHING_TO_KEEP
     return None
+
+
+def _dry_run_ending(reply, provides):
+    """
+    (word, says) for a dry run whose rollback HELD (row 5b-2992) - the caller has
+    read that already, and OUTCOME UNKNOWN is its to say.
+
+    Revit's change report is taken before the rollback, so it holds what the tool
+    did. Where the reply has one, the reading is a kept change's own
+    (`kept_nothing`): a tool that said no after changing something is no refusal,
+    and stays ROLLED BACK. An older add-in sends no report; then the card's own
+    results can say REFUSED, and nothing is said of what Revit counted. Work done
+    outside the model is not rolled back, so that run keeps its words too.
+    """
+    if reply.get("outsideStands") is True or reply.get("ranOutsideTheModel") is True:
+        return ROLLED_BACK, ROLLED_BACK_AS_ASKED
+    counted = isinstance(reply.get("changes"), dict)
+    came_to = (kept_nothing(reply, provides) if counted
+               else _by_its_results(reply, provides) if isinstance(provides, list) else None)
+    if came_to == REFUSED:
+        return REFUSED, DRY_RUN_REFUSED
+    if came_to == NOTHING_CHANGED and counted:
+        return ROLLED_BACK, DRY_RUN_NOTHING_TO_DO
+    return ROLLED_BACK, ROLLED_BACK_AS_ASKED
 
 
 def _said_outcome(tool, reply, label, how):

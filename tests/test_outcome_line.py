@@ -574,6 +574,15 @@ def build_cases(module, core):
     COUNTED = {"events": 3, "unreadable": 0, "witnessed": True, "total": 2}
     UNREAD = {"events": 2, "unreadable": 1, "witnessed": False, "total": 0}
 
+    def dry(capability):
+        return {"capability": capability, "dry_run": True}
+
+    def tried(reply):
+        """The same reply, asked as a dry run whose rollback held."""
+        return dict(reply, **dict((k, DRY_HELD[k]) for k in (
+            "applied", "rolledBack", "rollbackReported", "verdictKind", "verdictShort",
+            "verdict")))
+
     # TWO REAL CARDS WHOSE RESULTS SAY WHAT THE MODEL HOLDS as well as what was
     # done, named because `state: true` is a card's own word. The replies are the
     # shape Revit 2024 gave on 2026-12-27, with made-up names and values.
@@ -878,6 +887,26 @@ def build_cases(module, core):
              {"capability": change, "dry_run": True}, error("write_disabled")),
         Case(DRY_NAMES["draft"], C, "ROLLED BACK",
              {"capability": draft, "dry_run": True}, DRY_HELD),
+        # ---- a dry run the capability itself said no to (row 5b-2992) -----
+        Case("a dry run the capability refused, nothing made", C, "REFUSED",
+             dry(nothing), tried(kept_with(False, True, UNSEEN))),
+        Case("a dry run refused, from an add-in that counts no changes", C, "REFUSED",
+             dry(nothing), tried(kept_with(False, True, None))),
+        Case("a dry run with nothing to change", C, "ROLLED BACK",
+             dry(nothing), tried(kept_with(False, False, UNSEEN))),
+        Case("a dry run with nothing to change, from an add-in that counts no changes", C,
+             "ROLLED BACK", dry(nothing), tried(kept_with(False, False, None))),
+        Case("a dry run that did part of the job and refused the rest", C, "ROLLED BACK",
+             dry(nothing), tried(kept_with(True, True, UNSEEN))),
+        Case("a dry run refused, but Revit counted a change", C, "ROLLED BACK",
+             dry(nothing), tried(kept_with(False, True, COUNTED))),
+        Case("a dry run refused, whose work outside the model stands", C, "ROLLED BACK",
+             dry(nothing), dict(tried(kept_with(False, True, UNSEEN)), outsideStands=True)),
+        Case("a dry run refused, whose rollback did NOT hold", C, "OUTCOME UNKNOWN",
+             dry(nothing), dict(tried(kept_with(False, True, UNSEEN)), rolledBack=False,
+                                verdictKind="notHeld")),
+        Case("a dry run of a formula Revit refused, on a parameter that had one", C,
+             "REFUSED", dict(FORMULA, dry_run=True), tried(formula())),
 
         # ---- the read door ----------------------------------------------
         Case("a read Revit answered", R, "ANSWERED", {"capability": read},
@@ -1353,6 +1382,33 @@ def a_dry_run_says_what_the_add_in_said(stage, cases, replies, picked):
     check("not approval" in held and "Ask to Keep" in held and "revit_health" in held,
           "and says a dry run is not approval: the real run is still asked or kept "
           "as the Ask to Keep switch says, which revit_health tells")
+
+    # A NO, AND NOTHING TO DO, EACH IN THEIR OWN WORDS (row 5b-2992) - and the
+    # ordinary dry run and the refused REAL run keep theirs.
+    def line_of(name):
+        case = by.get(name)
+        return ((replies.get(case) or "").split("\n") + ["", ""])[1] if case is not None else ""
+
+    no = line_of("a dry run the capability refused, nothing made")
+    check(no.startswith("outcome: REFUSED - ") and "dry run" in no
+          and "the tool said no to it; nothing was kept" in no and "refused too" in no
+          and "send it without dry_run" not in no,
+          "a dry run the tool refused says so, and that the real call would be refused "
+          "too - found %r" % no)
+    idle = line_of("a dry run with nothing to change")
+    check(idle.startswith("outcome: ROLLED BACK - ") and "nothing to change" in idle
+          and "send it without dry_run" not in idle,
+          "a dry run with nothing to change says that - found %r" % idle)
+    for name in (DRY_NAMES["held"], "a dry run that did part of the job and refused the rest",
+                 "a dry run refused, but Revit counted a change",
+                 "a dry run refused, whose work outside the model stands",
+                 "a dry run with nothing to change, from an add-in that counts no changes"):
+        check("send it without dry_run only when the modeller asks" in line_of(name),
+              "%s keeps the ordinary dry run's words" % name)
+    real = line_of("a keep the capability itself refused, nothing made")
+    check(real.startswith("outcome: REFUSED - Heron or Revit looked at what was asked and "
+                          "said no;") and "dry run" not in real,
+          "and a REAL run the tool refused keeps the table's own words - found %r" % real)
 
     for key in ("not held", "not confirmed", "kept"):
         case, said = said_by(key)
@@ -3045,6 +3101,16 @@ def the_record_says_it_too(module, cases, picked):
         check(head.endswith("- KEPT."),
               "a record naming %r - no card, or not a folder name - keeps KEPT, the old word"
               % fragment)
+    # A DRY RUN'S RECORD FOLLOWS ITS DOOR (row 5b-2992), and an ordinary one keeps its words.
+    dry_replies = dict((case.name, case.reply) for case in cases if case.kind != "contradiction")
+    for number, (name, words) in enumerate((
+            ("a dry run the capability refused, nothing made", "a dry run, REFUSED by the capability itself"),
+            ("a dry run with nothing to change", "a dry run, rolled back - Revit counted no change"),
+            ("a dry run that did part of the job and refused the rest", "rolled back, nothing kept"),
+            ("a dry run refused, whose work outside the model stands", "still stands"),
+            ("a dry run refused, whose rollback did NOT hold", "THE ROLLBACK DID NOT HOLD"))):
+        head = record("wf-20261228-000000-%04d-abcd" % (number + 1), folder, dry_replies[name])
+        check(words in head, "%s: the record says %r - %r" % (name, words, head))
     listed = module.heron_run_record()
     check("NOTHING CHANGED" in listed and "REFUSED" in listed,
           "and the list of newest records says the same words")
@@ -3053,7 +3119,7 @@ def the_record_says_it_too(module, cases, picked):
     stated_cards = [c for c in cases if str(c.arguments.get("capability")) in
                     ("SET_FAMILY_FORMULA", "SET_STRUCTURAL_SETTINGS",
                      "WRITE_FAMILY_SIZE_TABLE", "CREATE_PIPE_SEGMENT")]
-    check(len(stated_cards) == 19, "the replies of the cards that mark a `state`, or their own "
+    check(len(stated_cards) == 20, "the replies of the cards that mark a `state`, or their own "
           "no by its role, are among the cases (%d)" % len(stated_cards))
     for number, case in enumerate(stated_cards):
         held, _status = module._fragment_for(case.arguments["capability"])

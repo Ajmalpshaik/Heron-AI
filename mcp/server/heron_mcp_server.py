@@ -173,9 +173,9 @@ from heron_server_core import (                             # noqa: E402
 # says where the label it gives `_ended` is not a word by itself. The table,
 # and the line a reply carries the word on, are the core's.
 from heron_server_core import (                             # noqa: E402
-    ANSWERED, _change_outcome, _failure_outcome, KEPT, kept_nothing,
+    ANSWERED, _change_outcome, _dry_run_ending, _failure_outcome, KEPT, kept_nothing,
     NOT_ANSWERED, NOTHING_CHANGED, _nothing_to_keep, read_refusal, shown_refusal,
-    NOT_RUN, _outcome, REFUSED, ROLLED_BACK, ROLLED_BACK_AS_ASKED, _sent,
+    NOT_RUN, _outcome, REFUSED, ROLLED_BACK, _sent,
     STILL_RUNNING, UNKNOWN, word_said)
 # HELPERS THAT LIVE IN FILES OF THEIR OWN, AND HOLD NO TOOL (2026-11-24): what
 # a fragment door sends and prints, the model this chat is pinned to, and the
@@ -2763,7 +2763,9 @@ def revit_change(capability: str = "", values: str = "",
                     "names it is refused, because what it left is of a change Revit no "
                     "longer holds.")
         lines.append(closing)
-        _outcome(ROLLED_BACK, says=ROLLED_BACK_AS_ASKED)
+        word, says = _dry_run_ending(
+            reply, (brain.fragment_contract(folder) or {}).get("provides"))
+        _outcome(word, says=says)
         return _ended("ok", "\n".join(lines))
 
     # THE MODELLER WAS ASKED IN REVIT AND DID NOT KEEP IT (D-126). The reply is
