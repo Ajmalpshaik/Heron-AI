@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-SYS-030
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,7 +9,9 @@ semantic-identity: "make parallel copies of this connected pipe or conduit run, 
 kind: action
 domain: revit.mep
 capability: CREATE_PARALLEL_RUNS
-version: 1
+# VERSION 2 (2026-12-28, FRAGMENT-ISSUES row 5b-3099) - a fitting family loaded and never
+# placed yet is switched on before the copies' joints are made. NOT RUN in Revit.
+version: 2
 source: OFFICIAL
 risk: MODIFY
 
@@ -99,6 +101,11 @@ contract:
     - name: refused
       role: accounting
       type: string
+
+proof-held: >
+  the proof below is version 1's and is kept as the record. Version 2 switches on a
+  fitting family that was never placed before it re-makes the joints, so its C# moved.
+  It is DRAFT until NEEDS-CHECKING Group VY is run in Revit (row 5b-3099, D-30).
 
 proof:
   date: '2026-11-13'

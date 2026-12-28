@@ -123,6 +123,12 @@ positive:
       rulesChanged = 1 and "preferred junction type Tee -> Tap"; the type's
       Routing Preferences dialog showing Tap. Run again: alreadyCorrect, nothing changed
 
+  # VERSION 6 (row 5b-3099). NOT RUN.
+  - given: a pipe union family loaded and never placed, mode swap or add into the Unions row
+    expect: >
+      the rule holds it and `findings` say it was never placed yet and was switched on; a
+      union Revit is then asked for by hand on that type is made. A dry run leaves nothing
+
 negative:
   - given: >
       version 5 (row 5b-2571) - one pipe type, group Elbows, mode swap, a part the

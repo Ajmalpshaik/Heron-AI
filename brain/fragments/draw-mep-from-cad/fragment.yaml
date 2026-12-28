@@ -163,7 +163,9 @@ capability: DRAW_MEP_FROM_CAD
 # CHANGED. `runsFound` is what was read off the drawing, not what was drawn, and
 # counted as a result it made a preview that drew nothing answer KEPT. It is told
 # as before. What is read and drawn is version 1's; its C# did not move.
-version: 2
+# VERSION 3 (2026-12-28, FRAGMENT-ISSUES row 5b-3099) - a fitting family loaded and never
+# placed yet is switched on before the first joint is fitted. NOT RUN in Revit.
+version: 3
 source: OFFICIAL
 risk: MODIFY
 

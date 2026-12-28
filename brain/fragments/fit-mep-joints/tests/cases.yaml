@@ -85,6 +85,16 @@ positive:
       ONE tee, the main in two pieces, the far one still joined to the elbow;
       `findings` say Revit has no tap for a cable tray or a conduit
 
+  # VERSION 8 (row 5b-3099). FAILS on version 7: "failed to insert union" at every
+  # joint, seen on Revit 2024. This card is NOT RUN there since.
+  - given: >
+      a pipe union family loaded and never placed, put in the pipe type's Unions rule,
+      and two pipes of that type drawn end to end
+    expect: >
+      ONE union of that family, and `findings` say "Never placed yet in this model"
+      with its name. With two pipes 40 mm apart instead: nothing fitted, and the
+      family is still not switched on
+
 negative:
   # VERSION 8 (2026-12-28, row 5b-3098). NOT RUN (Group VY).
   - given: >

@@ -14,14 +14,15 @@
 panel too many ([row 5b-3091](../fragment-issues/row-5b-3091.md)), a wall just embedded told as cutting none ([row 5b-3092](../fragment-issues/row-5b-3092.md)), a gable refused with no way on
 ([row 5b-3093](../fragment-issues/row-5b-3093.md)), a copy of no view read as done ([row 5b-3094](../fragment-issues/row-5b-3094.md)), tags told as overlapping that were only near
 ([row 5b-3095](../fragment-issues/row-5b-3095.md)), ducts and openings with *no flat face* and no reason ([row 5b-3096](../fragment-issues/row-5b-3096.md), [row 5b-3097](../fragment-issues/row-5b-3097.md)) and
-crooked joints told as fittings ([row 5b-3098](../fragment-issues/row-5b-3098.md)). Older rows were taken in with them: 5b-2464, 5b-2632, 5b-2650, 5b-2652, 5b-2654, 5b-2708, 5b-2978 and 5b-2993.
+crooked joints told as fittings ([row 5b-3098](../fragment-issues/row-5b-3098.md)), and a fitting family
+just loaded that no tool could use ([row 5b-3099](../fragment-issues/row-5b-3099.md)). Older rows were taken in with them: 5b-2464, 5b-2632, 5b-2650, 5b-2652, 5b-2654, 5b-2708, 5b-2978 and 5b-2993.
 All repaired by a session with no Revit.
 
 **What was checked without Revit:** the C# compiles for Revit 2020 to 2027. `tests/test_one_wall_refused_keeps_the_others.py`,
 `tests/test_curtain_walls_say_what_is_there.py`, `tests/test_roof_edges_say_where.py`, `tests/test_tags_and_views_say_which.py`, `tests/test_tees_falls_and_circuits.py`,
-`tests/test_openings_on_a_slant.py`, `tests/test_line_style_names.py`, `tests/test_side_ports_line_up.py`, `tests/test_region_small_arcs.py`, `tests/test_the_reason_is_told.py` and
-`tests/test_levels_and_copied_values_run.py` run the cards' own C#, whole or in part, against a stand-in. The dimension and the four view names are checked by
-their text alone. **Nothing here is a proof.**
+`tests/test_offset_is_whole.py`, `tests/test_openings_on_a_slant.py`, `tests/test_line_style_names.py`, `tests/test_side_ports_line_up.py`, `tests/test_region_small_arcs.py`, `tests/test_the_reason_is_told.py` and
+`tests/test_levels_and_copied_values_run.py` run the cards' own C#, whole or in part, against a stand-in. The dimension, the four view names and the fittings of
+VY40 to VY42 are checked by their text alone. **Nothing here is a proof.**
 
 **Where:** a scratch project, nothing saved. Every change through `revit_change` with one Undo after it. *REFUSED*, *NOTHING CHANGED*, *KEPT*
 and *ANSWERED* are the word the answer opens with. Revit 2024 first, then VY35 and VY36.
@@ -56,6 +57,14 @@ and *ANSWERED* are the word the answer opens with. Revit 2024 first, then VY35 a
 | | *`FIT_MEP_JOINTS`, version 8* | |
 | **VY16** | An arm 15 mm to the side of the main's middle line, `toleranceMm=20` | The tee, and *15 mm out of line* with the arm to move |
 | **VY17** | *Must be refused:* an arm 15 mm from the end of a 100 mm main, `toleranceMm=5`; then the value it names | Taken back, naming the stub and `toleranceMm=17`; then an elbow |
+| | *A fitting family loaded and never placed: load it, place none, and set it in the type's rule* | |
+| **VY37** | `FIT_MEP_JOINTS` 8, two pipes end to end, the rule set by hand in Revit; then two pipes 40 mm apart with another such family | The union of that family, *Never placed yet in this model* with its name. Then nothing fitted, and the family's type not switched on |
+| **VY38** | `SET_ROUTING_PREFERENCE` 6 puts it in the Unions row; first as a dry run, then kept; then a union drawn by hand | The dry run leaves nothing. Then *was switched on*, and Revit makes the union |
+| **VY39** | `OFFSET_MEP_SECTION` 5, an elbow family of that kind; first an offset too short for it | REFUSED and nothing changed; then four elbows of it, and it is said |
+| **VY40** | `DRAW_MEP_FROM_CAD` 3, one corner on the layer; first `previewOnly=true` | The preview changes nothing; then the elbow of it |
+| **VY41** | `CREATE_PARALLEL_RUNS` 2, an L of two pipes, two copies | Two copies with elbows of it, and it is said. Undo once |
+| **VY42** | `CREATE_MEP_RUNS` 11, a round flex onto an open rectangular duct, `joinEnds=true`, a transition of that kind | Joined through it, and it is said |
+| **VY43** | `FIT_MEP_JOINTS` on a cable tray branch, the tee of the tray type of that kind | The tee, and it is said |
 | | *A line style by the name that is seen* | |
 | **VY18** | *Must be refused:* `SET_OBJECT_STYLE` 3, `Thin Lines` | REFUSED, it is a line style, `CREATE_LINE_STYLE` named |
 | **VY19** | `SET_GRAPHIC_DISPLAY_OPTIONS` 4, silhouettes `thin lines`; then with a line style *Thin Lines* of the project's own | On; then *Thin Lines* takes the project's own and `thin lines` is refused naming both |
@@ -76,8 +85,8 @@ and *ANSWERED* are the word the answer opens with. Revit 2024 first, then VY35 a
 | **VY30** | VY29 with one end 5 mm to the side | WARN, 5 mm off one line |
 | **VY31** | An angle valve with a drain port | *Not checked*, no two ends face opposite ways |
 | | *Other releases* | |
-| **VY35** | Revit 2020: VY3, VY7, VY11, VY14, VY17, VY19, VY25 and VY27 | As on Revit 2024 |
-| **VY36** | Revit 2027: VY1, VY5, VY11, VY25 and VY27 | As on Revit 2024 |
+| **VY35** | Revit 2020: VY3, VY7, VY11, VY14, VY17, VY19, VY25, VY27 and VY37 | As on Revit 2024 |
+| **VY36** | Revit 2027: VY1, VY5, VY11, VY25, VY27 and VY37 | As on Revit 2024 |
 
 ### Run on Revit 2024, 2026-12-28
 
@@ -97,4 +106,4 @@ Scratch project, by the parent session, the branch at 4788aed79.
 | VY32 | At 4788aed79 it read KEPT with nothing shaped. DISALLOW_JOIN on both ends let the wall be shaped, 3600 to 3831; the join allowed again was rolled back. Mended since: run again |
 | VY33 | FAIL at 4788aed79: two points at 5318, the roof is at 5332. Mended since: run again |
 | VY34 | FAIL at 4788aed79: the answer said the area goes up, and it stayed 27 square metres. Mended since: run again |
-| VY4, VY5, VY13, VY15, VY20 to VY31, VY35, VY36 | NOT RUN |
+| VY4, VY5, VY13, VY15, VY20 to VY31, VY35 to VY43 | NOT RUN |

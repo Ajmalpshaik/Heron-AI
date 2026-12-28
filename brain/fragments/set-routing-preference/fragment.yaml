@@ -9,9 +9,13 @@ semantic-identity: "edit a pipe or duct type's routing preferences - add, remove
 kind: action
 domain: revit.mep
 capability: SET_ROUTING_PREFERENCE
-version: 5
+version: 6
 source: OFFICIAL
 risk: MODIFY
+
+# VERSION 6 (2026-12-28, FRAGMENT-ISSUES row 5b-3099) - THE PART IS SWITCHED ON. A swap or
+# an add that puts in a part never placed yet makes it active, outside the trial that is
+# rolled back, and says so: Revit refuses every fitting of one that is not. NOT RUN.
 
 # VERSION 5 (2026-12-28, FRAGMENT-ISSUES row 5b-2571) - A REFUSAL READS REFUSED. No
 # ruleIndex, a part no family has, or a range that overlaps changed nothing and read

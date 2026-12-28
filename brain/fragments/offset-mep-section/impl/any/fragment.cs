@@ -4,6 +4,9 @@
 //
 // ASSUMES AN OPEN TRANSACTION (Golden Rule 16).
 //
+// VERSION 5 (2026-12-28, row 5b-3099) - an elbow of a family just loaded and never placed
+// yet is switched on before it is asked for, inside each step that may be taken back.
+//
 // VERSION 3 (2026-12-28, row 5b-2990) - THE WHOLE OFFSET, NOT HALF OF IT. Version
 // 2 broke the run, moved the stretch, drew two legs and left four open corners for
 // FIT_MEP_JOINTS - under a name that tool does not read. Now the four elbows are
@@ -41,6 +44,50 @@ if (curve != null)
 
 // Inside a block to the end, so what this works with is not printed in the answer.
 {
+// A PART NEVER PLACED YET IS SWITCHED ON FIRST (row 5b-3099). The types of a family just
+// loaded are not active in Revit, and a fitting made of one is refused with "failed to
+// insert union" and no more. So every part the run types name - each group of the Routing
+// Preferences, and the fittings in the type itself - is made active before Revit is asked
+// for the first fitting. This block is the same, word for word, in each card that asks.
+var neverPlaced = new List<string>();
+Action<IEnumerable<ElementId>> switchPartsOn = kindIds =>
+{
+    var ruleParts = new List<FamilySymbol>();
+    foreach (var kindId in kindIds.Distinct().ToList())
+    {
+        var ruleType = doc.GetElement(kindId) as MEPCurveType;
+        if (ruleType == null) continue;
+        foreach (RoutingPreferenceRuleGroupType ruleGroup in Enum.GetValues(typeof(RoutingPreferenceRuleGroupType)))
+        {
+            // A cable tray or a conduit has no manager, and "Undefined" is no group.
+            try
+            {
+                var ruleManager = ruleType.RoutingPreferenceManager;
+                for (var ruleAt = 0; ruleManager != null && ruleAt < ruleManager.GetNumberOfRules(ruleGroup); ruleAt++)
+                    ruleParts.Add(doc.GetElement(ruleManager.GetRule(ruleGroup, ruleAt).MEPPartId) as FamilySymbol);
+            }
+            catch (Exception) { }
+        }
+        foreach (var ownPart in new Func<FamilySymbol>[] { () => ruleType.Elbow, () => ruleType.Tee, () => ruleType.Cross,
+            () => ruleType.Tap, () => ruleType.Union, () => ruleType.Transition, () => ruleType.MultiShapeTransition })
+        {
+            try { ruleParts.Add(ownPart()); } catch (Exception) { }
+        }
+    }
+    var madeActive = false;
+    foreach (var rulePart in ruleParts)
+    {
+        if (rulePart == null || rulePart.IsActive) continue;
+        var partSaid = "'" + rulePart.FamilyName + ": " + rulePart.Name + "'";
+        try { rulePart.Activate(); madeActive = true; partSaid += " (switched on first)"; }
+        catch (Exception failure) { partSaid += " (Revit would not switch it on - " + failure.Message.TrimEnd('.', ' ') + ")"; }
+        if (!neverPlaced.Contains(partSaid)) neverPlaced.Add(partSaid);
+    }
+    if (madeActive) doc.Regenerate();
+};
+Func<string> partsSaid = () => neverPlaced.Count == 0 ? ""
+    : " Never placed yet in this model: " + string.Join(", ", neverPlaced.ToArray()) + ".";
+
 var mm = 304.8;
 var isDuct = run is Duct;
 var isPipe = run is Pipe;
@@ -482,6 +529,7 @@ if (stop == "")
             trial.Start();
             try
             {
+                switchPartsOn(new[] { run.GetTypeId() });
                 var apart = Math.Max(3000.0 / mm, 20.0 * sizeOf);
                 var corner = a + along.CrossProduct(toward).Normalize() * (10000.0 / mm + sizeOf);
                 var head = corner + legUp * apart;
@@ -512,7 +560,7 @@ if (stop == "")
         }
         if (revitSaid != "")
             stop = string.Format("Revit would not build the elbow at {0:0.#} degrees, on a trial with room to spare - "
-                + "{1}{2}. Nothing was changed.", angleDegrees, revitSaid, elbowRule());
+                + "{1}{2}.{3} Nothing was changed.", angleDegrees, revitSaid, elbowRule(), partsSaid());
         else
         {
             var said = tooShort(Math.Abs(offsetMm), angleDegrees, d1 * mm, d2 * mm, length * mm,
@@ -530,6 +578,8 @@ if (stop == "")
         attempt.Start();
         try
         {
+            // Again: the trial above was taken back, and the part went back to sleep with it.
+            if (makeElbows) switchPartsOn(new[] { run.GetTypeId() });
             Element startPiece = null, middle = null, endPiece = null;
             if (isDuct || isPipe)
             {
@@ -653,8 +703,8 @@ if (stop == "")
                         try { made = doc.Create.NewElbowFitting(endAt(five[i], corner), endAt(five[i + 1], corner)); }
                         catch (Exception failure) { said = " - " + failure.Message.TrimEnd('.', ' '); }
                         if (made == null)
-                            stop = string.Format("{0}: Revit would not build the elbow between {1} and {2}{3}{4}. All of it "
-                                + "was taken back, so nothing was changed.", placeOf(corner), names[i], names[i + 1], said, elbowRule());
+                            stop = string.Format("{0}: Revit would not build the elbow between {1} and {2}{3}{4}.{5} All of it "
+                                + "was taken back, so nothing was changed.", placeOf(corner), names[i], names[i + 1], said, elbowRule(), partsSaid());
                         else { elbows.Add(made); carry(made, false); }
                     }
                     if (stop == "")
@@ -738,8 +788,8 @@ if (stop == "")
                     {
                         var parts = elbows.Select(e => doc.GetElement(e.GetTypeId()) as FamilySymbol)
                             .Where(s => s != null).Select(s => "'" + s.FamilyName + ": " + s.Name + "'").Distinct().ToArray();
-                        findings.Add(string.Format("Its four elbows: {0} - {1}, by {2}'s own rule.",
-                            string.Join(", ", elbows.Select(e => e.Id.ToString()).ToArray()), string.Join(", ", parts), typeName));
+                        findings.Add(string.Format("Its four elbows: {0} - {1}, by {2}'s own rule.{3}",
+                            string.Join(", ", elbows.Select(e => e.Id.ToString()).ToArray()), string.Join(", ", parts), typeName, partsSaid()));
                     }
                     else
                         findings.Add("NO ELBOW WAS MADE, as asked: the four corners are open. FIT_MEP_JOINTS on `elements` "

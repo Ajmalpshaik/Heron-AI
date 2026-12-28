@@ -1216,6 +1216,26 @@ if (rulesChanged > 0 && !removes && !moves && !setsJunction && wantedMode != "si
     && wantedPart is FamilySymbol && wantedGroup != RoutingPreferenceRuleGroupType.Segments)
 {
     var partSymbol = (FamilySymbol)wantedPart;
+    // VERSION 6 (row 5b-3099): SWITCHED ON, FOR GOOD. The types of a family just loaded are
+    // not active, and Revit refuses every fitting of one with no reason. The trial below
+    // switched it on and was rolled back, so the rule pointed at a part Revit would not
+    // insert. Here, outside that trial, it stays on with the rule it was put in.
+    if (!partSymbol.IsActive)
+    {
+        try
+        {
+            partSymbol.Activate();
+            doc.Regenerate();
+            findings.Insert(1, string.Format("'{0}' was never placed yet in this model, so it was switched on: Revit "
+                + "refuses a fitting of a part that is not.", partLabel(partSymbol)));
+        }
+        catch (Exception failure)
+        {
+            findings.Insert(1, string.Format("WARNING: '{0}' was never placed yet in this model, and Revit would not switch "
+                + "it on - {1}. Place one by hand and delete it, or Revit refuses its fittings.",
+                partLabel(partSymbol), failure.Message.TrimEnd('.', ' ')));
+        }
+    }
     // Junctions holds tees AND taps, and how many connectors a tap needs is
     // not settled (docs/43-building-revit-families.md - one source says 2,
     // another implies 1), so that row only flags a part with none at all.

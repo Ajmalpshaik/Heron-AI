@@ -36,6 +36,8 @@ What ran on Revit 2024, and what is owed, is in [Group VY](docs/needs-checking/g
 - **Create Linear Dimension** says why there is no face: a duct or pipe drawn as one line at this detail level, or a family with no solid (rows 5b-3096,
   5b-3097).
 - **Fit MEP Joints** says in millimetres when a branch stands beside its main, and which *toleranceMm* cures a short stub (row 5b-3098).
+- A **fitting family just loaded** can be used at once. Revit refuses a fitting of a family that was never placed, with no reason, so **Fit MEP Joints**,
+  **Offset MEP Section**, **Draw MEP From CAD**, **Create Parallel Runs**, **Create MEP Runs** and **Set Routing Preference** switch it on first and say so (row 5b-3099).
 - **Check Sleeve Size** reads the placed sleeve before its type, and takes the sleeves a find left (rows 5b-2978, 5b-2464).
 - **Set Object Style**, **Transfer Line Styles Between Documents**, **Set Graphic Display Options** and **Apply Visual Preset** know a line style by the name
   the modeller sees (row 5b-2993).

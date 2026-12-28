@@ -6,6 +6,9 @@
 //
 // ASSUMES AN OPEN TRANSACTION (Golden Rule 16) and does not open one.
 //
+// VERSION 11 (2026-12-28, row 5b-3099) - the transition a flex end needs may be of a
+// family just loaded and never placed yet: it is switched on before Revit is asked.
+//
 // VERSION 10 (2026-12-28, row 5b-2820) - A RUN THAT CANNOT BE DRAWN IS REFUSED IN
 // WORDS. A flex past `maxLengthMm`, a size not listed, a run that will not read: each
 // was thrown, so Revit 2024 answered ROLLED BACK, as if something had gone wrong half
@@ -831,6 +834,50 @@ if (problems.Count > 0)
         problems.Count, string.Join(" | ", problems)));
 }
 
+// A PART NEVER PLACED YET IS SWITCHED ON FIRST (row 5b-3099). The types of a family just
+// loaded are not active in Revit, and a fitting made of one is refused with "failed to
+// insert union" and no more. So every part the run types name - each group of the Routing
+// Preferences, and the fittings in the type itself - is made active before Revit is asked
+// for the first fitting. This block is the same, word for word, in each card that asks.
+var neverPlaced = new List<string>();
+Action<IEnumerable<ElementId>> switchPartsOn = kindIds =>
+{
+    var ruleParts = new List<FamilySymbol>();
+    foreach (var kindId in kindIds.Distinct().ToList())
+    {
+        var ruleType = doc.GetElement(kindId) as MEPCurveType;
+        if (ruleType == null) continue;
+        foreach (RoutingPreferenceRuleGroupType ruleGroup in Enum.GetValues(typeof(RoutingPreferenceRuleGroupType)))
+        {
+            // A cable tray or a conduit has no manager, and "Undefined" is no group.
+            try
+            {
+                var ruleManager = ruleType.RoutingPreferenceManager;
+                for (var ruleAt = 0; ruleManager != null && ruleAt < ruleManager.GetNumberOfRules(ruleGroup); ruleAt++)
+                    ruleParts.Add(doc.GetElement(ruleManager.GetRule(ruleGroup, ruleAt).MEPPartId) as FamilySymbol);
+            }
+            catch (Exception) { }
+        }
+        foreach (var ownPart in new Func<FamilySymbol>[] { () => ruleType.Elbow, () => ruleType.Tee, () => ruleType.Cross,
+            () => ruleType.Tap, () => ruleType.Union, () => ruleType.Transition, () => ruleType.MultiShapeTransition })
+        {
+            try { ruleParts.Add(ownPart()); } catch (Exception) { }
+        }
+    }
+    var madeActive = false;
+    foreach (var rulePart in ruleParts)
+    {
+        if (rulePart == null || rulePart.IsActive) continue;
+        var partSaid = "'" + rulePart.FamilyName + ": " + rulePart.Name + "'";
+        try { rulePart.Activate(); madeActive = true; partSaid += " (switched on first)"; }
+        catch (Exception failure) { partSaid += " (Revit would not switch it on - " + failure.Message.TrimEnd('.', ' ') + ")"; }
+        if (!neverPlaced.Contains(partSaid)) neverPlaced.Add(partSaid);
+    }
+    if (madeActive) doc.Regenerate();
+};
+Func<string> partsSaid = () => neverPlaced.Count == 0 ? ""
+    : " Never placed yet in this model: " + string.Join(", ", neverPlaced.ToArray()) + ".";
+
 // VERSION 4 - JOIN EACH RUN'S FIRST AND LAST POINT TO AN OPEN CONNECTOR IT
 // LANDS ON, when asked. See the header for the four tests and the fixed gap.
 if (joinEnds && refusal.Length == 0)
@@ -1086,6 +1133,10 @@ if (joinEnds && refusal.Length == 0)
                         sub.Start();
                         try
                         {
+                            // In this step: a transition that is not kept leaves no part switched on.
+                            switchPartsOn(new[] { turnOwner.GetTypeId(), piece.GetTypeId() });
+                            ductSide = endNear(turnOwner, ductEndBefore);
+                            flexSide = endNear(piece, flexEndBefore);
                             var placed = order == 0
                                 ? doc.Create.NewTransitionFitting(ductSide, flexSide)
                                 : doc.Create.NewTransitionFitting(flexSide, ductSide);
@@ -1137,6 +1188,7 @@ if (joinEnds && refusal.Length == 0)
                         + " and Revit would not place a transition from it to this round " + drawn + " - "
                         + string.Join("; ", turnTries)
                         + ". " + shapeRule + " - name a loaded rectangular-to-round transition family there in Routing Preferences"
+                        + (neverPlaced.Count > 0 ? "." + partsSaid().TrimEnd('.') : "")
                         + (refused.Count > 0 ? ". Also there: " + string.Join("; ", refused) : ""));
                     continue;
                 }
@@ -1166,7 +1218,8 @@ if (joinEnds && refusal.Length == 0)
                 transitions.Add(where + ": transition " + turn.Id + " \"" + turnName + "\", " + turnSizes
                     + ", placed by Revit from the routing preferences (" + shapeRule + "); the duct end moved "
                     + ductMoved.ToString("0", invariant) + " mm and the flex end "
-                    + flexMoved.ToString("0", invariant) + " mm" + ownerShortened);
+                    + flexMoved.ToString("0", invariant) + " mm" + ownerShortened
+                    + (neverPlaced.Count > 0 ? "." + partsSaid().TrimEnd('.') : ""));
                 continue;
             }
 

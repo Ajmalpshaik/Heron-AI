@@ -3,9 +3,10 @@
 // `notMepCurve`, `noOpenEnd`, `gaps`, `refused`, `tapNotes`, `newPieces` and
 // `findings` behind.
 //
-// VERSION 8 (2026-12-28, row 5b-3098): a piece Revit put between that is crooked is
-// said with its millimetres, and a tee that failed on a stub of the main names the
-// toleranceMm that makes it an elbow. Words only; what is fitted is version 7's.
+// VERSION 8 (2026-12-28, rows 5b-3098 and 5b-3099): a piece Revit put between that is
+// crooked is said with its millimetres, and a tee that failed on a stub of the main names
+// the toleranceMm that makes it an elbow. And a part of the run types that was never
+// placed yet is switched on before the first fitting: Revit refuses a fitting of one.
 //
 // VERSION 7 (2026-12-28, row 5b-2328): the words of a failed joint tell a
 // Routing Preferences rule set to None from one whose family is gone. Version 6
@@ -363,6 +364,59 @@ Func<Connector, Connector, bool> sameSizeAs = (a, b) =>
     if (a.Shape != b.Shape) return false;
     if (a.Shape == ConnectorProfileType.Round) return Math.Abs(a.Radius - b.Radius) < 1e-6;
     return Math.Abs(a.Width - b.Width) < 1e-6 && Math.Abs(a.Height - b.Height) < 1e-6;
+};
+
+// A PART NEVER PLACED YET IS SWITCHED ON FIRST (row 5b-3099). The types of a family just
+// loaded are not active in Revit, and a fitting made of one is refused with "failed to
+// insert union" and no more. So every part the run types name - each group of the Routing
+// Preferences, and the fittings in the type itself - is made active before Revit is asked
+// for the first fitting. This block is the same, word for word, in each card that asks.
+var neverPlaced = new List<string>();
+Action<IEnumerable<ElementId>> switchPartsOn = kindIds =>
+{
+    var ruleParts = new List<FamilySymbol>();
+    foreach (var kindId in kindIds.Distinct().ToList())
+    {
+        var ruleType = doc.GetElement(kindId) as MEPCurveType;
+        if (ruleType == null) continue;
+        foreach (RoutingPreferenceRuleGroupType ruleGroup in Enum.GetValues(typeof(RoutingPreferenceRuleGroupType)))
+        {
+            // A cable tray or a conduit has no manager, and "Undefined" is no group.
+            try
+            {
+                var ruleManager = ruleType.RoutingPreferenceManager;
+                for (var ruleAt = 0; ruleManager != null && ruleAt < ruleManager.GetNumberOfRules(ruleGroup); ruleAt++)
+                    ruleParts.Add(doc.GetElement(ruleManager.GetRule(ruleGroup, ruleAt).MEPPartId) as FamilySymbol);
+            }
+            catch (Exception) { }
+        }
+        foreach (var ownPart in new Func<FamilySymbol>[] { () => ruleType.Elbow, () => ruleType.Tee, () => ruleType.Cross,
+            () => ruleType.Tap, () => ruleType.Union, () => ruleType.Transition, () => ruleType.MultiShapeTransition })
+        {
+            try { ruleParts.Add(ownPart()); } catch (Exception) { }
+        }
+    }
+    var madeActive = false;
+    foreach (var rulePart in ruleParts)
+    {
+        if (rulePart == null || rulePart.IsActive) continue;
+        var partSaid = "'" + rulePart.FamilyName + ": " + rulePart.Name + "'";
+        try { rulePart.Activate(); madeActive = true; partSaid += " (switched on first)"; }
+        catch (Exception failure) { partSaid += " (Revit would not switch it on - " + failure.Message.TrimEnd('.', ' ') + ")"; }
+        if (!neverPlaced.Contains(partSaid)) neverPlaced.Add(partSaid);
+    }
+    if (madeActive) doc.Regenerate();
+};
+Func<string> partsSaid = () => neverPlaced.Count == 0 ? ""
+    : " Never placed yet in this model: " + string.Join(", ", neverPlaced.ToArray()) + ".";
+
+// Asked before each fitting, done once: a call that fits nothing switches nothing on.
+var partsReady = false;
+Action readyParts = () =>
+{
+    if (partsReady) return;
+    partsReady = true;
+    switchPartsOn(runs.Select(run => run.GetTypeId()));
 };
 
 // VERSION 4 (row 5b-2271): A FAILED FITTING NAMES THE RULE'S PART. "Revit
@@ -805,6 +859,7 @@ foreach (var joint in joints)
 
             // The duct's end FIRST: a transition sits on the side of the
             // connector passed first, and a unit cannot make room for it.
+            readyParts();
             try { onto = doc.Create.NewTransitionFitting(joint[0], outlet); }
             catch (Exception failure)
             {
@@ -861,6 +916,7 @@ foreach (var joint in joints)
         // VERSION 6: where the main's type has a tee and no takeoff, the tap is
         // tried in a step of its own, taken back when Revit refuses it.
         var mayTee = teeAndNoTakeoff(target);
+        readyParts();   // outside the step that may be taken back
         SubTransaction tapTried = null;
         if (mayTee) { tapTried = new SubTransaction(doc); tapTried.Start(); }
 
@@ -1016,6 +1072,7 @@ foreach (var joint in joints)
     Connector handed = joint[0];
     Connector handedTo = joint.Count > 1 ? joint[1] : null;
 
+    readyParts();
     try
     {
         if (joint.Count == 2)
@@ -1280,6 +1337,7 @@ Func<ElementId, string, string> whyNoTap = (mainId, revitSaid) =>
 var crossesCut = 0;
 var inACross = new HashSet<int>();
 
+if (teesWanted.Count > 0) readyParts();
 for (var w = 0; w < teesWanted.Count; w++)
 {
     if (inACross.Contains(w)) continue;
@@ -1654,8 +1712,9 @@ if (failures.Count > 0)
     throw new InvalidOperationException(string.Format(
         "{0} of {1} joint(s) could not be fitted, so NOTHING was kept - one request is one "
         + "change, whole or not at all (Article 8). {2}",
-        failures.Count, jointCount, string.Join(" | ", failures)));
+        failures.Count, jointCount, string.Join(" | ", failures)) + partsSaid());
 }
+if (neverPlaced.Count > 0) findings.Add(partsSaid().Trim());
 
 // VERSION 6: how many taps, how many tees and why a tee, and what each main
 // that was cut is now, piece by piece from its start.

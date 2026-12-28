@@ -71,7 +71,11 @@ capability: CREATE_MEP_RUNS
 # before anything is drawn - a flex past `maxLengthMm`, a size not listed - was thrown
 # and read ROLLED BACK. It is in `refusal` now and reads REFUSED. A run past
 # `maxLengthMm` was seen right on Revit 2024 the same day.
-version: 10
+#
+# VERSION 11 (2026-12-28, FRAGMENT-ISSUES row 5b-3099): the transition a flex end needs may
+# be of a family loaded and never placed yet. It is switched on before Revit is asked, in
+# the same step, so one that is not kept leaves it as it was. NOT RUN in Revit.
+version: 11
 source: OFFICIAL
 risk: MODIFY
 

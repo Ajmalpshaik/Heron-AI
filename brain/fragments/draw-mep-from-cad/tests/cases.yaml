@@ -92,6 +92,12 @@ positive:
       the run takes the nearer tag; sizeConflicts naming the other "was NOT
       used"; findings "1 of 2 size hint(s) used"
 
+  # VERSION 3 (row 5b-3099). NOT RUN.
+  - given: a corner on the layer, and a run type whose elbow family was loaded and never placed
+    expect: >
+      the elbow is made and `findings` say the family was never placed yet. previewOnly true
+      leaves the family as it was
+
 second_route:
   - >
     for three runs, measure the two CAD lines in Revit (Measure tool, or

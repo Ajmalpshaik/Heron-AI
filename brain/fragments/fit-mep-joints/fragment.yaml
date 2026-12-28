@@ -17,7 +17,10 @@ risk: MODIFY
 # Revit 2024 an arm standing 15 mm beside the main's middle line was joined through a
 # 27 mm piece whose ends are out of line, and the reply said only that a fitting was
 # put between. And a tee rolled back over a 15 mm stub of main did not name the
-# toleranceMm that makes it an elbow. Words only: what is fitted is version 7's.
+# toleranceMm that makes it an elbow. Those two are words only.
+# And row 5b-3099: a family just loaded and never placed is not active in Revit, which
+# refuses every fitting of it with "failed to insert union". Every part the run types name
+# is switched on before the first fitting, and a call that fits nothing switches on none.
 
 # VERSION 7 (2026-12-28) - A RULE SET TO NONE IS NOT A FAMILY THAT IS GONE, and
 # back to DRAFT. FRAGMENT-ISSUES row 5b-2328, issue #2116. A failed joint names
