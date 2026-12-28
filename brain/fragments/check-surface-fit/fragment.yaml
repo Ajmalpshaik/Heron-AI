@@ -26,7 +26,15 @@ capability: CHECK_SURFACE_FIT
 # middle is inside another element of this model is named INSIDE, not flat and not
 # safe to move. A link is not looked in for that, and the answer says so. Not
 # tested in Revit.
-version: 4
+#
+# VERSION 5 (2026-12-28, row 5b-2903) - THE VIEW IT ASKS MUST SHOW WHAT IT LOOKS
+# FOR. A ray meets only what its 3D view shows, and the first one of the model was
+# taken whatever it showed. Now it is one that shows the ceilings, floors, roofs,
+# walls and foundations the rays could reach, no perspective view, one without a
+# section box first. When none shows them all, the summary names the view and how
+# many it does not show, and a unit that met nothing reads NOT SURE. Not tested in
+# Revit.
+version: 5
 source: OFFICIAL
 risk: READ
 
@@ -151,6 +159,12 @@ contract:
       role: accounting
       type: IList<string>
 
+proof-held: >
+  the proof below is version 2's and no longer matches the code: version 3 left
+  out the element's own hits, version 4 (row 5b-2446) says what a unit is against
+  and names one that is inside something, and version 5 (row 5b-2903) picks a 3D
+  view that shows what the rays could meet. Version 5 is owed NEEDS-CHECKING
+  Groups UM and VO before it is signed and promoted.
 proof:
   date: '2026-10-21'
   by: Ajmal PS

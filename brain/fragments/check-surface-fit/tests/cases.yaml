@@ -66,6 +66,19 @@ negative:
       "NOTHING within reach in that direction" and the unit in unsafeToMove,
       never clean
 
+  # VERSION 5 (2026-12-28, row 5b-2903). NOT RUN - Group VO.
+  - given: >
+      VERSION 5 - units on a slab, the first 3D view of the model a perspective
+      one and the second with floors hidden, a later one showing everything
+    expect: >
+      the same answer as in a model whose first view shows everything, and the
+      summary naming the later view
+
+  - given: VERSION 5 - the same units, floors hidden in every 3D view
+    expect: >
+      the summary naming the view asked and "does NOT show N of the M"; each unit
+      NOT SURE and in unsafeToMove, never "NOTHING within reach" and never clean
+
   - given: a project where the ceilings are in a LINKED model
     expect: >
       the summary saying links were not hit. Everything will read as finding

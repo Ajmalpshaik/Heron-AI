@@ -198,13 +198,91 @@ Func<double, double, double, string, string> howFar = (up, gapMm, touchMm, what)
     if (gapMm < 0) return side + " reaches " + far + "into " + what;
     return side + " is " + far + (down ? "above " : up > 0.999 ? "below " : "from ") + what;
 };
+// VERSION 5: which 3D view the rays are cast in. One line a view, {1 perspective,
+// 1 a section box is on}; `showsOf` counts how many of the `near` surfaces it
+// shows. The first plain view that shows them all is taken and the search ends;
+// else the one that shows the most, a section box after none and a perspective
+// view, in which a ray meets nothing, last. Answers {the view, how many it shows}.
+Func<IList<double[]>, Func<int, int>, int, Func<bool>, int[]> pickView = (views, showsOf, near, timeUp) =>
+{
+    var best = -1;
+    var most = -1;
+    foreach (var i in Enumerable.Range(0, views.Count).OrderBy(at => views[at][0] * 2 + views[at][1]))
+    {
+        if (best >= 0 && timeUp()) break;
+        var shows = views[i][0] > 0.5 ? 0 : showsOf(i);
+        if (shows > most) { best = i; most = shows; }
+        if (most >= near) break;
+    }
+    return new[] { best, Math.Max(most, 0) };
+};
 // ---- RUN ALONE: end
 
+// VERSION 5 (row 5b-2903): A RAY MEETS ONLY WHAT ITS VIEW SHOWS, and the first 3D
+// view of the model may show none of it. The ceilings, floors, roofs, walls and
+// foundations the rays could reach - and the links, when asked for - are looked for
+// in each view first. What the view taken does not show is said, and an element
+// whose rays met nothing is then NOT SURE, never "nothing there".
 View3D rayView = null;
-foreach (var element in new FilteredElementCollector(doc).OfClass(typeof(View3D)))
+var viewSays = "";
 {
-    var candidate = element as View3D;
-    if (candidate != null && !candidate.IsTemplate) { rayView = candidate; break; }
+    var views = new FilteredElementCollector(doc).OfClass(typeof(View3D)).Cast<View3D>()
+        .Where(each => !each.IsTemplate).ToList();
+    var front = doc.ActiveView == null ? ElementId.InvalidElementId : doc.ActiveView.Id;
+    views = views.OrderBy(each => each.Id == front ? 0 : 1).ToList();
+    if (views.Count > 0)
+    {
+        var surfaces = new ElementMulticategoryFilter(new List<BuiltInCategory> { BuiltInCategory.OST_Ceilings,
+            BuiltInCategory.OST_Floors, BuiltInCategory.OST_Roofs, BuiltInCategory.OST_Walls,
+            BuiltInCategory.OST_StructuralFoundation });
+        var checkedIds = new HashSet<ElementId>();
+        var ways = new List<Outline>();
+        var far = direction.Normalize().Multiply(maxDistance);
+        foreach (var element in elements)
+        {
+            if (element == null || !element.IsValidObject) continue;
+            checkedIds.Add(element.Id);
+            var box = element.get_BoundingBox(null);
+            if (box == null) continue;
+            ways.Add(new Outline(
+                new XYZ(box.Min.X + Math.Min(0, far.X), box.Min.Y + Math.Min(0, far.Y), box.Min.Z + Math.Min(0, far.Z)),
+                new XYZ(box.Max.X + Math.Max(0, far.X), box.Max.Y + Math.Max(0, far.Y), box.Max.Z + Math.Max(0, far.Z))));
+        }
+        var near = new HashSet<ElementId>();
+        foreach (var surface in new FilteredElementCollector(doc).WherePasses(surfaces).WhereElementIsNotElementType())
+        {
+            if (checkedIds.Contains(surface.Id) || surface.DesignOption != null && !surface.DesignOption.IsPrimary) continue;
+            try { if (surface.DemolishedPhaseId != ElementId.InvalidElementId) continue; } catch (Exception) { }
+            var box = surface.get_BoundingBox(null);
+            if (box == null) continue;
+            var body = new Outline(box.Min, box.Max);
+            if (ways.Any(way => way.Intersects(body, 0.0))) near.Add(surface.Id);
+        }
+        foreach (var placement in linkPlacements.SelectMany(each => each)) near.Add(placement.Id);
+
+        var looked = new Dictionary<int, HashSet<ElementId>>();
+        var lookFor = new LogicalOrFilter(surfaces, new ElementClassFilter(typeof(RevitLinkInstance)));
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        var late = false;
+        var taken = pickView(views.Select(each => new[] { each.IsPerspective ? 1.0 : 0.0, each.IsSectionBoxActive ? 1.0 : 0.0 }).ToList(),
+            i =>
+            {
+                try { looked[i] = new HashSet<ElementId>(new FilteredElementCollector(doc, views[i].Id).WherePasses(lookFor).ToElementIds()); }
+                catch (Exception) { looked[i] = new HashSet<ElementId>(); }
+                return near.Count(id => looked[i].Contains(id));
+            },
+            near.Count, () => late = clock.ElapsedMilliseconds > 15000);
+        rayView = views[taken[0]];
+        var unseen = near.Where(id => !looked.ContainsKey(taken[0]) || !looked[taken[0]].Contains(id)).ToList();
+        if (rayView.IsPerspective) viewSays += " It is a PERSPECTIVE view, and a ray meets nothing in one.";
+        if (unseen.Count > 0)
+            viewSays += string.Format(" It does NOT show {0} of the {1} ceilings, floors, roofs, walls, foundations{2} the rays could "
+                + "reach (id {3}{4}), so a ray passes those by. Show them there and ask again.", unseen.Count, near.Count,
+                linkDocs.Count > 0 ? " and links" : "", string.Join(", ", unseen.Take(5).Select(id => id.ToString()).ToArray()),
+                unseen.Count > 5 ? " and " + (unseen.Count - 5) + " more" : "");
+        if (rayView.IsSectionBoxActive) viewSays += " Its section box is ON, so nothing outside it is met.";
+        if (late) viewSays += " Not every 3D view was looked at: that stopped after 15 seconds.";
+    }
 }
 
 if (rayView == null)
@@ -477,15 +555,17 @@ else
 
         if (missed == samples.Count)
         {
-            findings.Add(string.Format("{0} (id {1}): NOTHING within reach in that direction. A unit already INSIDE "
-                + "its surface reads this way too when that surface is in a link, or is one this check cannot ask",
-                element.Name, element.Id));
+            findings.Add(string.Format(viewSays.Length == 0
+                ? "{0} (id {1}): NOTHING within reach in that direction. A unit already INSIDE "
+                    + "its surface reads this way too when that surface is in a link, or is one this check cannot ask"
+                : "{0} (id {1}): NOT SURE - the rays met nothing within reach, and the 3D view '{2}' does not show "
+                    + "everything they could meet. The first line says what", element.Name, element.Id, rayView.Name));
             unsafeToMove.Add(element.Id);
             continue;
         }
 
-        if (missed > 0) verdicts.Add(string.Format("OVERHANGING - {0} of {1} sample points hit nothing",
-            missed, samples.Count));
+        if (missed > 0) verdicts.Add(string.Format("OVERHANGING - {0} of {1} sample points hit nothing{2}",
+            missed, samples.Count, viewSays.Length == 0 ? "" : " the 3D view shows"));
 
         // Different elements under different corners: it spans an edge.
         var distinct = new List<ElementId>();
@@ -553,12 +633,12 @@ else
         reachingIn > 0 ? " and " + reachingIn + " reach into it" : "",
         clean == 1 ? "It is" : farthestMm <= touchMm ? "One of them" : "The farthest", farthest);
     findings.Insert(0, string.Format("{0} element(s): {1} sit flat, {2} do NOT and should not be moved "
-        + "automatically.{4} Reported BY EXCEPTION - anything not listed is clean. Seen in the 3D view '{5}'. {3}",
+        + "automatically.{4} Reported BY EXCEPTION - anything not listed is clean. Seen in the 3D view '{5}'.{6} {3}",
         elements.Count, clean, unsafeToMove.Count,
         linkDocs.Count > 0
             ? "LINKED models were hit too - see linkedMatches"
             : "LINKED models were not hit, so if the ceilings and slabs are a link this has checked nothing",
-        nearness, rayView.Name));
+        nearness, rayView.Name, viewSays));
 }
 
 if (linkDocs.Count > 0 && rayView == null)
@@ -566,7 +646,7 @@ if (linkDocs.Count > 0 && rayView == null)
 else if (linkDocs.Count > 0)
     linkedMatches.Insert(0, string.Format("Rays cast in the 3D view '{0}': {1} element(s) sit flat "
         + "against a linked surface, {2} do not. An element whose rays reach nothing linked has no line. "
-        + "A link hidden in that view is not seen", rayView.Name, linkFlat, linkNot));
+        + "A link hidden in that view is not seen.{3}", rayView.Name, linkFlat, linkNot, viewSays));
 linkedTotal = linkFlat + linkNot;
 
 // THE ANSWER SAYS WHAT IT READ. Asked-and-found, asked-and-none-loaded and not
