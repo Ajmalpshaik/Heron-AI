@@ -42,6 +42,13 @@ negative:
       its leader end ATTACHED again as it was - or its id in `endsLeftFree`.
       Version 2 left it free and said nothing
 
+  # VERSION 4 (2026-12-28, row 5b-2509). FAILS on version 3, which gave the id and
+  # no reason. NOT RUN.
+  - given: VERSION 4 - a set in which Revit will not bend one tag
+    expect: >
+      its id in `refused` and `findings` saying that id and why, in Revit's words;
+      the other tags bent. With none refused `findings` is empty
+
   - given: a tag whose leader end is ATTACHED
     expect: >
       the end set to free first and the elbow taking. With it attached Revit

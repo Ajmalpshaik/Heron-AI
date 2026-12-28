@@ -554,11 +554,14 @@ if (levelsText.Length == 0)
         // on a plan.
         //
         // THE SET IS COPIED TOGETHER AT EVERY STEP - one CopyElements over the
-        // whole set, as both cards did - and made A KILOMETRE ASIDE, then
-        // brought back and turned. A copy made on top of its original joins to
-        // it, and Revit refused to keep that join once the copy was turned
-        // ("Can't keep elements joined", measured on the level path,
-        // 2026-10-14). Only copies that stand on their own are moved; a door, a
+        // whole set, as both cards did - and made A KILOMETRE ASIDE, TURNED
+        // THERE, and only then brought to its place. A copy made on top of its
+        // original joins to it, and Revit refused to keep that join once the
+        // copy was turned ("Can't keep elements joined", measured on the level
+        // path, 2026-10-14). VERSION 7 (row 5b-2534): the copy was brought back
+        // onto its original first and turned after, so it could join there all
+        // the same. One wall round a point as a square failed (Revit 2024,
+        // 2026-12-28). Only copies that stand on their own are moved; a door, a
         // panel or a nested part follows its host.
         //
         // A COPY REVIT WILL NOT BRING ROUND TAKES THE WHOLE CALL BACK - the safer
@@ -581,7 +584,50 @@ if (levelsText.Length == 0)
             sweepMaxX = Math.Max(sweepMaxX, box.Max.X);
         }
         var sweepAside = (sweepMaxX > sweepMinX ? sweepMaxX - sweepMinX : 0) + 1000000.0 / 304.8;
-        var sweepAxis = Line.CreateBound(sweepCentre, sweepCentre + XYZ.BasisZ);
+        // The centre as the copies see it while they stand aside.
+        var sweepAxisAside = Line.CreateBound(sweepCentre + new XYZ(sweepAside, 0, 0),
+                                              sweepCentre + new XYZ(sweepAside, 0, 0) + XYZ.BasisZ);
+        // The copy, its position, which end, where that end is to stand, and the way its line runs there.
+        var sweepPlaces = new List<Tuple<ElementId, int, int, XYZ, XYZ>>();
+        var sweepUnread = 0;                                          // no point or line of its own to read
+        // Its point, or both ends of its line, each with the way the line runs.
+        Func<Element, List<Tuple<XYZ, XYZ>>> sweepEndsOf = element =>
+        {
+            var found = new List<Tuple<XYZ, XYZ>>();
+            var at = element.Location as LocationPoint;
+            var line = element.Location as LocationCurve;
+            if (at != null) found.Add(Tuple.Create(at.Point, XYZ.BasisX));
+            else if (line != null && line.Curve != null && line.Curve.IsBound)
+                for (var end = 0; end < 2; end++)
+                    found.Add(Tuple.Create(line.Curve.GetEndPoint(end), line.Curve.ComputeDerivatives(end, true).BasisX.Normalize()));
+            return found;
+        };
+        // WALLS THAT MEET AT A CORNER: Revit may draw a wall's end along its own
+        // line to clean the corner. That is not a miss, up to the widths of the
+        // two walls that meet. 0 for an end that meets no wall, and for all else.
+        Func<Element, int, double> cornerGive = (element, end) =>
+        {
+            var wall = element as Wall;
+            var line = element.Location as LocationCurve;
+            if (wall == null || line == null) return 0;
+            var widest = 0.0;
+            var meets = line.get_ElementsAtJoin(end);
+            if (meets != null)
+                foreach (Element other in meets)
+                {
+                    var otherWall = other as Wall;
+                    if (otherWall != null && otherWall.Id != wall.Id) widest = Math.Max(widest, otherWall.Width);
+                }
+            return widest > 0 ? wall.Width + widest : 0;
+        };
+        // ---- RUN ALONE: begin
+        // How far off an end stands, in plan: all of it, or only what is sideways
+        // to its line when it was drawn along that line by no more than `give`.
+        Func<double, double, double, double, double, double> endMiss = (offX, offY, wayX, wayY, give) =>
+            give > 0 && Math.Abs(offX * wayX + offY * wayY) <= give
+                ? Math.Abs(offX * wayY - offY * wayX)
+                : Math.Sqrt(offX * offX + offY * offY);
+        // ---- RUN ALONE: end
 
         for (var i = 1; i <= copiesEach; i++)
         {
@@ -607,12 +653,25 @@ if (levelsText.Length == 0)
                 standsAlone.Add(id);
             }
 
+            // VERSION 7 (2026-12-28, row 5b-2459): WHERE EACH COPY IS TO STAND,
+            // worked out from where it was made, and read back below.
+            var toItsPlace = Transform.CreateRotationAtPoint(XYZ.BasisZ, stepDegrees * i * Math.PI / 180.0, sweepCentre)
+                .Multiply(Transform.CreateTranslation(new XYZ(-sweepAside, 0, 0)));
+            foreach (var id in standsAlone)
+            {
+                var ends = sweepEndsOf(doc.GetElement(id));
+                for (var end = 0; end < ends.Count; end++)
+                    sweepPlaces.Add(Tuple.Create(id, i, end, toItsPlace.OfPoint(ends[end].Item1), toItsPlace.OfVector(ends[end].Item2)));
+                if (ends.Count == 0) sweepUnread++;
+            }
+
             try
             {
                 if (standsAlone.Count > 0)
                 {
+                    // TURNED WHILE ASIDE, and only then moved: it never stands on its original.
+                    ElementTransformUtils.RotateElements(doc, standsAlone, sweepAxisAside, stepDegrees * i * Math.PI / 180.0);
                     ElementTransformUtils.MoveElements(doc, standsAlone, new XYZ(-sweepAside, 0, 0));
-                    ElementTransformUtils.RotateElements(doc, standsAlone, sweepAxis, stepDegrees * i * Math.PI / 180.0);
                 }
             }
             catch (Exception failure)
@@ -625,6 +684,21 @@ if (levelsText.Length == 0)
         }
 
         doc.Regenerate();
+        // VERSION 7: a copy that is not where the turn puts it, in plan, takes the
+        // whole call back, as one Revit refuses to turn does.
+        foreach (var place in sweepPlaces)
+        {
+            var copy = doc.GetElement(place.Item1);
+            var ends = copy == null ? null : sweepEndsOf(copy);
+            if (ends == null || place.Item3 >= ends.Count) continue;  // gone: counted below
+            var stands = ends[place.Item3].Item1;
+            var miss = endMiss(stands.X - place.Item4.X, stands.Y - place.Item4.Y, place.Item5.X, place.Item5.Y,
+                               cornerGive(copy, place.Item3)) * 304.8;
+            if (miss > 1.0)
+                throw new InvalidOperationException("Revit took the move of copy " + place.Item2 + " of " + copiesEach
+                    + " (" + worksetCategory(copy) + ") and it stands " + Math.Round(miss).ToString("0")
+                    + " mm from its place round the point. Nothing was kept - a copy left there would not be part of the ring.");
+        }
         var gone = copies.RemoveAll(id => doc.GetElement(id) == null);
         notCopied += gone;
         readBackWorksets();
@@ -639,7 +713,9 @@ if (levelsText.Length == 0)
                   + "occupied")
             + ". " + count + " position(s) " + stepDegrees.ToString("0.####", invariantText)
             + " deg apart, the originals the first and not moved; " + copies.Count + " copies made of "
-            + (source.Count * copiesEach) + " asked.";
+            + (source.Count * copiesEach) + " asked."
+            + (sweepUnread == 0 ? "" : " " + sweepUnread + " of them have no point or line of their own, so where they "
+                + "stand was not read back - look at them.");
     }
     else if (Math.Abs(turn) > 1e-12 || centreText.Length > 0)
     {
@@ -715,9 +791,11 @@ else
     //     Only a value that differs is written - Revit's copy has normally
     //     set them all already, and a level written again for nothing is
     //     what strands a curtain wall's panels on the old one.
-    //  4. Move the copies back over the originals and turn them about a
-    //     vertical line through the centre, by the turn times the level's place
-    //     in the list. Only elements standing on their own are moved; a door,
+    //  4. Turn the copies, while they still stand aside, about a vertical line
+    //     through the centre as far aside, by the turn times the level's place
+    //     in the list, and only then move them over the originals (VERSION 7,
+    //     row 5b-2534: moved first, a copy could join what stands there and be
+    //     dragged by the turn). Only elements standing on their own are moved; a door,
     //     a panel or a mullion follows its host.
     //  5. Read every copy back after Revit has regenerated, against its own
     //     original: its level, its box exactly the rise above the original's
@@ -1012,11 +1090,11 @@ else
             maxX = Math.Max(maxX, box.Max.X); maxY = Math.Max(maxY, box.Max.Y);
         }
         if (centre == null) centre = new XYZ((minX + maxX) / 2, (minY + maxY) / 2, 0);
-        var axis = Line.CreateBound(centre, centre + XYZ.BasisZ);
 
         // ASIDE: a kilometre east of the originals' box, so no copy ever stands
-        // on, in or against an original - see step 1.
+        // on, in or against an original - see step 1. The turn is made there too.
         var aside = (maxX - minX) + 1000000.0 / mmPerFoot;
+        var axisAside = Line.CreateBound(centre + new XYZ(aside, 0, 0), centre + new XYZ(aside, 0, 0) + XYZ.BasisZ);
         const double samePlace = 2.0 / mmPerFoot;
 
         // A PLAN POINT FOR EVERY ORIGINAL THAT HAS ONE - a wall's start, a
@@ -1228,12 +1306,12 @@ else
             // at all unless a workset was asked for.
             putOnWorksets(made, aside, 0);
 
-            // 4. BACK OVER THE ORIGINALS, AND TURNED. What rides follows its host.
+            // 4. TURNED WHILE ASIDE, THEN OVER THE ORIGINALS. What rides follows its host.
             var ownIds = own.Select(e => e.Id).ToList();
             try
             {
+                if (Math.Abs(radians) > 1e-12) ElementTransformUtils.RotateElements(doc, ownIds, axisAside, radians);
                 ElementTransformUtils.MoveElements(doc, ownIds, new XYZ(-aside, 0, 0));
-                if (Math.Abs(radians) > 1e-12) ElementTransformUtils.RotateElements(doc, ownIds, axis, radians);
             }
             catch (Exception failure)
             {
