@@ -106,6 +106,8 @@ Func<Element, bool> alreadyDone = element =>
 // Regions and segments are written by where they lie, never by their ids.
 var putBack = new List<ElementId>();
 var sweepsHolding = 0;
+// VERSION 8: the types looked at whose layers are By Category and hold no material.
+var byCategory = new List<string>();
 const string Unread = "could not be read";
 var culture = System.Globalization.CultureInfo.InvariantCulture;
 Func<double, string> sayMm = feet => (feet * 304.8).ToString("0.###", culture);
@@ -303,6 +305,22 @@ foreach (var element in elements)
                         .Where(i => structure.GetMaterialId(i) == findMaterial.Id).ToList();
                     var touched = asked.Count;
 
+                    // VERSION 8 (row 5b-2593): a layer left By Category holds no material,
+                    // and "0 layer(s) changed" alone read as if the material was not there.
+                    if (touched == 0)
+                    {
+                        var none = Enumerable.Range(0, structure.LayerCount)
+                            .Count(i => structure.GetMaterialId(i) == ElementId.InvalidElementId);
+                        if (none > 0)
+                        {
+                            Material shown = null;
+                            try { shown = host.Category == null ? null : host.Category.Material; } catch (Exception) { }
+                            byCategory.Add(string.Format("'{0}' ({1} of {2} layer(s){3})", typeElement.Name, none,
+                                structure.LayerCount, shown != null && shown.Id == findMaterial.Id
+                                    ? ", which show '" + findMaterial.Name + "' because their category has it in Object Styles" : ""));
+                        }
+                    }
+
                     if (touched > 0)
                     {
                         // VERSION 7: one layer's material at a time - see the header. The
@@ -477,6 +495,11 @@ if (putBack.Count > 0)
             + "why", putBack.Count, findMaterial.Name, string.Join(", ", putBack.Take(5).Select(id => "'" + doc.GetElement(id).Name + "'"))
             + (putBack.Count > 5 ? " and " + (putBack.Count - 5) + " more" : ""));
 }
+
+if (byCategory.Count > 0)
+    findings.Add("These layers are By Category, so they have no material of their own and there was nothing to replace on "
+        + "them: " + string.Join("; ", byCategory.Take(8)) + (byCategory.Count > 8 ? "; and " + (byCategory.Count - 8)
+        + " more type(s)" : "") + ". To give one a material, pick it in Edit Type > Structure > Edit");
 
 if (sweepsHolding > 0)
     findings.Add(string.Format("{0} sweep(s) or reveal(s) built into the wall types hold '{1}' and were left alone - change "

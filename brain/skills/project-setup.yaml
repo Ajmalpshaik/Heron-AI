@@ -96,7 +96,7 @@ purpose: |
      -> REPORT_OPEN_DOCUMENTS (DRAFT), through revit_read; confirm another way
         - Date modified in File Explorer.
      * Ask ONCE for it to be saved under its own name before Stage 1: the
-       modeller's Ctrl+S, or on their word SAVE_DOCUMENT (PROVEN, Publish) -
+       modeller's Ctrl+S, or on their word SAVE_DOCUMENT (DRAFT, Publish) -
        saveAsPath the full .rvt path they type for a model never saved. A
        save cannot be undone.
   3. WHAT THE TEMPLATE BROUGHT - READ. What is already right is left alone
