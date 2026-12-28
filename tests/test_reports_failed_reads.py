@@ -8,7 +8,7 @@
 
 """
 A report never gives a failed read, or a figure with no unit, as if it were an
-answer. Held in the C# and the cards of nineteen reports, read as text.
+answer. Held in the C# and the cards of the reports below, read as text.
 
     python tests/test_reports_failed_reads.py
 
@@ -21,7 +21,8 @@ them, the pipe schedules, then said the schedule "can be removed".
 Nothing here runs Revit; whether the sentences read right on a model is each
 card's proof, owed. What this holds is each rule the change makes, so that
 undoing one reads FAIL. Every check marked with a card's name below failed on
-the code before the change (run against main 67e891db9, 2026-12-26).
+the code before the change (run against main 67e891db9, 2026-12-26; the external
+references against main 71d1ffeda, 2026-12-28).
 
 WHAT IT DOES NOT HOLD
 ---------------------
@@ -329,12 +330,28 @@ def bounding_box():
           "%s: and 0 still lists 50" % slug)
 
 
+def external_references():
+    slug = "report-external-references"
+    code = code_of(slug)
+    at_least(slug, 2)
+    accounts_for(slug, "notRead", "stateNotRead")
+    check(re.search(r"GetAllExternalFileReferences\(doc\); \} catch \(Exception ex\) \{ stateNotRead\+\+; notRead\.Add\(",
+                    code) is not None,
+          "%s: a list that failed whole is never a model with no files" % slug)
+    check(not re.search(r"if \((?:element|reference) == null\) continue;", code)
+          and "if (!statusKnown) continue;" not in code,
+          "%s: a file it could not ask about is named, not passed over" % slug)
+    state = code.split("reference.GetLinkedFileStatus();")[-1].split("continue; }")[0]
+    check("stateNotRead++;" in state and "notRead.Add(" in state,
+          "%s: one whose state is not known is counted, and in neither list" % slug)
+
+
 def main():
     skipped = False
     for part in (pipe_schedules, room_limits, view_template_control, view_references,
                  mep_pressure_drop, energy_settings, filterable_parameters, connector_loads,
                  duct_weight, constraints, material_takeoff, family_tables, family_type_catalog,
-                 global_parameters, room_number_once, model_dashboard, bounding_box):
+                 global_parameters, room_number_once, model_dashboard, external_references, bounding_box):
         if part is bounding_box:
             try:
                 import yaml  # noqa: F401

@@ -50,6 +50,9 @@ def main():
           "an area or a place not read is counted, here and in a link, not a fault")
     check("linkStopped = true;" in code and "linksRefused++" in code,
           "a link that would not open, or stopped giving its rooms, is said")
+    # Revit's own Name for a room has its number in it (row 5b-2330).
+    check("spatial.Name" in code and "spatial.Number" not in code,
+          "a linked room's number is printed once, in its name")
 
     print("\n%d failed" % len(failures))
     return 1 if failures else 0
