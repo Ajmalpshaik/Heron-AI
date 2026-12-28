@@ -795,7 +795,7 @@ Other ways to ask: *"rough in the pipe route as placeholders"*
 
 ### Create MEP runs
 
-**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 7's and is kept as the record. Version 8 looks a conduit's and a pipe's size up before it is drawn, so its C# moved. It is DRAFT until a listed conduit, a conduit at 40 mm, a pipe size its segment lacks and a tray at 310 mm are run in Revit - FRAGMENT-ISSUES row 5b-2449, issue #2393 (D-30).
+**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 7's and is kept as the record. Version 8 looks a conduit's and a pipe's size up before it is drawn, so its C# moved. It is DRAFT until a listed conduit, a conduit at 40 mm, a pipe size its segment lacks and a tray at 310 mm are run in Revit - FRAGMENT-ISSUES row 5b-2449, issue #2393 (D-30) - and until version 9's flex drawn twice is, row 5b-2816.
 
 **What it does:** draw duct, pipe, cable tray or conduit - or a flexible duct or pipe - one run from here to there or every run of a layout, each at its own size, in one go.
 

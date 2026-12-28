@@ -2146,3 +2146,7 @@ Step 6 is finished, and not before. At that point:
 ## Group UU - what was not done is told as not done, with the real reason, repaired on 2026-12-28 - PARTLY RUN ON REVIT 2024 (2026-12-28)
 
 **Its own file:** [`needs-checking/group-uu.md`](needs-checking/group-uu.md)
+
+## Group VF - an error from Revit is not proof that nothing moved, and eight smaller answers, repaired on 2026-12-28 - NOT RUN
+
+**Its own file:** [`needs-checking/group-vf.md`](needs-checking/group-vf.md)

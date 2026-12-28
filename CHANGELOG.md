@@ -21,6 +21,24 @@ DRAFT again until it is proved again; it still runs in a chat, saying DRAFT
 ([D-249](docs/decisions/D-249.md)). What was found and not repaired is in rows 5b-2328 to 5b-2352, each with
 its issue.
 
+### An error from Revit is not proof that nothing moved, and smaller answers, 28 December 2026 (not tested in Revit)
+
+The checks owed are [Group VF](docs/needs-checking/group-vf.md).
+
+- **Moving an analytical member no longer says that nothing moved when it did.** Revit 2024 raises an error and moves the line all the
+  same. *Adjust Analytical Elements* now reads each one back and says which it was (#935). *Move Elements* and *Rotate Elements* read
+  an element back after an error too; *Offset Line Chain* and *Optimize Fabrication Lengths* take that one change back whole
+  (row 5b-2811).
+- **An opening's outline in a floor may be closed.** A last corner on the first is left out; one very near it is left out and said. Two
+  points in one place in the middle are refused by number (#2457).
+- **A flex duct is measured by Revit's own length.** Folded back on itself, or over the limit, is said; an end is no longer aimed at a
+  flex that lies on top of it (row 5b-2816).
+- **A window is no longer said to swing into the wrong room.** One whose To Room is not the one asked for is named (row 5b-2814).
+- *Move to Ray Hit* says when a ray met nothing, in which view and how far (row 5b-2818). *Find Views Showing Element* gives the views and
+  sheets by name (row 5b-2819). *Find Duplicate Elements* no longer prints its working list (row 5b-2817).
+- *Place Flow Arrows* says that the arrow family has to be drawn pointing right (row 5b-2812). *Rotate View Crop* says that a callout's box
+  turns with it (row 5b-2813). *Report View Filters* says which answer is the quick one (row 5b-2815).
+
 ### What was not done is told as not done, 28 December 2026 (partly run on Revit 2024)
 
 The checks owed are [Group UU](docs/needs-checking/group-uu.md).
