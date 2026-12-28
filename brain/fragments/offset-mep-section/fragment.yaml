@@ -9,13 +9,15 @@ semantic-identity: "lift or drop a stretch of this duct or pipe to go over or un
 kind: action
 domain: revit.mep
 capability: OFFSET_MEP_SECTION
+# VERSION 4 (2026-12-28, row 5b-3054) - a run in a model group is refused with the
+# group's name and id. Version 3 refused it and named no group. NOT RUN in Revit.
 # VERSION 3 (2026-12-28, row 5b-2990) - THE WHOLE OFFSET. The four elbows, the
 # insulation and lining, cable tray and conduit, and an offset to the side. Version
 # 2 left four open corners and named a tool that would not take what it left.
 # VERSION 2 (2026-12-28, row 5b-2459) - THE FIVE PIECES ARE READ BACK, OR NOTHING
 # STAYS. Version 1 reported the stretch moved from the call alone, and left the
 # first break in the run where Revit would not make the second.
-version: 3
+version: 4
 source: OFFICIAL
 risk: MODIFY
 
