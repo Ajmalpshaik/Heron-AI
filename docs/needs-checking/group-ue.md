@@ -52,7 +52,7 @@ What is left of UE35, and the second half of UE40, now need an older add-in put 
 | **UE14** | **Find Duplicates, two alike pipes** on one line, nothing connected and no tag. The same with ducts, flex, cable tray, conduit and fabrication parts. Then give the extra one a tag, insulation or a connected end | One extra, and no *LOOK AT THESE EXTRAS FIRST*. **Must still speak:** the tag, the insulation or the connected end is named. |
 | **UE15** | **Mirror with the same point twice**; then with the second point 3000 mm straight above the first; then with two different points | The first two: *NOTHING WAS MIRRORED*, and nothing changed. The third mirrors as before. |
 | **UE16** | **A last corner that is nearly the first.** `CREATE_FAMILY_FORMS`: `kind=extrusion workPlane=Ref. Level profile=0,0; 100,0; 100,50; 0,50; 0.5,0 startMm=0 endMm=10 solid=true`; then with the last corner 0,0. The same two shapes with `DRAW_FAMILY_FILLED_REGION`, `DRAW_FAMILY_DETAIL_LINES` and `DRAW_FAMILY_SYMBOLIC_LINES`, and with `CREATE_OPENING` in a project | One form, and *0.5 mm from the first corner*. With 0,0 nothing is said of it. **Must refuse:** `profile=0,0; 100,0; 0.5,0`, in the first two tools. |
-| **UE17** | **`SET_ROOM_LIMITS`.** A room on Level 2, asked for an upper limit of Level 1 and offset 0 | Changed 0, the room is in `topBelowFloor`, and its values are as they were. |
+| ~~**UE17**~~ | **`SET_ROOM_LIMITS`.** A room on Level 2, asked for an upper limit of Level 1 and offset 0 | Changed 0, the room is in `topBelowFloor`, and its values are as they were. |
 | **UE18** | **Words that name more than is selected.** With one wall selected, type *attach these walls to that roof*; then *attach all walls to the roof* | First: only that wall. **Must refuse:** the second starts nothing by itself. |
 | | *Which model an answer comes from* | |
 | **UE19** | **Two open projects of one name** ([row 5b-2377](../fragment-issues/row-5b-2377.md)). *Revit 2020 to 2023.* `Tower.rvt` in folder A and `Tower.rvt` in folder B, with different sheets. In a chat that works on A, ask for sheets, views, levels, rooms, schedules, systems, parameters, families, groups, links, worksets, phases, annotation, CAD imports and the export check, first with A in front, then with B in front. Then Select by Category, the same two ways | Every list is A's, with A in front and with B in front ([row 5b-2389](../fragment-issues/row-5b-2389.md)). With B in front, views and phases say that this model is not the one in front and give no active view. Select by Category with A in front selects in A. **Must refuse:** Select by Category with B in front - nothing is selected, B's own selection is as it was, the window does not change, and it says to bring the other one to the front. Then close A and ask for sheets: refused with *No open model saved at*. |
@@ -239,7 +239,7 @@ promoted. A row not named here did not run.
 
 | ID | Result | Left |
 |---|---|---|
-| UE3 | **Part, PASS**: in the load report's questions the number is there once. Beside it, with FIX9: `revit_building_loads` asks about a space numbered *P1* as *P* | the load report, its 3D view and its Companion page |
+| UE3 | **Part, PASS**: in the load report's questions the number is there once. Beside it, with FIX9: `revit_building_loads` asks about a space numbered *P1* as *P*; repaired since in code, not run in Revit ([row 5b-2591](../fragment-issues/row-5b-2591.md)) | the load report, its 3D view and its Companion page |
 
 ### Run on Revit 2024, 2026-12-28, thirteenth batch
 
@@ -262,3 +262,12 @@ or promoted. A row not named here did not run.
 | UE16 | **FAIL** on a floor, PASS on a wall (commit not named): `CREATE_OPENING` refused an outline whose last corner is the first, or 0.5 mm from it, *Two boundary points are in the same place*, in a floor ([row 5b-2546](../fragment-issues/row-5b-2546.md)); in a wall the same closed outline was taken and a 1000 x 1000 opening KEPT | `CREATE_OPENING` in a floor on the repair; the detail lines; the profile that must be refused |
 | UE17 | **Part, PASS** (commit not named): a room on Level 1 asked for that level and 0: 0 set, *would have had a top at or below their own floor and were left alone*; with 2500, KEPT, the top at 2500 | the limits of the refused room read back |
 | UE50 | **Part, PASS** (commit not named): with no name, 31 s, 57 of 383 families read, 9 tables, the 318 not looked at named; with `nameContains`, 6 read and 6 tables in 3.7 s; none left open | one of the families open before the run |
+
+### Run on Revit 2024, 2026-12-28, fifteenth batch
+
+Scratch models and copies of Revit's own samples. Each row names its commit. Nothing is signed
+or promoted. A row not named here did not run.
+
+| ID | Result | Left |
+|---|---|---|
+| UE17 | **PASS**, complete (main `f1b95dd09`): asked for its own level and 0: 0 set, *would have had a top at or below their own floor and were left alone*, and Upper Limit L1 and Limit Offset 2500 read back as before | - |

@@ -154,3 +154,12 @@ By the parent session through Heron, at `31f15d6b7`.
 
 **Still NOT RUN:** the linked half of VB3, a wall shown as Parts in VB9, VB20, and VB8, VB17 and VB25, which need another release. Of VB10 the call
 its answer names, sent, and the two lookups.
+
+### Run on Revit 2024, 2026-12-28, fifteenth batch
+
+Scratch models and copies of Revit's own samples. Each row names its commit. Nothing is signed
+or promoted. A row not named here did not run.
+
+| ID | Result | Left |
+|---|---|---|
+| VB10 | **PASS** for the call the answer names (at `072b90aaa`): the one-wall call KEPT, 2 references, 200 mm. The two lookups not judged: the shared store on the PC is older | the two lookups |

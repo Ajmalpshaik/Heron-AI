@@ -122,3 +122,17 @@ or promoted. A row not named here did not run.
 | ID | Result | Left |
 |---|---|---|
 | UR20 | **PASS**, complete (main `71d1ffeda`): the one of Level 2 alone in a Level 1 plan REFUSED, no symbol; both: one placed on Level 1's and the other in `notShown`; again none placed, *already shows one*, NOTHING CHANGED. **Written down:** with the bars hidden in the plan (Structural Rebar is hidden there) the system still gets its symbol; with the Structural Area Reinforcement category hidden it is REFUSED. A crop that leaves the slab out is REFUSED too | - |
+
+### Run on Revit 2024, 2026-12-28, fifteenth batch
+
+Scratch models and copies of Revit's own samples. Each row names its commit. Nothing is signed
+or promoted. A row not named here did not run.
+
+| ID | Result | Left |
+|---|---|---|
+| UR16 | **FAIL** on a host's ceiling, in version 3 too (main, commit not named): a ball valve at 3000 over a ceiling at 2700 reads *CEILING: none over it* and needs no panel: the ray goes up, and what hides a valve is a ceiling below it. A valve at 1200 under that ceiling also read none: the first 3D view is borrowed and does not show it. Being repaired | the ceiling over and under a valve, on the repair; a host model with linked ceilings over valves |
+
+**Also found, being repaired.** A valve placed by `PLACE_ACCESSORY_ON_RUN` carries no Level (Elevation from Level 3000), so its height reads
+*no level, not measured* and a schedule by level leaves it blank. And the tools that cast a ray borrow the first 3D view: one that does
+not show the ceiling makes the answer *none* with nothing said - `CHECK_CEILING_COORDINATION` version 2, PROVEN, said *NO CEILING above it*
+for a diffuser exactly in a ceiling.

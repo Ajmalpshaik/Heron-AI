@@ -45,3 +45,10 @@ Also REFUSED in the same run: `DUPLICATE_TYPE` with a name in use, `PLACE_BEAM_R
 `order=sideways`, and `FIND_PURGEABLE_ELEMENTS` with a category there is not.
 
 **Not run:** UZ1 on Revit 2020, `PLACE_AREA_REINFORCEMENT`, `PLACE_FOOTING_REBAR` and `ACTIVATE_DOCUMENT`.
+
+### Later run on Revit 2024, 2026-12-28, fifteenth batch (at `cf2bfcea5`)
+
+Of what that run left: `ACTIVATE_DOCUMENT` with a file that is not there REFUSED, *no file*. `PLACE_AREA_REINFORCEMENT`: a
+wall and a floor that are not structural REFUSED with the reason; a direction in the wrong words REFUSED, naming *x*, *y* or an
+angle for a slab and *horizontal* or *vertical* for a wall; a concrete floor with 3 layers KEPT, and a wall KEPT with the bad host
+named beside it. No pass or fail of a row above changes. **Still not run:** UZ1 on Revit 2020 and the footing's refusal.

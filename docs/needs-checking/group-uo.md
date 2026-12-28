@@ -92,3 +92,12 @@ or promoted. A row not named here did not run.
 | ID | Result | Left |
 |---|---|---|
 | UO7 | **Part, PASS** (main `a633f7717`; the reinforcement symbol's commit is not named). `PLACE_FLOW_ARROWS`, a type loaded and never used: a wall *takes no flow arrow*; a duct with no flow is said in words with what to do, nothing changed; a duct the plan does not show REFUSED; ducts with 235 L/s, both ends joined and one with an open far end ([row 5b-2487](../fragment-issues/row-5b-2487.md)): 3 arrows each; both again: none placed, *6 already there*, nothing changed ([row 5b-2489](../fragment-issues/row-5b-2489.md)). A 762 mm duct at 2000 spacing is *too short*, and a duct whose branches do not settle the way is said, with none drawn. A reinforcement symbol was placed on an area reinforcement, and a second call placed none | `PLACE_SPAN_DIRECTION_SYMBOLS`, NOT RUN: it needs Revit 2025 or later; the one arrow that a single known end gave, against the system |
+
+### Run on Revit 2024, 2026-12-28, fifteenth batch
+
+Scratch models and copies of Revit's own samples. Each row names its commit. Nothing is signed
+or promoted. A row not named here did not run.
+
+| ID | Result | Left |
+|---|---|---|
+| UO7 | **Part, PASS**, the reinforcement symbol (main `f1b95dd09`): on a wall none, named as not area, path or fabric reinforcement (the outcome reads NOTHING CHANGED); an area reinforcement in a floor plan that does not show it REFUSED; in a structural plan KEPT with a type named; again NOTHING CHANGED, already shows one; the floor that holds it named as not reinforcement | `PLACE_SPAN_DIRECTION_SYMBOLS`, which needs Revit 2025 or later; the one arrow that a single known end gave, against the system |

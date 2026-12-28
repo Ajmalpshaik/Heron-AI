@@ -145,7 +145,7 @@ or promoted. A row not named here did not run.
 
 | ID | Result | Left |
 |---|---|---|
-| UG13 | **Part** (commit not named): a door picked inside a link, then `DISPLACE_ELEMENTS`: refused, *No element was handed in* - refused, but not for its own reason. The session FIX10 has it | a tag and a path line; an element inside a link refused for that reason |
+| UG13 | **Part** (commit not named): a door picked inside a link, then `DISPLACE_ELEMENTS`: refused, *No element was handed in* - refused, but not for its own reason. Repaired in code since, not tested in Revit ([row 5b-2612](../fragment-issues/row-5b-2612.md)) | a tag and a path line; an element inside a link refused for that reason |
 | UG1 | **Part, PASS** (commit not named): `viewNames` gives each plan's id, name, kind and sheet; a duct tag and a viewport described, with their ids | the view templates; a model with more than 100 views |
 
 ### Run on Revit 2024, 2026-12-28, fourteenth batch

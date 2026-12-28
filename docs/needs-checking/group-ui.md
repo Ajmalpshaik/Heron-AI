@@ -138,3 +138,13 @@ or promoted. A row not named here did not run.
 | ID | Result | Left |
 |---|---|---|
 | UI10 | **PASS** again (main, commit not named): the four refusals | - |
+
+### Run on Revit 2024, 2026-12-28, fifteenth batch
+
+Scratch models and copies of Revit's own samples. Each row names its commit. Nothing is signed
+or promoted. A row not named here did not run.
+
+| ID | Result | Left |
+|---|---|---|
+| UI14 | **Part, PASS** again (main `c907bd094`): with no configuration, load and unload are both REFUSED with where to choose one | a service with parts drawn in it; a name that is not there |
+| UI16 | **Part, PASS**, the first half again (main `c907bd094`): with none chosen the report says so and where to choose one | the same report with one chosen |

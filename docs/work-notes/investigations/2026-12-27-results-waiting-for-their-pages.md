@@ -49,7 +49,7 @@ All Revit 2024, 2026-12-27. The commit is not named for every one of these.
   made, but the outcome reads NOTHING CHANGED; to be repaired on `session/FIX8-20261228`
   ([issue #2325](https://github.com/Ajmalpshaik/Heron-AI/issues/2325)).
 - `EDIT_FLOOR_BOUNDARY` v2 (2026-12-28, `a633f7717`): Automatic Sketch Dimensions are named as
-  lost. The session FIX8 has it.
+  lost. Repaired since: version 3 (row 5b-2576).
 - `PLACE_FABRIC_SHEET` v1: no type and a duct refused, a sheet placed on a slab. **FAIL:** a point far
   outside the slab read KEPT with 3 modified - passed to another session, which holds the repair.
 
@@ -76,7 +76,7 @@ not here.
 | `EDIT_MEP_SIZES` v1 | add 2, remove | adding again and removing one not there change nothing |
 | `TRANSFER_PROJECT_STANDARDS` v1 | 2 copied, again 0 | overwrite with all |
 | `CREATE_VIEW_FILTER` v6, `TEST_VIEW_FILTER_MATCH` v1, `APPLY_VIEW_FILTER` v5, `COPY_VIEW_FILTERS` v3, `REMOVE_VIEW_FILTER` v2 | contains 200 catches 135 walls; applied, copied, copied again, removed | - |
-| `CREATE_SIMILAR` v1, `MIRROR_ELEMENTS` v3 or v4, `CREATE_TEXT_NOTE` v3 | at a point, mirrored, a note | two mirror points the same read NOTHING CHANGED, a matter the session FIX14 has |
+| `CREATE_SIMILAR` v1, `MIRROR_ELEMENTS` v3 or v4, `CREATE_TEXT_NOTE` v3 | at a point, mirrored, a note | two mirror points the same read NOTHING CHANGED, repaired since in `MIRROR_ELEMENTS` version 4 |
 | `CREATE_OPENING` v7, `RENUMBER_SEQUENTIAL` v4 or v5, `CREATE_ASSEMBLY` v2, `CREATE_PARTS` v1, `SPLIT_MEP_RUN` v3, `CREATE_RAILING` v1 | a wall opening, W-07 to 09, an assembly, parts, a split, a railing path | an opening off the end of the wall; a split beyond the end |
 | `PLACE_FAMILY_INSTANCES` v10 or v11, `CREATE_FOUNDATION_SLAB` v1, `CREATE_WALL_FOUNDATION` v1, `PLACE_COLUMN_REBAR` v1, `PLACE_FOOTING_REBAR` v1, `CHECK_REBAR_AGAINST_SPEC` v1 | columns and a footing, a slab, a wall foundation, 4 bars in a column, footing bars, the check | a crossed boundary; a wall foundation again |
 | `CREATE_TRUSS` v1, `CREATE_BEAM_SYSTEM` v2 | both made | an open beam system boundary |
@@ -126,6 +126,14 @@ not a proof.
 | ID | Page | Result | Left |
 |---|---|---|---|
 | UV4 | Group UV | **PASS**, the second half, at `42e758711`: a length of 3000 with a wall of 3000.4 shown as 3000 says another value shows the same and is not exactly that number, and gives the two rules to use | move to the page once main is in |
+
+### Runs that passed, 2026-12-28, fifteenth batch
+
+Main, on a scene whose answers were known. A version is the card's on this branch. A run is not a proof.
+
+| Tool and version | What was run | What must refuse, and did |
+|---|---|---|
+| `MEASURE_MEP_SLOPE` v1, `MEASURE_AVAILABLE_FALL` v2, `MEASURE_DISTANCE` v3, `MEASURE_RUN_QUANTITIES` v2, `FIND_DEAD_ENDS` v1, `CHECK_AIR_TERMINAL_SYSTEMS` v2 | a fall of 20 mm read as 1 in 100; a distance of 885.7; a run of 16000 mm; 4 dead ends; the air terminals' systems | - |
 
 ## Two things with no row to sit in
 
