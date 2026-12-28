@@ -56,6 +56,10 @@
 //   THE SOURCE IS NAMED WITH ITS FAMILY. "Family: Type" is taken beside the type's own
 //   name, and `findings` says which source each type was given and what that one had:
 //   four families can each have a "Default", and one with no rules read as a copy of 0.
+//
+// VERSION 5 (2026-12-28, row 5b-2328): A RULE SET TO NONE IS NAMED AS ONE. It
+//   holds no part, so there is nothing to carry - but until now its family was
+//   said not to be loaded, and to be loaded first. What is copied is the same.
 
 var findings = new List<string>();
 var refused = "";
@@ -279,6 +283,15 @@ foreach (var target in targets)
                     groupName, i));
                 wholeGroupOk = false;
                 break;
+            }
+
+            // A RULE SET TO NONE (version 5). No part, so nothing to carry and
+            // nothing to load.
+            if (rule.MEPPartId == null || rule.MEPPartId == ElementId.InvalidElementId)
+            {
+                skipped.Add(string.Format("'{0}' {1} rule {2} is set to None - no part is set at its sizes - so "
+                    + "there was nothing to copy; no family is missing", sourceType.Name, groupName, i));
+                continue;
             }
 
             // A RULE POINTING AT AN UNLOADED FAMILY. Copying the id writes a

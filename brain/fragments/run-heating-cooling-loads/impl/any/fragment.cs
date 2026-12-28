@@ -46,6 +46,9 @@
 // spaces' figures are NOT handed back as results of this run - they may be
 // from before it - and the report says so.
 //
+// VERSION 2 (2026-12-28, row 5b-2330): a space's number is said ONCE. Revit's own
+// Name for a space has its number in it, so version 1 said "1 Office 1".
+//
 // An ElementId is never read as a number.
 
 string refused = null;
@@ -59,7 +62,19 @@ bool analysisCompleted = false;
 
 var culture = System.Globalization.CultureInfo.InvariantCulture;
 Func<double, string> watts = w => w.ToString("0", culture) + " W";
-Func<Space, string> labelOf = s => string.Format("{0} {1}", s.Number ?? "", s.Name ?? "").Trim();
+// VERSION 2 (row 5b-2330): number, then the name alone. Where the Name parameter
+// does not answer, Revit's own Name - which has the number in it already.
+Func<Space, string> labelOf = one =>
+{
+    string alone = null;
+    try
+    {
+        var nameParameter = one.get_Parameter(BuiltInParameter.ROOM_NAME);
+        if (nameParameter != null) alone = nameParameter.AsString();
+    }
+    catch (Exception) { alone = null; }
+    return (alone == null ? one.Name ?? "" : (one.Number ?? "") + " " + alone).Trim();
+};
 
 var wanted = (reportName ?? "").Trim();
 var placed = new List<Space>();

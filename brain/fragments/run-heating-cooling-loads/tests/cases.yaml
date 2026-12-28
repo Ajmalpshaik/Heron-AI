@@ -41,6 +41,10 @@ positive:
       when the model already has that name; the same read-back as the
       first positive
 
+  # Row 5b-2330, added 2026-12-28. NOT RUN IN REVIT, on Revit 2027 only.
+  - given: VERSION 2 - any run above, with a space numbered 1 and named Office
+    expect: the space named "1 Office". Version 1 named it "1 Office 1"
+
 negative:
   - given: >
       reportName "M1" - the name of a floor plan the model already has - the

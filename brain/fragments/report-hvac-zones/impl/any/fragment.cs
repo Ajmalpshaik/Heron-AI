@@ -22,6 +22,9 @@
 // also shows up as a GenericZone has not been seen in Revit; an element is read
 // once whichever way it is found.
 //
+// VERSION 4 (2026-12-28, row 5b-2330): a space's number is said ONCE. Revit's own
+// Name for a space has its number in it, so version 3 said "1 Office 1".
+//
 // READ ONLY. Opens no transaction and needs none. CREATE_HVAC_ZONE makes a
 // zone; this only says what each one holds.
 //
@@ -105,6 +108,20 @@ else
     }
 }
 
+// VERSION 4 (row 5b-2330): number, then the name alone. Where the Name parameter
+// does not answer, Revit's own Name - which has the number in it already.
+Func<Space, string> labelOf = one =>
+{
+    string alone = null;
+    try
+    {
+        var nameParameter = one.get_Parameter(BuiltInParameter.ROOM_NAME);
+        if (nameParameter != null) alone = nameParameter.AsString();
+    }
+    catch (Exception) { alone = null; }
+    return (alone == null ? one.Name ?? "" : (one.Number ?? "") + " " + alone).Trim();
+};
+
 var defaultSpaces = -1;
 foreach (var zone in toRead)
 {
@@ -125,7 +142,7 @@ foreach (var zone in toRead)
         if (asZone != null && asZone.Spaces != null)
             foreach (Space space in asZone.Spaces)
                 if (space != null)
-                    spaceNames.Add((space.Number + " " + space.Name).Trim());
+                    spaceNames.Add(labelOf(space));
     }
     catch { }
     // VERSION 3: a system-zone's spaces are in its own list.
@@ -138,7 +155,7 @@ foreach (var zone in toRead)
             foreach (var id in (IEnumerable<ElementId>)readSpaceIds.Invoke(zone, null))
             {
                 var space = doc.GetElement(id) as Space;
-                if (space != null) spaceNames.Add((space.Number + " " + space.Name).Trim());
+                if (space != null) spaceNames.Add(labelOf(space));
             }
         }
         catch (Exception) { noSpaceList = true; }

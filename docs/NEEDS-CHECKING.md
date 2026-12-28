@@ -2239,6 +2239,10 @@ Step 6 is finished, and not before. At that point:
 
 **Its own file:** [`needs-checking/group-vp.md`](needs-checking/group-vp.md)
 
+## Group VA - reports and sizes that were wrong, repaired on 2026-12-28 - PARTLY RUN ON REVIT 2024 (2026-12-28)
+
+**Its own file:** [`needs-checking/group-va.md`](needs-checking/group-va.md)
+
 ## Group VU - the whole offset, a dry run that is refused, line styles by the name you see, and a sheet that is not there, repaired on 2026-12-28 - PARTLY RUN ON REVIT 2024 (2026-12-28)
 
 **Its own file:** [`needs-checking/group-vu.md`](needs-checking/group-vu.md)

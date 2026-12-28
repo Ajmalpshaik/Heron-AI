@@ -59,6 +59,9 @@
 // loads had never been calculated. The model's Area and Volume setting and the
 // space's own volume are now read, one reason is given, and spaces that share it
 // share one sentence with the count.
+//
+// VERSION 6 (2026-12-28, row 5b-2330): the space's number is said ONCE. Revit's
+// own Name for a space has its number in it, so version 5 said "1 Office 1".
 
 var findings = new List<string>();
 var heatingW = new Dictionary<ElementId, double>();
@@ -135,6 +138,19 @@ try { volumesComputed = AreaVolumeSettings.GetAreaVolumeSettings(doc).ComputeVol
 // The rows below are gathered inside this block, so they are not in the answer:
 // the reason, the space, its airflows, and whether it has any airflow.
 {
+// VERSION 6 (row 5b-2330): number, then the name alone. Where the Name parameter
+// does not answer, Revit's own Name - which has the number in it already.
+Func<Space, string> labelOf = one =>
+{
+    string alone = null;
+    try
+    {
+        var nameParameter = one.get_Parameter(BuiltInParameter.ROOM_NAME);
+        if (nameParameter != null) alone = nameParameter.AsString();
+    }
+    catch (Exception) { alone = null; }
+    return (alone == null ? one.Name ?? "" : (one.Number ?? "") + " " + alone).Trim();
+};
 var withoutLoad = new List<Tuple<string, string, string, bool>>();
 foreach (var element in elements)
 {
@@ -147,7 +163,7 @@ foreach (var element in elements)
     // finding, not an empty result.
     if (space == null) { notSpaces.Add(element.Id); continue; }
 
-    var label = string.Format("{0} {1}", space.Number ?? "", space.Name ?? "").Trim();
+    var label = labelOf(space);
 
     // AN UNPLACED SPACE IS REPORTED, NOT HIDDEN (version 2, from
     // REPORT_SPACE_AIRFLOW). Revit gives it an area of zero and it carries no
@@ -292,7 +308,7 @@ foreach (var element in elements)
     if (air.HasValue) airflowLs[space.Id] = air.Value * litresPerCubicFoot;
     if (calcAir.HasValue) calculatedSupplyLs[space.Id] = calcAir.Value * litresPerCubicFoot;
 
-    var name = string.Format("{0} {1}", space.Number ?? "", space.Name ?? "").Trim();
+    var name = label;
 
     // Every figure says where it came from. A design figure that disagrees with
     // the calculated one is either a decision or a stale analysis, and the row

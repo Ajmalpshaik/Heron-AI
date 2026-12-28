@@ -25,6 +25,13 @@
 //                     project setting, said once, never a room fault. One
 //                     room doing it is that room's problem and does not set it.
 //
+// VERSION 3 (2026-12-28, row 5b-2330, issue #2118) - A CURVED WALL COUNTS.
+// Version 2 took each wall's first end and nothing between, so the bow of a
+// curved one was left out: an 8000 x 4000 room with a half-round end read 8000
+// long, and `irregular` below zero. Arcs are measured exactly, other curves by
+// Revit's own points along them. The axis is the longest STRAIGHT wall; a room
+// with none is measured square to the project. And the number is printed once.
+//
 // UNPLACED IS STILL KEPT APART FROM UNENCLOSED - the safer of the two cards'
 // rules. MEASURE_ROOM_DIMENSIONS called both "unplaced" because both have no
 // area; they need different fixes, and this card tells them apart by the
@@ -78,6 +85,33 @@ int roomsWithZeroVolume = 0;
 var boundaryOptions = new SpatialElementBoundaryOptions();
 boundaryOptions.SpatialElementBoundaryLocation = SpatialElementBoundaryLocation.Finish;
 
+// VERSION 3 (row 5b-2330): THE POINTS ALONG ONE WALL, IN ORDER. A straight one is
+// its two ends. A curved one is Revit's own points along it - its two ends alone
+// cut the bow off. A whole circle has no ends to ask for, so its points are made
+// from its centre. Null when Revit will not give them.
+Func<Curve, IList<XYZ>> pointsAlong = curve =>
+{
+    if (curve == null) return null;
+    try
+    {
+        if (curve.IsBound)
+            return curve is Line
+                ? new List<XYZ> { curve.GetEndPoint(0), curve.GetEndPoint(1) }
+                : curve.Tessellate();
+        var circle = curve as Arc;
+        if (circle == null) return null;
+        var round = new List<XYZ>();
+        for (int step = 0; step < 36; step++)
+        {
+            double turn = step * Math.PI / 18.0;
+            round.Add(new XYZ(circle.Center.X + (circle.Radius * Math.Cos(turn)),
+                circle.Center.Y + (circle.Radius * Math.Sin(turn)), circle.Center.Z));
+        }
+        return round;
+    }
+    catch (Exception) { return null; }
+};
+
 // THE ROOM'S OWN RECTANGLE. False when its own axes cannot be established.
 Func<SpatialElement, double, bool> measure = (spatial, area) =>
 {
@@ -86,17 +120,24 @@ Func<SpatialElement, double, bool> measure = (spatial, area) =>
     if (loops == null || loops.Count == 0) return false;
 
     // The outer loop by the size of its own enclosed area - the shoelace sum
-    // over its segment start points. A hole is smaller than the room.
-    IList<BoundarySegment> outer = null;
+    // over its points, in order. A hole is smaller than the room.
+    List<Curve> outer = null;
+    List<XYZ> points = null;
     double largest = 0.0;
     foreach (var loop in loops)
     {
         var corners = new List<XYZ>();
+        var curves = new List<Curve>();
         foreach (var segment in loop)
         {
+            // VERSION 3: a wall that cannot be read is not left out of the size -
+            // the room is named as not measured.
             Curve curve = null;
             try { curve = segment.GetCurve(); } catch { }
-            if (curve != null) corners.Add(curve.GetEndPoint(0));
+            var along = pointsAlong(curve);
+            if (along == null) return false;
+            corners.AddRange(along);
+            curves.Add(curve);
         }
         if (corners.Count < 3) continue;
         double signed = 0.0;
@@ -107,30 +148,50 @@ Func<SpatialElement, double, bool> measure = (spatial, area) =>
             signed += (here.X * next.Y) - (next.X * here.Y);
         }
         signed = Math.Abs(signed) / 2.0;
-        if (signed > largest) { largest = signed; outer = loop; }
+        if (signed > largest) { largest = signed; outer = curves; points = corners; }
     }
     if (outer == null) return false;
 
-    var points = new List<XYZ>();
+    // The longest STRAIGHT wall gives the axis: a curved one has no direction of
+    // its own (version 3). A room with no straight wall is square to the project.
     Curve longest = null;
     double longestLength = 0.0;
-    foreach (var segment in outer)
+    foreach (var curve in outer)
     {
-        Curve curve = null;
-        try { curve = segment.GetCurve(); } catch { }
-        if (curve == null) continue;
-        points.Add(curve.GetEndPoint(0));
+        if (!(curve is Line)) continue;
         double curveLength = 0.0;
         try { curveLength = curve.ApproximateLength; } catch { }
         if (curveLength > longestLength) { longestLength = curveLength; longest = curve; }
     }
-    if (longest == null || points.Count < 3) return false;
 
-    var start = longest.GetEndPoint(0);
-    var end = longest.GetEndPoint(1);
-    // One consistent direction, so the same wall always reports one angle.
-    if (start.X > end.X) { var swap = start; start = end; end = swap; }
-    double angle = Math.Atan2(end.Y - start.Y, end.X - start.X);
+    double angle = 0.0;
+    if (longest != null)
+    {
+        var start = longest.GetEndPoint(0);
+        var end = longest.GetEndPoint(1);
+        // One consistent direction, so the same wall always reports one angle.
+        if (start.X > end.X) { var swap = start; start = end; end = swap; }
+        angle = Math.Atan2(end.Y - start.Y, end.X - start.X);
+    }
+
+    // The farthest an arc reaches along the axis and across it, exactly - the
+    // points along it stop a little short of that. Only where the arc goes there.
+    foreach (var curve in outer)
+    {
+        var arc = curve as Arc;
+        if (arc == null) continue;
+        try
+        {
+            for (int quarter = 0; quarter < 4; quarter++)
+            {
+                var turn = angle + (quarter * Math.PI / 2.0);
+                var reach = new XYZ(arc.Center.X + (arc.Radius * Math.Cos(turn)),
+                    arc.Center.Y + (arc.Radius * Math.Sin(turn)), arc.Center.Z);
+                if (!arc.IsBound || arc.Distance(reach) < 0.0001) points.Add(reach);
+            }
+        }
+        catch (Exception) { return false; }
+    }
 
     double cos = Math.Cos(-angle);
     double sin = Math.Sin(-angle);
@@ -157,7 +218,9 @@ Func<SpatialElement, double, bool> measure = (spatial, area) =>
     rotations[spatial.Id] = degrees;
 
     double ownRectangle = sideA * sideB;
-    irregular[spatial.Id] = ownRectangle > 0.0 ? (ownRectangle - area) / ownRectangle * 100.0 : 0.0;
+    // Never below zero (version 3): no room is bigger than its own rectangle, and
+    // a hair under is rounding.
+    irregular[spatial.Id] = ownRectangle > 0.0 ? Math.Max(0.0, (ownRectangle - area) / ownRectangle * 100.0) : 0.0;
     return true;
 };
 
@@ -218,7 +281,22 @@ foreach (var element in elements)
     string name = "";
     string level = "";
     try { number = spatial.Number ?? ""; } catch { }
-    try { name = spatial.Name ?? ""; } catch { }
+    // VERSION 3: Revit's Name for a room has its number in it - "Office 201" -
+    // so number and Name printed the number twice. The name alone is the Name
+    // parameter; where that does not answer, Revit's own Name stands by itself.
+    string alone = null;
+    try
+    {
+        var nameParameter = spatial.get_Parameter(BuiltInParameter.ROOM_NAME);
+        if (nameParameter != null) alone = nameParameter.AsString();
+    }
+    catch { }
+    if (alone != null) name = alone;
+    else
+    {
+        try { name = spatial.Name ?? ""; } catch { }
+        if (name.Length > 0) number = "";
+    }
     try
     {
         // Not every spatial element resolves a level - an unplaced one often

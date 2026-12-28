@@ -66,10 +66,10 @@
 // to reach another storey's ceiling. A ceiling is drawn on a level, so one
 // whose own level is at or above the room's upper limit is another storey's
 // and is left out of the count; a ceiling-less room under it stays in
-// `noCeiling` alone, with nothing said. WHAT THAT LEAVES OUT, stated: a
+// `noCeiling`, and is said to have none (version 6). WHAT THAT LEAVES OUT, stated: a
 // ceiling of this storey drawn on a level of its own above the room's limit -
 // a "Level 1 Ceiling" level at 2600 over a room that stops at 2438 - is not
-// counted either, and that room is not named.
+// counted either, and that room is not told to raise its limit.
 //
 // THE CEILINGS ARE USUALLY THE ARCHITECT'S, IN A LINK, AND THEY ARE READ ONLY
 // WHEN ASKED FOR - D-59. An MEP model's spaces sit under ceilings it does not
@@ -91,6 +91,24 @@
 // right. AND A FAILED READ IS NOT "NO CEILING": a ceiling whose extent or height
 // above its level Revit will not give was measured at its level, or skipped; it
 // is in `ceilingsNotRead` now and said, and so is a room with no extent.
+//
+// VERSION 5 (2026-12-28, row 5b-2361, issue #2251) - NOT THE CEILING BESIDE IT.
+// A ceiling is often drawn a little past the wall, and any overlap in plan, 10 mm
+// even, made it the next room's: a room with no ceiling was given its
+// neighbour's height. A ceiling that covers under 0.5% of the room AND has less
+// than half of itself over it only TOUCHES the room now. It is not the room's, is
+// not one the room stops short of, and is named in `findings`. A small canopy
+// wholly inside a very large hall has all of itself over it, so it still counts.
+// A main ceiling covering under 10% that lies mostly OUTSIDE the room is measured
+// as before and said to be, perhaps, the room beside's: near the line this cannot
+// tell, and a modeller who looks can. Linked ceilings the same. Both limits are
+// this fragment's own choice.
+//
+// VERSION 6 (2026-12-28, row 5b-2361) - A ROOM WITH NO CEILING IS SAID TOO. Run on
+// Revit 2024, two rooms with no ceiling near them were in `noCeiling` and
+// `findings` was empty, so the reader saw no word of either. Every room of
+// `noCeiling` with no sentence of its own is named in ONE line now, twenty at
+// most and the rest counted.
 
 var mainCeiling = new Dictionary<ElementId, ElementId>();
 var mainHeight = new Dictionary<ElementId, double>();
@@ -106,6 +124,8 @@ var ceilingsNotRead = new List<ElementId>();
 var refusedHere = 0;
 var roomsWithoutExtent = new List<ElementId>();
 var roomsUnder = new Dictionary<ElementId, List<string>>();
+// VERSION 6 - see the header.
+var roomsWithNone = new List<string>();
 
 // Collected by CATEGORY, not by the `Ceiling` class. The class IS reachable
 // here - measured, not assumed - so this is a choice: a category collector
@@ -125,6 +145,14 @@ var boxOf = new Dictionary<ElementId, BoundingBoxXYZ>();
 var levelOfCeiling = new Dictionary<ElementId, double>();
 // One millimetre, in feet: a level AT the room's limit is not inside it.
 var levelTolerance = 1.0 / 304.8;
+
+// VERSION 5 (row 5b-2361) - see the header. Percent of the room covered, the
+// overlap in plan, and the ceiling's own extent in plan.
+Func<XYZ, XYZ, double> areaOf = (low, high) => (high.X - low.X) * (high.Y - low.Y);
+Func<double, double, double, bool> onlyTouches = (covered, overlap, ceilingArea) =>
+    covered < 0.5 && overlap < 0.5 * ceilingArea;
+Func<double, double, double, bool> mayBeBeside = (covered, overlap, ceilingArea) =>
+    covered < 10.0 && overlap < 0.5 * ceilingArea;
 
 foreach (var ceiling in allCeilings)
 {
@@ -175,6 +203,9 @@ foreach (var element in elements)
     // upper limit - counted, never measured as its ceiling (5b-1128).
     var aboveLimit = 0;
     var lowestAboveLimit = double.MaxValue;
+    // VERSION 5: ceilings inside its height that only touch its edge.
+    var touching = new List<ElementId>();
+    double roomArea = (roomBox.Max.X - roomBox.Min.X) * (roomBox.Max.Y - roomBox.Min.Y);
 
     foreach (var pair in boxOf)
     {
@@ -192,6 +223,17 @@ foreach (var element in elements)
         if (!undersideOf.TryGetValue(pair.Key, out underside)) continue;
         if (underside <= roomFloor) continue;
 
+        // VERSION 4 kept the figures of a room beside the ceiling, whose box only
+        // touches its edge, out of the ceiling's own; VERSION 5 does not give that
+        // room the ceiling at all.
+        double overlap = wide * deep;
+        double covered = roomArea > 0.0 ? overlap / roomArea * 100.0 : 0.0;
+        if (onlyTouches(covered, overlap, areaOf(box.Min, box.Max)))
+        {
+            if (underside <= roomBox.Max.Z) touching.Add(pair.Key);
+            continue;
+        }
+
         // Nor may it be so far above that it belongs to the storey above. The
         // room's own box top is the honest limit: it is where the room stops.
         if (underside > roomBox.Max.Z)
@@ -206,26 +248,12 @@ foreach (var element in elements)
 
         over.Add(pair.Key);
 
-        double overlap = wide * deep;
-        double roomArea = (roomBox.Max.X - roomBox.Min.X) * (roomBox.Max.Y - roomBox.Min.Y);
-        double covered = roomArea > 0.0 ? overlap / roomArea * 100.0 : 0.0;
-
-        // VERSION 4: a room beside the ceiling, whose box only touches its edge,
-        // reads 0% - it is not one the ceiling lies over, and its floor does not
-        // take the place of a room's that is.
-        var touchesOnly = covered < 0.5;
-        if (!touchesOnly || !heights.ContainsKey(pair.Key))
-        {
-            heights[pair.Key] = underside - roomFloor;
-            coverage[pair.Key] = covered;
-        }
-        if (!touchesOnly)
-        {
-            List<string> under;
-            if (!roomsUnder.TryGetValue(pair.Key, out under)) roomsUnder[pair.Key] = under = new List<string>();
-            under.Add(string.Format("'{0}' (id {1}) {2:0} mm, {3:0}%", roomNameHere, element.Id,
-                (underside - roomFloor) * 304.8, covered));
-        }
+        heights[pair.Key] = underside - roomFloor;
+        coverage[pair.Key] = covered;
+        List<string> under;
+        if (!roomsUnder.TryGetValue(pair.Key, out under)) roomsUnder[pair.Key] = under = new List<string>();
+        under.Add(string.Format("'{0}' (id {1}) {2:0} mm, {3:0}%", roomNameHere, element.Id,
+            (underside - roomFloor) * 304.8, covered));
 
         if (overlap > bestOverlap) { bestOverlap = overlap; best = pair.Key; }
     }
@@ -248,13 +276,37 @@ foreach (var element in elements)
                 stoppedName, element.Id, (roomBox.Max.Z - roomFloor) * 304.8, aboveLimit,
                 (lowestAboveLimit - roomFloor) * 304.8));
         }
+        // NOR IS THE ROOM BESIDE'S CEILING ITS OWN (version 5).
+        if (touching.Count > 0)
+            findings.Add(string.Format("'{0}' (id {1}): NO CEILING of its own. Ceiling id {2} only touches its edge in "
+                + "plan, so it is taken as the room beside's and its height is not given for this one",
+                roomNameHere, element.Id, string.Join(", ", touching.Take(5).Select(id => id.ToString()))
+                + (touching.Count > 5 ? " and " + (touching.Count - 5) + " more" : "")));
+        // AND ONE WITH NOTHING ABOVE IT IS STILL NAMED (version 6), in one line below.
+        if (aboveLimit == 0 && touching.Count == 0)
+            roomsWithNone.Add(string.Format("'{0}' (id {1})", roomNameHere, element.Id));
         continue;
     }
 
     ceilingsOver[element.Id] = over;
     mainCeiling[element.Id] = best;
     mainHeight[element.Id] = undersideOf[best] - roomFloor;
+
+    // VERSION 5: measured, and said to be in doubt.
+    var bestCovers = roomArea > 0.0 ? bestOverlap / roomArea * 100.0 : 0.0;
+    if (mayBeBeside(bestCovers, bestOverlap, areaOf(boxOf[best].Min, boxOf[best].Max)))
+        findings.Add(string.Format("'{0}' (id {1}): the ceiling measured, id {2}, covers only {3:0.#}% of it and most of "
+            + "that ceiling lies outside it - it may be the room beside's. Look at the ceiling plan before this "
+            + "height is used", roomNameHere, element.Id, best, bestCovers));
 }
+
+// VERSION 6: every room with no ceiling and no sentence of its own, in one line.
+if (roomsWithNone.Count > 0)
+    findings.Add(string.Format("NO CEILING of its own in this model for {0} room(s) or space(s): {1}{2}. None was found "
+        + "between the floor and the Upper Limit. A ceiling above that limit that only touches the room's edge, or "
+        + "that is drawn on a level at or above it, is not this room's",
+        roomsWithNone.Count, string.Join(", ", roomsWithNone.Take(20)),
+        roomsWithNone.Count > 20 ? " and " + (roomsWithNone.Count - 20) + " more" : ""));
 
 // VERSION 4: a ceiling over several rooms, each room's own figures.
 var shared = roomsUnder.Where(pair => pair.Value.Count > 1).ToList();
@@ -435,6 +487,8 @@ foreach (var element in linkDocs.Count > 0 ? elements : new List<Element>())
     var best = -1;
     var bestOverlap = 0.0;
     var over = 0;
+    // VERSION 5: the linked ceiling that only touches its edge, as the host's.
+    var beside = -1;
     // The same count as the host's, for the linked ceilings (5b-1128).
     var aboveLimit = 0;
     var lowestAboveLimit = double.MaxValue;
@@ -446,6 +500,12 @@ foreach (var element in linkDocs.Count > 0 ? elements : new List<Element>())
         if (wide <= 0.0 || deep <= 0.0) continue;
         var underside = linkedUndersides[c];
         if (underside <= roomFloor) continue;
+        if (onlyTouches(roomArea > 0.0 ? wide * deep / roomArea * 100.0 : 0.0, wide * deep,
+            areaOf(box.MinimumPoint, box.MaximumPoint)))
+        {
+            if (underside <= roomBox.Max.Z) beside = c;
+            continue;
+        }
         if (underside > roomBox.Max.Z)
         {
             if (linkedLevels[c] >= roomBox.Max.Z - levelTolerance) continue;
@@ -467,14 +527,19 @@ foreach (var element in linkDocs.Count > 0 ? elements : new List<Element>())
                 + "the limit, the lowest {4:0} mm above the floor; raise its Upper Limit or Limit Offset to "
                 + "above that ceiling and ask again", roomName, element.Id,
                 (roomBox.Max.Z - roomFloor) * 304.8, aboveLimit, (lowestAboveLimit - roomFloor) * 304.8)
-            : string.Format("  '{0}' (id {1}): no linked ceiling over it", roomName, element.Id));
+            : string.Format("  '{0}' (id {1}): no linked ceiling over it{2}", roomName, element.Id,
+                beside < 0 ? "" : " - " + linkedNames[beside] + " only touches its edge in plan, so it is taken as the "
+                    + "room beside's"));
         continue;
     }
     linkedTotal++;
+    var linkedCovers = roomArea > 0.0 ? bestOverlap / roomArea * 100.0 : 0.0;
     linkedMatches.Add(string.Format("  '{0}' (id {1}): {2:0} mm clear under {3}, covering {4:0}% in plan"
-        + "{5}", roomName, element.Id, (linkedUndersides[best] - roomFloor) * 304.8, linkedNames[best],
-        roomArea > 0.0 ? bestOverlap / roomArea * 100.0 : 0.0,
-        over > 1 ? string.Format("; {0} linked ceilings over it in all", over) : ""));
+        + "{5}{6}", roomName, element.Id, (linkedUndersides[best] - roomFloor) * 304.8, linkedNames[best],
+        linkedCovers,
+        over > 1 ? string.Format("; {0} linked ceilings over it in all", over) : "",
+        mayBeBeside(linkedCovers, bestOverlap, areaOf(linkedBoxes[best].MinimumPoint, linkedBoxes[best].MaximumPoint))
+            ? "; most of that ceiling lies outside the room - it may be the room beside's" : ""));
 }
 
 // THE ANSWER SAYS WHAT IT READ. Asked-and-found, asked-and-none-loaded and not

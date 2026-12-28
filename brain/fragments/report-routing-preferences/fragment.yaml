@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-SYS-030
 heron-step: 14
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,10 +9,19 @@ semantic-identity: "which fitting this pipe or duct type will insert, and at whi
 kind: action
 domain: revit.mep
 capability: REPORT_ROUTING_PREFERENCES
-version: 3
+version: 4
 source: OFFICIAL
 risk: READ
 
+# VERSION 4 (2026-12-28, FRAGMENT-ISSUES row 5b-2328, issue #2116) - A RULE SET TO
+# NONE IS NOT A MISSING FAMILY, and back to DRAFT. In the Routing Preferences
+# dialog a rule can be None. Version 3 called it a family that is not loaded and
+# counted its sizes as covered, so its own proof below calls every rule of the
+# Default types a missing family without asking which is which. A None rule now
+# reads "None - no part is set", is in `noneRules` and not in `missingFamilies`,
+# and covers no size; a group with nothing but None says the type places no such
+# part. A rule Revit will not give is said.
+#
 # THE LONG PURPOSE, KEPT WORD FOR WORD - moved out of `purpose` on 2026-12-27
 # (the owner's answer to Q-108, issue #1625; issue #2219): the search reads
 # `purpose`, and a long one spread this card so thin that "does this pipe type
@@ -111,11 +120,24 @@ contract:
       # `missing*` pattern was rejected on 2026-09-07.
       role: result
       type: IList<string>
+    - name: noneRules
+      # VERSION 4 (row 5b-2328). The rules somebody set to None in the dialog:
+      # no part is set, so Revit inserts nothing at their sizes. Nothing is
+      # missing, so no family is to be loaded for them.
+      role: result
+      type: IList<string>
     - name: notRoutable
       # Types carrying no routing preferences, so it could not be reported on.
       # The evidence it looked, never a thing it found (D-52).
       role: accounting
       type: IList<string>
+
+proof-held: >
+  the proof below is version 3's and is kept as the record; it could not tell a
+  rule set to None from a family that is gone, so which of the missing families in
+  it are which is not known. Version 4 tells them apart, so its C# moved. It is
+  DRAFT until version 3's cases and a type with a None rule are run in Revit on
+  version 4 - FRAGMENT-ISSUES row 5b-2328, NEEDS-CHECKING Group VA (D-30).
 
 proof:
   date: '2026-12-19'

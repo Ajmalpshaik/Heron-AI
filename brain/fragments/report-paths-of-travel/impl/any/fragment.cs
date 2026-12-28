@@ -27,6 +27,12 @@
 // the 2020 assembly checked here already has it. Curve.Length, View.GenLevel,
 // FamilyInstance and Document.GetRoomAtPoint likewise.
 //
+// VERSION 2 (2026-12-28, row 5b-2329, issue #2117): A ROOM IS FOUND BY ITS NAME.
+// Revit's Room.Name is the name AND the number - "Office 201" - so version 1
+// asked for "Office", found nothing and said so, and printed the number twice.
+// The name alone is the room's own Name parameter. The number, the name alone or
+// Revit's "Office 201" each find the room now.
+//
 // AN ElementId IS COMPARED WITH ==, NEVER READ AS A NUMBER.
 
 var pathCount = 0;
@@ -90,8 +96,21 @@ if (refused == null)
         try { return phase != null ? doc.GetRoomAtPoint(probe, phase) : doc.GetRoomAtPoint(probe); }
         catch (Exception) { return null; }
     };
+    // The name without its number (version 2). Where the parameter does not
+    // answer, Revit's own Name - which has the number in it.
+    Func<Room, string> nameOf = r =>
+    {
+        string alone = null;
+        try
+        {
+            var nameParameter = r.get_Parameter(BuiltInParameter.ROOM_NAME);
+            if (nameParameter != null) alone = nameParameter.AsString();
+        }
+        catch (Exception) { alone = null; }
+        return alone ?? r.Name ?? "";
+    };
     Func<Room, string> roomWords = r => r == null ? "no room"
-        : "room " + (r.Number ?? "") + " \"" + (r.Name ?? "") + "\"";
+        : "room " + (r.Number ?? "") + " \"" + nameOf(r) + "\"";
 
     // Doors on the plan's level, to name the one a path ends at.
     var doors = new List<FamilyInstance>();
@@ -124,6 +143,7 @@ if (refused == null)
     var wanted = (room ?? "").Trim();
     Func<Room, bool> isWanted = r => r != null
         && (string.Equals((r.Number ?? "").Trim(), wanted, StringComparison.OrdinalIgnoreCase)
+            || string.Equals(nameOf(r).Trim(), wanted, StringComparison.OrdinalIgnoreCase)
             || string.Equals((r.Name ?? "").Trim(), wanted, StringComparison.OrdinalIgnoreCase));
 
     var rows = new List<string>();

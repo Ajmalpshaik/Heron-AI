@@ -42,6 +42,12 @@
 // already has them. PathOfTravelCalculationStatus gained two values in 2021;
 // the status is reported by its name, so neither is named in the code.
 //
+// VERSION 2 (2026-12-28, row 5b-2329, issue #2117): A ROOM IS FOUND BY ITS NAME.
+// Revit's Room.Name is the name AND the number - "Office 201" - so version 1
+// refused rooms "Office" as not there while listing it. The name alone is the
+// room's own Name parameter. The number is tried first, as before; then the name
+// alone or Revit's "Office 201". Several rooms of one name are all started from.
+//
 // AN ElementId IS COMPARED WITH ==, NEVER READ AS A NUMBER.
 
 var created = new List<ElementId>();
@@ -201,6 +207,20 @@ if (refused == null)
             return p == null || p.AsElementId() == viewPhase;
         };
 
+        // The name without its number (version 2). Where the parameter does not
+        // answer, Revit's own Name - which has the number in it.
+        Func<Room, string> nameOf = r =>
+        {
+            string alone = null;
+            try
+            {
+                var nameParameter = r.get_Parameter(BuiltInParameter.ROOM_NAME);
+                if (nameParameter != null) alone = nameParameter.AsString();
+            }
+            catch (Exception) { alone = null; }
+            return alone ?? r.Name ?? "";
+        };
+
         var placed = new List<Room>();
         foreach (var element in new FilteredElementCollector(doc).OfCategory(BuiltInCategory.OST_Rooms)
                      .WhereElementIsNotElementType())
@@ -220,7 +240,8 @@ if (refused == null)
                 var hits = placed.Where(r => string.Equals((r.Number ?? "").Trim(), word, StringComparison.OrdinalIgnoreCase))
                     .ToList();
                 if (hits.Count == 0)
-                    hits = placed.Where(r => string.Equals((r.Name ?? "").Trim(), word, StringComparison.OrdinalIgnoreCase))
+                    hits = placed.Where(r => string.Equals(nameOf(r).Trim(), word, StringComparison.OrdinalIgnoreCase)
+                            || string.Equals((r.Name ?? "").Trim(), word, StringComparison.OrdinalIgnoreCase))
                         .ToList();
                 if (hits.Count == 0) missing.Add("\"" + word + "\"");
                 foreach (var hit in hits) if (!chosen.Contains(hit)) chosen.Add(hit);
@@ -229,7 +250,7 @@ if (refused == null)
                 refused = "No placed room on level \"" + level.Name + "\" is numbered or named " + string.Join(", ", missing)
                     + ". NOTHING WAS DRAWN. Rooms there: "
                     + (placed.Count == 0 ? "none."
-                        : string.Join(", ", placed.Take(40).Select(r => (r.Number ?? "") + " \"" + (r.Name ?? "") + "\""))
+                        : string.Join(", ", placed.Take(40).Select(r => (r.Number ?? "") + " \"" + nameOf(r) + "\""))
                           + (placed.Count > 40 ? " and " + (placed.Count - 40) + " more." : "."));
         }
         if (refused == null && chosen.Count == 0)
@@ -239,7 +260,7 @@ if (refused == null)
             {
                 var p = ((LocationPoint)r.Location).Point;
                 starts.Add(new XYZ(p.X, p.Y, z));
-                startWords.Add("room " + (r.Number ?? "") + " \"" + (r.Name ?? "") + "\"");
+                startWords.Add("room " + (r.Number ?? "") + " \"" + nameOf(r) + "\"");
             }
     }
 

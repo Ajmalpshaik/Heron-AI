@@ -306,9 +306,11 @@ def ceiling_height():
           "%s: a ceiling with no height is not measured at its level, here or in a link" % slug)
     check("normal for an in-place ceiling" in code,
           "%s: and that is said as a normal thing, apart from one Revit refused" % slug)
-    check("var touchesOnly = covered < 0.5;" in code
+    # Version 5 (row 5b-2361) moved this from the figures to the ceiling itself.
+    # The rule is run, not read, in test_reports_say_what_is_so.py.
+    check("if (onlyTouches(covered, overlap, areaOf(box.Min, box.Max)))" in code
           and "mainHeight[element.Id] = undersideOf[best] - roomFloor;" in code,
-          "%s: a room the ceiling only touches takes no other room's figures" % slug)
+          "%s: a room the ceiling only touches is not given it" % slug)
 
 
 def location_data():

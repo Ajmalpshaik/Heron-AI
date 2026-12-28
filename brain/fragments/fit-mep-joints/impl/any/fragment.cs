@@ -3,6 +3,10 @@
 // `notMepCurve`, `noOpenEnd`, `gaps`, `refused`, `tapNotes`, `newPieces` and
 // `findings` behind.
 //
+// VERSION 7 (2026-12-28, row 5b-2328): the words of a failed joint tell a
+// Routing Preferences rule set to None from one whose family is gone. Version 6
+// called both "a part not loaded". Nothing else moved.
+//
 // VERSION 6 (2026-12-28, row 5b-2950): where the main's type has a tee and no
 // takeoff, and Revit has refused the tap, the main is cut and the tee is built
 // there. So is one where two runs are joined straight to each other with no
@@ -507,9 +511,18 @@ Func<Connector, Connector, string, string> partCause = (end, other, kind) =>
         {
             var parts = new List<string>();
             var dead = new List<string>();
+            var noneSet = new List<string>();
             for (var r = 0; r < rules; r++)
             {
-                var symbol = doc.GetElement(manager.GetRule(group, r).MEPPartId) as FamilySymbol;
+                // SET TO NONE (version 7): no part was chosen, so none is gone.
+                var partId = manager.GetRule(group, r).MEPPartId;
+                if (partId == null || partId == ElementId.InvalidElementId)
+                {
+                    parts.Add("rule " + r + " None - no part is set");
+                    noneSet.Add("rule " + r);
+                    continue;
+                }
+                var symbol = doc.GetElement(partId) as FamilySymbol;
                 if (symbol == null)
                 {
                     parts.Add("rule " + r + " <a part not loaded>");
@@ -533,6 +546,10 @@ Func<Connector, Connector, string, string> partCause = (end, other, kind) =>
                     ? " - " + string.Join("; ", dead.ToArray()) + ". Revit cannot insert such a part; if it "
                       + "chose that rule for this size, that is why. Put a part with connectors in that row "
                       + "(SET_ROUTING_PREFERENCE), or add them to the family"
+                    : "")
+                + (noneSet.Count > 0
+                    ? " - " + string.Join(", ", noneSet.ToArray()) + " set to None: at those sizes Revit inserts "
+                      + "nothing; if this size is one of them, that is why. Choose a part there (SET_ROUTING_PREFERENCE)"
                     : "");
         }
         causeRead[key] = said;

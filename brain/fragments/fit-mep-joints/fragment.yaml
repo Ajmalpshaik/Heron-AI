@@ -9,9 +9,15 @@ semantic-identity: "put the fitting every joint in these runs calls for, all in 
 kind: action
 domain: revit.mep
 capability: FIT_MEP_JOINTS
-version: 6
+version: 7
 source: OFFICIAL
 risk: MODIFY
+
+# VERSION 7 (2026-12-28) - A RULE SET TO NONE IS NOT A FAMILY THAT IS GONE, and
+# back to DRAFT. FRAGMENT-ISSUES row 5b-2328, issue #2116. A failed joint names
+# the type's routing rules, and a rule somebody set to None was "a part not
+# loaded". It says None now, and that Revit inserts nothing at those sizes. Only
+# the words of a failure changed: what is fitted, and when, is version 6's.
 
 # VERSION 6 (2026-12-28) - A TEE ON A MAIN THAT IS DRAWN ALREADY. Row 5b-2950.
 # On Revit 2024 a drainage pipe type with a tee and no takeoff in its Junctions
@@ -234,7 +240,8 @@ proof-held: >
   main as branches of it, and names fewer gaps, so its C# moved. Every other
   joint is made by the same lines as before. It is DRAFT until NEEDS-CHECKING
   Group VS is run in Revit - FRAGMENT-ISSUES rows 5b-2950, 5b-2959 to 5b-2961
-  and 5b-2964 (D-30).
+  and 5b-2964 (D-30). Version 7 changed the words of a failed joint alone: row
+  5b-2328, Group VA.
 
 proof:
   date: '2026-12-21'

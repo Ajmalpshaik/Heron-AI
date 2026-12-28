@@ -30,7 +30,12 @@ capability: COPY_ROUTING_PREFERENCES
 # copied onto, and `summary` is what was looked at, never a change. The source may be
 # given as "Family: Type" too, and `findings` names the source used with its family
 # and what it had: four families can each have a "Default", some with no rules.
-version: 4
+#
+# VERSION 5 (2026-12-28) - A RULE SET TO NONE IS NAMED AS ONE in `skipped`, not as
+# a family to load. FRAGMENT-ISSUES row 5b-2328, issue #2116. What is copied is
+# version 4's: a None rule holds no part, so it was never carried. Still DRAFT,
+# not run in Revit.
+version: 5
 source: OFFICIAL
 risk: MODIFY
 
@@ -130,9 +135,9 @@ contract:
       role: accounting
       type: string
     - name: skipped
-      # Source rules NOT copied, named with why - an unloaded family, a part
-      # the target cannot resolve. The evidence it looked, never a rule it
-      # wrote (D-52).
+      # Source rules NOT copied, named with why - an unloaded family, a rule set
+      # to None (version 5), a part the target cannot resolve. The evidence it
+      # looked, never a rule it wrote (D-52).
       role: accounting
       type: IList<string>
     - name: notRoutable

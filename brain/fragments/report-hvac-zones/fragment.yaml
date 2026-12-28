@@ -39,10 +39,14 @@ semantic-identity: "every HVAC zone - the spaces in it, its outdoor air option a
 # list of spaces (GenericZone) are read beside the older zones. They are in
 # another category, so version 2 read none of them. 2020 to 2025 read as version
 # 2. DRAFT until it is run.
+#
+# VERSION 4 (2026-12-28) - THE NUMBER ONCE. FRAGMENT-ISSUES row 5b-2330, issue
+# #2118: Revit's name for a space has its number in it, so a zone's spaces were
+# listed as "1 Office 1". They are "1 Office". Still DRAFT, not run in Revit.
 kind: action
 domain: revit.mep
 capability: REPORT_HVAC_ZONES
-version: 3
+version: 4
 source: OFFICIAL
 risk: READ
 

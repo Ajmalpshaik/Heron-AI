@@ -1,6 +1,6 @@
 // NOT STANDALONE. Assumes `doc` and `elements` are in scope; leaves `findings`,
-// `summary`, `typesReported`, `emptyGroups`, `missingFamilies` and
-// `notRoutable` behind.
+// `summary`, `typesReported`, `emptyGroups`, `missingFamilies`, `noneRules`
+// and `notRoutable` behind.
 //
 // READ ONLY. Opens no transaction and needs none.
 //
@@ -31,6 +31,14 @@
 // nothing selected every pipe type and duct type in the model is read, and the
 // first finding says so.
 //
+// VERSION 4 (2026-12-28, row 5b-2328, issue #2116): A RULE SET TO NONE IS NOT A
+// MISSING FAMILY. The dialog lets a rule be None, and Revit hands that over as an
+// invalid part id - "no MEPPart will be allowed when the conditions satisfy the
+// criteria in this rule", in its own API notes. Looked up, that found nothing and
+// was reported as a family to load, and the rule's sizes as covered. Such a rule
+// reads "None - no part is set", is listed in `noneRules`, and its sizes are not
+// counted as covered. A rule Revit will not give is said, not passed over.
+//
 // SIZES ARE INTERNAL FEET, MULTIPLIED BY 304.8. Plain arithmetic at the edge,
 // never a units API - that is the call that breaks at Revit 2021.
 
@@ -45,6 +53,8 @@ var summaryRows = new List<string>();
 var typesReported = 0;
 var emptyGroups = new List<string>();
 var missingFamilies = new List<string>();
+// VERSION 4 (row 5b-2328) - see the header.
+var noneRules = new List<string>();
 var notRoutable = new List<string>();
 
 // The groups worth reporting. Undefined is Revit's own placeholder.
@@ -153,6 +163,7 @@ foreach (var type in typesToReport)
         var sawSize = false;
         var coversEverySize = false;
         var windowsMm = new List<double[]>();
+        var noneHere = 0;
 
         findings.Add(string.Format("    {0,-22} {1} rule(s):", groupName, ruleCount));
 
@@ -161,12 +172,26 @@ foreach (var type in typesToReport)
             RoutingPreferenceRule rule = null;
             try { rule = manager.GetRule(group, i); }
             catch (Exception) { rule = null; }
-            if (rule == null) continue;
+            if (rule == null)
+            {
+                findings.Add(string.Format("        rule {0}: could NOT be read - Revit would not give it, so the "
+                    + "sizes below may leave it out", i));
+                groupParts.Add(string.Format("{0}=<rule {1} not read>", groupName, i));
+                continue;
+            }
 
-            // The family the rule points at. Missing means UNLOADED, not broken.
-            var part = doc.GetElement(rule.MEPPartId);
+            // NONE, which is a choice made in the dialog (version 4), and then the
+            // family the rule points at. Missing means UNLOADED, not broken.
+            var isNone = rule.MEPPartId == null || rule.MEPPartId == ElementId.InvalidElementId;
+            var part = isNone ? null : doc.GetElement(rule.MEPPartId);
             string partName;
-            if (part == null)
+            if (isNone)
+            {
+                partName = "None - no part is set";
+                noneHere++;
+                noneRules.Add(string.Format("'{0}' / {1} rule {2}", type.Name, groupName, i));
+            }
+            else if (part == null)
             {
                 partName = "<FAMILY NOT LOADED - the rule is fine, the family is gone>";
                 missingFamilies.Add(string.Format("'{0}' / {1} rule {2} points at a family that is "
@@ -197,12 +222,14 @@ foreach (var type in typesToReport)
                     if (lowIsAll && highIsAll)
                     {
                         windows.Add("All");
-                        coversEverySize = true;
+                        if (!isNone) coversEverySize = true;
                         continue;
                     }
                     if (lowIsAll) windows.Add(string.Format("up to {0:0.#} mm", maxMm));
                     else if (highIsAll) windows.Add(string.Format("{0:0.#} mm and up", minMm));
                     else windows.Add(string.Format("{0:0.#} to {1:0.#} mm", minMm, maxMm));
+                    // The sizes of a None rule get no part, so none is covered by it.
+                    if (isNone) continue;
                     windowsMm.Add(new[] { minMm, maxMm });
 
                     if (minMm < lowestMm) lowestMm = minMm;
@@ -211,7 +238,7 @@ foreach (var type in typesToReport)
                 }
             }
             catch (Exception) { }
-            if (windows.Count == 0) coversEverySize = true;
+            if (windows.Count == 0 && !isNone) coversEverySize = true;
             var window = windows.Count == 0 ? "any size" : string.Join(" + ", windows.ToArray());
 
             // THE POSITION IS SET_ROUTING_PREFERENCE'S ruleIndex (version 2):
@@ -221,6 +248,8 @@ foreach (var type in typesToReport)
         }
 
         if (ruleCount == 0) groupParts.Add(string.Format("{0}=NONE", groupName));
+        if (noneHere == ruleCount)
+            findings.Add(string.Format("        no rule here sets a part, so this type places no {0} at all", groupName));
 
         // A side at All's own reaches every size that way - nothing is left
         // outside on that side, so only the side that stops is named.
@@ -249,9 +278,10 @@ foreach (var type in typesToReport)
             {
                 if (windowsMm[w][0] > reach + 0.5)
                 {
-                    findings.Add(string.Format("        GAP: no {0} rule covers {1:0.#} to {2:0.#} mm - "
+                    findings.Add(string.Format("        GAP: no {0} rule {3}covers {1:0.#} to {2:0.#} mm - "
                         + "a size between gets no part. Fine where no pipe or duct comes in those "
-                        + "sizes; check the segment's size list", groupName, reach, windowsMm[w][0]));
+                        + "sizes; check the segment's size list", groupName, reach, windowsMm[w][0],
+                        noneHere > 0 ? "that sets a part " : ""));
                 }
                 if (windowsMm[w][1] > reach) reach = windowsMm[w][1];
             }
@@ -276,9 +306,17 @@ if (missingFamilies.Count > 0)
         + "are fine - load the families", missingFamilies.Count));
 }
 
+// VERSION 4 (row 5b-2328): beside the missing families, and not one of them.
+if (noneRules.Count > 0)
+{
+    findings.Add(string.Format("{0} rule(s) are set to None: no part is set, so Revit inserts nothing at their "
+        + "sizes. No family is missing - choose a part in the type's Routing Preferences if one is wanted",
+        noneRules.Count));
+}
+
 summary = string.Join("  ||  ", summaryRows.ToArray());
 
 findings.Insert(0, string.Format("{0} pipe/duct type(s) reported{4}; {1} empty group(s), {2} rule(s) "
-    + "with a missing family, {3} thing(s) handed in that have no routing preferences",
+    + "with a missing family, {5} rule(s) set to None, {3} thing(s) handed in that have no routing preferences",
     typesReported, emptyGroups.Count, missingFamilies.Count, notRoutable.Count,
-    readAll ? " - nothing was handed in, so every pipe and duct type in the model was read" : ""));
+    readAll ? " - nothing was handed in, so every pipe and duct type in the model was read" : "", noneRules.Count));

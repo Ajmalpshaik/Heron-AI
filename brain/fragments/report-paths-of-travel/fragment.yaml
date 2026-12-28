@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-RM-028
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -33,10 +33,16 @@ semantic-identity: "how far the egress route is - the path of travel lines in a 
 # compliant or not - that is the engineer's or the authority's decision.
 #
 # READ ONLY - opens no transaction and needs none.
+#
+# VERSION 2 (2026-12-28) - A ROOM IS FOUND BY ITS NAME, and back to DRAFT.
+# FRAGMENT-ISSUES row 5b-2329, issue #2117. Revit's own name for a room holds its
+# number too - "Office 201" - so `room` "Office" found nothing, and every row said
+# room 201 "Office 201". The name alone is read from the room's Name parameter.
+# The number, the name alone or "Office 201" each find it now.
 kind: action
 domain: revit.rooms
 capability: REPORT_PATHS_OF_TRAVEL
-version: 1
+version: 2
 source: OFFICIAL
 risk: READ
 
@@ -88,6 +94,12 @@ contract:
       type: string
     - name: findings
       type: IList<string>
+
+proof-held: >
+  the proof below is version 1's and is kept as the record. Version 2 reads a
+  room's name without its number, so its C# moved. It is DRAFT until version 1's
+  cases and a room asked for by name are run in Revit on version 2 -
+  FRAGMENT-ISSUES row 5b-2329, NEEDS-CHECKING Group VA (D-30).
 
 proof:
   date: '2026-11-16'

@@ -64,6 +64,47 @@ negative:
       no finding that the ceiling lies over both, and heights and coverage are
       the first room's, whichever room is asked last
 
+  # VERSION 6 (2026-12-28, row 5b-2361). On version 5, Revit 2024, the first two
+  # answered with noCeiling and findings EMPTY. Version 6 was run there over a whole
+  # project: one line named its 19 rooms with no ceiling, another the 15 with no
+  # extent - Group VA, VA2. The second case and more than twenty rooms: NOT RUN.
+  - given: (version 6) two rooms with no ceiling anywhere near them
+    expect: >
+      both in noCeiling, and ONE finding, "NO CEILING of its own in this model
+      for 2 room(s) or space(s)", naming both with their ids
+  - given: >
+      (version 6) two rooms side by side, a ceiling at 2700 mm over the first
+      drawn 10 mm past the wall, and the second's Upper Limit at 2500 mm
+    expect: >
+      the second in noCeiling, not in limitBelowCeiling, and named by that one
+      line - the ceiling at its edge is above its limit, so nothing else names it
+  - given: (version 6) more than twenty rooms with no ceiling
+    expect: one line still, with twenty named and the rest counted
+
+  # VERSION 5 (2026-12-28, row 5b-2361). The first and the third were run on
+  # Revit 2024 on 2026-12-28 and answered as written - Group VA has the run.
+  - given: >
+      (version 5) two rooms side by side, 5000 mm wide each, and one ceiling at
+      2700 mm over the first, drawn 10 mm past the wall into the second
+    expect: >
+      mainHeight 2700 for the first alone. The second in noCeiling, with a
+      finding that names it, says NO CEILING of its own and gives the ceiling's
+      id as one that only touches its edge. Version 4 gave it 2700 mm
+  - given: >
+      (version 5) the same two rooms, the second with its Upper Limit below
+      2700 mm
+    expect: >
+      the second in noCeiling and NOT in limitBelowCeiling - never told to raise
+      its limit to reach the first room's ceiling
+  - given: (version 5) the same two rooms, the ceiling drawn 100 mm past the wall
+    expect: >
+      both measured at 2700 mm as version 4 did, and a finding that the second
+      room's ceiling covers only 2% of it and may be the room beside's
+  - given: (version 5) a 1000 x 1000 mm canopy in the middle of a 50 x 40 m hall
+    expect: >
+      the canopy's height for the hall, as version 4 gave it - it covers under
+      0.5% of the hall and lies wholly over it, so it is not a neighbour's
+
   # VERSION 4 (2026-12-26, row 5b-2342). NOT RUN in Revit.
   - given: (version 4) an unplaced room among the rooms asked about
     expect: >
@@ -86,18 +127,20 @@ negative:
       a room whose upper limit IS above its ceiling, and a second room in the
       same plan with no ceiling anywhere over it - a shaft
     expect: >
-      limitBelowCeiling and findings EMPTY: the first room is measured, the
-      shaft is in noCeiling alone. The new sentence is said only of a room
-      with a ceiling over it above its limit
+      limitBelowCeiling EMPTY: the first room is measured, the shaft is in
+      noCeiling, and the only finding says it has NO CEILING of its own (from
+      version 6; nothing was said before). The sentence about the limit is said
+      only of a room with a ceiling over it above its limit
 
   # Row 5b-1128, added 2026-11-11 with version 3. NOT RUN - Group NK, NK1.
   - given: >
       a room with NO ceiling in its own storey and its limits left at the
       default, directly under a ceiling drawn on Level 2 - the storey above's
     expect: >
-      its id in noCeiling ALONE - not in limitBelowCeiling, and no finding.
-      Level 2 is above the room's limit, so that ceiling is another storey's,
-      and the room must never be told to raise its limit to reach it
+      its id in noCeiling and not in limitBelowCeiling, and the only finding says
+      NO CEILING of its own (from version 6; none before). Level 2 is above the
+      room's limit, so that ceiling is another storey's, and the room must never
+      be told to raise its limit to reach it
 
   - given: a room directly above another room that has its own ceiling
     expect: >
@@ -106,8 +149,9 @@ negative:
 
   - given: a room with genuinely NO ceiling - a double-height space, a shaft
     expect: >
-      its id in `noCeiling` and no entry in mainHeight. "No ceiling" is a real
-      answer and must be distinguishable from a room the fragment failed on
+      its id in `noCeiling`, no entry in mainHeight, and a finding that names it.
+      "No ceiling" is a real answer and must be distinguishable from a room the
+      fragment failed on
 
   - given: >
       a ROTATED room whose ceiling is the same shape and rotation

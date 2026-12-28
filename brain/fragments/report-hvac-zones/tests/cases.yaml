@@ -36,6 +36,10 @@ positive:
       names both spaces. Version 2 did not list it. Write down whether an older
       zone in the same model is listed once or twice - once is right
 
+  # Row 5b-2330, added 2026-12-28. NOT RUN - NEEDS-CHECKING Group VA, VA17.
+  - given: VERSION 4 - a zone holding a space numbered 1 and named Office
+    expect: the space listed as "1 Office". Version 3 listed it as "1 Office 1"
+
 negative:
   - given: >
       VERSION 3 - an electrical load area selected on Revit 2026 or 2027
