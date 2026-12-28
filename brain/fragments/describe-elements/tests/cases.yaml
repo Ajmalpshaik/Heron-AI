@@ -20,6 +20,11 @@ positive:
   - given: VERSION 2. The 30 mixed elements above, on both versions
     expect: the same 30 lines, letter for letter - only a view's line is longer
 
+  - given: VERSION 3 (row 5b-3141). The pipe types, handed over from SELECT_TYPES. NOT RUN
+    expect: >
+      each line "<category> | type <family> : <type> | id <n>", as the Type Selector
+      shows them, and `noType` empty. Version 2 read "(no type)" for every one
+
 negative:
   - given: >
       an element whose INSTANCE name was changed to something unlike its type

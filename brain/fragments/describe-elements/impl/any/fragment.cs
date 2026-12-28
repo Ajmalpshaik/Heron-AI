@@ -44,6 +44,17 @@ foreach (var element in elements)
 
     var category = element.Category != null ? element.Category.Name : "(no category)";
 
+    // VERSION 3 (row 5b-3141): a type is named as one. It has no type of its own,
+    // so forty types read "(no type)" and could not be told apart.
+    var itself = element as ElementType;
+    if (itself != null)
+    {
+        described[element.Id] = string.Format("{0} | type {1} : {2} | id {3}",
+                                              category, itself.FamilyName, itself.Name,
+                                              element.Id.ToString());
+        continue;
+    }
+
     var typeId = element.GetTypeId();
     if (typeId == null || typeId == ElementId.InvalidElementId)
     {

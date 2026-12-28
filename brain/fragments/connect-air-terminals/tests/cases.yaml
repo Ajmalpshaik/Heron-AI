@@ -8,6 +8,18 @@ positive:
   - given: TRACE_CONNECTIVITY run over the branch afterwards
     expect: one system, not thirteen loose pieces
 
+  # VERSION 8 (row 5b-3133). NOT RUN. Each FAILS on version 7.
+  - given: >
+      two floor drains 1500 mm to one side of a sanitary main falling 1 in 100 below
+      them, slope "1%"
+    expect: >
+      branched 2, connected 2; each arm 15 mm higher at its riser than on the main, the
+      finding saying so; then FIT_MEP_JOINTS with toleranceMm 5 fits both at once
+  - given: the same two drains again, already joined
+    expect: >
+      NOTHING CHANGED, and "0 of 2 sprinkler or fixture head(s) ... 2 already connected" -
+      no line about a duct
+
   # VERSION 7 (row 5b-2956). NOT RUN. The first FAILS on version 6.
   - given: a floor drain above a sanitary main falling 1 in 100; then a sprinkler under a sprinkler main
     expect: >
@@ -59,10 +71,13 @@ positive:
       three ceiling diffusers under a supply duct AND two sprinklers under a wet
       main, all selected together, ducts named "Ducts, Pipes"
     expect: >
-      connected 3 (the taps, into the DUCT only) and branched 2 (into the PIPE
-      only) - no terminal taps a pipe, no head branches to a duct
+      connected 5 (version 8: 3 taps, into the DUCT only, and the 2 heads) and
+      branched 2 (into the PIPE only) - no terminal taps a pipe, no head branches to a duct
 
 negative:
+  # VERSION 8 (row 5b-3133). NOT RUN.
+  - given: a pendent sprinkler under a wet main, slope "1%"
+    expect: branched 0, refused - a pipe of that system is not laid to a fall - and no pipe drawn
   # VERSION 5 (row 5b-2305). FAILS on version 4, which said "tapped into ...
   # 742 mm away" with nothing made.
   - given: >

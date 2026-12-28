@@ -194,7 +194,7 @@ purpose: |
   2. A glazed block: a curtain system instead - its upright faces, "top" for
      a glazed roof, "sloped" for a folded block's tilted faces, face numbers
      from its reply, or "all but top and underside".
-     -> CREATE_CURTAIN_SYSTEM (PROVEN) with a curtain system type, through
+     -> CREATE_CURTAIN_SYSTEM (DRAFT) with a curtain system type, through
         revit_change. Or the modeller uses Revit's own Curtain System by Face
         on those faces.
      * A face that already carries a curtain system is refused, never glazed

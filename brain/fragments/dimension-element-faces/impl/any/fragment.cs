@@ -89,6 +89,11 @@
 // down, a floor's way, it ran into the view of every plan, so a duct, a pipe or a
 // cable tray was refused there. Walls, floors and roofs are as version 3, and so
 // is a run that goes into the view.
+//
+// VERSION 5 (2026-12-28, row 5b-3135) - OUTSIDE IS ASKED AT NINE POINTS. A partition
+// meeting the wall at its middle hid the rooms, and the string was drawn inside. A
+// side no room could tell is named in `findings`. An overall over two references is
+// not drawn twice, and a wall measured to its own ends at a corner is said.
 
 const double MmPerFoot = 304.8;
 var created = new List<ElementId>();
@@ -97,6 +102,8 @@ var segmentsDisagree = new List<ElementId>();
 var noOpeningFaces = new List<ElementId>();
 var notAWall = new List<ElementId>();
 var sideUsed = new List<string>();
+var sideGuessed = new List<ElementId>();    // version 5
+var atACorner = new List<ElementId>();      // version 5: strung along, and another wall is joined to an end
 var lines = new List<string>();
 var findings = new List<string>();
 string refusal = null;
@@ -285,16 +292,27 @@ Func<Wall, Line, KeyValuePair<XYZ, string>> wallSide = (wall, run) =>
     if (sideMode == "left") across = across.Negate();
     if (sideMode == "outside" || sideMode == "inside")
     {
-        // A point clear of each face, 300 mm above the wall's base, at the
-        // middle of its run - a WHOLE width plus 300 mm from the location
-        // line, because that line can be a face or a core edge, and half a
-        // width from a finish face lands a probe inside a thick wall.
+        // A point clear of each face, 300 mm above the wall's base - a WHOLE
+        // width plus 300 mm from the location line, because that line can be a
+        // face or a core edge, and half a width from a finish face lands a
+        // probe inside a thick wall. NINE POINTS ALONG THE RUN (version 5): at
+        // the middle alone, a partition meeting the wall there hid the rooms.
         XYZ middle = run.Evaluate(0.5, true);
         double clear = wall.Width + 300 / MmPerFoot;
         XYZ probeRight = middle + across * clear + XYZ.BasisZ * (300 / MmPerFoot);
         XYZ probeLeft = middle - across * clear + XYZ.BasisZ * (300 / MmPerFoot);
-        bool roomRight = inARoom(probeRight);
-        bool roomLeft = inARoom(probeLeft);
+        const int places = 9;
+        int onRight = 0, onLeft = 0;
+        for (int place = 1; place <= places; place++)
+        {
+            XYZ along = run.Evaluate(place / (places + 1.0), true) - middle;
+            if (inARoom(probeRight + along)) onRight++;
+            if (inARoom(probeLeft + along)) onLeft++;
+        }
+        // A side has the rooms when it has them at twice as many points as the
+        // other; an inside wall with a partition on one side has both.
+        bool roomRight = onRight > 0 && onRight * 2 > onLeft;
+        bool roomLeft = onLeft > 0 && onLeft * 2 > onRight;
 
         int outwardIsRight = 0;
         string how;
@@ -303,7 +321,10 @@ Func<Wall, Line, KeyValuePair<XYZ, string>> wallSide = (wall, run) =>
         if (roomRight != roomLeft)
         {
             outwardIsRight = roomRight ? -1 : 1;
-            how = "a room on one side only - outside is the side without it";
+            how = Math.Min(onRight, onLeft) == 0
+                ? "a room on one side only - outside is the side without it"
+                : "a room at " + Math.Max(onRight, onLeft) + " of " + places + " points along one side and at "
+                    + Math.Min(onRight, onLeft) + " along the other - outside is the side with fewer";
         }
         else if (exteriorByType)
         {
@@ -335,6 +356,9 @@ Func<Wall, Line, KeyValuePair<XYZ, string>> wallSide = (wall, run) =>
                 how = "nothing else told the sides apart - outside is its exterior face";
             }
         }
+
+        // Version 5: no room told the sides apart, so the side is a guess.
+        if (roomRight == roomLeft) sideGuessed.Add(wall.Id);
 
         bool wantRight = sideMode == "outside" ? outwardIsRight > 0 : outwardIsRight < 0;
         if (!wantRight) across = across.Negate();
@@ -550,13 +574,33 @@ if (refusal == null)
         }
         created.Add(dimension.Id);
         if (sideLine != null) sideUsed.Add(sideLine);
+        if (wallRun != null && curtain == null)
+        {
+            var ends = element.Location as LocationCurve;
+            var joinedAtAnEnd = false;
+            for (int end = 0; end < 2 && !joinedAtAnEnd; end++)
+            {
+                try
+                {
+                    var there = ends.get_ElementsAtJoin(end);
+                    if (there != null) foreach (Element other in there) if (other is Wall && other.Id != element.Id) joinedAtAnEnd = true;
+                }
+                catch (Exception) { }
+            }
+            if (joinedAtAnEnd) atACorner.Add(element.Id);
+        }
 
         // THE OVERALL (version 2), twice the offset out, first face to last.
         Dimension overall = null;
         string overallNote = "";
         if (withOverall)
         {
-            if (Math.Abs(offset) < 1e-9)
+            if (kept.Count == 2)
+            {
+                // Version 5: the same two faces again, the same number twice.
+                overallNote = "; no overall - with two references the string is the overall";
+            }
+            else if (Math.Abs(offset) < 1e-9)
             {
                 overallNote = "; no overall - at offset 0 it would sit on top of the running string";
             }
@@ -623,6 +667,14 @@ if (refusal == null)
         + (segmentsDisagree.Count > 0 ? "; " + segmentsDisagree.Count + " whose segments do not add up" : "")
         + (notShown.Count > 0 ? "; " + notShown.Count + " not shown in this view, the ids are in notShown" : "")
         + ".");
+    if (sideGuessed.Count > 0)
+        findings.Add("NO ROOM TOLD THE SIDES APART for wall(s) " + string.Join(", ", sideGuessed.Distinct()) + " - a room was asked "
+            + "for at nine points along each side - so \"" + sideMode + "\" is a guess there; sideUsed says from what. Look at the "
+            + "view, and say left or right where it is wrong.");
+    if (atACorner.Count > 0)
+        findings.Add("Wall(s) " + string.Join(", ", atACorner.Distinct()) + " meet another wall at an end, and each string runs "
+            + "between the wall's OWN end faces: at a corner one wall goes through to the outside and the other stops at its "
+            + "face. So a length here can be a wall thickness less than the outside of the building.");
     if (shownNotTold.Count > 0)
         findings.Add("It could NOT BE TOLD whether \"" + view.Name + "\" shows " + string.Join(", ", shownNotTold.Distinct())
             + " - shown as parts, or Revit would not list what the view shows. Look at the view: where the view does not "

@@ -105,11 +105,15 @@ purpose: |
      -> FIND_CLASHES (DRAFT) again on the moved stretch, before it is kept
         as the fix.
   5. Check the run is one again, end to end.
-     -> TRACE_CONNECTIVITY (PROVEN) from the run: it reaches both far ends,
+     -> TRACE_CONNECTIVITY (DRAFT) from the run: it reaches both far ends,
         with no new open end.
   6. Look at it.
      -> revit_view_image of the run, in a section or 3D view, and LOOK:
         legs not twisted, elbows in, the run clear of the obstruction.
+     * With no section along the run, and the modeller's yes to a new view:
+       CREATE_SECTION_VIEW (DRAFT) on the run, with `look` along - the rise
+       and both legs across the paper. Left out, it cuts across the run,
+       which shows the duct end on and not the rise.
 
   STAGE 4 - REPORT
   7. Say what was done, in Revit words.
@@ -160,6 +164,14 @@ needs:
   - MEASURE_DISTANCE
   - OFFSET_MEP_SECTION
   - TRACE_CONNECTIVITY
+  # Only when no section shows the run - step 6 (row 5b-3148). Held back
+  # below, so routing is as it was.
+  - CREATE_SECTION_VIEW
+
+# Needs above that a request never offers this method through - a tool a step
+# uses along the way (heron_skill.methods_for). Still served with its status.
+not-offered-by:
+  - CREATE_SECTION_VIEW
 
 preconditions:
   - the run is ONE straight duct, pipe, cable tray or conduit, with nothing tapped into the stretch that moves

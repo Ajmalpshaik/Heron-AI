@@ -9,9 +9,13 @@ semantic-identity: "export this view to STEP, STL, OBJ, SAT, DGN, DWF or DWFx"
 kind: action
 domain: revit.export
 capability: EXPORT_VIEWS_TO_CAD_FORMAT
-version: 1
+version: 2
 source: OFFICIAL
 risk: PUBLISH
+
+# VERSION 2 (2026-12-28, row 5b-3144): the optional `fileNaming` names a sheet's own
+# file, as in EXPORT_VIEWS_TO_DWG, where the owner's words are. Left out, "number -
+# name", as version 1. NOT RUN.
 
 # WHY IT EXISTS - a comment, not `purpose`, because `purpose` is searched.
 # 2026-12-22: "export this 3D view to STEP" reached EXPORT_VIEWS_TO_FBX, and
@@ -83,6 +87,15 @@ contract:
       source: request
       optional: true
       absent: "false"
+    # How a SHEET'S file is named: "number - name", "name - number",
+    # "name" or "number". Left out, "number - name"; one file with a fileName given
+    # has that name. ASK THE MODELLER ONCE, before sheets are exported, which one,
+    # "number - name" offered first, when they have not said.
+    - name: fileNaming
+      type: string
+      source: request
+      optional: true
+      absent: ""
   provides:
     - name: created
       # Each file, once it is on the disk and newer than what was there.

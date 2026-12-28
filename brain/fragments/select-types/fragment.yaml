@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-ELE-010
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,7 +9,12 @@ semantic-identity: "list the types in this project - wall, floor, ceiling, roof,
 kind: filter
 domain: revit.selection
 capability: SELECT_TYPES
-version: 1
+# VERSION 2 (2026-12-28, row 5b-3146): Text Notes answered found 0 in a project full
+# of text types, with no word on why. Revit gives a text, a dimension and a filled
+# region type no category of its own, so those are taken by what they are, for Text
+# Notes, Dimensions (and the spot kinds) and Detail Items; `findings` says so, and
+# says it when nothing fits. Every other type is found as before. NOT RUN.
+version: 2
 source: OFFICIAL
 risk: READ
 
@@ -98,6 +103,15 @@ contract:
     - name: found
       role: result
       type: int
+    - name: findings
+      # VERSION 2. Which kinds were taken without a category, and why nothing fits.
+      role: accounting
+      type: IList<string>
+
+proof-held: >
+  the proof below is version 1's and is kept as the record. Version 2 takes the
+  types Revit gives no category by what they are, so its C# moved. It is DRAFT
+  until Text Notes and Dimensions are listed in Revit (D-30, row 5b-3146).
 
 proof:
   date: '2026-09-19'

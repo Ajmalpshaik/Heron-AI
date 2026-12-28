@@ -1,4 +1,9 @@
 positive:
+  # VERSION 8 (D-164, row 5b-3130). NOT RUN in Revit.
+  - given: parameterName "Category", matchText "Walls", matchMode equals, no category named
+    expect: >
+      the walls, as many as Revit's own schedule of them holds, and `ambiguous` 0
+
   - given: >
       "Family and Type" contains "VCD" over the duct accessory category, in a
       model with 30 VCDs and 90 other accessories
@@ -115,7 +120,8 @@ negative:
   - given: >
       parameterName "Interior Type" over Walls with includeTypeParameters
       true, on a model with a curtain wall whose type shows Interior Type
-      twice (under Vertical and Horizontal Mullions) - or any name a shared
+      twice (under Vertical and Horizontal Mullions) and holds two DIFFERENT
+      mullions there (the same one twice is one value, D-164) - or any name a shared
       or project parameter repeats beside a built-in one
     expect: >
       that wall counted in `ambiguous` and named in findings as carrying two

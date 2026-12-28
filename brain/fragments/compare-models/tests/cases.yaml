@@ -1,4 +1,8 @@
 positive:
+  # VERSION 5 (D-164, row 5b-3130). NOT RUN in Revit.
+  - given: this model and a save-as copy of it, Walls, parameterNames "Category"
+    expect: changed 0 on Category and `ambiguous` empty - it is compared, no longer left out
+
   - given: this model and a save-as copy of it with three ducts deleted and one Mark edited
     expect: >
       3 removed, 0 added, 1 changed - and the changed row naming the Mark with

@@ -14,7 +14,11 @@ capability: EXPORT_PARAMETERS_TO_CSV
 # one parameter back twice. A name Properties really shows twice still leaves the
 # cell EMPTY; `findings` gives what each holds and the column name that reaches
 # one alone. Run on Revit 2024 the same day (Group VW).
-version: 5
+#
+# Version 6 (2026-12-28, FRAGMENT-ISSUES row 5b-3130, D-164): a Category column holds the
+# category. Two or more of one name that are all Revit's own and all read the same are
+# one value; every other name shown twice still leaves the cell EMPTY. Not tested in Revit.
+version: 6
 source: OFFICIAL
 risk: PUBLISH
 

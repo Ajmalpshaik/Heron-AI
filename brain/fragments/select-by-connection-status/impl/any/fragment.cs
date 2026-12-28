@@ -10,7 +10,8 @@
 //
 // A LOCAL CHECK, NOT A TRACE. It asks each element about its own connectors and
 // walks nothing. A run joined at every joint can still be a closed loop that
-// reaches no plant - FIND_SYSTEM_ISLANDS is what sees that.
+// reaches no plant - TRACE_CONNECTIVITY is what sees that. (Version 3: this and
+// the answer named the retired FIND_SYSTEM_ISLANDS until row 5b-3139.)
 //
 // AN ELEMENT WITH NO END CONNECTORS IS NEITHER OPEN NOR JOINED and is counted
 // separately. Putting it in either list would be an invention, and a large
@@ -164,7 +165,7 @@ if (withoutConnectors > 0 && withoutConnectors >= scanned / 2)
         + "category list is wrong rather than the model being unmodelled");
 
 findings.Add("This asked each element about itself and walked nothing. A run joined at every joint "
-    + "can still reach no plant at all - FIND_SYSTEM_ISLANDS is what sees that, and this cannot");
+    + "can still reach no plant at all - TRACE_CONNECTIVITY with `start` left out is what sees that, and this cannot");
 
 // THE SAME QUESTION IN EACH LINK. Counted, never selected - see the header.
 for (var i = 0; i < linkDocs.Count; i++)

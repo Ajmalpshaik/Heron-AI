@@ -9,9 +9,21 @@ semantic-identity: "tap these diffusers into the duct running past them, or pipe
 kind: action
 domain: revit.mep
 capability: CONNECT_AIR_TERMINALS
-version: 7
+version: 8
 source: OFFICIAL
 risk: MODIFY
+
+# VERSION 8 (2026-12-28, row 5b-3133) - THE ARMS DRAWN TO THE FALL, WHEN ASKED,
+# AND EACH KIND COUNTED BY ITSELF. Seen on Revit 2024: "slope the arms, holding
+# the end on the main" was read as anchorEnd=low and an arm fell back from its
+# drain. The optional `slope` ("1%", "1:100", as SET_MEP_SLOPE takes) now draws
+# each arm falling to the main and its riser to meet it. Sanitary, storm,
+# condensate and "other pipe" mains only: on a pressure main, a vent or a main
+# above the head it is refused by name, and for an air terminal it is said to do
+# nothing. Left out, the arms are level as before and the reply gives the whole
+# SET_MEP_SLOPE call. Sprinklers alone no longer read "0 terminal(s) joined to a
+# duct": `connected` counts them too. `elements` is what the next card takes and no
+# result, so a head already joined reads NOTHING CHANGED. Not tested in Revit.
 
 # VERSION 7 (2026-12-28, row 5b-2956) - A DRAIN'S ARMS ARE LEVEL, AND THE REPLY
 # SAYS SO. Floor drains were branched to a falling sanitary main and nothing
@@ -166,7 +178,15 @@ contract:
     - name: maxDistanceMm
       type: double
       source: request
+    # VERSION 8: the fall of a drain's arms, to the main - "1%", "1:100",
+    # "1 in 100" or "100". Left out, the arms are level.
+    - name: slope
+      type: string
+      source: request
+      optional: true
+      absent: ""
   provides:
+    # Everything this call joined: a terminal to its duct, a head to its branch.
     - name: connected
       role: result
       type: int
@@ -215,8 +235,9 @@ contract:
     - name: elements
       # VERSION 7: `runs` again, under the name FIT_MEP_JOINTS takes it by, so
       # the next call works on the pipes and not on the heads. What was handed
-      # in when no branch was drawn.
-      role: result
+      # in when no branch was drawn - so it is no result (version 8): a head
+      # already joined read KEPT on it with nothing made.
+      role: accounting
       type: IList<Element>
     - name: noMainNear
       # Heads with no straight pipe main within reach in the direction they

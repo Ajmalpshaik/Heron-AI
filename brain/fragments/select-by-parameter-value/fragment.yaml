@@ -43,7 +43,12 @@ capability: SELECT_BY_PARAMETER_VALUE
 # PARAMETER. By Middle Elevation no duct was matched or missed: Revit gives that
 # one parameter back twice, and every duct was in `ambiguous`. A name Properties
 # really shows twice still is. Run on Revit 2024 the same day (Group VW).
-version: 7
+#
+# Version 8 (2026-12-28, FRAGMENT-ISSUES row 5b-3130, D-164): Category is tested. Two or
+# more of one name that are all Revit's own and all read the same are one value; every
+# other name shown twice stays in `ambiguous`. A value that is no element of the model,
+# as a category is, is matched by Revit's own word for it. Not tested in Revit.
+version: 8
 source: OFFICIAL
 risk: READ
 

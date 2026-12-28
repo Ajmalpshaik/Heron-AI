@@ -23,7 +23,11 @@ capability: READ_ELEMENT_TABLE
 # `findings` how one alone is named as a column. The proof below is version 2's,
 # kept as the record; it no longer matches the C#. Run once on Revit 2024 the same
 # day (Group VW), which is no proof.
-version: 3
+#
+# Version 4 (2026-12-28, FRAGMENT-ISSUES row 5b-3130, D-164): a Category column holds
+# the category. Two or more of one name that are all Revit's own and all read the same
+# are shown as that one value; such a cell is still never editable. Not tested in Revit.
+version: 4
 source: OFFICIAL
 risk: READ
 

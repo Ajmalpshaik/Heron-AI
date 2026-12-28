@@ -9,7 +9,8 @@ positive:
 negative:
   - given: the same floor straight after, the same values
     expect: >
-      placed 0, skipped as already holding fabric - nothing doubled
+      REFUSED, `refused` naming the floor and that it already holds fabric - nothing
+      doubled. Version 1 read NOTHING CHANGED with `refused` blank (row 5b-3142)
   - given: the floor, fabricSheetType a name no sheet type has
     expect: >
       placed 0, refused naming the fabric sheet types loaded

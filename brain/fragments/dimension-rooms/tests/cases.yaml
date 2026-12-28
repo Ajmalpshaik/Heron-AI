@@ -28,7 +28,21 @@ positive:
       four dimensions each time, `noReference` and `findings` empty. Version 3
       made one of the four and said nothing of the other three
 
+  # VERSION 6 (row 5b-3136). NOT RUN in Revit; stand-ins in
+  # tests/test_open_ends_and_rooms_run.py.
+  - given: VERSION 6. A room with another room on its left, measureTo "inside", offsetMm 500, stringSide left out
+    expect: >
+      the string up the left side drawn INSIDE this room, 500 from its edge, the one
+      along the bottom outside as before, and a finding naming both rooms. Version 5
+      drew it through the neighbour
+
+  - given: VERSION 6. The same room, stringSide "outside"
+    expect: both strings outside, as version 5, and no such finding
+
 negative:
+  - given: VERSION 6. stringSide "middle"
+    expect: REFUSED, `problem` saying it is not inside or outside; nothing dimensioned
+
   # VERSION 5 (row 5b-3012). Run against stand-ins (tests/test_open_ends_and_rooms_run.py), and RAN on Revit 2024 (Group VV).
   - given: VERSION 5. Sixteen pipes and no room, by mistake
     expect: >

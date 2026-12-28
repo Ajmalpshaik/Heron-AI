@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-ELE-010
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,9 +9,15 @@ semantic-identity: "lay a curtain system of a named type on chosen faces of a pl
 kind: action
 domain: revit.elements
 capability: CREATE_CURTAIN_SYSTEM
-version: 2
+version: 3
 source: OFFICIAL
 risk: MODIFY
+
+# VERSION 3 (2026-12-28, row 5b-3134): a mass TYPE is no host. Seen on Revit 2024:
+# a type handed in (it carries the mass category and has faces to read) made a
+# curtain system with no grid, panel or body, and it was KEPT as "0 of 4 faces".
+# A type is refused by its name now, and a curtain system that reads back no
+# curtain grid fails the call, so it is rolled back. DRAFT until it is run again.
 
 # VERSION 2 (2026-11-24, row 5b-2020, issue #1344): faces chosen by kind -
 # now underside and sloped too - by NUMBER, joined, or "all but" some; every
@@ -188,6 +194,11 @@ contract:
       type: string
     - name: findings
       type: IList<string>
+
+proof-held: >
+  the proof below is version 2's and is kept as the record. Version 3 refuses a mass
+  type and takes back a curtain system with no grid, so its C# moved. It is DRAFT
+  until a placed mass and a mass type are run in Revit (D-30, row 5b-3134).
 
 proof:
   date: '2026-12-05'

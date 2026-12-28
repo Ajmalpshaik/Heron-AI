@@ -4,6 +4,12 @@ positive:
   - given: 4 ducts, all with a System Name filled in
     expect: 4 in values, 0 blank, 0 absent
 
+  # VERSION 11 (D-164, row 5b-3130). NOT RUN in Revit.
+  - given: a wall, a duct and a pipe, reading "Category"
+    expect: >
+      3 in values - Walls, Ducts, Pipes - and `ambiguous` empty, though each of them
+      shows two called Category: both are Revit's own and both hold the same word
+
   # VERSION 9 (row 5b-2834). NOT RUN in Revit.
   - given: 60 or more pipe fittings, reading a parameter they all hold
     expect: >

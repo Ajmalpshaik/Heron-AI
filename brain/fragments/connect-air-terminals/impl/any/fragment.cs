@@ -1,5 +1,5 @@
-// NOT STANDALONE. Assumes `doc`, `elements`, `ducts` and `maxDistanceMm` are in
-// scope; leaves `connected`, `findings`, `alreadyConnected`, `noDuctNear`,
+// NOT STANDALONE. Assumes `doc`, `elements`, `ducts`, `maxDistanceMm` and `slope`
+// are in scope; leaves `connected`, `findings`, `alreadyConnected`, `noDuctNear`,
 // `refused`, `moved`, `notMeasured`, `branched`, `runs`, `noMainNear`,
 // `created` and `needsDrop` behind - and, version 7, `elements`: what `runs`
 // holds, for FIT_MEP_JOINTS next, when a head was branched.
@@ -249,7 +249,44 @@ Func<Pipe, string> classOf = p =>
 var mainsUsed = new HashSet<ElementId>();
 // VERSION 7 (row 5b-2956): the arms drawn on a drain, which are level.
 var levelOnDrain = new List<ElementId>();
+// VERSION 8 (row 5b-3133): the ones on a vent, which falls the other way.
+var levelOnVent = new List<ElementId>();
 var headsSeen = new HashSet<ElementId>();
+
+// VERSION 8 (row 5b-3133): THE ARMS DRAWN FALLING TO THE MAIN, asked as `slope` in the
+// forms SET_MEP_SLOPE takes. `ratio` is the X in 1 in X, and 0 when none was asked.
+var plain = System.Globalization.CultureInfo.InvariantCulture;
+var slopeText = (slope ?? "").Trim();
+var ratio = 0.0;
+var fallRead = true;
+if (slopeText.Length > 0)
+{
+    var number = System.Globalization.NumberStyles.Float;
+    var percent = slopeText.EndsWith("%");
+    var sides = percent ? new[] { slopeText.TrimEnd('%') }
+        : slopeText.ToLowerInvariant().Replace(" in ", ":").Replace("/", ":").Split(':');
+    double first = 1.0, last;
+    fallRead = double.TryParse(sides[sides.Length - 1].Trim(), number, plain, out last) && last > 0;
+    if (sides.Length == 2) fallRead = double.TryParse(sides[0].Trim(), number, plain, out first) && first > 0 && fallRead;
+    if (!fallRead || sides.Length > 2)
+    {
+        fallRead = false;
+        refused.Add(string.Format("'{0}' is not a fall - write 1%, 1:100, 1 in 100 or 100. NOTHING WAS DRAWN OR JOINED", slope));
+    }
+    else
+    {
+        ratio = percent ? 100.0 / last : last / first;
+        if (ratio < 1.0 - 1e-9)
+        {
+            fallRead = false;
+            refused.Add(string.Format(plain, "'{0}': that reads as 1 in {1:0.####}; for {2:0.###} % type {3:0.###}. NOTHING WAS DRAWN OR JOINED",
+                slopeText, ratio, ratio * 100.0, 1.0 / ratio));
+        }
+    }
+}
+var fallsTo = new[] { "Sanitary", "Storm", "CondensateDrain", "OtherPipe" };
+var sloped = new List<string>();
+var airTerminals = 0;
 
 // VERSION 3: WHAT IS PHYSICALLY JOINED TO A CONNECTOR - the elements that own
 // its partners in AllRefs, leaving out the connector's own element and the
@@ -419,6 +456,7 @@ var called = 0;
 
 foreach (var terminal in elements)
 {
+    if (!fallRead) break;
     if (terminal == null) continue;
 
     // =====================================================================
@@ -509,7 +547,9 @@ foreach (var terminal in elements)
         var start = open.Origin;
         Pipe best = null;
         XYZ bestLanding = null;
+        var bestLift = 0.0;
         var bestLength = double.MaxValue;
+        var noRoomToFall = false;
 
         foreach (var main in headMains)
         {
@@ -537,18 +577,43 @@ foreach (var terminal in elements)
             if (Math.Abs(rise) < minRiser) continue;            // no room for an elbow
             if (Math.Sign(rise) != Math.Sign(facing.Z)) continue; // the main is behind the head
 
-            var bend = new XYZ(start.X, start.Y, landing.Z);
+            // VERSION 8: with a fall asked, the riser meets the arm that much above the main.
+            var lift = ratio > 0 ? new XYZ(start.X, start.Y, landing.Z).DistanceTo(landing) / ratio : 0.0;
+            rise += lift;
+            if (Math.Abs(rise) < minRiser || Math.Sign(rise) != Math.Sign(facing.Z)) { noRoomToFall = true; continue; }
+
+            var bend = new XYZ(start.X, start.Y, landing.Z + lift);
             var total = Math.Abs(rise) + bend.DistanceTo(landing);
-            if (total < bestLength) { bestLength = total; best = main; bestLanding = landing; }
+            if (total < bestLength) { bestLength = total; best = main; bestLanding = landing; bestLift = lift; }
         }
 
         if (best == null || bestLength > maxDistance)
         {
-            noMainNear.Add(head.Id);
+            if (best == null && noRoomToFall)
+                refused.Add(string.Format("{0}: with an arm falling '{1}' to the main, less than {2:0} mm is left for the riser, so "
+                    + "nothing was drawn for this head - a flatter fall or a lower main", head.Id, slopeText, minRiser * mmPerFoot));
+            else noMainNear.Add(head.Id);
             continue;
         }
 
-        var bendPoint = new XYZ(start.X, start.Y, bestLanding.Z);
+        // VERSION 8: WHICH PIPES ARE LAID TO A FALL. A pressure pipe is not, and a vent
+        // falls back to its fixture, which is not the fall this draws. Refused by name.
+        if (ratio > 0)
+        {
+            var kind = classOf(best) ?? "unknown";
+            var whyNot = kind == "Vent" ? "a vent falls back to the fixture and not to the main. Leave slope out and run "
+                    + "SET_MEP_SLOPE on the arm, anchorEnd=end and fallAwayFromAnchor=true"
+                : !fallsTo.Contains(kind) ? "a pipe of that system is not laid to a fall. Leave slope out"
+                : facing.Z > 0 ? "it runs above this head, so an arm falling to it would drain nothing. Leave slope out" : "";
+            if (whyNot.Length > 0)
+            {
+                refused.Add(string.Format("{0}: slope '{1}' was asked and main {2} is of the system class {3} - {4}. Nothing was "
+                    + "drawn for this head", head.Id, slopeText, best.Id, kind, whyNot));
+                continue;
+            }
+        }
+
+        var bendPoint = new XYZ(start.X, start.Y, bestLanding.Z + bestLift);
 
         var systemTypeId = ElementId.InvalidElementId;
         var sp = best.get_Parameter(BuiltInParameter.RBS_PIPING_SYSTEM_TYPE_PARAM);
@@ -635,12 +700,21 @@ foreach (var terminal in elements)
             foreach (var e in made) { runs.Add(e); created.Add(e.Id); }
             if (mainsUsed.Add(best.Id)) runs.Add(best);
             branched++;
-            var drains = doc.GetElement(systemTypeId) as MEPSystemType;
-            if (arm != null && drains != null
-                && (drains.SystemClassification == MEPSystemClassification.Sanitary
-                    || drains.SystemClassification == MEPSystemClassification.Vent)) levelOnDrain.Add(arm.Id);
+            var kindOfMain = classOf(best) ?? "";
+            if (arm != null && ratio > 0)
+            {
+                // READ BACK, off the arm and the riser as they stand.
+                var laid = ((LocationCurve)arm.Location).Curve;
+                var stood = ((LocationCurve)riser.Location).Curve;
+                var gapNow = Math.Min(stood.GetEndPoint(0).DistanceTo(laid.GetEndPoint(0)), stood.GetEndPoint(1).DistanceTo(laid.GetEndPoint(0)));
+                sloped.Add(string.Format(plain, "{0} falls {1:0.#} mm to the main{2}", arm.Id,
+                    (laid.GetEndPoint(0).Z - laid.GetEndPoint(1).Z) * mmPerFoot,
+                    gapNow * mmPerFoot < 1.0 ? "" : string.Format(plain, ", and its riser {0} stands {1:0.#} mm off it", riser.Id, gapNow * mmPerFoot)));
+            }
+            else if (arm != null && kindOfMain == "Vent") levelOnVent.Add(arm.Id);
+            else if (arm != null && kindOfMain != "OtherPipe" && fallsTo.Contains(kindOfMain)) levelOnDrain.Add(arm.Id);
             findings.Add(string.Format("{0}: riser {1} mm{2}, {3}, to main {4}; joined at the head; new pipe id(s) {5}",
-                head.Id, Math.Round(Math.Abs(bestLanding.Z - start.Z) * mmPerFoot),
+                head.Id, Math.Round(Math.Abs(bendPoint.Z - start.Z) * mmPerFoot),
                 arm == null ? " landing on the main's axis"
                     : string.Format(" and arm {0} mm", Math.Round(bendPoint.DistanceTo(bestLanding) * mmPerFoot)),
                 string.IsNullOrEmpty(diameterText) ? "at the connector's size" : diameterText,
@@ -677,6 +751,7 @@ foreach (var terminal in elements)
         continue;
     }
 
+    airTerminals++;
     var ends = ductEndsOf(terminal);
     if (ends == null)
     {
@@ -946,17 +1021,29 @@ if (called > 0)
     }
 }
 
-findings.Add(string.Format("{0} terminal(s) joined to a duct. {1} were already connected, {2} had no duct "
-    + "within {3:0} mm, {4} were refused. CHECK THE RESULT with TRACE_CONNECTIVITY rather than trusting "
-    + "this count", connected, alreadyConnected.Count, noDuctNear.Count, maxDistanceMm, refused.Count));
+// VERSION 8 (row 5b-3133): each kind counted by itself. Version 7 said "0 terminal(s)
+// joined to a duct" beside five joined sprinklers, and counted them "already connected".
+var headsJoinedBefore = alreadyConnected.Count(id => headsSeen.Contains(id));
+var headsRefused = headsSeen.Count(id => refused.Any(r => r.StartsWith(id + ":") || r.StartsWith(id + " (")));
+if (headsSeen.Count == 0 || airTerminals > 0 || refused.Count > headsRefused)
+    findings.Add(string.Format("{0} terminal(s) joined to a duct. {1} were already connected, {2} had no duct "
+        + "within {3:0} mm, {4} were refused{5}", connected, alreadyConnected.Count - headsJoinedBefore,
+        noDuctNear.Count, maxDistanceMm, refused.Count - headsRefused,
+        connected == 0 ? "" : ". CHECK THE RESULT with TRACE_CONNECTIVITY rather than trusting this count"));
+if (ratio > 0 && airTerminals > 0)
+    findings.Add(string.Format("slope '{0}' did nothing for the {1} air terminal(s): a tap on a duct has no arm to lay to a fall",
+        slopeText, airTerminals));
 
 if (headsSeen.Count > 0)
 {
     // VERSION 2 - CREATE_FIXTURE_BRANCHES' sentence, said only when a head was handed in.
-    findings.Add(string.Format("{0} sprinkler or fixture head(s) branched and joined at the head; {1} had no "
-        + "main within {2:0} mm in the direction they face. NO FITTING IS MADE HERE: run FIT_MEP_JOINTS on "
-        + "them for the elbows and the taps or tees, then TRACE_CONNECTIVITY to prove it",
-        branched, noMainNear.Count, maxDistanceMm));
+    findings.Add(string.Format("{0} of {1} sprinkler or fixture head(s) branched and joined at the head; {2} already "
+        + "connected, {3} refused, {4} had no main within {5:0} mm in the direction they face{6}",
+        branched, headsSeen.Count, headsJoinedBefore, headsRefused, noMainNear.Count, maxDistanceMm,
+        branched == 0 ? "" : ". NO FITTING IS MADE HERE: run FIT_MEP_JOINTS on the branches for the elbows and the taps or "
+            + "tees, then TRACE_CONNECTIVITY to prove it"));
+    // `connected` is everything this call joined, a head as much as a terminal.
+    connected += branched;
     // VERSION 7 (row 5b-2958): FIT_MEP_JOINTS reads `elements`, and this card
     // left them as `runs` only, so the step its own words asked for was refused
     // or was given the heads. The same list under both names now. With nothing
@@ -969,10 +1056,22 @@ if (headsSeen.Count > 0)
     }
     // VERSION 7 (row 5b-2956): said, never done here - how much fall a drain
     // needs is the job's, and nothing in this card knows it.
+    // VERSION 8 (row 5b-3133): the whole call, because "holding the end on the main" was
+    // read as "low" and sloped an arm away from its drain. An arm is drawn riser to main.
+    var levelArms = "SET_MEP_SLOPE with the job's fall, anchorEnd=end (the end on the main stays) and fallAwayFromAnchor={0}, on arm "
+        + "id(s) {1}; then FIT_MEP_JOINTS with toleranceMm a little over the millimetres that reply says the ends moved, because "
+        + "each riser then ends that far from its arm";
     if (levelOnDrain.Count > 0)
-        findings.Add(string.Format("This is a sanitary or vent system and the arms are level: SET_MEP_SLOPE before the "
-            + "fittings, holding the end on the main - then check that each riser still meets its arm. Arm id(s) {0}",
-            string.Join(", ", levelOnDrain.Select(i => i.ToString()).ToArray())));
+        findings.Add("These arms are on a drain and are level. Before the fittings: " + string.Format(levelArms, "false",
+            string.Join(", ", levelOnDrain.Select(i => i.ToString()).ToArray()))
+            + ". Or take this back and run it again with slope, 1% or 1:100 as the job has it: the arms are then drawn falling and the "
+            + "risers to meet them");
+    if (levelOnVent.Count > 0)
+        findings.Add("These arms are on a vent and are level; a vent falls back to its fixture. Before the fittings: "
+            + string.Format(levelArms, "true", string.Join(", ", levelOnVent.Select(i => i.ToString()).ToArray())));
+    if (sloped.Count > 0)
+        findings.Add(string.Format(plain, "Arms drawn at '{0}', a fall of 1 in {1:0.###}: {2}. No SET_MEP_SLOPE is needed before FIT_MEP_JOINTS",
+            slopeText, ratio, string.Join("; ", sloped.ToArray())));
 }
 
 if (needsDrop.Count > 0)

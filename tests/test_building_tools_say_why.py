@@ -93,7 +93,7 @@ RULES = {
     "edit-curtain-grid-segments": (2, ["if (!already(existingHit))", "if (!already(skippedHit))",
                                        "!curtainWalls.Any(w => w.Id == asWall.Id)"], [], []),
     "create-from-room-boundaries": (5, ["if (!seen.Add(room.Id)) continue;"], [], []),
-    "place-path-reinforcement": (2, ["faceParameter.Set(wasFace)", "IT COULD NOT BE REMOVED"], [], []),
+    "place-path-reinforcement": (3, ["faceParameter.Set(wasFace)", "IT COULD NOT BE REMOVED"], [], []),
     "snap-to-grid": (2, ["problem = string.Format("], [], ["problem"]),
     "change-element-type": (4, ["replacedBy = element.ChangeTypeId(wantedTypeId)",
                                 "doc.GetElement(replacedBy)", "if (!element.IsValidObject) { alreadyGone++; continue; }"],
