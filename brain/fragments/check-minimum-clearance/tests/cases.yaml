@@ -116,7 +116,7 @@ positive:
       and the run's seconds written down. A pair counted twice, or a pair
       version 6 reported and version 7 does not, is a FAIL
 
-  # VERSION 8 (2026-12-28, row 5b-2912). Group VP. The first was seen on Revit 2024.
+  # VERSION 8 (2026-12-28, row 5b-2912). Both seen on Revit 2024 - Group VP.
   - given: a duct with NO insulation and a wall in `against`, includeInsulation true
     expect: >
       the warning first, for 1 element - the duct; bareCount 1, and the line of

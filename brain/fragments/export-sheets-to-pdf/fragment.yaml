@@ -25,7 +25,7 @@ capability: EXPORT_SHEETS_TO_PDF
 # then one PDF for each sheet, "number - name", by Revit's own naming rule. Every
 # file is read off the folder, a sheet with none is named, and so is a file that
 # was there before and is written over - with a name given too, which else is
-# version 3. NOT RUN IN REVIT (Group VP).
+# version 3. Seen on Revit 2024, not a proof (Group VP).
 version: 4
 source: OFFICIAL
 risk: PUBLISH

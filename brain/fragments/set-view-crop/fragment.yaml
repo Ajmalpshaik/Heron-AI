@@ -40,8 +40,8 @@ capability: SET_VIEW_CROP
 # view is written as the view's plain crop rectangle. Kept as a shape, it left a
 # picture of the view with no model position (Revit 2024). Any other outline is a
 # shape as before. New: `findings`, which says which was set, and holds a bridged
-# gap: until now that stood in `refused`, at 0 mm too (row 5b-2545). NOT RUN:
-# NEEDS-CHECKING Group VP.
+# gap: until now that stood in `refused`, at 0 mm too (row 5b-2545). Seen on
+# Revit 2024, not a proof: NEEDS-CHECKING Group VP.
 version: 6
 source: OFFICIAL
 risk: MODIFY

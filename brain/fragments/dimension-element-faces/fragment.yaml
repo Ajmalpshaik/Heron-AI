@@ -20,8 +20,8 @@ capability: DIMENSION_ELEMENT_FACES
 # VERSION 4 (2026-12-28, row 5b-2915): `across` on a straight duct, pipe or cable
 # tray is square to its run, in the view - the width in a plan. It was up and down,
 # so a plan refused all three. One that runs into the view, and everything else, is
-# as version 3. A round one has no flat side, and the answer now says that. NOT RUN
-# IN REVIT (Group VP).
+# as version 3. A round one has no flat side, and the answer now says that. Seen on
+# Revit 2024, not a proof (Group VP).
 version: 4
 source: OFFICIAL
 risk: MODIFY

@@ -14,7 +14,8 @@ positive:
   - given: combinedFileName "Tender set.pdf"
     expect: one file, "Tender set.pdf" - not "Tender set.pdf.pdf" and not a miss
 
-  # VERSION 4 (2026-12-28, row 5b-2914) - NOT RUN IN REVIT. Group VP.
+  # VERSION 4 (2026-12-28, row 5b-2914) - Seen on Revit 2024 with two sheets, all
+  # but "none", the pages and the "/". Group VP.
   - given: three real sheets and an empty folder, NO combinedFileName; then "none"
     expect: >
       three files, each "number - name.pdf", in `exported` and in the folder,

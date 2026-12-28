@@ -25,7 +25,7 @@ positive:
       boundary handed on from READ_ROOM_GEOMETRY and no corners: the crop follows
       the room as before. Then neither, and six elements: the rectangle as before
 
-  # VERSION 6, 2026-12-28 (row 5b-2913). NOT RUN - Group VP.
+  # VERSION 6, 2026-12-28 (row 5b-2913). Seen on Revit 2024 - Group VP.
   - given: >
       VERSION 6. a floor plan and corners "2059000,-2000,0; 2072000,-2000,0;
       2072000,7000,0; 2059000,7000,0", no elements; then the same on a plan that
@@ -36,7 +36,8 @@ positive:
       also says the earlier shape was taken off. Version 5 kept a sketched shape
 
 negative:
-  # VERSION 6, 2026-12-28 (rows 5b-2913, 5b-2545). NOT RUN - Group VP.
+  # VERSION 6, 2026-12-28 (rows 5b-2913, 5b-2545). The two shapes seen on Revit
+  # 2024, the room's outline NOT RUN - Group VP.
   - given: >
       VERSION 6. the same four corners turned 5 degrees; then an L; then a room's
       boundary handed on from READ_ROOM_GEOMETRY

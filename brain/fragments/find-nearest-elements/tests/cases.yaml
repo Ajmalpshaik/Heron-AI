@@ -41,14 +41,14 @@ positive:
       `nearest`, `distancesMm` and `tied` exactly as version 3 read them -
       the same numbers are used, so any difference is a FAIL
 
-  # VERSION 5 (2026-12-28, row 5b-2910). Written, NOT RUN - Group VP.
+  # VERSION 5 (2026-12-28, row 5b-2910). Seen on Revit 2024 - Group VP.
   - given: a pipe and a wall beside it, metric "surface"
     expect: >
       the same distance as metric "gap", and `how` says surface is read as gap.
       Version 4 gave the centre to centre distance under the word "surface"
 
 negative:
-  # VERSION 5 (2026-12-28, row 5b-2910). Written, NOT RUN - Group VP.
+  # VERSION 5 (2026-12-28, row 5b-2910). Seen on Revit 2024 - Group VP.
   - given: the same pair, metric "surfcae"
     expect: >
       REFUSED, naming centre, gap and manhattan; `nearest` and `distancesMm`

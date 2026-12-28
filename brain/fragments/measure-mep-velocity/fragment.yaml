@@ -30,7 +30,7 @@ capability: MEASURE_MEP_VELOCITY
 # and the speed worked out from it, are too low: a 200 L/s diffuser on a branch
 # open at its far end, and the branch read 126.2 L/s (Revit 2024). `findings`
 # now counts the open ends of the systems these ducts are in and names five. No
-# number is changed for it. NOT RUN IN REVIT: NEEDS-CHECKING Group VP.
+# number is changed for it. Seen on Revit 2024, not a proof: NEEDS-CHECKING Group VP.
 version: 4
 source: OFFICIAL
 risk: READ

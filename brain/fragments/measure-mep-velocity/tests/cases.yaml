@@ -25,14 +25,14 @@ positive:
       20.950 and 17.922 m/s, neither in `disagrees`, both in `lined`, and a
       finding with how many are lined. Version 2 gave 9.144 and 10.187
 
-  # VERSION 4 (2026-12-28, row 5b-2911). NOT RUN - Group VP.
+  # VERSION 4 (2026-12-28, row 5b-2911). Run in part on Revit 2024 - Group VP.
   - given: a duct in a supply system with two open ends and no equipment
     expect: >
       the same speed as version 3, and one finding with 2, the ids of the two
       elements that are open, and that one of them may be where it is fed from
 
 negative:
-  # VERSION 4 (2026-12-28, row 5b-2911). NOT RUN - Group VP.
+  # VERSION 4 (2026-12-28, row 5b-2911). Run in part on Revit 2024 - Group VP.
   - given: the same system, both ends closed - one on a unit, one with a cap
     expect: no word about open ends
 

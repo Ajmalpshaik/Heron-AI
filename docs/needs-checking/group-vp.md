@@ -65,16 +65,30 @@ sheets. Every change through `revit_change`, one Undo after each. The PDFs go to
 
 ### Run on Revit 2024, 2026-12-28
 
-By the parent session through Heron, on a scratch project, at 8bb7788a2. Revit 2020: NOT RUN.
+By the parent session through Heron, on a scratch project: VP1 to VP3, VP7, VP10 and VP11 at 8bb7788a2, the rest at 46e9b57b5. Revit 2020: NOT RUN.
 
 | ID | Result |
 |---|---|
 | VP1 | **PASS.** 10842.85 mm, the gap |
 | VP2 | **PASS.** Gap 10842.85, centre 11058.5 |
 | VP3 | **PASS.** REFUSED, the three named |
-| VP5 | **FAIL at 8bb7788a2:** three open ends and not a word. The insulation on each end was read as a joint. Repaired after it |
-| VP6 | **FAIL at 8bb7788a2,** the same cause. Repaired after it |
+| VP5 | **FAIL at 8bb7788a2:** three open ends and not a word. The insulation on each end was read as a joint. **PASS at 46e9b57b5:** OPEN ENDS 3, on the right three ducts |
+| VP6 | **FAIL at 8bb7788a2,** the same cause. **PASS at 46e9b57b5** |
 | VP7 | **PASS.** OPEN ENDS, 2, both ids |
 | VP10 | **PASS.** `bareCount` 0, one that takes no insulation |
 | VP11 | **PASS.** The warning first, `bareCount` 1 |
-| Others | NOT RUN |
+| VP12 | **PASS.** 11550 mm with none assumed, 11500 mm with 50. The row says the thickness is assumed, the line that the wall is measured with none |
+| VP13 | **PASS.** Plain rectangle, 10000 x 7500 mm, and the picture gives positions |
+| VP14 | **PASS,** both: SHAPED, 6 sides, then 4 |
+| VP15 | **PASS.** The earlier shape taken off and said, positions back |
+| VP16 | **PASS for two corners,** REFUSED. The scope box: NOT RUN |
+| VP18 | **PASS** with two sheets: two files, *number - name*, by Revit's own naming rule. The pages were not counted |
+| VP19 | **PASS.** REPLACED 2, with the times |
+| VP20 | **PASS.** One file, of the name given |
+| VP22 | **PASS for the wall,** REFUSED. The PDF open in a reader: NOT RUN |
+| VP23 | **PASS.** 400 on a bare duct, 300 on an insulated one, its own width |
+| VP24 | **PASS for the duct on a slant,** 350. The cable tray: NOT RUN |
+| VP25 | **PASS in a section across it,** 250. In one along it: NOT RUN |
+| VP26 | **PASS** for the riser and the round pipe, REFUSED. The floor: NOT RUN |
+| VP27 | **PASS.** 200 |
+| VP4, VP8, VP9, VP17, VP21, VP28 | NOT RUN |

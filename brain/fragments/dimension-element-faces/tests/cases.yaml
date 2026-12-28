@@ -15,7 +15,7 @@ positive:
     expect: >
       one string through the grid lines, each segment 1500 mm
 
-  # VERSION 4 (2026-12-28, row 5b-2915). NOT RUN - Group VP.
+  # VERSION 4 (2026-12-28, row 5b-2915). Run in part on Revit 2024 - Group VP.
   - given: >
       VERSION 4. a straight horizontal 500 x 200 duct and a 300 wide cable tray in
       a plan, direction left out; then the duct in a section along it
@@ -24,7 +24,7 @@ positive:
       plan, "the asked direction runs into the view"
 
 negative:
-  # VERSION 4 (2026-12-28, row 5b-2915). NOT RUN - Group VP.
+  # VERSION 4 (2026-12-28, row 5b-2915). Run in part on Revit 2024 - Group VP.
   - given: >
       VERSION 4. direction left out in a plan, on a vertical duct; then on a
       straight horizontal pipe; then on a floor

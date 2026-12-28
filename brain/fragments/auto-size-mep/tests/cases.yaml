@@ -46,14 +46,14 @@ positive:
       for some sizes gives none, and that Undo brings it back. With nothing
       sized it is not there
 
-  # VERSION 4 (2026-12-28, row 5b-2911). NOT RUN - Group VP.
+  # VERSION 4 (2026-12-28, row 5b-2911). Run in part on Revit 2024 - Group VP.
   - given: a duct in a supply system with two open ends and no equipment
     expect: >
       the size version 3 picks, and before it one finding with 2, the ids of the
       two elements that are open, and that one of them may be the feed
 
 negative:
-  # VERSION 4 (2026-12-28, row 5b-2911). NOT RUN - Group VP.
+  # VERSION 4 (2026-12-28, row 5b-2911). Run in part on Revit 2024 - Group VP.
   - given: the same system with both ends closed
     expect: no word about open ends
 
