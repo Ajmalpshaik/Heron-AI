@@ -213,7 +213,7 @@ purpose: |
      * Interior: daylight through the windows with the lights on (Interior:
        Sun and Artificial), or the lights alone at night (Interior:
        Artificial only);
-       -> SET_RENDER_SETTINGS (PROVEN) lightGroups turns groups of lights on
+       -> SET_RENDER_SETTINGS (DRAFT) lightGroups turns groups of lights on
           or off.
      * Equipment, clay and elevations: a lighting study RELATIVE TO THE VIEW
        - azimuth 135, altitude 35 lights from the top right; 225 from the top
@@ -225,7 +225,7 @@ purpose: |
        too dark - more light (sun and artificial), or a lower exposure value.
 
   STAGE 4 - THE RENDER SETTINGS
-  4. -> SET_RENDER_SETTINGS (PROVEN) on the 3D view.
+  4. -> SET_RENDER_SETTINGS (DRAFT) on the 3D view.
      * Quality by purpose: Draft to check the picture - minutes; High for an
        image that is issued; Best only when High still shows grain, and it
        takes far longer.

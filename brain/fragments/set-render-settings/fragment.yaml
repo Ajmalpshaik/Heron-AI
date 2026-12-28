@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-VIE-013
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,7 +9,11 @@ semantic-identity: "change a 3D view's render quality, output resolution, lighti
 kind: action
 domain: revit.views
 capability: SET_RENDER_SETTINGS
-version: 2
+version: 3
+# VERSION 3, 2026-12-28 - row 5b-2777. A light group whose name or id Revit
+# will not give was answered with reflection's own "Exception has been thrown
+# by the target of an invocation"; now with Revit's words. Nothing else changed.
+#
 # VERSION 2, 2026-10-20 - row 5b-1278, found running Group IB's IB3 on Revit
 # 2020. Asked for "150 DPI" on a view whose output was Screen, version 1
 # read the printer level first, to put it back if the DPI was not offered,
@@ -151,6 +155,12 @@ contract:
       type: string
     - name: findings
       type: IList<string>
+
+proof-held: >
+  the proof below is version 2's and is kept as the record. Version 3 only
+  carries Revit's own words out of a light group it will not read, so its C#
+  moved; what it sets did not. It is DRAFT until it is run in Revit -
+  NEEDS-CHECKING Group VC, FRAGMENT-ISSUES row 5b-2777 (D-30).
 
 proof:
   date: '2026-10-20'
