@@ -8,6 +8,8 @@
 
 ## Group VZ - a 3D view's picture that shows the building, a room by its name or its number, a move that never takes the view for a link, a picture round a tag, and the words of a box that stopped a job, repaired on 2026-12-28 - NOT RUN
 
+**Tracked as GitHub issue [#2707](https://github.com/Ajmalpshaik/Heron-AI/issues/2707) since 2026-12-28** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+
 **Why:** five faults of the add-in itself, seen on Revit 2024 or found by reading: rows [5b-3110](../fragment-issues/row-5b-3110.md),
 [5b-3071](../fragment-issues/row-5b-3071.md), [5b-2613](../fragment-issues/row-5b-2613.md), [5b-2428](../fragment-issues/row-5b-2428.md) and
 [5b-2363](../fragment-issues/row-5b-2363.md). Repaired by a session with no Revit.
