@@ -65,6 +65,10 @@ ONLY_READ = [("manage-export-setups", "kindUsed", "DWG"), ("manage-export-setups
              ("apply-color-fill-scheme", "legendsInView", "1"), ("remap-line-styles", "placedFound", "4"),
              ("remap-line-styles", "sketchFound", "2"), ("set-view-template-control", "viewsFollowing", "5")]
 
+# Run through revit_show, whose rule is `shown_refusal`: it asks more than revit_change
+# does - every flag the card declares must read false, whatever its role.
+THROUGH_SHOW = ["close-view-tabs", "open-view", "zoom-to-linked-elements"]
+
 NOTHING = {"events": 0, "unreadable": 0, "witnessed": True, "total": 0}
 COUNTED = {"events": 1, "unreadable": 0, "witnessed": True, "total": 1}
 
@@ -81,7 +85,8 @@ def outcome_rule():
     path = os.path.join(ROOT, "mcp", "server", "heron_server_core.py")
     with io.open(path, encoding="utf-8") as handle:
         tree = ast.parse(handle.read())
-    wanted = ("NOTHING_CHANGED", "REFUSED", "kept_nothing", "_by_its_results", "_refused_beside_its_state", "_own_no")
+    wanted = ("NOTHING_CHANGED", "REFUSED", "kept_nothing", "_by_its_results", "_refused_beside_its_state", "_own_no",
+              "shown_refusal")
     body = [node for node in tree.body if getattr(node, "name", None) in wanted
             or (isinstance(node, ast.Assign) and any(getattr(one, "id", None) in wanted for one in node.targets))]
     names = {"os": os, "sys": sys}
@@ -144,6 +149,16 @@ def main():
         values["refused"] = saying(declared, "refused", "No, and why.")
         said = judge({"changes": NOTHING, "provides": values}, declared)
         check(said == refused, "%s, `%s` holding %s: %s" % (card, name, holds, said))
+
+    print("\nThe same through revit_show")
+    for card in THROUGH_SHOW:
+        declared = cards[card]
+        values = empty(declared)
+        check(rule["shown_refusal"]({"provides": values}, declared) is None,
+              "%s: with no reason it stays ANSWERED" % card)
+        values["refused"] = "There is nothing of that name here."
+        said = rule["shown_refusal"]({"provides": values}, declared)
+        check(said == values["refused"], "%s: REFUSED, saying %s" % (card, said))
 
     print()
     if FAILURES:
