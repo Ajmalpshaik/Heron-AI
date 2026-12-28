@@ -63,7 +63,9 @@ capability: PLACE_REINFORCEMENT_SYMBOLS
 # VERSION 3 (2026-12-28, row 5b-2544): a host the view does not show - another
 # floor, cut away, hidden - takes no symbol and is held in `notShown`; none shown
 # is refused. The tag tool had the same fault (row 5b-2542). NOT RUN in Revit.
-version: 3
+# VERSION 4 (2026-12-28, row 5b-2880): handed only walls it said the right words under
+# NOTHING CHANGED on Revit 2024. They are in `refused` too now. NOT RUN in Revit.
+version: 4
 source: OFFICIAL
 risk: MODIFY
 
@@ -127,7 +129,7 @@ contract:
       type: string
     - name: refused
       # Why nothing was placed at all, in plain words. Empty when it ran.
-      role: accounting
+      role: refusal
       type: string
     - name: findings
       type: IList<string>

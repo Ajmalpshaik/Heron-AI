@@ -21,7 +21,14 @@ capability: COPY_ROUTING_PREFERENCES
 # rules, so version 2 copied every tee and tap and left the target choosing the
 # other kind. It is copied with the Junctions group and read back; both or
 # neither. Still DRAFT, not run in Revit.
-version: 3
+#
+# VERSION 4 (2026-12-28, FRAGMENT-ISSUES row 5b-2880) - seen on Revit 2024: a
+# source type that is not there read NOTHING CHANGED (`refused` holds the reason
+# now), a type copied onto itself said nothing, and a second copy of the same rules
+# read KEPT, because they were taken out and put back the same. A group that is the
+# source's already is left alone; `typesTouched` counts only a type something was
+# copied onto, and `summary` is what was looked at, never a change.
+version: 4
 source: OFFICIAL
 risk: MODIFY
 
@@ -99,15 +106,20 @@ contract:
       role: result
       type: int
     - name: typesTouched
-      # Types whose preferences were examined. Counted apart from the rules,
-      # because editing ONE type changes every element of it.
+      # Types something was copied onto (version 4). Counted apart from the
+      # rules, because editing ONE type changes every element of it.
       role: result
       type: int
+    - name: refused
+      # Version 4. Why nothing was copied, when it was turned down: no such
+      # source type, no such group, or no type handed in that could take it.
+      role: refusal
+      type: string
     - name: summary
       # What each group ended up with, on ONE line. A list is abbreviated to
       # three entries before a reader sees it, and eight groups then read as
-      # three.
-      role: result
+      # three. Said of groups left alone too, so never a change (D-52).
+      role: accounting
       type: string
     - name: skipped
       # Source rules NOT copied, named with why - an unloaded family, a part

@@ -1,6 +1,7 @@
 // NOT STANDALONE. Assumes `doc`, `elements`, `sourceTypeName` and `groups`
 // are in scope; leaves `rulesCopied`, `groupsCopied`, `typesTouched`,
-// `summary`, `skipped`, `notRoutable`, `unverified` and `findings` behind.
+// `summary`, `skipped`, `notRoutable`, `unverified`, `refused` and `findings`
+// behind.
 //
 // ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16), so
 // copying every group is one undo entry.
@@ -42,8 +43,19 @@
 //   and tap and left the target choosing the other kind. It is set in the same
 //   SubTransaction and read back, so it and the rules are copied together or not
 //   at all.
+//
+// VERSION 4 (2026-12-28, row 5b-2880), all three seen on Revit 2024:
+//   A NO IS A NO. A source type that is not there was only a finding, so the answer
+//   opened NOTHING CHANGED. `refused` holds the sentence when nothing was copied
+//   because it was turned down.
+//   A TYPE COPIED ONTO ITSELF IS SAID. It was passed over without a word.
+//   WHAT IS SO ALREADY IS LEFT ALONE. The rules were taken out and put back the same,
+//   which Revit counts as a change, so a second copy read KEPT. A group whose rules
+//   and preferred junction are the source's already is not touched, and
+//   `typesTouched` counts only a type that something was copied onto.
 
 var findings = new List<string>();
+var refused = "";
 var skipped = new List<string>();
 var notRoutable = new List<string>();
 var unverified = new List<string>();
@@ -156,6 +168,10 @@ if (proceed && !sourceTypes.Any(each => managerOf(each) != null))
     proceed = false;
 }
 
+// Version 4: whatever stopped it so far is the reason nothing was copied.
+if (!proceed) refused = "NOTHING WAS COPIED: " + string.Join(" ", findings);
+var alreadyTheSame = 0;
+
 // The targets, deduped to types - two pipes of one type are ONE type.
 var seenTypes = new HashSet<ElementId>();
 var targets = new List<MEPCurveType>();
@@ -192,7 +208,13 @@ foreach (var target in targets)
     var sameFamily = sameKind.Where(each => string.Equals(each.FamilyName, target.FamilyName,
         StringComparison.OrdinalIgnoreCase)).ToList();
     if (sameFamily.Count > 0) sameKind = sameFamily;
-    if (sameKind.Any(each => each.Id.Equals(target.Id))) continue;   // copying onto itself is nothing
+    if (sameKind.Any(each => each.Id.Equals(target.Id)))   // copying onto itself is nothing, and said (version 4)
+    {
+        alreadyTheSame++;
+        findings.Add(string.Format("'{0}' ({1}) is the type to copy FROM, so there was nothing to copy onto it",
+            target.Name, target.FamilyName));
+        continue;
+    }
     if (sameKind.Count != 1)
     {
         notRoutable.Add(sameKind.Count == 0
@@ -206,7 +228,7 @@ foreach (var target in targets)
     var sourceType = sameKind[0];
     var sourceManager = managerOf(sourceType);
 
-    typesTouched++;
+    var groupsBefore = groupsCopied;
     var groupParts = new List<string>();
 
     for (var g = 0; g < wantedGroups.Count; g++)
@@ -304,6 +326,37 @@ foreach (var target in targets)
             }
         }
 
+        // THE SAME ALREADY (version 4): the same fittings in the same order, each with
+        // the same words and size window, and the same preferred junction. One that will
+        // not be read is not called the same.
+        var same = false;
+        try
+        {
+            same = manager.GetNumberOfRules(group) == partIds.Count
+                && (wantedJunction == null || manager.PreferredJunctionType == wantedJunction.Value);
+            for (var i = 0; same && i < partIds.Count; i++)
+            {
+                var standing = manager.GetRule(group, i);
+                var windows = criteriaPerRule[i];
+                same = standing.MEPPartId.Equals(partIds[i])
+                    && (standing.Description ?? "") == (descriptions[i] ?? "")
+                    && standing.NumberOfCriteria == windows.Count;
+                for (var c = 0; same && c < windows.Count; c++)
+                {
+                    var window = standing.GetCriterion(c) as PrimarySizeCriterion;
+                    same = window != null && Math.Abs(window.MinimumSize - windows[c].MinimumSize) < 1e-9
+                        && Math.Abs(window.MaximumSize - windows[c].MaximumSize) < 1e-9;
+                }
+            }
+        }
+        catch (Exception) { same = false; }
+        if (same)
+        {
+            alreadyTheSame++;
+            groupParts.Add(string.Format("{0}=the same already, left alone", groupName));
+            continue;
+        }
+
         // Now, and only now, clear and rebuild - and put it back whole when any
         // of it is refused (version 2).
         SubTransaction step = null;
@@ -371,11 +424,19 @@ foreach (var target in targets)
         }
     }
 
+    if (groupsCopied > groupsBefore) typesTouched++;
     summaryRows.Add(string.Format("{0}: {1}", target.Name,
         string.Join(", ", groupParts.ToArray())));
 }
 
 summary = string.Join("  ||  ", summaryRows.ToArray());
+
+// Version 4: nothing copied because every type was turned down, not because all of
+// it was so already or the source had nothing to give.
+if (refused.Length == 0 && rulesCopied == 0 && alreadyTheSame == 0 && notRoutable.Count + unverified.Count > 0)
+    refused = "NOTHING WAS COPIED: " + string.Join(". ", notRoutable.Concat(unverified));
+else if (refused.Length == 0 && rulesCopied == 0 && alreadyTheSame > 0)
+    findings.Add("Nothing had to be copied: what was asked for stands there already.");
 
 findings.Insert(0, string.Format("{0} rule(s) copied across {1} group(s) onto {2} type(s); {3} "
     + "source rule(s) skipped, {4} group(s) unverified",

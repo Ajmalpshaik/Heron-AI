@@ -2,7 +2,14 @@
 // `stackOnOnePoint` are in scope, and leaves `moved`, `partly`, `blocked`,
 // `unverified`, `movedIds`, `notAtPoint`, `noLocationPoint`,
 // `notModelElements`, `tagsNotMoved`, `textNotMoved`, `pinned`, `heldInGroup`
-// and `findings` behind.
+// `refused` and `findings` behind.
+//
+// VERSION 15 (2026-12-28, row 5b-2880) - ONLY A GROUP MEMBER IS A REFUSAL HERE TOO.
+// Seen on Revit 2024: handed one wall in a group, this named the group under NOTHING
+// CHANGED, where ROTATE_ELEMENTS said REFUSED of the same wall. `refused` says it when
+// nothing moved and what was handed in is held by a group, pinned, or refused by
+// Revit - and when the asking itself is turned down: no offset, a mistyped id, no
+// point. What moves is unchanged.
 //
 // VERSION 12 (2026-12-27) - A MEMBER OF A GROUP WAS CALLED PINNED. Revit 2024
 // reads Pinned as true on a wall and on a floor in a group, so version 11 sent
@@ -286,6 +293,7 @@ var movedIds = new List<ElementId>();
 var notAtPoint = new List<ElementId>();
 var noLocationPoint = new List<ElementId>();
 var findings = new List<string>();
+var refused = "";   // VERSION 15: why not one was moved, when they were turned down
 // VERSION 14 (row 5b-2811): AN ERROR FROM REVIT IS NOT PROOF THAT IT DID NOT MOVE.
 // Revit 2024 raises one from another call and moves the thing all the same (row
 // 5b-2185), so one that raised an error is read back like the rest.
@@ -307,6 +315,7 @@ Action sayErrors;
         + (all.Count > 10 ? "; and " + (all.Count - 10) + " more" : "");
     sayErrors = () =>
     {
+        if (stayed.Count > 0) refused = "Revit would not move " + stayed.Count + " (" + firstTen(stayed) + ")";
         if (went.Count > 0)
             findings.Add("Revit raised an error on " + went.Count + " and moved it all the same, read back - " + firstTen(went));
         if (stayed.Count > 0)
@@ -730,3 +739,16 @@ if (pinned.Count > 0)
         + "reported. Unpin them (Modify > Unpin, or SET_PIN_STATE) and move them again, if they are meant to "
         + "move", pinned.Count, string.Join(", ", shownPinned), pinned.Count > shownPinned.Length ? ", ..." : ""));
 }
+
+// VERSION 15 (row 5b-2880): nothing moved and some were turned down - held by a
+// group, pinned, or refused by Revit - is a refusal, as ROTATE_ELEMENTS has it. One
+// Revit took and did not move is not: that is still nothing changed.
+if (stop != null) refused = stop;
+else if (moved == 0 && partly == 0 && unverified.Count == 0
+    && (nothingLeft || notAtPoint.All(id => blocked.Contains(id))))
+{
+    if (pinned.Count > 0) refused = pinned.Count + " pinned" + (refused.Length > 0 ? "; " + refused : "");
+    if (heldInGroup.Count > 0) refused = heldInGroup.Count + " held by a group" + (refused.Length > 0 ? "; " + refused : "");
+    if (refused.Length > 0) refused = "Nothing was moved: " + refused + ". What to do is in the findings";
+}
+else refused = "";

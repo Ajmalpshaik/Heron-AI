@@ -9,10 +9,17 @@ semantic-identity: "move these elements up, down or sideways by a distance, or t
 kind: action
 domain: revit.geometry
 capability: MOVE_ELEMENTS
-version: 14
+version: 15
 source: OFFICIAL
 risk: MODIFY
 
+# VERSION 15 (2026-12-28) - FRAGMENT-ISSUES row 5b-2880: ONLY A GROUP MEMBER IS A
+# REFUSAL HERE TOO. On Revit 2024 one wall in a group was named with its group under
+# NOTHING CHANGED, where ROTATE_ELEMENTS says REFUSED of the same wall. `refused` is
+# the reason when nothing moved and what was handed in is held by a group, pinned or
+# refused by Revit, and when the asking is turned down - no offset, a mistyped id, no
+# point. One Revit took and did not move is still NOTHING CHANGED.
+#
 # VERSION 14 (2026-12-28) - FRAGMENT-ISSUES row 5b-2811: AN ERROR FROM REVIT IS NOT
 # PROOF THAT IT DID NOT MOVE. Revit 2024 raises one from another call and moves
 # the thing all the same (row 5b-2185); version 13 called every one that raised an
@@ -294,6 +301,11 @@ contract:
       # them as pinned, and they are not in `pinned`. Each is in `blocked` too.
       role: refusal
       type: IList<ElementId>
+    - name: refused
+      # VERSION 15. Why nothing was moved, when what was handed in is held by a
+      # group, pinned, or refused by Revit. Empty when anything moved.
+      role: refusal
+      type: string
     - name: unverified
       # Elements whose new position could not be read back to confirm. The
       # evidence it could not check, never a confirmed move (D-52).
