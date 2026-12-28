@@ -214,6 +214,28 @@ second_route:
     parameter as a column
 
 # Version 5 (5b-1259): an element reference takes a NAME. NEEDS-CHECKING Group HZ.
+# VERSION 13 (row 5b-2952). NOT RUN. Each FAILS on version 12.
+positive_by_bare_name:
+  - given: "one panel, Distribution System and 120/208 Wye as Properties shows it"
+    expect: "written 1, and findings say it was taken as 'Distribution System: 120/208 Wye' with its id"
+  - given: two walls, Phase Demolished and the name of a phase of this model; then the same with None
+    expect: written 2 each time - demolished in that phase, then not demolished at all
+
+# VERSION 13 (row 5b-2957). NOT RUN. The first FAILED on Revit 2024, version 12.
+positive_by_value:
+  - given: "one supply diffuser, Flow and 150 L/s"
+    expect: "written 1, `snapped` empty, no finding that Revit holds something else"
+  - given: a length of 12.4 in a project that shows whole millimetres
+    expect: "written 1, `snapped` empty - Properties shows 12 and Revit holds 12.4"
+
+negative_by_value:
+  - given: one duct, Width and a size that is not in the model's size list and that Revit moves to the next
+    expect: "written 0, the duct in `snapped`, and the finding says the size Revit holds"
+
+negative_by_bare_name:
+  - given: "one panel, Distribution System and 120/280 Wye, which none is called"
+    expect: "written 0, the element refused, and findings name 120/208 Wye as near it"
+
 positive_by_name:
   - given: >
       a column type (M_Round Column : 305mm Diameter, Material <By Category>),

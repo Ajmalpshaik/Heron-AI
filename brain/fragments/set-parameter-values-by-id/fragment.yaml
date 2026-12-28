@@ -272,7 +272,16 @@ capability: SET_PARAMETER_VALUES_BY_ID
 # the way that card reads it, and a word that is no choice is refused naming
 # them all. What Revit took as text before it still takes first. Seen in Revit
 # 2024 on 2026-12-27 (UI4), by id.
-version: 14
+#
+# VERSION 15 (2026-12-28, row 5b-2952) - A REFERENCE BY THE NAME PROPERTIES
+# SHOWS. Properties shows a panel's Distribution System as "120/208 Wye" and only
+# "Distribution System: 120/208 Wye" was taken. Now the bare name is taken when
+# one element this parameter may hold is called that, and `findings` says which;
+# several are refused, each named. A phase, a scope box, a view template, a pipe
+# segment, a rebar cover or hook and the others Properties lists are taken too.
+# "None" or a blank empties one Revit lets be empty. A blank CSV cell is what
+# it was: text only. NOT RUN.
+version: 15
 source: OFFICIAL
 risk: MODIFY
 
@@ -343,8 +352,9 @@ contract:
     # element or several is refused for that row; the others are written.
     # types=yes on the first row looks among the TYPES in those categories -
     # key=Type Name|in=Columns|types=yes;305mm Diameter|Material= Teak - and a
-    # parameter holding another element takes a material or a level by name,
-    # or a family type as Family: Type. A list - a wall type's Function - takes
+    # parameter holding another element takes the name Properties shows - a
+    # material, a level, a phase, a type with or without its Family: - and
+    # None empties it. A list - a wall type's Function - takes
     # the word Properties shows, and a wrong one is refused naming the choices.
     # Two shared parameters with one name
     # are told apart by GUID - Equipment Tag
@@ -356,7 +366,7 @@ contract:
     # both on every type of that family. A blank value writes empty text.
     # HISTORY. types=yes is VERSION 4. VERSION 6: "Two shared parameters
     # with...". VERSION 8: "A key with a...". VERSION 13: id|parameter|new.
-    # VERSION 14: a list by its word.
+    # VERSION 14: a list by its word. VERSION 15: a reference by its bare name.
     - name: rows
       type: string
       source: request
@@ -504,7 +514,8 @@ proof-held: >
   It is DRAFT until those are seen in Revit - issues #2161, #2192 and #2121
   (D-30). Version 13 adds a row of three parts, id|parameter|new (row 5b-2247),
   and version 14 sets a list value by its word (issue #2192). Both were seen in
-  Revit 2024 on 2026-12-27, in part (Group UI), and neither is proven.
+  Revit 2024 on 2026-12-27, in part (Group UI), and neither is proven. Version
+  15 takes a reference by its bare name (row 5b-2952), owed Group VS.
 proof:
   date: '2026-11-24'
   by: Ajmal PS

@@ -24,6 +24,19 @@ negative:
 
 # Version 2, BY KEY (5b-459): a first row key=<parameter>|in=<categories>,
 # then <key value>|<parameter>=<value> per element. A row is refused on its own.
+# VERSION 15 (row 5b-2952). NOT RUN. Each FAILS on version 14.
+positive_by_bare_name:
+  - given: "one panel's id, Distribution System and 120/208 Wye as Properties shows it"
+    expect: "written 1, and findings say it was taken as 'Distribution System: 120/208 Wye' with its id"
+  - given: one wall's id, Phase Demolished and the name of a phase of this model; then the same with None
+    expect: written 1 each time - demolished in that phase, then not demolished at all
+
+negative_by_bare_name:
+  - given: a type name two families of the parameter's category share
+    expect: nothing written, and both are named as Family Type with their ids
+  - given: one wall's id, Phase Created and None
+    expect: nothing written, with Revit's own words - a wall is always created in a phase
+
 positive_by_key:
   - given: >
       key=Number|in=Rooms;1|Name=Lift Lobby;2|Name=Staircase 1;...;13|Name=Lift 10,

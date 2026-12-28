@@ -16,7 +16,18 @@ capability: WRITE_ELEMENT_PARAMETERS
 # IN A STEP THAT IS ROLLED BACK. Measured on Revit 2024: an ordinary wall's
 # Cross-Section could be set to nothing, because reading the choices tried
 # 'Tapered' on it and the failure Revit posted took the whole job down. NOT RUN.
-version: 12
+# VERSION 13 (2026-12-28, row 5b-2952) - A REFERENCE BY THE NAME PROPERTIES SHOWS.
+# "120/208 Wye" is taken for "Distribution System: 120/208 Wye" when one element
+# this parameter may hold is called that, and `findings` says which; several are
+# refused, each named. A phase, a scope box, a view template, a pipe segment, a
+# rebar cover or hook and the others Properties lists are taken by name too.
+# "None" or a blank empties one Revit lets be empty, read back.
+# And `snapped` is for a VALUE Revit changed, never for how it is written (row
+# 5b-2957): "150 L/s" was written right on Revit 2024, came back off by less than
+# the display shows, and was listed there. Now a number is the one asked for when
+# it is equal but for rounding noise, or when Revit shows it as it did right
+# after the write; a size moved to another in its list is still named. NOT RUN.
+version: 13
 source: OFFICIAL
 risk: MODIFY
 
@@ -283,7 +294,8 @@ proof-held: >
   the case row 5b-2186 was found on. It no longer matches the code:
   version 10 (row 5b-2314, colours) changed the C#. Version 10 is owed
   NEEDS-CHECKING Group TP (TP4-TP6, a colour) and SA11 (5 title blocks, a
-  text parameter, "60") before it is signed and promoted.
+  text parameter, "60") before it is signed and promoted. Version 13 (row
+  5b-2952, a reference by its bare name) is owed Group VS as well.
 proof:
   date: '2026-12-09'
   by: Ajmal PS
