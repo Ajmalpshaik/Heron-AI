@@ -39,5 +39,15 @@ negative:
       every element in `missing` and `incomplete` true - a measure that found
       nothing is not a takeoff of zero
 
+  # VERSION 3 (row 5b-3016). Run against stand-ins (tests/test_metres_per_size_run.py); in
+  # Revit, NOT RUN - NEEDS-CHECKING Group VV.
+  - given: VERSION 3. Sizes from READ_ELEMENT_PARAMETERS and lengths from MEASURE_RUN_QUANTITIES
+    expect: >
+      findings gives each total in the project's own unit with metres beside it, the largest
+      first; `totals` is still in feet, as version 2 left it
+
+  - given: VERSION 3. `quantities` handed on with no quantitiesMm or quantitiesM2 beside it
+    expect: findings says THE UNIT IS NOT KNOWN and not to read the numbers as metres
+
 second_route:
   - a Revit schedule grouped by the same parameter

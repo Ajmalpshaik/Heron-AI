@@ -1,6 +1,28 @@
-// NOT STANDALONE. Assumes `elements` and `measure` are in scope, and leaves
-// `quantities`, `lengths`, `areas`, `areaUnknown`, `lengthUnknown`, `refused`,
-// `lengthsMm` and `totalMm` behind.
+// NOT STANDALONE. Assumes `elements`, `measure` and `groupBy` are in scope, and
+// leaves `quantities`, `lengths`, `areas`, `areaUnknown`, `lengthUnknown`,
+// `refused`, `lengthsMm`, `totalMm`, `findings`, `quantitiesAre`,
+// `quantitiesMm` and `quantitiesM2` behind.
+//
+// VERSION 3 (2026-12-28, row 5b-3015) - METRES FOR EACH SIZE, IN ONE CALL.
+//
+//   Revit 2024: "how many metres of pipe of each size" took three cards, and the
+//   last one answered "25 mm: 29.53" - feet, with nothing saying so, for 9.00 m
+//   of pipe. Now `groupBy` names one or more parameters and `findings` gives each
+//   group's total in metres (square metres for an area), how many pieces, and how
+//   many of them had nothing to measure - the largest total first, the grand total
+//   on the line above. EVERY element handed in is in one group: one whose value is
+//   blank, one that has no such parameter and one that shows two of that name are
+//   groups of their own, so the pieces add up. A name nobody carries is refused.
+//
+//   WHICH PARAMETER A NAME IS. What Properties shows, each once by its id - Revit
+//   hands the same one back twice for some names. None shown: what it holds of that
+//   name. Then the type's. Two really shown: `Name {BUILT_IN_NAME}` or
+//   `Name {GUID}` picks one, and the group says so.
+//
+//   WHAT `quantities` HOLDS IS SAID, in `quantitiesAre`, and the same numbers are in
+//   `quantitiesMm` or `quantitiesM2` - only the one that was measured is filled, so
+//   GROUP_AND_COUNT can tell a length from an area. Without groupBy nothing that
+//   version 2 left has changed.
 //
 // VERSION 2 (2026-11-01) - MEASURE_ELEMENT_LENGTHS MERGED IN, AND WHAT IT HAD:
 //
@@ -170,6 +192,126 @@ const double MillimetresPerFoot = 304.8;
 
 var answered = new HashSet<ElementId>();
 
+// Version 3: the answer in words, and which group an element is in.
+var findings = new List<string>();
+Func<Element, string> groupOf = null;
+if (refused == null && !string.IsNullOrWhiteSpace(groupBy))
+{
+    // The parameters of that name on one element or type - see the header.
+    Func<Element, string, List<Parameter>> named = (one, name) =>
+    {
+        int brace = name.LastIndexOf('{');
+        if (brace > 0 && name.EndsWith("}", StringComparison.Ordinal))
+        {
+            var which = name.Substring(brace + 1, name.Length - brace - 2).Trim();
+            Parameter only = null;
+            Guid shared;
+            BuiltInParameter known;
+            try
+            {
+                if (Guid.TryParse(which, out shared)) only = one.get_Parameter(shared);
+                else if (Enum.TryParse(which, out known)) only = one.get_Parameter(known);
+            }
+            catch { }
+            return only == null ? new List<Parameter>() : new List<Parameter> { only };
+        }
+        Func<IEnumerable<Parameter>, StringComparison, List<Parameter>> once = (all, how) => all
+            .Where(p => p != null && p.Definition != null && string.Equals(p.Definition.Name, name, how))
+            .GroupBy(p => p.Id).Select(same => same.First()).ToList();
+        IList<Parameter> shown = new List<Parameter>();
+        try { shown = one.GetOrderedParameters(); } catch { }
+        var found = once(shown, StringComparison.Ordinal);
+        if (found.Count == 0) { try { found = once(one.GetParameters(name), StringComparison.Ordinal); } catch { } }
+        return found.Count > 0 ? found : once(shown, StringComparison.OrdinalIgnoreCase);
+    };
+
+    Func<Element, Element> typeOf = one =>
+    {
+        try { return one.Document.GetElement(one.GetTypeId()); } catch { return null; }
+    };
+
+    // The level, as READ_ELEMENT_PARAMETERS reads it: a wall has no parameter called
+    // Level and a duct calls it Reference Level.
+    Func<Element, string> levelOf = one =>
+    {
+        Level on = null;
+        try { on = one.Document.GetElement(one.LevelId) as Level; } catch { }
+        foreach (var which in new[] { BuiltInParameter.FAMILY_LEVEL_PARAM, BuiltInParameter.SCHEDULE_LEVEL_PARAM,
+            BuiltInParameter.LEVEL_PARAM, BuiltInParameter.INSTANCE_REFERENCE_LEVEL_PARAM, BuiltInParameter.RBS_START_LEVEL_PARAM })
+        {
+            if (on != null) break;
+            try
+            {
+                var held = one.get_Parameter(which);
+                if (held != null && held.StorageType == StorageType.ElementId) on = one.Document.GetElement(held.AsElementId()) as Level;
+            }
+            catch { }
+        }
+        return on == null ? "(on no level)" : on.Name;
+    };
+
+    // One element's value of one name; null when neither it nor its type has it.
+    Func<Element, string, string> valueOf = (one, name) =>
+    {
+        if (string.Equals(name, "Level", StringComparison.OrdinalIgnoreCase)) return levelOf(one);
+        if (string.Equals(name, "Type Name", StringComparison.OrdinalIgnoreCase))
+        {
+            var kind = typeOf(one);
+            return kind == null ? null : kind.Name;
+        }
+        var found = named(one, name);
+        if (found.Count == 0 && typeOf(one) != null) found = named(typeOf(one), name);
+        if (found.Count == 0) return null;
+        if (found.Count > 1)
+            return string.Format("({0} are called {1}, not read - name one: {2})", found.Count, name,
+                string.Join(" or ", found.Select(p =>
+                {
+                    try { if (p.IsShared) return name + " {" + p.GUID + "}"; } catch { }
+                    var inside = p.Definition as InternalDefinition;
+                    return name + " {" + (inside == null ? "?" : inside.BuiltInParameter.ToString()) + "}";
+                })));
+        string text = null;
+        try { text = found[0].AsValueString(); } catch { }
+        if (string.IsNullOrWhiteSpace(text)) { try { text = found[0].AsString(); } catch { } }
+        return string.IsNullOrWhiteSpace(text) ? "(" + name + " blank)" : text.Trim();
+    };
+
+    var handedIn = elements.Where(one => one != null).GroupBy(one => one.Id).Select(same => same.First()).ToList();
+    var names = new List<string> { groupBy.Trim() };
+    // A comma parts two names, unless a parameter is called that, comma and all.
+    if (groupBy.IndexOfAny(new[] { ',', ';' }) >= 0 && handedIn.All(one => valueOf(one, names[0]) == null))
+        names = groupBy.Split(',', ';').Select(name => name.Trim()).Where(name => name.Length > 0).Distinct().ToList();
+
+    var keys = new Dictionary<ElementId, string>();
+    var carried = new HashSet<string>();
+    foreach (var one in handedIn)
+        keys[one.Id] = string.Join(" / ", names.Select(name =>
+        {
+            var text = valueOf(one, name);
+            if (text != null) carried.Add(name);
+            return text ?? "(no " + name + ")";
+        }));
+
+    var nobody = names.Where(name => !carried.Contains(name)).ToList();
+    if (handedIn.Count > 0 && nobody.Count > 0)
+    {
+        // A name mistyped is not a group of everything.
+        var near = new List<string>();
+        try
+        {
+            near = handedIn.Take(20).SelectMany(one => one.GetOrderedParameters()).Where(p => p != null && p.Definition != null)
+                .Select(p => p.Definition.Name).Distinct()
+                .Where(shown => nobody.Any(name => shown.IndexOf(name.Substring(0, Math.Min(3, name.Length)), StringComparison.OrdinalIgnoreCase) >= 0))
+                .OrderBy(shown => shown).Take(8).ToList();
+        }
+        catch { }
+        refused = string.Format("none of the {0} element(s) handed in, nor its type, has a parameter called {1}, so NOTHING WAS "
+            + "MEASURED. Give the name as Properties shows it{2}", handedIn.Count, string.Join(" or ", nobody.Select(name => "'" + name + "'")),
+            near.Count == 0 ? "" : " - it shows " + string.Join(", ", near));
+    }
+    groupOf = one => keys[one.Id];
+}
+
 foreach (var element in elements)
 {
     // Nothing is measured at all when the measure was not understood. A
@@ -233,4 +375,39 @@ foreach (var element in elements)
     }
     else
         areaUnknown.Add(element.Id);
+}
+
+// Version 3: what `quantities` holds, in words and in the unit it is not in.
+const double SquareMetresPerSquareFoot = 0.09290304;
+var quantitiesMm = new Dictionary<ElementId, double>();
+var quantitiesM2 = new Dictionary<ElementId, double>();
+foreach (var pair in quantities)
+{
+    if (wantArea) quantitiesM2[pair.Key] = pair.Value * SquareMetresPerSquareFoot;
+    else quantitiesMm[pair.Key] = pair.Value * MillimetresPerFoot;
+}
+string quantitiesAre = refused != null ? null : wantArea
+    ? "areas in SQUARE FEET, Revit's own unit - never m\u00b2. quantitiesM2 has the same in m\u00b2; groupBy gives m\u00b2 for each size"
+    : "lengths in FEET, Revit's own unit - never metres. quantitiesMm has the same in mm; groupBy gives metres for each size";
+
+if (refused == null && groupOf != null)
+{
+    var unit = wantArea ? "m\u00b2" : "m";
+    var what = wantArea ? "area" : "length";
+    Func<ICollection<Element>, string> said = some =>
+    {
+        var with = some.Where(one => quantities.ContainsKey(one.Id)).ToList();
+        double sum = with.Sum(one => wantArea ? quantitiesM2[one.Id] : quantitiesMm[one.Id] / 1000.0);
+        int without = some.Count - with.Count;
+        return (with.Count == 0 ? "no " + what : sum.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture) + " " + unit)
+            + ", " + some.Count + (some.Count == 1 ? " piece" : " pieces")
+            + (without == 0 || with.Count == 0 ? "" : ", " + without + " of them with no " + what + " and not in the total");
+    };
+    var every = elements.Where(one => one != null).GroupBy(one => one.Id).Select(same => same.First()).ToList();
+    var rows = every.GroupBy(groupOf)
+        .OrderByDescending(row => row.Any(one => quantities.ContainsKey(one.Id)))
+        .ThenByDescending(row => row.Sum(one => quantities.ContainsKey(one.Id) ? quantities[one.Id] : 0.0))
+        .ThenBy(row => row.Key, StringComparer.OrdinalIgnoreCase).ToList();
+    findings.Add(string.Format("Total: {0}, in {1} group(s) by {2}", said(every), rows.Count, groupBy.Trim()));
+    foreach (var row in rows) findings.Add(row.Key + ": " + said(row.ToList()));
 }

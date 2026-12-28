@@ -75,21 +75,22 @@ purpose: |
 
   STAGE 3 - GROUP AND COUNT
   3. Group by the value and count each group, largest first.
-     -> GROUP_AND_COUNT (PROVEN), expect_from naming the read: `groups`,
+     -> GROUP_AND_COUNT (DRAFT), expect_from naming the read: `groups`,
         `counts`.
-  4. ONLY WHEN ASKED - a total length per size, the way a bill of
-     quantities reads.
-     -> MEASURE_RUN_QUANTITIES (PROVEN) on the same elements, then
-        GROUP_AND_COUNT with its `quantities`: `totals`, and `missing` per
-        group - an element with no length is counted, never skipped and
-        never treated as zero; `incomplete` says a total rests on partial
-        data, on the same line as the number.
-     * NOT MEASURED: GROUP_AND_COUNT needs the sizes (step 2's read) AND the
-       lengths, and expect_from names only the one call that ran last;
-       whether one chat call can hand it both has not been run. Where it
-       cannot, MEASURE_RUN_QUANTITIES' own `lengthsMm` per element and its
-       `lengthUnknown` are read, and the chat adds the lengths per size
-       from step 2's values, saying it did so.
+  4. ONLY WHEN ASKED - how many metres of each size, or square metres, the
+     way a bill of quantities reads. One call, in place of steps 2 and 3.
+     -> MEASURE_RUN_QUANTITIES (DRAFT), expect_from naming the find, with
+        `groupBy` the value asked for - Size, or "Size, System Type" for
+        two - and `measure` area for square metres: `findings` gives the
+        grand total, then each group in metres with its pieces, the
+        largest first. An element with no length, or with no value, is
+        counted and said there, never treated as zero.
+     * READ `findings`. `quantities` and GROUP_AND_COUNT's `totals` are in
+       FEET, Revit's own unit, and are never written down as metres.
+     * The way in three calls - the sizes, then the lengths, then
+       GROUP_AND_COUNT - ran on Revit 2024, 28 December 2026: each
+       expect_from names the call before, and the sizes are still there. It
+       is for a value the one call cannot read.
 
   STAGE 4 - VERIFY
   5. The groups add up to what was found: the counts of every size, plus
@@ -120,6 +121,7 @@ purpose: |
     * Always count the elements with no value apart, and say them.
     * Never add a column that was not asked for.
     * Never treat a missing length as zero in a total.
+    * Never write a total without its unit, nor Revit's feet as metres.
     * Never change the model in this job: it reads only.
 
 
