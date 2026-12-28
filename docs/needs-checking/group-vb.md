@@ -134,7 +134,8 @@ By the parent session through Heron, at `2f6d12586`. **A check that passed whole
 | VB22 | **PASS.** A preset's look onto a new 3D view, six names carried. The same copy again reads KEPT, 1 modified: it writes again what is so already. Left as it is, [row 5b-2706](../fragment-issues/row-5b-2706.md) |
 | VB23 | **PASS.** `viewsCopied` 0, and `viewsPartly` names what was taken and what is held |
 | VB24 | **PASS.** A template that holds them all: REFUSED, with what to untick. The view as its own target: REFUSED |
+| VB26 | **PASS in part.** A concrete floor with area reinforcement lists its Top and Bottom layers only, a wall its Exterior and Interior ones only; main lists each layer twice. The foundation slab with three layers: NOT RUN |
 | VB27 | **PASS.** `viewsCopied` 2, `sunCopied` 0, Shadows named as not ticked and copied |
 
-**Still NOT RUN:** the grids of VB2 and VB4, the linked half of VB3, a wall shown as Parts in VB9, VB20, VB26, and VB8, VB17 and VB25, which
+**Still NOT RUN:** the grids of VB2 and VB4, the linked half of VB3, a wall shown as Parts in VB9, VB20, the foundation slab of VB26, and VB8, VB17 and VB25, which
 need another release. **VB28 is new:** `DIMENSION_ELEMENT_FACES` was mended after this run, so that a call that draws nothing reads REFUSED with the reasons.
