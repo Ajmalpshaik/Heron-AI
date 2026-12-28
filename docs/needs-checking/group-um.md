@@ -22,7 +22,7 @@ elements are selected first.
 
 | ID | Do this | Pass looks like |
 |---|---|---|
-| **UM1** | **A size that is not in the list, and one that is so already.** `revit_change` `SET_MEP_SIZE` ([row 5b-2456](../fragment-issues/row-5b-2456.md), [row 5b-2457](../fragment-issues/row-5b-2457.md)): a Rigid Metal Conduit, `width=0`, `height=0`, `diameter=40`, then `41`, then `41` again; a pipe, one size of its segment twice; a cable tray, `width=310`, `height=0`, `diameter=0` | **Must refuse** 40: *nearest are 35 and 41 mm*. 41 is KEPT, and again NOTHING CHANGED; the pipe the same. For the tray **write down** what the reply says and the sizes in Electrical Settings > Cable Tray Settings > Size |
+| ~~**UM1**~~ | **A size that is not in the list, and one that is so already.** `revit_change` `SET_MEP_SIZE` ([row 5b-2456](../fragment-issues/row-5b-2456.md), [row 5b-2457](../fragment-issues/row-5b-2457.md)): a Rigid Metal Conduit, `width=0`, `height=0`, `diameter=40`, then `41`, then `41` again; a pipe, one size of its segment twice; a cable tray, `width=310`, `height=0`, `diameter=0` | **Must refuse** 40: *nearest are 35 and 41 mm*. 41 is KEPT, and again NOTHING CHANGED; the pipe the same. For the tray **write down** what the reply says and the sizes in Electrical Settings > Cable Tray Settings > Size |
 | **UM2** | **A move that cannot be.** `MOVE_ELEMENTS` ([row 5b-2445](../fragment-issues/row-5b-2445.md)): a desk whose Elevation from Level is greyed out, `offset=0,0,40`; the same with a unit that can move; the desk with `toPoint=[its x],[its y],40` | The desk alone, both ways: *Nothing moved, so nothing was kept*, NOTHING CHANGED. Together: KEPT, 1 moved, 1 did not |
 | ~~**UM3**~~ | **Up to the ceiling.** `MOVE_TO_RAY_HIT` ([row 5b-2453](../fragment-issues/row-5b-2453.md)): `view3d=[a 3D view that shows the ceiling]`, `direction=0,0,1`, `maxDistance=5000`, `offsetAlongRay=0`: the same desk, then an air terminal, then both | The desk is in `notMoved` with where it was sent, where it stands and *its Elevation from Level is read-only*. The air terminal stands on the ceiling |
 | ~~**UM4**~~ | **On the grid.** `SNAP_TO_GRID` ([row 5b-2453](../fragment-issues/row-5b-2453.md)): `anchor=0,0,0`, `spacingX=600`, `spacingY=600`: a free desk; then a member of a model group, alone and with the free desk | The free one is on a grid point. The member is in `blocked`; alone it reads NOTHING CHANGED |
@@ -75,3 +75,14 @@ or promoted. A row not named here did not run.
 | ID | Result | Left |
 |---|---|---|
 | UM3 | **PASS**, both in one call (main `71d1ffeda`): the desk in `notMoved` with where it was sent, where it stands and *its Elevation from Level is read-only*; the diffuser at 2700 | - |
+
+### Run on Revit 2024, 2026-12-28, fourteenth batch
+
+Scratch models and copies of Revit's own samples. Each row names its commit. Nothing is signed
+or promoted. A row not named here did not run.
+
+| ID | Result | Left |
+|---|---|---|
+| UM1 | **PASS**, complete (main `60ce409fc`). A ladder tray 300 x 100: width 310 KEPT and named as a size *Cable Tray Settings* does not list, with 300 and 450 as the nearest; 310 again NOTHING CHANGED, still named; 450 x 100 KEPT with no word; 310 x 105 both named and read back. A pipe: 32 KEPT, again NOTHING CHANGED, 33 REFUSED, *nearest are 32 and 40 mm* | - |
+| UM4 | **PASS** again (main, commit not named): the member of a group is named as *in a group* and not moved, and alone reads NOTHING CHANGED, as the row says | - |
+| UM6 | **Part** (main, commit not named): the right words, but the outcome reads NOTHING CHANGED and not REFUSED ([row 5b-2447](../fragment-issues/row-5b-2447.md), [issue #2325](https://github.com/Ajmalpshaik/Heron-AI/issues/2325)) | the outcome word |

@@ -38,3 +38,12 @@ and *Glass* of its own. Revit 2020 first. Every load is Undone after.
 
 **Signing, once PU1 to PU3 pass:** the card's proof is written by `tools/batch-prove.py` with the owner, and
 `heron-status` set to PROVEN in the same change - never by a session, and never on a working model.
+
+### Run on Revit 2024, 2026-12-28, fourteenth batch
+
+Scratch models and copies of Revit's own samples. Each row names its commit. Nothing is signed
+or promoted. A row not named here did not run.
+
+| ID | Result | Left |
+|---|---|---|
+| PU1 | **Part, PASS** (main, commit not named): `LOAD_FAMILY` of a new skylight of Revit's own library added one material, by name, `materialsChanged` 0, and the findings name the repeated *Default Light Source* and *Poche*; a second load added 0 and changed 0 | no material's colour was compared |

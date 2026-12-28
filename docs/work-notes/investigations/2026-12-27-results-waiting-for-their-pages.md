@@ -103,11 +103,30 @@ not here.
 | `PLACE_DETAIL_COMPONENTS` v2, `COPY_ELEMENTS_BETWEEN_DOCUMENTS` v4, `LOAD_KEYNOTE_FILE` v2 | a dry run of 510 air terminals read back; a CRLF keynote file, 3 entries | a 3D view; a missing file |
 | `ASSIGN_SCOPE_BOX_TO_VIEW` v2, `MOVE_VIEW_CUT_PLANE` v1, `REPORT_VIEW_CUT_PLANES` v1 | taken on and off; a view cut plane moved and read | an unknown scope box, naming the ones there |
 | `CONNECT_AIR_TERMINALS` v6, `SET_DUCT_LINING` v1 | a terminal seated on the bottom of an oval duct, KEPT; lining with the type named | a duct 875 mm under the terminal (it would move it); two lining types and none named |
-| `CHECK_SHEET_SETS_BY_PARAMETER` v2, `FILTER_ELEMENTS_BY_TYPE` v3, `REPORT_DATUM_EXTENTS` v1, `SELECT_BY_DESIGN_OPTION` v1, `REPORT_ROOF_REACH` v2 | reads: 25 carriers and no set; 155 in {3D}, 0 in a view that shows none; datums not shown; no design option | an unknown parameter; the roof report refuses in words but reads ANSWERED |
+| `CHECK_SHEET_SETS_BY_PARAMETER` v2, `FILTER_ELEMENTS_BY_TYPE` v3, `REPORT_DATUM_EXTENTS` v1, `SELECT_BY_DESIGN_OPTION` v1, `REPORT_ROOF_REACH` v2 | reads: 25 carriers and no set; 155 in {3D}, 0 in a view that shows none; datums not shown; no design option | an unknown parameter; the roof report refuses in words |
 | `IMPORT_CAD` v1, `LIST_CAD_LAYER_NAMES` v3, `DRAW_MEP_FROM_CAD` v1, `CONVERT_CAD_TO_DIRECTSHAPE` v2, `DELETE_REVISION_NUMBERING_SEQUENCE` v1, `ADD_ELECTRICAL_ANALYTICAL_NODE` v1 | a made-up DXF: two 400 x 300 ducts and an elbow on the lines, two 100 pipes with the corner named as not fitted; 2D linework makes no shape and says why; a sequence deleted; a bus and a source connected | a `.dxf` name; a wrong confirm and a second delete; a bus feeding a source |
 | `SET_PANEL_SCHEDULE_TEMPLATE` v1, `EDIT_MEP_SYSTEM` v2, `COPY_TAGS_TO_REPLACEMENTS` v1 | a template made; a diffuser added and removed; a tag copied to a new desk | no source; an unknown panel; already on or not on the system; an unknown system |
 | `PLACE_ADAPTIVE_POINTS` v2, `SET_ADAPTIVE_POINT_ORIENTATION` v1, `DRAW_FAMILY_POINT_CURVES` v1, `CREATE_CONCEPTUAL_FORM` v3, `DIVIDE_FAMILY_SURFACE` v3, `SET_DIVIDED_SURFACE_LAYOUT` v2, `REPORT_DIVIDED_SURFACES` v4 | an adaptive family: 4 points, curves, a 3000 x 3000 x 500 form, a divided face, its layout, the report | a taken place; a wrong word; a missing point; an unknown setting |
 | `SET_FAMILY_LIGHT_SOURCE` v2 | a lighting fixture: a circle with a spot, lumens and kelvin, read back | no types; a rectangle for one type of two; 99000 K; a missing IES file; a wattage rolled back |
+
+### Runs that passed, 2026-12-28, fourteenth batch
+
+Revit 2024, as above. A version is the card's at `60ce409fc` and on main when this was written. A run is
+not a proof.
+
+| Tool and version | What was run | What must refuse, and did |
+|---|---|---|
+| `REPORT_ROOF_REACH` v2, `REPORT_GLOBAL_PARAMETERS` v3, `CHECK_ROOM_MEP_COMPLETENESS` v3, `FIND_LIBRARY_FAMILIES` v2, `LIST_GRIDS` v5 | reads: two roofs that overlap meet; a room no rule names is said and not passed; 3,062 library files; grids with their crossings | a folder that is not there is named |
+| `CREATE_SHEETS` v8 | two sheets asked, the one with a good name made | the one with a colon in its name refused |
+| `DELETE_ELEMENTS` v10, `CREATE_WALL_FOUNDATION` v1 | 3 walls deleted, counted by Revit; a wall foundation made | - |
+| `SET_SCHEDULE_FILTERS` v4 or v5 | a number filter KEPT; the same again NOTHING CHANGED | text given for a number |
+
+### Checks whose page is not on this branch yet
+
+| ID | Page | Result | Left |
+|---|---|---|---|
+| UV4 | Group UV | **PASS**, the second half, at `42e758711`: a length of 3000 with a wall of 3000.4 shown as 3000 says another value shows the same and is not exactly that number, and gives the two rules to use | move to the page once main is in |
+| UC34 | Group UC | **PASS** again at `42e758711`: a schedule on two sheets handed as both its places: one rule added, sorted once, one column gone; a column with a filter refused and kept; with `removeDependentRules` both gone; a column it has not, refused; a room below its own floor left as it was | - |
 
 ## Two things with no row to sit in
 

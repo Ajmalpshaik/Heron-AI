@@ -70,3 +70,13 @@ or promoted. A row not named here did not run.
 | ID | Result | Left |
 |---|---|---|
 | UT13 | **PASS**, the last two parts (at `045cc77ed`, the FIX7 branch): `sweepDegrees=720` REFUSED, *goes round more than once ... 360 is a full circle. Nothing was copied*; a wall onto two levels with `turnDegrees=90` about its corner: the copies are turned 90 and 180 degrees, 3600 and 7200 mm above, the original not moved | - |
+
+### Run on Revit 2024, 2026-12-28, fourteenth batch
+
+Scratch models and copies of Revit's own samples. Each row names its commit. Nothing is signed
+or promoted. A row not named here did not run.
+
+| ID | Result | Left |
+|---|---|---|
+| UT7 | **Part, PASS** (commit not named): in a plan whose crop is turned 35, 6 arrows, all along the runs towards the diffusers, the picture looked at; a section that cuts across the duct places 0, *go straight towards or away from the reader in this view* | the arrows in a section lying along a duct |
+| UT8 | **Part, PASS** (main `48cc636e0`): `ROTATE_ELEMENTS`, `MIRROR_ELEMENTS` and `CENTER_ROOM_TAGS` with one pinned: the others done and the reason given; the pinned one alone REFUSED; a category a view template holds REFUSED by the template's name, with none KEPT; a parameter that is not there REFUSED, each named, and *Mark* KEPT | `FORCE_TAG_LEADER_LSHAPE` with a pinned tag; a tag on a room of a link that is not loaded |

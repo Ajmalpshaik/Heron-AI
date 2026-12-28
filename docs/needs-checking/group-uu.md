@@ -36,11 +36,11 @@ with no Revit. What ran since is at the end. **Nothing here is a proof.**
 | | *SET_ELEMENT_PHASE version 3* ([row 5b-2572](../fragment-issues/row-5b-2572.md)) | |
 | **UU12** | One wall tag selected: `revit_change` `SET_ELEMENT_PHASE`, `phaseId=[a phase]`, `whichPhase=created`; then the tag and its wall, the wall on another phase, and Undo | **Must refuse** the first: REFUSED, *this kind has no phase of its own*, by category. The second is KEPT with the wall alone in `changed` |
 | | *REPORT_SPRINKLER_LAYOUT_SPACES version 3* ([row 5b-2573](../fragment-issues/row-5b-2573.md)) | |
-| **UU13** | `revit_read` `REPORT_SPRINKLER_LAYOUT_SPACES`, `spaces=[a Space's element id]`; then its UniqueId, taken from the first answer; then a wall's element id | The first two give the same Space, `spaceCount` 1. The third gives `spaceCount` 0 and says the id is in Walls |
+| ~~**UU13**~~ | `revit_read` `REPORT_SPRINKLER_LAYOUT_SPACES`, `spaces=[a Space's element id]`; then its UniqueId, taken from the first answer; then a wall's element id | The first two give the same Space, `spaceCount` 1. The third gives `spaceCount` 0 and says the id is in Walls |
 | | *What the view does not show takes no mark: TAG_MATERIAL_OR_MULTI_CATEGORY version 2, ADD_SPOT_ELEVATIONS 2, ADD_SPOT_COORDINATES 2, PLACE_STAIR_TREAD_NUMBERS 2, TAG_AREAS 2, PLACE_SPAN_DIRECTION_SYMBOLS 3* ([row 5b-2544](../fragment-issues/row-5b-2544.md)) | |
 | **UU14** | A wall of Level 1 and a wall of Level 2 only, by `FILTER_ELEMENTS_BY_ID`: `revit_change` `TAG_MATERIAL_OR_MULTI_CATEGORY`, `view=[the plan of Level 1]`, `tagType=[a material tag type]`; Undo; then the Level 2 wall alone | KEPT, `tagged` 1, the Level 2 wall in `notShown`. **Must refuse** the second: REFUSED, *None of the 1 element(s) given is shown*, 0 added and 0 modified |
 | **UU15** | A floor of Level 1 and one of Level 2, the same way: `ADD_SPOT_ELEVATIONS`, `view=[the plan of Level 1]`, `preferTopFace=true`, `leaderOffsetMm=300`; Undo; then the Level 2 floor alone | KEPT, `placed` 1, the other in `notShown`. **Must refuse** the second |
-| **UU16** | The same two floors: `ADD_SPOT_COORDINATES`, `view=[the plan of Level 1]`, `spotType=[a spot coordinate type]`; Undo; the Level 2 floor alone; then that floor with two crossing grids | KEPT, `placed` 1, the other in `notShown`. **Must refuse** the second and the third |
+| ~~**UU16**~~ | The same two floors: `ADD_SPOT_COORDINATES`, `view=[the plan of Level 1]`, `spotType=[a spot coordinate type]`; Undo; the Level 2 floor alone; then that floor with two crossing grids | KEPT, `placed` 1, the other in `notShown`. **Must refuse** the second and the third |
 | **UU17** | A stair from Level 1 to Level 2 and one from Level 3 to Level 4: `PLACE_STAIR_TREAD_NUMBERS`, `view=[the plan of Level 1]`; Undo; then the upper stair alone. Then a multistorey stair in the plan of a level it is placed on | KEPT, `placed` 1, the upper run in `notShown`. **Must refuse** the second. The multistorey stair is numbered as version 1 did |
 | **UU18** | Two areas of one area plan, one hidden there with Hide in View > Elements: `TAG_AREAS`, `view=[the area plan]`, `tagType=[an area tag type]`; Undo; then the hidden one alone; then, nothing hidden, both, and Undo | KEPT, `tagged` 1, the hidden one in `notShown`. **Must refuse** the second. The last is KEPT, `tagged` 2 |
 | **UU19** | Revit 2025 or later. Two structural floors of Level 1, one hidden in the plan the same way: `PLACE_SPAN_DIRECTION_SYMBOLS`, `view=[the plan]`, `symbolType=[a span direction type]`; Undo; then the hidden one alone | KEPT, `placed` 1, the hidden one in `notShown`. **Must refuse** the second |
@@ -53,7 +53,7 @@ with no Revit. What ran since is at the end. **Nothing here is a proof.**
 | **UU23** | Revit 2022 or later. A floor drawn as a circle, selected: `revit_change` `EDIT_FLOOR_BOUNDARY`, `outline=[a square about as large]`, `holes=` empty; Undo | KEPT, `changed` 1, and **no line about dimensions or tags** |
 | **UU24** | The same floor with one dimension drawn by hand to its edge, or a square one with a dimension to a side, and an outline that moves that side; Undo | KEPT, and one line: *1 dimension(s) or tag(s)*, with the id of that dimension alone |
 | | *REMOVE_SCHEDULE_FIELDS version 4* ([row 5b-2577](../fragment-issues/row-5b-2577.md)) | |
-| **UU26** | A schedule with one column hidden already and one shown: `revit_change` `REMOVE_SCHEDULE_FIELDS`, `fieldNames=[the hidden one]`, `hideOnly=true`, `removeDependentRules=false`; then both columns in one call, and Undo | The first: NOTHING CHANGED, `hidden` 0, the column in `alreadyHidden`. Then KEPT, `hidden` 1, the first column alone in `alreadyHidden` |
+| ~~**UU26**~~ | A schedule with one column hidden already and one shown: `revit_change` `REMOVE_SCHEDULE_FIELDS`, `fieldNames=[the hidden one]`, `hideOnly=true`, `removeDependentRules=false`; then both columns in one call, and Undo | The first: NOTHING CHANGED, `hidden` 0, the column in `alreadyHidden`. Then KEPT, `hidden` 1, the first column alone in `alreadyHidden` |
 | | *Recorded, not changed* ([row 5b-2578](../fragment-issues/row-5b-2578.md), [row 5b-2579](../fragment-issues/row-5b-2579.md)) | |
 | **UU25** | A scratch family with two size tables, a Text parameter `Table` that names the first, and a length with a `size_lookup` through `Table`; two types: `revit_change` `SET_FAMILY_TYPE_VALUES`, `typeName=all`, `values=Table=[the second table]`; read the length; Undo | **Write down** what the length reads. The second table's value, and the row is closed; the first one's, and the tool has to be repaired |
 | **UU27** | A plan with two rooms, one hidden there with Hide in View > Elements: `TAG_ELEMENTS_IN_VIEW` with both, the view and a room tag type; Undo. Then the *Rooms* fill switched off in the view and nothing hidden; Undo. The same with two spaces, and with two zones | **Write down** which get a tag. A tag for the hidden one is the fault recorded. With the fill off, both must be tagged, as today |
@@ -91,3 +91,20 @@ By the parent session through Heron, on scratch models, at 9727c81cc.
 | UU25 | NOT RUN |
 | UU26 | **THE FAULT WAS THERE** at version 3: the second hiding was KEPT, and Revit counted no change. **PASS at version 4,** at 7929e392d, on a schedule's *Length* column. First call: KEPT, `hidden` 1, one schedule modified. Second: NOTHING CHANGED, the column in `alreadyHidden`. *Length* with a column that is not there: REFUSED, naming the one not there and the one hidden already. A shown and a hidden one together: NOT RUN |
 | UU27 | NOT RUN |
+
+### Run on Revit 2024, 2026-12-28, fourteenth batch
+
+Scratch models and copies of Revit's own samples. Each row names its commit. Nothing is signed
+or promoted. A row not named here did not run.
+
+| ID | Result | Left |
+|---|---|---|
+| UU1 | **Part, PASS** (main `48cc636e0`): a drafting view REFUSED; the four together KEPT, `changed` 3, the drafting view alone refused | the legend: the model has none |
+| UU4 | **Part, FAIL** on the outcome (main `48cc636e0`): *middle* REFUSED; empty KEPT, 1 elbow; again `alreadyHad` 1, but the outcome reads ROLLED BACK and not NOTHING CHANGED. Also seen: an elbow refused as *the bubble is not visible* for an end whose bubble is on | the third outcome, on the repair |
+| UU13 | **PASS**, complete (main `48cc636e0`): a real Space by its id and by its UniqueId, `spaceCount` 1 | - |
+| UU16 | **PASS**, complete (main `48cc636e0`): both floors, 1 placed and 1 in `notShown`; the upper alone REFUSED; the upper with two crossing grids REFUSED; the lower with grids, 1 placed; again NOTHING CHANGED | - |
+| UU17 | **Part, PASS** (main `48cc636e0`): 1 placed, the upper run in `notShown`; the upper alone REFUSED | a multistorey stair |
+| UU24 | **FAIL** (main `48cc636e0`, version 3): a square floor with one dimension across two of its edges: an outline that moves a side is ROLLED BACK after Revit's warning box, the model as it was ([row 5b-2576](../fragment-issues/row-5b-2576.md)) | on the repair |
+| UU25 | **FAIL** (main `48cc636e0`): a length with `size_lookup` through a Text parameter stays at the first table's value after `SET_FAMILY_TYPE_VALUES` on all types | on the repair |
+| UU26 | **PASS**, complete (main `48cc636e0`): the hidden column alone, `alreadyHidden` and `hidden` 0; then both, `hidden` 1 | - |
+| UU27 | **Part, the fault confirmed** (commit `48cc636e0`): a room hidden in the view by element is tagged, *2 placed*, and its tag is not drawn; with the *Rooms* category off and nothing hidden both are tagged, as today | two spaces; two zones |

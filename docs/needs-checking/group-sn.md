@@ -57,3 +57,12 @@ re-proof (SN5): SN3's negative as written, and (a) answering a list with any thr
 **When it has run:** a result that names the line or the shape is the repair's input, and the repair is a code fix
 that sends `LIST_MATERIALS` (PROVEN) back to DRAFT with its version raised - the owner's standing word (Group OU,
 2026-11-20) is that a real defect in a PROVEN tool is fixed even so.
+
+### Run on Revit 2024, 2026-12-28, fourteenth batch
+
+Scratch models and copies of Revit's own samples. Each row names its commit. Nothing is signed
+or promoted. A row not named here did not run.
+
+| ID | Result | Left |
+|---|---|---|
+| SN2 | **Part** (commit not named). On main `PLACE_COLUMN_REBAR` called Revit's round sample column *not a circle* (300 x 296.9 mm); a hoop of two half circles is Revit's internal error with and without hooks, and one arc of 359.9 degrees is taken with and without; in a trial of the tool 300 and 450 mm columns came out right. **Found:** the start hook of bars in beams, columns and footings points outside the concrete | the run by hand in Revit's Rebar tool |

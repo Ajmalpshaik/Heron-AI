@@ -347,3 +347,20 @@ or promoted. A row not named here did not run.
 |---|---|---|
 | UC39 | **PASS**, the rest: a ceiling in a **link** (main `a633f7717`, a ventilation sample). A free grille from below, up: it stands under the linked ceiling (top at 2353 mm), and again NOTHING CHANGED; down: to the linked floor, -1067; up again the same, 2299 | - |
 | UC57 | **Part, PASS** (commit not named): Mark contains *1* on doors, 22 found. *exactly*, a blank name and Family with *gt* REFUSED with *NOTHING was scanned*. Select In Region: touching 2, exact 2, a cut region 1; 0.5 to 0.6 s each | by workset, the model is not workshared; a turned link |
+
+### Run on Revit 2024, 2026-12-28, fourteenth batch
+
+Scratch models and copies of Revit's own samples. Each row names its commit. Nothing is signed
+or promoted. A row not named here did not run.
+
+| ID | Result | Left |
+|---|---|---|
+| UC4 | **Part, PASS** (main, commit not named): a true copy of a wall, one of the two with two doors, is not called a duplicate and is named as a pair that differs in its inserts; group copies and stacked wall members are named as *part of* and not handed on; groups are named as not compared; of a true pair with a tag on the newer, the tagged one is kept | a nested family |
+| UC33 | **Part, PASS** (commit not named): a level handed in once more, dry: rolled back, `refused` empty | that the level is named once in the answer |
+| UC39 | **PASS**, the last case (commit not named): in a view with ceilings hidden nothing moved, `noHit` 1 | - |
+| UC48 | **Part, PASS** (main `60ce409fc`, a copy of the HVAC sample over its linked architect's model): a box of the plan draws the linked walls, cut at the box's edges, and names 4 grids; an id that does not exist REFUSED | a family's Front view |
+| UC60 | **PASS** again (commit not named): `MEASURE_PERIMETER` on a floor with a hole 8000 with `holesSkipped` 1; three walls closing a triangle give three corners and 0 free ends; elements ordered by position; library families found; views showing an element right, though told in ids | - |
+| UC61 | **Part, PASS** (commit not named): view references on a wall, material takeoff (a floor less its hole, 3.5 m2; *level* said not to be a way to group), energy settings, the space envelope and global parameters answered | global parameters, constraints and a sprinkler network where the model has them |
+| UC62 | **Part, PASS** (commit not named): `REPORT_PHASES`, `SELECT_BY_PHASE` (307 walls; an unknown phase names the two there are, but reads ANSWERED) and `READ_ELEMENT_PHASE` | a workshared model |
+| UC67 | **Part** (main `60ce409fc`, a copy of the HVAC sample with 6 links, 10,010 elements, 37 views, 13 filters). `REPORT_VIEW_FILTERS` version 10 on every view: 16.8 s, then 10.2 s; with `detail=brief` 0.7 s, and 0.7 s for the call of [issue #2195](https://github.com/Ajmalpshaik/Heron-AI/issues/2195). A picture of a plan over a linked building: 0.3 s at 320 px, 0.4 at 1000 and 1600, 0.7 at 2400, a region 1.1 s: the 5 to 15 s of [issue #2196](https://github.com/Ajmalpshaik/Heron-AI/issues/2196) are not reproduced | the tall picture of #2196 on a large model; the same count both ways |
+| UC77 | **PASS** again, Create Floor (commit not named): no height KEPT; 2700 REFUSED, *Leave the height out*; a typed NaN REFUSED, *not a real number* | - |

@@ -35,7 +35,7 @@ first; UH17 needs Revit 2020.
 | | *LABEL_FAMILY_RADIUS version 10* (row 5b-2224) | |
 | ~~**UH8**~~ | **A blend's two circles.** A blend from a circle of radius 100 to one of 50. Two radius parameters at 100 and 50, each with its end named after the form. Then change both values | Each end follows its own parameter. Write down whether Revit takes the dimension at all. **Must refuse:** two ends of one size with no end named; an end named on an extrusion. |
 | | *LOCK_FORM_SKETCH_TO_PLANES version 4* (row 5b-2223) | |
-| **UH9** | **A swept blend's end shapes held.** A swept blend on a straight path along *Center (Front/Back)*, both circles labelled. The form with `profiles` after it, `planes=Center (Front/Back)`. Change both radii, and back | Two locks, and both centres stay on the plane. Write down whether they drift without the locks. **Must refuse:** `profiles` after a sweep. |
+| ~~**UH9**~~ | **A swept blend's end shapes held.** A swept blend on a straight path along *Center (Front/Back)*, both circles labelled. The form with `profiles` after it, `planes=Center (Front/Back)`. Change both radii, and back | Two locks, and both centres stay on the plane. Write down whether they drift without the locks. **Must refuse:** `profiles` after a sweep. |
 | **UH10** | **The same swept blend without the word** | **Must not change:** its path is locked, and its end shapes are not. |
 | | *SET_FAMILY_FORM_ENDS, new* (#2213) | |
 | **UH11** | **An extrusion made shorter.** A solid from 0 to 100, cut by a void, with a material. `end=by -0.1`; then `start=150 end=250` | Properties shows 99.9, then 150 and 250. The id, the material and the cut are as they were. One Undo a call. A connector on that end is named as moved with it, or as not read. `end=0.5 mm` is taken. Write down whether the void, a 2D nested part or a connector is said as not read on every call: then the answer never says that the cuts and joins are the same. |
@@ -140,3 +140,12 @@ signed or promoted. A row not named here did not run.
 | ID | Result | Left |
 |---|---|---|
 | UH18 | **FAIL**, the last half: one formula alone, `LD = LA / 4` with `LE = LD + 1 mm`, gave LD 50 and LE read 11, the old value. To be repaired on `session/FIX8-20261228` | the single formula, on the repair |
+
+### Run on Revit 2024, 2026-12-28, fourteenth batch
+
+Scratch models and copies of Revit's own samples. Each row names its commit. Nothing is signed
+or promoted. A row not named here did not run.
+
+| ID | Result | Left |
+|---|---|---|
+| UH9 | **PASS**, complete (main `60ce409fc`): a swept blend on a straight path, both circles labelled and **not** locked, set to 160 and 50, to 50 and 260 and back: the form stays centred on the path each time, so there is no drift without the locks | - |

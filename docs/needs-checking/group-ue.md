@@ -34,7 +34,7 @@ What is left of UE35, and the second half of UE40, now need an older add-in put 
 |---|---|---|
 | | *What Heron says in the chat* | |
 | **UE1** | **A search that refuses.** `revit_read` `SELECT_BY_PARAMETER_VALUE` with `matchMode=exactly`; then with `matchMode=equals` and a value nothing has | First: REFUSED, with the reason. Second: ANSWERED, 0 found - a search that ran and found nothing is no refusal. |
-| **UE2** | **A big delete.** On a scratch model delete more than 100 elements in one go, one of which Revit refuses. Then `heron_run_record` on that run | 100 lines, then *and N more* and where they are. The record lists every one. The refused one is in the reply in full. |
+| ~~**UE2**~~ | **A big delete.** On a scratch model delete more than 100 elements in one go, one of which Revit refuses. Then `heron_run_record` on that run | 100 lines, then *and N more* and where they are. The record lists every one. The refused one is in the reply in full. |
 | **UE3** | **A room's number.** A Space whose number is also in its name: the load report, its 3D view and its page in the Companion | The number is there once in each. |
 | | *Heron's windows* | |
 | **UE4** | **Bridge Status on a small screen**: at 200 per cent, then at 100 per cent | 200: the whole window is on the screen, the middle scrolls with the wheel and with Page Down, the buttons are always in sight. 100: no scroll bar. |
@@ -246,3 +246,16 @@ or promoted. A row not named here did not run.
 | ID | Result | Left |
 |---|---|---|
 | UE40 | **Part, PASS**, the first half (main `869639d19`, two models open, a new chat): *isolate the ducts* as its first request works in the model in front and names it; while another chat held the model it was refused with the wait named | the old partner: the chat on one model and the other in front, on an older add-in |
+
+### Run on Revit 2024, 2026-12-28, fourteenth batch
+
+Scratch models and copies of Revit's own samples. Each row names its commit. Nothing is signed
+or promoted. A row not named here did not run.
+
+| ID | Result | Left |
+|---|---|---|
+| UE2 | **PASS**, complete (main `60ce409fc`): 112 lines and *Project Information* in one delete: 112 deleted, 100 lines and *and 12 more* with the record to read, the refused one in full in Revit's words; the record pages with `offset=` | - |
+| UE14 | **Part, PASS** (commit not named): cable trays, conduits, pipes, ducts and flex ducts, two alike: 1 extra each and no *LOOK AT THESE EXTRAS FIRST*; with one pipe insulated the insulated one is kept; of a tagged duct and a bare one the tagged is kept | fabrication parts |
+| UE16 | **FAIL** on a floor, PASS on a wall (commit not named): `CREATE_OPENING` refused an outline whose last corner is the first, or 0.5 mm from it, *Two boundary points are in the same place*, in a floor ([row 5b-2546](../fragment-issues/row-5b-2546.md)); in a wall the same closed outline was taken and a 1000 x 1000 opening KEPT | `CREATE_OPENING` in a floor on the repair; the detail lines; the profile that must be refused |
+| UE17 | **Part, PASS** (commit not named): a room on Level 1 asked for that level and 0: 0 set, *would have had a top at or below their own floor and were left alone*; with 2500, KEPT, the top at 2500 | the limits of the refused room read back |
+| UE50 | **Part, PASS** (commit not named): with no name, 31 s, 57 of 383 families read, 9 tables, the 318 not looked at named; with `nameContains`, 6 read and 6 tables in 3.7 s; none left open | one of the families open before the run |

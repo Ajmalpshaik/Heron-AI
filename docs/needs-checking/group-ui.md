@@ -129,3 +129,12 @@ promoted. A row not named here did not run.
 | ID | Result | Left |
 |---|---|---|
 | UI10 | **PASS**, complete: a name nobody has, an id of another category, a name several types have, two walls of two types: each refused, naming the choices | - |
+
+### Run on Revit 2024, 2026-12-28, fourteenth batch
+
+Scratch models and copies of Revit's own samples. Each row names its commit. Nothing is signed
+or promoted. A row not named here did not run.
+
+| ID | Result | Left |
+|---|---|---|
+| UI10 | **PASS** again (main, commit not named): the four refusals | - |

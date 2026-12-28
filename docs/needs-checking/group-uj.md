@@ -22,7 +22,7 @@ stands on are written at the top of the three `tests/cases.yaml`.
 |---|---|---|
 | | *CREATE_SIMILAR, new* (#2230) | |
 | ~~**UJ1**~~ | **A door, into its own wall and into another.** A door turned to open the other way, with a Comments value. `at=5000,0; 5000,4000`: one place in its wall, one in a second wall. Then the same call again | Two doors of that type, each opening as the first does, the Comments on both, each wall named. The second call makes none. **Must refuse:** a place with no wall, one on top of another door, one 300 mm from the wall's end; and a door with a desk selected together. |
-| **UJ2** | **A family on its own, on a face, and in a second place.** A desk turned 30 degrees; a light on a ceiling; a fitting on a wall's face | The desk stands turned and at the same height. The light's Host reads the same ceiling. Write down whether a copy keeps its face; if it does not, the tool must say so and take it back. **Must refuse:** a place past the ceiling's edge; `at=2.4,0; 4.8,0`, metres; a third number. |
+| ~~**UJ2**~~ | **A family on its own, on a face, and in a second place.** A desk turned 30 degrees; a light on a ceiling; a fitting on a wall's face | The desk stands turned and at the same height. The light's Host reads the same ceiling. Write down whether a copy keeps its face; if it does not, the tool must say so and take it back. **Must refuse:** a place past the ceiling's edge; `at=2.4,0; 4.8,0`, metres; a third number. |
 | **UJ3** | **A wall and a duct.** A wall with a door in it and its top attached to a roof, `runs=0,9000; 5000,9000`. An insulated, connected duct, `at=` 2 m to the side | One wall with no door in it, and one duct of the same size and offset. It says that the top is not attached, that a door was taken out, that the duct is not connected. The duct's insulation comes along with it. The original's door is still there. |
 | | *PLACE_REBAR_BENDING_DETAIL, new, Revit 2024 and later* (#2227) | |
 | **UJ4** | **Two bars in a section.** A set of ten stirrups and one L-shaped bar, one bending detail type in the model. Then the L-shaped bar with a point and `rotationDegrees=90`; then the set with `barNumber=5` | Each detail stands to the right of its bar and clear of the other. The one with a point has its middle there. The one for bar 5 is drawn from bar 5: compare it on a set whose bars change in length. **Must refuse:** a second detail for a bar that has one, with no bar named; bar 40 of ten; the beam in place of the bars; a model with no bending detail type, and no type is made. |
@@ -98,3 +98,12 @@ or promoted. A row not named here did not run.
 | ID | Result | Left |
 |---|---|---|
 | UJ2 | **Part, PASS** (main `71d1ffeda`): a face-based socket on a wall's face copied 3 m along stands at the same height on the same face; past the wall's end, and off the face, it is LEFT OUT with the reason and the tool to use | the light's Host read apart from the tool's own answer |
+
+### Run on Revit 2024, 2026-12-28, fourteenth batch
+
+Scratch models and copies of Revit's own samples. Each row names its commit. Nothing is signed
+or promoted. A row not named here did not run.
+
+| ID | Result | Left |
+|---|---|---|
+| UJ2 | **PASS**, complete (commit not named): a ceiling light copied 600 along reads the same ceiling as Host at the same height; past the ceiling's edge it is left out; `at=2.4,0; 4.8,0` REFUSED as metres; a third number REFUSED | - |
