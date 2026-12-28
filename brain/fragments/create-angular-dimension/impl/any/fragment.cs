@@ -200,7 +200,8 @@ else
 {
     var tokens = (between ?? "").Split('|').Select(t => t.Trim()).Where(t => t.Length > 0).ToList();
     if (tokens.Count != 2)
-        problems.Add("An angle is measured between TWO arms and " + tokens.Count + " were given.");
+        problems.Add("An angle is measured between TWO arms and " + tokens.Count + (tokens.Count == 1 ? " was" : " were")
+            + " given. In between, a bar | parts the two - \"grid A | wall ID exterior\".");
     var arms = tokens.Count == 2 ? tokens.Select(armOf).ToList() : new List<Tuple<Reference, Line>>();
     if (notShownSaid.Count > 0)
         problems.Add(string.Format("Not shown in '{0}': {1} - on another floor, cut away or hidden. A dimension there "

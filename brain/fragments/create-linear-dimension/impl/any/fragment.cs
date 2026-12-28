@@ -819,7 +819,8 @@ else
             string.Join(", ", notShownSaid), notShownSaid.Count == 1 ? "it" : "them"));
     if (tokens.Count < 2)
         problems.Add(string.Format("A dimension measures BETWEEN things and {0} was given - two is the minimum, "
-            + "and three or more make a chained string.", tokens.Count));
+            + "and three or more make a chained string. In between, a bar | parts one from the next - \"wall ID exterior | wall ID exterior\".",
+            tokens.Count));
 
     // VERSION 5, CREATE_DIMENSION'S DATUM RULES. A grid with a level is
     // refused (the safer rule); a datum with any other reference is allowed.

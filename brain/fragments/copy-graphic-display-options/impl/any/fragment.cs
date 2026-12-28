@@ -167,7 +167,11 @@ if (refused == null)
     foreach (var view in targetViews ?? new List<View>())
     {
         if (view == null) continue;
-        if (view.Id == sourceView.Id || (template != null && view.Id == template.Id)) continue;
+        if (view.Id == sourceView.Id || (template != null && view.Id == template.Id))
+        {
+            skipped.Add("'" + view.Name + "' is the source itself - name another view");
+            continue;
+        }
         if (view.IsTemplate) { skipped.Add("'" + view.Name + "' is a view template - name a view"); continue; }
         if (!view.HasDisplayStyle()) { skipped.Add("'" + view.Name + "' has no Graphic Display Options"); continue; }
         var own = doc.GetElement(view.ViewTemplateId) as View;
@@ -179,10 +183,12 @@ if (refused == null)
         }
         if (!targets.Any(t => t.Id == view.Id)) targets.Add(view);
     }
-    if (skipped.Count > 0) findings.Add("Not copied to: " + string.Join("; ", skipped));
+    if (skipped.Count > 0 && targets.Count > 0) findings.Add("Not copied to: " + string.Join("; ", skipped));
     if (targets.Count == 0)
         refused = "No view named can take Graphic Display Options from " + sourceWord
-            + (blockedByTemplate.Count > 0 ? " - every one is held by its own view template" : "") + ". NOTHING WAS CHANGED.";
+            + (blockedByTemplate.Count > 0 && skipped.Count == 0 ? " - every one is held by its own view template" : "")
+            + (skipped.Count > 0 ? " - " + string.Join("; ", skipped.Take(10)) + (skipped.Count > 10 ? " and " + (skipped.Count - 10) + " more" : "") : "")
+            + ". NOTHING WAS CHANGED.";
 }
 
 // ---- copy ----

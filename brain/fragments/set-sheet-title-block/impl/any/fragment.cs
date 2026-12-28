@@ -95,14 +95,21 @@ Func<Element, Dictionary<string, string>> parametersOn = block =>
     }
     return all;
 };
-// What stands on a sheet: id and category.
+// What stands on a sheet: id and category. A revision schedule that is part of a
+// title block's own family stands on the sheet as an element too, goes with the
+// old family, and is marked so that it is not said as a schedule somebody lost.
+const string InsideTheBlock = "\u0001";
 Func<ViewSheet, Dictionary<ElementId, string>> standingOn = onSheet =>
 {
     var there = new Dictionary<ElementId, string>();
     try
     {
         foreach (var each in new FilteredElementCollector(doc, onSheet.Id).WhereElementIsNotElementType())
-            there[each.Id] = each.Category != null ? each.Category.Name : each.GetType().Name;
+        {
+            var placedSchedule = each as ScheduleSheetInstance;
+            there[each.Id] = placedSchedule != null && placedSchedule.IsTitleblockRevisionSchedule ? InsideTheBlock
+                : each.Category != null ? each.Category.Name : each.GetType().Name;
+        }
     }
     catch (Exception) { }
     return there;
@@ -304,10 +311,15 @@ else
                         findings.Add(one.Item1 + ": reads differently in the new title block: " + string.Join(", ",
                             differs.Select(v => v[1] + " was '" + v[2] + "', now '" + nowOn[v[0]] + "'")));
                 }
-                var gone = one.Item4.Where(s => s.Key != one.Item5 && doc.GetElement(s.Key) == null)
+                var wentWithIt = one.Item4.Where(s => s.Key != one.Item5 && doc.GetElement(s.Key) == null).ToList();
+                var gone = wentWithIt.Where(s => s.Value != InsideTheBlock)
                     .GroupBy(s => s.Value).Select(g => g.Count() + " " + g.Key).ToList();
                 if (gone.Count > 0)
                     findings.Add(one.Item1 + ": gone from the sheet with the old title block: " + string.Join(", ", gone));
+                var itsOwn = wentWithIt.Count(s => s.Value == InsideTheBlock);
+                if (itsOwn > 0)
+                    findings.Add(one.Item1 + ": the old title block's own revision schedule (" + itsOwn + ") went with it - part of "
+                        + "that title block family, not a schedule placed on the sheet. The new one shows its own, if its family has one");
             }
         }
     }
