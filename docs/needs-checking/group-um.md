@@ -24,7 +24,7 @@ elements are selected first.
 |---|---|---|
 | **UM1** | **A size that is not in the list, and one that is so already.** `revit_change` `SET_MEP_SIZE` ([row 5b-2456](../fragment-issues/row-5b-2456.md), [row 5b-2457](../fragment-issues/row-5b-2457.md)): a Rigid Metal Conduit, `width=0`, `height=0`, `diameter=40`, then `41`, then `41` again; a pipe, one size of its segment twice; a cable tray, `width=310`, `height=0`, `diameter=0` | **Must refuse** 40: *nearest are 35 and 41 mm*. 41 is KEPT, and again NOTHING CHANGED; the pipe the same. For the tray **write down** what the reply says and the sizes in Electrical Settings > Cable Tray Settings > Size |
 | **UM2** | **A move that cannot be.** `MOVE_ELEMENTS` ([row 5b-2445](../fragment-issues/row-5b-2445.md)): a desk whose Elevation from Level is greyed out, `offset=0,0,40`; the same with a unit that can move; the desk with `toPoint=[its x],[its y],40` | The desk alone, both ways: *Nothing moved, so nothing was kept*, NOTHING CHANGED. Together: KEPT, 1 moved, 1 did not |
-| **UM3** | **Up to the ceiling.** `MOVE_TO_RAY_HIT` ([row 5b-2453](../fragment-issues/row-5b-2453.md)): `view3d=[a 3D view that shows the ceiling]`, `direction=0,0,1`, `maxDistance=5000`, `offsetAlongRay=0`: the same desk, then an air terminal, then both | The desk is in `notMoved` with where it was sent, where it stands and *its Elevation from Level is read-only*. The air terminal stands on the ceiling |
+| ~~**UM3**~~ | **Up to the ceiling.** `MOVE_TO_RAY_HIT` ([row 5b-2453](../fragment-issues/row-5b-2453.md)): `view3d=[a 3D view that shows the ceiling]`, `direction=0,0,1`, `maxDistance=5000`, `offsetAlongRay=0`: the same desk, then an air terminal, then both | The desk is in `notMoved` with where it was sent, where it stands and *its Elevation from Level is read-only*. The air terminal stands on the ceiling |
 | ~~**UM4**~~ | **On the grid.** `SNAP_TO_GRID` ([row 5b-2453](../fragment-issues/row-5b-2453.md)): `anchor=0,0,0`, `spacingX=600`, `spacingY=600`: a free desk; then a member of a model group, alone and with the free desk | The free one is on a grid point. The member is in `blocked`; alone it reads NOTHING CHANGED |
 | **UM5** | **How far off.** `revit_read` `CHECK_SURFACE_FIT` ([row 5b-2446](../fragment-issues/row-5b-2446.md)), downwards: a unit sunk in a slab, one standing on it, one 40 mm above it | *INSIDE* the slab, named; *is against* it; *40 mm above* it. Never *sits flat* for the first |
 | **UM6** | **Not a CAD file.** `EXTRACT_CAD_CURVES` ([row 5b-2447](../fragment-issues/row-5b-2447.md)) with a wall as the CAD file | **Must refuse,** and it names LIST_CAD_LAYER_NAMES |
@@ -66,3 +66,12 @@ Nothing is signed or promoted.
 | UM4 | **PASS.** `GROUP_ELEMENTS` does make a group, though the page says no tool does. The member alone: NOTHING CHANGED, in `blocked`; the member with a free desk: only the free desk moved | - |
 | UM6 | **Part.** A wall as the CAD file: nothing made and `LIST_CAD_LAYER_NAMES` named, but the outcome reads NOTHING CHANGED, not REFUSED ([issue #2325](https://github.com/Ajmalpshaik/Heron-AI/issues/2325)) | the outcome word |
 | UM11 | NOT RUN: a Variable layer, split regions and a sweep - no tool makes them, it needs a hand | all three |
+
+### Run on Revit 2024, 2026-12-28, thirteenth batch
+
+Scratch models and copies of Revit's own samples. Each row names its commit. Nothing is signed
+or promoted. A row not named here did not run.
+
+| ID | Result | Left |
+|---|---|---|
+| UM3 | **PASS**, both in one call (main `71d1ffeda`): the desk in `notMoved` with where it was sent, where it stands and *its Elevation from Level is read-only*; the diffuser at 2700 | - |

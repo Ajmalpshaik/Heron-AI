@@ -69,7 +69,7 @@ below is trusted. Its rows are not repeated here. Each tool's full cases are in 
 | **UC37** | **A refused table of values** (#2174, #2188): several wall heights, one breaking a locked dimension. The same from a CSV, with one curtain wall whose new height is below a grid line placed by hand. Then ask for the gap report | The gap report has it under refusals, not under gaps. **Must refuse or stay silent:** the whole table is rolled back, with ids, categories and names, and the CSV's reply names the wall and its row; when what Revit names belongs to none of the walls given, the reply says that Revit does not say which one it was, and does not guess; a tool that crashes still counts as a fault. |
 | | *MEP* | |
 | **UC38** | **Disconnect Connectors** version 2: a main and a tapped branch, both selected; the main alone with three taps; two joined fabrication parts | The joint is broken and counted; all three are broken, any left is named; 1 broken. **Must refuse or stay silent:** the branch alone with `withinSelectionOnly` true: 0 broken; a wall: `nothingToDisconnect`. |
-| **UC39** | **Move To Ray Hit** version 2: the same ceiling run twice, the ceiling in the model and then in a link; a ceiling with one face, up and then down; a positive offset twice | The second run moves nothing; for the last two write down what happens. **Must refuse or stay silent:** a view with ceilings hidden: nothing moves. |
+| ~~**UC39**~~ | **Move To Ray Hit** version 2: the same ceiling run twice, the ceiling in the model and then in a link; a ceiling with one face, up and then down; a positive offset twice | The second run moves nothing; for the last two write down what happens. **Must refuse or stay silent:** a view with ceilings hidden: nothing moves. |
 | ~~**UC40**~~ | **Slope, wires, routing preferences**: a free-ended drain with the end left empty; *straight*; a source on Tap and a target on Tee | It slopes and says the lower end was held; a chamfer wire; the target reads Tap. **Must refuse or stay silent:** *downstream*, 0 and -100; an unknown wire word. |
 | **UC41** | **HVAC zone, system type, distribution system, load classification**: a space only in the Default zone; an abbreviation another type uses; a real add. *Revit 2024, and 2027 for the zone* | Not called moved from another zone; set, with the warning; true counts before and after. **Must refuse or stay silent:** a name already there, count unchanged. How a zone is made on Revit 2027 is UC76. |
 | **UC42** | **Flow direction, read system, openings audit**: two elements joined twice, both wrong; a system type with an abbreviation; eight services through one opening | Two lines; the abbreviation; a count of 8, six named *and 2 more*. **Must refuse or stay silent:** a correct run gives none; an empty opening is reported as empty. |
@@ -337,3 +337,13 @@ promoted. A row not named here did not run.
 | UC49 | **FAIL** in a family: a small part asked by id comes out at the edge, cut, with connector symbols filling the picture; what the reply says is hidden stays drawn. Without the connectors it frames well. PASS: a made-up id is skipped and named, and only made-up ids are refused. Repair with FIX10 | small parts in a family, on the repair |
 | UC60 | **PASS**, complete: a round floor's perimeter; a square with a round and a square hole, the holes said as not added; views showing an element; library families looked through; two walls, one straight and one an arc, meeting at both ends: 2 corners, Butt | - |
 | UC62 | **Part, PASS.** Groups (10 types, 3 assemblies, one holding a door set), phases, and families with unused types answered | a workshared model |
+
+### Run on Revit 2024, 2026-12-28, thirteenth batch
+
+Scratch models and copies of Revit's own samples. Each row names its commit. Nothing is signed
+or promoted. A row not named here did not run.
+
+| ID | Result | Left |
+|---|---|---|
+| UC39 | **PASS**, the rest: a ceiling in a **link** (main `a633f7717`, a ventilation sample). A free grille from below, up: it stands under the linked ceiling (top at 2353 mm), and again NOTHING CHANGED; down: to the linked floor, -1067; up again the same, 2299 | - |
+| UC57 | **Part, PASS** (commit not named): Mark contains *1* on doors, 22 found. *exactly*, a blank name and Family with *gt* REFUSED with *NOTHING was scanned*. Select In Region: touching 2, exact 2, a cut region 1; 0.5 to 0.6 s each | by workset, the model is not workshared; a turned link |

@@ -89,3 +89,12 @@ promoted. A row not named here did not run.
 | UJ3 | **Part, PASS.** The wall: 3 doors taken out, and said. An attached top needs Revit 2025 or later, or a hand | the attached top; a curtain wall already standing on the new line; bars or a face fixture on the original |
 | UJ5 | **Part.** A section keeps it, and a 3D view and a drafting view are REFUSED: PASS. Plans, elevations and a detail view that do not show the bar are left out with the reason, and the outcome reads *NOTHING CHANGED* where the row says these must be refused | a plan, an elevation and a detail view that show the bar |
 | UJ8 | **Part, PASS.** A pinned wall: *NOT PINNED* said. An insulated duct: *NOT CONNECTED, 2*. Doors in a face-located wall made | a door in a stacked wall |
+
+### Run on Revit 2024, 2026-12-28, thirteenth batch
+
+Scratch models and copies of Revit's own samples. Each row names its commit. Nothing is signed
+or promoted. A row not named here did not run.
+
+| ID | Result | Left |
+|---|---|---|
+| UJ2 | **Part, PASS** (main `71d1ffeda`): a face-based socket on a wall's face copied 3 m along stands at the same height on the same face; past the wall's end, and off the face, it is LEFT OUT with the reason and the tool to use | the light's Host read apart from the tool's own answer |

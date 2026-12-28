@@ -108,3 +108,12 @@ signed or promoted. A row not named here did not run.
 | ID | Result | Left |
 |---|---|---|
 | TU17 | **PASS**, complete: one file already there and one not. With `overwrite=false`, 1 upgraded and 1 left out by name; with true, *REPLACED 2*, named | - |
+
+### Run on Revit 2024, 2026-12-28, thirteenth batch
+
+Scratch models and copies of Revit's own samples. Each row names its commit. Nothing is signed
+or promoted. A row not named here did not run.
+
+| ID | Result | Left |
+|---|---|---|
+| TU13 | **Part** (main `869639d19`). `PLACE_ACCESSORY_ON_RUN` with Revit's library alarm check valve: on 100 mm risers drawn up and down **PASS**, joined to both halves. On a **level** pipe **FAIL**: kept, the pipe cut and one side open, not refused, with untrue size words from the valve's 2 trim ports. The session FIX11 has it | the property line (Revit 2027); the level pipe refused, on the repair |

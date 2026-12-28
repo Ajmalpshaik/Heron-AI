@@ -51,7 +51,7 @@ the end. **Nothing here is a proof.**
 | | *What the view does not show, and tags it hides: TAG_ELEMENTS_IN_VIEW version 10, FIND_UNTAGGED_ELEMENTS version 4, PLACE_REINFORCEMENT_SYMBOLS version 3* ([row 5b-2542](../fragment-issues/row-5b-2542.md), [row 5b-2543](../fragment-issues/row-5b-2543.md), [row 5b-2544](../fragment-issues/row-5b-2544.md)) | |
 | **UR18** | **Only what the plan shows.** All ducts of the model selected, `revit_change` `TAG_ELEMENTS_IN_VIEW`, `view=[a plan whose own ducts are untagged]`, again until `notReached` is empty, then once more. Then only ducts of another floor for that plan. Then two ducts for a 3D view that is not locked. Then two walls or doors of the plan's level among ducts of another floor. Then the rooms or spaces of that level, as before; and a dependent view of the plan, if there is one | Only ducts the plan shows get a tag, as many as `FIND_UNTAGGED_ELEMENTS` called untagged, less the vertical ones. `findings` says *N not shown in '[plan]', so not tagged there*, and N is the same in every call. The last of the first calls places nothing: NOTHING CHANGED. **Must refuse** the ducts of another floor: REFUSED, *None of the N element(s) given is shown*, no tag made, even where one of them still holds a tag version 9 put on it for that plan. **Must refuse** the 3D view: REFUSED, saying to lock it with *Save Orientation and Lock View*, in no code word. The walls or doors are tagged. **Write down** anything the plan does show that comes back in `notShown`: an assembly, a beam system and a reinforcement system are judged by their members, and that is a guess about what Revit lists for a view. Rooms and spaces are tagged as version 9 did |
 | **UR19** | **A tag the plan hides.** In a plan with no view template, or one that leaves tags alone: some ducts tagged, then Duct Tags turned off there. `FIND_UNTAGGED_ELEMENTS` for the plan, then `TAG_ELEMENTS_IN_VIEW` on the same ducts; turn Duct Tags on again | Both count the same ducts as tagged, and both say *N of those already tagged carry a tag that '[plan]' does not show*. **Must not** place a second tag |
-| **UR20** | **Reinforcement of another floor.** Group MN's scratch model, with one more area reinforcement on Level 2: `revit_change` `PLACE_REINFORCEMENT_SYMBOLS`, `view=Level 1`, on the one of Level 2 alone, then on both | **Must refuse** the first: REFUSED, no symbol. The second places one on Level 1's and holds the other in `notShown`. **Write down** whether a system whose bars are hidden in the plan still gets its symbol |
+| ~~**UR20**~~ | **Reinforcement of another floor.** Group MN's scratch model, with one more area reinforcement on Level 2: `revit_change` `PLACE_REINFORCEMENT_SYMBOLS`, `view=Level 1`, on the one of Level 2 alone, then on both | **Must refuse** the first: REFUSED, no symbol. The second places one on Level 1's and holds the other in `notShown`. **Write down** whether a system whose bars are hidden in the plan still gets its symbol |
 
 ### Run on Revit 2024, 2026-12-27
 
@@ -113,3 +113,12 @@ promoted. A row not named here did not run.
 | ID | Result | Left |
 |---|---|---|
 | UR4 | **PASS**, complete: never calculated, one line for all 7 spaces and no word of volumes; *Areas only*, one line that says so; no 0 W given as a load | - |
+
+### Run on Revit 2024, 2026-12-28, thirteenth batch
+
+Scratch models and copies of Revit's own samples. Each row names its commit. Nothing is signed
+or promoted. A row not named here did not run.
+
+| ID | Result | Left |
+|---|---|---|
+| UR20 | **PASS**, complete (main `71d1ffeda`): the one of Level 2 alone in a Level 1 plan REFUSED, no symbol; both: one placed on Level 1's and the other in `notShown`; again none placed, *already shows one*, NOTHING CHANGED. **Written down:** with the bars hidden in the plan (Structural Rebar is hidden there) the system still gets its symbol; with the Structural Area Reinforcement category hidden it is REFUSED. A crop that leaves the slab out is REFUSED too | - |

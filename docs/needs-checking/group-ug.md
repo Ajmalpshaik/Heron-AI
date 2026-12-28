@@ -129,3 +129,13 @@ promoted. A row not named here did not run.
 | ID | Result | Left |
 |---|---|---|
 | UG19 | **Part, PASS.** A wall with a switch on its face moves with it; a wall with a door and an opening, joined to a wall with a door, moves without that one; `putBack=all` puts all back | a light on a ceiling; a part Revit will not take along |
+
+### Run on Revit 2024, 2026-12-28, thirteenth batch
+
+Scratch models and copies of Revit's own samples. Each row names its commit. Nothing is signed
+or promoted. A row not named here did not run.
+
+| ID | Result | Left |
+|---|---|---|
+| UG13 | **Part** (commit not named): a door picked inside a link, then `DISPLACE_ELEMENTS`: refused, *No element was handed in* - refused, but not for its own reason. The session FIX10 has it | a tag and a path line; an element inside a link refused for that reason |
+| UG1 | **Part, PASS** (commit not named): `viewNames` gives each plan's id, name, kind and sheet; a duct tag and a viewport described, with their ids | the view templates; a model with more than 100 views |

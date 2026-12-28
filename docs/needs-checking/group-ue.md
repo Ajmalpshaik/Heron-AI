@@ -237,3 +237,12 @@ promoted. A row not named here did not run.
 | ID | Result | Left |
 |---|---|---|
 | UE3 | **Part, PASS**: in the load report's questions the number is there once. Beside it, with FIX9: `revit_building_loads` asks about a space numbered *P1* as *P* | the load report, its 3D view and its Companion page |
+
+### Run on Revit 2024, 2026-12-28, thirteenth batch
+
+Scratch models and copies of Revit's own samples. Each row names its commit. Nothing is signed
+or promoted. A row not named here did not run.
+
+| ID | Result | Left |
+|---|---|---|
+| UE40 | **Part, PASS**, the first half (main `869639d19`, two models open, a new chat): *isolate the ducts* as its first request works in the model in front and names it; while another chat held the model it was refused with the wait named | the old partner: the chat on one model and the other in front, on an older add-in |
