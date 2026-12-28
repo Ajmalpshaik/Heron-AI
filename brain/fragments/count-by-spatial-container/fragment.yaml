@@ -49,7 +49,10 @@ capability: COUNT_BY_SPATIAL_CONTAINER
 # zone", as REPORT_HVAC_ZONES says it, and is counted in `unplaced` where version
 # 6 counted it as placed in a zone called Default. Three working tables no longer
 # print in the answer. DRAFT until NEEDS-CHECKING Group UR is run.
-version: 7
+# VERSION 8 (2026-12-28, row 5b-2592): a containerKind that is none of the three
+# is REFUSED in `refused`, naming the three, where the answer's first line read
+# ANSWERED over "0 element(s) counted". Every count is version 7's.
+version: 8
 source: OFFICIAL
 risk: READ
 
@@ -178,6 +181,12 @@ contract:
       # carried to a next step by it.
       role: result
       type: IList<string>
+    - name: refused
+      # VERSION 8: why nothing was counted - a containerKind that is not room,
+      # space or zone. Text, about the request and never the model; empty
+      # otherwise (D-52).
+      role: accounting
+      type: string
 
 proof:
   date: '2026-12-05'

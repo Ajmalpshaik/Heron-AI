@@ -180,9 +180,9 @@ purpose: |
           aluminium, smooth concrete, white painted plaster, grey floor tile,
           oak, carpet, ceiling tile, galvanised duct, copper pipe - each with
           a shading colour and an appearance of its own.
-       -> SET_ELEMENT_MATERIAL (PROVEN) gives it to elements where their
+       -> SET_ELEMENT_MATERIAL (DRAFT) gives it to elements where their
           material lives; a layered wall or floor is
-       -> SET_COMPOUND_LAYER_WIDTH (PROVEN)'s, and a family's own forms
+       -> SET_COMPOUND_LAYER_WIDTH (DRAFT)'s, and a family's own forms
        -> LINK_FAMILY_PARAMETER (DRAFT)'s (links Material=<it>) in the
           Family Editor.
      * What each kind wants, as a visualiser starts: GLASS clear, high

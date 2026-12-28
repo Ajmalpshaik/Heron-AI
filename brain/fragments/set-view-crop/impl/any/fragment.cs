@@ -2,6 +2,11 @@
 // and `joinToleranceMm` are in scope; leaves `applied`, `enclosed`,
 // `noGeometry`, `viewRefused`, `worstGap` and `refused` behind.
 //
+// VERSION 5 (row 5b-2570) - A DRAFTING VIEW AND A LEGEND ARE REFUSED, on both
+// roads. Revit prints them, so `CanBePrinted` let them through, and it takes the
+// crop flags there without a word - on a view whose Properties have no crop to
+// turn off again.
+//
 // VERSION 4 (2026-12-27) - THE SHAPE CAN BE TYPED, as its `corners`. `boundary` is
 // filled by an earlier step only: the add-in reads a need either from what was
 // typed or from the step before, never from both, so making it typed would have
@@ -131,14 +136,22 @@ var shapeAsked = loopCurves.Count > 0;
 // elements instead. A CROP REGION IS NOT LIKE THAT: a sheet has none at all,
 // so there is no element, on the sheet or off it, that would make this call
 // mean something. There is nothing narrower to refuse than the view.
-if (view == null || view is ViewSheet || view.IsTemplate || !view.CanBePrinted)
+// VERSION 5: no crop of its own - drawn on paper, or none of the three crop
+// settings in its Properties.
+var noCropOfItsOwn = view != null && (view.ViewType == ViewType.DraftingView || view.ViewType == ViewType.Legend
+    || (view.get_Parameter(BuiltInParameter.VIEWER_CROP_REGION) == null
+        && view.get_Parameter(BuiltInParameter.VIEWER_CROP_REGION_VISIBLE) == null
+        && view.get_Parameter(BuiltInParameter.VIEWER_ANNOTATION_CROP_ACTIVE) == null));
+if (view == null || view is ViewSheet || view.IsTemplate || !view.CanBePrinted || noCropOfItsOwn)
 {
     viewRefused = true;
     refused.Add(view == null ? "no view was given"
         : view is ViewSheet ? string.Format("'{0}' is a SHEET - crop the VIEW placed on it, not the sheet", view.Name)
         : view.IsTemplate ? string.Format("'{0}' is a view TEMPLATE - a crop is set on a real view, and cropping a "
             + "template would reach every view using it", view.Name)
-        : string.Format("'{0}' ({1}) has no crop region to set", view.Name, view.ViewType));
+        : string.Format("'{0}' ({1}) has no crop region to set{2}", view.Name, view.ViewType,
+            view.ViewType == ViewType.DraftingView || view.ViewType == ViewType.Legend
+                ? " - it is drawn on paper, not cut from the model" : ""));
 }
 else if (cornersWhy != null)
 {

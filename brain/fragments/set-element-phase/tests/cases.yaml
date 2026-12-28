@@ -39,5 +39,11 @@ negative:
       and the run not ended by it. Version 1 stopped at the first one Revit threw on.
       NOT RUN
 
+  - given: VERSION 3 (row 5b-2572) - one wall tag and one wall, whichPhase created
+    expect: >
+      the wall changed, the tag in `refused` and `refusedWhy` saying Wall Tags have
+      no phase of their own. The tag alone reads REFUSED. Version 2 said "Revit
+      would not take the phase and gave no reason". NOT RUN (Group UU)
+
 second_route:
   - Revit's own Properties palette with the Phase Created and Phase Demolished fields read back on the same elements

@@ -2146,3 +2146,31 @@ Step 6 is finished, and not before. At that point:
 ## Group VD - exports that replace a file, copied tags, previews, and answers that say what was read, repaired on 2026-12-28 - PARTLY RUN ON REVIT 2024 (2026-12-28)
 
 **Its own file:** [`needs-checking/group-vd.md`](needs-checking/group-vd.md)
+
+## Group UU - what was not done is told as not done, with the real reason, repaired on 2026-12-28 - PARTLY RUN ON REVIT 2024 (2026-12-28)
+
+**Its own file:** [`needs-checking/group-uu.md`](needs-checking/group-uu.md)
+
+## Group UV - schedule filters by type, level and number, and answers that say what is so, repaired on 2026-12-28 - PARTLY RUN ON REVIT 2024 (2026-12-28)
+
+**Its own file:** [`needs-checking/group-uv.md`](needs-checking/group-uv.md)
+
+## Group UZ - a tool that refuses says REFUSED, repaired on 2026-12-28 - PARTLY RUN ON REVIT 2024 (2026-12-28)
+
+**Its own file:** [`needs-checking/group-uz.md`](needs-checking/group-uz.md)
+
+## Group VL - rebar hooks at both ends, and round columns, repaired on 2026-12-28 - PARTLY RUN ON REVIT 2024 (2026-12-28)
+
+**Its own file:** [`needs-checking/group-vl.md`](needs-checking/group-vl.md)
+
+## Group UW - a picture of a family's parts shows only those parts, and a pick inside a link is named - BUILT, NOT RUN IN REVIT (2026-12-28)
+
+**Its own file:** [`needs-checking/group-uw.md`](needs-checking/group-uw.md)
+
+## Group UX - an accessory with side ports stands right or is refused, repaired on 2026-12-28 - PARTLY RUN ON REVIT 2024 (2026-12-28)
+
+**Its own file:** [`needs-checking/group-ux.md`](needs-checking/group-ux.md)
+
+## Group UY - everyday tools say what they really did, repaired on 2026-12-28 - PARTLY RUN ON REVIT 2024 (2026-12-28)
+
+**Its own file:** [`needs-checking/group-uy.md`](needs-checking/group-uy.md)

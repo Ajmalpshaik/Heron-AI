@@ -90,7 +90,7 @@ purpose: |
      * Ask the modeller ONCE to save it - Ctrl+S, in a folder and under a
        name of their own - and start when it has a file. Asked for by the
        modeller, with the Publish switch on, Heron saves it:
-       -> SAVE_DOCUMENT (PROVEN), to its own file, or - never saved yet - as
+       -> SAVE_DOCUMENT (DRAFT), to its own file, or - never saved yet - as
           the full path the modeller types (saveAsPath); Heron never picks a
           name or a folder, and a save cannot be undone. Its proof saved
           another open document, not the model in front, so the file's time
@@ -145,7 +145,7 @@ purpose: |
      * Name the plan with its view type - "FloorPlan: Level 1" - whenever a
        ceiling plan has the same name: "Level 1" alone could be either.
   6. THE DOOR TAG FAMILY, only when no door tag is loaded.
-     -> LOAD_FAMILY (PROVEN) from the path the modeller gives, in the
+     -> LOAD_FAMILY (DRAFT) from the path the modeller gives, in the
         library of the release in use. Heron never picks the file.
   7. DOOR TAGS, one level at a time.
      -> FILTER_ELEMENTS_BY_CATEGORY (DRAFT) with category=Doors and that

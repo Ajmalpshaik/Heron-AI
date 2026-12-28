@@ -313,3 +313,10 @@ else
     findings.AddRange(skipped);
     findings.AddRange(readBackWrong);
 }
+
+// VERSION 2 (row 5b-2695): nothing at all was placed and every host was passed
+// over for a reason - those reasons are the answer. Not when a default type was
+// made on the way: that is something done.
+if (refused.Length == 0 && !areaTypeMade && placed.Count == 0 && skipped.Count > 0)
+    refused = "Nothing was placed. " + string.Join("; ", skipped.Take(10))
+        + (skipped.Count > 10 ? "; and " + (skipped.Count - 10) + " more" : "");

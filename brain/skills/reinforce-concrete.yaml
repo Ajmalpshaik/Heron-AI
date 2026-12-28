@@ -87,7 +87,7 @@ purpose: |
         file and when it was last written; confirm another way - Date modified
         in File Explorer.
      * Ask the modeller to click inside the Revit window, then Ctrl+S; or on
-       their word SAVE_DOCUMENT (PROVEN, Publish) - saveAsPath the full .rvt
+       their word SAVE_DOCUMENT (DRAFT, Publish) - saveAsPath the full .rvt
        path they type for a model never saved (D-171). The save is checked
        on disk, as the building-shell method's Stage 0 item 4 says.
   2. READ THE SPEC, THEN CONFIRM IT - NOTHING IN REVIT. Read the pasted text
@@ -163,7 +163,7 @@ purpose: |
   never doubles bars.
   1. Beams - bottom, top and side face bars, stirrups at a spacing, the
      stirrup hook asked, hooks on the main bars if the spec has them.
-     -> PLACE_BEAM_REBAR (PROVEN).
+     -> PLACE_BEAM_REBAR (DRAFT).
   2. Columns - main bars "<count> x <bar type>", the layout for a rectangle
      with more than 4 bars ("3x3" - bars on each face along the width x
      along the depth), ties "<bar type> @ <spacing>" and the tie hook,
@@ -172,11 +172,11 @@ purpose: |
         (D-249).
   3. Footings - pad footings and pile caps: bottom and top layers along the
      length and the width, and WHICH LAYER SITS OUTERMOST, asked.
-     -> PLACE_FOOTING_REBAR (PROVEN).
+     -> PLACE_FOOTING_REBAR (DRAFT).
   4. Slabs, rafts and walls - four layers, top / bottom (on a wall:
      exterior / interior) each major and minor, "none" said for any layer
      not wanted, and the major direction.
-     -> PLACE_AREA_REINFORCEMENT (PROVEN).
+     -> PLACE_AREA_REINFORCEMENT (DRAFT).
   5. A strip of bars along an edge or a line.
      -> PLACE_PATH_REINFORCEMENT (DRAFT).
   6. Welded mesh - the fabric sheet type by its exact name.

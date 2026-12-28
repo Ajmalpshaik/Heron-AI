@@ -143,9 +143,12 @@ Func<string, string, double> lengthFrom = (text, what) =>
     return value / 304.8;
 };
 
-// Revit's rule for a hook's side (CreateFromCurves' remarks): stand at the end
-// of the bar, the bar behind you, its normal as up - Right is on your right.
-Func<XYZ, XYZ, XYZ, bool> onRight = (facing, normal, wanted) => facing.CrossProduct(normal).DotProduct(wanted) > 0;
+// WHICH SIDE A HOOK GOES, MEASURED (Revit 2024, 2026-12-28, row 5b-2850): at BOTH
+// ends the side is read along the bar's own direction, start to end, its normal
+// as up - Right is tangent x normal. CreateFromCurves' remarks ("stand at the end
+// of the bar, the bar behind you") read as if the start were turned round; it is
+// not. Only 2024 was measured, so `allOrNothing` below looks at every hook made.
+Func<XYZ, XYZ, XYZ, bool> onRight = (along, normal, wanted) => along.CrossProduct(normal).DotProduct(wanted) > 0;
 Func<Curve, bool, XYZ> tangentAt = (curve, atEnd) => curve.ComputeDerivatives(atEnd ? 1.0 : 0.0, true).BasisX.Normalize();
 
 // THE ONE PLACE THAT KNOWS THE TWO ROUTES.
@@ -164,6 +167,132 @@ Func<RebarStyle, RebarBarType, RebarHookType, RebarHookType, Element, XYZ, IList
         startRight ? RebarHookOrientation.Right : RebarHookOrientation.Left,
         endRight ? RebarHookOrientation.Right : RebarHookOrientation.Left, true, true);
 #endif
+};
+
+// ---- one host, all or nothing, and its hooks looked at (version 3) -------------------
+var made = new List<Tuple<Rebar, string, int>>();              // set, what, quantity asked
+var hooked = new List<Tuple<int, IList<Curve>, XYZ, XYZ>>();   // place in `made`, curves drawn, the way each end's hook goes
+var turnedEnds = new HashSet<string>();                        // "2 start": that set's end, made with the other side
+var hooksNotRead = new List<string>();
+var hookSets = 0;
+var hookEndsNotRead = 0;
+var hooksTurned = 0;
+
+// A bar with the same hook, or none, at both ends, each turned the way wanted.
+Func<RebarStyle, RebarBarType, RebarHookType, Element, XYZ, IList<Curve>, XYZ, XYZ, Rebar> hookedBar =
+    (style, type, hook, host, normal, curves, startWanted, endWanted) =>
+{
+    var index = made.Count;
+    var startRight = onRight(tangentAt(curves[0], false), normal, startWanted) != turnedEnds.Contains(index + " start");
+    var endRight = onRight(tangentAt(curves[curves.Count - 1], true), normal, endWanted) != turnedEnds.Contains(index + " end");
+    if (hook != null) hooked.Add(Tuple.Create(index, curves, startWanted, endWanted));
+    return makeBar(style, type, hook, hook, host, normal, curves, startRight, endRight);
+};
+// Where each hook's free end stands, start then end: 1 on the side wanted, -1 on
+// the other, 0 could not be read.
+Func<Rebar, IList<Curve>, XYZ, XYZ, int[]> hookStands = (bar, drawn, startWanted, endWanted) =>
+{
+    var stands = new[] { 0, 0 };
+    var hair = 1 / 304.8;
+    if (bar == null || !bar.IsValidObject) return stands;
+    IList<Curve> chain = null;
+    try { chain = bar.GetCenterlineCurves(false, false, false, MultiplanarOption.IncludeOnlyPlanarCurves, 0); } catch (Exception) { }
+    if (chain == null || chain.Count < 3) return stands;
+    // Which end of the chain is the start: the longest piece, beside the nearest line
+    // drawn that runs its way, says whether Revit gives the bar back as drawn. Revit
+    // moves a bar to its stirrup - 12 mm seen on 2024 - so near is 50 mm or two bars.
+    var barType = bar.Document.GetElement(bar.GetTypeId()) as RebarBarType;
+    var reach = Math.Max(50 * hair, barType == null ? 0 : 2 * modelOf(barType));
+    var way = 0;
+    var moved = XYZ.Zero;   // how far a single straight bar was moved
+    foreach (var piece in chain.Skip(1).Take(chain.Count - 2).OrderByDescending(c => c.Length))
+    {
+        var middle = piece.ComputeDerivatives(0.5, true);
+        var nearest = reach;
+        foreach (var line in drawn)
+        {
+            var on = line.Project(middle.Origin);
+            if (on == null || on.Distance > nearest) continue;
+            var together = line.ComputeDerivatives(on.Parameter, false).BasisX.Normalize().DotProduct(middle.BasisX.Normalize());
+            if (Math.Abs(together) < 0.9) continue;
+            nearest = on.Distance;
+            way = together > 0 ? 1 : -1;
+            if (drawn.Count == 1 && line is Line) moved = middle.Origin - on.XYZPoint;
+        }
+        if (way != 0) break;
+    }
+    if (way == 0) return stands;
+    Func<Curve, Curve, XYZ> freeEnd = (leg, next) =>
+    {
+        XYZ a = leg.GetEndPoint(0), b = leg.GetEndPoint(1), p = next.GetEndPoint(0), q = next.GetEndPoint(1);
+        return Math.Min(a.DistanceTo(p), a.DistanceTo(q)) > Math.Min(b.DistanceTo(p), b.DistanceTo(q)) ? a : b;
+    };
+    var firstTip = freeEnd(chain[0], chain[1]);
+    var lastTip = freeEnd(chain[chain.Count - 1], chain[chain.Count - 2]);
+    var atStart = ((way > 0 ? firstTip : lastTip) - drawn[0].GetEndPoint(0) - moved).DotProduct(startWanted);
+    var atEnd = ((way > 0 ? lastTip : firstTip) - drawn[drawn.Count - 1].GetEndPoint(1) - moved).DotProduct(endWanted);
+    stands[0] = atStart > hair ? 1 : atStart < -hair ? -1 : 0;
+    stands[1] = atEnd > hair ? 1 : atEnd < -hair ? -1 : 0;
+    return stands;
+};
+// `place` makes one host's sets inside a sub-transaction. A bar Revit refuses
+// rolls all of it back, the rebar shape Revit made for a bar included (row
+// 5b-2853). A hook on the wrong side: rolled back and made once more with that end
+// turned; wrong again, nothing is left. Null when the sets stand, else why not.
+Func<string, Action, string> allOrNothing = (hostName, place) =>
+{
+    turnedEnds.Clear();
+    for (var attempt = 1; ; attempt++)
+    {
+        made.Clear();
+        hooked.Clear();
+        hooksNotRead.Clear();
+        var wrong = new List<string>();
+        string why = null;
+        using (var trial = new SubTransaction(doc))
+        {
+            trial.Start();
+            var regenerating = false;
+            try
+            {
+                place();
+                regenerating = true; doc.Regenerate(); regenerating = false;
+                foreach (var set in hooked)
+                {
+                    var stands = hookStands(made[set.Item1].Item1, set.Item2, set.Item3, set.Item4);
+                    for (var i = 0; i < 2; i++)
+                    {
+                        var which = i == 0 ? "start" : "end";
+                        var said = "the hook at the " + which + " of the " + made[set.Item1].Item2;
+                        if (stands[i] == 0) hooksNotRead.Add(said);
+                        if (stands[i] >= 0) continue;
+                        wrong.Add(said);
+                        turnedEnds.Add(set.Item1 + " " + which);
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                // A model Revit could not work out again must not be read or changed:
+                // the whole call goes back, not this host alone.
+                if (regenerating || ex.GetType().Name == "RegenerationFailedException")
+                    throw new InvalidOperationException("Revit could not work the model out again with the bars in " + hostName
+                        + ": " + ex.Message + " Nothing of this call was kept, in any host");
+                why = "Revit refused a bar - " + ex.Message;
+            }
+            if (why == null && wrong.Count == 0)
+            {
+                trial.Commit();
+                hookSets += hooked.Count;
+                hookEndsNotRead += hooksNotRead.Count;
+                hooksTurned += turnedEnds.Count;
+                return null;
+            }
+            trial.RollBack();
+        }
+        if (why != null) return why;
+        if (attempt == 2) return string.Join(" and ", wrong) + " stood on the wrong side, pointing out, whichever side Revit was asked for";
+    }
 };
 
 // The extent of an element's solids along a frame's axes:
@@ -201,10 +330,10 @@ Func<Element, Transform, double[]> extentsIn = (element, frame) =>
     walk(element.get_Geometry(new Options { DetailLevel = ViewDetailLevel.Fine, ComputeReferences = false }));
     return any ? box : null;
 };
-// The radius of the largest cylinder about the frame's Z, or 0.
-Func<Element, XYZ, double> cylinderRadius = (element, axis) =>
+// The largest cylinder about the frame's Z: its radius, or 0, and a point on its axis.
+Func<Element, XYZ, Tuple<double, XYZ>> largestCylinder = (element, axis) =>
 {
-    var radius = 0.0;
+    var largest = Tuple.Create(0.0, XYZ.Zero);
     Action<GeometryElement> walk = null;
     walk = geometry =>
     {
@@ -218,7 +347,8 @@ Func<Element, XYZ, double> cylinderRadius = (element, axis) =>
                 {
                     var round = face as CylindricalFace;
                     if (round == null || Math.Abs(Math.Abs(round.Axis.Normalize().DotProduct(axis)) - 1) > 1e-6) continue;
-                    radius = Math.Max(radius, round.get_Radius(0).GetLength());
+                    var length = round.get_Radius(0).GetLength();
+                    if (length > largest.Item1) largest = Tuple.Create(length, round.Origin);
                 }
                 continue;
             }
@@ -227,7 +357,7 @@ Func<Element, XYZ, double> cylinderRadius = (element, axis) =>
         }
     };
     walk(element.get_Geometry(new Options { DetailLevel = ViewDetailLevel.Fine, ComputeReferences = false }));
-    return radius;
+    return largest;
 };
 Func<Element, BuiltInParameter, double> hostCover = (host, bip) =>
 {
@@ -269,6 +399,9 @@ if (refused.Length == 0 && shapeCount == 0)
     refused = "No Rebar Shape is loaded in this model, and Revit makes a new bar's shape from the shapes already "
         + "there. Load the rebar shapes (a structural template has them). Nothing was placed";
 
+var tiedColumns = 0;
+var roundTied = 0;
+var tiedInHalves = 0;
 var columnCategory = new ElementId(BuiltInCategory.OST_StructuralColumns);
 
 if (refused.Length == 0)
@@ -323,8 +456,14 @@ if (refused.Length == 0)
         var width = xmax - xmin;
         var depth = ymax - ymin;
         var height = zmax - zmin;
-        var radius = cylinderRadius(column, zAxis);
-        var round = radius > 0 && Math.Abs(2 * radius - Math.Min(width, depth)) < 2 / 304.8;
+        // A circle's edges come as short straight pieces, so its extents read a little
+        // under its diameter (Revit's own 300 mm round column: 300 x 296.9). Round is a
+        // cylinder that fills both extents to that, and holds the solid's whole volume.
+        var cylinder = largestCylinder(column, zAxis);
+        var radius = cylinder.Item1;
+        var round = radius > 0 && Math.Max(width, depth) < 2 * radius + 2 / 304.8
+            && Math.Min(width, depth) > 0.95 * 2 * radius
+            && Math.Abs(box[6] / (Math.PI * radius * radius * height) - 1) < 0.03;
         var full = round ? Math.PI * radius * radius * height : width * depth * height;
         if (full <= 0 || box[6] < 0.97 * full)
         {
@@ -346,8 +485,9 @@ if (refused.Length == 0)
         var tieType = tie.Item1;
         var dm = mainType == null ? 0 : modelOf(mainType);
         var dt = tieType == null ? 0 : modelOf(tieType);
-        var cx = (xmin + xmax) / 2;
-        var cy = (ymin + ymax) / 2;
+        var middle = round ? frame.Inverse.OfPoint(cylinder.Item2) : new XYZ((xmin + xmax) / 2, (ymin + ymax) / 2, 0);
+        var cx = middle.X;
+        var cy = middle.Y;
         Func<double, double, double, XYZ> at = (x, y, z) => frame.OfPoint(new XYZ(x, y, z));
 
         // ---- will it fit -------------------------------------------------------------
@@ -396,9 +536,8 @@ if (refused.Length == 0)
         }
 
         // ---- place, all or nothing for this column ------------------------------------
-        var made = new List<Tuple<Rebar, string, int>>();   // set, what, quantity asked
-        string failure = null;
-        try
+        var inHalves = false;
+        Action place = () =>
         {
             if (main.Item1 > 0)
             {
@@ -453,10 +592,19 @@ if (refused.Length == 0)
                 var loop = new List<Curve>();
                 if (round)
                 {
+                    // ONE arc of 359.9 degrees: Revit 2024 refuses the same hoop as two half
+                    // circles, hooked or not, and takes no unbound circle (rows 5b-1329,
+                    // 5b-1644). The two ends meet; no lap is modelled. The halves are still
+                    // tried where the one arc is refused: Revit 2020 took them with no hook
+                    // (row 5b-1644), and the one arc has not been tried there.
                     var r = radius - side - dt / 2;
-                    var centre = at(cx, cy, zt0);
-                    loop.Add(Arc.Create(centre, r, 0, Math.PI, xAxis, yAxis));
-                    loop.Add(Arc.Create(centre, r, Math.PI, 2 * Math.PI, xAxis, yAxis));
+                    var ringCentre = at(cx, cy, zt0);
+                    if (!inHalves) loop.Add(Arc.Create(ringCentre, r, 0, 2 * Math.PI * 359.9 / 360, xAxis, yAxis));
+                    else
+                    {
+                        loop.Add(Arc.Create(ringCentre, r, 0, Math.PI, xAxis, yAxis));
+                        loop.Add(Arc.Create(ringCentre, r, Math.PI, 2 * Math.PI, xAxis, yAxis));
+                    }
                     if (!Rebar.ContainsValidArcRadiiForStyleAndBarType(loop, RebarStyle.StirrupTie, tieType))
                         throw new InvalidOperationException("a " + mm(2 * r) + " mm hoop is tighter than the tie bar type's bend");
                 }
@@ -468,11 +616,8 @@ if (refused.Length == 0)
                 }
                 // Anticlockwise seen from above, so a hook into the core is to the
                 // left of the bar's travel: Z x tangent.
-                var startTangent = tangentAt(loop[0], false);
-                var endTangent = tangentAt(loop[loop.Count - 1], true);
-                var startRight = onRight(startTangent.Negate(), zAxis, zAxis.CrossProduct(startTangent));
-                var endRight = onRight(endTangent, zAxis, zAxis.CrossProduct(endTangent));
-                var tieSet = makeBar(RebarStyle.StirrupTie, tieType, tieHookType, tieHookType, column, zAxis, loop, startRight, endRight);
+                var tieSet = hookedBar(RebarStyle.StirrupTie, tieType, tieHookType, column, zAxis, loop,
+                    zAxis.CrossProduct(tangentAt(loop[0], false)), zAxis.CrossProduct(tangentAt(loop[loop.Count - 1], true)));
                 if (tieSet == null) throw new InvalidOperationException("Revit made no tie");
                 // Maximum Spacing: the fewest equal gaps no wider than asked, so
                 // ceil(length / spacing) gaps and one tie more than that.
@@ -485,22 +630,23 @@ if (refused.Length == 0)
                 }
                 made.Add(Tuple.Create(tieSet, "ties", tiesExpected));
             }
-            doc.Regenerate();
-        }
-        catch (Exception ex)
+        };
+        var failure = allOrNothing(name, place);
+        if (failure != null && round && tieType != null)
         {
-            failure = ex.Message;
+            inHalves = true;
+            if (allOrNothing(name, place) == null) failure = null;
         }
-
         if (failure != null)
         {
-            foreach (var item in made)
-                if (item.Item1 != null && item.Item1.IsValidObject)
-                {
-                    try { doc.Delete(item.Item1.Id); } catch (Exception) { }
-                }
-            skipped.Add(name + ": Revit refused a bar - " + failure + " - every bar made in it was removed again");
+            skipped.Add(name + ": " + failure + " - nothing is left in it");
             continue;
+        }
+        if (tieType != null)
+        {
+            tiedColumns++;
+            if (round) roundTied++;
+            if (inHalves) tiedInHalves++;
         }
 
         // ---- read back -------------------------------------------------------------------
@@ -532,6 +678,8 @@ if (refused.Length == 0)
         }
         if (main.Item1 > 0 && mainRead != main.Item1)
             readBackWrong.Add(name + ": " + mainRead + " main bars read back where " + main.Item1 + " were asked");
+        if (hooksNotRead.Count > 0) readBackWrong.Add(name + ": " + string.Join(" and ", hooksNotRead)
+            + " could not be read back - look at it in a plan at Detail Level Fine");
         columnsReinforced.Add(column.Id);
         lines.Add(name + ": " + (round ? "round " + mm(2 * radius) : mm(width) + " x " + mm(depth)) + " mm, " + mm(height)
             + " mm high; cover sides " + mm(side) + ", top " + mm(top) + ", bottom " + mm(bottom) + " mm"
@@ -546,7 +694,18 @@ else
 {
     findings.Add(placed.Count + " rebar set(s) placed and read back in " + columnsReinforced.Count + " column(s); "
         + skipped.Count + " column(s) skipped" + (readBackWrong.Count > 0 ? "; " + readBackWrong.Count + " read back other than asked" : "") + ".");
-    if (tieHookType == null && tie != null && tie.Item1 != null) findings.Add("The ties were placed with no hooks, as asked.");
+    if (tieHookType == null && tiedColumns > 0) findings.Add("The ties were placed with no hooks, as asked.");
+    if (roundTied > 0) findings.Add("The ties in " + roundTied + " round column(s) are one ring whose two ends meet: they are not lapped."
+        + (tiedInHalves > 0 ? " In " + tiedInHalves + " of them Revit refused the ring as one arc and took it as two half circles." : ""));
+    if (hookSets > 0) findings.Add("Hooks read back in " + hookSets + " set(s): " + (hookEndsNotRead == 0
+        ? "every one turns into the concrete" : hookEndsNotRead + " end(s) could not be read, the rest turn into the concrete")
+        + (hooksTurned > 0 ? "; " + hooksTurned + " end(s) were made again on the other side first" : "") + ".");
     findings.AddRange(skipped);
     findings.AddRange(readBackWrong);
 }
+
+// VERSION 2 (row 5b-2695): nothing at all was placed and every host was passed
+// over for a reason - those reasons are the answer.
+if (refused.Length == 0 && placed.Count == 0 && skipped.Count > 0)
+    refused = "Nothing was placed. " + string.Join("; ", skipped.Take(10))
+        + (skipped.Count > 10 ? "; and " + (skipped.Count - 10) + " more" : "");

@@ -2,6 +2,11 @@
 // and `includeLinks` are in scope; leaves `elements`, `scanned`, `findings`,
 // `linksSearched` and `linkedMatches` behind.
 //
+// VERSION 6 (2026-12-28, FRAGMENT-ISSUES row 5b-2645) - TWO MATERIALS OF ONE NAME.
+// The first was looked for and the elements of the second were left out with no
+// word. Every material of the name is looked for, here and in each link, and the
+// answer names them with their ids.
+//
 // VERSION 5 (2026-11-26, row 5b-2035) - a family's finding named
 // SET_FAMILY_FORM_MATERIAL for setting a form's material, a card merged into
 // LINK_FAMILY_PARAMETER on 2026-11-01 and refused since. It now names
@@ -86,18 +91,19 @@ if (wanted.Length == 0)
 }
 else
 {
-    Material target = null;
+    // EVERY MATERIAL OF THE NAME (version 6) - a project can hold two.
+    var targets = new List<Material>();
     var available = new List<string>();
 
     foreach (var candidate in new FilteredElementCollector(doc)
         .OfClass(typeof(Material)).Cast<Material>())
     {
         available.Add(candidate.Name);
-        if (target == null && string.Equals(candidate.Name, wanted, StringComparison.OrdinalIgnoreCase))
-            target = candidate;
+        if (string.Equals(candidate.Name, wanted, StringComparison.OrdinalIgnoreCase))
+            targets.Add(candidate);
     }
 
-    if (target == null)
+    if (targets.Count == 0)
     {
         // The list is the useful part: these names are long and near-duplicated,
         // so the next attempt should be a correction rather than another guess.
@@ -139,7 +145,7 @@ else
 
                 foreach (var id in ids)
                 {
-                    if (id == target.Id) { elements.Add(element); break; }
+                    if (targets.Any(each => each.Id == id)) { elements.Add(element); break; }
                 }
             }
             catch
@@ -152,12 +158,17 @@ else
         var bounded = categories != null && categories.Count > 0;
 
         findings.Add(string.Format("{0} of {1} scanned element(s) use '{2}'{3}. {4}",
-            elements.Count, scanned, target.Name,
+            elements.Count, scanned, targets[0].Name,
             bounded ? string.Format(", within {0} category/categories", categories.Count)
                     : ", across every category",
             includePaint
                 ? "PAINT was included, so this is what is made of it OR painted with it"
                 : "Paint was NOT included - this is what is really made of it"));
+
+        if (targets.Count > 1)
+            findings.Add(string.Format("{0} materials here have that name, capitals or not, and all of them were "
+                + "looked for: {1}", targets.Count,
+                string.Join("; ", targets.Select(each => "id " + each.Id + " '" + each.Name + "'"))));
 
         if (!bounded)
             findings.Add("This asked every element in the model what it is made of. A category list "
@@ -228,24 +239,21 @@ for (var i = 0; i < linkDocs.Count && linkBlocked.Length == 0; i++)
 {
     var linked = linkDocs[i];
 
-    Material linkTarget = null;
+    var linkTargets = new List<Material>();
     try
     {
         foreach (var candidate in new FilteredElementCollector(linked)
             .OfClass(typeof(Material)).Cast<Material>())
         {
             if (string.Equals(candidate.Name, wanted, StringComparison.OrdinalIgnoreCase))
-            {
-                linkTarget = candidate;
-                break;
-            }
+                linkTargets.Add(candidate);
         }
     }
     catch (Exception) { }
 
     linksSearched++;
 
-    if (linkTarget == null)
+    if (linkTargets.Count == 0)
     {
         linkedMatches.Add(string.Format("{0}: no material called '{1}'", linked.Title, wanted));
         continue;
@@ -263,14 +271,14 @@ for (var i = 0; i < linkDocs.Count && linkBlocked.Length == 0; i++)
         try
         {
             var ids = materialsOf(element);
-            if (ids != null && ids.Contains(linkTarget.Id)) linkMatched++;
+            if (ids != null && linkTargets.Any(each => ids.Contains(each.Id))) linkMatched++;
         }
         catch (Exception) { }
     }
 
     linkedTotal += linkMatched;
     linkedMatches.Add(string.Format("{0}: {1} of {2} use '{3}'", linked.Title, linkMatched,
-        linkScanned, linkTarget.Name));
+        linkScanned, linkTargets[0].Name));
 }
 
 // THE ANSWER SAYS WHAT IT READ. Asked-and-found, asked-and-none-loaded and not

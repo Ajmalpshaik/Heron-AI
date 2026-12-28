@@ -64,6 +64,10 @@ contract:
       source: request
       optional: true
   provides:
+    - name: refusal
+      # The card's own no (row 5b-2690): why nothing was made.
+      role: refusal
+      type: string
     - name: made
       role: result
       type: int
