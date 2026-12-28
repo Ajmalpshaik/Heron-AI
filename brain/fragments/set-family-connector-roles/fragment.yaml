@@ -9,9 +9,14 @@ semantic-identity: "edit a connector already in the family being edited - set it
 kind: action
 domain: revit.families
 capability: SET_FAMILY_CONNECTOR_ROLES
-version: 12
+version: 13
 source: OFFICIAL
 risk: MODIFY
+
+# VERSION 13 (2026-12-28) - row 5b-3159: the read-back of a round connector tied by
+# its Radius says "radius <- Nominal Radius", where it said "size driven by no
+# parameter" - in the same words as REPORT_FAMILY_CONNECTORS version 4. What is
+# written did not move. NOT RUN IN REVIT.
 
 # VERSION 12 (2026-12-27) - row 5b-2251, issue #1995: a setting may be for one
 # connector, "3130:flowDirection=In; 3131:flowDirection=Out". One call gave

@@ -48,6 +48,14 @@ negative:
       the other views made, and `findings` naming the assembly, "the part list"
       and Revit's own reason. Version 1 only showed a smaller count
 
+  - given: >
+      VERSION 3 (row 5b-3156, NOT RUN in Revit). a finished assembly with no views,
+      withPartList and withMaterialTakeoff both true
+    expect: >
+      `findings` has one line with the assembly's type name and id, "made 6", and
+      each view, the part list and the takeoff by name and id. Version 2 answered
+      a count and named nothing
+
 second_route:
   - >
     open the project browser and look under the assembly - the views live there

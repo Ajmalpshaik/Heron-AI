@@ -122,6 +122,8 @@ if (annotationTypes.Count == 0)
     typesLoaded.Add("No multi-rebar annotation type is in this model - one has to exist (Annotate > "
         + "Multi-Rebar, its type properties) before Heron can place one.");
 }
+var typesHere = string.Join(", ", annotationTypes.Take(10).Select(t => "'" + typeLabel(t) + "'").ToArray())
+    + (annotationTypes.Count > 10 ? " and " + (annotationTypes.Count - 10) + " more" : "");
 foreach (var t in annotationTypes)
 {
     var tagLabel = elementTypeLabel(t.TagTypeId);
@@ -181,10 +183,19 @@ else if (directionText.Length > 0 && directionText != "horizontal" && directionT
     refused = "'" + direction + "' is not a direction for the dimension line. Say horizontal or vertical in "
             + "the view, or leave it out to run along the bars' own spread. Nothing was placed.";
 }
+else if (annotationTypes.Count == 0)
+{
+    // VERSION 2 (2026-12-28, row 5b-3161): the true reason, said as the reason. It
+    // stood in `typesLoaded` alone, and the refusal sent the modeller to look there.
+    refused = "This model has no multi-rebar annotation type, so there is none to place" + (typeText.Length == 0
+            || typeText.Equals("none", StringComparison.OrdinalIgnoreCase) ? "" : " and \"" + typeText + "\" is not one")
+            + ". Make one in Revit first - Annotate > Multi-Rebar, then Edit Type and Duplicate - with its tag family and its "
+            + "dimension style, and name it here. Nothing was placed.";
+}
 else if (typeText.Length == 0 || typeText.Equals("none", StringComparison.OrdinalIgnoreCase))
 {
     refused = "No multi-rebar annotation type was named, and one is never chosen for you - it decides the tag "
-            + "family and the dimension style. The loaded ones are in typesLoaded. Nothing was placed.";
+            + "family and the dimension style. This model has " + typesHere + ". Nothing was placed.";
 }
 else
 {
@@ -215,9 +226,9 @@ else
             .ToList();
         refused = elsewhere.Count > 0
             ? "'" + typeText + "' is " + string.Join(", ", elsewhere.ToArray()) + ", not a multi-rebar "
-              + "annotation type. The loaded ones are in typesLoaded. Nothing was placed."
+              + "annotation type. This model has " + typesHere + ". Nothing was placed."
             : "No multi-rebar annotation type is called '" + typeText + "' - the name has to match the "
-              + "Project Browser, capitals included. The loaded ones are in typesLoaded. Nothing was placed.";
+              + "Project Browser, capitals included. This model has " + typesHere + ". Nothing was placed.";
     }
 }
 

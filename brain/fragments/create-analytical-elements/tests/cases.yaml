@@ -34,7 +34,28 @@ positive:
       created 1; an analytical link from N1's point to N2's, nodes N1 and N2,
       the type named
 
+  # Row 5b-3151, added 2026-12-28 for VERSION 2. NOT RUN IN REVIT.
+  - given: >
+      a beam, a column, a straight wall and a floor with a hole in its sketch, none
+      with an analytical element, selected; kind and points left out
+    expect: >
+      created 4, KEPT when asked to keep; a member on the beam's line, one from the
+      column's base to its top, a panel on the wall's outline, a panel on the floor's
+      top with one hole; each tied to its element. REPORT_ANALYTICAL_MODEL lists no
+      element without one, and a second run draws nothing and names all four as
+      having one already
+
 negative:
+  # Row 5b-3151, added 2026-12-28 for VERSION 2. NOT RUN IN REVIT.
+  - given: a curtain wall and a duct selected; kind and points left out
+    expect: >
+      REFUSED, created 0; both named with why, and what to do instead
+
+  # Row 5b-2651, added 2026-12-28 for VERSION 2. NOT RUN IN REVIT.
+  - given: kind panel, points "0,0,0; 6,0,0; 6,4,0; 0,4,0" - metres typed for millimetres
+    expect: >
+      REFUSED, created 0; the whole outline is under 300 mm, it looks like METRES
+
   - given: B1 and C1 selected (a beam and a column, not analytical nodes), kind link, type named
     expect: >
       created 0; refused says 2 elements were selected, 0 of them an

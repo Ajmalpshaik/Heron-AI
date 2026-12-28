@@ -43,7 +43,9 @@ negative:
     expect: refused both times with the names it has
 
   - given: R1 with barNumber 40
-    expect: none placed; leftOut "it has 10 bar position(s) and no bar 40"
+    expect: >
+      none placed; leftOut "it has 10 bar position(s) and no bar 40", and since
+      version 2 (row 5b-3161, NOT RUN) REFUSED with the same words in `refused`
 
   - given: any run at all
     expect: NO TRANSACTION OPENED. Undo is the caller's

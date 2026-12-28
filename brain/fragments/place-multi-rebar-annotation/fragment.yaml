@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-DIM-031
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -66,7 +66,11 @@ semantic-identity: "one multi-rebar annotation - a dimension line and a tag - ac
 kind: action
 domain: revit.annotation
 capability: PLACE_MULTI_REBAR_ANNOTATION
-version: 1
+# VERSION 2 (2026-12-28, row 5b-3161): in a model with no multi-rebar annotation type
+# `refused` says that, and how one is made; it said "The loaded ones are in
+# typesLoaded". The other refusals name the types themselves. What is placed did not
+# move. NOT RUN IN REVIT.
+version: 2
 source: OFFICIAL
 risk: MODIFY
 
@@ -174,6 +178,11 @@ contract:
       type: string
     - name: findings
       type: IList<string>
+
+proof-held: >
+  the proof below is version 1's and is kept as the record. Version 2 changes the
+  words of three refusals, so its C# moved. It is DRAFT until one annotation is placed
+  and a model with no type is refused in Revit - row 5b-3161 (D-30).
 
 proof:
   date: '2026-11-17'

@@ -1,7 +1,12 @@
 // NOT STANDALONE. Assumes `doc`, `uidoc`, `instance` and `locks` are in scope;
-// leaves `locked`, `notAFamily`, `refused` and `findings` behind.
+// leaves `locked`, `alreadyLocked`, `notAFamily`, `refused` and `findings` behind.
 //
 // ASSUMES AN OPEN TRANSACTION (Golden Rule 16) and does not open one.
+//
+// VERSION 6 (2026-12-28, row 5b-3158) - A SIDE LOCKED ALREADY IS LEFT. Asked twice,
+// the card put a second lock on the same two planes and said "Locked 1 side(s)". A
+// locked dimension between the two is looked for first; one found is named and
+// nothing is made.
 //
 // VERSION 5 (2026-12-21, row 5b-2278, issue #2029) - NAMED BY EITHER ID. The
 // element is found by the number Revit's Select by ID and Heron's own reads
@@ -61,6 +66,7 @@
 
 var findings = new List<string>();
 var locked = new List<string>();
+var alreadyLocked = new List<string>();
 var notAFamily = false;
 string refused = null;
 
@@ -346,9 +352,45 @@ if (refused == null)
     // item's in its owner view, beside its own insertion point.
     var start = nested.get_BoundingBox(ownerView);
     var startOrigin = ownerView == null ? null : nested.GetTransform().Origin;
+
+    // VERSION 6: is this side of the nested family locked to this plane already? A lock
+    // is a locked dimension between the two. A plane two sides lie on is told apart by
+    // the side's own reference; one that reads as no side at all counts as this one.
+    Func<Reference, string> spelled = one =>
+    {
+        try { return one.ConvertToStableRepresentation(doc); } catch (Exception) { return ""; }
+    };
+    Func<Tuple<string, string, FamilyInstanceReferenceType, int>, Reference, ElementId, bool> isLocked = (side, mine, planeId) =>
+    {
+        var others = new HashSet<string>();
+        foreach (var other in sides.Where(s => s.Item1 != side.Item1))
+        {
+            try { foreach (var r in nested.GetReferences(other.Item3)) others.Add(spelled(r)); } catch (Exception) { }
+        }
+        others.Remove(spelled(mine));
+        others.Remove("");
+        foreach (var dimension in new FilteredElementCollector(doc).OfClass(typeof(Dimension)).Cast<Dimension>())
+        {
+            try
+            {
+                if (dimension.NumberOfSegments > 1 || !dimension.IsLocked) continue;
+                var ends = dimension.References.Cast<Reference>().ToList();
+                if (ends.Count == 2 && ends.Any(r => r.ElementId.Equals(planeId))
+                    && ends.Any(r => r.ElementId.Equals(nested.Id) && !others.Contains(spelled(r)))) return true;
+            }
+            catch (Exception) { }
+        }
+        return false;
+    };
     foreach (var p in plans)
     {
         var view = ownerView ?? (p.Item3.Item3 == 2 ? elevation : plan);
+        // VERSION 6 (row 5b-3158): asked again, Revit adds a second lock on the same two.
+        if (isLocked(p.Item1, p.Item2, p.Item3.Item1.Id))
+        {
+            alreadyLocked.Add(p.Item1.Item2 + " to \"" + p.Item3.Item4 + "\"");
+            continue;
+        }
         try
         {
             var alignment = doc.FamilyCreate.NewAlignment(view, p.Item3.Item2, p.Item2);
@@ -392,9 +434,12 @@ if (refused == null)
                 + " to " + mm(along(end.Max, i)) + " mm after. A lock never moves what it locks. The call failed, and "
                 + "Heron rolls the whole call back.");
 
-    findings.Add("Locked " + locked.Count + " side(s) of the nested " + (ownerView == null ? "family " : "detail item ")
-        + nested.UniqueId + ": "
-        + string.Join("; ", locked) + ".");
+    if (alreadyLocked.Count > 0)
+        findings.Add("Locked already, so nothing was made for: " + string.Join("; ", alreadyLocked) + ".");
+    if (locked.Count > 0)
+        findings.Add("Locked " + locked.Count + " side(s) of the nested " + (ownerView == null ? "family " : "detail item ")
+            + nested.UniqueId + ": "
+            + string.Join("; ", locked) + ".");
     findings.Add("Locked is not yet PROVED to follow the planes. FLEX_FAMILY changes the sizes, reads the family "
         + "back, and puts them back.");
 }

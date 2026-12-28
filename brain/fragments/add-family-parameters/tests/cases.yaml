@@ -108,6 +108,15 @@ positive:
       created empty; "already in the shared parameter file" for each, nothing
       written; alreadyThere 2
 
+  # VERSION 6 (row 5b-3160). NOT RUN in Revit. Version 5 refused both kinds.
+  - given: >
+      a scratch Pipe Fittings family open in front, parameterNames "Nominal
+      Diameter", kind "Pipe Size", instance true, no group; and "Duct Width",
+      kind "Duct Size", in a Duct Fittings one - on Revit 2024 AND on 2020
+    expect: >
+      added 1 each, read back holding Pipe Size and Duct Size, under Dimensions;
+      ADD_FAMILY_CONNECTOR then sizes a connector by it
+
   # VERSION 5 (2026-12-18, row 5b-2287): THE ELECTRICAL KINDS. Each FAILS on
   # version 4, which refused them as kinds it did not add. NEEDS-CHECKING
   # Group TC, TC1-TC4.

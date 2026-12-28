@@ -42,6 +42,13 @@ negative:
   - given: VERSION 3. An electrical connector in the same family
     expect: its row says nothing of a pressure drop or a loss coefficient - neither is an electrical connector's
 
+  - given: >
+      VERSION 4 (row 5b-3159, NOT RUN in Revit). Revit's own M_Coupling - Generic open
+      in the Family Editor
+    expect: >
+      each connector's row says "(radius <- Nominal Radius)"; version 3 said "(size
+      driven by no parameter)". One tied by its diameter still says "diameter <-"
+
   - given: a project in front
     expect: notAFamily true, connectorCount 0, nothing read
 

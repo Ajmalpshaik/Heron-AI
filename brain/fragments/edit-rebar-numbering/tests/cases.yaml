@@ -40,7 +40,21 @@ positive:
       changed 1 or more - the bars numbered 9 read 4 - when 4 is free in P1;
       refused, naming P1's numbers, when it is not
 
+  # Row 5b-3153, added 2026-12-28 for VERSION 2. NOT RUN IN REVIT.
+  - given: >
+      bars never given a partition; action start, partition "(no partition name)",
+      startAt 50 - and again with "none"
+    expect: >
+      changed above 0 the first time; after "rebar partition (no partition name):
+      50-..."; P1 and B2 unchanged
+
 negative:
+  - given: >
+      action start, partition "(no partition name)", startAt 50, in a model where
+      every bar has a partition
+    expect: >
+      changed 0; REFUSED, naming the partitions the model has
+
   - given: >
       action compact, partition B2 - a partition with no gap
     expect: >

@@ -15,6 +15,7 @@
 //   renumber  RemoveGaps, then ShiftNumbers when `startAt` is given
 //   change    ChangeNumber   - `fromNumber` becomes `toNumber` in the partition
 //   rename    MoveSequence   - the partition is called `toPartition` (new)
+//             ("(no partition name)" is the partition nobody named)
 //   merge     AppendSequence / MergeSequences - the partitions in `partition`
 //                              (separated by ;) go into `toPartition`
 //   move      AssignElementsToSequence - the SELECTED bars, couplers or fabric
@@ -52,6 +53,14 @@ var act = (action ?? "").Trim().ToLowerInvariant();
 var named = (partition ?? "").Trim();
 var target = (toPartition ?? "").Trim();
 if (target == NoPartition) target = "";
+var targetGiven = target.Length > 0;
+// THE PARTITION WITH NO NAME (version 2, row 5b-3153). Revit keeps every bar nobody
+// gave a partition in one called "", and this card shows it as "(no partition name)".
+// Typed back, that word means it - so do "(none)", "none" and "" - unless a partition
+// really has the name typed, which always wins. In `toPartition` only "(no partition
+// name)" does: "(none)" there is what leaving it out sends.
+Func<string, ICollection<string>, string> meant = (typed, have) => have.Any(h => string.Equals(h, typed, StringComparison.OrdinalIgnoreCase)) ? typed
+    : new[] { "", "(no partition name)", "(none)", "none" }.Contains(typed.ToLowerInvariant()) ? "" : typed;
 var kindWord = (reinforcement ?? "").Trim().ToLowerInvariant();
 
 Func<string, string> shown = name => string.IsNullOrEmpty(name) ? "(no partition name)" : "\"" + name + "\"";
@@ -176,7 +185,7 @@ else if (act != "move" && schemas[kind] == null)
 {
     refused.Add("This model has no " + kindNames[kind] + " numbering schema, so there is nothing to change.");
 }
-else if (named.Length == 0)
+else if (partition == null)
 {
     refused.Add("No partition was named. Nothing is renumbered without one - REPORT_REBAR_NUMBERING lists them.");
 }
@@ -187,6 +196,8 @@ if (refused.Count == 0 && act != "move")
     var schema = schemas[kind];
     var sequences = new List<string>(schema.GetNumberingSequences() ?? new List<string>());
     sequences.Sort(StringComparer.Ordinal);
+    if (act != "merge") named = meant(named, sequences);
+    if (target.ToLowerInvariant() == "(no partition name)") target = meant(target, sequences);
     Func<string, string> unknown = name =>
     {
         var near = sequences.FindAll(s => string.Equals(s, name, StringComparison.OrdinalIgnoreCase));
@@ -206,7 +217,8 @@ if (refused.Count == 0 && act != "move")
         foreach (var piece in named.Split(';'))
         {
             var name = piece.Trim();
-            if (name.Length == 0) continue;
+            if (name.Length == 0 && named.Length > 0) continue;      // "A;" names one, not two
+            name = meant(name, sequences);
             if (!sequences.Contains(name)) refused.Add(unknown(name));
             else if (!plan.Contains(name)) plan.Add(name);
         }
@@ -234,14 +246,14 @@ if (refused.Count == 0 && act != "move")
         }
         if (act == "rename" || act == "merge")
         {
-            if (target.Length == 0)
+            if (!targetGiven)
                 refused.Add(act + " needs toPartition - the partition's new name, or the one merged into.");
             else if (plan.Contains(target))
                 refused.Add(shown(target) + " is both a partition merged and the one merged into.");
             else if (act == "rename" && sequences.Contains(target))
                 refused.Add(shown(target) + " is already a partition. Renaming into it would merge the two - "
                     + "ask for merge to do that.");
-            else if (!sequences.Contains(target) && !NumberingSchema.IsValidPartitionName(target, out message))
+            else if (target.Length > 0 && !sequences.Contains(target) && !NumberingSchema.IsValidPartitionName(target, out message))
                 refused.Add(shown(target) + " cannot be a partition name: " + message);
         }
         if (act == "merge" && plan.Count == 0 && refused.Count == 0)
@@ -327,6 +339,7 @@ if (refused.Count == 0 && act != "move")
 if (refused.Count == 0 && act == "move")
 {
     string message;
+    named = meant(named, schemas.Where(s => s != null).SelectMany(s => s.GetNumberingSequences()).ToList());
     var groups = new List<ElementId>[3] { new List<ElementId>(), new List<ElementId>(), new List<ElementId>() };
     var fromPartitions = new List<string>[3] { new List<string>(), new List<string>(), new List<string>() };
     if (elements == null || elements.Count == 0)
@@ -362,7 +375,7 @@ if (refused.Count == 0 && act == "move")
     var any = groups[0].Count + groups[1].Count + groups[2].Count > 0;
     var exists = false;
     for (var k = 0; k < 3; k++) if (groups[k].Count > 0 && schemas[k].GetNumberingSequences().Contains(named)) exists = true;
-    if (any && !exists && !NumberingSchema.IsValidPartitionName(named, out message))
+    if (any && !exists && named.Length > 0 && !NumberingSchema.IsValidPartitionName(named, out message))
     {
         refused.Add(shown(named) + " cannot be a partition name: " + message);
         any = false;

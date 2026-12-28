@@ -33,7 +33,9 @@ negative:
   - given: a filter name that does not exist
     expect: >
       refused, with every filter listed AND each one labelled saved-list or
-      rule. The label is the part that makes the next attempt correct
+      rule. The label is the part that makes the next attempt correct. Since
+      version 2 (row 5b-3161, NOT RUN) the outcome line says REFUSED; it said
+      ANSWERED
 
   - given: an empty filter name
     expect: refused, with the reason

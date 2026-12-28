@@ -66,6 +66,28 @@ The checks owed are [Group VX](docs/needs-checking/group-vx.md). Each tool named
 - **Measure Run Quantities** no longer prints the lists of words it works with (row 5b-3072).
 - **Select View Templates** refuses a usage it does not know (row 5b-3051).
 
+### A long run that looks first, an analytical member from its beam, and a stair given whole, 28 December 2026 (not run in Revit)
+
+The checks owed are [Group WB](docs/needs-checking/group-wb.md). Each tool named here is DRAFT and says so when it runs.
+
+- **Create Energy Model** and **Run Heating Cooling Loads** measure how far the model reaches before they start, and past 500 m refuse with the
+  distance and the two farthest elements, unless it is asked for (row 5b-3150).
+- **Create Analytical Elements** draws the analytical member or panel of the beams, columns, walls and floors selected, tied to each. **Place
+  Structural Loads** and **Associate Analytical Elements** say how to get there (row 5b-3151).
+- **Copy Filled Region Type** copies into a detail item family, on a drawn region of the type; a 3D family is refused (row 5b-3152).
+- **Edit Rebar Numbering** takes the partition with no name (row 5b-3153).
+- **Add Stairs Landing** takes the stair itself and finds the two runs (row 5b-3154).
+- **Write Element Parameters** no longer calls a flow it wrote changed by Revit, and names the view template that holds a value (row 5b-3155).
+- **Create Assembly Views** names each view, part list and takeoff it made (row 5b-3156).
+- **Edit Toposolid** leaves a toposolid with a subdivision unsplit, names the subdivision, and splits the others (row 5b-3157).
+- **Lock Nested Family To Planes** run twice puts no second lock (row 5b-3158).
+- **Report Family Connectors** and **Set Family Connector Roles** name the parameter a connector's radius follows (row 5b-3159).
+- **Add Family Parameters** adds *Pipe Size* and *Duct Size* (row 5b-3160).
+- **Select From Saved Set**, **Convert To Flex Duct**, **Place Rebar Bending Detail** and **Place Multi Rebar Annotation** open with REFUSED and the
+  true reason when nothing could be done; **Set Default Type** says NOTHING CHANGED for the type that is the default already (row 5b-3161).
+- **List Categories** lists every line style of Lines, the stair and ramp sketch ones too (row 5b-3073).
+- **Assign Location Data** no longer takes a level lower than half the room's height for the storey above (row 5b-3164).
+
 ### A 3D view's picture that shows the building, and a room by its name or its number, 28 December 2026 (not run in Revit)
 
 These are in the add-in, so they need Revit started again. The checks owed are [Group VZ](docs/needs-checking/group-vz.md).

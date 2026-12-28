@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-ELE-010
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -22,8 +22,8 @@ semantic-identity: "draw a structural analytical member between two points, an a
 # analytical member's line or a panel's outline; ASSOCIATE_ANALYTICAL_ELEMENTS
 # (FRG-ELE-165) ties an analytical element to its physical one.
 #
-# ONE ELEMENT A RUN. A member from exactly two points, a panel from three or
-# more corners (closed back to the first), a link between exactly two
+# FROM POINTS, ONE ELEMENT A RUN. A member from exactly two points, a panel from
+# three or more corners (closed back to the first), a link between exactly two
 # analytical nodes SELECTED. Anything else is refused with what was given.
 #
 # NEVER GUESSED (D-33). A level is used only when named - and a name that is
@@ -39,31 +39,48 @@ semantic-identity: "draw a structural analytical member between two points, an a
 kind: action
 domain: revit.elements
 capability: CREATE_ANALYTICAL_ELEMENTS
-version: 1
+# VERSION 2 (2026-12-28, row 5b-3151), back to DRAFT - FROM THE ELEMENTS THEMSELVES.
+# Version 1 drew from typed points only and tied what it drew to nothing, and a tie
+# made afterwards by ASSOCIATE_ANALYTICAL_ELEMENTS is a change Revit does not count,
+# so Heron took it back: no way led from a new beam to its analytical member. With
+# beams, braces, columns, walls, floors or foundation slabs handed in and no points,
+# version 2 draws one on each and ties it in the same change. Typed corners all
+# under 300 mm apart are refused as metres (row 5b-2651). An element left out is
+# named with why: tied already, borrowed, a curtain, stacked, slanted or attached
+# wall, a floor whose top is not flat. Points typed are drawn as before.
+# NOT RUN IN REVIT.
+version: 2
 source: OFFICIAL
 risk: MODIFY
 
 purpose: >
-  Draws one structural analytical element as Analyze > Analytical Model does -
-  a member between two points, a panel from its corners, or a link between two
-  analytical nodes - and reads its id and geometry back from the model.
+  Draws the analytical member or panel of each beam, column, wall or floor
+  selected, on its own line or outline, and ties it to that element. Or one
+  from points - a member between two, a panel from its corners - or a link
+  between two analytical nodes. Reads its id and geometry back from the model.
 
 contract:
   needs:
     - name: doc
       type: Document
     - name: elements
-      # For a link: the two analytical nodes selected. Not read for a member
-      # or a panel; nothing selected binds empty.
+      # With no points: the beams, braces, columns, walls, floors or foundation
+      # slabs to draw the analytical element of. For a link: the two analytical
+      # nodes. Not read when points are typed; nothing selected binds empty.
       type: IList<Element>
       optional: true
     - name: kind
-      # member | panel | link.
+      # member | panel | link. Left out for elements handed in: a beam or column
+      # makes a member, a wall or floor a panel. Named there, it narrows - member
+      # leaves the walls and floors out, by name. Needed with points.
       type: string
       source: request
+      optional: true
+      absent: ""
     - name: points
       # "x,y,z; x,y,z" in MILLIMETRES - two for a member, three or more corners
-      # for a panel. Not read for a link.
+      # for a panel. Left out to draw from the elements handed in. Not read for a
+      # link.
       type: IList<XYZ>
       source: request
       optional: true
@@ -85,11 +102,12 @@ contract:
       absent: none
   provides:
     - name: created
-      # Analytical elements drawn - 0 or 1. Something the write DID.
+      # Analytical elements drawn - one from points or for a link, one for each
+      # element handed in. Something the write DID.
       role: result
       type: int
     - name: createdIds
-      # The analytical element drawn.
+      # The analytical elements drawn.
       role: accounting
       type: IList<ElementId>
     - name: report
@@ -101,11 +119,20 @@ contract:
     - name: refused
       # Why it declined the whole run, in Revit words: no kind, the wrong
       # number of points or nodes, a level or type that is not there, Revit's
-      # own refusal. Never a thing done (D-52).
+      # own refusal, or every element handed in left out. Never a thing done (D-52).
+      role: accounting
+      type: IList<string>
+    - name: leftOut
+      # The elements handed in that got none, each by name with why.
       role: accounting
       type: IList<string>
     - name: findings
       type: IList<string>
+
+proof-held: >
+  the proof below is version 1's and is kept as the record. Version 2 moved the
+  C#, so it is DRAFT until its group in NEEDS-CHECKING is run in Revit (D-30) -
+  row 5b-3151.
 
 proof:
   date: '2026-11-14'
@@ -157,6 +184,9 @@ compatibility-note: >
   present 2020-2027 in the same form. The card claims 2023-2027 because a
   member and a panel exist only there; the link alone is not claimed on 2020 to
   2022 until a run there shows what an analytical node is on those releases.
+  Version 2 adds AnalyticalToPhysicalAssociationManager, AnalyticalOpening and the
+  physical elements' own sketch, line and ends: the card compiles on 2023, 2024,
+  2026 and 2027, and none of it has been run.
 
 # ROUTING (2026-11-02) - the same rows are in ADJUST_ANALYTICAL_ELEMENTS,
 # ASSOCIATE_ANALYTICAL_ELEMENTS and REPORT_ANALYTICAL_MODEL.
@@ -166,6 +196,9 @@ compatibility-note: >
 #   "create an analytical panel from these corners on Level 2"
 #                                                -> here, kind panel, points,
 #                                                   level Level 2
+#   "create the analytical model of the selected beams and columns"
+#                                                -> here, the elements alone
+#                                                   (added 2026-12-28)
 #   "link these two analytical nodes with an analytical link"
 #                                                -> here, kind link, the two
 #                                                   nodes selected, type named
@@ -178,3 +211,6 @@ utterances:
   - add an analytical member between these two points
   - create an analytical panel from these corners on Level 2
   - link these two analytical nodes with an analytical link
+  - create the analytical elements of the selected beams and columns
+  - create the analytical model of the selected beams and columns
+  - draw the analytical panel of this wall

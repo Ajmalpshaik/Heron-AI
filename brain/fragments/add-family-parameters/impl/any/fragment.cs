@@ -1565,6 +1565,10 @@ else
         { "text",     new[] { "Text",        "SpecTypeId+String",    "Text" } },
         { "material", new[] { "Material",    "SpecTypeId+Reference", "Material" } },
         { "airflow",  new[] { "HVACAirflow", "SpecTypeId",           "AirFlow" } },
+        // VERSION 6 (2026-12-28, row 5b-3160): THE SIZE OF A PIPE AND OF A DUCT, which
+        // Revit's own fittings use and ADD_FAMILY_CONNECTOR sizes a connector by.
+        { "pipesize", new[] { "PipeSize",     "SpecTypeId",          "PipeSize" } },
+        { "ductsize", new[] { "HVACDuctSize", "SpecTypeId",          "DuctSize" } },
         // VERSION 5 (2026-12-18, row 5b-2287): THE ELECTRICAL KINDS an MEP family
         // carries - a heater's apparent load, a motor's power, the supply's voltage,
         // a current, the number of poles. Revit 2020's enum names, then 2022's
@@ -1801,7 +1805,7 @@ else
     else if (kindNames == null)
     {
         refused = "\"" + (kind ?? "") + "\" is not a kind this adds. It takes Length, Number, Integer, "
-            + "Angle, Area, Volume, YesNo, Text, Material, Air Flow, Apparent Power, Electrical Power, "
+            + "Angle, Area, Volume, YesNo, Text, Material, Air Flow, Pipe Size, Duct Size, Apparent Power, Electrical Power, "
             + "Voltage, Current or Number of Poles - what the parameter HOLDS - or "
                 + "Shared, the office's shared parameters, their kind from its file.";
     }
@@ -1811,7 +1815,7 @@ else
 
         if (wantedGroup.Length == 0)
         {
-            groupValue = (kindKey == "length" || kindKey == "angle")
+            groupValue = (kindKey == "length" || kindKey == "angle" || kindKey == "pipesize" || kindKey == "ductsize")
                 ? groupNamed("PG_GEOMETRY", "Geometry")
                 : groupNamed("PG_DATA", "Data");
         }

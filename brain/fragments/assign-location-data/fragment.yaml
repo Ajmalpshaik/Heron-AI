@@ -79,7 +79,10 @@ capability: ASSIGN_LOCATION_DATA
 # Where Revit gives one parameter back twice, version 6 left it unfilled as two. A
 # name Properties really shows twice still is, and `refused` says how one alone is
 # named. NOT RUN.
-version: 7
+# VERSION 8 (2026-12-28, row 5b-3164) - A LEVEL TOO NEAR IS NOT THE STOREY ABOVE, as in
+# FILTER_ELEMENTS_IN_ROOM version 7: a level lower than half the room's own height is
+# passed by, and named. A model without such a level is written as before. NOT RUN.
+version: 8
 source: OFFICIAL
 risk: MODIFY
 

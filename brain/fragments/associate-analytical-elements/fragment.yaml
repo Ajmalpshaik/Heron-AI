@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-ELE-010
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -34,7 +34,12 @@ semantic-identity: "tie this analytical member or panel to that beam, column, br
 kind: action
 domain: revit.elements
 capability: ASSOCIATE_ANALYTICAL_ELEMENTS
-version: 1
+# VERSION 2 (2026-12-28, row 5b-3151), back to DRAFT - WORDS ONLY. Revit counts no
+# element in a tie alone, so Heron takes a kept one back (D-160, row 5b-2548) and
+# said only that nothing had changed. The answer now says why, and the two ways left:
+# by hand in Revit, or CREATE_ANALYTICAL_ELEMENTS on the element itself. The tie is
+# made and read back as before. NOT RUN IN REVIT.
+version: 2
 source: OFFICIAL
 risk: MODIFY
 
@@ -79,6 +84,11 @@ contract:
       type: IList<string>
     - name: findings
       type: IList<string>
+
+proof-held: >
+  the proof below is version 1's and is kept as the record. Version 2 moved the
+  C#, so it is DRAFT until its group in NEEDS-CHECKING is run in Revit (D-30) -
+  row 5b-3151.
 
 proof:
   date: '2026-12-05'

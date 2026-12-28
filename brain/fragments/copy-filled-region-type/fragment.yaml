@@ -9,15 +9,20 @@ semantic-identity: "copy a fill type - Solid Black - from another open project i
 kind: action
 domain: revit.families
 capability: COPY_FILLED_REGION_TYPE
-# NEW 2026-12-15 (NEEDS-CHECKING Group SZ, issue #2014). Asked for by Ajmal PS
-# on a QPDC fire-fighting family, Revit 2024: the hatch in a 6 kg fire
-# extinguisher's plan symbol was to become a solid fill. The family held NO
-# filled region type at all, so DRAW_FAMILY_FILLED_REGION refused ("No filled
-# region type is called ... It holds: none"), and DUPLICATE_TYPE could not help
-# - a duplicate needs a type to start from. Revit's API has no
-# FilledRegionType.Create. What it has is a copy between two open documents,
-# ElementTransformUtils.CopyElements(source, ids, target, Transform.Identity,
-# CopyPasteOptions), which takes a type as readily as an element.
+# NEW 2026-12-15 (NEEDS-CHECKING Group SZ, issue #2014). Asked for on a
+# family, Revit 2024: the hatch in its plan symbol was to become a solid fill. The
+# family held NO filled region type at all, so DRAW_FAMILY_FILLED_REGION refused
+# ("No filled region type is called ... It holds: none"), and DUPLICATE_TYPE could
+# not help - a duplicate needs a type to start from. Revit's API has no
+# FilledRegionType.Create.
+#
+# VERSION 2 (2026-12-28, row 5b-3152) - THE TYPE COMES ON A DRAWN REGION. Version 1
+# copied the type itself, document to document, and Revit refuses that into any
+# family. Copied view to view, a drawn region of the type brings the type with it;
+# the region's copy is deleted and the type stays (seen by hand on Revit 2024 into a
+# detail item family; THIS CARD HAS NOT BEEN RUN). So the type must be drawn
+# somewhere in the source: none drawn is refused, saying to draw one. A 3D family is
+# refused: Revit keeps no filled region type there, a masking region alone.
 #
 # NOT A DUPLICATE TOOL. TRANSFER_PROJECT_STANDARDS already copies filled region
 # types between documents, but it copies INTO A PROJECT and refuses a family by
@@ -49,11 +54,11 @@ capability: COPY_FILLED_REGION_TYPE
 # resolving to a pattern in THIS family. Anything else throws and the call is
 # rolled back. A fill pattern the family did not have before is named - found
 # by the family's patterns before and after, since the copy hands back only
-# the type's own id.
+# the region's own id. A line style the region's outline brought is named too.
 #
 # THE SOURCE IS ONLY READ. ASSUMES AN OPEN TRANSACTION and does not open one
 # (Golden Rule 16); the undo is the family's, one entry.
-version: 1
+version: 2
 source: OFFICIAL
 risk: MODIFY
 
@@ -66,8 +71,13 @@ purpose: >
 
   **THE TYPE IS NAMED, OR THE SOLID ONE IS FOUND.** Left out, it takes the
   source's "Solid Black" if it has one, otherwise the first type, by name,
-  whose foreground pattern is the solid fill - never a masking type - and says
-  which.
+  whose foreground pattern is the solid fill - never a masking type, one drawn
+  somewhere before one that is not - and says which.
+
+  **A REGION OF IT MUST BE DRAWN IN THE SOURCE**, since Revit brings the type
+  into a family only on a drawn region. None drawn is refused, saying to draw
+  one. So is a 3D family, which holds no filled region type: a Detail Item
+  family does, and is nested.
 
   **A NAME ALREADY IN THE FAMILY IS REFUSED, BEFORE ANYTHING IS COPIED** - the
   name it would have here, and the source's own name. That type is there to
@@ -143,19 +153,19 @@ tests: tests/
 
 compatibility-note: >
   One implementation for every release.
-  ElementTransformUtils.CopyElements(Document, ICollection<ElementId>,
-  Document, Transform, CopyPasteOptions), CopyPasteOptions
+  ElementTransformUtils.CopyElements(View, ICollection<ElementId>, View,
+  Transform, CopyPasteOptions), CopyPasteOptions
   .SetDuplicateTypeNamesHandler, Application.Documents, Document.IsLinked,
   IsFamilyDocument, Title, PathName, FilledRegionType.ForegroundPatternId,
   BackgroundPatternId, ForegroundPatternColor and IsMasking,
   FillPatternElement.GetFillPattern and FillPattern.IsSolidFill are the
   calls TRANSFER_PROJECT_STANDARDS and DRAW_FAMILY_FILLED_REGION already use,
   or members FilledRegionType has had since 2019; tools/check-fragments-compile.py
-  builds this card against every release 2020 to 2027. NOT SEEN IN REVIT:
-  a filled region type copied from a project INTO A FAMILY - the API allows a
-  copy between any two open documents, and Revit's own copy and paste of a
-  filled region from a project into a family brings its type, but no Heron
-  card has done this one (NEEDS-CHECKING Group SZ, SZ1). Not seen either:
+  builds this card against every release 2020 to 2027. Seen on Revit 2024,
+  2026-12-28, outside this card: the type copied document to document into a
+  family always refused, and a drawn region copied view to view into a detail
+  item family bringing its type. NOT SEEN IN REVIT: this card's own run, an
+  annotation family or a title block, and
   whether the fill pattern it brings raises the Duplicate Types box in a
   family, and so whether D-228's answer is ever needed here (SZ4). No
   ElementId is turned into an int.

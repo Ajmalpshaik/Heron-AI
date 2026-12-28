@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-CAT-009
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -50,7 +50,12 @@ capability: LIST_CATEGORIES
 # as on main. The re-ranked backends were NOT ASKED - none here.
 # Version 3 was PROVEN (the proof block below, kept as its record); the C#
 # moved, so it is DRAFT until NEEDS-CHECKING Group OQ is run (D-30).
-version: 4
+#
+# VERSION 5 (2026-12-28, row 5b-3073, issue #2699): the line styles Revit does not list
+# among the subcategories of Lines - "<Stair/Ramp Sketch: ...>", five in Revit 2024 -
+# are rows too, read from the styles, and the first line counts them. A line style asked
+# for by its own bracketed name is found. Every other row as before. NOT RUN IN REVIT.
+version: 5
 source: OFFICIAL
 risk: READ
 
@@ -184,6 +189,11 @@ contract:
     - name: findings
       type: IList<string>
 
+proof-held: >
+  the proof below is version 4's and is kept as the record. Version 5 adds the line
+  styles Revit leaves out of the subcategories of Lines, so its C# moved. It is DRAFT
+  until Lines is listed whole in Revit - row 5b-3073 (D-30).
+
 proof:
   date: '2026-11-24'
   by: Ajmal PS
@@ -262,7 +272,9 @@ compatibility-note: >
   for all eight releases on 2026-10-14, each 2020-2027 with one signature; the
   same members CREATE_LINE_STYLE and SET_FAMILY_FORM_SUBCATEGORY already call.
   Version 3 adds no Revit member: narrowing by name and the nearest names are
-  string work on the names version 2 already reads.
+  string work on the names version 2 already reads. Version 5's
+  `GraphicsStyle.GraphicsStyleCategory` and `Category.Parent` are in the API
+  documents of 2020 and 2024, and the card compiles on all it claims.
 
 # ROUTING - repeated in FILTER_ELEMENTS_BY_CATEGORY and REPORT_FILTERABLE_PARAMETERS;
 # the object-style rows in CREATE_LINE_STYLE, SET_FAMILY_FORM_SUBCATEGORY and

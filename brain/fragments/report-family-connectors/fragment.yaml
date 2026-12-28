@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-FAM-012
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -18,7 +18,12 @@ capability: REPORT_FAMILY_CONNECTORS
 # below, kept as the record of what it proved); its C# moved, so it is DRAFT
 # until NEEDS-CHECKING Group SP is run (D-30). A READ card: revit_read still
 # runs it meanwhile, and says DRAFT (D-117 item 4).
-version: 3
+#
+# Version 4 (2026-12-28, row 5b-3159): A CONNECTOR SIZED BY ITS RADIUS. Revit's own
+# pipe coupling ties the connector's Radius to Nominal Radius, and the row said
+# "size driven by no parameter". It says "radius <- Nominal Radius" now. The proof
+# below is version 3's; the C# moved, so DRAFT until run (D-30). NOT RUN IN REVIT.
+version: 4
 source: OFFICIAL
 risk: READ
 
@@ -79,6 +84,11 @@ contract:
       type: bool
     - name: findings
       type: IList<string>
+
+proof-held: >
+  the proof below is version 3's and is kept as the record. Version 4 reads the
+  link of a round connector's Radius as well as its Diameter, so its C# moved. It is
+  DRAFT until a Revit pipe fitting is read again - row 5b-3159 (D-30).
 
 proof:
   date: '2026-12-05'

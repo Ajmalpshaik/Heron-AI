@@ -59,6 +59,15 @@ positive:
       "| Solid | - | Annotation"
 
 negative:
+  # VERSION 5 (2026-12-28, row 5b-3073). NOT RUN in Revit.
+  - given: >
+      version 5, categories "Lines" in a project whose Manage > Additional Settings >
+      Line Styles shows "<Stair/Ramp Sketch: Riser>" and its like
+    expect: >
+      a row for each, once, and the first line counting those Revit does not list as
+      subcategories. Then categories "<Stair/Ramp Sketch: Riser>" alone: that one row.
+      Then "<No such style>": no row, and the nearest names
+
   # VERSION 4 - an annotation row has no material, and none is invented.
   - given: version 4, categories "Generic Annotations" in the scratch Generic Annotation family
     expect: >

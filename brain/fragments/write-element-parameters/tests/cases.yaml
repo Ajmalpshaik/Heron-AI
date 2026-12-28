@@ -361,3 +361,20 @@ negative_version_12:
     expect: >
       refused in Revit's own words, that the wall's type is not compatible with
       the tapered cross-section, and nothing changed
+
+# VERSION 14 (row 5b-3155). NOT RUN in Revit. On version 13 the first one said
+# written 0, "Revit holds '150.0 L/s' ... not '150 L/s'".
+positive_version_14:
+  - given: an air terminal on a duct system, parameterName Flow, value "150 L/s"
+    expect: written 1, snapped empty, and Properties shows 150.0 L/s
+  - given: a duct whose Width reads 500 mm, value "0.5 m"
+    expect: written 1, the same number typed in another unit
+negative_version_14:
+  - given: >
+      a floor plan with a view template that controls Phase Filter,
+      parameterName "Phase Filter" and the name of another phase filter
+    expect: >
+      written 0 and REFUSED; `findings` name the template and its id, and the
+      three ways to change it. The view keeps its phase filter
+  - given: a pipe of a steel type, parameterName Diameter, value "77 mm"
+    expect: the pipe in `snapped`, with the size Revit holds

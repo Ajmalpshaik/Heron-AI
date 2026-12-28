@@ -15,7 +15,11 @@ capability: LOCK_NESTED_FAMILY_TO_PLANES
 # locked is unchanged. The proof below is kept as the record of what version
 # 4 proved; the C# moved, so the card is DRAFT until this version is proved
 # (D-30). NOT RUN IN REVIT.
-version: 5
+#
+# VERSION 6 (2026-12-28, row 5b-3158) - a side locked to that plane already is named
+# in `alreadyLocked` and gets no second lock; with every side locked already the
+# answer is NOTHING CHANGED. NOT RUN IN REVIT.
+version: 6
 source: OFFICIAL
 risk: MODIFY
 
@@ -104,6 +108,10 @@ contract:
       # Each side locked, to which plane, in which view.
       role: result
       type: IList<string>
+    - name: alreadyLocked
+      # Version 6: each side locked to that plane before this call. Nothing made.
+      role: accounting
+      type: IList<string>
     - name: notAFamily
       role: accounting
       type: bool
@@ -172,7 +180,9 @@ compatibility-note: >
   `BuiltInCategory.OST_DetailComponents`, `FamilyInstance.Symbol`,
   `FamilyInstance.Host`, `Element.LevelId`, `Family.FamilyPlacementType`,
   `FamilyPlacementType.ViewBased` and `View.GenLevel` - checked the same way,
-  2026-11-11.
+  2026-11-11. Version 6's `Dimension.NumberOfSegments`, `Dimension.References`,
+  `Reference.ElementId` and `Reference.ConvertToStableRepresentation` are in the
+  API document of 2020 already.
 
 # ROUTING - see SET_FAMILY_SETTINGS for the whole family-building table.
 #

@@ -121,6 +121,13 @@ if (ok)
                     report = describe(a) + " is now associated with " + describe(p)
                         + (removed.Count == 0 ? "" : "; removed first: " + string.Join("; ", removed)) + " - read back from the model";
                     findings.Add("Associated " + describe(a) + " with " + describe(p) + ". Neither element was moved.");
+                    // VERSION 2 (rows 5b-2548 and 5b-3151): seen on Revit 2024, the tie made and
+                    // read back, then taken back by Heron, which said only that nothing had changed.
+                    findings.Add("If the outcome says NOTHING CHANGED, the tie was taken back: Revit does not count a tie "
+                        + "alone as a changed element, and Heron keeps no change Revit does not count. Two ways are left. Make the "
+                        + "tie by hand in Revit, Analyze > Associate. Or let CREATE_ANALYTICAL_ELEMENTS draw and tie one in a single "
+                        + "change: select " + describe(p) + " and give no points" + (removed.Count > 0 ? ", once its old tie is removed in Revit" : "")
+                        + " - with " + describe(a) + " deleted first where it stands on the same line or outline, or the two would double.");
                 }
                 else
                     throw new InvalidOperationException("Revit took the association of " + describe(a) + " with " + describe(p)

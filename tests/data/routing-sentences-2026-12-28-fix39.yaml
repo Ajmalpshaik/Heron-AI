@@ -1,0 +1,51 @@
+# Frozen 2026-12-28, before any of them was asked: what a modeller types for the jobs of rows
+# 5b-3150 to 5b-3164 and 5b-3073, and the near ones that must stay where they are. A sentence a
+# card declares is found by itself, so none of the first groups is one. Measured with
+#   python tools/score-routing.py --sentences tests/data/routing-sentences-2026-12-28-fix39.yaml
+groups:
+  - group: analytical elements from the elements themselves
+    expect: want CREATE_ANALYTICAL_ELEMENTS
+    sentences:
+      - make analytical members for these beams
+      - give the selected columns an analytical member
+      - create an analytical panel for each selected wall
+      - draw the analytical panel of this floor
+  - group: the other analytical jobs
+    sentences:
+      - say: which beams have no analytical member
+        expect: want REPORT_ANALYTICAL_MODEL
+      - say: tie this analytical member to that beam
+        expect: want ASSOCIATE_ANALYTICAL_ELEMENTS
+      - say: move the analytical line of this beam down 100 mm
+        expect: want ADJUST_ANALYTICAL_ELEMENTS
+      - say: put a line load on this beam
+        expect: want PLACE_STRUCTURAL_LOADS
+      - say: create the energy model
+        expect: want CREATE_ENERGY_MODEL
+      - say: run the heating and cooling loads
+        expect: want RUN_HEATING_COOLING_LOADS
+  - group: a landing from the stair itself
+    expect: want ADD_STAIRS_LANDING
+    sentences:
+      - this stair has lost its landing, put it back
+      - add a landing between the two runs of this stair
+  - group: the other jobs whose words moved
+    sentences:
+      - say: draw a stair from Level 1 to Level 2
+        expect: want CREATE_STAIRS
+      - say: copy the solid black filled region type into this family
+        expect: want COPY_FILLED_REGION_TYPE
+      - say: start the rebar numbers from 50 in this partition
+        expect: want EDIT_REBAR_NUMBERING
+      - say: add a pipe size parameter to this family
+        expect: want ADD_FAMILY_PARAMETERS
+      - say: which parameter drives this connector
+        expect: want REPORT_FAMILY_CONNECTORS
+      - say: get back my saved selection
+        expect: want SELECT_FROM_SAVED_SET
+      - say: turn this duct into flex duct
+        expect: want CONVERT_TO_FLEX_DUCT
+      - say: list the line styles of this model
+        expect: not-a-write
+      - say: write the room name on these diffusers
+        expect: want ASSIGN_LOCATION_DATA
