@@ -42,6 +42,10 @@ positive:
       the first says "what it cuts now is not seen yet" and how to look, never "no
       wall now"; the second writes nothing (alreadyThat 1) and says "cuts 'Generic
       - 200mm' (id ...)"; the basic wall's area went down by the opening
+  - given: version 2 - that wall embedded, embed "no", kept, then the same call again. NOT RUN
+    expect: >
+      both say "still cuts" with the host's name, that a wall already drawn stays
+      embedded, and Uncut Geometry in Revit. The basic wall's area is as it was
 
 negative:
   - given: >

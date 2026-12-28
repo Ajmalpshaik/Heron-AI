@@ -169,7 +169,7 @@ namespace HeronFacade
                     else
                     {
                         var first = Embed(doc, walls, "yes"); doc.Cut.Add(wall.Id);       // kept: Revit cuts the host now
-                        said = new[] { first, Embed(doc, walls, "yes") };
+                        said = new[] { first, Embed(doc, walls, "yes"), Embed(doc, walls, "no"), Embed(doc, walls, "no") };
                     }
                     Console.WriteLine(JsonSerializer.Serialize(said));
                 }
@@ -203,13 +203,17 @@ def body(bench):
     RUN.check(unclear["panelCount"] == 16 and len(unclear["sizesNotRead"]) == 2, "more with no size than pieces taken out: counted, not guessed", unclear["panelCount"])
 
     print("\nSET_CURTAIN_WALL_EMBED")
-    first, second = embed
+    first, second, off, off_again = embed
     text = first["readBack"] + " " + " ".join(first["findings"])
     RUN.check("no wall now" not in text, "it does not say 'no wall now' of a cut Revit has still to make", text)
     RUN.check("not seen yet" in text and "embed=yes" in text, "it says it is seen after the change is kept, and how to look", text)
     again = " ".join(second["findings"])
     RUN.check("cuts 'Generic - 200mm' (id 11)" in again and "not seen yet" not in again, "asked again, it names the wall it cuts", again)
     RUN.check(second["typesChanged"] == 0 and bench.word(EMBED, second) == RUN.NOTHING_CHANGED, "and nothing is written then", bench.word(EMBED, second))
+    for name, answer in (("turned off", off), ("turned off again", off_again)):
+        text = answer["readBack"]
+        RUN.check("still cuts 'Generic - 200mm' (id 11)" in text and "Uncut Geometry" in text and "goes up" not in text,
+                  "%s: the opening is said to be still there, and what takes it out" % name, text)
 
 
 if __name__ == "__main__":

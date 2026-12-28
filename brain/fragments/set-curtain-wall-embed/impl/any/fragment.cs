@@ -24,6 +24,11 @@
 // drawn IS embedded, and the cut is made at the end, after this has read. So a
 // wall that reads the same right after the box was written is said to be not seen
 // yet, with how to look: the same call again writes nothing and reads the cut.
+//
+// TAKING THE TICK OFF CLOSES NO OPENING (Revit 2024, the same day): the host wall
+// stayed 27 m2, and asked again it still held the curtain wall. So "no" says that
+// the wall already drawn stays embedded, and names Revit's own Uncut Geometry.
+// Whether CUT_GEOMETRY takes such a cut away is not known, so it is not named.
 
 var typesChanged = 0;
 var alreadyThat = new List<string>();
@@ -214,10 +219,19 @@ if (refused.Length == 0)
     // cuts is said as so only when no box was written, or Revit already shows it.
     var wallLines = new List<string>();
     var notSeenYet = false;
+    var stillIn = false;
     for (var i = 0; i < walls.Count; i++)
     {
         var was = sayCuts(before[i]);
-        var isNow = sayCuts(cuts(walls[i]));
+        var cutNow = cuts(walls[i]);
+        var isNow = sayCuts(cutNow);
+        if (wanted == 0)
+        {
+            wallLines.Add(string.Format(cutNow != null && cutNow.Count > 0 ? "curtain wall {0} still cuts {1}"
+                : "curtain wall {0} cuts {1}", walls[i].Id, isNow));
+            stillIn |= cutNow != null && cutNow.Count > 0;
+            continue;
+        }
         var itsType = "'" + fullName(walls[i].WallType) + "'";
         if (alreadyThat.Any(a => a.StartsWith(itsType, StringComparison.Ordinal)))
             wallLines.Add(string.Format("curtain wall {0} cuts {1}", walls[i].Id, isNow));
@@ -230,18 +244,21 @@ if (refused.Length == 0)
                 walls[i].Id, was));
         }
     }
-    var look = !notSeenYet ? "" : string.Format("WHAT IT CUTS IS SEEN AFTER THE CHANGE IS KEPT: Revit makes or takes "
-        + "away the opening then, so it cannot be told here. To look, keep the change and ask for the same again "
-        + "(embed={0}): nothing is written then, and the answer says which wall each one cuts. The area of the "
-        + "wall it stands in goes {1} by the opening", wanted == 1 ? "yes" : "no", wanted == 1 ? "down" : "up");
+    var look = notSeenYet ? "WHAT IT CUTS IS SEEN AFTER THE CHANGE IS KEPT: Revit makes the opening then, so it cannot "
+            + "be told here. To look, keep the change and ask for the same again (embed=yes): nothing is written then, "
+            + "and the answer says which wall each one cuts. The area of the wall it stands in goes down by the opening"
+        : stillIn ? "THE OPENING IS STILL THERE: with the box off this type embeds no new wall, and a curtain wall already "
+            + "drawn stays embedded. In Revit, Modify > Geometry > Cut > Uncut Geometry takes it out of the wall it "
+            + "stands in"
+        : "";
     readBack = string.Format("Automatically Embed, read back off each type: {0}. What each curtain wall cuts, asked "
         + "of the walls it meets: {1}", string.Join("; ", typeLines), string.Join("; ", wallLines))
-        + (notSeenYet ? ". " + look : "");
+        + (look.Length > 0 ? ". " + look : "");
     findings.Add(string.Format("Automatically Embed {0} on {1} type(s); {2} already that way", wanted == 1
         ? "ticked" : "turned off", typesChanged, alreadyThat.Count));
     findings.Add("A type's box changes every wall of that type - see readBack for how many");
     findings.Add(string.Join("; ", wallLines));
-    if (notSeenYet) findings.Add(look);
+    if (look.Length > 0) findings.Add(look);
     if (notCurtain.Count > 0)
         findings.Add(string.Format("{0} other element(s) given and left alone - see notCurtain", notCurtain.Count));
     findings.Add("Read back from Revit - see readBack");
