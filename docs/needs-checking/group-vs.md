@@ -154,3 +154,13 @@ At head 11e5e74f0. What was wrong in the run above was run again, with the check
 | VS41 | PASS | All three |
 | VS42 | NOT RUN | Added after this run |
 | VS43 | NOT RUN | Added after this run |
+
+### The groups again on Revit 2024, 2026-12-28
+
+At head 30be405a4, on groups that are each placed twice.
+
+| Check | Result | What was seen |
+|---|---|---|
+| VS14 | PASS | A cable tray and a pipe in a group: refused, the run and the group named, *Edit Group* or *Ungroup*. A free pipe in the same call was split at 2000 mm. Both copies of each group as they were |
+| VS42 | PASS | A pipe main and a cable tray main in a group, the branch from outside: nothing kept, the main and the group named |
+| VS43 | PARTLY | An elbow between a pipe in a group and a free pipe: made, joined to both, the group kept. The free pipe was trimmed by 33 mm. The grouped one still read 6000 mm right after, not trimmed. Whether the two copies of the group differ was not looked at. The tap was not run |
