@@ -15,9 +15,17 @@ positive:
 
   - given: a round duct
     expect: >
-      "radius ... ft" in the fact line and no width or height. Multiply by two
-      and compare against the duct's Diameter in Revit; if it disagrees, the
-      wrong profile branch was taken
+      "diameter ..." in the fact line, in the project's own duct size unit, and no
+      width or height. Compare it with the duct's Diameter in Revit; if it
+      disagrees, the wrong profile branch was taken. (Until version 7 the line
+      gave the radius in feet)
+
+  # VERSION 7 (row 5b-2932). NOT RUN.
+  - given: VERSION 7. An insulated 600 x 300 duct in a millimetre project, joined at one end and open at the other
+    expect: >
+      `openConnectors` 1. The open end's line reads "600 mm x 300 mm", its place in
+      millimetres, "OPEN, wrapped in <the insulation's id>"; `connections` names the
+      joined fitting and not the insulation. Version 6 answered 0 open
 
   - given: an air terminal with one connector facing down
     expect: >
@@ -206,8 +214,8 @@ negative_electrical_system:
       VERSION 5, NEGATIVE. the same fan coil unit's duct connectors
     expect: >
       each reads "DomainHvac <SupplyAir/ReturnAir/...>, Round or Rectangular,
-      <size> ft" word for word as version 4 read it - the electrical change
-      moved nothing on a duct or pipe connector
+      <size>" - the electrical change moved nothing on a duct or pipe connector.
+      (Version 7 writes the size in the project's unit; it was feet)
 
 positive_electrical_circuit:
   - given: >

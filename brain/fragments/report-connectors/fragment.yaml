@@ -48,7 +48,14 @@ capability: REPORT_CONNECTORS
 # the card is DRAFT until positive_electrical_circuit and
 # negative_electrical_circuit in tests/cases.yaml run on a real model (D-30);
 # the proof below stays as the record.
-version: 6
+# VERSION 7 (2026-12-28, row 5b-2932): INSULATION IS NOT A JOINT. On Revit 2024 the
+# open end of an insulated duct counted its own insulation as what is plugged in,
+# so `openConnectors` read 0. Insulation and lining are said apart now, "wrapped in
+# <id>", and never counted. The fact lines give each size and place in the
+# project's own units, as Revit writes them, where they gave feet; a round
+# connector gives its diameter, not its radius. `connectorMeasurements` is
+# unchanged. NOT RUN in Revit - NEEDS-CHECKING Group VR.
+version: 7
 source: OFFICIAL
 risk: READ
 
@@ -92,8 +99,8 @@ risk: READ
 # geometry rather than as a count - a spigot facing into the wall is a
 # different job from one facing the corridor.
 #
-# Positions and sizes are handed on in Revit's internal feet, not millimetres
-# (D-20 keeps the conversion at the edge, where the user is).
+# Positions and sizes in the text are in the project's own units, as Revit writes
+# them (version 7; they were internal feet); `connectorMeasurements` is millimetres.
 #
 # **VERSION 3 (2026-11-01): EVERY JOINT ON A PLACED FAMILY IS GRADED TOO** -
 # CHECK_EQUIPMENT_CONNECTORS's job, merged here. On each family instance -
