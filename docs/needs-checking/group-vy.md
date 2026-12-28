@@ -58,7 +58,7 @@ and *ANSWERED* are the word the answer opens with. Revit 2024 first, then VY35 a
 | **VY16** | An arm 15 mm to the side of the main's middle line, `toleranceMm=20` | The tee, and *15 mm out of line* with the arm to move |
 | **VY17** | *Must be refused:* an arm 15 mm from the end of a 100 mm main, `toleranceMm=5`; then the value it names | Taken back, naming the stub and `toleranceMm=17`; then an elbow |
 | | *A fitting family loaded and never placed: load it, place none, and set it in the type's rule* | |
-| **VY37** | `FIT_MEP_JOINTS` 8, two pipes end to end, the rule set by hand in Revit; then two pipes 40 mm apart with another such family | The union of that family, *Never placed yet in this model* with its name. Then nothing fitted, and the family's type not switched on |
+| **VY37** | `FIT_MEP_JOINTS` 8, two pipes end to end, the rule set by hand in Revit; first as a dry run, then kept; then two pipes 40 mm apart with another such family | The dry run leaves nothing. Then the union of that family, *Never placed yet in this model* with its name. Then nothing fitted, and the family's type not switched on |
 | **VY38** | `SET_ROUTING_PREFERENCE` 6 puts it in the Unions row; first as a dry run, then kept; then a union drawn by hand | The dry run leaves nothing. Then *was switched on*, and Revit makes the union |
 | **VY39** | `OFFSET_MEP_SECTION` 5, an elbow family of that kind; first an offset too short for it | REFUSED and nothing changed; then four elbows of it, and it is said |
 | **VY40** | `DRAW_MEP_FROM_CAD` 3, one corner on the layer; first `previewOnly=true` | The preview changes nothing; then the elbow of it |

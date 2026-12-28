@@ -306,7 +306,8 @@ proof-held: >
   conduit's and a pipe's size up before it is drawn, so its C# moved. It is DRAFT
   until a listed conduit, a conduit at 40 mm, a pipe size its segment lacks and a
   tray at 310 mm are run in Revit - FRAGMENT-ISSUES row 5b-2449, issue #2393
-  (D-30) - and until version 9's flex drawn twice is, row 5b-2816.
+  (D-30) - and until version 9's flex drawn twice is, row 5b-2816, and version 11's
+  transition of a family never placed, row 5b-3099, Group VY.
 
 proof:
   date: '2026-12-21'

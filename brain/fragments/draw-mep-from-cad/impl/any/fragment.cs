@@ -6,6 +6,9 @@
 // `runsWithoutSize`, `sizeConflicts`, `skipped`, `skippedWhy`, `layersRead`,
 // `runsFound`, `refused` and `findings` behind.
 //
+// VERSION 3 (2026-12-28, row 5b-3099) - a fitting family just loaded and never placed is
+// switched on before the first joint is fitted. NOT RUN in Revit.
+//
 // CAD LINES TO REAL DUCTS AND PIPES - docs/48 section 5 item 6, the owner's
 // design of 2026-11-09. The host looks at the drawing (revit_view_image) and
 // reads the size tags off the picture, because the Revit API cannot read DWG
