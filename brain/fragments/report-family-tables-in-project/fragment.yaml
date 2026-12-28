@@ -9,10 +9,14 @@ semantic-identity: "what sizes a family's lookup tables actually hold - the fami
 kind: action
 domain: revit.families
 capability: REPORT_FAMILY_TABLES_IN_PROJECT
-version: 4
+version: 5
 source: OFFICIAL
 risk: READ
 
+# VERSION 5 (2026-12-28) - ITS CLOCK IS NOT PRINTED. The answer carried a line
+# "started", its own working number. FRAGMENT-ISSUES row 5b-2883. What is read is
+# unchanged. NOT RUN.
+#
 # VERSION 4 (2026-12-27) - IT STOPS ITSELF IN TIME. Asked in a project with no
 # name, it opened every loaded family and Heron's own stop came first: nothing
 # at all was given. It now opens no further family once `timeLimitSeconds` has
