@@ -21,6 +21,33 @@ DRAFT again until it is proved again; it still runs in a chat, saying DRAFT
 ([D-249](docs/decisions/D-249.md)). What was found and not repaired is in rows 5b-2328 to 5b-2352, each with
 its issue.
 
+### A door in the middle of a wall, open ends that are named, and a level for each piece, 28 December 2026 (partly run on Revit 2024)
+
+The checks owed are [Group VR](docs/needs-checking/group-vr.md). Each tool named here is DRAFT and says so when it runs.
+
+- **Dimension Rooms** finds the face of a wall with a door or window in its middle, and names each size it could not make, with the wall
+  and why (row 5b-2930).
+- **Find Dead Ends** names an open end on a run that does serve something too, with its place and level, and counts open ends. An unwired
+  electrical connector is said apart, not counted (rows 5b-2931, 5b-2634).
+- **Report Connectors** no longer counts insulation or lining as a joint, and writes sizes and places in the project's units (row 5b-2932).
+- **Place Hosted Family** needs only the points: room points, hinge points, sill and rotation may be left out, and the answer says what
+  Revit gave (row 5b-2933).
+- **Distribute Along Run** puts each piece on the run's own level, or the nearest at or below it, at the same height (row 5b-2934).
+- **Tag Elements In View** says how many of the new tags print nothing or only a question mark, and of which tag type (row 5b-2935).
+
+### View filters on a size, a level or a yes/no catch what they say, 28 December 2026 (partly run on Revit 2024)
+
+What ran on Revit 2024, and what is owed, is in [Group VQ](docs/needs-checking/group-vq.md).
+
+- **Create View Filter** reads a size, a number, a level, a type, a workset or a yes/no as the project shows it: *ducts wider than 600*,
+  *pipes DN100 and bigger*, *one filter per duct width*. Such a filter was made before and caught nothing. A value that the parameter
+  cannot hold is refused, and a filter that catches nothing today says so. A type or level name that nothing has today still makes the
+  filter, for later. A type name that two families share still takes both, and the answer now names them. **Changed:** one filter per
+  value on *Type* makes one for each family and type, where it made one for each type name (row 5b-2920).
+- **Set View Filter Categories** does the same for a new rule on a filter that is there (row 5b-2921).
+- **Report View Filters** says a size in the project's units, and a yes/no as yes or no (row 5b-2922).
+- **Renumber Sequential** run twice the same way says NOTHING CHANGED the second time (row 5b-2923).
+
 ### Which way it measured, open ends told, a square crop, and a PDF for each sheet, 28 December 2026 (partly run on Revit 2024)
 
 Each tool named here is DRAFT and says so when it runs. The checks owed are [Group VP](docs/needs-checking/group-vp.md).

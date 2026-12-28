@@ -2199,9 +2199,17 @@ Step 6 is finished, and not before. At that point:
 
 **Its own file:** [`needs-checking/group-vm.md`](needs-checking/group-vm.md)
 
+## Group VQ - a view filter on a size, a number, a level or a yes/no, and numbers that are there already - PARTLY RUN ON REVIT 2024 (2026-12-28)
+
+**Its own file:** [`needs-checking/group-vq.md`](needs-checking/group-vq.md)
+
 ## Group VN - a no that reads as a no, links that have a place, and a room's own height, repaired on 2026-12-28 - PARTLY RUN ON REVIT 2024 (2026-12-28)
 
 **Its own file:** [`needs-checking/group-vn.md`](needs-checking/group-vn.md)
+
+## Group VR - a door in the middle of a wall, open ends that are named, insulation that is no joint, a door from its point alone, a level for each piece, and a tag that prints nothing, repaired on 2026-12-28 - PARTLY RUN ON REVIT 2024 (2026-12-28)
+
+**Its own file:** [`needs-checking/group-vr.md`](needs-checking/group-vr.md)
 
 ## Group VK - a floor's outline that keeps its dimensions, hidden rooms, and answers that say why once, repaired on 2026-12-28 - PARTLY RUN ON REVIT 2024 (2026-12-28)
 

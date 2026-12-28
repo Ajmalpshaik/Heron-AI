@@ -163,7 +163,7 @@ def along_a_run():
     check(word("distribute-along-run", refused=WHY) == "REFUSED", "nothing placed, with a reason, reads REFUSED")
     check(in_order(text, "instance.Location as LocationPoint", "at == null ? bodyOf(instance) : at.Point"),
           "where one stands is its location point, and its transform only where it has none")
-    version_is("distribute-along-run", 3)
+    version_is("distribute-along-run", 4)
 
 
 def a_shaft():

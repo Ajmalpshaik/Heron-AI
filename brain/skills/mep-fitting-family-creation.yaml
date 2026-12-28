@@ -437,7 +437,7 @@ purpose: |
         preference picks the fitting, so a joint fitted with another family,
         or not fitted, says the fitting was not offered at that size. Or the
         modeller draws the run by hand.
-     -> FIND_DEAD_ENDS (PROVEN) on the run names any end the fitting left
+     -> FIND_DEAD_ENDS (DRAFT) on the run names any end the fitting left
         open, and REPORT_CONNECTORS (DRAFT) on a placed fitting shows its
         sizes taken from the run.
   4. A project already holding many fittings.
