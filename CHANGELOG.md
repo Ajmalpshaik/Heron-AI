@@ -23,8 +23,8 @@ its issue.
 
 ### The whole offset, a dry run that is refused, and line styles by the name you see, 28 December 2026 (partly run on Revit 2024)
 
-Each tool named here is DRAFT and says so when it runs. Offset MEP Section was tested on Revit 2024; the rest is not tested in Revit. The
-checks owed are [Group VU](docs/needs-checking/group-vu.md).
+Each tool named here is DRAFT and says so when it runs. What was tested on Revit 2024, and the checks owed, are in
+[Group VU](docs/needs-checking/group-vu.md).
 
 - **Offset MEP Section** makes the whole offset in one step: four elbows, insulation and lining, up, down or to a side, on ducts,
   pipes, cable trays and conduits. Too short for its elbows, it says the shortest that works (row 5b-2990).

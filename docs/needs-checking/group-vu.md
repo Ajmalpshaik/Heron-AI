@@ -49,7 +49,7 @@ after each. The dry run and the *too short* words are the server's, so they need
 | | *Line styles by name* | |
 | **VU17** | **`REMAP_LINE_STYLES`** from *thin lines* to *Wide Lines*, no brackets | The lines moved, the count right, none left behind |
 | **VU18** | *Must be refused:* **a name that is no style** | REFUSED, every style named once, none cut in half |
-| **VU19** | **`CREATE_LINE_STYLE`** with *thin lines* | Revit's own style found, no second one made |
+| **VU19** | **`CREATE_LINE_STYLE`** with *thin lines* | REFUSED: Revit's own style is there already, and what to say to change it. No second one made |
 | **VU20** | *Must be refused:* **two styles that differ by capitals alone,** if Revit lets you make them | REFUSED, both named |
 | **VU21** | **In a family: `DRAW_FAMILY_DETAIL_LINES` and `DRAW_FAMILY_SYMBOLIC_LINES`** with a subcategory in other capitals | Drawn on it, named as Revit names it, no second one made |
 | **VU22** | **`SET_FAMILY_FORM_SUBCATEGORY`** the same way | Set to it, no second one made |
@@ -65,8 +65,8 @@ after each. The dry run and the *too short* words are the server's, so they need
 
 ### Run on Revit 2024, 2026-12-28
 
-By the parent session through Heron, on a scratch project: `OFFSET_MEP_SECTION` version 3 at eb1d18f58, each result kept and read back. Revit never
-said *opposite direction*. The other cards, the server's words, and Revit 2020: NOT RUN.
+By the parent session through Heron, on a scratch project and a scratch family. VU1 to VU9 and VU12 at eb1d18f58, each result kept and read back, and
+Revit never said *opposite direction*. The rest at 24b128781, server and cards both. Revit 2020: NOT RUN.
 
 | ID | Result |
 |---|---|
@@ -80,4 +80,17 @@ said *opposite direction*. The other cards, the server's words, and Revit 2020: 
 | VU8 | **PASS,** all four, the model unchanged |
 | VU9 | **PASS,** both. A tap on either side of the stretch stays joined |
 | VU12 | **PASS.** 4 elbows, 2 free ends |
-| VU10, VU11, VU13 to VU28 | NOT RUN |
+| VU13 | **PASS.** REFUSED, asked as a dry run, the same call without `dry_run` would be refused too, with the reason |
+| VU14 | **PASS.** Revit counted no change in it: there was nothing to change |
+| VU15 | **PASS.** ROLLED BACK, with how to keep it |
+| VU16 | **PASS.** The words as before |
+| VU17 | **PASS as a dry run alone:** 166 moved of 166 found, none refused. Kept and read back: NOT RUN, the lines were the project's own. With lines in sketches: NOT RUN |
+| VU18 | **PASS.** REFUSED, 30 names, each once. Five of them end in *&gt;* with no *&lt;*, such as *Riser&gt;* ([row 5b-2993](../fragment-issues/row-5b-2993.md)) |
+| VU19 | **PASS.** REFUSED, *&lt;Thin Lines&gt;* is there already, no second one made |
+| VU21 | **PASS for the symbolic lines:** *heron test* went on *Heron Test*, and there is one. Detail lines in a family: NOT RUN, the scratch family is a 3D one and the tool refuses it. In the project three detail lines went on *&lt;Thin Lines&gt;* asked for as *Thin Lines* |
+| VU23 | **PASS.** A drop of 800 mm between two elbows to 1200 x 800: ROLLED BACK, with what Revit's words mean and what to do. The same with all three ducts together |
+| VU24 | **PASS.** The two long ones kept |
+| VU25 | **PASS.** *A10l* typed: A101 first of the nearest |
+| VU26 | **PASS.** REFUSED |
+| VU27 | **PASS for a full sheet,** ANSWERED. An empty one: NOT RUN |
+| VU10, VU11, VU20, VU22, VU28 | NOT RUN |
