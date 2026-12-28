@@ -22,9 +22,10 @@ risk: READ
 
 # VERSION 6 (2026-12-28, row 5b-3014) - THE HIGHEST LOSS COMES FIRST, table and all,
 # and more than three systems with no critical path are said in one line with a few
-# names. Version 5 printed 236 of them one by one. Every one stays in
-# `criticalPathTotals`, and by name it shows its sections as before. In a link every
-# name is given, twenty to a line. No figure has moved. NOT RUN in Revit.
+# names. Version 5 printed 236 of them one by one. `criticalPathTotals` ends with
+# their number, and by name each shows its sections as before. In a link every name
+# is given, twenty to a line. No figure has moved. Run on Revit 2024 the same day, on
+# 349 systems (Group VV); not a proof.
 
 # VERSION 5 (2026-12-27, rows 5b-2432 and 5b-2480) - PA, PA/M, L/S AND M/S, with
 # Revit's own number in brackets, where version 4 printed "(internal units)"; a
@@ -143,8 +144,8 @@ contract:
       role: result
       type: IList<string>
     - name: criticalPathTotals
-      # One line for EVERY calculated system, the highest loss first. VERSION 6:
-      # the whole list of those with no critical path is here, after the rest.
+      # One line for each calculated system, the highest loss first. VERSION 6:
+      # more than three with no critical path are one line, their number, last.
       role: result
       type: IList<string>
     - name: linksSearched

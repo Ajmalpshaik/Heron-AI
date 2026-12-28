@@ -1,10 +1,11 @@
 positive:
-  # VERSION 6 (row 5b-3014). Run against stand-ins (tests/test_phases_and_losses_run.py); in Revit, NOT RUN.
+  # VERSION 6 (row 5b-3014). Run against stand-ins (tests/test_phases_and_losses_run.py), and
+  # findings on Revit 2024, 2026-12-28: NEEDS-CHECKING Group VV.
   - given: VERSION 6. A model with three systems that have a pressure and more than three that have none
     expect: >
       the three with a pressure first, the highest at the top, then ONE line counting the
-      rest with a few names; criticalPathTotals still has a line for every system. One of
-      the rest asked for by its name shows its sections
+      rest with a few names; criticalPathTotals has the three and one line with the number
+      of the rest. One of the rest asked for by its name shows its sections
 
   - given: a fully connected, sized supply air system
     expect: >

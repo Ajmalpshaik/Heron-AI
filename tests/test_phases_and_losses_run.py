@@ -297,9 +297,12 @@ def body(bench):
           and "and 37 more" in once[0] and "not a loss of 0" in once[0], "the forty with none: one line, with a few names", once)
     check("44 system(s) with hydraulics calculated (40 of them with no critical path)" in lines[0]
           and lines[1].startswith("Highest critical path totals: Fan 30 = "), "the first two lines count them and give the highest", lines[:2])
-    check(len(totals) == 44 and totals[0].startswith("Fan 30 = ") and sum("Small" in one for one in totals) == 40
-          and got["systemsCalculated"] == 44, "every one of them is still in criticalPathTotals")
+    check(len(totals) == 5 and totals[0].startswith("Fan 30 = ") and "NOT READ" in totals[3]
+          and totals[4] == "and 40 with no critical path" and got["systemsCalculated"] == 44,
+          "criticalPathTotals: the four with an answer, and one line with the number of the rest", totals)
     got = said["few"]
+    check(len(got["criticalPathTotals"]) == 4 and sum("no critical path - Revit names none" in one for one in got["criticalPathTotals"]) == 2,
+          "two with none keep a line each there", got["criticalPathTotals"])
     check(heads(got["findings"])[:2] == ["Fan 30", "Fan 10"] and len(heads(got["findings"])) == 4
           and sum("CRITICAL PATH: no critical path" in one for one in got["findings"]) == 2, "two with none are shown one by one, last", got["findings"])
     check(len(said["only small"]["findings"]) == 2 and "236 system(s) have no critical path" in said["only small"]["findings"][1],

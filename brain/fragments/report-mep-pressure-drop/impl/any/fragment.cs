@@ -7,8 +7,8 @@
 // COME FIRST, HIGHEST FIRST, AND THOSE WITH NO CRITICAL PATH ARE SAID ONCE. A
 // model with many small systems printed 236 of them one by one, each with "no
 // critical path", between the few that answer the question. Past three, one line
-// now counts them and names a few; each one is still in `criticalPathTotals`, and
-// asked for by name it shows its sections as before. The same in a link, where
+// now counts them and names a few, `criticalPathTotals` ends with their number, and
+// asked for by name each shows its sections as before. The same in a link, where
 // every one is still named, many to a line.
 //
 // VERSION 5(2026-12-27, FRAGMENT-ISSUES rows 5b-2432 and 5b-2480):
@@ -312,12 +312,15 @@ var noPath = losses.Where(l => l.Item4 != null).ToList();
 noCriticalPath = noPath.Count;
 if (noPath.Count <= NoPathOneByOne) foreach (var one in noPath) findings.AddRange(one.Item3);
 else findings.Add(string.Format("{0} system(s) have no critical path - no flow, or not joined to equipment: {1} and {2} more. "
-    + "That is not a loss of 0. Each one is in criticalPathTotals; ask for one by its name to see its sections",
+    + "That is not a loss of 0. Ask for one by its name to see its sections",
     noPath.Count, string.Join(", ", noPath.Take(NoPathOneByOne).Select(l => l.Item4)), noPath.Count - NoPathOneByOne));
 
 // VERSION 5: the highest total first, and past ten systems the ten highest are
 // said before the tables - in a model of 150 the worst one was 2,000 lines down.
-criticalPathTotals.AddRange(losses.OrderByDescending(l => l.Item1).Select(l => l.Item2));
+// VERSION 6: more than three with no critical path are one line here too.
+criticalPathTotals.AddRange(losses.Where(l => l.Item4 == null || noPath.Count <= NoPathOneByOne)
+    .OrderByDescending(l => l.Item1).Select(l => l.Item2));
+if (noPath.Count > NoPathOneByOne) criticalPathTotals.Add(string.Format("and {0} with no critical path", noPath.Count));
 if (losses.Count > 10 && losses.Any(l => l.Item1 > double.NegativeInfinity))
     findings.Insert(0, "Highest critical path totals: " + string.Join("; ", losses.Where(l => l.Item1 > double.NegativeInfinity)
         .OrderByDescending(l => l.Item1).Take(10).Select(l => l.Item2)));
