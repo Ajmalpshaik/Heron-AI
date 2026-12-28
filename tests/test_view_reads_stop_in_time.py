@@ -419,17 +419,18 @@ def run(tfm, work):
 
 
 def ends_on(got):
-    """The outcome code's own word for this answer, off the card's own declared results."""
+    """The outcome code's own word for this answer, off the card's own declared results.
+    Its rule is read out of the file, as cards_run does it: importing it needs the MCP SDK."""
     import yaml
-    sys.path.insert(0, os.path.join(RUNNER.ROOT, "mcp", "server"))
-    import heron_server_core as CORE
+    sys.path.insert(0, os.path.join(HERE, "support"))
+    from cards_run import OUTCOME
     with io.open(os.path.join(os.path.dirname(SHEETS), "..", "..", "fragment.yaml"), encoding="utf-8") as fh:
         provides = yaml.safe_load(fh)["contract"]["provides"]
     given = {"viewsOnSheet": got["views"], "viewCount": got["viewCount"], "schedulesOnSheet": got["schedules"],
              "scheduleCount": got["scheduleCount"], "offTitleBlock": "", "offTitleBlockCount": got["off"],
              "overlaps": "", "overlapCount": got["overlaps"], "refused": got["refused"]}
     reply = {"ok": True, "provides": dict((d["name"], given.get(d["name"], "")) for d in provides)}
-    return "REFUSED" if CORE.read_refusal(reply, provides) else "ANSWERED"
+    return "REFUSED" if OUTCOME["read_refusal"](reply, provides) else "ANSWERED"
 
 
 def the_sheets(said):
