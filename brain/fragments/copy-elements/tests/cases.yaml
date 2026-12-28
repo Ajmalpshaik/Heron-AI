@@ -14,6 +14,18 @@ positive:
       takes a list rather than looping: copied one at a time they arrive
       unjoined, and that is invisible until somebody traces the system
 
+  # VERSION 8 (2026-12-28, rows 5b-2975 and 5b-2976). NOT RUN IN REVIT - Group VT. Each
+  # FAILS on version 7, which said nothing.
+  - given: >
+      VERSION 8 - one pipe of a joined run on Hydronic Supply, without its elbow, by an
+      offset; then onto Level 2; then twice round a point
+    expect: >
+      each copy's System Type reads Hydronic Supply, not Undefined, and findings says how
+      many had lost their system and that the copies have open ends, with their ids
+
+  - given: VERSION 8 - two pipes and the elbow between them, their far ends free
+    expect: the copies on their system and no word about open ends
+
   - given: >
       version 2 - one slab and four walls on Level 1, toLevels "Level 2, Level 3",
       turnDegrees 5, turnCentreMm "0, 0", offset 0,0,0

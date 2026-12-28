@@ -3,6 +3,10 @@
 // `placeAtMm` are in scope; leaves `copied`, `copiedIds`, `kept`, `readBack`,
 // `report` and `findings` behind.
 //
+// VERSION 5 (2026-12-28, row 5b-2976) - A COPIED PIPE OR DUCT KEEPS ITS SYSTEM TYPE, by the
+// type of the same name in this model. Revit leaves a pipe copied without what it was
+// joined to on "Undefined" and says nothing. No type of that name here is said.
+//
 // VERSION 4 (2026-11-11, rows 5b-1123 and 5b-1516) - ONE DOCUMENT, NEVER A
 // GUESSED ONE.
 //
@@ -523,6 +527,163 @@ if (refusal == null && !labels)
                 + "reload it after the other team moves something and these stay where they are.");
     }
     catch (Exception ex) { refusal = "Revit refused the copy - " + ex.Message + ". NOTHING WAS COPIED."; }
+}
+
+// ---- A COPY KEEPS ITS SYSTEM: begin (tests/test_copies_keep_their_system.py)
+// The same lines stand in COPY_ELEMENTS, MIRROR_ELEMENTS and
+// COPY_ELEMENTS_BETWEEN_DOCUMENTS (row 5b-2976). Revit leaves a pipe copied without
+// what it was joined to on System Type "Undefined", with no System Name, and says
+// nothing (Revit 2024, 2026-12-28). So each copied pipe, flex pipe, duct and flex duct
+// is matched to its original - by type and by where it stands - given the original's
+// system type again, and read back.
+Func<Element, string> runWord = e => e is Pipe ? "pipe" : e is FlexPipe ? "flex pipe"
+    : e is Duct ? "duct" : e is FlexDuct ? "flex duct" : null;
+Func<Element, ElementId> systemTypeOf = run =>
+{
+    var held = run.get_Parameter(run is Pipe || run is FlexPipe ? BuiltInParameter.RBS_PIPING_SYSTEM_TYPE_PARAM
+        : BuiltInParameter.RBS_DUCT_SYSTEM_TYPE_PARAM);
+    return held == null ? ElementId.InvalidElementId : held.AsElementId() ?? ElementId.InvalidElementId;
+};
+Func<Element, List<XYZ>> runEnds = run =>
+{
+    var drawn = run.Location as LocationCurve;
+    return drawn == null || drawn.Curve == null || !drawn.Curve.IsBound ? new List<XYZ>()
+        : new List<XYZ> { drawn.Curve.GetEndPoint(0), drawn.Curve.GetEndPoint(1) };
+};
+// What is really joined to a connector. Insulation and lining answer in AllRefs as a
+// Reference and a system as Logical, and neither is a joint.
+Func<Connector, List<Element>> joinedTo = end =>
+{
+    var found = new List<Element>();
+    foreach (Connector other in end.AllRefs)
+        if ((other.ConnectorType & ConnectorType.Physical) != 0 && other.Owner != null && other.Owner.Id != end.Owner.Id
+            && !(other.Owner is MEPSystem) && !(other.Owner is InsulationLiningBase)) found.Add(other.Owner);
+    return found;
+};
+Func<IEnumerable<ElementId>, string> idList = some =>
+{
+    var each = some.Select(id => id.ToString()).ToList();
+    return "id " + string.Join(", ", each.Take(20)) + (each.Count > 20 ? " and " + (each.Count - 20) + " more" : "");
+};
+// `typeHere` gives the system type in this model for one of the originals' model:
+// itself, or between two models the one of the same name.
+Func<IEnumerable<Element>, List<Tuple<ICollection<ElementId>, Func<XYZ, XYZ>>>, Func<ElementId, ElementId>, List<string>> keepSystems =
+    (originals, steps, typeHere) =>
+{
+    var said = new List<string>();
+    var runs = originals.Where(e => e != null && runWord(e) != null)
+        .Select(e => Tuple.Create(e, runEnds(e), systemTypeOf(e))).ToList();
+    if (steps.Count == 0 || runs.All(r => r.Item3 == ElementId.InvalidElementId)) return said;
+
+    var near = 1.0 / 304.8;
+    var made = new HashSet<ElementId>(steps.SelectMany(s => s.Item1));
+    var wrong = new List<Tuple<Element, ElementId>>();
+    var unsure = new List<ElementId>();
+    var held = new List<string>();
+    var noType = new List<Tuple<ElementId, string>>();
+    foreach (var step in steps)
+        foreach (var id in step.Item1)
+        {
+            var copy = doc.GetElement(id);
+            if (copy == null || runWord(copy) == null) continue;
+            var ends = runEnds(copy);
+            var alike = runs.Where(r => r.Item1.GetType() == copy.GetType() && r.Item1.Name == copy.Name).ToList();
+            var there = alike.Where(r =>
+            {
+                if (r.Item2.Count != 2 || ends.Count != 2) return false;
+                XYZ a = step.Item2(r.Item2[0]), b = step.Item2(r.Item2[1]);
+                return (a.DistanceTo(ends[0]) < near && b.DistanceTo(ends[1]) < near)
+                    || (a.DistanceTo(ends[1]) < near && b.DistanceTo(ends[0]) < near);
+            }).ToList();
+            if (there.Count > 0) alike = there;
+            var was = alike.GroupBy(r => r.Item3).Select(g => g.First()).ToList();
+            if (was.Count != 1)
+            {
+                // Two originals it could be a copy of, on different systems: never guessed.
+                if (systemTypeOf(copy) == ElementId.InvalidElementId) unsure.Add(id);
+                continue;
+            }
+            if (was[0].Item3 == ElementId.InvalidElementId) continue;      // Undefined on the original too
+            var here = typeHere(was[0].Item3);
+            if (here == null || here == ElementId.InvalidElementId)
+            {
+                noType.Add(Tuple.Create(id, runWord(copy).Replace("flex ", "") + " system type '"
+                    + was[0].Item1.Document.GetElement(was[0].Item3).Name + "'"));
+                continue;
+            }
+            if (systemTypeOf(copy) == here) continue;
+            // One joined to something that was here before takes that one's system, and
+            // changing it would change the other too.
+            var manager = ((MEPCurve)copy).ConnectorManager;
+            var outside = manager == null ? null : manager.Connectors.Cast<Connector>().SelectMany(c => joinedTo(c))
+                .FirstOrDefault(o => !made.Contains(o.Id));
+            if (outside != null) held.Add("id " + id + " is joined to id " + outside.Id);
+            else wrong.Add(Tuple.Create(copy, here));
+        }
+
+    var why = new Dictionary<ElementId, string>();
+    foreach (var one in wrong)
+    {
+        // Setting one of a run sets the ones it is joined to.
+        if (systemTypeOf(one.Item1) == one.Item2) continue;
+        try
+        {
+            var pipe = one.Item1 as Pipe;
+            var duct = one.Item1 as Duct;
+            if (pipe != null) pipe.SetSystemType(one.Item2);
+            else if (duct != null) duct.SetSystemType(one.Item2);
+            else
+            {
+                var slot = one.Item1.get_Parameter(one.Item1 is FlexPipe ? BuiltInParameter.RBS_PIPING_SYSTEM_TYPE_PARAM
+                    : BuiltInParameter.RBS_DUCT_SYSTEM_TYPE_PARAM);
+                if (slot == null || slot.IsReadOnly) throw new InvalidOperationException("its System Type cannot be written");
+                slot.Set(one.Item2);
+            }
+        }
+        catch (Exception ex) { why[one.Item1.Id] = ex.Message; }
+    }
+    if (wrong.Count > 0) doc.Regenerate();
+    foreach (var alike in wrong.GroupBy(w => runWord(w.Item1) + "|" + w.Item2))
+    {
+        var word = runWord(alike.First().Item1);
+        var name = "'" + doc.GetElement(alike.First().Item2).Name + "'";
+        var back = alike.Where(w => systemTypeOf(w.Item1) == w.Item2).ToList();
+        var not = alike.Where(w => systemTypeOf(w.Item1) != w.Item2).Select(w => w.Item1.Id).ToList();
+        if (back.Count > 0)
+            said.Add(back.Count + " copied " + word + "(s) had lost their system in Revit's copy and were set back to " + name + ".");
+        if (not.Count > 0)
+            said.Add(not.Count + " copied " + word + "(s) are NOT on " + name + ", the system type of their original, and Revit did "
+                + "not take it back: " + idList(not) + (not.Any(id => why.ContainsKey(id))
+                    ? " - " + string.Join("; ", not.Where(id => why.ContainsKey(id)).Select(id => why[id]).Distinct().Take(3)) : "")
+                + ". SET_MEP_SYSTEM_TYPE sets it.");
+    }
+    foreach (var none in noType.GroupBy(n => n.Item2))
+        said.Add("This model has no " + none.Key + ", so " + none.Count() + " copied one(s) are not on it: "
+            + idList(none.Select(n => n.Item1)) + ". Make that system type here, then SET_MEP_SYSTEM_TYPE.");
+    if (held.Count > 0)
+        said.Add(held.Count + " copied one(s) read another system type than their original and were left, because they are joined "
+            + "to something that was here before: " + string.Join("; ", held.Take(10)) + ".");
+    if (unsure.Count > 0)
+        said.Add(unsure.Count + " copied one(s) have System Type Undefined, and which original each is a copy of could not be told, so "
+            + "none was guessed: " + idList(unsure) + ".");
+    return said;
+};
+// ---- A COPY KEEPS ITS SYSTEM: end
+// VERSION 5: outside the try above, so a model Revit cannot rebuild stops the call and
+// is never told as a copy that was refused.
+if (refusal == null && !labels && copiedIds.Count > 0)
+{
+    var putAt = Transform.CreateTranslation(offset).Multiply(placed);
+    var copySteps = new List<Tuple<ICollection<ElementId>, Func<XYZ, XYZ>>> {
+        Tuple.Create<ICollection<ElementId>, Func<XYZ, XYZ>>(copiedIds, p => putAt.OfPoint(p)) };
+    // The system type of the same name in this model, of the same kind.
+    lines.AddRange(keepSystems(picked.Select(id => source.GetElement(id)), copySteps, id =>
+    {
+        var theirs = source.GetElement(id);
+        var ours = theirs == null ? null : new FilteredElementCollector(doc).OfClass(theirs.GetType())
+            .FirstOrDefault(t => string.Equals(t.Name, theirs.Name, StringComparison.OrdinalIgnoreCase));
+        return ours == null ? ElementId.InvalidElementId : ours.Id;
+    }));
 }
 
 if (refusal != null) lines.Add(refusal);

@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-ELE-010
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -59,7 +59,13 @@ capability: COPY_ELEMENTS_BETWEEN_DOCUMENTS
 # the same way. COMPILED ON EVERY RELEASE, NOT RUN IN ANY REVIT (NEEDS-CHECKING
 # Group DR, DR10a to DR10c). DRAFT as before: versions 2 and 3 were never
 # proved either.
-version: 4
+#
+# VERSION 5 (2026-12-28, row 5b-2976): a copied pipe, flex pipe, duct or flex duct is given
+# the system type OF THE SAME NAME in this model and read back. Revit leaves one copied
+# without what it was joined to on "Undefined", with no System Name, and says nothing.
+# When this model has no type of that name the answer says so and changes nothing. A copy
+# with no duct or pipe in it, and label mode, are version 4 exactly.
+version: 5
 source: OFFICIAL
 risk: MODIFY
 
@@ -202,6 +208,13 @@ contract:
     - name: findings
       type: IList<string>
 
+proof-held: >
+  the proof below is version 4's and is kept as the record. Version 5 gives a
+  copied pipe or duct the system type of the same name in this model, so its C#
+  moved. It is DRAFT until the copy between two open documents is run again and
+  Group VT's copies of a joined pipe are, in Revit - FRAGMENT-ISSUES row 5b-2976
+  (D-30).
+
 proof:
   date: '2026-11-13'
   by: Ajmal PS
@@ -279,6 +292,9 @@ compatibility-note: >
   on all eight, but what it holds differs: with the file extension
   "depending on user settings" on 2020 and 2021, without it from 2022
   (RevitAPI.xml, each release). NOT RUN in any Revit.
+  Version 5 adds Pipe.SetSystemType, Duct.SetSystemType, the two built-in
+  System Type parameters and Connector.AllRefs, in RevitAPI.xml of all eight
+  releases; compiled for each on 2026-12-28. NOT RUN in any Revit.
 
 # ROUTING - the same rows are in the fragments named here.
 #
