@@ -9,7 +9,9 @@ semantic-identity: "break the joint between these two, and leave everything else
 kind: action
 domain: revit.mep
 capability: DISCONNECT_CONNECTORS
-version: 2
+# VERSION 3 (2026-12-28, row 5b-2744): when no joint was broken for a reason,
+# `refused` says it and the call reads REFUSED. NOT RUN IN REVIT (Group VH).
+version: 3
 source: OFFICIAL
 risk: MODIFY
 
@@ -79,6 +81,11 @@ contract:
       # which. The evidence it looked (D-52).
       role: accounting
       type: IList<string>
+    - name: refused
+      # Why no joint was broken, in words. Empty when one was, or an element was
+      # joined to nothing already.
+      role: refusal
+      type: string
     - name: findings
       type: IList<string>
 

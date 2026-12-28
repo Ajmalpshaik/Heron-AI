@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-VIE-013
 heron-step: 14
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -25,7 +25,16 @@ capability: SET_CATEGORY_GRAPHICS
 # nothing written. Off, everything is exactly version 2. Version 2's proof
 # below no longer described the code and was kept as the record; the card was
 # DRAFT at the time, until it is proved again.
-version: 3
+#
+# Version 4 (2026-12-28, row 5b-2790): WHY A CATEGORY WAS NOT OVERRIDDEN IS
+# SAID. On a view whose template holds the graphics, version 3 put the bare
+# word "Walls" in `refused`. Now `refused` gives Revit's own words, and the
+# template is READ: named, with the two ways on, when it holds that kind of
+# category's graphics; left out when it does not. `notControllable` and
+# `notCuttable` say their reason beside the name too. What is written, and
+# when, is version 3's exactly. DRAFT again: the proof below is version 3's,
+# kept as its record (NEEDS-CHECKING VJ1).
+version: 4
 source: OFFICIAL
 risk: MODIFY
 # A settings change: after it runs from the chat, the Companion page offers its values
@@ -104,15 +113,18 @@ contract:
       role: accounting
       type: IList<string>
     - name: notControllable
-      # Categories this view will not let be overridden. The evidence it
-      # looked and could not, never a thing it did (D-52).
+      # Categories this view will not let be overridden, each with the reason
+      # beside its name. The evidence it looked and could not, never a thing
+      # it did (D-52).
       role: accounting
       type: IList<string>
     - name: refused
       # Why it declined, in the user's words - the evidence it looked and
       # said no. Never a thing it FOUND, so it must not count toward
-      # "did this come back empty" (D-52). A category name alone is a view
-      # template that refused the Set; "Revit took the override and stored
+      # "did this come back empty" (D-52). "Walls: Revit did not take the
+      # override in view 'Level 1' - ..." carries Revit's own words, and the
+      # view template's name with the ways on when that template holds the
+      # category's graphics (version 4); "Revit took the override and stored
       # nothing for Rooms" is a Set that raised nothing and read back empty.
       # With `solidFill` on in a model with no solid fill, one sentence saying
       # so, and nothing written on any category.
@@ -171,7 +183,10 @@ compatibility-note: >
   `FillPattern.IsSolidFill`, `Category.IsCuttable`, the OverrideGraphicSettings
   copy constructor and the `SetSurfaceForegroundPatternId`,
   `SetCutForegroundPatternId` and `...Visible` setters, all unchanged 2020 to
-  2027, and `Element.Document` for the view's own model.
+  2027, and `Element.Document` for the view's own model. Version 4 reads
+  `View.ViewTemplateId`, `View.GetNonControlledTemplateParameterIds`,
+  `Category.CategoryType` and the BuiltInParameters VIS_GRAPHICS_MODEL,
+  VIS_GRAPHICS_ANNOTATION and VIS_GRAPHICS_ANALYTICAL_MODEL, all 2020 to 2027.
 
 # ROUTING - repeated in CREATE_VIEW_FILTER and OVERRIDE_GRAPHICS_IN_VIEW.
 #
@@ -203,12 +218,16 @@ compatibility-note: >
 #                                   this model or in a LINK - and that is the
 #                                   whole difference
 #   "grey the architecture back, and it is a LINK"
-#                                -> OVERRIDE_GRAPHICS_IN_VIEW. THIS FRAGMENT REACHES
-#                                   INSIDE A LINK NOT AT ALL: on a linked job it
-#                                   greys nothing, reports success, and leaves
-#                                   the view untouched, because the host
-#                                   genuinely has no walls. That is the quietest
-#                                   failure in this whole cluster
+#                                -> OVERRIDE_GRAPHICS_IN_VIEW, the link as one
+#                                   element, whatever its display settings.
+#                                   THIS FRAGMENT REACHES A LINK ONLY WHILE THE
+#                                   LINK IS SHOWN By Host View: there a Walls
+#                                   override made in the host turned the link's
+#                                   walls red (Revit 2024, 2026-12-28, PF4). By
+#                                   Linked View, and Custom with its own model
+#                                   categories, take their graphics from the
+#                                   link, so there it greys nothing and reports
+#                                   success - LOOK at the view
 #   "put this view back to normal" -> RESET_VIEW_GRAPHICS, which sweeps every
 #                                   overridable category without being handed
 #                                   the list. This fragment already clears ONE

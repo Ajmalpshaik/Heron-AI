@@ -109,11 +109,13 @@ else
 
         if (wanted.Count == 0)
         {
-            if (notOnTemplate.Count == 0)
-            {
-                refused = string.Format("no settings were named, so nothing on '{0}' was changed",
-                    template.Name);
-            }
+            // VERSION 3 (row 5b-2744): every name turned away is a refusal too, and
+            // the settings are not read back beside it - nothing was written.
+            refused = notOnTemplate.Count == 0
+                ? string.Format("no settings were named, so nothing on '{0}' was changed", template.Name)
+                : string.Format("nothing on '{0}' was changed: {1}", template.Name,
+                    string.Join("; ", notOnTemplate.Take(5))
+                    + (notOnTemplate.Count > 5 ? "; and " + (notOnTemplate.Count - 5) + " more" : ""));
         }
         else
         {

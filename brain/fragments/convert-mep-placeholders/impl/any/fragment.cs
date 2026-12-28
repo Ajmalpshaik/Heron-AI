@@ -184,3 +184,8 @@ else
            + (notConverted.Count > 0 ? " - " + string.Join("; ", notConverted.ToArray()) : "")
            + ". " + notPlaceholders.Count + " left alone as not placeholders"
            + (notPlaceholders.Count > 0 ? " - " + string.Join("; ", notPlaceholders.ToArray()) : "");
+
+// Why nothing was converted (version 2, row 5b-2744) - only when none of them is
+// a real duct or pipe already.
+var refused = converted.Count == 0 && fittingsMade.Count == 0
+    && !notPlaceholders.Any(n => n.Contains(": already a real ")) ? report : "";

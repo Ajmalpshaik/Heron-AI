@@ -17,6 +17,11 @@ positive:
       both choices read back in Properties as Left and Bottom on every pipe
 
 negative:
+  - given: >
+      version 3 (row 5b-2744, NOT RUN - Group VH) - one duct, horizontal
+      "Sideways"
+    expect: >
+      REFUSED, `refused` naming Center, Left or Right; set 0
   - given: fittings and flex among the runs
     expect: >
       counted in withoutJustification and NOT in set. "Twelve set" when nine

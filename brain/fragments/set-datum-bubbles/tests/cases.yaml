@@ -30,6 +30,22 @@ negative:
       reported as not having changed, and NOT counted. The read-back is what
       catches it - the show and hide calls return quite happily
 
+  # VERSION 2, added 2026-12-28. NOT RUN IN REVIT.
+  - given: a wall alone selected, mode "both", in a plan
+    expect: >
+      the outcome line reads REFUSED, and `refused` says the wall is not a grid
+      or a level
+
+  - given: mode "sideways" over one grid
+    expect: REFUSED, with the modes there are in `refused`
+
+  - given: a grid and a wall selected, mode "both", the grid showing one end
+    expect: >
+      KEPT, `changed` 1, the wall named in findings and `refused` empty
+
+  - given: a grid whose bubbles are already as asked
+    expect: NOTHING CHANGED, not REFUSED
+
   - given: the same plan checked against another plan afterwards
     expect: >
       only the one view changed. This is where bubbles and datum EXTENTS differ,

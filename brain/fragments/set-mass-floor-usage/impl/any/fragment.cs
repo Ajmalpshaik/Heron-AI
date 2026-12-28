@@ -133,12 +133,18 @@ if (problems.Count == 0)
 }
 
 var report = string.Join(" | ", lines);
+// Why nothing was changed, in words (version 2, row 5b-2744). A floor that says
+// so already is no refusal.
+var refused = "";
 if (problems.Count > 0)
 {
-    findings.Add("NOTHING WAS CHANGED: " + string.Join(" ", problems));
+    refused = "NOTHING WAS CHANGED: " + string.Join(" ", problems);
+    findings.Add(refused);
 }
 else
 {
     findings.Add(changed + " mass floor Usage value(s) set and read back; " + alreadySo + " already said so.");
     findings.AddRange(lines);
+    if (changed == 0 && alreadySo == 0 && lines.Count > 0)
+        refused = "NOTHING WAS CHANGED: " + string.Join(" ", lines.Take(5)) + (lines.Count > 5 ? " And " + (lines.Count - 5) + " more." : "");
 }

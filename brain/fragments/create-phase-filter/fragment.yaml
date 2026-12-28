@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-PHS-032
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -51,7 +51,9 @@ semantic-identity: "make a new phase filter under a given name, and set each pha
 kind: action
 domain: revit.phases
 capability: CREATE_PHASE_FILTER
-version: 1
+# VERSION 2 (2026-12-28, row 5b-2744), back to DRAFT - when it made nothing for a
+# reason, `refused` says it and the call reads REFUSED. NOT RUN IN REVIT (Group VH).
+version: 2
 source: OFFICIAL
 risk: MODIFY
 
@@ -107,8 +109,18 @@ contract:
       # ONE STRING: each of the four statuses as it READS BACK, not as asked.
       role: accounting
       type: string
+    - name: refused
+      # Why nothing was made, in words. Empty when it was, or a filter of that
+      # name already shows what was asked.
+      role: refusal
+      type: string
     - name: findings
       type: IList<string>
+
+proof-held: >
+  the proof below is version 1's and is kept as the record. Version 2 moved the
+  C#, so it is DRAFT until NEEDS-CHECKING Group VH is run in Revit (D-30) - row
+  5b-2744.
 
 proof:
   date: '2026-11-02'

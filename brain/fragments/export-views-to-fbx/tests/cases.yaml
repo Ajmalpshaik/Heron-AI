@@ -15,6 +15,13 @@ positive:
       the FBX containing only what the box shows. That is correct, and it is
       also the trap: the file says nothing about what was cut away
 
+  # VERSION 3 (row 5b-2770). NOT RUN in Revit.
+  - given: version 3 - the first case twice, the same folder and file name
+    expect: >
+      the first: `overwrote` empty, findings naming the file written. The
+      second: findings open with REPLACED 1 file(s) that were there, its name
+      and when it was last changed. The file is written both times
+
 negative:
   - given: a plan or a sheet in the view list
     expect: >

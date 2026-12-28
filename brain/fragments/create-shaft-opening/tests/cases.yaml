@@ -32,7 +32,25 @@ positive:
       2000,1000,0; 1500,2000,0" (a triangle, the last corner not repeated)
     expect: a three-corner shaft, closed by itself, read back X 1000 to 2000, Y 1000 to 2000
 
+  # VERSION 3 (2026-12-28, row 5b-2642). RUN on Revit 2024 (Group UY, UY4). Version 2
+  # still read the slab unchanged: Revit cuts at the commit.
+  - given: >
+      version 3 - a 1500 x 1000 mm shaft from "Level 1" to "Level 2", with a slab of
+      25 m2 on each of the two levels, its top on the level
+    expect: >
+      `slabsCut` naming the "Level 2" slab alone, with 25 m2 before and 23.5 m2
+      after, as Properties shows; `readUnchanged` empty; and the "Level 1" slab said
+      to be under the shaft, its top on the base level. One undo takes the shaft away
+
 negative:
+  - given: version 2 - corners typed in metres, "865,1,0; 866,1,0; 866,2,0; 865,2,0"
+    expect: refused - only 1 x 1 mm, it looks like METRES, 3 m is 3000 - no shaft made
+
+  - given: version 2 - corners that cross, "0,0,0; 1000,1000,0; 1000,0,0; 0,1000,0"
+    expect: >
+      refused as an outline that crosses itself, naming the two sides. Version 1
+      said they lie on one line, which they do not
+
   - given: >
       baseLevel "Roof", topLevel "Level 1", the same corners as the first
       positive - a different value, not an empty one. THE NEGATIVE TO RUN

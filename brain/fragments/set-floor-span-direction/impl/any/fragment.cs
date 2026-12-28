@@ -304,6 +304,13 @@ if (refused.Length == 0)
         + " and read back. Not changed: " + alreadyThere.Count + " already spanning that way, " + notFloors.Count
         + " not floors, " + notStructural.Count + " not structural, " + notChanged.Count + " refused, read back "
         + "otherwise or of another model.");
+
+    // VERSION 3 (row 5b-2744): not one floor was changed, and none already spans
+    // that way - the reasons are a refusal.
+    if (changed == 0 && alreadyThere.Count == 0 && notFloors.Count + notStructural.Count + notChanged.Count > 0)
+        refused = "No floor was changed. " + string.Join(" ", lines.Take(5)) + (lines.Count > 5 ? " And " + (lines.Count - 5) + " more." : "")
+            + (notFloors.Count > 0 ? (lines.Count > 0 ? " " : "") + notFloors.Count + " element(s) handed in are not floors: "
+                + string.Join(", ", notFloors.Take(10)) + (notFloors.Count > 10 ? " and more" : "") + "." : "");
 }
 else
 {

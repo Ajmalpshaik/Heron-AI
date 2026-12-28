@@ -13,9 +13,13 @@
 //                 two for a member, three or more         or of a new line or
 //                 corners for a panel                     outline
 //
-// and reads each one back before and after. One that does not read back
-// within a millimetre of where it was asked to go is reported in `skipped`,
-// not counted.
+// and reads each one back before and after - AFTER AN ERROR FROM REVIT TOO,
+// because Revit 2024 raises one from SetCurve and moves the line all the same.
+// One that does not read back within a millimetre of where it was asked to go
+// is reported in `skipped` with where it stands, not counted.
+//
+// AN ANALYTICAL NODE handed in is said to be one: it follows its member or
+// panel, so nothing is done to it by itself.
 //
 // POINTS AND THE OFFSET ARRIVE IN FEET. Typed in millimetres, converted by the
 // add-in (RevitFragment.OnePoint and ManyPoints); reported back in
@@ -48,8 +52,10 @@ Func<XYZ, string> pt = p => p == null ? "?" : "(" + mm(p.X) + ", " + mm(p.Y) + "
 Func<string, string> quoted = n => "\"" + (n ?? "") + "\"";
 Func<Element, string> describe = e => e == null ? "?" : (e.Category == null ? "" : e.Category.Name + " ") + quoted(e.Name) + " (" + e.Id + ")";
 var tolerance = 1.0 / 304.8;
-var refusedByRevit = 0;
-var refusalKinds = new List<string>();
+var tried = 0;             // asked of Revit
+var refusedByRevit = 0;    // Revit raised an error, and it reads back where it was
+var movedAllTheSame = 0;   // Revit raised an error, and it reads back where it was asked to go
+var adrift = 0;            // reads back somewhere else, or cannot be read back
 var lines = new List<string>();
 var ok = true;
 
@@ -90,6 +96,9 @@ Func<ElementId, string> physicalOf = id =>
     }
     catch { return "no physical element"; }
 };
+var nodeCategory = new ElementId(BuiltInCategory.OST_AnalyticalNodes);
+Func<Element, bool> isNode = e => e.Category != null && e.Category.Id == nodeCategory;
+var nodes = new List<ElementId>();
 var targets = new List<AnalyticalElement>();
 if (ok)
 {
@@ -106,6 +115,7 @@ if (ok)
             catch { }
         }
         if (e is AnalyticalLink) { skipped.Add(describe(e) + " - an analytical link follows its two nodes; move them instead."); continue; }
+        if (a == null && isNode(e)) { nodes.Add(e.Id); continue; }
         if (a == null) { noAnalytical.Add(e.Id); continue; }
         if (targets.Any(t => t.Id == a.Id)) continue;
         if (!(a is AnalyticalMember) && !(a is AnalyticalSurfaceBase))
@@ -115,112 +125,182 @@ if (ok)
         }
         targets.Add(a);
     }
-    if (byPoints && targets.Count != 1)
+    if (targets.Count == 0 && nodes.Count > 0 && nodes.Count == handed.Count)
+    {
+        refused.Add("Only analytical nodes were handed in. A node follows the member or panel it belongs to - select that "
+            + "instead. Nothing was changed.");
+        ok = false;
+    }
+    else if (byPoints && targets.Count != 1)
     {
         refused.Add("New points redraw ONE analytical element; " + targets.Count + " were found in what was handed in. "
             + "Select one, or move them all by an offset. Nothing was changed.");
         ok = false;
     }
+    // VERSION 4: nothing to move is a refusal, with what each one is.
+    else if (targets.Count == 0)
+    {
+        refused.Add("None of the " + handed.Count + " element(s) handed in has an analytical line or outline to move"
+            + (noAnalytical.Count == 0 ? "" : ". No analytical element: " + string.Join(", ", noAnalytical.Take(10)
+                .Select(id => describe(doc.GetElement(id)))) + (noAnalytical.Count > 10 ? " and " + (noAnalytical.Count - 10) + " more" : ""))
+            + (skipped.Count == 0 ? "" : ". See skipped for the rest") + ". Nothing was changed.");
+        ok = false;
+    }
 }
 
 // ---- Change each one, and read it back -----------------------------------------------------
+// REVIT'S OWN REASON, NOT ITS WRAPPER (row 5b-2185): the kind of error, and the inner
+// message where there is one - the outer one can say only "A managed exception was thrown".
+Func<Exception, string> saidBy = ex =>
+{
+    var told = ex.InnerException != null && !string.IsNullOrWhiteSpace(ex.InnerException.Message) ? ex.InnerException : ex;
+    return "(" + told.GetType().Name + ") " + told.Message;
+};
+// WHERE ONE STANDS, as points: a member's two ends and its middle, a panel's corners.
+Func<Curve, List<XYZ>> alongIt = c => new List<XYZ> { c.GetEndPoint(0), c.GetEndPoint(1), c.Evaluate(0.5, true) };
 Func<CurveLoop, List<XYZ>> cornersOf = loop =>
 {
     var list = new List<XYZ>();
-    if (loop != null) foreach (Curve c in loop) list.Add(c.GetEndPoint(0));
+    foreach (Curve c in loop) list.Add(c.GetEndPoint(0));
     return list;
 };
+Func<AnalyticalElement, List<XYZ>> placeOf = e => e is AnalyticalMember
+    ? alongIt(((AnalyticalMember)e).GetCurve()) : cornersOf(((AnalyticalSurfaceBase)e).GetOuterContour());
+Func<AnalyticalElement, List<XYZ>, string> inWords = (e, p) => e is AnalyticalMember
+    ? pt(p[0]) + " to " + pt(p[1]) : string.Join("; ", p.Select(pt));
+// How far apart two places are, whichever end or corner comes first.
+Func<List<XYZ>, List<XYZ>, double> gapBetween = (a, b) => a.Count == 0 || a.Count != b.Count ? double.MaxValue
+    : Math.Max(a.Max(p => b.Min(q => p.DistanceTo(q))), b.Max(p => a.Min(q => p.DistanceTo(q))));
 if (ok)
 {
     var shift = Transform.CreateTranslation(move);
     foreach (var a in targets)
     {
-        var owner = physicalOf(a.Id);
+        var member = a as AnalyticalMember;
+        var panel = a as AnalyticalSurfaceBase;
+        var what = member != null ? "line" : "outline";
+        var label = "analytical " + (member != null ? "member " : "panel ") + a.Id + " of " + physicalOf(a.Id);
+        // THE NEW PLACE IS WORKED OUT FIRST. Nothing in here changes the model, so what goes
+        // wrong here left it as it was.
+        List<XYZ> was;
+        List<XYZ> asked;
+        Curve wantCurve = null;
+        CurveLoop wantLoop = null;
         try
         {
-            if (a is AnalyticalMember)
+            was = placeOf(a);
+            if (member != null)
             {
-                var member = (AnalyticalMember)a;
-                var was = member.GetCurve();
-                Curve want;
-                if (byOffset) want = was.CreateTransformed(shift);
-                else if (newPoints.Count != 2)
+                if (byPoints && newPoints.Count != 2)
                 {
-                    skipped.Add("analytical member " + a.Id + " (of " + owner + ") - a member's line is redrawn through exactly two "
-                        + "points; " + newPoints.Count + " were given. Not changed.");
+                    skipped.Add(label + " - a member's line is redrawn through exactly two points; " + newPoints.Count
+                        + " were given. Not changed.");
                     continue;
                 }
-                else want = Line.CreateBound(newPoints[0], newPoints[1]);
-                if (!AnalyticalMember.IsValidCurve(want))
+                wantCurve = byOffset ? member.GetCurve().CreateTransformed(shift) : Line.CreateBound(newPoints[0], newPoints[1]);
+                if (!AnalyticalMember.IsValidCurve(wantCurve))
                 {
-                    skipped.Add("analytical member " + a.Id + " (of " + owner + ") - Revit says that line cannot be an analytical member. Not changed.");
+                    skipped.Add(label + " - Revit says that line cannot be an analytical member. Not changed.");
                     continue;
                 }
-                member.SetCurve(want);
-                doc.Regenerate();
-                var now = member.GetCurve();
-                var there = now != null && now.GetEndPoint(0).IsAlmostEqualTo(want.GetEndPoint(0), tolerance)
-                    && now.GetEndPoint(1).IsAlmostEqualTo(want.GetEndPoint(1), tolerance);
-                var line = "analytical member " + a.Id + " of " + owner + ": was " + pt(was.GetEndPoint(0)) + " to "
-                    + pt(was.GetEndPoint(1)) + ", now " + (now == null ? "?" : pt(now.GetEndPoint(0)) + " to " + pt(now.GetEndPoint(1)));
-                if (there) { adjusted++; adjustedIds.Add(a.Id); lines.Add(line); }
-                else skipped.Add(line + " - not where it was asked to go (" + pt(want.GetEndPoint(0)) + " to " + pt(want.GetEndPoint(1)) + "); Revit held it.");
+                asked = alongIt(wantCurve);
             }
             else
             {
-                var panel = (AnalyticalSurfaceBase)a;
-                var was = panel.GetOuterContour();
-                CurveLoop want;
-                if (byOffset) want = CurveLoop.CreateViaTransform(was, shift);
-                else if (newPoints.Count < 3)
+                if (byPoints && newPoints.Count < 3)
                 {
-                    skipped.Add("analytical panel " + a.Id + " (of " + owner + ") - an outline needs three or more corners; "
-                        + newPoints.Count + " were given. Not changed.");
+                    skipped.Add(label + " - an outline needs three or more corners; " + newPoints.Count + " were given. Not changed.");
                     continue;
                 }
+                if (byOffset) wantLoop = CurveLoop.CreateViaTransform(panel.GetOuterContour(), shift);
                 else
                 {
-                    want = new CurveLoop();
-                    for (var i = 0; i < newPoints.Count; i++) want.Append(Line.CreateBound(newPoints[i], newPoints[(i + 1) % newPoints.Count]));
+                    wantLoop = new CurveLoop();
+                    for (var i = 0; i < newPoints.Count; i++) wantLoop.Append(Line.CreateBound(newPoints[i], newPoints[(i + 1) % newPoints.Count]));
                 }
-                var before = cornersOf(was);
-                var asked = cornersOf(want);
-                panel.SetOuterContour(want);
-                doc.Regenerate();
-                var after = cornersOf(panel.GetOuterContour());
-                var there = after.Count == asked.Count && asked.All(p => after.Any(q => q.IsAlmostEqualTo(p, tolerance)));
-                var line = "analytical panel " + a.Id + " of " + owner + ": was " + string.Join("; ", before.Select(pt))
-                    + ", now " + string.Join("; ", after.Select(pt));
-                if (there) { adjusted++; adjustedIds.Add(a.Id); lines.Add(line); }
-                else skipped.Add(line + " - not where it was asked to go; Revit held it.");
+                asked = cornersOf(wantLoop);
             }
         }
         catch (Exception ex)
         {
-            // REVIT'S OWN REASON, NOT ITS WRAPPER (row 5b-2185). On Revit 2024 SetCurve
-            // threw for every member with only "A managed exception was thrown by Revit
-            // or by one of its external applications" - the reason, if Revit gave one,
-            // is in the inner exception, and the kind of error names what Revit checked.
-            var inner = ex.InnerException;
-            var why = (inner != null && !string.IsNullOrWhiteSpace(inner.Message) ? inner.Message : ex.Message);
-            var kind = (inner != null ? inner.GetType().Name : ex.GetType().Name);
+            skipped.Add(label + " - its new " + what + " could not be worked out, so it was not touched: " + saidBy(ex));
+            continue;
+        }
+        if (gapBetween(was, asked) < 1e-6)
+        {
+            skipped.Add(label + " - its " + what + " is there already. Not changed.");
+            continue;
+        }
+
+        // AN ERROR FROM REVIT IS NOT PROOF THAT NOTHING MOVED (version 3, row 5b-2185). On
+        // Revit 2024 SetCurve raises an internal error AND moves the line. So the error is
+        // only remembered here, and where the line stands is read, error or not.
+        Exception raised = null;
+        tried++;
+        try
+        {
+            if (member != null) member.SetCurve(wantCurve);
+            else panel.SetOuterContour(wantLoop);
+        }
+        catch (Exception ex) { raised = ex; }
+        // Outside any catch: a model Revit cannot rebuild stops the whole call.
+        doc.Regenerate();
+
+        var error = raised == null ? "" : saidBy(raised);
+        List<XYZ> now = null;
+        try { now = placeOf(a); } catch (Exception) { }
+        if (now == null || now.Count == 0)
+        {
+            adrift++;
+            skipped.Add(label + " - NOT READ: its " + what + " cannot be read back, so it may have moved. Look at it."
+                + (raised == null ? "" : " Revit raised an error: " + error));
+            continue;
+        }
+        var toAsked = gapBetween(now, asked);
+        var toWas = gapBetween(now, was);
+        var line = label + ": was " + inWords(a, was) + ", now " + inWords(a, now);
+        if (toAsked <= tolerance && toAsked < toWas)
+        {
+            adjusted++;
+            adjustedIds.Add(a.Id);
+            if (raised != null) { movedAllTheSame++; line += " - Revit raised an error and moved it all the same: " + error; }
+            lines.Add(line);
+        }
+        else if (toWas <= tolerance && raised != null)
+        {
             refusedByRevit++;
-            if (!refusalKinds.Contains(kind)) refusalKinds.Add(kind);
-            skipped.Add("analytical element " + a.Id + " (of " + owner + ") - Revit refused to change its "
-                + (a is AnalyticalMember ? "line" : "outline") + ", and it is where it was. Revit said (" + kind + "): " + why);
+            skipped.Add(label + " - Revit refused to change its " + what + ", and it reads back where it was. Revit said: " + error);
+        }
+        else if (toWas <= tolerance)
+            skipped.Add(label + " - Revit took the change, and its " + what + " reads back where it was: " + inWords(a, now) + ".");
+        else
+        {
+            adrift++;
+            skipped.Add(line + " - it MOVED, but not to where it was asked to go (" + inWords(a, asked) + ")."
+                + (raised == null ? "" : " Revit raised an error: " + error));
         }
     }
-    if (refusedByRevit > 0 && adjusted == 0)
-        findings.Add("Revit refused every analytical line or outline it was asked to change (" + refusedByRevit
-            + ", " + string.Join(", ", refusalKinds) + "), so nothing moved. Heron does not yet know what Revit needs "
-            + "before it lets this line move; move it by hand in Revit for now.");
+    if (movedAllTheSame > 0)
+        findings.Add("Revit raised an error on " + movedAllTheSame + " of them and moved it all the same - each reads back where "
+            + "it was asked to go.");
+    if (adrift > 0)
+        findings.Add(adrift + " moved to another place than asked, or could not be read back - see skipped. Undo takes this "
+            + "whole change back.");
+    if (refusedByRevit > 0 && refusedByRevit == tried)
+        refused.Add("Revit refused every analytical line or outline it was asked to change (" + refusedByRevit
+            + "), and each reads back where it was. See skipped for what Revit said.");
     if (noAnalytical.Count > 0)
         findings.Add(noAnalytical.Count + " element(s) have no analytical element, so nothing was moved for them: "
             + string.Join(", ", noAnalytical.Select(id => describe(doc.GetElement(id)))) + ".");
 }
+if (nodes.Count > 0)
+    findings.Add(nodes.Count + " analytical node(s) were handed in (" + string.Join(", ", nodes) + "). A node follows the "
+        + "member or panel it belongs to, so nothing is done to it by itself.");
 
 report = string.Join("\n", lines);
 if (adjusted > 0)
     findings.Add(adjusted + " analytical line(s) or outline(s) changed" + (byOffset ? " by " + pt(move) : " to the points given")
-        + "; the physical elements were not moved.");
-else findings.Add("No analytical line or outline was changed - the model is as it was.");
+        + ", read back. Only the analytical ones were asked to move, never the physical elements.");
+else if (adrift == 0)
+    findings.Add("No analytical line or outline was changed" + (tried == 0 ? " - the model is as it was."
+        : " - each one tried reads back where it was."));

@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-SEL-008
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,7 +9,9 @@ semantic-identity: "take me to these elements in the linked model, on screen"
 kind: action
 domain: revit.selection
 capability: ZOOM_TO_LINKED_ELEMENTS
-version: 1
+# VERSION 2 (2026-12-28, row 5b-2744), back to DRAFT - when the screen did not
+# move, `refused` says why and the call reads REFUSED. NOT RUN IN REVIT (Group VH).
+version: 2
 source: OFFICIAL
 risk: EXECUTE
 
@@ -89,8 +91,17 @@ contract:
       # The view that was zoomed - always the active one; this never jumps.
       role: result
       type: string
+    - name: refused
+      # Why the screen did not move, in words. Empty when it did.
+      role: refusal
+      type: string
     - name: findings
       type: IList<string>
+
+proof-held: >
+  the proof below is version 1's and is kept as the record. Version 2 moved the
+  C#, so it is DRAFT until NEEDS-CHECKING Group VH is run in Revit (D-30) - row
+  5b-2744.
 
 proof:
   date: '2026-10-18'

@@ -87,7 +87,7 @@ purpose: |
      size - a section, a thickness, an inset.
      -> no Heron tool: asked. The click order is the placement order and
         cannot be guessed (D-33).
-  4. CREATE_CONCEPTUAL_FORM (PROVEN) makes the forms
+  4. CREATE_CONCEPTUAL_FORM (DRAFT) makes the forms
      through revit_change. (Until 2026-12-18 this line called it not
      proved and offered Create Form by hand - stale.)
   5. A family with no file is saved before the first write: family-creation
@@ -122,14 +122,14 @@ purpose: |
 
   STAGE 3 - THE FORMS
   1. A form on those lines.
-     -> CREATE_CONCEPTUAL_FORM (PROVEN - Stage 0 item 4): a closed
+     -> CREATE_CONCEPTUAL_FORM (DRAFT - Stage 0 item 4): a closed
         loop and no depth is a SURFACE; a depth pushes it; two or more
         profiles LOFT.
   2. A TWO-POINT BEAM OR STRUT.
      -> PLACE_ADAPTIVE_POINTS (PROVEN) "on point 1 yz ..." puts reference
         points on point 1's own plane square to the line, the section's
         corners; DRAW_FAMILY_POINT_CURVES (PROVEN) closes a loop through them;
-        then CREATE_CONCEPTUAL_FORM (PROVEN) with that loop as the profile and
+        then CREATE_CONCEPTUAL_FORM (DRAFT) with that loop as the profile and
         the 1-2 line as the PATH sweeps the section along it - it turns and
         stretches with the two points. The sweep along a path is owed,
         NEEDS-CHECKING BV20.

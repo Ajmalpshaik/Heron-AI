@@ -37,8 +37,14 @@ negative:
 
   - given: a datum Revit refuses to maximize
     expect: >
-      its id in `refused` and the rest of the set finished. One refusal must
+      its id in `notMaximized` and the rest of the set finished. One refusal must
       not lose the batch
+
+  # VERSION 2, added 2026-12-28. NOT RUN IN REVIT.
+  - given: a wall alone selected
+    expect: >
+      the outcome line reads REFUSED, and `refused` says the wall is not a grid
+      or a level
 
   - given: a level, which has no curve
     expect: >

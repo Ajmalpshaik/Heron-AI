@@ -106,7 +106,7 @@ purpose: |
 
   STAGE 3 - DATA AND SYSTEMS
   6. The parameters the receiving party asked to be filled.
-     -> CHECK_MODEL_STANDARDS (PROVEN), with those as `requiredParameters`
+     -> CHECK_MODEL_STANDARDS (DRAFT), with those as `requiredParameters`
         and `requiredOn` the categories. A section with no rule answers NOT
         CHECKED, never zero.
   7. MEP pieces on no system, and runs cut off from their source - they lose

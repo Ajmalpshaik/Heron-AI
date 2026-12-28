@@ -69,7 +69,7 @@ else if (wantV != null && Array.IndexOf(vWords, wantV) < 0)
 }
 else
 {
-    var refused = new List<string>();
+    var notSet = new List<string>();
     var notCurves = 0;
     var found = new Dictionary<string, int>();      // word asked -> the number Revit showed it for
 
@@ -138,7 +138,7 @@ else
         {
             // Left exactly as it was: a horizontal choice already taken is put back.
             if (hResult == "set") { try { hp.Set(hOld); } catch (Exception) { } }
-            refused.Add(string.Format("id {0}: {1}", element.Id, ex.Message));
+            notSet.Add(string.Format("id {0}: {1}", element.Id, ex.Message));
             continue;
         }
 
@@ -151,7 +151,7 @@ else
             // taken one back, so a refused run is left exactly as it was.
             if (hResult == "set") { try { hp.Set(hOld); } catch (Exception) { } }
             if (vResult == "set") { try { vp.Set(vOld); } catch (Exception) { } }
-            refused.Add(string.Format("id {0}: {1}", element.Id, string.Join("; ", reasons)));
+            notSet.Add(string.Format("id {0}: {1}", element.Id, string.Join("; ", reasons)));
         }
         else if (hResult == "set" || vResult == "set") set++;
         else unchanged++;
@@ -166,10 +166,15 @@ else
         + "pipe, conduit or cable tray runs",
         set, string.Join(" and ", asked), unchanged, withoutJustification, notCurves));
 
-    foreach (var failure in refused) findings.Add("Refused: " + failure);
+    foreach (var failure in notSet) findings.Add("Refused: " + failure);
 
     findings.Add("This sets each run's Justification as Properties does. Whether a run already "
         + "drawn moves when it changes has not been watched on a model - Revit's Justification "
         + "Editor is what lines drawn runs up - so look at a size change in section before trusting "
         + "a batch of this");
 }
+
+// Why no run was set, in words (version 3, row 5b-2744) - only when none was set
+// that way already.
+var refused = set == 0 && unchanged == 0
+    ? string.Join(". ", findings.Where(f => !f.StartsWith("This sets each run's")).Take(6)) : "";

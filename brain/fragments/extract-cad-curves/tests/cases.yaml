@@ -3,7 +3,7 @@ positive:
     expect: >
       NOTHING created, and all three layers listed with a segment count each.
       That is the run that makes the next one possible - the names cannot be
-      guessed
+      guessed. The outcome line reads NOTHING CHANGED (version 5)
 
   - given: the same DWG with "A-WALL" named, as model lines
     expect: >
@@ -19,7 +19,7 @@ positive:
   - given: 'a DWG import with a layer "A-GRID" of six lines, layerNames ["A-GRID"], listOnly true'
     expect: >
       coordinates lists six segments in millimetres; created empty - nothing
-      drawn (version 2)
+      drawn (version 2), and the outcome line reads NOTHING CHANGED (version 5)
 
   # VERSION 3 (2026-12-21) - NOT RUN IN REVIT.
   - given: 'a DWG layer "M-EQPT" holding four lines and one full CIRCLE, named'

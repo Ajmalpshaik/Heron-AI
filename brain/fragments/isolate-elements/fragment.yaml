@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-VIE-013
 heron-step: 14
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,7 +9,9 @@ semantic-identity: "show only these elements in this view, temporarily"
 kind: action
 domain: revit.views
 capability: ISOLATE_ELEMENTS
-version: 1
+# VERSION 2 (2026-12-28, row 5b-2744), back to DRAFT - a view that cannot isolate
+# is said in `refused` and the call reads REFUSED. NOT RUN IN REVIT (Group VH).
+version: 2
 source: OFFICIAL
 risk: MODIFY
 
@@ -55,6 +57,15 @@ contract:
       # change it made (D-52).
       role: accounting
       type: bool
+    - name: refused
+      # The same no in words, naming the view. Empty when it could isolate.
+      role: refusal
+      type: string
+
+proof-held: >
+  the proof below is version 1's and is kept as the record. Version 2 moved the
+  C#, so it is DRAFT until NEEDS-CHECKING Group VH is run in Revit (D-30) - row
+  5b-2744.
 
 proof:
   date: '2026-09-19'

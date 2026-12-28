@@ -7,6 +7,11 @@ positive:
       mass reaches, read back
 
 negative:
+  - given: >
+      version 2 (row 5b-2744, NOT RUN - Group VH) - the mass, levelNames "Level
+      99", a level the model does not have
+    expect: >
+      REFUSED, `refused` reading "No level is named"; added 0
   - given: the same straight after
     expect: >
       added 0 and alreadyThere counting each - nothing added twice

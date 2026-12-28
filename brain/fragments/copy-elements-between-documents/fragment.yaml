@@ -173,6 +173,10 @@ contract:
       optional: true
       absent: keep
   provides:
+    - name: refusal
+      # The card's own no (row 5b-2690): why nothing was changed.
+      role: refusal
+      type: string
     - name: copied
       role: result
       type: int
