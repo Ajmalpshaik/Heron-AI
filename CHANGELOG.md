@@ -116,6 +116,24 @@ The checks owed are [Group VN](docs/needs-checking/group-vn.md). Each tool named
   longer print their own working values, and Stack Tags says why a tag was not moved (rows 5b-2883, 5b-2509).
 - **Bringing a model to the front** no longer ends with the line that it is not in front (row 5b-2810).
 
+### A hole and a sleeve are sized for the slant, and copies keep their system, 28 December 2026 (partly run on Revit 2024)
+
+Each tool named here is DRAFT and says so when it runs. The checks owed are [Group VT](docs/needs-checking/group-vt.md).
+
+- **Propose MEP Openings** sizes the hole for the angle a duct, pipe, tray or riser crosses at, says so when a run goes through an
+  opening that is there already, and no longer names walls the run is nowhere near (row 5b-2970).
+- **Audit MEP Openings** says OK only when the run fits the hole, with what is left at the smallest side (row 5b-2971).
+- **Check Sleeve Size** counts the slant too, and reads a sleeve's size from its type as well as from the placed one (rows 5b-2972 and
+  5b-2978).
+- **Override Graphics in View** names what the view does not show now, so a look that cannot be seen is told (row 5b-2973).
+- **Place Rooms** with no phase named lists the phases. A model with one phase has it taken and said (row 5b-2974).
+- **Copy Elements**, **Mirror Elements** as a copy, **Create Similar** and **Copy Elements Between Documents** keep the system of a
+  copied pipe or duct. Revit leaves one copied alone on *Undefined*, and several joined ones too (row 5b-2976).
+- **Copy Elements**, **Mirror Elements** as a copy and **Copy Elements Between Documents** say which copies are left with open ends
+  (row 5b-2975).
+- **Set MEP System Type** gives a type to joined pipes or ducts that have no system. Hand in the whole joined run (row 5b-2979).
+- **Reshape Flex** never takes insulation for what the flex is joined to (row 5b-2977).
+
 ### What uses a value is worked out again, and a refusal says what is known, 28 December 2026 (partly run on Revit 2024)
 
 The checks owed are [Group VM](docs/needs-checking/group-vm.md).

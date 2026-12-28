@@ -1444,7 +1444,7 @@ Other ways to ask: *"go to that view"* · *"switch to the section view"*
 
 ### Override graphics in view
 
-**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 2's and is kept as the record. Version 3 says why each element was left, so the C# moved. It is DRAFT until an override is set, and a duct handed in where links were asked for is named with that reason, in Revit - FRAGMENT-ISSUES row 5b-2509, issue #2424 (D-30).
+**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 2's and is kept as the record. Version 3 says why each element was left, so the C# moved. It is DRAFT until an override is set, and a duct handed in where links were asked for is named with that reason, in Revit - FRAGMENT-ISSUES row 5b-2509, issue #2424 (D-30). Version 4 also names elements the view does not show, row 5b-2973.
 
 **What it does:** apply one graphic override to these elements in one view, or to a whole linked model.
 

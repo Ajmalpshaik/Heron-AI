@@ -9,9 +9,14 @@ semantic-identity: "create similar - make another element like the selected one,
 kind: action
 domain: revit.elements
 capability: CREATE_SIMILAR
-version: 1
+version: 2
 source: OFFICIAL
 risk: MODIFY
+
+# VERSION 2 (2026-12-28, row 5b-2976) - A new pipe, flex or duct keeps the original's
+# System Type. Revit's copy of one that was joined comes out Undefined (Group UJ, UJ8, saw
+# it on an insulated duct); version 1 only named the setting as not the same. It is set
+# back and read back, and `eachNew` and `findings` say so. NOT RUN.
 
 # WHY IT EXISTS - issue #2230, 2026-12-27. "create similar to this door" reached
 # REPORT_DOOR_ROOM_LINKS, a read.
@@ -114,6 +119,8 @@ compatibility-note: >
   ids `CopyElement` gives back do NOT name them - so the model is read before and
   after. STILL NOT MEASURED: that Revit lets them be deleted again, that a copy of a
   family on a wall's face keeps that face, that bars ride along. Each is read back.
+  Version 2 adds `Pipe.SetSystemType`, `Duct.SetSystemType` and the two built-in
+  System Type parameters, in RevitAPI.xml of all eight releases.
 
 # ROUTING
 #

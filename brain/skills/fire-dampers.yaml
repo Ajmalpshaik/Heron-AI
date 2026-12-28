@@ -81,7 +81,7 @@ purpose: |
      is loaded.
      -> LIST_LINKED_MODELS (DRAFT).
   2. Find where the ducts pass through walls.
-     -> PROPOSE_MEP_OPENINGS (PROVEN), the ducts as `elements`, `hosts` typed
+     -> PROPOSE_MEP_OPENINGS (DRAFT), the ducts as `elements`, `hosts` typed
         as the category Walls, `allowanceMm` the gap given, and `includeLinks`
         true when the walls are in a link. It creates nothing.
      * Each line of `proposals` gives the wall's id, the duct's id, the

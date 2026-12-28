@@ -20,6 +20,12 @@ positive:
       hides the run in plan, record it - that is a question for the owner, not
       a number to pick here
 
+  # VERSION 4, added 2026-12-28 (row 5b-2973). NOT RUN IN REVIT - Group VT.
+  - given: three pipes made red in a plan, two of them on another level
+    expect: >
+      overridden 3, and one line in `refused` naming the two ids as not shown in
+      that view now. The one shown turns red
+
 negative:
   - given: >
       the insulation alone handed a grey dashed look, with the ducts it wraps

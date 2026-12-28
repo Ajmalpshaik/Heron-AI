@@ -140,7 +140,7 @@ purpose: |
         family name. It links every element so named, so a part that switches
         on its own is best a nested detail component of its own.
   2. Labels from a seed.
-     -> COPY_ELEMENTS_BETWEEN_DOCUMENTS (PROVEN), labels=true - it was
+     -> COPY_ELEMENTS_BETWEEN_DOCUMENTS (DRAFT), labels=true - it was
         COPY_LABELS_FROM_FAMILY until 2026-11-01 - from a seed family of the
         same category open in the same Revit.
   3. No seed: no Heron tool yet - the modeller makes the label by hand in

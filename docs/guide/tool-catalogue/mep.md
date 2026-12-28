@@ -2609,7 +2609,7 @@ Other ways to ask: *"slope these drains"* · *"set the slope on these pipes"*
 
 ### Set MEP system type
 
-**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 1's and is kept as the record. Version 2 moved the C#, so it is DRAFT until NEEDS-CHECKING Group VH is run in Revit (D-30) - row 5b-2744.
+**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 1's and is kept as the record. Versions 2 and 3 moved the C#, so it is DRAFT until NEEDS-CHECKING Groups VH and VT are run in Revit (D-30) - rows 5b-2744 and 5b-2979.
 
 **What it does:** change the system type of these ducts, pipes or systems, and check it held.
 

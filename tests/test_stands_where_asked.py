@@ -77,12 +77,14 @@ namespace HeronStands.Stand
     using System.Collections.Generic;
     using System.Linq;
 
+    public enum BuiltInCategory { OST_PipeFitting = 1, OST_PipeAccessory, OST_DuctFitting, OST_DuctAccessory }
     public class ElementId
     {
         public static readonly ElementId InvalidElementId = new ElementId(-1);
         private readonly long _value;
         public ElementId(long value) { _value = value; }
         public ElementId(BuiltInParameter which) { _value = -1000 - (long)which; }
+        public ElementId(BuiltInCategory which) { _value = -2000000 - (long)which; }
         public override string ToString() { return _value.ToString(System.Globalization.CultureInfo.InvariantCulture); }
         public override bool Equals(object other) { return other is ElementId && ((ElementId)other)._value == _value; }
         public override int GetHashCode() { return _value.GetHashCode(); }
@@ -113,13 +115,15 @@ namespace HeronStands.Stand
     public enum CategoryType { Invalid, Model, Annotation, Internal, AnalyticalModel }
     public class Category { public ElementId Id; public string Name; public CategoryType CategoryType = CategoryType.Model; public Category Parent; public bool get_AllowsVisibilityControl(View view) { return true; } }
     public enum BuiltInParameter { INSTANCE_ELEVATION_PARAM, RBS_CURVE_HEIGHT_PARAM, RBS_CURVE_DIAMETER_PARAM, RBS_PIPE_DIAMETER_PARAM, RBS_CABLETRAY_HEIGHT_PARAM,
-        VIS_GRAPHICS_MODEL, VIS_GRAPHICS_ANNOTATION, VIS_GRAPHICS_ANALYTICAL_MODEL }
+        VIS_GRAPHICS_MODEL, VIS_GRAPHICS_ANNOTATION, VIS_GRAPHICS_ANALYTICAL_MODEL, RBS_PIPING_SYSTEM_TYPE_PARAM, RBS_DUCT_SYSTEM_TYPE_PARAM }
     public enum StorageType { None, Integer, Double, String }
     public class Parameter
     {
         public bool IsReadOnly, HasValue = true, Deaf; public StorageType StorageType; public string Text = ""; public double Number;
         public string AsString() { return StorageType == StorageType.String ? Text : null; }
         public double AsDouble() { return Number; }
+        public ElementId AsElementId() { return ElementId.InvalidElementId; }
+        public bool Set(ElementId value) { return false; }
         public bool Set(string value) { if (StorageType != StorageType.String) return false; if (!Deaf) Text = value; return true; }
     }
 
@@ -178,6 +182,28 @@ namespace HeronStands.Stand
         }
     }
     public class ElementType : Element { }
+    // MIRROR_ELEMENTS names these since version 5. No case here holds one: a copied run's
+    // system is tests/test_copies_keep_their_system.py's.
+    [Flags] public enum ConnectorType { End = 1, Curve = 2, Logical = 4, Reference = 8, Surface = 16, Physical = 19 }
+    public class Connector
+    {
+        public Element Owner; public ConnectorType ConnectorType; public List<Connector> AllRefs = new List<Connector>();
+        public int Id; public XYZ Origin; public MEPSystem MEPSystem;
+        public void DisconnectFrom(Connector other) { }
+        public void ConnectTo(Connector other) { }
+        public bool IsConnectedTo(Connector other) { return true; }
+    }
+    public class ConnectorManager { public List<Connector> Connectors = new List<Connector>(); }
+    public class MEPSystem : Element { public ElementId GetTypeId() { return ElementId.InvalidElementId; } }
+    public class MEPCurve : Element { public ConnectorManager ConnectorManager; public MEPSystem MEPSystem; }
+    public class MEPModel { public ConnectorManager ConnectorManager; }
+    public class FamilyInstance : Element { public MEPModel MEPModel; }
+    public class FabricationPart : Element { public ConnectorManager ConnectorManager; }
+    public class InsulationLiningBase : MEPCurve { }
+    public class Pipe : MEPCurve { public void SetSystemType(ElementId type) { } }
+    public class Duct : MEPCurve { public void SetSystemType(ElementId type) { } }
+    public class FlexPipe : MEPCurve { }
+    public class FlexDuct : MEPCurve { }
     public class IndependentTag : Element { public XYZ TagHeadPosition { get { return A; } set { Send(value, null); } } }
     public class Dimension : Element { public XYZ Origin { get { return A; } } }
     public class TextNote : Element { public XYZ Coord { get { return A; } } }
