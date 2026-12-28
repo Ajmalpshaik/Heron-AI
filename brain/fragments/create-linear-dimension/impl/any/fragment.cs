@@ -933,7 +933,8 @@ else
 
     if (problems.Count > 0)
     {
-        refused = "Nothing was drawn. " + string.Join(" ", problems);
+        // Two faces of one element can have one reason between them: said once.
+        refused = "Nothing was drawn. " + string.Join(" ", problems.Distinct());
     }
     else
     {

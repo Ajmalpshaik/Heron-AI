@@ -213,6 +213,7 @@ def why_there_is_no_face():
     check(in_order(text, "!anySolid && asInstance != null", "has no solid at all in", "family ", "itPublishes(publishedBy(asInstance))"),
           "a family with no solid names its own references")
     check(tight("has no flat face toward the ") in text, "and where neither is so, the old sentence stands")
+    check("problems.Distinct()" in text, "one reason for two faces of one element is said once")
     version_is("create-linear-dimension", 7)
 
 
