@@ -126,10 +126,12 @@
 // the only measure every linear element has, and an input nobody supplied is a
 // different thing from an input somebody got wrong. A WORD that means nothing
 // here is the one that gets refused.
-var wantedMeasure = (measure ?? "").Trim().ToLowerInvariant();
-
 string refused = null;
 bool wantArea = false;
+
+// Version 4 (row 5b-3072): inside a block, so the word lists are not printed in the answer.
+{
+var wantedMeasure = (measure ?? "").Trim().ToLowerInvariant();
 
 // Split on the punctuation a person actually types between words. Anything
 // left is compared WHOLE, so "diameter" is never read as "meter".
@@ -177,6 +179,7 @@ else
         + "so 'total length' and 'surface area' both read. Reading an unknown word as length "
         + "would hand back a column of confident numbers in the wrong unit. If what you want "
         + "is weight, volume or insulation, that is a different fragment", measure);
+}
 }
 
 var quantities = new Dictionary<ElementId, double>();
