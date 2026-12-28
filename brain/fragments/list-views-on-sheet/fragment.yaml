@@ -17,7 +17,9 @@ risk: READ
 # NO. A number no sheet has answered ANSWERED with nothing on it. `refused` is new and
 # says it, with the five nearest numbers, so the answer ends REFUSED; a blank number
 # and a view that is not in the model the same. A sheet or a view that is there and
-# has nothing to give is still an answer. Not run in Revit yet (Group VU).
+# has nothing to give is still an answer. Tested on Revit 2024 by the parent session
+# the same day (Group VU); an empty sheet was not. The purpose keeps its words: saying
+# "the nearest ones" there took a change request from CENTER_VIEWPORTS_ON_SHEETS.
 #
 # VERSION 4, 2026-12-28, FRAGMENT-ISSUES ROW 5b-2883 - ITS CLOCK IS NOT PRINTED. The
 # answer carried a line "started", its own working number. What is read is unchanged.
@@ -90,8 +92,8 @@ purpose: >
 
   **THE SHEET IS NAMED BY ITS NUMBER, OR "all" FOR EVERY SHEET**, matched
   whole and ignoring case. Left out, it is every sheet - so "does any view
-  run off the sheet" needs no number. A number that matches no sheet is refused
-  with the nearest ones; a blank one is refused rather than answered
+  run off the sheet" needs no number. A number that matches no sheet is said
+  by name and nothing is read; a blank one is refused rather than answered
   from the sheet in front or the first sheet in the list, which would be a
   confident answer about a sheet nobody asked about. To find a sheet by its
   title first, FIND_SHEETS takes part of a number or a title.
