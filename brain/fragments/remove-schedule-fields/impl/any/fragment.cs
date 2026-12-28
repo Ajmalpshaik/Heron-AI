@@ -163,14 +163,12 @@ foreach (var element in elements)
 
         // Which rules point at this field. Both lists are walked BACKWARDS
         // because removing by index renumbers everything after it.
-        var usedBy = new List<string>();
         var filterRules = new List<int>();
         var sortRules = new List<int>();
         var filters = definition.GetFilters();
         for (var i = filters.Count - 1; i >= 0; i--)
         {
             if (filters[i].FieldId != foundId) continue;
-            usedBy.Add("a filter rule");
             filterRules.Add(i);
         }
 
@@ -178,9 +176,14 @@ foreach (var element in elements)
         for (var i = sorts.Count - 1; i >= 0; i--)
         {
             if (sorts[i].FieldId != foundId) continue;
-            usedBy.Add("a sort/group rule");
             sortRules.Add(i);
         }
+
+        // VERSION 5 (row 5b-2831): each kind once, with how many. Two filter rules on one
+        // column read "a filter rule and a filter rule".
+        var usedBy = new List<string>();
+        if (filterRules.Count > 0) usedBy.Add(filterRules.Count == 1 ? "a filter rule" : filterRules.Count + " filter rules");
+        if (sortRules.Count > 0) usedBy.Add(sortRules.Count == 1 ? "a sort/group rule" : sortRules.Count + " sort/group rules");
 
         if (usedBy.Count > 0 && !removeDependentRules)
         {
@@ -223,7 +226,7 @@ foreach (var element in elements)
         if (whyNot == null)
         {
             removed++;
-            rulesRemoved += usedBy.Count;
+            rulesRemoved += filterRules.Count + sortRules.Count;
         }
         else
         {

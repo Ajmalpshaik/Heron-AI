@@ -164,6 +164,14 @@ negative_version_5:
     expect: >
       cannotFilterBy, each saying what the column allows, before Revit is asked
 
+  - given: >
+      VERSION 6 (row 5b-2830). '"Type | contains | Generic"', a word that is part of
+      several type names and the whole of none
+    expect: >
+      cannotFilterBy saying contains is not possible on this column because Revit
+      filters it by the whole name, what is possible, and the types it holds. Never
+      that nothing is called Generic; the rules unchanged
+
   - given: '"Length | equals | wide"'
     expect: >
       cannotFilterBy, showing how the column writes a number; nothing changed

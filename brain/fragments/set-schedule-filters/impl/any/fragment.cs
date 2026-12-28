@@ -706,6 +706,20 @@ Func<ScheduleDefinition, ScheduleFieldId, ScheduleFilterType, string, ScheduleFi
         try { if (kind == "unknown" && hasUnit(field)) kind = "number"; } catch (Exception) { }
     }
 
+    // VERSION 6 (row 5b-2830): PART OF A NAME, on a column that holds a type, a level or
+    // the like. Revit 2024 answers that the Type column can be asked for part of its
+    // text, and then takes only a whole type; so version 5 looked the word up as a
+    // name and said nothing is called that, which sent the modeller after the spelling.
+    if (kind == "element" && matchesText(type))
+    {
+        var holds = new Dictionary<ElementId, string>();
+        try { holds = columnOf(definition, field).Item2; } catch (Exception) { }
+        return Tuple.Create((ScheduleFilter)null, string.Format("'{0}' - '{1}' is not possible on this column: Revit "
+            + "filters it by the whole name, never by part of one. Use equals or does not equal with the whole name, or "
+            + "has a value or has no value. {2}", where, matchWords(type),
+            holds.Count == 0 ? "Nothing listed holds one now" : "It holds: " + nearNames(said, holds.Values)), false);
+    }
+
     if (kind == "element")
     {
         Element current = null;
