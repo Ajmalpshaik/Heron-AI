@@ -9,7 +9,9 @@ semantic-identity: "put these elements into a design option, and say plainly whe
 kind: action
 domain: revit.document
 capability: SET_DESIGN_OPTION
-version: 1
+# VERSION 2 (2026-12-28, row 5b-2744): when nothing was copied, `refused` says why
+# and the call reads REFUSED. NOT RUN IN REVIT (Group VH).
+version: 2
 source: OFFICIAL
 risk: MODIFY
 
@@ -72,6 +74,10 @@ contract:
   provides:
     - name: findings
       type: IList<string>
+    - name: refused
+      # Why nothing was copied, in words. Empty when something was.
+      role: refusal
+      type: string
     - name: newElementIds
       role: result
       type: IList<ElementId>

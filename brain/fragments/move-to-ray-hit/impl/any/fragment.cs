@@ -267,3 +267,13 @@ if (oneFace.Count > 0)
         + "to go AWAY from it, move them clear of it first and run this again",
         oneFace.Count, string.Join(", ", oneFace.Select(id => id.ToString()).ToArray())));
 }
+
+// Why nothing was moved, in words (version 4, row 5b-2744) - only when none of
+// them was there already.
+var refused = "";
+if (snapped == 0 && alreadyThere.Count == 0 && noHit.Count + notPointBased.Count + notMoved.Count > 0)
+    refused = "Nothing was moved."
+        + (noHit.Count == 0 ? "" : " " + noHit.Count + " element(s) met nothing within "
+            + Math.Round(maxDistance * MillimetresPerFoot) + " mm that way.")
+        + (notPointBased.Count == 0 ? "" : " " + notPointBased.Count + " are not placed at a point - a duct, a wall - and this moves only what is.")
+        + (notMoved.Count == 0 ? "" : " " + string.Join(". ", held.Take(5).ToArray()) + ".");

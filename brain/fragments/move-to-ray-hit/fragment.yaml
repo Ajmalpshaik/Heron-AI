@@ -9,7 +9,9 @@ semantic-identity: "move each element until it meets whatever is in the directio
 kind: action
 domain: revit.geometry
 capability: MOVE_TO_RAY_HIT
-version: 3
+# VERSION 4 (2026-12-28, row 5b-2744): when nothing was moved for a reason,
+# `refused` says it and the call reads REFUSED. NOT RUN IN REVIT (Group VH).
+version: 4
 source: OFFICIAL
 risk: MODIFY
 
@@ -85,6 +87,11 @@ contract:
       # in `snapped` (D-52).
       role: accounting
       type: IList<ElementId>
+    - name: refused
+      # Why nothing was moved, in words. Empty when something was, or was there
+      # already.
+      role: refusal
+      type: string
     - name: findings
       # The elements on a surface with only one face, where reached and leaving
       # look the same (version 2). VERSION 3: each one in `notMoved`, with where

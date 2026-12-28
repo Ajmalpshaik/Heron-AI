@@ -86,6 +86,7 @@ else if (!NamingUtils.IsValidName(name))
         + "( \\ : { } [ ] | ; < > ? ` ~ ). Choose a name without it.");
 
 var existing = new FilteredElementCollector(doc).OfClass(typeof(PhaseFilter)).Cast<PhaseFilter>().ToList();
+var asAsked = false;   // one of that name already shows what was asked
 if (name != "" && !doc.IsFamilyDocument)
 {
     var same = existing.FirstOrDefault(f => string.Equals((f.Name ?? "").Trim(), name,
@@ -97,6 +98,8 @@ if (name != "" && !doc.IsFamilyDocument)
         problems.Add("A phase filter named \"" + same.Name + "\" is already in this project (id "
             + same.Id + "; " + shows + "). It is left as it is - every view using it would change. "
             + "Choose another name, or change that filter under Manage > Phasing > Phase Filters.");
+        asAsked = Enumerable.Range(0, 4).All(i => !wanted[i].HasValue
+            || same.GetPhaseStatusPresentation(statusEnums[i]) == wanted[i].Value);
     }
     else
     {
@@ -156,3 +159,7 @@ else
     findings.Insert(0, "Phase filter \"" + name + "\" made and read back - " + statusReport + ". "
         + "Put it on a view with SET_VIEW_PHASE.");
 }
+
+// Why nothing was made, in words (version 2, row 5b-2744). A filter of that name
+// already showing what was asked is no refusal.
+var refused = problems.Count > 0 && !(asAsked && problems.Count == 1) ? findings[0] : "";

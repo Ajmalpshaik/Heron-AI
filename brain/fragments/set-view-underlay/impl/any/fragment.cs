@@ -89,3 +89,6 @@ else
             : string.Format(". {0} had no underlay to set: {1}", notPlanViews.Count,
                   string.Join("; ", notPlanViews))));
 }
+
+// Why no view was changed, in words (version 3, row 5b-2744).
+var refused = changed == 0 ? string.Join(". ", findings.Take(6)) : "";

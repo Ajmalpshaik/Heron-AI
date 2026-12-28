@@ -9,6 +9,11 @@ positive:
     expect: what is ABOVE the range showing, not what is below
 
 negative:
+  - given: >
+      version 3 (row 5b-2744, NOT RUN - Group VH) - a section as the view, base
+      Level 1, top Level 2
+    expect: >
+      REFUSED, `refused` saying only plans have an underlay; changed 0
   - given: base Level 2 asked for with the top left as it was
     expect: >
       REFUSED, with the reason. THIS IS THE FIRST CASE TO RUN. Writing the base

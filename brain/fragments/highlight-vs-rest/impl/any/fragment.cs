@@ -145,3 +145,6 @@ else findings.Add(string.Format(
     + "element(s) followed their host, which is what stops a highlighted duct still looking wrapped in "
     + "grey. An override any of these elements already had in this view is REPLACED, not kept - Revit's Undo brings "
     + "it back, RESET_GRAPHIC_OVERRIDES does not", highlighted, greyed, inView.Count, view.Name, wrapsFollowed));
+
+// Why nothing was changed, in words (version 3, row 5b-2744).
+var refused = anyInView ? "" : findings[0];

@@ -12,6 +12,11 @@ positive:
       carries insulation - an unequal count is normal, not a miss
 
 negative:
+  - given: >
+      version 3 (row 5b-2744, NOT RUN - Group VH) - ducts of Level 1, the view a
+      plan of Level 3
+    expect: >
+      REFUSED, `refused` reading "NOTHING WAS CHANGED"; highlighted 0, greyed 0
   - given: an insulated duct highlighted with the wrap left out
     expect: >
       it looks HALF APPLIED on screen - the duct you asked to see still wrapped

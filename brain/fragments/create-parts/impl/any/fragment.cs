@@ -54,3 +54,7 @@ if (candidates.Count > 0)
 var report = string.Join(" | ", lines);
 findings.Add(partIds.Count + " part(s) made from " + madeFrom + " element(s), read back; " + alreadyParts + " already had parts.");
 findings.AddRange(lines);
+// Why no part was made, in words (version 2, row 5b-2744) - only when no element
+// had its parts already.
+var refused = partIds.Count == 0 && alreadyParts == 0 && lines.Count > 0
+    ? "No part was made. " + string.Join(" ", lines.Take(5)) + (lines.Count > 5 ? " And " + (lines.Count - 5) + " more." : "") : "";

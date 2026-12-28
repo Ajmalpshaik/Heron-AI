@@ -30,6 +30,11 @@ positive:
       zero offset looks like on most families
 
 negative:
+  - given: >
+      version 4 (row 5b-2744, NOT RUN - Group VH) - one duct, which is not placed
+      at a point
+    expect: >
+      REFUSED, `refused` saying so; snapped 0, the duct where it was
   # VERSION 3, 2026-12-27 (row 5b-2453). Run on Revit 2024 (Group UM, UM3). Version 2 on Revit
   # 2024 answered snapped 1 and KEPT, twice, with the desk still at height 0.
   - given: >

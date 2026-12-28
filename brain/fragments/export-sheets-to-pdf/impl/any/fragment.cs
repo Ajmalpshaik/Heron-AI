@@ -113,3 +113,9 @@ else if (sheets.Count > 0)
         foreach (var sheet in sheets) notExported.Add(sheet.Id);
     }
 }
+
+// Why no PDF was written, in words (version 3, row 5b-2744).
+var refused = exported.Count > 0 ? "" : folderProblem.Length > 0 ? "Nothing was exported: " + folderProblem + "."
+    : exportProblem.Length > 0 ? exportProblem + "."
+    : notExported.Count > 0 ? "Nothing was exported: none of the " + notExported.Count + " element(s) handed in is a sheet that prints."
+    : "";
