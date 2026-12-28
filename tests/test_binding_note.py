@@ -846,7 +846,7 @@ def linked_picks_are_said(text):
                     encoding="utf-8").read()
     at = links.find("IDictionary<string, int> PickedInLinks(")
     asks = links[at:links.find("DeleteCard = ", at)] if at >= 0 else ""
-    before, _, after = asks.partition("#else")
+    before, _, after = asks.partition("return found;")
     read = text.find("var ids = uidoc.Selection.GetElementIds();")
     asked = text.find("pickedInLinks = PickedInLinks(uidoc, active, out linksNotAsked);")
     uses = re.findall(r"\bpickedInLinks\b", text)
@@ -859,9 +859,9 @@ def linked_picks_are_said(text):
         # declared, filled, and handed to the three sentences: nowhere else
         (len(uses) == 5 and text.count("HeronBindingNote.LinkedLeftOut(name, pickedInLinks)") == 2,
          "a mix, and a tool that runs without a selection, say what was left out - and nothing is bound from it"),
-        ("#if REVIT2020 || REVIT2021 || REVIT2022" in before and "GetReferences" not in before
-         and "typeof(RevitLinkInstance)).Any()" in before
-         and "Selection.GetReferences()" in after and "LinkedElementId" in after,
+        ('GetMethod("GetReferences", Type.EmptyTypes)' in before and "if (ask == null)" in before
+         and "typeof(RevitLinkInstance)).Any()" in before and "Selection.GetReferences()" not in links
+         and "ask.Invoke(uidoc.Selection, null)" in after and "LinkedElementId" in after,
          "before Revit 2023 it is 'not asked', and only in a model that has a link"),
         (re.search(r"catch \(Exception\)\s*\{[^}]*notAsked = true;", after) is not None,
          "and a Revit that will not say is 'not asked' too, never 'none'"),

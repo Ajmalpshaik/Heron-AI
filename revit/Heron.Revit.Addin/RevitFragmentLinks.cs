@@ -68,11 +68,17 @@ namespace Heron.Revit.Addin
             notAsked = false;
             try
             {
-#if REVIT2020 || REVIT2021 || REVIT2022
-                notAsked = new FilteredElementCollector(doc).OfClass(typeof(RevitLinkInstance)).Any();
-#else
+                // BY NAME, as ZOOM_TO_LINKED_ELEMENTS reaches SetReferences, so
+                // one code stands on every release and check-api-surface stays clean.
+                var ask = uidoc.Selection.GetType().GetMethod("GetReferences", Type.EmptyTypes);
+                if (ask == null)
+                {
+                    notAsked = new FilteredElementCollector(doc).OfClass(typeof(RevitLinkInstance)).Any();
+                    return found;
+                }
+
                 var seen = new HashSet<string>(StringComparer.Ordinal);
-                foreach (var reference in uidoc.Selection.GetReferences())
+                foreach (var reference in (IEnumerable<Reference>)ask.Invoke(uidoc.Selection, null))
                 {
                     if (reference == null || reference.LinkedElementId == ElementId.InvalidElementId) continue;
                     if (!seen.Add(reference.ElementId + "/" + reference.LinkedElementId)) continue;
@@ -84,7 +90,6 @@ namespace Heron.Revit.Addin
                     int count;
                     found[name] = found.TryGetValue(name, out count) ? count + 1 : 1;
                 }
-#endif
             }
             catch (Exception)
             {
