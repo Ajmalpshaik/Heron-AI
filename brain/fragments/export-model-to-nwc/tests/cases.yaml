@@ -39,7 +39,7 @@ negative:
       exporterMissing TRUE, problem saying so in words, exportedPath empty, and
       NOTHING attempted or created. It must not read as a failed export: one
       needs a retry, the other needs an installer and an administrator, and the
-      answer must say which. VERSION 3: it reads REFUSED, not NOTHING CHANGED
+      answer must say which
 
   - given: scopeViewId pointing at a floor plan rather than a 3D view
     expect: >

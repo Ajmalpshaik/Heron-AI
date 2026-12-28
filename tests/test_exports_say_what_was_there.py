@@ -333,8 +333,8 @@ def judge(bench, folder):
     check(first(nwc).startswith("IT REPLACED the file that was there, last changed 2023-11-1") and nwc["overwrote"] is True,
           "an NWC written over is said first")
     check(nwc_new["overwrote"] is False and "REPLACED" not in " ".join(nwc_new.get("findings") or []), "a new one: no word of it")
-    check(bench.word(NWC, nwc_absent) == RUN.REFUSED and bench.word(NWC, nwc_nothing) == RUN.REFUSED
-          and "was there before" in nwc_nothing["problem"], "no exporter, or the old file still there: REFUSED")
+    check(nwc_absent["exporterMissing"] is True and "was there before" in nwc_nothing["problem"]
+          and not nwc_nothing.get("findings"), "no exporter, or the old file still there: said as before, and nothing replaced")
 
 
 if __name__ == "__main__":

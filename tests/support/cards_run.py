@@ -50,10 +50,11 @@ ROOT = RUNNER.ROOT
 
 
 def check(ok, what, saw=None):
-    """One line, and what was seen when it is not so."""
+    """One line, what was seen when it is not so, and whether it was so."""
     RUNNER.check(ok, what)
     if not ok and saw is not None:
         print("        saw: %s" % (saw,))
+    return bool(ok)
 
 
 sys.path.insert(0, os.path.join(ROOT, "brain"))
