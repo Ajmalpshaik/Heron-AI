@@ -12,7 +12,11 @@ capability: EXPORT_MODEL_TO_NWC
 # VERSION 2 (2026-12-21): a file that was there before and has not moved is not
 # answered as exported; `overwrote` says one was replaced; ".nwc" typed on the
 # end of the name is taken off; `scopeViewId` left out is the whole model.
-version: 2
+# VERSION 3 (2026-12-28, FRAGMENT-ISSUES row 5b-2770): a file that was there and
+# was replaced is said in words, first, with the time it was last changed; and
+# `problem` is this card's own refusal, so an export that made no file reads
+# REFUSED and not NOTHING CHANGED.
+version: 3
 source: OFFICIAL
 risk: PUBLISH
 
@@ -69,14 +73,17 @@ contract:
       type: bool
     - name: problem
       # The sentence saying what stopped it. The evidence it looked and could
-      # not (D-52).
-      role: accounting
+      # not (D-52). Set only when no file was exported.
+      role: refusal
       type: string
     - name: overwrote
       # Version 2. That an NWC of that name was there and was replaced. A
       # warning about the write, never a measure of it (D-52).
       role: accounting
       type: bool
+    - name: findings
+      # Version 3 (5b-2770). What was replaced, then what was written.
+      type: IList<string>
 
 revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
 runtime: [net472, net48, net8.0-windows, net10.0-windows]

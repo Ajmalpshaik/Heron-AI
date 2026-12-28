@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-EXP-018
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,12 +9,18 @@ semantic-identity: "get these parameters out into a spreadsheet"
 kind: action
 domain: revit.parameters
 capability: EXPORT_PARAMETERS_TO_CSV
-version: 3
+version: 4
 source: OFFICIAL
 risk: PUBLISH
 
-# VERSION 3 (2026-12-01, FRAGMENT-ISSUES row 5b-2027, issue #1360) - still
-# DRAFT. Two repairs, the file's shape unchanged:
+# VERSION 4 (2026-12-28, FRAGMENT-ISSUES row 5b-2770). The file is written as
+# before. What is new is what is said: a file that was already there is named
+# first, with the time it was last changed, and that it was replaced. And when
+# not one column is on any element there is no file at all, and `refused` says
+# why: version 3 wrote the ids alone, over whatever stood there.
+#
+# VERSION 3 (2026-12-01, FRAGMENT-ISSUES row 5b-2027, issue #1360). Two
+# repairs, the file's shape unchanged:
 #
 #   "LEVEL" IS READ THE WAY READ_ELEMENT_PARAMETERS READS IT. On Revit 2024's
 #   Snowdon Towers sample the 61 furniture pieces on L2 read their level
@@ -97,6 +103,10 @@ purpose: >
   gets a row, so a file of empty rows looks like a full one until it is opened;
   `written` is 0 when no cell beside the ids holds a value.
 
+  **A file already at that path is replaced, and the answer says so first**,
+  with the time it was last changed. When none of the parameters is on any of
+  the elements, no file is written.
+
 contract:
   needs:
     - name: doc
@@ -116,7 +126,22 @@ contract:
     - name: written
       role: result
       type: int
-    # One per element given, whatever its cells hold. The result until
+    # VERSION 4 (5b-2770). The path of the file, once it is on disk. A file
+    # whose cells are all blank is a file too, so `written` alone could say
+    # nothing was made. Empty when no file was written.
+    - name: fileWritten
+      role: result
+      type: string
+    # VERSION 4 (5b-2770). That a file of that name was replaced. A warning
+    # about the write, never a measure of it (D-52).
+    - name: overwrote
+      role: accounting
+      type: bool
+    # VERSION 4 (5b-2770). Why no file was written, or nothing.
+    - name: refused
+      role: accounting
+      type: string
+    # One per element given that has its row in the file. The result until
     # version 3, which could never come back empty (5b-2027).
     - name: rows
       role: accounting
@@ -141,6 +166,12 @@ contract:
     - name: blankEverywhere
       role: accounting
       type: IList<string>
+
+proof-held: >
+  the proof below is version 3's and is kept as the record. Version 4 says that
+  a file was replaced and writes none when no column is on any element, so its
+  C# moved. It is DRAFT until both are run in Revit - NEEDS-CHECKING Group VC,
+  FRAGMENT-ISSUES row 5b-2770 (D-30).
 
 proof:
   date: '2026-12-03'

@@ -1,6 +1,6 @@
 // NOT STANDALONE. Assumes `doc`, `exportFolder`, `fileName` and `scopeViewId`
-// are in scope, and leaves `exportedPath`, `exporterMissing`, `problem`
-// and `overwrote` behind.
+// are in scope, and leaves `exportedPath`, `exporterMissing`, `problem`,
+// `overwrote` and `findings` behind.
 //
 // VERSION 2 (2026-12-21) - THE FILE ON THE DISK IS THIS EXPORT'S. Version 1
 // asked only whether a file of that name was there afterwards, so an export
@@ -33,6 +33,9 @@ string exportedPath = "";
 string problem = "";
 bool exporterMissing = false;
 bool overwrote = false;
+// VERSION 3 (2026-12-28, FRAGMENT-ISSUES row 5b-2770): what was replaced, and
+// when it was last changed, in words. Version 2 said it with `overwrote` alone.
+var findings = new List<string>();
 
 var folder = (exportFolder ?? "").Trim();
 var name = (fileName ?? "").Trim();
@@ -112,6 +115,10 @@ if (problem.Length == 0)
             {
                 exportedPath = expected;
                 overwrote = existedBefore;
+                if (overwrote)
+                    findings.Add("IT REPLACED the file that was there, last changed "
+                        + timeBefore.ToLocalTime().ToString("yyyy-MM-dd HH:mm") + ". What that file held is gone");
+                findings.Add("Written: " + expected + ", " + (after.Length / 1024L) + " KB");
             }
             else if (after.Exists)
                 problem = "the export reported no error and did not write the file: the one at "

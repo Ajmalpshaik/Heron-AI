@@ -1,6 +1,6 @@
 // NOT STANDALONE. Assumes `doc`, `views`, `folder`, `filePrefix`,
 // `pixelWidth`, `fileType` and `dpi` are in scope; leaves `exported`,
-// `filesWritten`, `fileReport` and `findings` behind.
+// `filesWritten`, `fileReport`, `overwrote`, `refused` and `findings` behind.
 //
 // PUBLISH, NOT MODIFY. This leaves the model alone and puts files where other
 // people can find them, which is a higher bar than changing a duct.
@@ -23,10 +23,19 @@
 // the image is Revit's "Zoom to 100%" at that DPI; with a pixel width it fits
 // that width as version 1 did, and the DPI is set beside it. Left out, both
 // behave exactly as version 1: PNG, fitted to pixelWidth (1920 when not given).
+//
+// VERSION 3 (2026-12-28, FRAGMENT-ISSUES row 5b-2770). WHAT WAS THERE IS SAID.
+// Revit writes over a picture of the same name and says nothing. The names are
+// Revit's, so none is guessed: the files that carry the prefix are read with
+// their times before the export, and one that has changed after it was replaced.
+// They are the first line of findings, with when each was last changed, and are
+// in `overwrote`. `refused` says why nothing at all was written.
 
 var exported = 0;
 var filesWritten = 0;
 var fileReport = "";
+var overwrote = new List<string>();
+var refused = "";
 var findings = new List<string>();
 var culture = System.Globalization.CultureInfo.InvariantCulture;
 
@@ -87,20 +96,24 @@ Func<string, string> pixels = path =>
 
 if (views == null || views.Count == 0)
 {
-    findings.Add("No views were given to export");
+    refused = "No views were given to export";
+    findings.Add(refused);
 }
 else if (string.IsNullOrEmpty(folder))
 {
-    findings.Add("No folder was given - an export has to be told where to put the files");
+    refused = "No folder was given - an export has to be told where to put the files";
+    findings.Add(refused);
 }
 else if (!types.ContainsKey(typeWord))
 {
-    findings.Add("No image type is called '" + fileType + "'. Say PNG, JPG (or JPEG Medium, JPEG Smallest), TIFF, BMP "
-        + "or TGA. Nothing was written");
+    refused = "No image type is called '" + fileType + "'. Say PNG, JPG (or JPEG Medium, JPEG Smallest), TIFF, BMP "
+        + "or TGA. Nothing was written";
+    findings.Add(refused);
 }
 else if (wantDpi && !resolutions.ContainsKey(dpiWord))
 {
-    findings.Add("Revit exports images at 72, 150, 300 or 600 DPI - not '" + dpi + "'. Nothing was written");
+    refused = "Revit exports images at 72, 150, 300 or 600 DPI - not '" + dpi + "'. Nothing was written";
+    findings.Add(refused);
 }
 else
 {
@@ -122,9 +135,10 @@ else
 
     if (printable.Count == 0)
     {
-        findings.Add(string.Format("None of the {0} view(s) given can be exported as an image. "
+        refused = string.Format("None of the {0} view(s) given can be exported as an image. "
             + "Templates cannot, and neither can some view types: {1}",
-            views.Count, refusedNames.Count == 0 ? "" : string.Join(", ", refusedNames.ToArray())));
+            views.Count, refusedNames.Count == 0 ? "" : string.Join(", ", refusedNames.ToArray()));
+        findings.Add(refused);
     }
     else
     {
@@ -133,10 +147,27 @@ else
         var width = pixelWidth > 0 ? pixelWidth : 1920;
         var type = types[typeWord];
         var started = DateTime.Now.AddSeconds(-2);
+        var before = new Dictionary<string, DateTime>(StringComparer.OrdinalIgnoreCase);
+
+        // What this run wrote, read off the folder, with what it replaced said
+        // first. Asked after the export, and after one that failed part way.
+        Func<List<System.IO.FileInfo>> readBack = () =>
+        {
+            var written = new System.IO.DirectoryInfo(folder).GetFiles(prefix + "*")
+                .Where(f => f.LastWriteTime >= started).OrderBy(f => f.Name).ToList();
+            foreach (var f in written)
+                if (before.ContainsKey(f.Name) && before[f.Name] != f.LastWriteTime)
+                    overwrote.Add("'" + f.Name + "', last changed " + before[f.Name].ToString("yyyy-MM-dd HH:mm", culture));
+            if (overwrote.Count > 0)
+                findings.Insert(0, "REPLACED " + overwrote.Count + " file(s) that were there: "
+                    + string.Join("; ", overwrote.ToArray()) + ". What they held is gone");
+            return written;
+        };
 
         try
         {
             System.IO.Directory.CreateDirectory(folder);
+            foreach (var f in new System.IO.DirectoryInfo(folder).GetFiles(prefix + "*")) before[f.Name] = f.LastWriteTime;
 
             var options = new ImageExportOptions();
             options.FilePath = System.IO.Path.Combine(folder, prefix);
@@ -165,8 +196,7 @@ else
                     : width + " px wide" + (wantDpi ? " at " + dpiWord + " DPI" : ""), folder, prefix));
 
             // What landed on the disk, read back rather than predicted.
-            var landed = new System.IO.DirectoryInfo(folder).GetFiles(prefix + "*")
-                .Where(f => f.LastWriteTime >= started).OrderBy(f => f.Name).ToList();
+            var landed = readBack();
             filesWritten = landed.Count;
             fileReport = landed.Count == 0
                 ? "No file starting '" + prefix + "' was written to '" + folder + "' by this run"
@@ -177,8 +207,17 @@ else
         }
         catch (Exception ex)
         {
-            findings.Add(string.Format("The export failed: {0}. Nothing was written, or only part of "
-                + "it was - look in '{1}' before running it again", ex.Message, folder));
+            var failed = string.Format("The export failed: {0}. Nothing was written, or only part of "
+                + "it was - look in '{1}' before running it again", ex.Message.TrimEnd('.'), folder);
+            findings.Add(failed);
+            if (exported == 0)
+            {
+                var part = 0;
+                try { part = readBack().Count; } catch (Exception) { part = 0; }
+                filesWritten = part;
+                if (part == 0) refused = failed;
+                else findings.Add(part + " file(s) had been written before it failed");
+            }
         }
     }
 

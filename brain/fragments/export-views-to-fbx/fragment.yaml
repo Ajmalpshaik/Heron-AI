@@ -13,7 +13,11 @@ capability: EXPORT_VIEWS_TO_FBX
 # export carries Revit's own message beside the usual causes. What is exported
 # did not move. The proof below is version 1's; the C# moved, so DRAFT until
 # run.
-version: 2
+# VERSION 3 (2026-12-28, FRAGMENT-ISSUES row 5b-2770). A file of that name that
+# was already there is still written over, and the answer says so first, with
+# the time it was last changed. The files this run wrote are read off the
+# folder and named.
+version: 3
 source: OFFICIAL
 risk: PUBLISH
 
@@ -62,6 +66,15 @@ contract:
       # unusable (D-52).
       role: accounting
       type: IList<ElementId>
+    - name: overwrote
+      # Version 3 (5b-2770). Each file that was there and was written over,
+      # with the time it was last changed. A warning about the write, never a
+      # measure of it (D-52).
+      role: accounting
+      type: IList<string>
+    - name: findings
+      # Version 3 (5b-2770). What was replaced, then what was written.
+      type: IList<string>
     - name: refused
       # Why it declined, in the user's words - the evidence it looked and
       # said no. Never a thing it FOUND, so it must not count toward
@@ -71,9 +84,11 @@ contract:
 
 proof-held: >
   the proof below is version 1's and is kept as the record. Version 2 adds Revit's
-  own message to a refusal, so its C# moved. It is DRAFT until a 3D view is
-  exported to a folder that is there, and to one that is not, in Revit -
-  FRAGMENT-ISSUES row 5b-2341, issue #2121 (D-30).
+  own message to a refusal, and version 3 names the files it replaced, so its C#
+  moved. It is DRAFT until a 3D view is exported to a folder that is there, a
+  second time over the same file, and to a folder that is not there, in Revit -
+  NEEDS-CHECKING Group VC, FRAGMENT-ISSUES rows 5b-2341 and 5b-2770, issue #2121
+  (D-30).
 
 proof:
   date: '2026-09-11'

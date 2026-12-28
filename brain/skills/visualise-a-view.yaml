@@ -266,7 +266,7 @@ purpose: |
           Project or Export.
      * An image FILE of the Realistic view itself, when the modeller asks
        for one, to a folder they name:
-       -> EXPORT_VIEW_IMAGE (PROVEN) - a PUBLISH, behind the owner's Publish
+       -> EXPORT_VIEW_IMAGE (DRAFT) - a PUBLISH, behind the owner's Publish
           switch (D-106), never run unasked (Article 10). Looking at the
           view needs no file: revit_view_image.
 

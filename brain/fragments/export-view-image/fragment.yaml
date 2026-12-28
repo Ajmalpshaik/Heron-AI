@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-EXP-018
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,10 +9,15 @@ semantic-identity: "save these views out as pictures"
 kind: action
 domain: revit.export
 capability: EXPORT_VIEW_IMAGE
-version: 2
+version: 3
 source: OFFICIAL
 risk: PUBLISH
 
+# VERSION 3 (2026-12-28, FRAGMENT-ISSUES row 5b-2770). The files are written as
+# before. What is new is what is said: a picture that was already there and was
+# written over is named first, with the time it was last changed, and `refused`
+# says why nothing was written, so that call reads REFUSED.
+#
 # VERSION 2 (2026-10-20) - the rendering tools' widening, on the owner's word
 # ("for the rendering ... all the part should be covered"). Three OPTIONAL
 # inputs, so a version 1 call runs exactly as before: `fileType` (PNG as
@@ -39,7 +44,9 @@ purpose: >
   **Revit names the files itself and this does not pretend otherwise.** The
   prefix given is a stem; Revit appends the view type and the view name to it.
   So the filenames are never predicted: the folder is read afterwards and the
-  files this run wrote are listed from it, with their pixel sizes.
+  files this run wrote are listed from it, with their pixel sizes. **A picture
+  of the same name is replaced, and the answer says so first**, with the time
+  it was last changed.
 
   **A view that cannot be printed is not exported, and is named.** Templates,
   and some view types, cannot go to an image at all. Silently dropping them
@@ -95,6 +102,16 @@ contract:
       # Evidence beside the counts.
       role: accounting
       type: string
+    - name: overwrote
+      # Version 3 (5b-2770). Each file that was there and was written over,
+      # with the time it was last changed. A warning about the write, never a
+      # measure of it (D-52).
+      role: accounting
+      type: IList<string>
+    - name: refused
+      # Version 3 (5b-2770). Why no file was written, or nothing.
+      role: accounting
+      type: string
     - name: findings
       type: IList<string>
 
@@ -104,6 +121,12 @@ contract:
 # fingerprint no longer described the code and the card was DRAFT at the
 # time, until the rendering tools' NEEDS-CHECKING group proves version 2
 # (D-30). A PNG at a pixel width still takes the road this proof ran.
+proof-held: >
+  the proof below is version 2's and is kept as the record. Version 3 names the
+  files it replaced and says why nothing was written, so its C# moved. It is
+  DRAFT until both are run in Revit - NEEDS-CHECKING Group VC, FRAGMENT-ISSUES
+  row 5b-2770 (D-30).
+
 proof:
   date: '2026-10-20'
   by: Ajmal PS

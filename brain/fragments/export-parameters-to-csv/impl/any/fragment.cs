@@ -1,6 +1,7 @@
 // NOT STANDALONE. Assumes `doc`, `elements`, `parameterNames` and `csvPath`
 // are in scope; leaves `rows`, `findings` and - since version 2 - `ambiguous`,
-// `notCarried` and `blankEverywhere` behind, and since version 3 `written`.
+// `notCarried` and `blankEverywhere` behind, since version 3 `written`, and
+// since version 4 `fileWritten`, `overwrote` and `refused`.
 //
 // PUBLISH, NOT MODIFY. The model is untouched and a file appears where other
 // people can open it, so the path is reported.
@@ -62,9 +63,23 @@
 //   empty and the card could never pass a D-30 negative on it. `written` counts
 //   the cells beyond the id column that hold a value in a file that was
 //   written; `rows` stays beside it as accounting.
+//
+// VERSION 4 (2026-12-28, FRAGMENT-ISSUES row 5b-2770). A FILE THAT WAS THERE IS
+// SAID, FIRST: the file is still written over, and the answer now opens with
+// when that file was last changed. `overwrote` holds it, `fileWritten` the path
+// of a file that was written - a file of blank cells is a file too.
+//
+//   NO FILE WHEN EVERY COLUMN IS ON NO ELEMENT. Version 3 wrote the ids alone,
+//   over whatever stood there. Nothing in such a file can be edited, so nothing
+//   is written and `refused` says why, as it does for every other call that
+//   wrote no file. One column found, or one carried twice, and the file is
+//   written as before.
 
 var rows = 0;
 var written = 0;
+var overwrote = false;
+var fileWritten = "";
+var refused = "";
 var findings = new List<string>();
 var ambiguous = new List<ElementId>();
 var notCarried = new List<string>();
@@ -72,15 +87,18 @@ var blankEverywhere = new List<string>();
 
 if (elements == null || elements.Count == 0)
 {
-    findings.Add("No elements were given to export");
+    refused = "No elements were given to export";
+    findings.Add(refused);
 }
 else if (parameterNames == null || parameterNames.Count == 0)
 {
-    findings.Add("No parameters were named - say which columns the file should have");
+    refused = "No parameters were named - say which columns the file should have";
+    findings.Add(refused);
 }
 else if (string.IsNullOrEmpty(csvPath))
 {
-    findings.Add("No file path was given - an export has to be told where to write");
+    refused = "No file path was given - an export has to be told where to write";
+    findings.Add(refused);
 }
 else
 {
@@ -231,30 +249,53 @@ else
             rows++;
         }
 
-        var folder = System.IO.Path.GetDirectoryName(csvPath);
-        if (!string.IsNullOrEmpty(folder)) System.IO.Directory.CreateDirectory(folder);
-        System.IO.File.WriteAllLines(csvPath, lines.ToArray());
-
-        // Counted only once the file is on disk: a failed write wrote nothing.
-        written = cellsWithValue;
-
-        findings.Add(string.Format("{0} row(s) and {1} parameter column(s) written to '{2}', "
-            + "{3} value(s) in them. The element id is the first column, and it is what an edited "
-            + "file has to be matched back on", rows, parameterNames.Count, csvPath, written));
-
-        if (written == 0)
-            findings.Add("NO VALUE WAS WRITTEN - every cell after the element id is empty. The "
-                + "file has its rows, but nothing in them to edit; the reasons are below");
-
-        findings.Add("Values are written as Revit DISPLAYS them - a length as millimetres, not as "
-            + "decimal feet - so anything reading this file back has to set them the same way");
-
         for (var i = 0; i < parameterNames.Count; i++)
         {
             var name = parameterNames[i];
             var twice = doubled.Count(n => n == name);
             if (found[i] == 0 && twice == 0) notCarried.Add(name);
             else if (found[i] > 0 && valued[i] == 0) blankEverywhere.Add(name);
+        }
+
+        // VERSION 4 (5b-2770). Read before anything is written.
+        var existedBefore = System.IO.File.Exists(csvPath);
+        var changedBefore = existedBefore
+            ? System.IO.File.GetLastWriteTime(csvPath).ToString("yyyy-MM-dd HH:mm") : "";
+
+        if (notCarried.Count == parameterNames.Count)
+        {
+            rows = 0;
+            refused = "NO FILE WAS WRITTEN - not one of these is a parameter of the elements given or of "
+                + "their types: " + string.Join(", ", notCarried.ToArray())
+                + ". The file would hold the element ids and nothing to edit"
+                + (existedBefore ? ". The file already at that path was left as it is" : "");
+            findings.Add(refused);
+        }
+        else
+        {
+            var folder = System.IO.Path.GetDirectoryName(csvPath);
+            if (!string.IsNullOrEmpty(folder)) System.IO.Directory.CreateDirectory(folder);
+            System.IO.File.WriteAllLines(csvPath, lines.ToArray());
+
+            // Counted only once the file is on disk: a failed write wrote nothing.
+            written = cellsWithValue;
+            fileWritten = csvPath;
+            overwrote = existedBefore;
+
+            if (overwrote)
+                findings.Add("IT REPLACED the file that was there, last changed " + changedBefore
+                    + ". What that file held is gone: '" + csvPath + "'");
+
+            findings.Add(string.Format("{0} row(s) and {1} parameter column(s) written to '{2}', "
+                + "{3} value(s) in them. The element id is the first column, and it is what an edited "
+                + "file has to be matched back on", rows, parameterNames.Count, csvPath, written));
+
+            if (written == 0)
+                findings.Add("NO VALUE WAS WRITTEN - every cell after the element id is empty. The "
+                    + "reasons are below");
+
+            findings.Add("Values are written as Revit DISPLAYS them - a length as millimetres, not as "
+                + "decimal feet - so anything reading this file back has to set them the same way");
         }
 
         // VERSION 3 (5b-2027): which level parameter each Level cell came from.
@@ -270,8 +311,9 @@ else
         if (notCarried.Count > 0)
             findings.Add(string.Format("{0} column(s) are on NO element given - neither the element "
                 + "nor its type carries a parameter by that name: {1}. Check the spelling against "
-                + "the Properties palette; the column is in the file, empty",
-                notCarried.Count, string.Join(", ", notCarried.ToArray())));
+                + "the Properties palette{2}",
+                notCarried.Count, string.Join(", ", notCarried.ToArray()),
+                fileWritten.Length > 0 ? "; the column is in the file, empty" : ""));
 
         if (blankEverywhere.Count > 0)
             findings.Add(string.Format("{0} column(s) are FOUND on the elements and EMPTY on every "
@@ -288,7 +330,9 @@ else
     }
     catch (Exception ex)
     {
-        findings.Add(string.Format("Writing '{0}' failed: {1}. Nothing can be assumed about what is "
-            + "in that file now", csvPath, ex.Message));
+        var failed = string.Format("Writing '{0}' failed: {1}. Nothing can be assumed about what is "
+            + "in that file now", csvPath, ex.Message.TrimEnd('.'));
+        if (fileWritten.Length == 0) refused = failed;
+        findings.Add(failed);
     }
 }

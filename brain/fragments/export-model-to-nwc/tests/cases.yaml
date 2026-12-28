@@ -19,7 +19,9 @@ positive:
       name typed "Site A.nwc", scopeViewId left out
     expect: >
       the call is taken without scopeViewId; exportedPath ends "Site A.nwc", not
-      "Site A.nwc.nwc"; overwrote true and the file's time is now
+      "Site A.nwc.nwc"; overwrote true and the file's time is now. VERSION 3
+      (row 5b-2770, NOT RUN in Revit): findings open with IT REPLACED the file
+      that was there, and the time it was last changed
 
 negative:
   - given: >
@@ -37,7 +39,7 @@ negative:
       exporterMissing TRUE, problem saying so in words, exportedPath empty, and
       NOTHING attempted or created. It must not read as a failed export: one
       needs a retry, the other needs an installer and an administrator, and the
-      answer must say which
+      answer must say which. VERSION 3: it reads REFUSED, not NOTHING CHANGED
 
   - given: scopeViewId pointing at a floor plan rather than a 3D view
     expect: >
