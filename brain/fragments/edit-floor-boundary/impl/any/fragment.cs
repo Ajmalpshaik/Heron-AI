@@ -9,21 +9,27 @@
 // `editScopeFailures` need and hands it to every transaction and scope here.
 // Lengths are internal FEET inside; what is typed and said is MILLIMETRES.
 //
-// WHAT IT DOES: the lines of the outline are deleted from the element's OWN
-// sketch and the new ones drawn on the same sketch plane. The element is never
-// made again, so its id, type, level and height are its own.
+// WHAT IT DOES, in the element's OWN sketch: an edge that did not change is not
+// touched, a straight edge that has a new place is MOVED there and stays the same
+// line, and only the rest is deleted or drawn new. The element is never made
+// again, so its id, type, level and height are its own.
+//
+// VERSION 4 (row 5b-2576) deletes a line only where it must: a dimension on a
+// deleted line made Revit put the whole job back. Moving was seen to work on
+// Revit 2024, on a square floor with one side moved; the rest is NOT RUN there.
+// An ARC that changed is still deleted and drawn: moving one was never tried.
 //
 // WHAT IS REFUSED BEFORE ANY LINE IS TOUCHED: an outline that crosses itself; a
 // floor that slopes or has shape points, because its slope hangs on the lines
-// that would go; and a door, light or opening on it that the new outline would
-// leave standing on nothing.
+// that would go; a door, light or opening on it that the new outline would leave
+// standing on nothing; and a dimension on an edge that would go or turn.
 //
 // AFTER REVIT HAS CLOSED THE SKETCH everything is read back: the outline, the
 // type, the level, the height, and every element that hung on it. Wrong there is
 // THROWN, so Heron's group puts the whole call back - EXTEND_ROOF_TO_ROOF's way.
 //
-// NOT SEEN IN REVIT for a floor or a ceiling. The same steps are proved on a
-// wall's profile (SHAPE_WALL_TOPS_TO_ROOF, Revit 2024).
+// SEEN IN PART on a floor (versions 1 and 3, Revit 2024), never on a ceiling. The
+// way into the sketch is proved on a wall's profile (SHAPE_WALL_TOPS_TO_ROOF).
 
 const double MillimetresPerFoot = 304.8;
 const double SquareMetresPerSquareFoot = 0.09290304;
@@ -232,6 +238,106 @@ Func<List<double[]>, List<List<double[]>>, string> setWhy = (outer, inner) =>
     }
     return "";
 };
+// VERSION 4 (row 5b-2576): WHICH OLD EDGE BECOMES WHICH NEW ONE. An edge here is
+// { 0, x, y, x, y }, { 1, x, y, mx, my, x, y }, or 2 and 3 for a curve this card
+// never draws, which is never matched.
+Func<double[], double[]> turnedRound = e => e[0] == 1 ? new[] { 1, e[5], e[6], e[3], e[4], e[1], e[2] } : new[] { e[0], e[3], e[4], e[1], e[2] };
+Func<double[], double[]> startOf = e => new[] { e[1], e[2] };
+Func<double[], double[]> endOf = e => new[] { e[e.Length - 2], e[e.Length - 1] };
+Func<double[], double[]> middleOf = e =>
+{
+    var c = e[0] == 1 ? circleOf(e) : null;
+    if (c != null) return new[] { c[0] + c[2] * Math.Cos(c[3] + c[4] / 2), c[1] + c[2] * Math.Sin(c[3] + c[4] / 2) };
+    return e[0] == 1 ? new[] { e[3], e[4] } : new[] { (e[1] + e[3]) / 2, (e[2] + e[4]) / 2 };
+};
+Func<double[], double[], double> gap = (p, q) => apart(p[0], p[1], q[0], q[1]);
+// The same edge drawn the same way round. Closer than Revit's own join, so an
+// edge left alone still meets the one drawn beside it.
+Func<double[], double[], bool> sameEdge = (one, two) => one[0] == two[0] && one[0] < 2 && gap(startOf(one), startOf(two)) < 0.05
+    && gap(endOf(one), endOf(two)) < 0.05 && gap(middleOf(one), middleOf(two)) < 0.05;
+Func<double[], double[], bool> sameDirection = (one, two) =>
+    Math.Abs((one[3] - one[1]) * (two[4] - two[2]) - (one[4] - one[2]) * (two[3] - two[1]))
+        < 1e-4 * gap(startOf(one), endOf(one)) * gap(startOf(two), endOf(two));
+// Revit does not promise that a loop's curves all run one way round: which of
+// them run against it.
+Func<List<double[]>, bool[]> againstOf = loop =>
+{
+    var against = new bool[loop.Count];
+    if (loop.Count < 2) return against;
+    Func<double[], double[], double> toEdge = (p, e) => Math.Min(gap(p, startOf(e)), gap(p, endOf(e)));
+    against[0] = toEdge(startOf(loop[0]), loop[1]) < toEdge(endOf(loop[0]), loop[1]) - 0.001;
+    var last = against[0] ? startOf(loop[0]) : endOf(loop[0]);
+    for (var i = 1; i < loop.Count; i++)
+    {
+        against[i] = gap(last, endOf(loop[i])) < gap(last, startOf(loop[i])) - 0.001;
+        last = against[i] ? startOf(loop[i]) : endOf(loop[i]);
+    }
+    return against;
+};
+// For every new edge the old one that becomes it: i + 1, or -(i + 1) when the new
+// loop runs the other way round, or 0 for none. Every starting corner and both ways
+// round are tried and the order is kept, never the nearest edge alone. What counts,
+// first to last: an edge a dimension measures to (held) keeps its line and its
+// direction; an edge that did not change is left alone; as many lines as can be are
+// kept; the least movement. Only a straight edge becomes another straight edge, and
+// not one that something is fixed to (stuck). `score` takes the rank and the movement.
+Func<List<double[]>, List<double[]>, bool[], bool[], double[], int[]> matchEdges = (old, now, held, stuck, score) =>
+{
+    var n = old.Count;
+    var m = now.Count;
+    var best = new int[m];
+    score[0] = -1;
+    foreach (var back in new[] { false, true })
+    {
+        var run = back ? Enumerable.Reverse(now).Select(turnedRound).ToList() : now;
+        var rank = new int[n, m];
+        var move = new double[n, m];
+        for (var i = 0; i < n; i++)
+            for (var j = 0; j < m; j++)
+            {
+                if (sameEdge(old[i], run[j])) { rank[i, j] = 1001 + (held[i] ? 1000000 : 0); continue; }
+                if (old[i][0] != 0 || run[j][0] != 0 || stuck[i]) continue;
+                rank[i, j] = 1 + (held[i] && sameDirection(old[i], run[j]) ? 1000000 : 0);
+                move[i, j] = gap(startOf(old[i]), startOf(run[j])) + gap(endOf(old[i]), endOf(run[j]));
+            }
+        // An outline of some hundreds of edges: only the start that leaves most alone.
+        var starts = Enumerable.Range(0, m);
+        if ((double)n * m * m > 3e7)
+            starts = starts.OrderByDescending(r => Enumerable.Range(0, n).Count(i => rank[i, (i + r) % m] > 1000)).Take(1).ToList();
+        foreach (var r in starts)
+        {
+            var ranks = new int[n + 1, m + 1];
+            var moves = new double[n + 1, m + 1];
+            for (var i = 1; i <= n; i++)
+                for (var j = 1; j <= m; j++)
+                {
+                    var a = ranks[i - 1, j];
+                    var b = moves[i - 1, j];
+                    if (ranks[i, j - 1] > a || (ranks[i, j - 1] == a && moves[i, j - 1] < b)) { a = ranks[i, j - 1]; b = moves[i, j - 1]; }
+                    var q = (j - 1 + r) % m;
+                    var c = ranks[i - 1, j - 1] + rank[i - 1, q];
+                    var d = moves[i - 1, j - 1] + move[i - 1, q];
+                    if (rank[i - 1, q] > 0 && (c > a || (c == a && d < b))) { a = c; b = d; }
+                    ranks[i, j] = a;
+                    moves[i, j] = b;
+                }
+            if (ranks[n, m] < score[0] || (ranks[n, m] == score[0] && moves[n, m] >= score[1] - 0.001)) continue;
+            score[0] = ranks[n, m];
+            score[1] = moves[n, m];
+            best = new int[m];
+            for (int i = n, j = m; i > 0 && j > 0;)
+            {
+                if (ranks[i, j] == ranks[i - 1, j] && moves[i, j] == moves[i - 1, j]) { i--; continue; }
+                if (ranks[i, j] == ranks[i, j - 1] && moves[i, j] == moves[i, j - 1]) { j--; continue; }
+                var q = (j - 1 + r) % m;
+                best[back ? m - 1 - q : q] = back ? -i : i;
+                i--;
+                j--;
+            }
+        }
+    }
+    return best;
+};
 // ---- RUN ALONE: end
 
 Func<double, string> metres = squareFeet => Math.Round(squareFeet * SquareMetresPerSquareFoot, 2).ToString("0.##", invariant);
@@ -382,7 +488,17 @@ if (refused == "")
 // ITS OWN SKETCH: WHICH LINES GO, WHICH STAY, AND WHAT HANGS ON THE ELEMENT.
 // ---------------------------------------------------------------------------
 var wanted = new List<Curve>();
+// Every edge of the outline and the holes it has, each the way its loop runs; the
+// sketch line it is; what it becomes, or null when it goes; and whether it is the
+// very same edge, which is not touched.
+var oldEdges = new List<double[]>();
+var lines = new List<CurveElement>();
+var becomes = new List<double[]>();
+var untouched = new List<bool>();
 var going = new List<ElementId>();
+var drawnNew = new List<double[]>();
+var measured = new Dictionary<ElementId, List<int[]>>();
+var unread = new List<ElementId>();
 var expected = new List<Curve>();
 var oldLines = new List<Curve>();
 var hanging = new Dictionary<ElementId, XYZ>();
@@ -390,20 +506,29 @@ var dependants = new Dictionary<ElementId, string>();
 var notes = new HashSet<ElementId>();
 var keptHoles = 0;
 Func<Element, string> nameOf = e => (e.Category == null ? "element" : e.Category.Name) + " \"" + e.Name + "\" (id " + e.Id + ")";
+var z = refused == "" ? sketch.SketchPlane.GetPlane().Origin.Z : 0;
+Func<double, double, XYZ> at = (x, y) => new XYZ(x / MillimetresPerFoot, y / MillimetresPerFoot, z);
+// Arc.Create takes the point it passes through LAST.
+Func<double[], Curve> drawnAs = e => e[0] == 0 ? (Curve)Line.CreateBound(at(e[1], e[2]), at(e[3], e[4]))
+                                               : Arc.Create(at(e[1], e[2]), at(e[5], e[6]), at(e[3], e[4]));
+Func<Curve, double[]> edgeOf = c =>
+{
+    if (!c.IsBound) { var middle = c is Arc ? flat(((Arc)c).Center) : new[] { 0.0, 0.0 }; return new[] { 3, middle[0], middle[1], middle[0], middle[1] }; }
+    var a = flat(c.GetEndPoint(0));
+    var b = flat(c.GetEndPoint(1));
+    if (!(c is Arc)) return new[] { c is Line ? 0 : 2, a[0], a[1], b[0], b[1] };
+    var through = flat(c.Evaluate(0.5, true));
+    return new[] { 1, a[0], a[1], through[0], through[1], b[0], b[1] };
+};
 if (refused == "")
 {
-    var z = sketch.SketchPlane.GetPlane().Origin.Z;
-    Func<double, double, XYZ> at = (x, y) => new XYZ(x / MillimetresPerFoot, y / MillimetresPerFoot, z);
-    foreach (var e in new[] { outer }.Concat(inner).SelectMany(l => l))
-        wanted.Add(e[0] == 0 ? (Curve)Line.CreateBound(at(e[1], e[2]), at(e[3], e[4]))
-                             : Arc.Create(at(e[1], e[2]), at(e[5], e[6]), at(e[3], e[4])));
-    // Arc.Create takes the point it passes through LAST.
+    wanted.AddRange(new[] { outer }.Concat(inner).SelectMany(l => l).Select(drawnAs));
     expected.AddRange(wanted);
 
     var loops = new List<List<Curve>>();
     foreach (CurveArray loop in sketch.Profile) loops.Add(curvesOf(loop));
     oldLines.AddRange(loops.SelectMany(l => l));
-    loops =loops.OrderByDescending(l => areaOf(drawnCorners(l))).ToList();
+    loops = loops.OrderByDescending(l => areaOf(drawnCorners(l))).ToList();
     var oldOuter = loops.Count == 0 ? new List<double[]>() : drawnCorners(loops[0]);
     if (loops.Count == 0) refused = label + "'s sketch holds no closed outline";
     else if (loops.Skip(1).Any(l => !isInside(drawnCorners(l)[0], oldOuter)))
@@ -423,11 +548,20 @@ if (refused == "")
     {
         var replaced = keepHoles ? loops[0] : loops.SelectMany(l => l).ToList();
         var own = sketch.GetAllElements().Select(id => doc.GetElement(id)).OfType<CurveElement>().ToList();
-        foreach (var curve in replaced)
+        foreach (var loop in loops)
         {
-            var drawn = own.FirstOrDefault(c => sameCurve(c.GeometryCurve, curve) && !going.Contains(c.Id));
-            if (drawn == null) { refused = "One line of " + label + "'s outline could not be found in its sketch, so it was not touched"; break; }
-            going.Add(drawn.Id);
+            var raw = loop.Select(edgeOf).ToList();
+            var against = againstOf(raw);
+            for (var i = 0; i < raw.Count; i++)
+            {
+                var drawn = own.FirstOrDefault(c => sameCurve(c.GeometryCurve, loop[i]) && !lines.Contains(c));
+                if (drawn == null && refused == "" && (!keepHoles || ReferenceEquals(loop, loops[0])))
+                    refused = "One line of " + label + "'s outline could not be found in its sketch, so it was not touched";
+                lines.Add(drawn);
+                oldEdges.Add(against[i] ? turnedRound(raw[i]) : raw[i]);
+                becomes.Add(keepHoles && !ReferenceEquals(loop, loops[0]) ? oldEdges[oldEdges.Count - 1] : null);
+                untouched.Add(becomes[becomes.Count - 1] != null);
+            }
         }
         if (refused == "" && replaced.Count == wanted.Count && wanted.All(w => replaced.Any(r => sameCurve(r, w))))
         {
@@ -471,6 +605,180 @@ if (refused == "")
             if (one is Dimension || one.OwnerViewId != ElementId.InvalidElementId) notes.Add(id);
             else if (one.Category.CategoryType == CategoryType.Model) dependants[id] = nameOf(one);
         }
+
+        // VERSION 4 (row 5b-2576): WHAT MEASURES TO WHICH EDGE. Version 3 deleted every
+        // old line; a dimension on one of them then made Revit ask in a box nobody can
+        // answer, and the whole job was put back (Revit 2024). GetDependentElements gives
+        // what goes when the floor goes, which is not promised to be what measures to it,
+        // so every dimension is asked for its own references.
+        Func<double[], int[]> edgeAt = p =>
+        {
+            var found = -1;
+            var nearestYet = 1.0;
+            for (var i = 0; i < oldEdges.Count; i++)
+            {
+                var e = oldEdges[i];
+                var circle = e[0] == 1 ? circleOf(e) : null;
+                var off = circle != null ? Math.Abs(apart(circle[0], circle[1], p[0], p[1]) - circle[2]) : nearest(startOf(e), endOf(e), p, p);
+                if (off < nearestYet) { nearestYet = off; found = i; }
+            }
+            return found < 0 ? new int[0] : new[] { found };
+        };
+        Func<double[], int[]> cornerAt = p => Enumerable.Range(0, oldEdges.Count)
+            .Where(i => gap(startOf(oldEdges[i]), p) < 1 || gap(endOf(oldEdges[i]), p) < 1).ToArray();
+        // The edge a reference measures to; two for a corner; none for something else -
+        // a level face, an opening's edge, another element. Null when it could not be read.
+        Func<Reference, int[]> measuresTo = reference =>
+        {
+            var line = lines.FindIndex(l => l != null && l.Id == reference.ElementId);
+            if (line >= 0) return new[] { line };
+            if (reference.ElementId != host.Id) return new int[0];
+            var part = host.GetGeometryObjectFromReference(reference);
+            var point = part as Point;
+            if (point != null) return cornerAt(flat(point.Coord));
+            var edge = part as Edge;
+            if (edge != null)
+            {
+                var curve = edge.AsCurve();
+                if (curve is Line && gap(flat(curve.GetEndPoint(0)), flat(curve.GetEndPoint(1))) < 1) return cornerAt(flat(curve.GetEndPoint(0)));
+                return edgeAt(flat(curve.Evaluate(0.5, true)));
+            }
+            var face = part as Face;
+            if (face == null) return null;
+            if (face is PlanarFace && Math.Abs(((PlanarFace)face).FaceNormal.Z) > 0.99999) return new int[0];
+            var box = face.GetBoundingBox();
+            return edgeAt(flat(face.Evaluate((box.Min + box.Max) * 0.5)));
+        };
+        var constraints = new ElementId(BuiltInCategory.OST_Constraints);
+        var held = new bool[oldEdges.Count];
+        var stuck = new bool[oldEdges.Count];
+        foreach (Dimension dimension in new FilteredElementCollector(doc).OfClass(typeof(Dimension)))
+        {
+            if (dimension.Category != null && (dimension.Category.Id == automatic || dimension.Category.Name == "Automatic Sketch Dimensions")) continue;
+            var ends = new List<int[]>();
+            var wholly = true;
+            var onHost = notes.Contains(dimension.Id);
+            try
+            {
+                foreach (Reference reference in dimension.References)
+                {
+                    onHost |= reference.ElementId == host.Id;
+                    var end = measuresTo(reference);
+                    wholly &= end != null;
+                    ends.Add(end ?? new int[0]);
+                }
+            }
+            catch (Exception) { wholly = false; }
+            var constraint = dimension.Category != null && dimension.Category.Id == constraints;
+            foreach (var i in ends.SelectMany(e => e)) { if (constraint) stuck[i] = true; else held[i] = true; }
+            if (constraint) continue;
+            if (ends.Any(e => e.Length > 0)) { measured[dimension.Id] = ends; notes.Add(dimension.Id); }
+            if (!wholly && onHost) unread.Add(dimension.Id);
+        }
+
+        // WHICH OLD EDGE BECOMES WHICH NEW ONE, loop by loop: the outline, then each new
+        // hole with the old hole that suits it best.
+        var newLoops = new[] { outer }.Concat(inner).ToList();
+        var left = new List<int>();
+        for (var i = 1; i < (keepHoles ? 1 : loops.Count); i++) left.Add(i);
+        var toDo = Enumerable.Range(1, newLoops.Count - 1).ToList();
+        Func<int, int, double[], int[]> matchLoops = (o, w, score) =>
+        {
+            var from = loops.Take(o).Sum(l => l.Count);
+            return matchEdges(oldEdges.GetRange(from, loops[o].Count), newLoops[w], held.Skip(from).Take(loops[o].Count).ToArray(),
+                stuck.Skip(from).Take(loops[o].Count).ToArray(), score);
+        };
+        Action<int, int> takeLoop = (o, w) =>
+        {
+            var from = o < 0 ? 0 : loops.Take(o).Sum(l => l.Count);
+            var match = o < 0 ? new int[newLoops[w].Count] : matchLoops(o, w, new double[2]);
+            var now = newLoops[w].Select(e => (double[])e.Clone()).ToList();
+            Func<int, int> old = k => from + Math.Abs(match[k]) - 1;
+            Func<int, bool> asWas = k => match[k] != 0 && sameEdge(oldEdges[old(k)], match[k] > 0 ? now[k] : turnedRound(now[k]));
+            var same = Enumerable.Range(0, now.Count).Select(asWas).ToList();
+            // What is drawn beside an edge that stays starts on that edge's own end.
+            for (var k = 0; k < now.Count; k++) if (same[k]) now[k] = match[k] > 0 ? oldEdges[old(k)] : turnedRound(oldEdges[old(k)]);
+            for (var k = 0; k < now.Count; k++)
+            {
+                if (same[k]) continue;
+                var before = (k + now.Count - 1) % now.Count;
+                var next = (k + 1) % now.Count;
+                if (same[before]) { now[k][1] = endOf(now[before])[0]; now[k][2] = endOf(now[before])[1]; }
+                if (same[next]) { now[k][now[k].Length - 2] = now[next][1]; now[k][now[k].Length - 1] = now[next][2]; }
+            }
+            for (var k = 0; k < now.Count; k++)
+            {
+                if (match[k] == 0) { drawnNew.Add(now[k]); continue; }
+                becomes[old(k)] = match[k] > 0 ? now[k] : turnedRound(now[k]);
+                untouched[old(k)] = same[k];
+            }
+        };
+        takeLoop(0, 0);
+        while (toDo.Count > 0)
+        {
+            var o = -1;
+            var w = toDo[0];
+            var bestScore = new[] { -1.0, 0.0 };
+            foreach (var one in left)
+                foreach (var other in toDo)
+                {
+                    var score = new double[2];
+                    matchLoops(one, other, score);
+                    if (score[0] > bestScore[0] || (score[0] == bestScore[0] && score[1] < bestScore[1])) { bestScore = score; o = one; w = other; }
+                }
+            takeLoop(o, w);
+            left.Remove(o);
+            toDo.Remove(w);
+        }
+        for (var i = 0; i < oldEdges.Count; i++) if (becomes[i] == null) going.Add(lines[i].Id);
+
+        // A DIMENSION THAT WOULD NOT SURVIVE IT IS SAID NOW, never met as Revit's box.
+        var breaks = new List<ElementId>();
+        var locked = new List<ElementId>();
+        // How far an edge moves sideways; a corner has no one answer.
+        Func<int[], double> aside = e =>
+        {
+            if (e.Length != 1) return 0;
+            var was = oldEdges[e[0]];
+            var now = becomes[e[0]];
+            if (was[0] != 0) return 0;
+            var run = gap(startOf(was), endOf(was));
+            var x = (was[3] - was[1]) / run;
+            var y = (was[4] - was[2]) / run;
+            // Opposite edges run opposite ways round the loop, and are measured one way.
+            var sign = x > 0.0001 || (Math.Abs(x) <= 0.0001 && y > 0) ? 1 : -1;
+            return sign * (x * (now[2] - was[2]) - y * (now[1] - was[1]));
+        };
+        Func<int[], double> cornerOpens = e =>
+        {
+            // The two edges of a corner still have to meet, each with the end it met with.
+            var p = gap(endOf(oldEdges[e[0]]), startOf(oldEdges[e[1]])) < 1 || gap(endOf(oldEdges[e[0]]), endOf(oldEdges[e[1]])) < 1
+                ? endOf(becomes[e[0]]) : startOf(becomes[e[0]]);
+            return Math.Min(gap(p, startOf(becomes[e[1]])), gap(p, endOf(becomes[e[1]])));
+        };
+        foreach (var pair in measured)
+        {
+            var dimension = (Dimension)doc.GetElement(pair.Key);
+            var isAngle = false;
+            var isLocked = false;
+            try { isAngle = dimension.DimensionShape == DimensionShape.Angular; } catch (Exception) { }
+            try { isLocked = dimension.IsLocked; } catch (Exception) { }
+            if (pair.Value.Any(e => e.Any(i => becomes[i] == null))
+                || (!isAngle && pair.Value.Any(e => e.Length == 1 && !untouched[e[0]] && !sameDirection(oldEdges[e[0]], becomes[e[0]])))
+                || pair.Value.Any(e => e.Length == 2 && cornerOpens(e) > 0.1)) breaks.Add(pair.Key);
+            else if (isLocked && pair.Value.Select(aside).Max() - pair.Value.Select(aside).Min() > 0.1) locked.Add(pair.Key);
+        }
+        Func<List<ElementId>, string> ids = all => string.Join(", ", all.Take(20)) + (all.Count > 20 ? " and " + (all.Count - 20) + " more" : "");
+        if (refused == "" && breaks.Count > 0)
+            refused = label + ": " + breaks.Count + " dimension(s) measure to an edge or a corner this outline takes away, turns or draws anew: id " + ids(breaks)
+                + ". Revit asks about that in a box no one can answer here, and puts everything back. Delete them first and dimension it again after, or "
+                + "give an outline with the same number of edges, where those edges keep their direction";
+        else if (refused == "" && locked.Count > 0)
+            refused = label + ": " + locked.Count + " LOCKED dimension(s) hold edges this outline moves apart: id " + ids(locked) + ". Unlock them first";
+        else if (refused == "" && unread.Count > 0
+            && Enumerable.Range(0, oldEdges.Count).Any(i => becomes[i] == null || (!untouched[i] && !sameDirection(oldEdges[i], becomes[i]))))
+            refused = label + ": what " + unread.Count + " dimension(s) on it measure to could not be read, and this outline takes away or turns "
+                + "some of its edges: id " + ids(unread) + ". Open the view they are in and ask again, or delete them first";
     }
 }
 
@@ -498,6 +806,9 @@ if (refused == "" && report == "")
     var sketchId = sketch.Id;
     var hostId = host.Id;
 
+    var redrawn = new HashSet<int>();
+    var moveSaid = "";
+    Func<int, CurveElement> lineOf = i => (CurveElement)doc.GetElement(lines[i].Id);
     string failed = null;
     using (var scope = new SketchEditScope(doc, "Heron: change the outline"))
     {
@@ -517,8 +828,42 @@ if (refused == "" && report == "")
                     try
                     {
                         var editing = (Sketch)doc.GetElement(sketchId);
-                        doc.Delete(going);
-                        foreach (var curve in wanted) doc.Create.NewModelCurve(curve, editing.SketchPlane);
+                        if (going.Count > 0) doc.Delete(going);
+                        // An edge that has a new place keeps its own line, MOVED there: a
+                        // dimension on it stays (Revit 2024). Out at an angle first, then in:
+                        // Revit says nothing and does nothing when a line is given a new curve
+                        // along the way it already runs. Each keeps its own direction.
+                        Action<int> put = i =>
+                        {
+                            var own = lineOf(i);
+                            var e = gap(startOf(edgeOf(own.GeometryCurve)), startOf(oldEdges[i])) > gap(endOf(edgeOf(own.GeometryCurve)), startOf(oldEdges[i]))
+                                ? turnedRound(becomes[i]) : becomes[i];
+                            var run = gap(startOf(e), endOf(e));
+                            own.SetGeometryCurve(Line.CreateBound(at(e[1] - (e[4] - e[2]) / run * 150, e[2] + (e[3] - e[1]) / run * 150), at(e[3], e[4])), true);
+                            own.SetGeometryCurve(drawnAs(e), true);
+                        };
+                        Func<int, bool> stands = i =>
+                        {
+                            var now = edgeOf(lineOf(i).GeometryCurve);
+                            return sameEdge(now, becomes[i]) || sameEdge(turnedRound(now), becomes[i]);
+                        };
+                        var kept = Enumerable.Range(0, oldEdges.Count).Where(i => becomes[i] != null && lines[i] != null && oldEdges[i][0] < 2).ToList();
+                        foreach (var i in kept.Where(i => !untouched[i]))
+                            try { put(i); } catch (Exception notMoved) { moveSaid = notMoved.Message; }
+                        // Moving one line can pull on the next one: what is off is put again once.
+                        foreach (var i in kept.Where(i => oldEdges[i][0] == 0 && !stands(i)).ToList())
+                            try { put(i); } catch (Exception notMoved) { moveSaid = notMoved.Message; }
+                        foreach (var i in kept.Where(i => !stands(i)).ToList())
+                        {
+                            // Still off: drawn new, as every edge was before - unless a dimension holds it.
+                            if (measured.Any(pair => pair.Value.Any(e => e.Contains(i))))
+                                throw new InvalidOperationException("an edge a dimension measures to would not move to its new place"
+                                    + (moveSaid == "" ? "" : " (" + moveSaid + ")") + ". Delete the dimension first");
+                            doc.Delete(lines[i].Id);
+                            drawnNew.Add(becomes[i]);
+                            redrawn.Add(i);
+                        }
+                        foreach (var e in drawnNew) doc.Create.NewModelCurve(drawnAs(e), editing.SketchPlane);
                     }
                     catch (Exception notDrawn)
                     {
@@ -590,7 +935,7 @@ if (refused == "" && report == "")
                 unplaced == 0 ? "" : ", and the place of " + unplaced + " of them has no point to read, so whether those moved was not checked");
             findings.Add(report);
             if (lost.Count > 0)
-                findings.Add(lost.Count + " dimension(s) or tag(s) that measured to its old lines went with them: id " + string.Join(", ", lost.Take(20)));
+                findings.Add(lost.Count + " dimension(s), constraint(s) or tag(s) on its old lines went with them: id " + string.Join(", ", lost.Take(20)));
             var spanNow = spanOf(after);
             if (spanBefore.HasValue && !spanNow.HasValue)
                 findings.Add("ITS SPAN DIRECTION could not be read again. It was " + spanBefore.Value.ToString("0.0", invariant) + " degrees - check it");
@@ -598,7 +943,22 @@ if (refused == "" && report == "")
             else if (spanBefore.HasValue && Math.Abs(Math.IEEERemainder(spanNow.Value - spanBefore.Value, 360)) > 0.1)
                 findings.Add("ITS SPAN DIRECTION CHANGED, from " + spanBefore.Value.ToString("0.0", invariant) + " to "
                     + spanNow.Value.ToString("0.0", invariant) + " degrees. Set it again if the slab has to span as before");
-            findings.Add("The new edges are plain lines. Where an old edge followed a wall (Pick Walls) the new one does not: move that wall and the edge stays");
+            // Said of the edges it is true of, and of no other.
+            var leftAlone = Enumerable.Range(0, oldEdges.Count).Count(i => untouched[i] && !redrawn.Contains(i));
+            var movedNow = Enumerable.Range(0, oldEdges.Count).Count(i => becomes[i] != null && !untouched[i] && !redrawn.Contains(i));
+            findings.Add(string.Format("Of its edges, holes and all: {0} not touched, {1} moved and still the same line(s), {2} drawn new, and {3} old line(s) taken out",
+                leftAlone, movedNow, drawnNew.Count, going.Count + redrawn.Count));
+            if (drawnNew.Count > 0)
+                findings.Add("The " + drawnNew.Count + " edge(s) drawn new are plain lines. Where an old edge there followed a wall (Pick Walls) the new one does not: "
+                    + "move that wall and the edge stays");
+            if (movedNow > 0)
+                findings.Add("Whether a MOVED edge that followed a wall (Pick Walls) still follows it was not read. Check it if this one was drawn that way");
+            var stillThere = measured.Keys.Where(id => !lost.Contains(id)).ToList();
+            if (stillThere.Count > 0)
+                findings.Add(stillThere.Count + " dimension(s) that measure to its edges are still there: id " + string.Join(", ", stillThere.Take(20)));
+            var unsure = unread.Where(id => !lost.Contains(id)).ToList();
+            if (unsure.Count > 0)
+                findings.Add("What " + unsure.Count + " dimension(s) on it measure to could not be read - check them: id " + string.Join(", ", unsure.Take(20)));
         }
     }
 }
