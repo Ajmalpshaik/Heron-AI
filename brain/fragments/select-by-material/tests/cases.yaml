@@ -1,12 +1,12 @@
 positive:
-  # VERSION 7 (2026-12-28, row 5b-2906). NOT RUN (Group VO).
+  # VERSION 7 (2026-12-28, row 5b-2906). RAN on Revit 2024 (Group VO).
   - given: >
       version 7 - the same project, asked with the id of ONE of the two in place of
       the name; and once more with a number that is the id of no material
     expect: >
       the elements of that one alone, the finding naming it and "id N alone"; and
-      for the other, "No material is called 'N', nor has it as its id" and nothing
-      selected
+      for the other, REFUSED, "No material is called 'N', nor has it as its id",
+      nothing selected and 20 names at most
 
   # VERSION 6 (2026-12-28, row 5b-2645). NOT RUN (Group UY).
   - given: >

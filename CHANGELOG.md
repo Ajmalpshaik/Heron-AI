@@ -21,6 +21,20 @@ DRAFT again until it is proved again; it still runs in a chat, saying DRAFT
 ([D-249](docs/decisions/D-249.md)). What was found and not repaired is in rows 5b-2328 to 5b-2352, each with
 its issue.
 
+### The ceiling under a valve, what a 3D view hides, and the level of a valve, 28 December 2026 (partly run on Revit 2024)
+
+Each tool named here is DRAFT and says so when it runs. The checks owed are [Group VO](docs/needs-checking/group-vo.md).
+
+- **Check Valve Accessibility** looks for the ceiling below the valve. It looked above, so a valve over a ceiling was missed (row 5b-2900).
+  A valve with no level is measured from the nearest one at or below it, and that is said (row 5b-2901).
+- **Check Ceiling Coordination** needs no 3D view, and says when a device stands above its ceiling. A diffuser in its ceiling could
+  read as having none (row 5b-2902).
+- **Check Surface Fit** picks a 3D view that shows what stands under the units, and says NOT SURE when none does (row 5b-2903).
+- **Place Family On Face** places nothing behind a ceiling, floor, roof or wall that the view hides, and names it. A family for a ceiling went
+  onto the roof. **Probe Around Elements** says that meeting nothing is no proof (row 5b-2904).
+- **Place Accessory On Run** gives the valve or damper the level of its run, at the same height, and says which (row 5b-2905).
+- **Select By Material** takes the id of one material, and refuses a name that is not there with the nearest names (row 5b-2906).
+
 ### What uses a value is worked out again, and a refusal says what is known, 28 December 2026 (partly run on Revit 2024)
 
 The checks owed are [Group VM](docs/needs-checking/group-vm.md).

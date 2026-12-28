@@ -29,7 +29,8 @@ capability: CHECK_VALVE_ACCESSIBILITY
 # Now it is straight DOWN: a ceiling met before any floor or roof, read off the
 # elements themselves, so no 3D view is borrowed and none can hide one. A valve
 # with no level of its own is measured from the nearest level at or below it,
-# and the line says so. Not tested in Revit.
+# and the line says so. Run on Revit 2024 on 2026-12-28 (Group VO); links, 126
+# valves in one call and Revit 2020 are owed.
 version: 5
 source: OFFICIAL
 risk: READ

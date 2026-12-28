@@ -14,8 +14,9 @@ capability: CHECK_CEILING_COORDINATION
 # THAT view shows: a diffuser exactly in a 2700 ceiling read "NO CEILING above
 # it" because the view was a perspective one; eleven other views met it. The
 # ceilings are now read themselves, on the vertical line through the device, and
-# one standing OVER its ceiling is said to be above it, not to have none. Not
-# tested in Revit.
+# one standing OVER its ceiling is said to be above it, not to have none. Run on
+# Revit 2024 on 2026-12-28 (Group VO); a ceiling only in a link and Revit 2020 are
+# owed.
 version: 3
 source: OFFICIAL
 risk: READ

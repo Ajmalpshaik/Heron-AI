@@ -46,7 +46,8 @@ capability: PROBE_AROUND_ELEMENTS
 # points are unchanged. Found reading the code, NOT RUN in Revit; the proof
 # below is version 3's - 3 of its 10 ducts came back `nothingHit`.
 # VERSION 5 (2026-12-28, row 5b-2904): one line more. When an element met nothing
-# the findings name the view and say it is NOT proof that nothing is there.
+# the findings name the view and say it is NOT proof that nothing is there. Run on
+# Revit 2024 on 2026-12-28 (Group VO).
 version: 5
 source: OFFICIAL
 risk: READ

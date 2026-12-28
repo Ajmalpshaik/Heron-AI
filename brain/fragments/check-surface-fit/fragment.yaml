@@ -34,7 +34,8 @@ capability: CHECK_SURFACE_FIT
 # section box or a crop first; a crop that leaves an element out shows it nothing,
 # though Revit lists what is outside it as in the view (seen on Revit 2024). When
 # none shows them all, the summary names the view and what it does not show, and a
-# unit that met nothing reads NOT SURE.
+# unit that met nothing reads NOT SURE. The cropped view was run on Revit 2024 on
+# 2026-12-28 (Group VO); floors hidden in every view and Revit 2020 are owed.
 version: 5
 source: OFFICIAL
 risk: READ

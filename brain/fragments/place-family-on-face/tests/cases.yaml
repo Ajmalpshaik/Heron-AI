@@ -27,7 +27,7 @@ negative:
       face overload throws from inside Revit for this, and the message says
       nothing a modeller can act on
 
-  # VERSION 3 (2026-12-28, row 5b-2904). NOT RUN - Group VO.
+  # VERSION 3 (2026-12-28, row 5b-2904). RAN on Revit 2024 - Group VO.
   - given: 'points under a ceiling with a roof over it, ray up, a 3D view with ceilings hidden (version 3)'
     expect: >
       REFUSED, nothing placed on the roof: each point names the ceiling with its id

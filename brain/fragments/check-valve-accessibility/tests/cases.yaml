@@ -38,7 +38,7 @@ positive:
       in `linkedMatches` reads "CEILING: N mm below it ... NEEDS AN ACCESS
       PANEL" and names the linked ceiling - checked with one in a section
 
-  # VERSION 5 (2026-12-28, rows 5b-2900 and 5b-2901). NOT RUN - Group VO.
+  # VERSION 5 (2026-12-28, rows 5b-2900 and 5b-2901). RAN on Revit 2024 - Group VO.
   - given: VERSION 5 - a valve at 3000 over a ceiling at 2700, no floor between
     expect: >
       "CEILING: 300 mm below it" with the ceiling's type and id and NEEDS AN
@@ -49,7 +49,8 @@ positive:
     expect: HEIGHT 3000 mm above the level at 0, and that it is the nearest level at or below it
 
 negative:
-  # VERSION 5 (2026-12-28, row 5b-2900). NOT RUN - Group VO.
+  # VERSION 5 (2026-12-28, row 5b-2900). The first RAN on Revit 2024 - Group VO; the
+  # second is NOT RUN.
   - given: >
       VERSION 5 - a valve in the open room, a 2700 ceiling above it; and a valve
       on the storey above, the slab between it and that ceiling

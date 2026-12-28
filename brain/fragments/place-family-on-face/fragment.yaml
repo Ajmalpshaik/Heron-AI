@@ -16,7 +16,8 @@ capability: PLACE_FAMILY_ON_FACE
 # findings say so with the counts. And a face found BEHIND a ceiling, floor, roof
 # or wall the view hides is not placed on: with ceilings hidden, a family for a
 # 2700 ceiling was hosted on the roof (Revit 2024). The hidden one is named in
-# `refused`, and so is a family that is not face-based.
+# `refused`, and so is a family that is not face-based. Run on Revit 2024 on
+# 2026-12-28 (Group VO); one hidden in a link and Revit 2020 are owed.
 version: 3
 source: OFFICIAL
 risk: MODIFY

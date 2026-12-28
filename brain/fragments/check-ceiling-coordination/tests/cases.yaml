@@ -5,7 +5,7 @@ positive:
       is the only place a person can see it and the whole point is that plan
       cannot
 
-  # VERSION 3 (2026-12-28, row 5b-2902). NOT RUN - Group VO.
+  # VERSION 3 (2026-12-28, row 5b-2902). RAN on Revit 2024 - Group VO.
   - given: >
       VERSION 3 - four diffusers, tolerance 25, one ceiling at 2700: at 2700,
       2400 and 3000 under and over it, and one 9 m to the side of it; the first 3D

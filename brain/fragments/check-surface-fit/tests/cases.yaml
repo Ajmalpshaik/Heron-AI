@@ -66,7 +66,8 @@ negative:
       "NOTHING within reach in that direction" and the unit in unsafeToMove,
       never clean
 
-  # VERSION 5 (2026-12-28, row 5b-2903). NOT RUN - Group VO.
+  # VERSION 5 (2026-12-28, row 5b-2903) - Group VO. The cropped view RAN on Revit
+  # 2024; floors hidden in every view is NOT RUN.
   - given: >
       VERSION 5 - units on a slab, the first 3D view of the model a perspective
       one and the second with floors hidden, a later one showing everything
