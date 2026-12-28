@@ -1,5 +1,5 @@
-// NOT STANDALONE. Assumes `doc`, `editScopeFailures` and `elements` (the two
-// stair runs selected); leaves `landings`, `stairs`, `risersBefore`,
+// NOT STANDALONE. Assumes `doc`, `editScopeFailures` and `elements` (the stair, or
+// the two stair runs, selected); leaves `landings`, `stairs`, `risersBefore`,
 // `risersAfter` and `findings`.
 //
 // ===========================================================================
@@ -13,14 +13,16 @@
 // undo, and a preview still rolls it back. The one transaction opened here
 // takes `editScopeFailures`, so what Revit says reaches the verdict.
 //
-// WHAT IT DOES: the two runs handed in - both of ONE stair by component - get
+// WHAT IT DOES: the two runs handed in - both of ONE stair by component, or the two of
+// the stair handed in that have no landing between them - get
 // the landing Revit's own "Landing > Pick Two Runs" makes between them
 // (StairsLanding.CreateAutomaticLanding), of the landing type the stair type
 // names. The stair is opened for editing with StairsEditScope.Start(stairsId),
 // the landing made, and the landings counted before and after: a call that
 // added none cancels the edit and says so.
 //
-// REFUSED, NOTHING CHANGED: anything but exactly two stair runs; two runs of
+// REFUSED, NOTHING CHANGED: anything but one stair or exactly two stair runs; a stair
+// with no such pair, or with more than one; two runs of
 // different stairs; and two runs Revit answers it cannot join with a landing
 // (StairsLanding.CanCreateAutomaticLanding) - asked BEFORE the stair is opened.
 // Revit's reasons are not given by that call; the answer says what to look at.
@@ -59,9 +61,34 @@ string refused = null;
 var given = (elements ?? new List<Element>()).Where(e => e != null).ToList();
 var runs = given.OfType<StairsRun>().ToList();
 
-if (given.Count != 2 || runs.Count != 2)
-    refused = string.Format("Select the two stair runs to join - {0} element(s) were given, {1} of them "
-        + "stair runs. In Revit, Tab onto a run inside the stair to select it", given.Count, runs.Count);
+// THE STAIR ITSELF (version 2, row 5b-3154): one stair handed in, its own runs are
+// read, and the pair with no landing between them is found by asking Revit of each
+// two that follow one another upward. More than one such pair is never chosen between.
+var whole = given.Count == 1 ? given[0] as Stairs : null;
+if (whole != null)
+{
+    var itsRuns = whole.GetStairsRuns().Select(id => doc.GetElement(id)).OfType<StairsRun>().OrderBy(r => r.BaseElevation).ToList();
+    var open = new List<StairsRun[]>();
+    for (var i = 0; i + 1 < itsRuns.Count; i++)
+        if (StairsLanding.CanCreateAutomaticLanding(doc, itsRuns[i].Id, itsRuns[i + 1].Id)) open.Add(new[] { itsRuns[i], itsRuns[i + 1] });
+    Func<StairsRun, string> at = r => string.Format("run {0} ({1} to {2} mm above the stair's base)", r.Id, mm(r.BaseElevation), mm(r.TopElevation));
+    if (open.Count == 1) runs = open[0].ToList();
+    else if (itsRuns.Count < 2)
+        refused = string.Format("Stair {0} has {1} run(s), and a landing joins two", whole.Id, itsRuns.Count);
+    else if (open.Count == 0)
+        refused = string.Format("Revit answers that it cannot put a landing between any two runs of stair {0} that follow one "
+            + "another: {1}. It has {2} landing(s) now. Look at whether they already meet at a landing, and whether each run "
+            + "starts at the height the one below it ends", whole.Id, string.Join(", ", itsRuns.Select(at)), whole.GetStairsLandings().Count);
+    else
+        refused = string.Format("Stair {0} has {1} places for a landing: {2}. Select the two runs of one of them instead of the stair",
+            whole.Id, open.Count, string.Join("; ", open.Select(p => at(p[0]) + " and " + at(p[1]))));
+}
+
+if (refused != null) { }
+else if (whole == null && (given.Count != 2 || runs.Count != 2))
+    refused = string.Format("Select the stair, or the two stair runs to join - {0} element(s) were given, {1} of them "
+        + "stair runs. In Revit, Tab onto a run inside the stair to select it{2}", given.Count, runs.Count,
+        given.Any(e => e is MultistoryStairs) ? ". A multistory stair is not one stair: select the runs of the storey meant" : "");
 else if (runs[0].GetStairs().Id != runs[1].GetStairs().Id)
     refused = "The two runs belong to different stairs, and a landing joins two runs of ONE stair";
 

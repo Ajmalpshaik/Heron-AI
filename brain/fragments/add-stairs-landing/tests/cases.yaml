@@ -12,7 +12,15 @@ positive:
       its depth, thickness and height above the stair's base given in mm; the
       stair's risers before and after named; the plan shows the landing back
 
+  # Row 5b-3154, added 2026-12-28 for VERSION 2. NOT RUN IN REVIT.
+  - given: the stair whose landing was deleted, selected whole
+    expect: the same landing as with its two runs selected, between the same two runs
+
 negative:
+  - given: the L stair that already has its landing, selected whole
+    expect: >
+      REFUSED - Revit cannot put a landing between any two of its runs - with each
+      run's id and heights and its landing count; nothing changed
   - given: >
       the two runs of the L stair that ALREADY has its landing, selected
     expect: >

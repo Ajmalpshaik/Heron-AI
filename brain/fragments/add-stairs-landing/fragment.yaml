@@ -9,7 +9,12 @@ semantic-identity: "add a landing between two runs of a stair that is already in
 kind: action
 domain: revit.elements
 capability: ADD_STAIRS_LANDING
-version: 1
+# VERSION 2 (2026-12-28, row 5b-3154) - THE STAIR ITSELF WILL DO. Version 1 wanted
+# the two runs, which only Tab selects inside a stair. Handed one stair, version 2
+# asks Revit of its runs, two by two upward, which it can join with a landing: one
+# such pair is joined; none, or more than one, is refused with the runs named. Two
+# runs handed in go as before. NOT RUN IN REVIT.
+version: 2
 source: OFFICIAL
 risk: MODIFY
 
@@ -25,7 +30,8 @@ risk: MODIFY
 purpose: >
   Adds a landing between two runs of a stair by component already in the
   model - Revit's own landing between two picked runs, of the landing type the
-  stair type names. The two runs must be of one stair; a pair Revit says it
+  stair type names. Given the stair, it finds the two runs with no landing
+  between them. Two runs given must be of one stair; a pair Revit says it
   cannot join is refused before the stair is opened, and nothing changes. The
   new landing's depth, thickness and height are read back in mm, with the
   stair's riser count before and after.
@@ -38,7 +44,7 @@ contract:
       type: IFailuresPreprocessor
       source: ambient
     - name: elements
-      # The two stair runs, selected - Tab onto a run inside the stair.
+      # The stair, selected; or its two runs - Tab onto a run inside the stair.
       type: IList<Element>
   provides:
     - name: refused
@@ -84,3 +90,4 @@ compatibility-note: >
 #   "make the stair"                                  -> CREATE_STAIRS
 utterances:
   - add a landing between these two runs
+  - add the missing landing to this stair
