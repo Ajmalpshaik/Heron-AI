@@ -20,7 +20,16 @@ positive:
       not used for this case; flipped false afterwards reads unflipped and the
       finding says so
 
+  # Version 2, 2026-12-21; written down 2026-12-28 (Group TX, TX1).
+  - given: >
+      VERSION 2 - sweeps = the NUMBER Revit's Select by ID shows for the sweep,
+      with the first case's profile
+    expect: changed 1, the same sweep and the same answer as by its long unique id
+
 negative:
+  - given: VERSION 2 - sweeps = "999999999", a number nothing in the family has
+    expect: refused, saying 999999999 is not the id of a sweep in this family; nothing changed
+
   - given: >
       profile "Not Loaded : 1"
     expect: refused naming the profiles the family holds, nothing changed

@@ -35,7 +35,16 @@ positive:
       the line on the family category's own projection style, read back by
       its line style
 
+  # Version 3, 2026-12-21; written down 2026-12-28 (Group TX, TX1).
+  - given: VERSION 3 - forms = the NUMBER Revit's Select by ID shows for the form, subcategory "Casing"
+    expect: the same form put on "Casing" as by its long unique id, read back the same way
+
 negative:
+  - given: >
+      VERSION 3 - forms = "999999999", a number nothing in the family has, and
+      a subcategory the family does not have
+    expect: refused naming 999999999, nothing changed, and NO new subcategory in Object Styles
+
   - given: forms = the id of a reference plane rather than a form
     expect: refused as not a form, nothing changed and no subcategory made
 

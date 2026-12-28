@@ -23,6 +23,15 @@ positive:
       `elements` and `byKind` unchanged, and each link's
       openings per kind in `linkedMatches`
 
+  # Version 4, 2026-12-21; written down 2026-12-28. Run once on Revit 2024
+  # (Group TY, TY9): it passed.
+  - given: >
+      one opening each in a straight wall, a curved wall, a ceiling and a beam,
+      and a door in the straight wall
+    expect: >
+      4 found, each under its own kind in `byKind`. The curved wall, the
+      ceiling and the beam are three kinds version 3 never looked for
+
 negative:
   - given: a query for one opening category only
     expect: >
@@ -34,6 +43,10 @@ negative:
       it not returned. That hole belongs to the door family and is in none of
       these categories - correct, and worth knowing when somebody says "every
       hole"
+
+  # Version 4, written down 2026-12-28.
+  - given: a curved wall with a door in it and no opening
+    expect: 0 under the curved wall's kind - the door's hole is the door's there too
 
   - given: a model with no openings at all
     expect: >

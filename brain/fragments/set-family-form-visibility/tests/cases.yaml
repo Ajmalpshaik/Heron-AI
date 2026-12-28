@@ -31,7 +31,33 @@ positive:
       refused with what Revit read and nothing kept - this run is the
       measurement NEEDS-CHECKING Group NF asks for; whichever it is, record it
 
+  # Version 3, 2026-12-21; written down 2026-12-28 (Group TX, TX1 and TX6).
+  - given: VERSION 3 - forms = the NUMBER Revit's Select by ID shows for the form, detailLevels "fine"
+    expect: the same form changed as by its long unique id, read back at Fine only
+
+  - given: >
+      VERSION 3 - a symbolic line with "Show only if Instance is Cut" ticked by
+      hand and only Coarse on, detailLevels "fine", views left out
+    expect: >
+      only Fine is on, and "Show only if Instance is Cut" is still ticked in
+      Visibility Settings; if Revit moved that tick the call is refused and
+      nothing is kept
+
+  - given: >
+      VERSION 3 - a solid in a Door family with "When cut in Plan/RCP" unticked
+      by hand, detailLevels "fine", views "all"
+    expect: >
+      only Fine is on, and the tick is as it was - or a finding saying Revit
+      moved a tick this does not set, naming it
+
 negative:
+  - given: VERSION 3 - forms = "999999999", a number nothing in the family has
+    expect: refused naming 999999999, and nothing changed
+
+  - given: >
+      VERSION 3 - a solid in a Generic Model family, whose dialog has no cut
+      tick a modeller set, detailLevels "fine"
+    expect: Fine only, and no sentence about a tick
   - given: detailLevels "rough"
     expect: refused as not a detail level, and no form changed
 

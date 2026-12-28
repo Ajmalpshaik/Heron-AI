@@ -29,6 +29,20 @@ positive:
       Electrical Fixtures 1" in the finding, and nothing on a circuit among
       them; the panel counted apart and not selected
 
+  # Version 5, 2026-12-21; written down 2026-12-28 (Group TV, TV8). NOT RUN.
+  - given: >
+      kind "lighting", in a model with one power circuit holding two lights and
+      a socket, and a second power circuit holding a socket alone
+    expect: >
+      the two lights and the first socket, 3 in all; the finding saying Revit
+      has no lighting kind of circuit and that 1 of the selected is not a
+      lighting fixture; the second socket not among them
+
+  - given: kind "fire alarm", typed with its space, in a model with a fire alarm circuit
+    expect: >
+      that circuit's devices, the same answer as "FireAlarm" - a kind is
+      compared without its spaces and hyphens
+
 negative:
   - given: kind "Data" in a model whose only circuit is power
     expect: >
@@ -84,14 +98,22 @@ negative:
       while it is 0. By name: version 3's answer, and the sentence never there
       - it rides only on the on-no-circuit answer
 
+  # Version 3: with every device circuited, "none" must select nothing. Until
+  # 2026-12-28 this stood inside `second_route`'s running text, where no
+  # proving run reads it as a case (row 5b-2351).
+  - given: kind "none", in a model where every light and receptacle is on a circuit
+    expect: >
+      ZERO selected, and the finding saying 0 of N elements with an
+      electrical connector are on no circuit - never the circuited ones
+
+  # Version 5, 2026-12-21; written down 2026-12-28 (Group TV, TV8). NOT RUN.
+  - given: kind "lighting", in a model whose only power circuits carry sockets
+    expect: >
+      ZERO selected, and the finding saying no circuit matched - a socket
+      circuit is a power circuit and is never taken for a lighting one
+
 second_route: >
   Revit's own System Browser, Electrical view - it lists each circuit with its
   loads under its panel, which is the same structure this fragment reports as
   elements plus panels. Building a circuit to test against is a fair way to get
   a fixture where a model has none
-
-  # Version 3: with every device circuited, "none" must select nothing.
-  - given: kind "none", in a model where every light and receptacle is on a circuit
-    expect: >
-      ZERO selected, and the finding saying 0 of N elements with an
-      electrical connector are on no circuit - never the circuited ones
