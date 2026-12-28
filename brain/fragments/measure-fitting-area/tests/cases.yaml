@@ -25,6 +25,12 @@ positive:
       part type is a fact about the category, not a failure
 
 negative:
+  # VERSION 2 (2026-12-28, row 5b-2887). FAILS on version 1. NOT RUN.
+  - given: one elbow and the straight duct beside it
+    expect: >
+      the elbow's area as before; the duct in `notAFitting` and in no number, and
+      `findings` naming it. An area for the duct is the defect
+
   - given: a fitting whose connectors are OVAL
     expect: >
       nothing subtracted for those ends, and the id in `suspect` if that makes

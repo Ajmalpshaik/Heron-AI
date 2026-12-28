@@ -17,8 +17,7 @@
 // within `sizeTolerance` (MILLIMETRES, D-71; left out, 0); and an open spigot
 // is NOTHING PLUGGED IN, counted in `unconnectedSpigots`. `mismatched` names
 // each element with a domain or size mismatch, once. Its sentences are in
-// MILLIMETRES, as that card's were - they are read by a person; the fact lines
-// stay in feet.
+// MILLIMETRES, as that card's were - they are read by a person.
 //
 // THE SAFER RULE OF THE TWO IS KEPT. That card took the first ref in AllRefs
 // that was not the unit itself as the partner, and trusted IsConnected to say
@@ -58,7 +57,7 @@
 //
 // WHAT COUNTS AS A PARTNER.
 //
-// `AllRefs` carries three kinds of reference and only one of them is a
+// `AllRefs` carries four kinds of reference and only one of them is a
 // physical joint:
 //
 //   the connector's own element   itself, and joining a thing to itself is not
@@ -67,6 +66,8 @@
 //                                 to. Counting it would make every connector
 //                                 on a named system read as connected, which
 //                                 is the same false positive the flag gives
+//   insulation or lining          what WRAPS the run, a reference and no joint
+//                                 (version 7)
 //   another element               the joint. This is the only one kept
 //
 // SIZE THROWS RATHER THAN RETURNING ZERO.
@@ -126,6 +127,15 @@
 // names the circuit where there is one. Duct, pipe, cable tray and conduit
 // connectors read and grade word for word as version 5.
 //
+// VERSION 7 (2026-12-28, row 5b-2932) - INSULATION IS NOT A JOINT, AND A SIZE IS
+// SAID AS THE PROJECT SHOWS IT. On Revit 2024 the open end of an insulated duct
+// was "joined to" its own insulation, so `openConnectors` read 0 on a run open at
+// that end. A ref of the type Reference, or one owned by insulation or lining, is
+// said apart ("wrapped in ...") and never counted as a partner. The fact lines
+// gave feet in a millimetre project; they are now written by Revit in the
+// project's own units, a round connector by its diameter.
+// `connectorMeasurements` is unchanged, in millimetres.
+//
 // THE WHOLE ANSWER ALSO COMES BACK AS ONE STRING.
 //
 // A reply prints a dictionary as its size and nothing else. Through a chat
@@ -148,9 +158,8 @@
 // part says how many elements and connectors were not listed. `connectorFacts`
 // still holds every one of them.
 //
-// FEET, NOT MILLIMETRES. D-20 converts at the edge. Doing it here would make
-// this the second place that knows about units, and the numbers below are also
-// the input to geometry, where feet is what everything else speaks.
+// THE UNITS ARE THE PROJECT'S, written by Revit itself and never worked out here
+// (version 7). Whoever wants a number to reckon with reads `connectorMeasurements`.
 
 var connectorFacts = new Dictionary<ElementId, IList<string>>();
 var connectorMeasurements = new Dictionary<string, double>();
@@ -200,6 +209,38 @@ Func<Connector, string> describeMm = connector =>
     }
     catch { }
     return "(size unreadable)";
+};
+
+// VERSION 7: a size or a place as this project shows it, with its unit. A duct, a
+// pipe, a tray and a conduit each have a size unit of their own, and a place is a
+// length. Where Revit will not write it, millimetres, said as such.
+Func<Connector, double, bool, string> asShown = (connector, feet, isSize) =>
+{
+    try
+    {
+        var withSymbol = new FormatValueOptions();
+        withSymbol.AppendUnitSymbol = true;
+        var kind = isSize ? connector.Domain : Domain.DomainUndefined;
+        var units = connector.Owner.Document.GetUnits();
+#if REVIT2020
+        var spec = kind == Domain.DomainHvac ? UnitType.UT_HVAC_DuctSize
+            : kind == Domain.DomainPiping ? UnitType.UT_PipeSize
+            : kind == Domain.DomainCableTrayConduit
+                ? (connector.Shape == ConnectorProfileType.Round ? UnitType.UT_Electrical_ConduitSize : UnitType.UT_Electrical_CableTraySize)
+            : UnitType.UT_Length;
+        var words = UnitFormatUtils.Format(units, spec, feet, false, false, withSymbol);
+#else
+        var spec = kind == Domain.DomainHvac ? SpecTypeId.DuctSize
+            : kind == Domain.DomainPiping ? SpecTypeId.PipeSize
+            : kind == Domain.DomainCableTrayConduit
+                ? (connector.Shape == ConnectorProfileType.Round ? SpecTypeId.ConduitSize : SpecTypeId.CableTraySize)
+            : SpecTypeId.Length;
+        var words = UnitFormatUtils.Format(units, spec, feet, false, withSymbol);
+#endif
+        if (!string.IsNullOrEmpty(words)) return words;
+    }
+    catch { }
+    return (feet * MillimetresPerFoot).ToString("0.#", System.Globalization.CultureInfo.InvariantCulture) + " mm";
 };
 
 foreach (var element in elements)
@@ -263,6 +304,9 @@ foreach (var element in elements)
         // VERSION 3: the first physical partner's own connector, which is what
         // a joint is graded against - through a transition, the FITTING.
         Connector partner = null;
+        // VERSION 7: what wraps it, never a partner. Insulation handed in itself
+        // is still described by what it lies on, as before.
+        var wrappedIn = new List<ElementId>();
         try
         {
             foreach (Connector reference in connector.AllRefs)
@@ -273,6 +317,12 @@ foreach (var element in elements)
                 if (owner == null) continue;
                 if (owner.Id == element.Id) continue;
                 if (owner is MEPSystem) continue;
+                if (!(element is InsulationLiningBase))
+                {
+                    var noJoint = owner is InsulationLiningBase;
+                    try { if (reference.ConnectorType == ConnectorType.Reference) noJoint = true; } catch { }
+                    if (noJoint) { if (!wrappedIn.Contains(owner.Id)) wrappedIn.Add(owner.Id); continue; }
+                }
                 mine.Add(owner.Id);
                 if (partner == null) partner = reference;
             }
@@ -331,11 +381,11 @@ foreach (var element in elements)
             else
                 shape = connector.Shape.ToString();
             if (connector.Shape == ConnectorProfileType.Round)
-                size = "radius " + connector.Radius.ToString("0.###") + " ft";
+                size = "diameter " + asShown(connector, connector.Radius * 2, true);
             else if (connector.Shape == ConnectorProfileType.Rectangular ||
                      connector.Shape == ConnectorProfileType.Oval)
-                size = connector.Width.ToString("0.###") + " x " +
-                       connector.Height.ToString("0.###") + " ft";
+                size = asShown(connector, connector.Width, true) + " x " +
+                       asShown(connector, connector.Height, true);
         }
         catch { }
 
@@ -344,8 +394,8 @@ foreach (var element in elements)
         try
         {
             var point = connector.Origin;
-            origin = "at (" + point.X.ToString("0.###") + ", " +
-                     point.Y.ToString("0.###") + ", " + point.Z.ToString("0.###") + ") ft";
+            origin = "at (" + asShown(connector, point.X, false) + ", " +
+                     asShown(connector, point.Y, false) + ", " + asShown(connector, point.Z, false) + ")";
         }
         catch { }
         try
@@ -416,6 +466,8 @@ foreach (var element in elements)
         string joined = mine.Count > 0
             ? "joined to " + string.Join(", ", mine.Select(id => id.ToString()).ToArray())
             : (circuit != null ? "on " + circuit + ", no physical joint" : "OPEN");
+        if (wrappedIn.Count > 0)
+            joined += ", wrapped in " + string.Join(", ", wrappedIn.Select(id => id.ToString()).ToArray());
 
         facts.Add(domain + ", " + shape + ", " + size + ", " + origin + ", " + facing +
                   ", " + joined + " (IsConnected flag: " + flag.ToString() + ")");

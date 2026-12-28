@@ -3,6 +3,12 @@
 // `filterCount`, `filterSettings`, `disabled`, `hidden`, `blankOverride`,
 // `nothingToActOn`, `templateOwned`, `skippedViews` and `refused` behind.
 //
+// VERSION 12 (2026-12-28, row 5b-2922) - A RULE'S NUMBER AS THE PROJECT SHOWS IT.
+// "Width is greater than 0.984252 (Revit's internal units - feet for a length)"
+// reads "Width is greater than 300 mm" now, a yes/no reads 'Yes' or 'No', and a
+// workset or a wall's Function by its word. Where nothing in the model has the
+// parameter the number is said as before.
+//
 // VERSION 10 (2026-12-27, issue #2195) - EVERY VIEW IN BRIEF COUNTS NOTHING, AND
 // NO ANSWER COUNTS FOR EVER. What a filter catches is counted by asking Revit
 // what the view draws, and Revit works a view out the first time it is asked:
@@ -562,6 +568,117 @@ if (asked.Count > 0)
         return string.Join(", ", categoryNames);
     };
 
+    // VERSION 12: A NUMBER OR A WHOLE NUMBER AS THE PROJECT SHOWS IT. No Revit
+    // release tells a built-in parameter's unit by itself, so it is read off one
+    // element of the filter's categories that has a value; a project or shared
+    // parameter says it itself. With neither, the number is said as Revit keeps
+    // it, and said to be that. Kept per rule: one filter is on many views.
+    ICollection<ElementId> ruleCategories = new List<ElementId>();
+    var shownValues = new Dictionary<string, string>();
+    Func<ElementId, FilterRule, Parameter> oneHolding = (parameterId, passes) =>
+    {
+        if (ruleCategories.Count == 0) return null;
+        try
+        {
+            var sample = new FilteredElementCollector(doc)
+                .WherePasses(new ElementMulticategoryFilter(ruleCategories)).WhereElementIsNotElementType()
+                .WherePasses(new ElementParameterFilter(passes)).FirstElement();
+            if (sample == null) return null;
+            var own = doc.GetElement(parameterId) as ParameterElement;
+            foreach (var holder in new[] { sample, doc.GetElement(sample.GetTypeId()) })
+            {
+                if (holder == null) continue;
+                BuiltInParameter builtIn;
+                var held = own != null ? holder.get_Parameter(own.GetDefinition())
+                    : builtIns != null && builtIns.TryGetValue(parameterId, out builtIn) ? holder.get_Parameter(builtIn) : null;
+                if (held != null) return held;
+            }
+        }
+        catch (Exception) { }
+        return null;
+    };
+    Func<ElementId, Definition> definitionOf = parameterId =>
+    {
+        var asElement = doc.GetElement(parameterId) as ParameterElement;
+        if (asElement != null) return asElement.GetDefinition();
+        var held = oneHolding(parameterId, ParameterFilterRuleFactory.CreateHasValueParameterRule(parameterId));
+        return held == null ? null : held.Definition;
+    };
+    Func<ElementId, double, string> numberShown = (parameterId, number) =>
+    {
+        var exactly = number.ToString("R", System.Globalization.CultureInfo.InvariantCulture);
+        string known;
+        if (shownValues.TryGetValue(parameterId + "=" + exactly, out known)) return known;
+        known = number.ToString("0.######", System.Globalization.CultureInfo.InvariantCulture)
+            + " (Revit's internal units - feet for a length)";
+        try
+        {
+            var definition = definitionOf(parameterId);
+#if REVIT2020 || REVIT2021
+            var measured = definition != null && definition.UnitType != UnitType.UT_Undefined;
+#else
+            var measured = definition != null && UnitUtils.IsMeasurableSpec(definition.GetDataType());
+#endif
+            if (definition != null && !measured) known = exactly;
+            // As shown, and to a millionth beside it where the two differ: a rule
+            // on 300.4 that reads 300 catches no duct of 300, and must not look right.
+            foreach (var fully in measured ? new[] { false, true } : new bool[0])
+            {
+#if REVIT2020 || REVIT2021
+                var format = new FormatOptions(doc.GetUnits().GetFormatOptions(definition.UnitType));
+                var unitWord = LabelUtils.GetLabelFor(format.DisplayUnits);
+#else
+                var format = new FormatOptions(doc.GetUnits().GetFormatOptions(definition.GetDataType()));
+                var unitWord = LabelUtils.GetLabelForUnit(format.GetUnitTypeId());
+#endif
+                format.UseDefault = false;
+                if (fully)
+                {
+                    try { format.Accuracy = 0.000001; } catch (Exception) { }
+                    try { format.SuppressTrailingZeros = true; } catch (Exception) { }
+                }
+                var options = new FormatValueOptions();
+                options.SetFormatOptions(format);
+#if REVIT2020 || REVIT2021
+                var words = UnitFormatUtils.Format(doc.GetUnits(), definition.UnitType, number, false, false, options);
+#else
+                var words = UnitFormatUtils.Format(doc.GetUnits(), definition.GetDataType(), number, false, options);
+#endif
+                if (words.Length > 0 && char.IsDigit(words[words.Length - 1])) words += " " + unitWord.ToLowerInvariant();
+                if (!fully) known = words;
+                else if (words != known) known = words + " (the project shows " + known + ")";
+            }
+        }
+        catch (Exception) { }
+        shownValues[parameterId + "=" + exactly] = known;
+        return known;
+    };
+    Func<ElementId, int, string> wholeShown = (parameterId, number) =>
+    {
+        string known;
+        if (shownValues.TryGetValue(parameterId + ":" + number, out known)) return known;
+        known = "";
+        if (builtIns != null && builtIns.ContainsKey(parameterId) && builtIns[parameterId] == BuiltInParameter.ELEM_PARTITION_PARAM)
+            foreach (var workset in new FilteredWorksetCollector(doc).OfKind(WorksetKind.UserWorkset))
+                if (workset.Id.IntegerValue == number) known = workset.Name;
+        try
+        {
+            var definition = known.Length > 0 ? null : definitionOf(parameterId);
+#if REVIT2020 || REVIT2021
+            if (definition != null && definition.ParameterType == ParameterType.YesNo) known = number == 0 ? "No" : "Yes";
+#else
+            if (definition != null && definition.GetDataType() == SpecTypeId.Boolean.YesNo) known = number == 0 ? "No" : "Yes";
+#endif
+            // The word Revit shows for that very number - a wall's Exterior.
+            var held = known.Length > 0 ? null : oneHolding(parameterId, ParameterFilterRuleFactory.CreateEqualsRule(parameterId, number));
+            if (held != null && held.AsInteger() == number) known = held.AsValueString() ?? "";
+        }
+        catch (Exception) { }
+        known = known.Length == 0 || known == number.ToString() ? number.ToString() : "'" + known + "'";
+        shownValues[parameterId + ":" + number] = known;
+        return known;
+    };
+
     // ONE RULE, as the dialog reads it. An inverse rule is NOT here.
     Func<FilterRule, string> ruleOf = null;
     ruleOf = rule =>
@@ -586,10 +703,8 @@ if (asked.Count > 0)
             var asInteger = rule as FilterIntegerRule;
             var asDouble = rule as FilterDoubleRule;
             var asId = rule as FilterElementIdRule;
-            if (asInteger != null) value = asInteger.RuleValue.ToString();
-            else if (asDouble != null)
-                value = asDouble.RuleValue.ToString("0.######", System.Globalization.CultureInfo.InvariantCulture)
-                    + " (Revit's internal units - feet for a length)";
+            if (asInteger != null) value = wholeShown(rule.GetRuleParameter(), asInteger.RuleValue);
+            else if (asDouble != null) value = numberShown(rule.GetRuleParameter(), asDouble.RuleValue);
             else if (asId != null)
             {
                 var target = asId.RuleValue == ElementId.InvalidElementId ? null : doc.GetElement(asId.RuleValue);
@@ -917,6 +1032,7 @@ if (asked.Count > 0)
                         ElementFilter held = null;
                         try { held = asRule.GetElementFilter(); }
                         catch (Exception) { held = null; }
+                        ruleCategories = categoryIds;
                         parts.Insert(1, "rule: " + (held == null ? "none - every element of its categories" : ruleSetOf(held)));
                         try
                         {

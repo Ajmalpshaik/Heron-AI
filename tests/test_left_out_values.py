@@ -127,6 +127,8 @@ FIXED = {
     "MOVE_VIEW_CUT_PLANE": ["throughMm"],
     "PLACE_ADAPTIVE_COMPONENTS": ["pointsMm", "onNodesOf"],
     "PLACE_FAMILY_ON_FACE": ["ray", "facing"],
+    # Row 5b-2933: a door or a window is placed with its points and its level alone.
+    "PLACE_HOSTED_FAMILY": ["sillHeight", "rotation"],
     "PLACE_WALL_SWEEPS": ["side"],
     "PLAN_CONNECTION_ORDER": ["groupKeys"],
     "REPORT_FAMILY_PARAMETERS": ["nameContains"],
@@ -162,6 +164,8 @@ ABSENT_TEXT = {("EDIT_TEXT_VALUES", "replacement"): "(left out)",
 # is not "not asked": leaving the value out must not do it silently. Typed
 # empty still does what the card says.
 KEPT_REFUSED = {
+    ("FIND_NEAREST_ELEMENTS", "metric"):
+        "which way it measures changes the answer, so it is asked and never picked for the modeller",
     ("CREATE_PHASE_FILTER", "filterName"): "its words say EMPTY REFUSES",
     ("REMOVE_MASS_FLOORS", "levelNames"): "its words say EMPTY REFUSES",
     ("SET_FAMILY_FORMULA", "formula"): "empty CLEARS the parameter's formula",
@@ -190,7 +194,6 @@ NOT_THE_SHAPE = {
     ("CHECK_ROOM_MEP_COMPLETENESS", "ruleRoomNames"): "an empty item, not the list",
     ("SELECT_BY_PARAMETER_VALUE", "categories"): "at least one is required",
     ("SELECT_TYPES", "categories"): "at least one is required",
-    ("PLACE_HOSTED_FAMILY", "toRoomAt"): "its words say the add-in refuses an empty point list",
 }
 
 # RECORDED, NOT FIXED here - each with its row and issue. None now: row 5b-2110

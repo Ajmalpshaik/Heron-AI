@@ -147,14 +147,6 @@ Revit 2024, scratch models with known answers, main `565944f86`. A version is th
 
 Method walks on the same day, each on the head of a repair branch: system colours by view filter (3 filters, copied to a second plan, pictures looked at); parameters out to CSV and back (10 columns, read back right, Marks still 007); size breakdown; room set-up; views for each level; spaces and airflow.
 
-### Checks whose page is not on this branch yet
-
-| ID | Page | Result | Left |
-|---|---|---|---|
-| UV4 | Group UV | **PASS**, the second half, at `42e758711`: a length of 3000 with a wall of 3000.4 shown as 3000 says another value shows the same and is not exactly that number, and gives the two rules to use | move to the page once main is in |
-| VQ19 | Group VQ | **PASS** at `0165345e6`, Revit 2024: `System Type` and `Base Constraint`, with a name nothing has, *greater than* and an ordinary filter beside it | move to the page once main is in |
-| VQ20 | Group VQ | **Part** at `0165345e6`: the name nothing has ran on `Base Constraint` and passed. Which of the two sentences the reply says, and the refusal of *is above*, were not written down. VQ21 and VQ22 did not run: only Wires offer *Type* | those two points; move to the page once main is in |
-
 ### Runs that passed, 2026-12-28, fifteenth batch
 
 Main, on a scene whose answers were known. A version is the card's on this branch. A run is not a proof.

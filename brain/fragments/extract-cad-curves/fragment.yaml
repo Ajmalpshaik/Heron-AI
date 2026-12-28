@@ -27,7 +27,12 @@ capability: EXTRACT_CAD_CURVES
 # CHANGED. The layers and the coordinates are what was read off the drawing, and
 # counted as results they made a call that drew nothing answer KEPT. Both are
 # told as before, and the C# did not move.
-version: 5
+#
+# VERSION 6 (2026-12-28, row 5b-2880) - seen on Revit 2024: a wall handed in was told
+# in the right words that it is no CAD file, under NOTHING CHANGED. `refused` holds
+# the reason when lines or coordinates were asked for and none came. A survey and a
+# list are answers, as before. What is drawn has not changed.
+version: 6
 source: OFFICIAL
 risk: MODIFY
 
@@ -107,6 +112,12 @@ contract:
       # layer, the first 200, as ONE string (version 2). Accounting since
       # version 5, as `layerCounts`.
       role: accounting
+      type: string
+    - name: refused
+      # Version 6. Why nothing was drawn or listed when it was asked for: no CAD
+      # file handed in, no view for detail lines, no such layer, or no curve that
+      # could be redrawn.
+      role: refusal
       type: string
     - name: findings
       type: IList<string>

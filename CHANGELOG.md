@@ -21,6 +21,85 @@ DRAFT again until it is proved again; it still runs in a chat, saying DRAFT
 ([D-249](docs/decisions/D-249.md)). What was found and not repaired is in rows 5b-2328 to 5b-2352, each with
 its issue.
 
+### A door in the middle of a wall, open ends that are named, and a level for each piece, 28 December 2026 (partly run on Revit 2024)
+
+The checks owed are [Group VR](docs/needs-checking/group-vr.md). Each tool named here is DRAFT and says so when it runs.
+
+- **Dimension Rooms** finds the face of a wall with a door or window in its middle, and names each size it could not make, with the wall
+  and why (row 5b-2930).
+- **Find Dead Ends** names an open end on a run that does serve something too, with its place and level, and counts open ends. An unwired
+  electrical connector is said apart, not counted (rows 5b-2931, 5b-2634).
+- **Report Connectors** no longer counts insulation or lining as a joint, and writes sizes and places in the project's units (row 5b-2932).
+- **Place Hosted Family** needs only the points: room points, hinge points, sill and rotation may be left out, and the answer says what
+  Revit gave (row 5b-2933).
+- **Distribute Along Run** puts each piece on the run's own level, or the nearest at or below it, at the same height (row 5b-2934).
+- **Tag Elements In View** says how many of the new tags print nothing or only a question mark, and of which tag type (row 5b-2935).
+
+### View filters on a size, a level or a yes/no catch what they say, 28 December 2026 (partly run on Revit 2024)
+
+What ran on Revit 2024, and what is owed, is in [Group VQ](docs/needs-checking/group-vq.md).
+
+- **Create View Filter** reads a size, a number, a level, a type, a workset or a yes/no as the project shows it: *ducts wider than 600*,
+  *pipes DN100 and bigger*, *one filter per duct width*. Such a filter was made before and caught nothing. A value that the parameter
+  cannot hold is refused, and a filter that catches nothing today says so. A type or level name that nothing has today still makes the
+  filter, for later. A type name that two families share still takes both, and the answer now names them. **Changed:** one filter per
+  value on *Type* makes one for each family and type, where it made one for each type name (row 5b-2920).
+- **Set View Filter Categories** does the same for a new rule on a filter that is there (row 5b-2921).
+- **Report View Filters** says a size in the project's units, and a yes/no as yes or no (row 5b-2922).
+- **Renumber Sequential** run twice the same way says NOTHING CHANGED the second time (row 5b-2923).
+
+### Which way it measured, open ends told, a square crop, and a PDF for each sheet, 28 December 2026 (partly run on Revit 2024)
+
+Each tool named here is DRAFT and says so when it runs. The checks owed are [Group VP](docs/needs-checking/group-vp.md).
+
+- **Find Nearest Elements** says in words which way it measured, reads *surface* as the gap, and refuses a way it does not know.
+  It measured centre to centre under any such word (row 5b-2910).
+- **Measure MEP Velocity**, **Auto Size MEP** and **Auto Size Pipe** say first how many open ends the systems have, and on which
+  elements: Revit's flow is too low while an end is open (row 5b-2911).
+- **Check Minimum Clearance** no longer calls a wall bare of insulation, and puts an assumed thickness on ducts and pipes alone (row 5b-2912).
+- **Set View Crop** given four corners square to the view sets a plain crop rectangle, so a picture of that view gives positions. A
+  small gap it closed is told in its findings, and no longer as a refusal (rows 5b-2913, 5b-2545).
+- **Export Sheets To PDF** writes a file for each sheet, *number - name*, when no file name is given. It names a sheet with no file,
+  and a file it wrote over (row 5b-2914).
+- **Dimension Element Faces** gives a straight duct's or tray's width in a plan with no direction named (row 5b-2915).
+
+### The ceiling under a valve, what a 3D view hides, and the level of a valve, 28 December 2026 (partly run on Revit 2024)
+
+Each tool named here is DRAFT and says so when it runs. The checks owed are [Group VO](docs/needs-checking/group-vo.md).
+
+- **Check Valve Accessibility** looks for the ceiling below the valve. It looked above, so a valve over a ceiling was missed (row 5b-2900).
+  A valve with no level is measured from the nearest one at or below it, and that is said (row 5b-2901).
+- **Check Ceiling Coordination** needs no 3D view, and says when a device stands above its ceiling. A diffuser in its ceiling could
+  read as having none (row 5b-2902).
+- **Check Surface Fit** picks a 3D view that shows what stands under the units, and says NOT SURE when none does (row 5b-2903).
+- **Place Family On Face** places nothing behind a ceiling, floor, roof or wall that the view hides, and names it. A family for a ceiling went
+  onto the roof. **Probe Around Elements** says that meeting nothing is no proof (row 5b-2904).
+- **Place Accessory On Run** gives the valve or damper the level of its run, at the same height, and says which (row 5b-2905).
+- **Select By Material** takes the id of one material, and refuses a name that is not there with the nearest names (row 5b-2906).
+
+### A no that reads as a no, links that have a place, and a room's own height, 28 December 2026 (partly run on Revit 2024)
+
+The checks owed are [Group VN](docs/needs-checking/group-vn.md). Each tool named here is DRAFT and says so when it runs.
+
+- **Copy Routing Preferences**, **Select By Workset**, **Select By Phase**, **Extract CAD Curves**, **Place Reinforcement Symbols** and
+  **Move Elements** answer REFUSED when they could do nothing and say why. A routing copy already the same changes nothing (row 5b-2880).
+- **Move Elements**, asked to raise a wall, names the Base Offset to set, and says so when only the sideways part of a move was done.
+- **Copy Routing Preferences** takes the source as *Family: Type* too, and says which one it used (row 5b-2880).
+- **Count By Spatial Container** leaves out what is below a room's floor on the lowest level too (row 5b-2886).
+- **Attach Walls**, **Paint Faces**, **Place Wall Sweeps**, **Edit Railing** and **Edit Toposolid** answer REFUSED when nothing they were
+  given can be used, and name what they left (row 5b-2697).
+- **Maximize Datum Extents** leaves a grid or level already at full extent alone, and says why one was not lengthened (rows 5b-2696, 5b-2509).
+- **Create MEP Runs** and **Create 3D View** refuse in words where they stopped with an error or gave no reason (rows 5b-2820, 5b-2870).
+- **Create Reference Planes**, given a project, names the tool that makes them there.
+- **Assign Location Data**, **Count By Spatial Container**, **Filter Elements In Room** and **Check Room MEP Completeness** put a device
+  above a ceiling in its room when the height the room was given reaches it (row 5b-2886).
+- **Rotate Elements** checks the turn of a linked model, and **Report Location** says where one is (row 5b-2882).
+- **Measure Fitting Area** measures fittings only, and names a duct or pipe instead of adding it (row 5b-2887).
+- **Trim Extend Elements** warns of broken connections for ducts and pipes only, not for walls (row 5b-2881).
+- **Stack Tags**, **List Views On Sheet**, **Report Family Tables In Project**, **Tag Elements In View** and **Find Duplicate Elements** no
+  longer print their own working values, and Stack Tags says why a tag was not moved (rows 5b-2883, 5b-2509).
+- **Bringing a model to the front** no longer ends with the line that it is not in front (row 5b-2810).
+
 ### What uses a value is worked out again, and a refusal says what is known, 28 December 2026 (partly run on Revit 2024)
 
 The checks owed are [Group VM](docs/needs-checking/group-vm.md).

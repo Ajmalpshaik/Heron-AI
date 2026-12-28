@@ -1,9 +1,14 @@
 // NOT STANDALONE. Assumes `doc`, `worksetName` and `categories` are in scope;
-// leaves `elements`, `scanned`, `notRead` and `findings` behind.
+// leaves `elements`, `scanned`, `notRead`, `refused` and `findings` behind.
 //
 // VERSION 2 (2026-12-26, row 5b-2342, issue #2122): an element that would not
 // say its workset is in `notRead` and said, never taken for one that is on
 // another workset.
+//
+// VERSION 3 (2026-12-28, row 5b-2880): THE REFUSAL IS IN `refused`. Seen on Revit
+// 2024: in a model with no worksets the words said this is refused and the answer
+// opened ANSWERED, because only a finding held them. The same for no name given and
+// for a workset that is not there. What is found has not changed.
 //
 // A FILE THAT IS NOT WORKSHARED IS NOT AN EMPTY WORKSET. Both return zero
 // elements and they mean opposite things - "nothing is on that workset" versus
@@ -25,15 +30,16 @@ var elements = new List<Element>();
 var scanned = 0;
 var notRead = new List<ElementId>();
 var findings = new List<string>();
+var refused = "";
 
 if (!doc.IsWorkshared)
 {
-    findings.Add("This model is not workshared, so it has no worksets at all - that is different "
-        + "from the workset being empty, and it is why this is refused rather than answered with 0");
+    refused = "This model is not workshared, so it has no worksets at all - that is different "
+        + "from the workset being empty, and it is why this is refused rather than answered with 0";
 }
 else if (string.IsNullOrEmpty(worksetName) || worksetName.Trim().Length == 0)
 {
-    findings.Add("No workset name was given - name the workset to search");
+    refused = "No workset name was given - name the workset to search";
 }
 else
 {
@@ -50,9 +56,9 @@ else
 
     if (target == null)
     {
-        findings.Add(string.Format("No user workset is called '{0}'. This model has: {1}",
+        refused = string.Format("No user workset is called '{0}'. This model has: {1}",
             wanted,
-            available.Count == 0 ? "none" : string.Join(", ", available.ToArray())));
+            available.Count == 0 ? "none" : string.Join(", ", available.ToArray()));
     }
     else
     {
@@ -92,3 +98,5 @@ else
                 notRead.Count > 20 ? " and " + (notRead.Count - 20) + " more" : ""));
     }
 }
+
+if (refused.Length > 0) findings.Add(refused);

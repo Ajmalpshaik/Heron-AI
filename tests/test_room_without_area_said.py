@@ -107,7 +107,7 @@ namespace HeronRoom.Stand
     public class SpatialElement : Element
     {
         public Level Level;
-        public double Size;
+        public double Size, UnboundedHeight, BaseOffset;
         public bool AreaRefused, EdgesRefused;
         public int Loops;
         public double Area { get { if (AreaRefused) throw new InvalidOperationException("no"); return Size; } }

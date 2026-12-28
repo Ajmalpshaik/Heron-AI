@@ -28,7 +28,7 @@ a wall schedule with Type, Family, Base Constraint and Length as columns does fo
 | ~~**UV1**~~ | **By type.** `filterAction=replace`, `filterFieldName=Type`, `matchType=equals`, `filterValue=[a type two walls or more have]` | Only those walls are left in the schedule, `appliedRules` reads the type's name back, and the Filter tab shows the same. Version 3 was refused here |
 | ~~**UV2**~~ | **By level and by family.** The same with the level column and a level's name; then `filterFieldName=Family` with a family that has two types on walls in the model | Only that level. Then the walls of BOTH types. If only one type is left, a Family rule holds one type and the row needs that written |
 | ~~**UV3**~~ | **By a number.** `filterFieldName=Length`, `matchType=is greater than`, `filterValue=3000`, in a project in millimetres; then `is less than` with `3 m` | The walls on that side of 3 m, counted by hand. `appliedRules` shows 3000 with the project's unit, never a figure in feet |
-| **UV4** | **Equals on a number.** Two walls drawn to the same length by different steps, one typed and one trimmed to a grid; `matchType=equals` with the length the column shows. Then a length the column rounds, such as 3000.4 shown as 3000 | Both walls are listed. For the second, one sentence says how many show the same and hold another number, and which two rules catch them |
+| ~~**UV4**~~ | **Equals on a number.** Two walls drawn to the same length by different steps, one typed and one trimmed to a grid; `matchType=equals` with the length the column shows. Then a length the column rounds, such as 3000.4 shown as 3000 | Both walls are listed. For the second, one sentence says how many show the same and hold another number, and which two rules catch them |
 | ~~**UV5**~~ | **A rule that is there.** `filterAction=add` with a rule the schedule has already; then with another | The first: NOTHING CHANGED, `alreadyThere` with its number, no Undo entry. The second is added and the first is still there |
 | ~~**UV6**~~ | **Must refuse.** `Type equals [a name nothing has]`; a type name that two families share; `Type is greater than [a type]`; `[the level column] contains 2`; `Length equals wide` | Each refused before Revit is asked, with the names near it, both as *family: type*, or what the column allows. The schedule's rules are the same after |
 | **UV7** | **Revit 2020.** UV1, UV3 and the last of UV6 on a wall schedule in Revit 2020 | The same answers. This release has its own units calls, so a wrong scale would show here |
@@ -70,3 +70,9 @@ together have run against the stand-in schedule only, not in Revit.
 | UV15 | **PASS.** One line for each label in the reply, with *" / "*; in the view one under the other |
 | UV16 | **PASS,** with `mode=replace`: NOTHING CHANGED on the element the set holds, KEPT for another |
 | UV17 | NOT RUN: the scratch models have no Spaces numbered so |
+
+### Later run, 2026-12-28, seventeenth batch
+
+| ID | Result | Left |
+|---|---|---|
+| UV4 | **PASS**, the second half, on Revit 2024 at `42e758711`: a length of 3000 with a wall of 3000.4 shown as 3000 says another value shows the same and is not exactly that number, and gives the two rules to use | - |

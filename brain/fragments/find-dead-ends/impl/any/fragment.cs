@@ -1,5 +1,6 @@
 // NOT STANDALONE. Assumes `elements` and `stubLength` are in scope, and leaves
-// `deadEnds`, `stubs`, `served`, `capped` and `openEndsFound` behind.
+// `deadEnds`, `stubs`, `openOnServedRuns`, `served`, `capped`, `openEndsFound`,
+// `openEndCount` and `findings` behind.
 //
 // READ ONLY. Opens no transaction and needs none.
 //
@@ -20,6 +21,19 @@
 // A STUB IS REPORTED SEPARATELY RATHER THAN SUPPRESSED. A short open spur is
 // usually deliberate and occasionally the whole problem. Folded into deadEnds
 // it is a false alarm; dropped it is a missed one.
+//
+// VERSION 2 (2026-12-28, row 5b-2931) - AN OPEN END ON A RUN THAT DOES SERVE
+// SOMETHING IS STILL AN OPEN END. Version 1 put the element in `served` as soon as
+// its chain reached one terminal anywhere, so a main with two diffusers and three
+// open ends answered "none". `served` is now only the terminal or equipment whose
+// OWN connector is open; the others are `openOnServedRuns`. Every unexplained end
+// is named in `findings`, with where it is. `openEndsFound` counts ELEMENTS, as it
+// always did, and `openEndCount` counts ENDS.
+//
+// ONLY THE END OF A DUCT, A PIPE, A TRAY OR A CONDUIT IS AN OPEN END (row 5b-2634).
+// An unwired electrical connector and an open side port are said beside the answer
+// and never counted: a motorised damper joined at both ends and not wired yet has
+// no loose end.
 
 // MILLIMETRES IN, FEET INSIDE (D-71). Every length a caller types is
 // millimetres. The add-in converts an XYZ at the boundary and cannot convert a
@@ -30,9 +44,12 @@ stubLength = stubLength / MillimetresPerFoot;
 
 var deadEnds = new List<ElementId>();
 var stubs = new List<ElementId>();
+var openOnServedRuns = new List<ElementId>();
 var served = new List<ElementId>();
 var capped = new List<ElementId>();
+var findings = new List<string>();
 int openEndsFound = 0;
+int openEndCount = 0;
 
 var terminalCategories = new List<BuiltInCategory>
 {
@@ -110,67 +127,156 @@ Func<Element, double> lengthOf = element =>
     return 0.0;
 };
 
-foreach (var element in elements)
 {
-    if (element == null) continue;
-    var connectors = connectorsOf(element);
-    if (connectors == null) continue;
+    var deadLines = new List<string>();
+    var stubLines = new List<string>();
+    var servedRunLines = new List<string>();
+    var notWired = new List<ElementId>();
+    var sidePorts = new List<ElementId>();
+    int looked = 0, atTerminals = 0, atCaps = 0;
 
-    bool hasOpenEnd = false;
-    foreach (Connector connector in connectors)
+    Func<Element, string> named = element =>
     {
-        if (connector == null) continue;
-        bool connected = true;
-        try { connected = connector.IsConnected; } catch { }
-        if (!connected) { hasOpenEnd = true; break; }
-    }
+        var category = "element";
+        try { if (element.Category != null) category = element.Category.Name; } catch { }
+        return category + " " + element.Id;
+    };
 
-    if (!hasOpenEnd) continue;
-    openEndsFound++;
-
-    if (servesSomething(element)) { served.Add(element.Id); continue; }
-    if (isCap(element)) { capped.Add(element.Id); continue; }
-
-    // Walk the chain from here. A fitting is not an answer - what matters is
-    // whether anything ANYWHERE along the chain serves something.
-    bool reachesSomething = false;
-    var visited = new HashSet<ElementId>();
-    var pending = new Stack<Element>();
-    pending.Push(element);
-    visited.Add(element.Id);
-
-    while (pending.Count > 0 && !reachesSomething)
+    Func<Element, string> levelOf = element =>
     {
-        var here = pending.Pop();
-        var theirs = connectorsOf(here);
-        if (theirs == null) continue;
+        foreach (var asked in new[] { BuiltInParameter.RBS_START_LEVEL_PARAM, BuiltInParameter.FAMILY_LEVEL_PARAM })
+        {
+            try
+            {
+                var p = element.get_Parameter(asked);
+                var level = p == null ? null : element.Document.GetElement(p.AsElementId()) as Level;
+                if (level != null) return level.Name;
+            }
+            catch { }
+        }
+        try
+        {
+            var level = element.Document.GetElement(element.LevelId) as Level;
+            if (level != null) return level.Name;
+        }
+        catch { }
+        return null;
+    };
 
-        foreach (Connector connector in theirs)
+    Func<Element, Connector, string> placeOf = (element, connector) =>
+    {
+        var level = levelOf(element);
+        var where = "place not read";
+        try
+        {
+            var at = connector.Origin;
+            where = "at " + Math.Round(at.X * MillimetresPerFoot) + ", " + Math.Round(at.Y * MillimetresPerFoot) + ", "
+                + Math.Round(at.Z * MillimetresPerFoot) + " mm";
+        }
+        catch { }
+        return named(element) + ", open end " + where + (level == null ? ", no level" : ", level '" + level + "'");
+    };
+
+    foreach (var element in elements)
+    {
+        if (element == null) continue;
+        var connectors = connectorsOf(element);
+        if (connectors == null) continue;
+        looked++;
+
+        var openEnds = new List<Connector>();
+        foreach (Connector connector in connectors)
         {
             if (connector == null) continue;
-            ConnectorSet joined = null;
-            try { joined = connector.AllRefs; } catch { }
-            if (joined == null) continue;
+            bool connected = true;
+            try { connected = connector.IsConnected; } catch { }
+            if (connected) continue;
 
-            foreach (Connector other in joined)
-            {
-                if (other == null || other.Owner == null) continue;
-                var neighbour = other.Owner;
-                if (!visited.Add(neighbour.Id)) continue;
-
-                if (servesSomething(neighbour) || isCap(neighbour))
-                {
-                    reachesSomething = true;
-                    break;
-                }
-                pending.Push(neighbour);
-            }
-            if (reachesSomething) break;
+            // What it is, asked apart: one that will not say is counted, as before.
+            bool wire = false, side = false;
+            try { wire = connector.Domain == Domain.DomainElectrical; } catch { }
+            try { side = connector.ConnectorType != ConnectorType.End; } catch { }
+            if (wire) { if (!notWired.Contains(element.Id)) notWired.Add(element.Id); }
+            else if (side) { if (!sidePorts.Contains(element.Id)) sidePorts.Add(element.Id); }
+            else openEnds.Add(connector);
         }
+
+        if (openEnds.Count == 0) continue;
+        openEndsFound++;
+        openEndCount += openEnds.Count;
+
+        if (servesSomething(element)) { served.Add(element.Id); atTerminals += openEnds.Count; continue; }
+        if (isCap(element)) { capped.Add(element.Id); atCaps += openEnds.Count; continue; }
+
+        // Walk the chain from here. A fitting is not an answer - what matters is
+        // whether anything ANYWHERE along the chain serves something. A cap is met
+        // and walked past, so the run is said to reach a terminal when it does both.
+        Element serves = null, cap = null;
+        var visited = new HashSet<ElementId>();
+        var pending = new Stack<Element>();
+        pending.Push(element);
+        visited.Add(element.Id);
+
+        while (pending.Count > 0 && serves == null)
+        {
+            var here = pending.Pop();
+            var theirs = connectorsOf(here);
+            if (theirs == null) continue;
+
+            foreach (Connector connector in theirs)
+            {
+                if (connector == null) continue;
+                ConnectorSet joined = null;
+                try { joined = connector.AllRefs; } catch { }
+                if (joined == null) continue;
+
+                foreach (Connector other in joined)
+                {
+                    if (other == null || other.Owner == null) continue;
+                    var neighbour = other.Owner;
+                    if (!visited.Add(neighbour.Id)) continue;
+
+                    if (servesSomething(neighbour)) { serves = neighbour; break; }
+                    if (isCap(neighbour)) { if (cap == null) cap = neighbour; continue; }
+                    pending.Push(neighbour);
+                }
+                if (serves != null) break;
+            }
+        }
+
+        bool shortOne = lengthOf(element) > 0.0 && lengthOf(element) <= stubLength;
+        List<string> into;
+        var tail = "";
+        if (serves != null || cap != null)
+        {
+            openOnServedRuns.Add(element.Id);
+            into = servedRunLines;
+            tail = serves != null ? ". Its run serves " + named(serves) : ". Its run reaches the cap " + cap.Id + " and serves nothing";
+            if (shortOne) tail += ". A short one, " + Math.Round(lengthOf(element) * MillimetresPerFoot) + " mm";
+        }
+        else if (shortOne) { stubs.Add(element.Id); into = stubLines; }
+        else { deadEnds.Add(element.Id); into = deadLines; }
+
+        foreach (var open in openEnds) into.Add(placeOf(element, open) + tail + ".");
     }
 
-    if (reachesSomething) { served.Add(element.Id); continue; }
+    findings.Add(openEndCount + " open end(s) on " + openEndsFound + " of " + looked + " element(s) with connectors: "
+        + deadLines.Count + " on a run that reaches nothing, " + stubLines.Count + " on a short stub (up to "
+        + Math.Round(stubLength * MillimetresPerFoot) + " mm) that reaches nothing, " + servedRunLines.Count
+        + " on a run that DOES serve something and is open there all the same, " + atTerminals
+        + " on a terminal, fixture or equipment itself, " + atCaps + " on a cap itself.");
 
-    if (lengthOf(element) > 0.0 && lengthOf(element) <= stubLength) stubs.Add(element.Id);
-    else deadEnds.Add(element.Id);
+    // Named to sixty, the unexplained ones first: the ids of all are in the lists.
+    var lines = deadLines.Select(line => "DEAD END - " + line)
+        .Concat(servedRunLines.Select(line => "OPEN ON A RUN THAT SERVES - " + line))
+        .Concat(stubLines.Select(line => "STUB - " + line)).ToList();
+    findings.AddRange(lines.Take(60));
+    if (lines.Count > 60) findings.Add((lines.Count - 60) + " more open end(s) are not named here; their elements are in the lists.");
+
+    if (notWired.Count > 0)
+        findings.Add("NOT COUNTED, no duct or pipe end: an unwired electrical connector on " + notWired.Count + " element(s): "
+            + string.Join(", ", notWired.Take(20)) + (notWired.Count > 20 ? ", ..." : "") + ".");
+    if (sidePorts.Count > 0)
+        findings.Add("NOT COUNTED, no end: an open side port on " + sidePorts.Count + " element(s): "
+            + string.Join(", ", sidePorts.Take(20)) + (sidePorts.Count > 20 ? ", ..." : "") + ".");
 }

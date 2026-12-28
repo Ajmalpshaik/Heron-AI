@@ -163,7 +163,7 @@ def along_a_run():
     check(word("distribute-along-run", refused=WHY) == "REFUSED", "nothing placed, with a reason, reads REFUSED")
     check(in_order(text, "instance.Location as LocationPoint", "at == null ? bodyOf(instance) : at.Point"),
           "where one stands is its location point, and its transform only where it has none")
-    version_is("distribute-along-run", 3)
+    version_is("distribute-along-run", 4)
 
 
 def a_shaft():
@@ -223,7 +223,12 @@ def two_of_one_name():
     text = code("select-by-material")
     check(in_order(text, "targets.Add(candidate);", "targets.Any(each => each.Id == id)", "linkTargets.Add(candidate);"),
           "select-by-material: every material of the name is looked for, in links too")
-    version_is("select-by-material", 6)
+    check(in_order(text, "if (targets.Count == 0)", "each.Id.ToString() == wanted", "wanted = targets[0].Name", "No material is called"),
+          "select-by-material: the id of one is an answer when no name is, and its name is looked for in the links (row 5b-2906)")
+    check(in_order(text, 'refused = "No material was named', "refused = string.Format(", "if (refused.Length > 0) findings.Add(refused);",
+                   'if (namedInLinks > 0) refused = "";') and "from.Take(20)" in text,
+          "select-by-material: a name that is nowhere is refused, with at most 20 names; one a link holds is not")
+    version_is("select-by-material", 7)
 
 
 def a_cap():
