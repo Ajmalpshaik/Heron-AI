@@ -44,6 +44,12 @@
 // VERSION 4 (2026-12-28, row 5b-2930) - A DOOR IN THE MIDDLE OF A WALL NO LONGER
 // LOSES ITS DIMENSION, and `findings` names every room and direction that has
 // none, with its wall and why.
+//
+// VERSION 5 (2026-12-28, row 5b-3012) - WHAT IS NOT A ROOM IS SAID. Sixteen pipes
+// handed in by mistake left everything empty and read NOTHING CHANGED with no word.
+// With no room at all `problem` says what was handed in, by category and count; with
+// rooms among them the rooms are dimensioned and the last line of `findings` names
+// the rest.
 
 const double MmToFeet = 1.0 / 304.8;
 
@@ -205,6 +211,21 @@ Func<Wall, double> beyond = wall =>
     if (wall == null || !(wantCentre || wantOutside)) return 0;
     try { return wantCentre ? wall.Width / 2.0 : wall.Width; } catch { return 0; }
 };
+
+// Version 5: what was handed in that is no room - "16 Pipes and 2 Walls".
+var notRooms = "";
+if (knownMode)
+{
+    var others = elements.Where(one => one != null && !(one is Room))
+        .GroupBy(one => { try { return one.Category == null ? "element(s) of no category" : one.Category.Name; } catch { return "element(s) of no category"; } })
+        .OrderByDescending(kind => kind.Count()).ThenBy(kind => kind.Key, StringComparer.Ordinal)
+        .Select(kind => kind.Count() + " " + kind.Key).ToList();
+    notRooms = others.Count < 2 ? string.Join("", others)
+        : string.Join(", ", others.Take(others.Count - 1)) + " and " + others[others.Count - 1];
+    if (!elements.Any(one => one is Room))
+        problem = (notRooms == "" ? "Nothing" : notRooms) + " and no room was handed in, so NOTHING WAS DIMENSIONED. "
+            + "This puts the sizes of ROOMS on a plan; select the rooms themselves.";
+}
 
 foreach (var element in elements)
 {
@@ -430,6 +451,8 @@ foreach (var element in elements)
 if (findings.Count > 0)
     findings.Insert(0, created.Count + " dimension(s) made, and " + findings.Count
         + " room(s) or direction(s) NOT dimensioned, each named here with why.");
+if (notRooms != "" && problem == null)
+    findings.Add("Left out, not a room: " + notRooms + ".");
 
 if (roomsNotShown.Count > 0)
 {
