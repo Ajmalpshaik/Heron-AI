@@ -44,8 +44,7 @@ negative:
     expect: >
       the outcome line reads REFUSED and `refused` carries each reason; with one
       column reinforced beside them it reads KEPT and `refused` is empty
-  # VERSION 3 (2026-12-28, row 5b-2853). The first ran on Revit 2024; the two
-  # columns together did NOT RUN: Group VL.
+  # VERSION 3 (2026-12-28, row 5b-2853). Run on Revit 2024: Group VL.
   - given: one 300 mm round column; mainBars 6 x 16mm, ties a bar type so thick that its bend is wider than the hoop @ 200, tieHook none, cover 40
     expect: >
       REFUSED naming the hoop as tighter than the bend, "nothing is left in it";

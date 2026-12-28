@@ -401,6 +401,7 @@ if (refused.Length == 0 && shapeCount == 0)
 
 var tiedColumns = 0;
 var roundTied = 0;
+var tiedInHalves = 0;
 var columnCategory = new ElementId(BuiltInCategory.OST_StructuralColumns);
 
 if (refused.Length == 0)
@@ -594,8 +595,8 @@ if (refused.Length == 0)
                     // ONE arc of 359.9 degrees: Revit 2024 refuses the same hoop as two half
                     // circles, hooked or not, and takes no unbound circle (rows 5b-1329,
                     // 5b-1644). The two ends meet; no lap is modelled. The halves are still
-                    // tried where the one arc is refused: Revit 2020 took them unhooked, and
-                    // the one arc has not been tried there.
+                    // tried where the one arc is refused: Revit 2020 took them with no hook
+                    // (row 5b-1644), and the one arc has not been tried there.
                     var r = radius - side - dt / 2;
                     var ringCentre = at(cx, cy, zt0);
                     if (!inHalves) loop.Add(Arc.Create(ringCentre, r, 0, 2 * Math.PI * 359.9 / 360, xAxis, yAxis));
@@ -645,6 +646,7 @@ if (refused.Length == 0)
         {
             tiedColumns++;
             if (round) roundTied++;
+            if (inHalves) tiedInHalves++;
         }
 
         // ---- read back -------------------------------------------------------------------
@@ -693,7 +695,8 @@ else
     findings.Add(placed.Count + " rebar set(s) placed and read back in " + columnsReinforced.Count + " column(s); "
         + skipped.Count + " column(s) skipped" + (readBackWrong.Count > 0 ? "; " + readBackWrong.Count + " read back other than asked" : "") + ".");
     if (tieHookType == null && tiedColumns > 0) findings.Add("The ties were placed with no hooks, as asked.");
-    if (roundTied > 0) findings.Add("The ties in " + roundTied + " round column(s) are one ring whose two ends meet: they are not lapped.");
+    if (roundTied > 0) findings.Add("The ties in " + roundTied + " round column(s) are one ring whose two ends meet: they are not lapped."
+        + (tiedInHalves > 0 ? " In " + tiedInHalves + " of them Revit refused the ring as one arc and took it as two half circles." : ""));
     if (hookSets > 0) findings.Add("Hooks read back in " + hookSets + " set(s): " + (hookEndsNotRead == 0
         ? "every one turns into the concrete" : hookEndsNotRead + " end(s) could not be read, the rest turn into the concrete")
         + (hooksTurned > 0 ? "; " + hooksTurned + " end(s) were made again on the other side first" : "") + ".");

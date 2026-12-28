@@ -7,8 +7,7 @@ positive:
       count the beam's length gives at 200 mm or closer; in a section view the
       bars sit 30 mm plus a stirrup inside the concrete, the stirrup hooks
       turned into the core
-  # VERSION 3 (2026-12-28, row 5b-2850). Run on Revit 2024: the steel was right,
-  # the answer was mended after and has NOT RUN since: Group VL.
+  # VERSION 3 (2026-12-28, row 5b-2850). Run on Revit 2024: Group VL.
   - given: one straight 300 x 600 beam with no rebar; bottomBars 3 x 16mm, topBars 2 x 16mm, stirrups 10mm @ 200, stirrupHook a loaded stirrup/tie hook, barHook a loaded standard hook, cover 40
     expect: >
       both hook ends of the stirrup inside the concrete; the bottom bars' hooks

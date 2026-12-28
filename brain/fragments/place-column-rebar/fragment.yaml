@@ -15,7 +15,7 @@ capability: PLACE_COLUMN_REBAR
 # concrete and now turns in (row 5b-2850); a round column is known as round (row
 # 5b-2851) and its hoop is one arc of 359.9 degrees (rows 5b-1329, 5b-1644); a
 # column Revit refuses leaves nothing (row 5b-2853). RUN ON REVIT 2024 the same
-# day, before the hooks' read-back was mended: Group VL. Not proved.
+# day: Group VL. Not proved.
 version: 3
 source: OFFICIAL
 risk: MODIFY

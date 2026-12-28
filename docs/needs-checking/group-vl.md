@@ -28,27 +28,29 @@ a plan or a section at Detail Level Fine, not from the answer alone.
 | **VL4** | A 300 mm and a 450 mm round concrete column, one at a time: `PLACE_COLUMN_REBAR`, `mainBars=6 x [16 mm]` then `8 x`, `ties=[10 mm] @ 300` then `@ 200`, `tieHook=none`, `cover=40` ([row 5b-2851](../fragment-issues/row-5b-2851.md)) | KEPT, the bars round the circle and the ties; *no hooks, as asked* and *they are not lapped* in the answer. `REPORT_HOST_REBAR` reads the same counts |
 | **VL5** | The same two columns with `tieHook=[a stirrup/tie hook]` | KEPT, both hook ends turned into the core |
 | **VL6** | The 300 mm round column alone: `mainBars=6 x [16 mm]`, `ties=[a bar type whose bend is wider than the hoop, 36 mm or so] @ 200`, `tieHook=none`, `cover=40`; count the rebar shapes in the model before and after ([row 5b-2853](../fragment-issues/row-5b-2853.md)) | **Must refuse:** REFUSED, the hoop *tighter than the tie bar type's bend*, *nothing is left in it*. No bar in the column, the same number of rebar shapes, and nothing said of ties without hooks ([row 5b-2852](../fragment-issues/row-5b-2852.md)) |
-| **VL7** | VL6's call on that column and a larger one that can take the ties, together | KEPT: the larger one reinforced, the small one named and empty |
+| **VL7** | The 300 mm and the 450 mm round column in one call, VL6's values with `ties=[a 32 mm bar type] @ 200`: the 450 can take that tie, the 300 cannot. With 36 mm ties both are refused | KEPT: the larger one reinforced, the small one named and empty |
 
-### Run on Revit 2024, 2026-12-28, on a scratch model, at head 9befe321c
+### Run on Revit 2024, 2026-12-28, on a scratch model, at heads 9befe321c and dddcd7f62
 
-The hook ends were measured apart from the tool, with Revit's own centre lines of each bar.
+At `9befe321c` first; VL2 again and VL7 at `dddcd7f62`. The hook ends were measured apart from the tool, with Revit's own centre
+lines of each bar.
 
 | ID | Result |
 |---|---|
 | VL1 | Pass, a 300 x 450 column, a 135 degree tie hook: both hook ends inside, nothing made again |
-| VL2 | **The steel passes, the answer did not.** Both stirrup hooks inside, bottom hooks up and top hooks down at both ends; but the answer said the top bars' two hooks could not be read back. Revit had moved those bars 12 mm down to the stirrup, and the tool looked within 5 mm. **Mended after this run** in all three cards: 50 mm or two bar diameters, the nearest line that runs the same way. **Owed: VL2 again** |
+| VL2 | **First run: the steel passed, the answer did not.** Both stirrup hooks inside, bottom hooks up and top hooks down at both ends; but the answer said the top bars' two hooks could not be read back. Revit had moved those bars 12 mm down to the stirrup, and the tool looked within 5 mm. **Mended after that run** in all three cards: 50 mm or two bar diameters, the nearest line that runs the same way. **Second run: pass**, *every one turns into the concrete*, nothing named as not read back |
 | VL3 | Pass, a 2400 x 1800 x 450 footing, 90 degree hooks: 4 sets, bottom hooks up, top hooks down, both ends, all read back |
 | VL4 | Pass, both columns: the ring said not to be lapped, *no hooks, as asked* said |
 | VL5 | Pass, both columns: hook ends inside at both ends |
 | VL6 | Pass: REFUSED, *a 184.2 mm hoop is tighter than the tie bar type's bend - nothing is left in it*, no change counted |
-| VL7 | **Not run.** The good column alone passes |
+| VL7 | Pass with 32 mm ties: KEPT, the 450 done with 7 sets, the 300 named, *a 187.7 mm hoop is tighter than the tie bar type's bend - nothing is left in it*. With 36 mm ties both are REFUSED (hoops of 184.2 and 334.2 mm), nothing left |
 
-**Owed on Revit 2024:** VL2's answer after the mend, and VL7.
+**Not seen in Revit:** a hook that had to be *made again on the other side*, and the two half circles the column tool tries where the
+one ring is refused. Since these runs one sentence was added to that tool's answer, for the half circles only.
 
-**Owed on Revit 2020:** VL1, VL4 and VL5. Revit 2020 refused the round hoop made of two half circles in 77 round columns
-([rows 5b-1329 and 5b-1644](../fragment-issues/row-5b-1644.md)); the one ring has not been tried there. The card tries the two halves
-after the one ring, so write down which one it took.
+**Owed on Revit 2020:** VL1, VL4 and VL5. Revit 2020 refused the round hoop made of two half circles, with a hook, in 77 round
+columns, and took it with no hook in one ([rows 5b-1329 and 5b-1644](../fragment-issues/row-5b-1644.md)). The one ring has not been
+tried there. The tool tries the two halves after the ring and says so in its answer: write down which one Revit took.
 
 **Owed on Revit 2026 or later:** VL1, VL2 and VL5. The side is given another way from 2026 on and only 2024 was measured. *Made again
 on the other side* in an answer means that the 2024 rule does not hold there: the bars are right, and the release is written down.
