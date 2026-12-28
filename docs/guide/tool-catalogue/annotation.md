@@ -1032,7 +1032,7 @@ Other ways to ask: *"put the tags at the side of the plan"* · *"there is no roo
 
 ### Tag areas
 
-**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 1's and is kept as the record. Version 2 leaves out an area the plan does not show, so its C# moved. It is DRAFT until two areas, one of them hidden in the plan, are tagged in Revit - FRAGMENT-ISSUES row 5b-2544, issue #2451, NEEDS-CHECKING Group UU (D-30).
+**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 1's and is kept as the record. Version 2 leaves out an area the plan does not show, and version 3 says why each area in notPlaced was left, so its C# moved. It is DRAFT until two areas, one of them hidden in the plan, are tagged in Revit - FRAGMENT-ISSUES rows 5b-2544 and 5b-2509, issues #2451 and #2424, NEEDS-CHECKING Group UU (D-30).
 
 **What it does:** put an area tag on each of these areas in this area plan - Revit's Area Tag.
 
