@@ -42,6 +42,12 @@ positive:
       the second in unenclosed, the third in unplaced, both in elements;
       notRead and findings EMPTY
 
+  # Row 5b-2330, added 2026-12-28. NOT RUN - NEEDS-CHECKING Group VA, VA24.
+  - given: (version 4) includeLinks true, a link with an unplaced room 201 Office
+    expect: >
+      its line reads 'Office 201' - NOT PLACED, the number once. Version 3 read
+      'Office 201' 201
+
 negative:
   # VERSION 4 (2026-12-26, row 5b-2342). NOT RUN in Revit.
   - given: (version 4) a room whose area or location Revit refuses to give

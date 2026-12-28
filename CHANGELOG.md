@@ -69,6 +69,9 @@ Each tool named here is DRAFT and says so when it runs. The checks owed are [Gro
   there and in the space loads, the HVAC zones and the heating and cooling loads run (#2118).
 - **A flat oval duct is sized on the oval's own area** (`AUTO_SIZE_MEP`): it came out a size too small and its speed too low. One that no size fits is refused by its id (#2437).
 - **Opening a family for editing names the file it replaced in the folder** (`OPEN_FAMILY_FOR_EDITING`). It is still replaced (#2120).
+- **A room Revit would not read is no longer listed as never placed** (`SELECT_UNENCLOSED_ROOMS`), and **a linked file it would not read is named**, not left out
+  (`REPORT_EXTERNAL_REFERENCES`). The starter checklist uses both: it runs as before, each row says the tool is not proven yet, and what could not be read is
+  *no data*, never a pass (#2122).
 
 ### Tools that say what really moved, and why an element was left out, 28 December 2026 (partly run on Revit 2024)
 

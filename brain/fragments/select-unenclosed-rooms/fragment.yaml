@@ -16,7 +16,8 @@ risk: READ
 # VERSION 4 (2026-12-26) - NOT READ IS NOT A FAULT. FRAGMENT-ISSUES row 5b-2342,
 # issue #2122: a room whose area or place Revit would not give came back as never
 # placed, and people delete those. It is in `notRead` now and said; a link that
-# would not open, or stopped giving its rooms, is said too.
+# would not open, or stopped giving its rooms, is said too. A linked room's number
+# is printed once, not twice (row 5b-2330).
 
 purpose: >
   Sweeps the model for Rooms and MEP Spaces that are not doing their job -

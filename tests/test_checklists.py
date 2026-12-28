@@ -622,6 +622,7 @@ def server(home):
                              for r in answer["rows"]),
           "a DRAFT capability RUNS - a status is a label (D-249) - and each row says "
           "it is not proven yet")
+    the_starter_at_draft(lifted)
     gone = _FakeServer(fake.replies, bound=False)
     answer = lifted(gone)["_run_checklist"](checklist)
     check(not gone.sent and all("not connected" in r["why"] for r in answer["rows"])
@@ -629,6 +630,30 @@ def server(home):
     tool = text[text.index("\ndef heron_checklist("):text.index("\n@server.tool()", text.index("\ndef heron_checklist("))]
     check("revit_change" not in tool and "revit_change" not in source,
           "the chat's tool and its run never reach revit_change")
+
+
+def the_starter_at_draft(lifted):
+    """The starter with both its tools back at DRAFT for a repair (row 5b-2342):
+    it runs whole, each row says its tool is not proven, and what a tool could
+    not read is NO DATA - never a PASS on the 0 that was read."""
+    def replies(unread):
+        return {"SELECT_UNENCLOSED_ROOMS": {"ok": True, "document": "Tower MEP", "provides": {
+                    "elements": "0 item(s)", "unplaced": "0 item(s)", "unenclosed": "0 item(s)",
+                    "roomsChecked": "12", "notRead": "%d item(s)%s" % (unread, " [31, 32]" if unread else "")}},
+                "REPORT_EXTERNAL_REFERENCES": {"ok": True, "document": "Tower MEP", "provides": {
+                    "references": "6 item(s) [1, 2, 3, ...]", "unloaded": "0 item(s)", "unresolved": "0 item(s)",
+                    "notRead": "%d item(s)" % unread, "stateNotRead": str(unread)}}}
+    for unread, state in ((0, "pass"), (2, "missing")):
+        server = _FakeServer(replies(unread), status="DRAFT")
+        saved = Q.starter()
+        saved["checks"] = [Q._normalised(c) for c in saved["checks"]]
+        rows = lifted(server)["_run_checklist"](saved)["rows"]
+        check(len(server.sent) == len(rows) == len(Q.STARTER["checks"])
+              and all(r["state"] == state for r in rows),
+              "the starter with its tools at DRAFT, %d not read: every check sent, each %s - found %s"
+              % (unread, state, [r["state"] for r in rows]))
+        check(all("is DRAFT - not proven yet" in r["why"] for r in rows),
+              "and every row says its tool is not proven (D-249)")
 
 
 def unread_outputs_are_the_cards_own(frags):
@@ -681,11 +706,31 @@ def real_cards(home):
     fits = [c for c in Q.STARTER["checks"]
             if c["capability"] in usable and Q.parse_rule(c["rule"])[0] in usable[c["capability"]][1]
             and (not c.get("ids") or c["ids"] in usable[c["capability"]][2])
-            and not usable[c["capability"]][3]
-            and usable[c["capability"]][4] in ("PROVEN", "PRODUCTION")]
+            and not usable[c["capability"]][3]]
     check(len(fits) == len(Q.STARTER["checks"]),
-          "each is a PROVEN read with a fresh proof, collects its own elements, and its rule and ids "
-          "outputs are a number and element ids")
+          "each collects its own elements, and its rule and ids outputs are a number and element ids")
+    # EACH WAS HELD TO A PROVEN READ WITH A FRESH PROOF (D-152 item 7) UNTIL
+    # 2026-12-28. D-249 item 6 has a check run whatever its tool's status, its
+    # row saying so, so a starter read sent back to DRAFT by a repair is let
+    # through on two conditions: the words said beside it are the not-proven
+    # ones, and what it could not read is guarded, so it cannot PASS on that.
+    # A PROVEN read whose code moved under its proof still fails here.
+    cards = dict((f.data.get("capability"), f) for f in loaded.values()
+                 if str(f.status).upper() not in ("DEPRECATED", "ARCHIVED"))
+
+    def proven_or_said(one):
+        said_of = usable.get(one["capability"], ("", [], [], [], ""))[4]
+        if said_of in ("PROVEN", "PRODUCTION"):
+            return True
+        output, over = Q.UNREAD.get(one["capability"], ("", ()))
+        given = set(p.get("name") for p in cards[one["capability"]].provides())
+        return said_of == "DRAFT - not proven yet" and output in given and Q.parse_rule(one["rule"])[0] in over
+    owed = sorted(set(c["capability"] for c in Q.STARTER["checks"]
+                      if usable.get(c["capability"], ("",) * 5)[4] not in ("PROVEN", "PRODUCTION")))
+    if owed:
+        print("  NOT PROVEN on this checkout, and their rows say so (D-249): %s" % ", ".join(owed))
+    check(all(proven_or_said(c) for c in Q.STARTER["checks"]),
+          "each is a PROVEN read with a fresh proof, or a DRAFT one whose unread count is guarded")
     # It named PROVEN reads alone until D-249, which made a status a label: a
     # DRAFT read runs in a checklist, so leaving it out hid a check that works.
     statuses = set(str(by_capability[c].status).upper() for c in usable)

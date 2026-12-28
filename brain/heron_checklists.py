@@ -1571,10 +1571,15 @@ def history(answer, home=None, now=None):
 
 #: AN EXAMPLE TO COPY, NEVER SAVED BY ITSELF. The chat saves it under the
 #: modeller's own name only when asked (heron_checklist action="starter"),
-#: through save() and its checks like any other. Every check is a PROVEN read
+#: through save() and its checks like any other. Every check is a read
 #: that collects its own elements - none reads the selection - with an output
 #: that is a number and one that holds element ids. Each rule is a starting
 #: value: the modeller decides what their model should meet.
+#: PROVEN OR SAID: D-152 item 7 asks that each be a PROVEN read. Since D-249
+#: item 6 a check whose tool is DRAFT runs, and its row says it is not proven.
+#: So one that goes back to DRAFT for a repair stays, provided the counts it
+#: judges are guarded in UNREAD - what it could not read is NO DATA, never a
+#: PASS (tests/test_checklists.py holds both). Its proof is still owed.
 STARTER = {
     "name": "Model housekeeping",
     "description": "Links loaded, files found, rooms and Spaces placed and enclosed",
@@ -1582,7 +1587,7 @@ STARTER = {
         # REPORT_EXTERNAL_REFERENCES' `unloaded`, not LIST_LINKED_MODELS'
         # `notLoaded`, since 2026-11-20: LIST_LINKED_MODELS version 2 (row
         # 5b-474) is DRAFT until NEEDS-CHECKING Group OQ's OQ5 and OQ6 prove
-        # it, and a starter check is a PROVEN read. This one counts every
+        # it, and a starter check is chosen from the PROVEN reads. This one counts every
         # external file unloaded - Revit links, CAD, keynotes - by the status
         # Revit records. Put LIST_LINKED_MODELS back once it is PROVEN again.
         {"sentence": "every linked file is loaded", "capability": "REPORT_EXTERNAL_REFERENCES",

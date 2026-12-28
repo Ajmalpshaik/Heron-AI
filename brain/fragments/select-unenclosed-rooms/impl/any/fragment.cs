@@ -197,11 +197,10 @@ for (var i = 0; i < linkDocs.Count; i++)
         }
         catch (Exception) { linkNotRead++; continue; }
 
-        string number = "";
-        try { number = spatial.Number ?? ""; } catch (Exception) { }
-
+        // Revit's own Name for a room has its number in it, so the number is not
+        // printed beside it again (row 5b-2330).
         linkFaulty++;
-        lines.Add(string.Format("  {0}: '{1}' {2} - {3}", linked.Title, spatial.Name, number,
+        lines.Add(string.Format("  {0}: '{1}' - {2}", linked.Title, spatial.Name,
             placed ? "NOT ENCLOSED" : "NOT PLACED"));
     }
 
