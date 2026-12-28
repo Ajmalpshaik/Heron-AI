@@ -22,7 +22,15 @@ capability: CHECK_VALVE_ACCESSIBILITY
 # element's solid was asked about for every valve; now only what stands near it
 # is, here and in a link, and the ray for the ceilings is made once. The answers
 # are meant to be version 3's to the letter.
-version: 4
+#
+# VERSION 5 (2026-12-28, rows 5b-2900 and 5b-2901, seen on Revit 2024): the
+# ceiling was looked for ABOVE the valve. A valve at 3000 over a ceiling at 2700
+# read "none over it", and one in the open room under it was sent for a panel.
+# Now it is straight DOWN: a ceiling met before any floor or roof, read off the
+# elements themselves, so no 3D view is borrowed and none can hide one. A valve
+# with no level of its own is measured from the nearest level at or below it,
+# and the line says so. Not tested in Revit.
+version: 5
 source: OFFICIAL
 risk: READ
 
@@ -48,7 +56,7 @@ purpose: >
   **THIS IS NOT CHECK_EQUIPMENT_CLEARANCE WITH SMALLER NUMBERS.** That builds a
   directional zone from a family's facing direction, which is right for plant
   and meaningless for a valve in a pipe. This asks the two questions plant does
-  not have - is there a ceiling over it, and can a person reach it.
+  not have - is there a ceiling below it, and can a person reach it.
 
   **THE OPERATING ENVELOPE IS A PLAIN BOX, AND THAT IS STATED RATHER THAN
   DRESSED UP.** It is not a swept volume of a hand and a lever. It is an
@@ -65,12 +73,13 @@ purpose: >
   proof measured. With it set, the ROOM and CEILING questions are asked of
   every loaded link too - the operating envelope carried into each
   placement and tested against the link's elements (rooms, spaces and areas
-  are not obstructions), and the upward ray cast again with Revit's own
-  FindReferencesInRevitLinks - and each accessory the links answer for gets
+  are not obstructions), and the links' ceilings, floors and roofs met on the
+  same line straight down - and each accessory the links answer for gets
   a line in `linkedMatches` naming the linked obstruction or ceiling with
   its type, id IN THE LINK and Fire Rating. That is the access-panel list
-  the architect actually needs, since the ceilings are theirs. **The ray
-  sees a link only where the 3D view shows it.** `linksSearched` says how
+  the architect actually needs, since the ceilings are theirs. A floor of
+  this model between counts for a linked ceiling, and a linked one for a
+  ceiling of this model. `linksSearched` says how
   many links are loaded: set and 0 means "you asked, and none are loaded".
   **NOTHING FROM A LINK IS CARRIED** - `obstructed`, `needAccessPanel` and
   `outOfReach` stay this model's answer (FRAGMENT-ISSUES row 75). Only
@@ -143,9 +152,10 @@ contract:
 
 proof-held: >
   the proof below is version 2's and no longer matches the code: version 3 left
-  out the insulation on the valve's own pipe, and version 4 (row 5b-2512) asks
-  Revit only about what stands near the valve. Version 4 is owed NEEDS-CHECKING
-  Group UR before it is signed and promoted.
+  out the insulation on the valve's own pipe, version 4 (row 5b-2512) asks
+  Revit only about what stands near the valve, and version 5 (row 5b-2900) looks
+  for the ceiling below the valve and not above it. Version 5 is owed
+  NEEDS-CHECKING Groups UR and VO before it is signed and promoted.
 proof:
   date: '2026-11-02'
   by: Ajmal PS
@@ -195,10 +205,12 @@ runtime: [net472, net48, net8.0-windows, net10.0-windows]
 tests: tests/
 
 compatibility-note: >
-  One implementation for every release. `ReferenceIntersector`, `View3D`,
-  `ElementIntersectsSolidFilter` and
+  One implementation for every release. `Solid.IntersectWithCurve`,
+  `Face.Intersect`, `ElementIntersectsSolidFilter` and
   `GeometryCreationUtilities.CreateExtrusionGeometry` are unchanged 2020 through
-  2027 - read off the reference assemblies at both ends. `envelope` and
+  2027 - read off the reference assemblies at both ends. IntersectWithCurve
+  throws for a solid that is not closed, so a ceiling with no thickness is met
+  face by face. `envelope` and
   `maxReachHeight` arrive in millimetres and are divided by 304.8 in the code
   (D-71) - no units API is touched. (This note said they "arrive in internal
   FEET" until 2026-09-24, while the code and its own proof - 1 and 100000 in,
