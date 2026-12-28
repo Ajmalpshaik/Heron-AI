@@ -231,7 +231,7 @@ def wiring():
           "only when Revit gives no box, and the reply says what the picture is round")
     head = NOTE.body_of(code, "static bool TagPlace(")
     check(head.count("TagHeadPosition") == 2 and "if (head == null) return false;" in head
-          and "is RevitLinkInstance) continue;" in head,
+          and "is RevitLinkInstance || !doc.Equals(host.Document)) continue;" in head,
           "a tag, or a room, space or area tag, by its head; never the whole of a linked model")
     tagged = NOTE.body_of(raw, "static List<Element> Tagged(")
     check('"GetTaggedLocalElementIds"' in tagged and '"GetTaggedLocalElement"' in tagged,

@@ -1016,7 +1016,8 @@ namespace Heron.Revit.Addin
             var ids = new List<string>();
             foreach (var host in hosts)
             {
-                if (host == null || host is RevitLinkInstance) continue;
+                // Its box is in its own model's measure: another model's is no place here.
+                if (host == null || host is RevitLinkInstance || !doc.Equals(host.Document)) continue;
                 var box = host.get_BoundingBox(view) ?? host.get_BoundingBox(null);
                 if (box == null) continue;
                 Grow(box, ref low, ref high);

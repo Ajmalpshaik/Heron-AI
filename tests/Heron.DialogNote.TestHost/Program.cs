@@ -222,9 +222,9 @@ namespace Heron.DialogNote.TestHost
                                      "the warning \"A dimension is gone.\"" });
             box.Add("Dialog_Plain", "dialog", "", Cancel, true);
             var boxSaid = box.RefusedSentence();
-            Check(Has(boxSaid, "most likely it said what Revit posted just before it: the error \"Can't keep elements joined.\", the warning \"A dimension is gone.\" (dialog")
+            Check(Has(boxSaid, "but Revit posted this before it, which may be what it said: the error \"Can't keep elements joined.\", the warning \"A dimension is gone.\" (dialog")
                   && Has(boxSaid, "whose words Revit did not give Heron") && Has(boxSaid, "answered Cancel"),
-                  "a dialog with no words carries what Revit posted just before it, once each, and says it is only likely - got: " + boxSaid);
+                  "a dialog with no words carries what Revit posted before it, once each, and says only that it may be that - got: " + boxSaid);
             Check(Has(HeronDialogNote.Attach(Json.Error("dialog_refused", "x"), box, true), "\"postedBefore\": \"the error"),
                   "and the reply's own list of dialogs has it apart from the words Revit gave");
 

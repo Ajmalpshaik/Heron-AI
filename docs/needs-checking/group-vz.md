@@ -22,7 +22,7 @@
 | ID | Do this | Pass looks like |
 |---|---|---|
 | | *A 3D view's picture* | |
-| **VZ1** | A 3D view with a section box round a building, with Scope Boxes switched on in the view and scope boxes standing far from it: `revit_view_image` with its name | The building fills the picture. The note names each scope box as not drawn, and any level or grid that went too. In Revit the view still shows them |
+| **VZ1** | A 3D view with a section box round a building, with Scope Boxes switched on in the view and scope boxes standing far from it: `revit_view_image` with its name | The building fills the picture. The note names each scope box as not drawn, and any level or grid that went too. In Revit the view still shows them. **Write down** if the picture was cut, or the building is small and coarse: then hiding one scope box did not do it, and the whole category must be switched off |
 | **VZ2** | A camera view: `revit_view_image` with its name. Look at the picture beside the view on the screen | The camera's window fills the picture and nothing of it is missing. **Write down** what the note says: only a cut, or also what was left out. That tells what stretches a camera's picture, which is not known |
 | **VZ3** | A 3D view with its crop on, tight round part of the building, not a camera | The picture has the crop's shape, and nothing past the crop is in it |
 | **VZ4** | *Must stay as it was:* a 3D view whose building already fills the picture, level lines and a scope box round it | The same picture as before, the levels and the scope box still drawn, no note |
@@ -40,9 +40,9 @@
 | **VZ14** | VZ11 on Revit 2020 to 2022, in a model that has a link | The active view's ducts are offered, and the first line says that Revit cannot tell whether something in a link is picked |
 | | *A picture round a tag* | |
 | **VZ15** | A duct tagged in a floor plan: `revit_view_image` with the plan and `around=<the tag's id>` | A picture with the tag's words and the duct in it. The note says it is round the tag's head and what it tags, by id - or nothing, if Revit gives this tag a box |
-| **VZ16** | The same round a room tag, and round a tag on something inside a link | The tag's words are in both pictures. For the linked one the note says it is not round what is tagged, and the picture is not of the whole link |
+| **VZ16** | The same round a room tag, round a tag on something inside a link, and round a room tag on a linked room | The tag's words are in every picture. For the two linked ones the note says it is not round what is tagged, and the picture is not of the whole link |
 | **VZ17** | *Must be refused:* `around=<the id of a level>` | Refused as before: it is a datum. Nothing pictured |
 | | *The words of a box that stops a job* | |
-| **VZ18** | On a scratch copy, a job that makes Revit open its own error box - `EDIT_FLOOR_BOUNDARY` moving an edge that a dimension measures is one that did. Watch for the box, and read it if it stays long enough | The job is refused and rolled back. The reply says most likely the box said ..., in the words Revit showed. **If it still says that the words are not known, write that down:** Revit then does not raise its event there |
+| **VZ18** | On a scratch copy, a job that makes Revit open its own error box - `EDIT_FLOOR_BOUNDARY` moving an edge that a dimension measures is one that did. Watch for the box, and read it if it stays long enough | The job is refused and rolled back. The reply says what Revit posted before the box, which may be what it said, and those are the words Revit showed. **If it still says that the words are not known, write that down:** Revit then does not raise its event there |
 | **VZ19** | The same edit made by hand, no Heron job running | Revit's box opens and waits for a click, as always. Heron answers nothing |
 | **VZ20** | *Must stay as it was:* a job that Revit warns about and that is kept, and one that Revit refuses with an error and no box | The first is kept with its warning quoted, the second refused with the error quoted. Neither says that a box was shown |

@@ -439,14 +439,15 @@ namespace Heron.Revit.Addin
                 // modeller could read, and the reply said it had none.
                 //
                 // AND WHAT REVIT POSTED JUST BEFORE IT, when it posted anything
-                // (row 5b-2363): most likely the same words, and said as no more
-                // than that - Revit does not say what the box is showing.
+                // (row 5b-2363): it may be the same words, and is said as no more
+                // than that - Revit does not say what the box is showing, and
+                // these can be an earlier step's.
                 text.Append(met.Message.Length > 0
                     ? "\"" + met.Message + "\""
                     : "a " + met.Kind + " whose words Revit did not give Heron, "
                       + (met.Posted.Length == 0
                             ? "so they are not known here"
-                            : "and most likely it said what Revit posted just before it: " + met.Posted));
+                            : "but Revit posted this before it, which may be what it said: " + met.Posted));
                 text.Append(" (").Append(met.Kind);
                 text.Append(met.Id.Length == 0 ? ", no id" : ", id " + met.Id);
                 text.Append(met.Answer == 0
