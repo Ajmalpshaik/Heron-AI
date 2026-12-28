@@ -85,7 +85,7 @@ Revit never said *opposite direction*. The rest at 24b128781, server and cards b
 | VU15 | **PASS.** ROLLED BACK, with how to keep it |
 | VU16 | **PASS.** The words as before |
 | VU17 | **PASS as a dry run alone:** 166 moved of 166 found, none refused. Kept and read back: NOT RUN, the lines were the project's own. With lines in sketches: NOT RUN |
-| VU18 | **PASS.** REFUSED, 30 names, each once. Five of them end in *&gt;* with no *&lt;*, such as *Riser&gt;* ([row 5b-2993](../fragment-issues/row-5b-2993.md)) |
+| VU18 | **PASS.** REFUSED, 30 names, each once. Five of them were cut, such as *Riser&gt;*; repaired after this run and NOT RUN since: *&lt;Stair/Ramp Sketch: Riser&gt;* is what it should say ([row 5b-2993](../fragment-issues/row-5b-2993.md)) |
 | VU19 | **PASS.** REFUSED, *&lt;Thin Lines&gt;* is there already, no second one made |
 | VU21 | **PASS for the symbolic lines:** *heron test* went on *Heron Test*, and there is one. Detail lines in a family: NOT RUN, the scratch family is a 3D one and the tool refuses it. In the project three detail lines went on *&lt;Thin Lines&gt;* asked for as *Thin Lines* |
 | VU23 | **PASS.** A drop of 800 mm between two elbows to 1200 x 800: ROLLED BACK, with what Revit's words mean and what to do. The same with all three ducts together |

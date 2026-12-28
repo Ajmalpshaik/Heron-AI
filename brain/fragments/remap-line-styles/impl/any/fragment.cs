@@ -54,7 +54,15 @@ Func<string, string> bare = text =>
     var t = (text ?? "").Trim();
     return t.Length > 2 && t[0] == '<' && t[t.Length - 1] == '>' ? t.Substring(1, t.Length - 2).Trim() : t;
 };
-var styleNames = styles.Select(s => s.Name).Distinct().OrderBy(n => bare(n), StringComparer.OrdinalIgnoreCase)
+// THE NAME IS THE CATEGORY'S. The style object of "<Stair/Ramp Sketch: Riser>" calls
+// itself "Riser>" (Revit 2024). That short one is still taken when it is typed.
+Func<GraphicsStyle, string> named = s =>
+{
+    string whole = null;
+    try { whole = s.GraphicsStyleCategory.Name; } catch { }
+    return string.IsNullOrEmpty(whole) ? s.Name : whole;
+};
+var styleNames = styles.Select(named).Distinct().OrderBy(n => bare(n), StringComparer.OrdinalIgnoreCase)
     .ThenBy(n => n, StringComparer.Ordinal).ToList();
 var unknownName = false;
 Func<string, string> nameOf = asked =>
@@ -62,6 +70,8 @@ Func<string, string> nameOf = asked =>
     var said = (asked ?? "").Trim();
     if (styleNames.Contains(said)) return said;
     var fits = styleNames.Where(n => string.Equals(bare(n), bare(said), StringComparison.OrdinalIgnoreCase)).ToList();
+    if (fits.Count == 0)
+        fits = styles.Where(s => string.Equals(s.Name, said, StringComparison.OrdinalIgnoreCase)).Select(named).Distinct().ToList();
     if (fits.Count == 1) return fits[0];
     if (fits.Count > 1)
         refused.Add("\"" + said + "\" fits " + fits.Count + " line styles here: \"" + string.Join("\", \"", fits)
@@ -82,7 +92,7 @@ var toName = fromName == null && bare(fromStyleName) == bare(toStyleName) ? null
 // one the Lines category itself gives.
 var fromIds = new List<ElementId>();
 GraphicsStyle toStyle = null;
-if (fromName != null) fromIds = styles.Where(s => s.Name == fromName).Select(s => s.Id).ToList();
+if (fromName != null) fromIds = styles.Where(s => named(s) == fromName).Select(s => s.Id).ToList();
 if (toName != null)
 {
     foreach (Category sub in linesCategory.SubCategories)
@@ -91,7 +101,7 @@ if (toName != null)
         try { toStyle = sub.GetGraphicsStyle(GraphicsStyleType.Projection); } catch { }
         break;
     }
-    if (toStyle == null) toStyle = styles.First(s => s.Name == toName);
+    if (toStyle == null) toStyle = styles.First(s => named(s) == toName);
 }
 
 if (fromName == null || toName == null)
@@ -191,7 +201,7 @@ else
             if (valid != null && !valid.Contains(toStyle.Id))
             {
                 refused.Add(string.Format("'{0}' is not a valid border style for a filled region - "
-                    + "{1} region(s) left alone", toStyle.Name, regions.Count));
+                    + "{1} region(s) left alone", toName, regions.Count));
             }
             else
             {

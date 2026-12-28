@@ -118,7 +118,8 @@ public class Document
     public Category Style(string name, bool listed)
     {
         var c = new Category { Name = name, Id = new ElementId(next++), Parent = Lines };
-        c.Style = new GraphicsStyle { Name = name, Id = new ElementId(next++), GraphicsStyleCategory = c };
+        // Seen on Revit 2024: the style object of "<Stair/Ramp Sketch: Riser>" calls itself "Riser>".
+        c.Style = new GraphicsStyle { Name = name.Contains(": ") ? name.Substring(name.IndexOf(": ") + 2) : name, Id = new ElementId(next++), GraphicsStyleCategory = c };
         All.Add(c.Style);
         if (listed) Lines.SubCategories.All.Add(c);
         return c;
@@ -175,9 +176,9 @@ public static class Program
     static Document Model(params string[] more)
     {
         var doc = new Document();
-        foreach (var name in new[] { "<Lines>", "<Thin Lines>", "<Medium Lines>", "<Area Boundary>", "Office Fine" }.Concat(more)) doc.Style(name, true);
+        foreach (var name in new[] { "<Lines>", "<Thin Lines>", "<Medium Lines>", "<Area Boundary>", "Office Fine" }.Concat(more)) doc.Style(name, !name.Contains(": "));
         for (var i = 0; i < 3; i++) doc.Style("<Lines>", false);
-        foreach (var style in doc.All.OfType<GraphicsStyle>().ToList()) if (style.Name == "<Lines>" || style.Name == "<Thin Lines>") doc.Line(style);
+        foreach (var style in doc.All.OfType<GraphicsStyle>().ToList()) if (style.Name == "<Lines>" || style.Name == "<Thin Lines>" || style.Name == "Riser>") doc.Line(style);
         return doc;
     }
 
@@ -235,6 +236,7 @@ def program():
 
 
 FAMILY_CARDS = ("symbolic", "form", "detail family", "detail project")
+SKETCH = "<Stair/Ramp Sketch: Riser>,<Stair/Ramp Sketch: Boundary>"
 ASKED = [
     ("remap", "Thin Lines", "Office Fine", ""),
     ("remap", "<thin lines>", "OFFICE FINE", ""),
@@ -245,6 +247,10 @@ ASKED = [
     ("remap", "Thick Lines", "Office Fine", ""),
     ("remap", "Thin Lines", "<Thin Lines>", ""),
     ("remap", "Thick Lines", "Office Fine", ",".join("Office Style Number %03d" % n for n in range(120))),
+    ("remap", "stair/ramp sketch: riser", "Office Fine", SKETCH),
+    ("remap", "Riser>", "Office Fine", SKETCH),
+    ("remap", "Thick Lines", "Office Fine", SKETCH),
+    ("remap", "Thin Lines", "<Stair/Ramp Sketch: Boundary>", SKETCH),
     ("create", "Thin Lines", "", ""),
     ("create", "Thin Lines", "update", ""),
     ("create", "thin lines", "update", "Thin Lines"),
@@ -326,17 +332,27 @@ def main():
           and all(any('"Office Style Number %03d"' % n in line for line in one["refused"]) for n in range(120)),
           "a hundred and more names: no line long enough to be cut, every name whole in one of them")
 
+    for asked in ASKED[9:11]:
+        one = got[asked]
+        check(one["moved"] == 1 and "Riser>" not in one["on"] and not one["refused"],
+              "%r: a style whose own object cuts its name is found whole, and by the short name - %r" % (asked[1], one["refused"]))
+    said = " ".join(got[ASKED[11]]["refused"])
+    check('"<Stair/Ramp Sketch: Riser>"' in said and '"<Stair/Ramp Sketch: Boundary>"' in said and '"Riser>"' not in said,
+          "and it is named whole in the list - %r" % said)
+    one = got[ASKED[12]]
+    check(one["moved"] == 1 and "Boundary> (unlisted)" in one["on"], "and a line can be moved to it - %r" % one["on"])
+
     print("2. CREATE_LINE_STYLE")
-    one = got[ASKED[9]]
+    one = got[ASKED[13]]
     check(not one["madeNew"] and "Thin Lines" not in one["names"] and '"<Thin Lines>" already exists' in (one["refused"] or ""),
           "no second Thin Lines is made beside the shipped one - %r" % one["refused"])
-    one = got[ASKED[10]]
+    one = got[ASKED[14]]
     check(not one["madeNew"] and one["style"] == "<Thin Lines>" and one["refused"] is None,
           "with updateExisting it is the shipped one that changes - %r" % one["style"])
-    one = got[ASKED[11]]
+    one = got[ASKED[15]]
     check(not one["madeNew"] and one["style"] is None and '"<Thin Lines>"' in (one["refused"] or "")
           and '"Thin Lines"' in (one["refused"] or ""), "a name that fits two is refused with both - %r" % one["refused"])
-    one = got[ASKED[12]]
+    one = got[ASKED[16]]
     check(one["madeNew"] and one["style"] == "Office Heavy" and one["refused"] is None, "a new name is made as before")
 
     print("3. The family line cards")
