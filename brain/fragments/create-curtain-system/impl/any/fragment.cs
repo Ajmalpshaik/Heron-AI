@@ -181,8 +181,10 @@ else
 
 var massCategory = new ElementId(BuiltInCategory.OST_Mass);
 var genericCategory = new ElementId(BuiltInCategory.OST_GenericModel);
+// VERSION 3 (row 5b-3134): a TYPE of mass carries the same category and has faces to
+// read, and Revit makes a curtain system of nothing on it. Only a placed one hosts.
 Func<Element, bool> canHost = e =>
-    e != null && e.Category != null && (e.Category.Id == massCategory || e.Category.Id == genericCategory);
+    e != null && !(e is ElementType) && e.Category != null && (e.Category.Id == massCategory || e.Category.Id == genericCategory);
 Func<Element, ElementType> typeOf = e => doc.GetElement(e.GetTypeId()) as ElementType;
 Func<Element, string> markOf = e =>
 {
@@ -204,7 +206,10 @@ Func<Element, string, bool> nameFits = (e, text) =>
     return type != null && (sameText(familyOf(type), text) || typeFits(type, text));
 };
 Func<Element, string> notAHost = e =>
-    describe(e) + " is not a mass or a generic model - Revit puts a curtain system on their faces only. A curtain "
+    e is ElementType ? "\"" + fullName((ElementType)e) + "\" (id " + e.Id + ") is a type and not a placed "
+        + (e.Category == null ? "element" : e.Category.Name.ToLowerInvariant()) + " - a curtain system goes on the faces of one "
+        + "that stands in the model. Select that one, or name it in host."
+    : describe(e) + " is not a mass or a generic model - Revit puts a curtain system on their faces only. A curtain "
     + "WALL drawn along a line is CREATE_WALL's.";
 
 var hostText = (host ?? "").Trim();
@@ -233,7 +238,7 @@ else
     if (named == null && hostText.All(char.IsDigit))
         foreach (var id in new FilteredElementCollector(doc).WhereElementIsNotElementType().ToElementIds())
             if (id.ToString() == hostText) { named = doc.GetElement(id); break; }
-    if (named != null && !(named is ElementType))
+    if (named != null)
     {
         if (canHost(named)) hosts.Add(named);
         else problems.Add(notAHost(named));
@@ -566,6 +571,11 @@ if (refused == null)
                         + grid.GetVGridLineIds().Count + ", panels " + panels + (empty > 0 ? " (" + empty + " empty)" : "")
                         + ", mullions " + grid.GetMullionIds().Count);
                 }
+            // VERSION 3: with no curtain grid it has no panel and no body - nothing to keep.
+            if (k == 0)
+                throw new InvalidOperationException("Revit made curtain system " + id + " on " + describe(plan.Item1) + " with "
+                    + "no curtain grid: it took none of the " + plan.Item3 + " face(s) and has no panel. The call failed, "
+                    + "and Heron rolls the whole call back.");
             takenHere += k;
             created.Add(system);
             systemsHere.Add("curtain system " + id + " of \"" + fullName(typeNow) + "\", " + k + " face(s) taken - "
