@@ -12,7 +12,10 @@ capability: SELECT_VIEW_TEMPLATES
 # VERSION 2 (2026-12-27, issue #2148): `templateNames` gives each template found
 # its own name BESIDE ITS ID, with who uses it. Before a delete both are needed,
 # and `matchedNames` has no id. Nothing else changed.
-version: 2
+# VERSION 3 (2026-12-28, row 5b-3051): a usage it does not know is REFUSED, in
+# `refused` as text. The sentence stood in `findings`, and the answer's first line
+# said ANSWERED over "found 0" (Revit 2024, usage "any"). Nothing else changed.
+version: 3
 source: OFFICIAL
 risk: READ
 
@@ -37,8 +40,8 @@ purpose: >
 
   **AN UNRECOGNISED USAGE MODE RETURNS NOTHING, NOT EVERYTHING.** A typo in the
   mode falling back to "no filter" hands the whole template list to whatever
-  comes next, and what comes next is often a delete. The refusal is reported as
-  a finding.
+  comes next, and what comes next is often a delete. It is refused, in `refused`,
+  with the three it knows.
 
   **IT DELETES NOTHING AND JUDGES NOTHING.** *"Which definitions is nobody
   using"* as a report is FIND_PURGEABLE_ELEMENTS (FIND_UNUSED_DEFINITIONS
@@ -92,12 +95,17 @@ contract:
     - name: found
       role: result
       type: int
+    - name: refused
+      # VERSION 3: why nothing was looked for - a usage that is not all, used or
+      # unused. About the request, never the model; empty otherwise (D-52).
+      role: accounting
+      type: string
 
 proof-held: >
   the proof below is version 1's and is kept as the record. Version 2 adds
-  `templateNames`, each template's id with its own name, and has not been run in
-  Revit. It is DRAFT until that list is read beside Revit's View Templates
-  dialog (D-30, issue #2148).
+  `templateNames`, each template's id with its own name, and version 3 refuses a
+  usage it does not know. It is DRAFT until that list is read beside Revit's View
+  Templates dialog and a wrong usage reads REFUSED (D-30, issues #2148 and #2690).
 
 proof:
   date: '2026-09-09'
