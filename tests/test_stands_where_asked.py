@@ -112,11 +112,16 @@ namespace HeronStands.Stand
 
     public enum CategoryType { Invalid, Model, Annotation, Internal, AnalyticalModel }
     public class Category { public ElementId Id; public string Name; public CategoryType CategoryType = CategoryType.Model; public Category Parent; public bool get_AllowsVisibilityControl(View view) { return true; } }
-    public enum BuiltInParameter { INSTANCE_ELEVATION_PARAM, RBS_CURVE_HEIGHT_PARAM, RBS_CURVE_DIAMETER_PARAM, RBS_PIPE_DIAMETER_PARAM, RBS_CABLETRAY_HEIGHT_PARAM,
+    public enum BuiltInParameter { INVALID, INSTANCE_ELEVATION_PARAM, RBS_CURVE_HEIGHT_PARAM, RBS_CURVE_DIAMETER_PARAM, RBS_PIPE_DIAMETER_PARAM, RBS_CABLETRAY_HEIGHT_PARAM,
         VIS_GRAPHICS_MODEL, VIS_GRAPHICS_ANNOTATION, VIS_GRAPHICS_ANALYTICAL_MODEL }
     public enum StorageType { None, Integer, Double, String }
+    public class Definition { public string Name = "Mark"; }
+    public class InternalDefinition : Definition { public BuiltInParameter BuiltInParameter; }
+    public class BindingMap { public bool Contains(Definition one) { return false; } }
     public class Parameter
     {
+        // What a card asks to tell two parameters of one name apart (row 5b-3030).
+        private static long _made; public ElementId Id = new ElementId(++_made); public bool IsShared; public Guid GUID; public Element Element; public Definition Definition = new InternalDefinition();
         public bool IsReadOnly, HasValue = true, Deaf; public StorageType StorageType; public string Text = ""; public double Number;
         public string AsString() { return StorageType == StorageType.String ? Text : null; }
         public double AsDouble() { return Number; }
@@ -168,6 +173,9 @@ namespace HeronStands.Stand
             return which == BuiltInParameter.RBS_CURVE_HEIGHT_PARAM && Size > 0 ? new Parameter { StorageType = StorageType.Double, Number = Size } : null;
         }
         public IList<Parameter> GetParameters(string name) { List<Parameter> found; return Held.TryGetValue(name, out found) ? found : new List<Parameter>(); }
+        public IList<Parameter> GetOrderedParameters() { return Held.Values.SelectMany(p => p).ToList(); }
+        public Parameter get_Parameter(Guid guid) { return null; }
+        public IEnumerable Parameters { get { return GetOrderedParameters(); } }
         public Parameter LookupParameter(string name) { return GetParameters(name).FirstOrDefault(); }
         public void Send(XYZ a, XYZ b)
         {
@@ -202,6 +210,7 @@ namespace HeronStands.Stand
 
     public class Document
     {
+        public BindingMap ParameterBindings = new BindingMap();
         public Dictionary<string, Element> Model = new Dictionary<string, Element>();
         public int Kept, PutBack;
         public T Add<T>(long id, T one) where T : Element { one.Id = new ElementId(id); one.Document = this; Model[id.ToString()] = one; return one; }
@@ -309,7 +318,7 @@ namespace HeronStands
 #line 1 "renumber-sequential/fragment.cs"
 //%renumber-sequential%
 #line default
-            return new object[] { renumbered, Ids(refused.Concat(ambiguous)), //%said:renumber-sequential%, "" };
+            return new object[] { renumbered, Ids(//%notNumbered%.Concat(ambiguous)), //%said:renumber-sequential%, //%no:renumber-sequential% };
         }
         public static object[] Switch(View view, IList<Category> categories, bool visible)
         {
@@ -449,9 +458,9 @@ CASES = {
     "mirror as a copy, the pinned one with them": (["mirror", "1,3", "copy"], 2, "", "", "", None),
     "mirror about no line": (["mirror", "1", "nowhere"], 0, "", "NOTHING WAS MIRRORED", "two different points", True),
     "number, one read-only": (["number", "1,2,6", "Mark"], 2, "2", "its 'Mark' is read-only", "", True),
-    "number, no such parameter": (["number", "1,6", "Zz"], 0, "1,6", "it has no parameter called 'Zz'", "", True),
-    "number, not text": (["number", "1", "Count"], 0, "1", "does not hold text", "", True),
-    "number, one that keeps its own": (["number", "4", "Mark"], 0, "4", "Revit was given 'D-1' and it reads ''", "", True),
+    "number, no such parameter": (["number", "1,6", "Zz"], 0, "1,6", "it has no parameter called 'Zz'", "NOTHING WAS RENUMBERED", True),
+    "number, not text": (["number", "1", "Count"], 0, "1", "does not hold text", "NOTHING WAS RENUMBERED", True),
+    "number, one that keeps its own": (["number", "4", "Mark"], 0, "4", "Revit was given 'D-1' and it reads ''", "NOTHING WAS RENUMBERED", True),
     "number, two of the name": (["number", "5,6", "Mark"], 1, "5", "two parameters called 'Mark'", "", True),
     "number, all": (["number", "1,6", "Mark"], 2, "", "", "", True),
     # Row 5b-2923: the same call sent again writes nothing, and says so.
@@ -477,6 +486,8 @@ def build_and_run(tfm, work):
         text = text.replace("//%said:" + card + "%", "Say(findings)" if "var findings" in code(card) else '""')
         text = text.replace("//%no:" + card + "%", 'refused ?? ""' if "string refused" in code(card) else '""')
         text = text.replace("//%" + card + "%", raw(card))
+    # Before version 7 of renumber-sequential, `refused` was the ids it left out.
+    text = text.replace("//%notNumbered%", "notNumbered" if "var notNumbered" in code("renumber-sequential") else "refused")
     text = text.replace("//%height%", alone("place-family-instances")
                         or 'Func<bool, bool, string, string> whyNotHeight = (a, b, c) => "";')
     text = text.replace("//%sizes%", alone("create-mep-runs") if "hasNoSize" in alone("create-mep-runs") else

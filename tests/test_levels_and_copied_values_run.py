@@ -75,8 +75,11 @@ namespace HeronEveryday.Stand
     public class Definition { public string Name = ""; }
     public class InternalDefinition : Definition { public BuiltInParameter BuiltInParameter; }
 
+    public class BindingMap { public bool Contains(Definition one) { return false; } }
     public class Parameter
     {
+        // What a card asks to tell two parameters of one name apart (row 5b-3030).
+        private static long _made; public ElementId Id = new ElementId(++_made); public bool IsShared; public Guid GUID;
         public Element Element;
         public Definition Definition;
         public StorageType StorageType;
@@ -118,6 +121,9 @@ namespace HeronEveryday.Stand
         public ElementId GetTypeId() { return Type; }
         public ElementId LevelId = ElementId.InvalidElementId;
         public IList<Parameter> GetParameters(string name) { return All.Where(p => p.Definition.Name == name).ToList(); }
+        public IList<Parameter> GetOrderedParameters() { return All; }
+        public Parameter get_Parameter(Guid guid) { return null; }
+        public IEnumerable Parameters { get { return All; } }
         public Parameter LookupParameter(string name) { return All.FirstOrDefault(p => p.Definition.Name == name); }
         public Parameter With(string name, StorageType kind, object held, BuiltInParameter built = BuiltInParameter.INVALID)
         {
@@ -232,6 +238,7 @@ namespace HeronEveryday.Stand
 
     public class Document
     {
+        public BindingMap ParameterBindings = new BindingMap();
         public Dictionary<string, Element> Model = new Dictionary<string, Element>();
         public Element GetElement(ElementId id) { Element found; return Model.TryGetValue(id.ToString(), out found) ? found : null; }
         public void Regenerate() { }

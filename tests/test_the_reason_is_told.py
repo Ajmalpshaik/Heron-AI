@@ -105,17 +105,21 @@ namespace HeronReason.Stand
     public class LocationCurve : Location { public Curve Curve; }
 
     public enum BuiltInCategory { OST_CurtainWallPanels = -2000170, OST_Doors = -2000023 }
-    public enum BuiltInParameter { ELEM_PARTITION_PARAM, CURTAIN_WALL_PANELS_WIDTH, CURTAIN_WALL_PANELS_HEIGHT }
+    public enum BuiltInParameter { INVALID, ELEM_PARTITION_PARAM, CURTAIN_WALL_PANELS_WIDTH, CURTAIN_WALL_PANELS_HEIGHT }
     public enum StorageType { None, Integer, Double, String, ElementId }
     public enum ViewType { FloorPlan, Schedule, DrawingSheet, ThreeD }
     public enum TemporaryViewMode { TemporaryHideIsolate }
     public enum CheckoutStatus { OwnedByCurrentUser, OwnedByOtherUser, NotOwned }
     public class Category { public ElementId Id; public string Name; }
     public class Definition { public string Name; public ForgeTypeId Kind; public ForgeTypeId GetDataType() { return Kind; } }
+    public class InternalDefinition : Definition { public BuiltInParameter BuiltInParameter; }
+    public class BindingMap { public bool Contains(Definition one) { return false; } }
     public class Parameter
     {
+        // What a card asks to tell two parameters of one name apart (row 5b-3030).
+        private static long _made; public ElementId Id = new ElementId(++_made); public bool IsShared; public Guid GUID; public Element Element;
         public bool IsReadOnly, HasValue = true, Deaf; public StorageType StorageType; public string Text = ""; public int Whole; public double Number;
-        public string Throws; public Definition Definition = new Definition();
+        public string Throws; public Definition Definition = new InternalDefinition();
         public string AsString() { return Text; }
         public string AsValueString() { return Text; }
         public ElementId AsElementId() { return ElementId.InvalidElementId; }
@@ -142,6 +146,8 @@ namespace HeronReason.Stand
         public bool IsHidden(View view) { return Hidden; }
         public Parameter get_Parameter(BuiltInParameter which) { return which == BuiltInParameter.ELEM_PARTITION_PARAM ? Workset : null; }
         public IList<Parameter> GetParameters(string name) { List<Parameter> found; return Held.TryGetValue(name ?? "", out found) ? found : new List<Parameter>(); }
+        public IList<Parameter> GetOrderedParameters() { return Held.Values.SelectMany(p => p).ToList(); }
+        public Parameter get_Parameter(Guid guid) { return null; }
         public Parameter LookupParameter(string name) { return GetParameters(name).FirstOrDefault(); }
         public IEnumerable Parameters { get { return Held.Values.SelectMany(p => p).ToList(); } }
     }
@@ -266,6 +272,7 @@ namespace HeronReason.Stand
     public class Application { public double AngleTolerance = 0.0017; }
     public class Document
     {
+        public BindingMap ParameterBindings = new BindingMap();
         public Application Application = new Application(); public bool IsWorkshared; public string Title = "Building";
         public Dictionary<string, Element> Model = new Dictionary<string, Element>();
         public T Add<T>(long id, T one) where T : Element { one.Id = new ElementId(id); one.Document = this; Model[id.ToString()] = one; return one; }
