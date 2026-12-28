@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-CMP-021
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -20,9 +20,15 @@ capability: SET_COMPOUND_LAYER_WIDTH
 # and "keep" typed for either is read as blank. Version 2 refused a call
 # without them although its own comment said blank leaves each as it is, and
 # refused "keep" as "not a layer function" (Villa 1, Revit 2024).
-version: 3
+version: 4
 source: OFFICIAL
 risk: MODIFY
+
+# VERSION 4 (2026-12-28, FRAGMENT-ISSUES row 5b-2645) - TWO MATERIALS OF ONE NAME.
+# The refusal said "none exactly" of two materials that both have the name asked
+# for, and to type one as Revit spells it. It names each with its id, class and
+# colour, and `material` takes that id. SET_ELEMENT_MATERIAL was seen saying it on
+# Revit 2024; this card held the same lines. NOT RUN in Revit.
 
 purpose: >
   Changes one layer in a wall, floor, roof or ceiling type's build-up - its
@@ -80,7 +86,8 @@ contract:
     - name: material
       # A material's NAME, as the project already holds it. BLANK LEAVES IT AS
       # IT IS; "<By Category>" or "none" clears it. A name the project does
-      # not hold is refused, naming the closest it does. Left out is blank.
+      # not hold is refused, naming the closest it does. When two materials
+      # have one name, the id of the one meant. Left out is blank.
       # HISTORY. Version 2. A name the project does not hold is refused,
       # naming the closest it does - nothing is ever made here. A string and
       # not a Material, because a Material cannot be left blank: an absent or
@@ -144,6 +151,11 @@ contract:
       type: string
     - name: findings
       type: IList<string>
+
+proof-held: >
+  the proof below is version 3's and is kept as the record. Version 4 moved the
+  C#, so it is DRAFT until NEEDS-CHECKING Group UY is run in Revit (D-30) - row
+  5b-2645.
 
 proof:
   date: '2026-11-07'
