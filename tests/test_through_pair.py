@@ -393,6 +393,7 @@ RULE = {
     "two ends 30 mm off one line, as before": ([[[0, 0, 0], WEST, 100, -1], [[200, 0, 30], EAST, 100, -1]], "0,1"),
     "two ends, one way not given, as before": ([[[0, 0, -120], None, 100, -1], VALVE[1]], "0,1"),
     "an angle valve": ([[[0, 0, -100], DOWN, 100, -1], [[100, 0, 0], EAST, 100, -1]], "NONE the ways its two pipe ends face are 90 degrees apart"),
+    "two ends facing the same way, as before": ([[[0, 0, -120], UP, 100, -1], VALVE[1]], "0,1"),
     "one end": (VALVE[:1], "NONE it has only one pipe connector"),
     "no end": ([], "NONE it has no pipe connector"),
 }

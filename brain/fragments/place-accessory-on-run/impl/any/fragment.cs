@@ -152,9 +152,10 @@
 // named once, in sidePorts, as left open. A part with no such pair (an angle
 // part, a cap) or with equal ones (a cross) is refused before the cut.
 //   - Connectors of another kind - the electrical one of a motorised damper -
-//     are passed over. Counted, they had the same effect as a side port.
-//   - A part with two ends is judged as before, but for two that plainly do
-//     not face opposite ways.
+//     are passed over. Version 7's code counted them as ends too (read, not
+//     seen in Revit).
+//   - A part with two ends is judged as before, but for two that face at an
+//     angle to each other.
 //   - The joint sizes are read back after the join. The same day a 65 valve was
 //     joined to a 100 riser with no reducer, and the reply said only that Revit
 //     "may fit a transition".
@@ -276,7 +277,10 @@ Func<string, IList<double[]>, IList<double[]>, IList<double>, IList<int>, Tuple<
         return Tuple.Create(-1, -1, "it has only one " + kind + " connector, so a run cannot go through it");
     if (at.Count == 2)
     {
-        if (facing[0] != null && facing[1] != null && dot(facing[0], facing[1]) > opposite)
+        // An angle only: two ends facing the SAME way are a connector turned round in
+        // the family, and go on as in version 7.
+        if (facing[0] != null && facing[1] != null && dot(facing[0], facing[1]) > opposite
+            && dot(facing[0], facing[1]) < -opposite)
             return Tuple.Create(-1, -1, string.Format("the ways its two {0} ends face are {1:0} degrees apart and not "
                 + "180, so a straight run cannot go through it (an angle part)", kind,
                 Math.Acos(Math.Max(-1.0, Math.Min(1.0, dot(facing[0], facing[1])))) * 180.0 / Math.PI));

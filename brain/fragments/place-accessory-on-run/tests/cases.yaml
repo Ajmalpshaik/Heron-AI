@@ -115,8 +115,8 @@ positive:
   - given: >
       version 8 - a duct and a motorised damper with an electrical connector
     expect: >
-      turned to the run, sized and joined, sidePorts empty. Version 7 counted the
-      electrical connector as a third end and did not turn it
+      turned to the run, sized and joined, sidePorts empty. Version 7's code
+      counts the electrical connector as a third end (read, not seen in Revit)
 
 negative:
   # VERSION 8 (row 5b-2630). NOT RUN.
