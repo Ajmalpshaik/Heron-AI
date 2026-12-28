@@ -9,9 +9,15 @@ semantic-identity: "put the fitting every joint in these runs calls for, all in 
 kind: action
 domain: revit.mep
 capability: FIT_MEP_JOINTS
-version: 7
+version: 8
 source: OFFICIAL
 risk: MODIFY
+
+# VERSION 8 (2026-12-28) - A CROOKED PIECE AND A STUB ARE SAID. Row 5b-3098. On
+# Revit 2024 an arm standing 15 mm beside the main's middle line was joined through a
+# 27 mm piece whose ends are out of line, and the reply said only that a fitting was
+# put between. And a tee rolled back over a 15 mm stub of main did not name the
+# toleranceMm that makes it an elbow. Words only: what is fitted is version 7's.
 
 # VERSION 7 (2026-12-28) - A RULE SET TO NONE IS NOT A FAMILY THAT IS GONE, and
 # back to DRAFT. FRAGMENT-ISSUES row 5b-2328, issue #2116. A failed joint names
@@ -366,8 +372,9 @@ compatibility-note: >
 #   "pipe these sprinklers to the main" -> CONNECT_AIR_TERMINALS first - it
 #                                      draws the risers and arms; this then
 #                                      fits its `runs` (2026-10-14)
-#   "jump this pipe over the beam"  -> OFFSET_MEP_SECTION first; this then fits
-#                                      its five `runs` (2026-10-14)
+#   "jump this pipe over the beam"  -> OFFSET_MEP_SECTION alone: it makes its own
+#                                      four elbows since its version 3. Only what
+#                                      makeElbows=false left open is fitted here
 
 utterances:
   - fit all the joints

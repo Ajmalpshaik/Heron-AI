@@ -353,6 +353,7 @@ namespace HeronTees.Stand
                 var run = (Line)((LocationCurve)end.Owner.Location).Curve;
                 if (run.Length < 2 * Takes) throw new InvalidOperationException("There is not enough room for the " + kind + ".");
             }
+            var met = ends[0].Origin;
             var symbol = Of.Model.Values.OfType<FamilySymbol>().First(s => s.Name == kind);
             var made = Of.Add(Of.Next(), new FamilyInstance { Symbol = symbol, TypeId = symbol.Id, Category = new Category { Id = new ElementId(BuiltInCategory.OST_PipeFitting) } });
             foreach (var end in ends)
@@ -367,7 +368,8 @@ namespace HeronTees.Stand
                 {
                     var small = Of.Add(Of.Next(), new FamilyInstance { Symbol = symbol, Category = made.Category });
                     var outer = new Connector { Owner = small, At = back, Way = face.Way };
-                    var inner = new Connector { Owner = small, At = back, Way = end.CoordinateSystem.BasisZ };
+                    // On the main's own line, so a branch beside it gets a crooked piece.
+                    var inner = new Connector { Owner = small, At = back + (met - end.Origin), Way = end.CoordinateSystem.BasisZ };
                     small.MEPModel.ConnectorManager.All.Add(outer);
                     small.MEPModel.ConnectorManager.All.Add(inner);
                     outer.ConnectTo(end);
@@ -585,7 +587,15 @@ namespace HeronTees
                     if (text.StartsWith("under")) runs.Add(Branch(doc, 102, 2000, text == "under" ? 0 : 100, text == "under, touching" ? 30 : 80, 1));
                     if (text == "side") runs.Add(Branch(doc, 102, 2000, 50, 0, 1));
                     if (text == "misses") runs.Add(Branch(doc, 102, 2000, 45, 20, 1));
-                    if (text == "near") runs.Add(Branch(doc, 102, 60, 0, 0, 1));
+                    if (text.StartsWith("near")) runs.Add(Branch(doc, 102, 60, 0, 0, 1));
+                    if (text == "near, wider") return Cards.Fit(doc, runs, 62);
+                    if (text.StartsWith("beside"))
+                    {
+                        var branch = Branch(doc, 102, 2000, 0, text == "beside" ? 15 : 0, 1);
+                        foreach (var c in branch.ConnectorManager.All) c.Radius = 25 / 304.8;
+                        runs.Add(branch);
+                        return Cards.Fit(doc, runs, 20);
+                    }
                     if (text == "joined")
                     {
                         var next = doc.Run(new ElementId(109L), Mm(4000, 0, -40), Mm(9000, 0, -90), new ElementId(1L));
@@ -673,7 +683,8 @@ CASES = {
     "carried, refused": ("fit", "carried, refused"), "carried, reducer": ("fit", "carried, reducer"),
     "carried, both": ("fit", "carried, both"), "under": ("fit", "under"),
     "under, short": ("fit", "under, short"), "under, touching": ("fit", "under, touching"),
-    "side": ("fit", "side"), "misses": ("fit", "misses"), "near": ("fit", "near"), "elbow": ("fit", "elbow"),
+    "side": ("fit", "side"), "misses": ("fit", "misses"), "near": ("fit", "near"), "near, wider": ("fit", "near, wider"),
+    "beside": ("fit", "beside"), "beside, in line": ("fit", "beside, in line"), "elbow": ("fit", "elbow"),
     "opposite, takeoff": ("meet", "both 2"), "opposite, cross": ("meet", "both 3"), "opposite, no cross": ("meet", "both 1"),
     "one side": ("meet", "one 3"), "corner, takeoff": ("meet", "above 2"), "corner, cross": ("meet", "above 3"),
     "along": ("meet", "along 3"), "tray": ("meet", "one 4"), "trays": ("meet", "both 4"), "conduit": ("meet", "one 5"),
@@ -769,6 +780,15 @@ def look(a):
           "a branch that passes the main is refused with the distance - %r" % a["misses"])
     check(has(a["near"], "NOTHING was kept", "There is not enough room for the tee"),
           "no room for a tee is Revit's own refusal, named - %r" % a["near"])
+    # Row 5b-3098: what cures it, and a crooked piece.
+    check(has(a["near"], "The 60 mm is a stub, shorter than the main is wide: toleranceMm=62 "),
+          "the toleranceMm that makes a stub an elbow is named - %r" % a["near"])
+    check(a["near, wider"].get("elbows") == 1 and a["near, wider"].get("tees") == 0, "and with that one an elbow is made - %r" % a["near, wider"])
+    check(a["beside"].get("tees") == 1 and has(a["beside"], "Revit put a fitting between", "are 15 mm out of line",
+                                               "a crooked piece, because branch 102 passes 15 mm from the middle line of the main"),
+          "a piece whose ends are out of line is said with its millimetres - %r" % a["beside"])
+    check(a["beside, in line"].get("tees") == 1 and "out of line" not in json.dumps(a["beside, in line"]),
+          "and a straight one is not - %r" % a["beside, in line"])
     check(a["elbow"].get("elbows") == 1 and a["elbow"].get("fitted") == 1 and not a["elbow"]["findings"],
           "two open ends that meet still get an elbow, and nothing new is said - %r" % a["elbow"])
 

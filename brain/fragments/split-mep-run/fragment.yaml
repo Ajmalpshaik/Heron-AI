@@ -185,8 +185,8 @@ compatibility-note: >
 #                                           breaks, places and rejoins. This
 #                                           one only breaks
 #   "jump this pipe over the beam"       -> OFFSET_MEP_SECTION - two breaks, the
-#                                           stretch between moved up or down and a
-#                                           leg drawn at each end (2026-10-14)
+#                                           stretch between moved, a leg drawn at
+#                                           each end and the four elbows made
 
 utterances:
   - split this duct

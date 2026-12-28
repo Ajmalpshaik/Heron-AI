@@ -3,6 +3,10 @@
 // `notMepCurve`, `noOpenEnd`, `gaps`, `refused`, `tapNotes`, `newPieces` and
 // `findings` behind.
 //
+// VERSION 8 (2026-12-28, row 5b-3098): a piece Revit put between that is crooked is
+// said with its millimetres, and a tee that failed on a stub of the main names the
+// toleranceMm that makes it an elbow. Words only; what is fitted is version 7's.
+//
 // VERSION 7 (2026-12-28, row 5b-2328): the words of a failed joint tell a
 // Routing Preferences rule set to None from one whose family is gone. Version 6
 // called both "a part not loaded". Nothing else moved.
@@ -1452,6 +1456,8 @@ for (var w = 0; w < teesWanted.Count; w++)
         runs.Add(two);
     }
 
+    var drawnAt = branchEnd.Origin;
+
     // A branch is carried along its own middle line to the point where the two
     // cross; the fitting trims it back to its own size. Its other end stays.
     foreach (var pair in new[] { Tuple.Create(branchEnd, onBranch), Tuple.Create(mate, onMate) })
@@ -1480,6 +1486,17 @@ for (var w = 0; w < teesWanted.Count; w++)
     FamilyInstance tee = null;
     var roomSaid = string.Format("The straight lengths either side are {0} mm and {1} mm, and a {2} takes some of each",
         asMm(farWas[0].DistanceTo(cut)), asMm(farWas[1].DistanceTo(cut)), kindWanted);
+    // VERSION 8 (row 5b-3098): A STUB IS NOT A STRAIGHT LENGTH. What is left of the
+    // main past the branch is open and shorter than the main is wide, so no tee has
+    // room there. A toleranceMm just over it makes that end and the branch's ONE
+    // corner, which is an elbow. One branch on one main that is cut: nothing else.
+    var stubSide = farWas[0].DistanceTo(cut) <= farWas[1].DistanceTo(cut) ? 0 : 1;
+    var stub = farWas[stubSide].DistanceTo(cut);
+    if (!onJoint && mateId == null && !farJoined[stubSide]
+        && stub < (endOne.Shape == ConnectorProfileType.Round ? endOne.Radius * 2 : endOne.Width))
+        roomSaid += string.Format(". The {0} mm is a stub, shorter than the main is wide: toleranceMm={1} takes the main's end and the "
+            + "branch's as one corner and makes an elbow there. It counts for every joint of the call, so ask it for these two runs",
+            asMm(stub), Math.Ceiling(Math.Max(stub, farWas[stubSide].DistanceTo(drawnAt)) * mmPerFoot) + 1);
     try
     {
         foreach (var other in joinedTo(endOne))
@@ -1596,12 +1613,33 @@ for (var w = 0; w < teesWanted.Count; w++)
     if (fall > 0 && Math.Abs(along.Z) > 1e-6)
         carried.Add(string.Format(invariantCulture, "both keep its fall, {0:0.##} %", Math.Abs(along.Z) / fall * 100.0));
 
+    // VERSION 8 (row 5b-3098): WHAT REVIT PUT BETWEEN MAY BE CROOKED - its two ends
+    // side by side and not in one line. That is measured on the piece's own ends.
+    var crooked = new List<string>();
+    foreach (var id in between.Distinct())
+    {
+        var model = ((FamilyInstance)doc.GetElement(id)).MEPModel;
+        var faces = model == null || model.ConnectorManager == null ? new List<Connector>()
+            : model.ConnectorManager.Connectors.Cast<Connector>().Where(c => c != null && c.IsConnected).ToList();
+        if (faces.Count != 2) continue;
+        var step = faces[1].Origin - faces[0].Origin;
+        var through = faces[0].CoordinateSystem.BasisZ;
+        var aside = (step - through * step.DotProduct(through)).GetLength();
+        if (Math.Abs(through.DotProduct(faces[1].CoordinateSystem.BasisZ)) > 0.999 && aside > 0.5 / mmPerFoot)
+            crooked.Add(string.Format("the two ends of {0} are {1} mm out of line", id, asMm(aside)));
+    }
+    if (crooked.Count > 0 && missedBy > 0.5 / mmPerFoot)
+        crooked.Add(string.Format("a crooked piece, because branch {0} passes {1} mm from the middle line of the main. Undo, move the "
+            + "branch onto that line and ask again",
+            want.Item1, asMm(missedBy)));
+
     teeNotes.Add(string.Format("{0}: {1} ({2}) joins branch {3} to {4}{5}{6}",
         teeAt, tee.Symbol == null ? "a " + kindWanted : "'" + tee.Symbol.FamilyName + ": " + tee.Symbol.Name + "'", tee.Id, allBranches,
         onJoint ? string.Format("runs {0} and {1}, which were joined straight to each other", one.Id, two.Id)
                 : string.Format("main {0}, cut there - {1} is the new piece", one.Id, two.Id),
         carried.Count > 0 ? "; " + string.Join("; ", carried.ToArray()) : "",
-        between.Count > 0 ? "; Revit put a fitting between, id " + string.Join(", ", between.Select(id => id.ToString()).ToArray()) : ""));
+        between.Count > 0 ? "; Revit put a fitting between, id " + string.Join(", ", between.Select(id => id.ToString()).ToArray())
+            + (crooked.Count > 0 ? " - " + string.Join("; ", crooked.ToArray()) : "") : ""));
 
     created.Add(tee.Id);
     fitted++;

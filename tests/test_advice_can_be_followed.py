@@ -45,7 +45,9 @@ import heron_chain_fit as FIT                                   # noqa: E402
 
 LIBRARY = os.path.join(ROOT, "brain", "fragments")
 
-#: Wrong today and another change's to repair. IT MAY ONLY SHRINK: a line here whose
+#: Read as wrong today, and not by its advice: CONNECT_AIR_TERMINALS hands on `elements`
+#: since its version 7, and only the note of what version 6 said still trips the reader.
+#: Another change has that card. IT MAY ONLY SHRINK: a line here whose
 #: advice has come right, or is gone, fails until it is taken out.
 KNOWN = {
     ("connect-air-terminals", "FIT_MEP_JOINTS", "runs"),

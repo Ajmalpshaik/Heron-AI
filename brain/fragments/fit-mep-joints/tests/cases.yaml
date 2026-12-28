@@ -86,6 +86,16 @@ positive:
       `findings` say Revit has no tap for a cable tray or a conduit
 
 negative:
+  # VERSION 8 (2026-12-28, row 5b-3098). NOT RUN (Group VY).
+  - given: >
+      a drain main, tee and no takeoff in its type, and an arm of a smaller size
+      drawn 15 mm to the side of its middle line, toleranceMm 20
+    expect: >
+      the tee, and in its sentence the piece Revit put between: its two ends are
+      15 mm out of line, and the arm to move onto the middle line
+  - given: the arm drawn 15 mm from the open end of a 100 mm main, toleranceMm 5
+    expect: >
+      rolled back, naming the 15 mm stub and toleranceMm=17; with that one, an elbow
   # VERSION 7 (2026-12-28, row 5b-2328). NOT RUN in Revit - Group VA.
   - given: >
       two pipe ends of one size meeting at a right angle, on a pipe type whose
