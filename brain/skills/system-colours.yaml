@@ -147,7 +147,7 @@ purpose: |
 
   STAGE 2 - THE FILTERS, MADE, CHECKED AND COPIED
   4. THE FILTERS - ONE CALL, ONE UNDO.
-     -> CREATE_VIEW_FILTER (PROVEN), in ONE of two shapes. The first is sent
+     -> CREATE_VIEW_FILTER (DRAFT), in ONE of two shapes. The first is sent
         straight after step 3, expect_from naming its filter; the second reads
         no elements and takes no expect_from.
      * HERON'S COLOURS: perValue=true, parameterName, namePrefix when a
