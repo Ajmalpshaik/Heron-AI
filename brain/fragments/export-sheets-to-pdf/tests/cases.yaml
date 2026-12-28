@@ -14,7 +14,27 @@ positive:
   - given: combinedFileName "Tender set.pdf"
     expect: one file, "Tender set.pdf" - not "Tender set.pdf.pdf" and not a miss
 
+  # VERSION 4 (2026-12-28, row 5b-2914) - NOT RUN IN REVIT. Group VP.
+  - given: three real sheets and an empty folder, NO combinedFileName; then "none"
+    expect: >
+      three files, each "number - name.pdf", in `exported` and in the folder,
+      nothing in notExported, one page in each. Version 3: REFUSED, no file name
+
+  - given: >
+      the same three again into the same folder; and one of them with a "/" in
+      its number
+    expect: >
+      written over, and the answer opens with REPLACED and the names, each with
+      when it was last changed. The "/" is a dash in the file name
+
 negative:
+  # VERSION 4 (2026-12-28, row 5b-2914) - NOT RUN IN REVIT. Group VP.
+  - given: >
+      three sheets, no combinedFileName, and the PDF of one of them there already
+      and OPEN in a reader that locks it
+    expect: >
+      two in `exported`; the third in notExported, `exportProblem` with its name
+      and that the OLD file is still there. Never three
   - given: >
       version 3 (row 5b-2744, NOT RUN - Group VH) - one wall and no sheet, a
       folder and a file name

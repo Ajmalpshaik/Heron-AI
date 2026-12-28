@@ -21,14 +21,20 @@ capability: EXPORT_SHEETS_TO_PDF
 # version 2 is proved (D-30). NOT RUN IN REVIT.
 # VERSION 3 (2026-12-28, row 5b-2744): when no PDF was written, `refused` says why
 # and the call reads REFUSED. NOT RUN IN REVIT (Group VH).
-version: 3
+# VERSION 4 (2026-12-28, row 5b-2914): `combinedFileName` may be left out, and is
+# then one PDF for each sheet, "number - name", by Revit's own naming rule. Every
+# file is read off the folder, a sheet with none is named, and so is a file that
+# was there before and is written over - with a name given too, which else is
+# version 3. NOT RUN IN REVIT (Group VP).
+version: 4
 source: OFFICIAL
 risk: PUBLISH
 
 purpose: >
-  Exports sheets to PDF as one combined file, and reports the path that
-  ACTUALLY EXISTS ON DISK afterwards, the same read-back EXPORT_VIEWS_TO_DWG
-  uses and for the same reason. One PDF per sheet is one run for each sheet.
+  Exports sheets to PDF, one file for each sheet or one combined file, and
+  reports the paths that ACTUALLY EXIST ON DISK afterwards, the same read-back
+  EXPORT_VIEWS_TO_DWG uses and for the same reason. A file name given is one
+  file for all the sheets; none given is a file for each, "number - name".
 
   ASKING A PRINTER WAS DELIBERATELY NOT RE-AUTHORED, and that is the most
   important line here. The older way to reach a PDF is to drive a virtual
@@ -56,11 +62,16 @@ contract:
     - name: exportFolder
       type: string
       source: request
+    # The name of ONE file for all the sheets. Left out, or "none": a file for each
+    # sheet, "number - name" (version 4).
     - name: combinedFileName
       type: string
       source: request
+      optional: true
+      absent: ""
   provides:
     - name: exported
+      # Each PDF this run wrote, found on the disk afterwards.
       role: result
       type: IList<string>
     - name: notExported
@@ -80,10 +91,20 @@ contract:
       type: string
     - name: exportProblem
       # VERSION 2. Why Revit wrote no new PDF, in its own words where it gave
-      # any - or that the file there is still the old one. Empty when it wrote
-      # one (D-52).
+      # any - or that the file there is still the old one. With a file for each
+      # sheet, the sheets that have none. Empty when every one was written (D-52).
       role: accounting
       type: string
+    - name: overwrote
+      # Version 4. Each file that was there and was written over, with the time it
+      # was last changed. A warning about the write, never a measure of it (D-52).
+      role: accounting
+      type: IList<string>
+    - name: findings
+      # Version 4. What was replaced, first; then how many sheets have a file of
+      # their own. What was written is `exported` (D-52).
+      role: accounting
+      type: IList<string>
 
 proof:
   date: '2026-09-13'
@@ -130,8 +151,8 @@ compatibility-note: >
   every release a fragment claims rather than one.
 
   Everything else here is unchanged 2022 to 2027: `Document.Export` with
-  `PDFExportOptions`, `PDFExportOptions.Combine` and `.FileName`,
-  `ViewSheet.IsPlaceholder`. No units call is made. `System.IO` is written out
+  `PDFExportOptions`, `PDFExportOptions.Combine`, `.FileName` and
+  `.SetNamingRule`, `ViewSheet.IsPlaceholder`. No units call is made. `System.IO` is written out
   in full because it is not among the harness usings.
 
   **A 2020 or 2021 caller gets NOTHING from this fragment rather than a

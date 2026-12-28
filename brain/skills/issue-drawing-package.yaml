@@ -161,14 +161,13 @@ purpose: |
   8. PDF, when asked for. REVIT 2022 AND LATER ONLY.
      -> FIND_SHEETS (PROVEN) again, then
      -> EXPORT_SHEETS_TO_PDF (DRAFT) with the exportFolder the modeller
-        gives and combinedFileName - one name for one combined file -
-        expect_from naming the find. Its `exported` are the files found on
-        disk afterwards; `notExported` and `folderProblem` are read out,
-        never left.
-     * THE FOLDER RULE HOLDS HERE FOR A SECOND REASON: the card's read-back
-       is only that a file of that name is there, so the last issue's PDF,
-       left in place by an export that wrote nothing, would be read back as
-       this one.
+        gives, expect_from naming the find. combinedFileName is the name of
+        one combined file; left out, each sheet is a file of its own,
+        "number - name". Its `exported` are the files found on disk
+        afterwards; `notExported`, `exportProblem` and `folderProblem` are
+        read out, never left.
+     * The card names a file it wrote over in `overwrote`, when it is already
+       gone - which is why the folder is settled before the call.
      * On Revit 2020 or 2021 the card is not declared, on purpose: the older
        way drives a printer, and the card will not print on an office copier
        by mistake.
