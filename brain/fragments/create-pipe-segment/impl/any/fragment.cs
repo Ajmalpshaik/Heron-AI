@@ -39,6 +39,9 @@
 //   schedule - or a segment under Revit's own name - stayed in the project
 //   behind that sentence. It is all in one SubTransaction now, taken back
 //   unless the segment stands, and the counts then say 0.
+//
+// VERSION 3 (row 5b-2571): EVERY NO IS IN `problem`, not Revit's alone. A name
+// already taken, no source, no material and no size left were in `findings` only.
 
 var findings = new List<string>();
 var alreadyThere = new List<string>();
@@ -409,6 +412,9 @@ if (rejected.Count > 0)
     findings.Add(string.Format("{0} added size(s) were REJECTED and are not in the segment - "
         + "a dropped size is a size nobody can draw", rejected.Count));
 }
+
+if (createdId == null && problem.Length == 0)
+    problem = string.Join(" ", findings.Concat(rejected));
 
 findings.Insert(0, string.Format("{0}; {1} size(s) in the new segment, all of them in the size "
     + "list and usable for sizing",

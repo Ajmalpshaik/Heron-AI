@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-VIE-013
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,7 +9,12 @@ semantic-identity: "put the levels on these on the drawing"
 kind: action
 domain: revit.views
 capability: ADD_SPOT_ELEVATIONS
-version: 1
+# VERSION 2 (2026-12-28, FRAGMENT-ISSUES row 5b-2544) - WHAT THE VIEW DOES NOT
+# SHOW TAKES NO SPOT, and back to DRAFT. A spot on an element of another floor, cut
+# away or hidden belongs to the view and is never seen. Such an element is in
+# `notShown` and said; none shown is refused, and so are a template and nothing
+# handed in. Which face is taken has not moved. NOT RUN in Revit.
+version: 2
 source: OFFICIAL
 risk: MODIFY
 
@@ -61,8 +66,23 @@ contract:
     - name: placed
       role: result
       type: int
+    - name: notShown
+      # Version 2. Elements this view does not show, so given no spot (D-52).
+      role: accounting
+      type: IList<ElementId>
+    - name: refused
+      # Version 2. Why nothing was placed at all, in plain words. Empty when it
+      # ran.
+      role: accounting
+      type: string
     - name: findings
       type: IList<string>
+
+proof-held: >
+  the proof below is version 1's and is kept as the record. Version 2 leaves out
+  what the view does not show, so its C# moved. It is DRAFT until floors of two
+  levels are given spots in one plan in Revit - FRAGMENT-ISSUES row 5b-2544, issue
+  #2451, NEEDS-CHECKING Group UU (D-30).
 
 proof:
   date: '2026-09-09'

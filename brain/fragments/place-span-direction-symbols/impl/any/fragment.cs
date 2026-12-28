@@ -1,6 +1,6 @@
 // NOT STANDALONE. Assumes `doc`, `view`, `elements` and `symbolType` are in
 // scope, and leaves `placed`, `newSymbols`, `alreadyHere`, `notFloors`,
-// `notStructural`, `otherLevel`, `notPlaced`, `typesLoaded`, `report`,
+// `notStructural`, `otherLevel`, `notPlaced`, `notShown`, `typesLoaded`, `report`,
 // `refused` and `findings` behind.
 //
 // ASSUMES AN OPEN TRANSACTION (Golden Rule 16). One plan of symbols is one undo
@@ -38,6 +38,10 @@
 // EVERY SYMBOL IS READ BACK - its type, its view, and that its floor now lists
 // it - and one that is wrong is removed again inside the same undo, and its
 // floor named. Each floor's span direction is read and reported in degrees.
+//
+// VERSION 3 (row 5b-2544) - WHAT THE PLAN DOES NOT SHOW TAKES NO SYMBOL. A floor of
+// this level that is cut away or hidden is held in `notShown`: its symbol would
+// belong to this plan and never be seen. None shown is REFUSED.
 
 const double DegreesPerRadian = 180.0 / Math.PI;
 
@@ -48,6 +52,7 @@ var notFloors = new List<ElementId>();
 var notStructural = new List<ElementId>();
 var otherLevel = new List<ElementId>();
 var notPlaced = new List<ElementId>();
+var notShown = new List<ElementId>();
 var typesLoaded = new List<string>();
 var lines = new List<string>();
 var findings = new List<string>();
@@ -174,6 +179,10 @@ if (refused.Length == 0)
     bool hiddenHere = false;
     try { hiddenHere = view.GetCategoryHidden(symbolCategory); } catch { }
 
+    // What this plan shows, asked once and before any symbol is made.
+    var inView = new HashSet<ElementId>(
+        new FilteredElementCollector(doc, view.Id).WhereElementIsNotElementType().ToElementIds());
+
     string firstRefusal = null;
     var seen = new HashSet<ElementId>();
 
@@ -244,6 +253,13 @@ if (refused.Length == 0)
             continue;
         }
 
+        if (!inView.Contains(floor.Id))
+        {
+            notShown.Add(floor.Id);
+            lines.Add(floor.Id + " (" + typeName + "): not shown in this plan - left alone.");
+            continue;
+        }
+
         // A family type must be active before Revit places it. VERSION 2
         // (2026-12-27, row 5b-2486): here, once a floor is found that takes a
         // symbol - version 1 did it first, so a call that placed none still
@@ -296,7 +312,14 @@ if (refused.Length == 0)
     findings.Add(placed + " span direction symbol(s) placed in \"" + view.Name + "\" as \"" + typeLabel(chosenType)
         + "\". Not placed: " + alreadyHere.Count + " already shown here, " + notFloors.Count + " not floors, "
         + notStructural.Count + " not structural, " + otherLevel.Count + " on another level, " + notPlaced.Count
-        + " refused by Revit, read back wrong or of another model.");
+        + " refused by Revit, read back wrong or of another model"
+        + (notShown.Count > 0 ? ", " + notShown.Count + " not shown in this plan, so given no symbol" : "") + ".");
+    if (notShown.Count > 0 && notShown.Count == seen.Count)
+    {
+        refused = "None of the " + notShown.Count + " floor(s) given is shown in \"" + view.Name + "\", so nothing was "
+            + "placed. A symbol there would belong to that plan and never be seen. Name the plan that shows them.";
+        findings.Add(refused);
+    }
 
     if (hiddenHere && placed > 0)
         findings.Add("Span Direction Symbols are turned off in \"" + view.Name + "\" - in its Visibility/Graphics "

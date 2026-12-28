@@ -1,5 +1,5 @@
 # EDIT_FLOOR_BOUNDARY - written 2026-12-27 with no Revit. Version 1 was run in part
-# on Revit 2024 that day (Group UF); version 2 is NOT RUN. Reading the outline is run by tests/test_wall_floor_room_tools.py; everything below needs a
+# on Revit 2024 that day (Group UF); version 3 is NOT RUN. Reading the outline is run by tests/test_wall_floor_room_tools.py; everything below needs a
 # scratch model on Revit 2022 or later.
 # The floor in most cases: CREATE_FLOOR, 6000 x 4000 from 0,0 on Level 1.
 positive:
@@ -27,6 +27,12 @@ negative:
     expect: >
       changed 1. The span direction is as before, or the answer says it changed,
       from which angle to which
+  - given: >
+      VERSION 3 (row 5b-2576) - a floor drawn as a circle, given a square outline; then
+      one with a dimension the modeller drew to its old edge
+    expect: >
+      changed 1 both times. The first names no dimension as gone; the second names
+      that one dimension and no other
   - given: a floor with a slope arrow; and one with a shape point raised 50
     expect: changed 0 both times, saying it slopes
   - given: a roof; a wall; two floors selected; nothing selected

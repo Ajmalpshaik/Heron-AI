@@ -416,7 +416,7 @@ Other ways to ask: *"the dwg is one lump in revit"* · *"make direct shapes from
 
 ### Cope framing
 
-**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 1's and is kept as the record. Version 2 gives a line to every beam it could not cope, so its C# moved. It is DRAFT until one cope made and one refused are run in Revit (D-30).
+**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 1's and is kept as the record. Version 2 gives a line to every beam it could not cope, and version 3 leaves a beam that runs on uncut where another ends on it, so its C# moved. It is DRAFT until a main beam and its secondaries are coped together in Revit - NEEDS-CHECKING Group UU (D-30).
 
 **What it does:** cope these beams where they meet columns and other beams.
 
@@ -657,7 +657,7 @@ Other ways to ask: *"add a curved extrusion roof from 0 to 12000 mm, rise 2000"*
 
 ### Create floor
 
-**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 5's and is kept as the record. Version 6 reads a height left out as -1000000 instead of NaN, so its C# moved. It is DRAFT until a floor with the height left out, and a ceiling with one given, are run in Revit - FRAGMENT-ISSUES row 5b-2353, issue #2137 (D-30).
+**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 5's and is kept as the record. Version 6 reads a height left out as -1000000 instead of NaN, so its C# moved. It is DRAFT until a floor with the height left out, and a ceiling with one given, are run in Revit - FRAGMENT-ISSUES row 5b-2353, issue #2137 (D-30). Version 7 says why nothing was made in `problem`, and a point of two numbers is owed with them - row 5b-2571.
 
 **What it does:** make a floor slab over this area.
 

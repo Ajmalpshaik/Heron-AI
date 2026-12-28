@@ -43,6 +43,12 @@ positive:
       both rules changed in one call, the level rule keeping its match type
 
 negative:
+  - given: >
+      VERSION 4 (row 5b-2571) - one schedule with no Level column, filtered on Level
+    expect: >
+      filtered 0, the reason in notPresent and in `refused`, and the outcome line
+      REFUSED. Version 3 read NOTHING CHANGED. NOT RUN (Group UU)
+
   - given: any of the above, then a count of the model's ducts before and after
     expect: >
       THE MODEL UNCHANGED. Same count, same levels, same elements. THIS IS THE

@@ -33,6 +33,12 @@ positive:
       1 shows 5 first
 
 negative:
+  # VERSION 2 (row 5b-2544). NOT RUN.
+  - given: S1 and a stair S3 from Level 3 to Level 4, view "Level 1"
+    expect: >
+      placed 1, on S1's run; S3's run in `notShown`, and report "1 not shown there".
+      S3 alone is REFUSED, "None of the 1 stair run(s) given is shown", nothing placed
+
   - given: stairs-ml, S1's railing handed in, view "Level 1" - the job file's negative
     expect: >
       placed 0; refused "Railing '...' (id <railing>): not a stair or a stair

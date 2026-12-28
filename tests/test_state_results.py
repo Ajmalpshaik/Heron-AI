@@ -222,8 +222,10 @@ def the_library():
 
 # EACH WAS READ IN ITS C# on 2026-12-27: `problem` is filled only where nothing
 # was changed. One more card here is one more to read, not a number to raise.
-SAY_NO_IN_PROBLEM = ["CREATE_PIPE_SEGMENT", "DIMENSION_ROOMS", "EXPORT_MODEL_TO_NWC",
-                     "FLIP_ELEMENTS", "SNAP_TO_GRID", "WRITE_FAMILY_SIZE_TABLE"]
+SAY_NO_IN_PROBLEM = ["ADD_DATUM_LEADERS", "CREATE_FLOOR", "CREATE_PIPE_SEGMENT", "DIMENSION_ROOMS",
+                     "EXPORT_MODEL_TO_NWC", "FLIP_ELEMENTS", "OFFSET_PART_FACES",
+                     "PLACE_HOSTED_FAMILY", "SET_ROUTING_PREFERENCE", "SNAP_TO_GRID",
+                     "WRITE_FAMILY_SIZE_TABLE"]
 # The same, under the name `refusal`, read on 2026-12-28 (row 5b-2690).
 SAY_NO_IN_REFUSAL = ["ATTACH_COLUMNS", "ATTACH_WALLS", "COPY_ELEMENTS_BETWEEN_DOCUMENTS",
                      "CREATE_RAILING", "CREATE_WIRES", "DIVIDE_PARTS", "EDIT_RAILING",
@@ -231,7 +233,7 @@ SAY_NO_IN_REFUSAL = ["ATTACH_COLUMNS", "ATTACH_WALLS", "COPY_ELEMENTS_BETWEEN_DO
                      "PLACE_WALL_SWEEPS", "SET_FAMILY_LABEL_LAYOUT", "SET_RAILING_TYPE",
                      "SET_SHEET_REVISIONS", "SYNC_SPACES_WITH_LINKED_ROOMS"]
 # Where `problem` can stand beside work done, or it is not certain that it cannot.
-LEFT_ALONE = ["ACTIVATE_DOCUMENT", "OPEN_FAMILY_FOR_EDITING"]
+LEFT_ALONE = ["OPEN_FAMILY_FOR_EDITING"]
 
 
 def a_no_by_its_role():
@@ -270,10 +272,12 @@ def a_no_by_its_role():
     for name in SAY_NO_IN_PROBLEM + LEFT_ALONE:
         provides = [p for p in cards[name].provides() if p.get("name")]
         no = dict((p["name"], nothing_of(p.get("type"))) for p in provides)
-        no["problem"] = NO
+        # By its role, whatever the card calls it; the ones left alone have a `problem`.
+        said_in = next((p["name"] for p in provides if p.get("role") == "refusal"), "problem")
+        no[said_in] = NO
         want = "REFUSED" if name in SAY_NO_IN_PROBLEM else "NOTHING CHANGED"
-        check(word(provides, no) == want, "%s, its `problem` filled and nothing done: %s"
-              % (name, want))
+        check(word(provides, no) == want, "%s, its `%s` filled and nothing done: %s"
+              % (name, said_in, want))
         if name in LEFT_ALONE:
             continue
         wrong = []

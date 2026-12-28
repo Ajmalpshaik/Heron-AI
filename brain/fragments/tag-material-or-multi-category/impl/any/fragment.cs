@@ -1,7 +1,7 @@
 // NOT STANDALONE. Assumes `doc`, `view`, `elements`, `tagType` and
 // `addLeader` are in scope, and leaves `tagged`, `newTags`, `mismatched`,
-// `alreadyTaggedHere`, `notTaggable`, `notPlaced`, `typesLoaded`, `refused`
-// and `findings` behind.
+// `alreadyTaggedHere`, `notTaggable`, `notPlaced`, `notShown`, `typesLoaded`,
+// `refused` and `findings` behind.
 //
 // ASSUMES AN OPEN TRANSACTION (Golden Rule 16). One view of tags is one undo
 // entry, and the caller owns it; nothing here opens or commits one.
@@ -35,6 +35,11 @@
 // and one that is wrong is removed again inside the same undo.
 //
 // IT PLACES TAGS AT THE ELEMENT AND DOES NOT LAY THEM OUT - TAG_ELEMENTS' rule.
+//
+// VERSION 2 (row 5b-2544) - WHAT THE VIEW DOES NOT SHOW TAKES NO TAG. One on
+// another floor, cut away or hidden is held in `notShown`: its tag would belong to
+// this view and never be seen. None shown is REFUSED. The tag type is activated
+// only when an element is found that takes a tag, so that refusal changes nothing.
 
 var tagged = 0;
 var newTags = new List<ElementId>();
@@ -42,6 +47,7 @@ var mismatched = new List<ElementId>();
 var alreadyTaggedHere = new List<ElementId>();
 var notTaggable = new List<ElementId>();
 var notPlaced = new List<ElementId>();
+var notShown = new List<ElementId>();
 var typesLoaded = new List<string>();
 var findings = new List<string>();
 string refused = "";
@@ -182,9 +188,22 @@ if (refused.Length == 0)
 {
     var kindWord = forMaterial ? "material" : "multi-category";
 
-    // A family type must be active before Revit places it.
     var tagSymbol = chosenType as FamilySymbol;
-    if (tagSymbol != null && !tagSymbol.IsActive) tagSymbol.Activate();
+
+    // VERSION 2: what this view shows, asked once and before any tag is made. An
+    // assembly, a group or a beam system is shown when one of its members is;
+    // whether Revit lists the thing itself has not been seen.
+    var inView = new HashSet<ElementId>(
+        new FilteredElementCollector(doc, view.Id).WhereElementIsNotElementType().ToElementIds());
+    Func<Element, bool> isShown = element =>
+    {
+        if (inView.Contains(element.Id)) return true;
+        IEnumerable<ElementId> members = null;
+        if (element is AssemblyInstance) members = ((AssemblyInstance)element).GetMemberIds();
+        else if (element is Group) members = ((Group)element).GetMemberIds();
+        else if (element is BeamSystem) members = ((BeamSystem)element).GetBeamIds();
+        return members != null && members.Any(id => inView.Contains(id));
+    };
 
     // ---- the tags of this kind this view already shows ---------------------------
     //
@@ -318,6 +337,12 @@ if (refused.Length == 0)
             continue;
         }
 
+        if (!isShown(element))
+        {
+            notShown.Add(element.Id);
+            continue;
+        }
+
         // A MATERIAL TAG READS A MATERIAL. An element with none prints "?".
         if (forMaterial)
         {
@@ -359,7 +384,9 @@ if (refused.Length == 0)
         }
 
         // MAKE IT. The element first; for a material tag Revit refuses there,
-        // the faces it draws in this view.
+        // the faces it draws in this view. A family type must be active before
+        // Revit places it.
+        if (tagSymbol != null && !tagSymbol.IsActive) tagSymbol.Activate();
         IndependentTag made = null;
         string thisRefusal = null;
         var references = new List<Reference>();
@@ -447,7 +474,15 @@ if (refused.Length == 0)
         + typeLabel(chosenType) + "\"" + (addLeader ? " with leaders" : "") + ". Not tagged: "
         + alreadyTaggedHere.Count + " already carrying a " + kindWord + " tag here, "
         + notTaggable.Count + " not taggable, " + notPlaced.Count + " refused by Revit, "
-        + mismatched.Count + " read back on the wrong element and removed.");
+        + mismatched.Count + " read back on the wrong element and removed"
+        + (notShown.Count > 0 ? ", " + notShown.Count + " not shown in this view, so given no tag" : "") + ".");
+    if (notShown.Count > 0 && tagged + alreadyTaggedHere.Count + notTaggable.Count + notPlaced.Count
+        + mismatched.Count == 0)
+    {
+        refused = "None of the " + notShown.Count + " element(s) given is shown in \"" + view.Name + "\", so nothing "
+            + "was placed. A tag there would belong to that view and never be seen. Name the view that shows them.";
+        findings.Add(refused);
+    }
     foreach (var pair in whyCount.OrderByDescending(p => p.Value))
         findings.Add(pair.Value + " x " + pair.Key);
     if (forMaterial && tagged > 0)
