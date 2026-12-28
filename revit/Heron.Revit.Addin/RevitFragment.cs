@@ -8184,6 +8184,32 @@ namespace Heron.Revit.Addin
         }
 
         /// <summary>
+        /// Every name ElementsNamed would match in that class, for a refusal's
+        /// list (row 5b-2615): a type as "Family: Type", which always says
+        /// which one. Read only once nothing matched, and it binds nothing.
+        /// </summary>
+        private static List<string> NamesOf(Document doc, Type wanted)
+        {
+            var collector = typeof(ElementType).IsAssignableFrom(wanted)
+                ? new FilteredElementCollector(doc).WhereElementIsElementType()
+                : new FilteredElementCollector(doc).WhereElementIsNotElementType();
+
+            var names = new List<string>();
+            foreach (var element in collector)
+            {
+                if (element == null || !wanted.IsInstanceOfType(element)) continue;
+                try
+                {
+                    var type = element as ElementType;
+                    var family = type == null ? null : type.FamilyName;
+                    names.Add(string.IsNullOrEmpty(family) ? element.Name : family + ": " + element.Name);
+                }
+                catch { continue; }
+            }
+            return names;
+        }
+
+        /// <summary>
         /// One element of a named class, or a refusal that says how to name it.
         ///
         /// `kind` is what to call it in the message - "wall type", "phase" - and
@@ -8210,7 +8236,8 @@ namespace Heron.Revit.Addin
                               ? " - the Properties palette writes it \"Basic Wall: Generic "
                                 + "- 200mm\", and either that or just \"Generic - 200mm\" "
                                 + "works when the short name is unique."
-                              : ".");
+                              : ".")
+                        + HeronNearNames.There(text, NamesOf(doc, wanted));
                 return null;
             }
 
@@ -8621,7 +8648,7 @@ namespace Heron.Revit.Addin
             }
             else if (name == "revisionId" || name == "revisionIds")
             {
-                wanted = typeof(Revision); kind = "revision";
+                return OneRevision(doc, text, out problem);
             }
             else if (name == "textTypeId")
             {
@@ -8684,6 +8711,59 @@ namespace Heron.Revit.Addin
         }
 
         /// <summary>
+        /// One revision, by any of the words a modeller has for it, or null and
+        /// why - row 5b-2615. It was looked up by Revision.Name alone, which is
+        /// "Seq. 4 - For issue": the description, the number and the date were
+        /// each refused.
+        ///
+        /// THE FULL NAME, LETTER FOR LETTER, IS STILL ASKED FIRST, so what
+        /// bound before binds as it did whatever another revision is called.
+        /// The words are HeronNearNames.RevisionsSaid's.
+        /// </summary>
+        private static ElementId OneRevision(Document doc, string text, out string problem)
+        {
+            problem = null;
+            var exact = ElementsNamed(doc, typeof(Revision), text);
+            if (exact.Count == 1) return exact[0].Id;
+
+            var ids = new List<ElementId>();
+            var rows = new List<HeronNearNames.RevisionRow>();
+            foreach (var id in Revision.GetAllRevisionIds(doc))
+            {
+                var revision = doc.GetElement(id) as Revision;
+                if (revision == null) continue;
+                var row = new HeronNearNames.RevisionRow
+                {
+                    Sequence = revision.SequenceNumber,
+                    Name = revision.Name,
+                    Description = revision.Description,
+                    Date = revision.RevisionDate,
+                    Id = id.ToString()
+                };
+                // It throws under Per Sheet numbering, where one has no number of its own.
+                try { row.Printed = revision.RevisionNumber; } catch { row.Printed = null; }
+                ids.Add(id);
+                rows.Add(row);
+            }
+
+            var hits = HeronNearNames.RevisionsSaid(text, rows);
+            if (hits.Count == 1) return ids[hits[0]];
+
+            if (hits.Count == 0)
+            {
+                problem = "No revision called \"" + text + "\" in " + doc.Title + ". Say its sequence, like "
+                        + "\"Seq. 4\", its description, its date or its full name."
+                        + HeronNearNames.There(text, rows.Select(row => row.Label));
+                return null;
+            }
+
+            problem = "\"" + text + "\" is " + hits.Count + " revisions in " + doc.Title + ": "
+                    + string.Join("; ", hits.Select(hit => rows[hit].Label).ToArray())
+                    + ". Say its sequence, like \"Seq. " + rows[hits[0]].Sequence + "\".";
+            return null;
+        }
+
+        /// <summary>
         /// Does this need-name mean a TYPE to build with, rather than one
         /// particular element in the model?
         ///
@@ -8714,7 +8794,8 @@ namespace Heron.Revit.Addin
             if (found.Count == 0)
             {
                 problem = "No level called \"" + text + "\" in " + doc.Title
-                        + ". The name has to match the Project Browser exactly.";
+                        + ". The name has to match the Project Browser exactly."
+                        + HeronNearNames.There(text, NamesOf(doc, typeof(Level)));
                 return null;
             }
             problem = found.Count + " levels in " + doc.Title + " are called \"" + text

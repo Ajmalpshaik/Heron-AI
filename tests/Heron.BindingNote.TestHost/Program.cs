@@ -331,6 +331,7 @@ namespace Heron.BindingNote.TestHost
             SetupMadeTypes();
             PickedInsideALink();
             TheInputIsNamed();
+            RevisionsAndNearNames();
             LinkedRead();
 
             Console.WriteLine();
@@ -1370,6 +1371,63 @@ namespace Heron.BindingNote.TestHost
                   "a name with no record falls back to the chain's newest, as before");
             Check(by(null, "elements", null) == "the previous fragment",
                   "and with nothing recorded at all the words are the old ones");
+        }
+
+        /// <summary>
+        /// ROW 5b-2615, 2026-12-28: a revision was found by its full name
+        /// alone, and a name not found did not say which names there are.
+        /// </summary>
+        private static void RevisionsAndNearNames()
+        {
+            Console.WriteLine();
+            Console.WriteLine("A revision by the words a modeller has for it, and the names there are (5b-2615)");
+
+            Func<int, string, string, string, HeronNearNames.RevisionRow> row = (seq, printed, what, date) =>
+                new HeronNearNames.RevisionRow { Sequence = seq, Printed = printed, Description = what, Date = date,
+                                                 Name = "Seq. " + seq + " - " + what, Id = (9000 + seq).ToString() };
+            var rows = new List<HeronNearNames.RevisionRow>
+            {
+                row(1, "A", "Tender", "2026-01-10"), row(2, "B", "For issue", "2026-02-20"),
+                row(3, "4", "Tender", "2026-03-30"), row(4, "C", "As built", "2026-04-04"),
+                row(12, null, "", "")
+            };
+            Func<string, string> said = text =>
+                string.Join(",", HeronNearNames.RevisionsSaid(text, rows).ConvertAll(i => "" + rows[i].Sequence).ToArray());
+
+            Check(said("For issue") == "2" && said("for ISSUE ") == "2", "by its description, capitals or not");
+            Check(said("2") == "2" && said("Seq. 2") == "2" && said("seq 2") == "2"
+                  && said("revision 2") == "2" && said("Rev. 2") == "2" && said("rev 2") == "2",
+                  "by its number: 2, Seq. 2, revision 2, rev 2");
+            Check(said("2026-02-20") == "2" && said("Seq. 2 - For issue") == "2" && said("9002") == "2",
+                  "by its date, its full name, its element id");
+            Check(said("b") == "2" && said("rev B") == "2", "by the number it prints");
+            Check(said("Tender") == "1,3", "two of one description: both, so it is refused with both named");
+            Check(said("4") == "3,4", "4 is a sequence and another's printed number: both");
+            Check(said("Seq. 4") == "4", "and Seq. 4 is the sequence alone");
+            Check(said("1") == "1", "1 is not 12");
+            Check(said("") == "" && said("  ") == "" && said(null) == "",
+                  "nothing said is no revision, not the one with no description");
+            Check(said("Issue") == "" && said("Seq.") == "" && said("revision") == "",
+                  "a part of a description, or the word alone, names none");
+            var words = new List<HeronNearNames.RevisionRow> { row(1, "1", "Revision 2", ""), row(2, "2", "x", "") };
+            Check(string.Join(",", HeronNearNames.RevisionsSaid("Revision 2", words)
+                      .ConvertAll(i => "" + words[i].Sequence).ToArray()) == "1,2",
+                  "a description that reads as another's number: both, never a guess");
+            Check(rows[1].Label == "Seq. 2 'For issue' 2026-02-20", "and each is named as the dialog shows it");
+
+            Check(HeronNearNames.There("x", new string[0]) == " There are none here.", "no names at all is said");
+            Check(HeronNearNames.There("level 2", new[] { "Roof", "Level 2", "Level 1" })
+                      == " There are: \"Level 2\", \"Level 1\", \"Roof\".",
+                  "few names: all of them, the one with other capitals first - got "
+                  + HeronNearNames.There("level 2", new[] { "Roof", "Level 2", "Level 1" }));
+            var many = new List<string>();
+            for (var i = 10; i < 40; i++) many.Add("Storey " + i);
+            many.Add("Basement"); many.Add("Basement");
+            var listed = HeronNearNames.There("Basment", many);
+            Check(listed.StartsWith(" The nearest of the 31 there are: \"Basement\", ", StringComparison.Ordinal)
+                  && listed.EndsWith(", and 21 more.", StringComparison.Ordinal)
+                  && listed.Split('"').Length - 1 == 20,
+                  "many: ten of them, a slip of the keys first, one name once, and how many more - got " + listed);
         }
 
         /// <summary>

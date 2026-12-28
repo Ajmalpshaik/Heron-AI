@@ -21,7 +21,7 @@ DRAFT again until it is proved again; it still runs in a chat, saying DRAFT
 ([D-249](docs/decisions/D-249.md)). What was found and not repaired is in rows 5b-2328 to 5b-2352, each with
 its issue.
 
-### Pictures of family parts, a pick inside a link, and which input was empty, 28 December 2026 (not tested in Revit)
+### Pictures of family parts, a pick inside a link, and refusals that say which, 28 December 2026 (not tested in Revit)
 
 All are in the add-in: they work once this build is installed with Revit closed. The checks owed are
 [Group UW](docs/needs-checking/group-uw.md).
@@ -36,6 +36,10 @@ All are in the add-in: they work once this build is installed with Revit closed.
   such a pick, and there the reply says so.
 - **A value that is empty or wrong is named.** With two lists of points and one of them empty, the answer was *No points were given*. It
   now says which: *'toRoomAt' was given empty*. The same for numbers, lines, colours, names and every other value (row 5b-2614).
+- **A revision is found by its description, its number or its date**, and not by its full name alone. *Revision 4* works too. Two that
+  match are both named and nothing is chosen (row 5b-2615).
+- **A name that is not found lists the names there are**: at most ten, the nearest first. For revisions, levels, types, materials,
+  phases and linked models. What is chosen does not change (row 5b-2615).
 
 ### A heat map that runs, and an earlier tool's answer used as asked, 27 December 2026 (partly run on Revit 2024)
 

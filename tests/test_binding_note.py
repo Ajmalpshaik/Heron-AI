@@ -868,6 +868,25 @@ def linked_picks_are_said(text):
     ]
 
 
+def names_there_are(text):
+    """ROW 5b-2615: a revision is asked by its full name first, so nothing that
+    bound before binds differently, and the lists are only words.
+
+    -> [(ok, what)]"""
+    at = text.find("private static ElementId OneRevision(")
+    one = text[at:text.find("private static bool IsTypeNeedName(", at)] if at >= 0 else ""
+    exact = one.find("if (exact.Count == 1) return exact[0].Id;")
+    lists = re.findall(r"HeronNearNames\.There\(text, [^;]*;\s*return null;", text)
+    return [
+        ("return OneRevision(doc, text, out problem);" in text
+         and 0 <= exact < one.find("HeronNearNames.RevisionsSaid(text, rows)")
+         and "if (hits.Count == 1) return ids[hits[0]];" in one,
+         "a revision is asked by its full name first, then by its other words, and only one match binds (row 5b-2615)"),
+        (len(lists) == 3 and text.count("HeronNearNames.There(") == 3,
+         "a revision, a level or a named class not found lists the names there are, and binds nothing"),
+    ]
+
+
 def refusals_name_the_input(text):
     """ROW 5b-2614: the one place a caller's value is converted is the one place
     its refusal is worded with the input's name - so no type can be missed.
@@ -1027,7 +1046,7 @@ def _suite(handed, block):
     typed = (typed_ids_only_on_a_read(text) + one_id_is_a_list(text)
              + mixed_ids_are_recorded(text) + lists_split_by_one_rule(text)
              + typed_numbers_are_real(text) + linked_picks_are_said(text)
-             + refusals_name_the_input(text))
+             + refusals_name_the_input(text) + names_there_are(text))
     for ok_here, said_here in typed:
         print("  %s  %s" % ("ok  " if ok_here else "FAIL", said_here))
     typed_ok = all(ok_here for ok_here, _ in typed)
