@@ -116,3 +116,11 @@ Written 2026-12-09 in a cloud session with no Revit (J13, issue #903). **Nothing
 - **MG6 - Revit 2023 and 2027, job files.** On a project made the same way in that release: `python tools/batch-prove.py tools/jobs/j13-mg-analytical-revit2023-2026-12-09.yaml --release 2023 --session <pid>` and `python tools/batch-prove.py tools/jobs/j13-mg-analytical-revit2027-2026-12-09.yaml --release 2027 --session <pid>`.
 - **MG6 - Revit 2022, the refusal.** In the chat on any scratch structural project in Revit 2022: *"add an analytical member between these two points 0,0,0 and 6000,0,0 on Level 2"*.
   - PASS: Heron says it cannot do this on Revit 2022 (the cards claim 2023-2027) and nothing is drawn. FAIL: anything drawn, or another tool answering as if it did.
+
+### MG7 run on Revit 2024, 2026-12-28
+
+Main `60ce409fc`, `adjust-analytical-elements` version 2, a scratch model. Nothing is signed or promoted.
+
+| ID | Result | Left |
+|---|---|---|
+| MG7 | **FAIL, and the cause is found.** A fresh member, by `offset=0,0,-200` and by `points`: Revit raised its *InternalException* from `SetCurve` **and moved the line all the same**, both ends 200 mm lower when read back. The answer said it was where it was. An analytical panel by `offset` was moved and answered rightly. The member's two nodes, selected with it, were listed as elements with no analytical element | Version 3 reads each one back and says which it was ([row 5b-2185](../fragment-issues/row-5b-2185.md)): VF1 of [Group VF](group-vf.md). Whether the end's grip drag moves the line |

@@ -43,12 +43,21 @@ semantic-identity: "move or redraw the analytical line of these beams, columns o
 # VERSION 2 (2026-12-09, row 5b-2185): on Revit 2024 SetCurve threw for every
 # member with only Revit's wrapper words, "A managed exception was thrown by
 # Revit". A refusal now names the kind of error and Revit's inner message, and
-# when every one is refused a finding says so in plain words. WHY Revit 2024
-# refuses is not known yet - NEEDS-CHECKING Group MG, MG7. Still DRAFT.
+# when every one is refused a finding says so in plain words. Still DRAFT.
+#
+# VERSION 3 (2026-12-28, row 5b-2185): AN ERROR FROM REVIT IS NOT PROOF THAT
+# NOTHING MOVED. Seen on Revit 2024: SetCurve raises an internal error AND moves
+# the member's line, and version 2 answered "nothing moved" beside a line 200 mm
+# lower. The line or outline is now read back after an error too. Where it was
+# asked to stand is adjusted, and the reply says Revit raised an error and moved
+# it all the same; where it was is refused; anywhere else is said. An analytical
+# node handed in is named as one. Offsets still go through SetCurve: whether
+# moving the member as an element drags its beam along is not known. Still
+# DRAFT: a fix is not a proof.
 kind: action
 domain: revit.elements
 capability: ADJUST_ANALYTICAL_ELEMENTS
-version: 2
+version: 3
 source: OFFICIAL
 risk: MODIFY
 
@@ -97,19 +106,22 @@ contract:
       role: accounting
       type: string
     - name: noAnalytical
-      # Elements handed in with no analytical element - left alone (D-52).
+      # Elements handed in with no analytical element - left alone (D-52). An
+      # analytical node is not one of them: findings names it.
       role: accounting
       type: IList<ElementId>
     - name: skipped
-      # Analytical elements not changed, each with why: a link, Revit's
-      # refusal - with the kind of error and Revit's own words, not its
-      # wrapper - a read-back not where it was asked to go (D-52).
+      # Analytical elements not counted in `adjusted`, each with why: a link,
+      # Revit's refusal - with the kind of error and Revit's own words, not its
+      # wrapper - one that MOVED but not to where it was asked to go, with
+      # where it stands, and one that could not be read back (D-52).
       role: accounting
       type: IList<string>
     - name: refused
       # Why it declined the whole run, in Revit words: no offset and no
-      # points, both, points for more than one element. Never a thing done
-      # (D-52).
+      # points, both, points for more than one element, only analytical nodes,
+      # or Revit refused every one and each reads back where it was. Never a
+      # thing done (D-52).
       role: accounting
       type: IList<string>
     - name: findings
