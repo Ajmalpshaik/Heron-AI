@@ -28,6 +28,13 @@ negative:
       added 0, the reason in `refusal`, and the outcome line REFUSED. Version 2
       read NOTHING CHANGED. NOT RUN (Group UU)
 
+  - given: >
+      VERSION 4 (row 5b-2832) - a grid with a bubble at both ends, one of them not shown
+      in the view because the crop cuts it off, ends empty
+    expect: >
+      added 1; `report` saying that end shows no bubble in "Level 1", so it takes no
+      elbow, and nothing about a datumEnd. Version 3 gave Revit's words. NOT RUN
+
 second_route:
   - the plan itself - each grid head with its elbow, which can be dragged
   - one Ctrl+Z takes every elbow away in a single step (Golden Rule 16)

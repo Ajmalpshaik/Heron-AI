@@ -75,9 +75,13 @@ else if (back.Length == 0 && far.GetLength() < 30.0 / 304.8)
 }
 
 // The family instances of this view by the element each is hosted on, read once.
+// VERSION 3 (row 5b-2835): the braces keep `byHost` out of the reply, which prints
+// every top-level variable: one line for each host in the view, 48 for one wall.
 var hangingNotRead = new List<string>();
+Func<ElementId, List<ElementId>> hostedOn;
+{
 Dictionary<ElementId, List<ElementId>> byHost = null;
-Func<ElementId, List<ElementId>> hostedOn = id =>
+hostedOn = id =>
 {
     if (byHost == null)
     {
@@ -97,6 +101,7 @@ Func<ElementId, List<ElementId>> hostedOn = id =>
     List<ElementId> found;
     return byHost.TryGetValue(id, out found) ? found : new List<ElementId>();
 };
+}
 
 // The elements that hang on one: what Revit names for a displacement, what is
 // inserted in it, and the instances hosted on it. VERSION 2: Revit 2024 named
