@@ -73,7 +73,7 @@ nothing saved. Revit 2024 first, then 2020.
 ### Run on Revit 2024, 2026-12-28
 
 By the parent session through Heron, on a scratch project. VT1 to VT14 at 24ffb7a76, VT8, VT9 and VT18 at cb4c746d5, where VT1 was run
-again. VT15 to VT23 and VT26 at 00aec5c1e, the rest at fcd191995. Revit 2020: NOT RUN.
+again. VT15 to VT23 and VT26 at 00aec5c1e, the rest at fcd191995, VT30, VT34 and VT36 again at 4d3145ab4. Revit 2020: NOT RUN.
 
 | ID | Result |
 |---|---|
@@ -107,9 +107,9 @@ again. VT15 to VT23 and VT26 at 00aec5c1e, the rest at fcd191995. Revit 2020: NO
 | VT28 | NOT RUN |
 | VT29 | **PASS,** still joined at both ends. A shape too long for the flex: nothing kept |
 | VT30 | FAIL at 00aec5c1e, both pipes stayed Undefined. **PASS at fcd191995,** once and with a count of 3 |
-| VT31 | **FAIL at fcd191995:** both pipes were right, and one was said to be wrong. Repaired since; the repair is NOT RUN |
+| VT31 | FAIL at fcd191995: both pipes were right, and one was said to be wrong. **PASS at 4d3145ab4,** nothing said |
 | VT32, VT33 | **PASS** |
 | VT34 | **PASS.** 2 changed |
 | VT35 | **PASS.** Refused, the other named |
 | VT36 | **PASS** |
-| VT37 | NOT RUN |
+| VT37 | **PASS at 4d3145ab4,** both cards |
