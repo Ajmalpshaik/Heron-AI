@@ -156,7 +156,7 @@ namespace HeronTees.Stand
         public ElementId Id; public Document Document; public string Name = ""; public Category Category; public Location Location;
         public ElementId TypeId = ElementId.InvalidElementId; public ElementId GroupId = ElementId.InvalidElementId;
         public Dictionary<BuiltInParameter, Parameter> Held = new Dictionary<BuiltInParameter, Parameter>();
-        public int Tags; public bool IsValidObject = true;
+        public int Tags; public bool IsValidObject = true; public string Cover = "";
         public ElementId GetTypeId() { return TypeId; }
         public Parameter get_Parameter(BuiltInParameter which) { Parameter p; return Held.TryGetValue(which, out p) ? p : null; }
         public IList<ElementId> GetDependentElements(Filter filter) { return Enumerable.Range(0, Tags).Select(n => new ElementId(7000L + n)).ToList(); }
@@ -219,7 +219,7 @@ namespace HeronTees.Stand
     // Neither has Routing Preferences in Revit, and neither has a tap.
     public class CableTrayType : MEPCurveType { public bool IsWithFitting = true; public CableTrayType() { RoutingPreferenceManager = null; } }
     public class ConduitType : MEPCurveType { public bool IsWithFitting = true; public ConduitType() { RoutingPreferenceManager = null; } }
-    public class MEPCurve : Element { public ConnectorManager ConnectorManager = new ConnectorManager(); public string Cover = ""; }
+    public class MEPCurve : Element { public ConnectorManager ConnectorManager = new ConnectorManager(); }
     public class Pipe : MEPCurve { }
     public class Duct : MEPCurve { }
     public class CableTray : MEPCurve { }
@@ -235,15 +235,26 @@ namespace HeronTees.Stand
             return new List<ElementId> { doc.RunOf((MEPCurve)Activator.CreateInstance(old.GetType()), doc.Next(), line.GetEndPoint(0), line.GetEndPoint(1), old.TypeId).Id };
         }
     }
+    // What an element is insulated with: "kept" goes with a cut, "lost" does not, and a fitting is born bare.
     public class InsulationLiningBase : Element
     {
+        public double Thickness = 25 / 304.8;
         public static ICollection<ElementId> GetInsulationIds(Document doc, ElementId id)
         {
-            var run = (MEPCurve)doc.GetElement(id);
-            return run.Cover == "" ? new List<ElementId>() : new List<ElementId> { new ElementId(8000L) };
+            return doc.GetElement(id).Cover == "" ? new List<ElementId>() : new List<ElementId> { new ElementId(8000L) };
         }
         public static ICollection<ElementId> GetLiningIds(Document doc, ElementId id) { return new List<ElementId>(); }
+        protected static void Wrap(Document doc, ElementId id, double thickness)
+        {
+            var on = doc.GetElement(id);
+            if (Math.Abs(thickness * 304.8 - 25) > 0.01) throw new InvalidOperationException("Not the main's thickness.");
+            if (doc.WrapRefused && on is FamilyInstance) throw new InvalidOperationException("This element cannot be insulated.");
+            on.Cover = "kept";
+        }
     }
+    public class PipeInsulation : InsulationLiningBase { public static void Create(Document doc, ElementId id, ElementId type, double t) { Wrap(doc, id, t); } }
+    public class DuctInsulation : InsulationLiningBase { public static void Create(Document doc, ElementId id, ElementId type, double t) { Wrap(doc, id, t); } }
+    public class DuctLining : InsulationLiningBase { public static void Create(Document doc, ElementId id, ElementId type, double t) { Wrap(doc, id, t); } }
     public static class PlumbingUtils
     {
         // As Revit 2024 was seen to do it: the old id keeps the part AFTER the point, and the two are joined straight.
@@ -253,7 +264,7 @@ namespace HeronTees.Stand
             if (!(old is Pipe) && !(old is Duct)) throw new InvalidOperationException("the curve should be a duct or pipe");
             var line = (Line)((LocationCurve)old.Location).Curve;
             var made = doc.Run(doc.Next(), line.GetEndPoint(0), at, old.TypeId);
-            ((LocationCurve)old.Location).Curve = Line.CreateBound(at, line.GetEndPoint(1));
+            doc.Later.Add(() => ((LocationCurve)old.Location).Curve = Line.CreateBound(at, line.GetEndPoint(1)));
             made.Held[BuiltInParameter.ALL_MODEL_INSTANCE_COMMENTS].Text = old.Held[BuiltInParameter.ALL_MODEL_INSTANCE_COMMENTS].Text;
             made.Cover = old.Cover == "lost" ? "" : old.Cover;
             var start = old.ConnectorManager.All[0];
@@ -351,6 +362,17 @@ namespace HeronTees.Stand
                 where.Curve = end.End == 0 ? Line.CreateBound(back, run.GetEndPoint(1)) : Line.CreateBound(run.GetEndPoint(0), back);
                 var face = new Connector { Owner = made, At = back, Way = end.CoordinateSystem.BasisZ.Negate() };
                 made.MEPModel.ConnectorManager.All.Add(face);
+                if (kind == "tee" && end.Radius < ends[0].Radius)
+                {
+                    var small = Of.Add(Of.Next(), new FamilyInstance { Symbol = symbol, Category = made.Category });
+                    var outer = new Connector { Owner = small, At = back, Way = face.Way };
+                    var inner = new Connector { Owner = small, At = back, Way = end.CoordinateSystem.BasisZ };
+                    small.MEPModel.ConnectorManager.All.Add(outer);
+                    small.MEPModel.ConnectorManager.All.Add(inner);
+                    outer.ConnectTo(end);
+                    inner.ConnectTo(face);
+                    continue;
+                }
                 face.ConnectTo(end);
             }
             return made;
@@ -388,7 +410,9 @@ namespace HeronTees.Stand
     {
         public Dictionary<string, Element> Model = new Dictionary<string, Element>();
         public Application Application = new Application();
-        public bool NumberComes = true;
+        public bool NumberComes = true, WrapRefused;
+        // What Revit works out only when it regenerates.
+        public List<Action> Later = new List<Action>();
         private long _next = 900;
         public ElementId Next() { return new ElementId(_next++); }
         public Creator Create { get { return new Creator { Of = this }; } }
@@ -397,6 +421,8 @@ namespace HeronTees.Stand
         public void Delete(ElementId id) { Model.Remove(id.ToString()); }
         public void Regenerate()
         {
+            foreach (var one in Later) one();
+            Later.Clear();
             if (!NumberComes) return;
             foreach (var one in Model.Values.OfType<ElectricalSystem>()) { one.CircuitNumber = "1"; one.Name = "1"; }
         }
@@ -540,11 +566,20 @@ namespace HeronTees
                     var main = doc.Run(new ElementId(100L), Mm(0, 0, 0), Mm(text == "joined" ? 4000 : 9000, 0, text == "joined" ? -40 : -90), new ElementId(type));
                     runs.Add(main);
                     if (text == "taps" || text == "tees") foreach (var x in new[] { 2000, 5000, 7000 }) runs.Add(Branch(doc, 100 + x / 1000, x, 0, 0, type));
-                    if (text == "carried")
+                    if (text.StartsWith("carried"))
                     {
+                        doc.Add(new ElementId(8000L), new InsulationLiningBase { TypeId = new ElementId(8001L) });
+                        doc.WrapRefused = text == "carried, refused";
                         main.Cover = "lost"; main.Tags = 1; main.Held[BuiltInParameter.ALL_MODEL_INSTANCE_COMMENTS].Text = "Soil";
-                        runs.Add(Branch(doc, 102, 2000, 0, 0, 1));
+                        var branch = Branch(doc, 102, 2000, 0, 0, 1);
+                        if (text == "carried, reducer" || text == "carried, both")
+                            foreach (var c in branch.ConnectorManager.All) c.Radius = 25 / 304.8;
+                        if (text == "carried, both") branch.Cover = "kept";
+                        runs.Add(branch);
+                        return new { said = Cards.Fit(doc, runs, 5), bare = string.Join(",", doc.Model.Values
+                            .Where(e => (e is FamilyInstance || e is Pipe) && e.Cover == "").Select(e => e.Id.ToString()).ToArray()) };
                     }
+                    if (text.StartsWith("under")) runs.Add(Branch(doc, 102, 2000, text == "under" ? 0 : 100, text == "under, touching" ? 30 : 80, 1));
                     if (text == "side") runs.Add(Branch(doc, 102, 2000, 50, 0, 1));
                     if (text == "misses") runs.Add(Branch(doc, 102, 2000, 45, 20, 1));
                     if (text == "near") runs.Add(Branch(doc, 102, 60, 0, 0, 1));
@@ -627,6 +662,9 @@ namespace HeronTees
 
 CASES = {
     "tees": ("fit", "tees"), "taps": ("fit", "taps"), "joined": ("fit", "joined"), "carried": ("fit", "carried"),
+    "carried, refused": ("fit", "carried, refused"), "carried, reducer": ("fit", "carried, reducer"),
+    "carried, both": ("fit", "carried, both"), "under": ("fit", "under"),
+    "under, short": ("fit", "under, short"), "under, touching": ("fit", "under, touching"),
     "side": ("fit", "side"), "misses": ("fit", "misses"), "near": ("fit", "near"), "elbow": ("fit", "elbow"),
     "opposite, takeoff": ("meet", "both 2"), "opposite, cross": ("meet", "both 3"), "opposite, no cross": ("meet", "both 1"),
     "one side": ("meet", "one 3"), "corner, takeoff": ("meet", "above 2"), "corner, cross": ("meet", "above 3"),
@@ -697,8 +735,24 @@ def look(a):
           and has(joined, "100", "109", "joined straight to each other"),
           "a branch where two runs are joined straight gets the tee - %r" % joined)
     check(a["side"].get("tees") == 1, "a branch that stops at the main's side is taken to its middle line - %r" % a["side"])
-    check(has(a["carried"], "NO insulation on 900", "its Comments on both", "1 tag(s)"),
-          "what did not go with the new piece is said - %r" % a["carried"])
+    def carried(name):
+        return a[name].get("said") or a[name]
+    check(a["carried"].get("bare") == "102" and has(carried("carried"), "its insulation of 25 mm is on both and on the tee",
+                                                    "its Comments on both", "1 tag(s)"),
+          "the main's insulation is on both pieces and on the tee, and what went with them is said - %r" % a["carried"])
+    check(has(carried("carried, refused"), "is NOT on ", "(This element cannot be insulated.) - add it there"),
+          "a tee that takes none is named with Revit's words - %r" % a["carried, refused"])
+    check(has(carried("carried, reducer"), "(branch 102 has none) - add it there") and a["carried, reducer"].get("bare", "").count(",") == 1,
+          "a reducer on a bare branch is said to be bare - %r" % a["carried, reducer"])
+    check(a["carried, both"].get("bare") == "" and "NOT on" not in json.dumps(a["carried, both"]),
+          "a reducer on an insulated branch is insulated as the branch is - %r" % a["carried, both"])
+    check(has(a["under"], "the open end of 102 passes 80 mm from the middle line of run 100, so it does not point at it")
+          and "nearest open ends" not in (a["under"].get("refused") or ""),
+          "a branch beside the main is refused with its distance to the main, not to another end - %r" % a["under"])
+    check(has(a["under, short"], "passes 80 mm from the middle line of run 100"),
+          "and so is one that stops short of it as well - %r" % a["under, short"])
+    check(has(a["under, touching"], "passes 30 mm from the middle line of run 100"),
+          "30 mm is told as 30 mm - %r" % a["under, touching"])
     check(has(a["misses"], "NOTHING was kept", "passes 20 mm from the middle line of main 100"),
           "a branch that passes the main is refused with the distance - %r" % a["misses"])
     check(has(a["near"], "NOTHING was kept", "There is not enough room for the tee"),

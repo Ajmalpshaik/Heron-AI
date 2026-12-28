@@ -24,8 +24,12 @@ risk: MODIFY
 # The piece that holds the next point is found by where it is, never by its id.
 # Read back: three ends joined, both halves on the main's own line and fall,
 # their far ends where they were, every tap in the main's side still there.
-# Insulation, lining, Comments and tags are on both halves or said. An error
-# Revit posts only when the job is kept still takes everything back.
+# Insulation, lining, Comments and tags are on both halves or said, and the
+# main's insulation and lining go on the new tee or cross too, type and
+# thickness: Revit leaves a fitting bare, which is a hole in insulation that was
+# whole. A reducer Revit puts on a branch takes the branch's own, or is said to
+# be bare. An error Revit posts only when the job is kept still takes everything
+# back.
 #
 # ENDS THAT MEET ON A MAIN ARE BRANCHES OF IT (row 5b-2959). Two ducts drawn to
 # one point of a main from opposite sides were given a union OVER the main, two
@@ -44,7 +48,9 @@ risk: MODIFY
 #
 # A GAP is named only when a person could have meant to close it (row 5b-2961):
 # under 500 mm, and never the two ends of one chain that is joined. Version 5
-# named the far ends of a run it had just fitted, metres apart.
+# named the far ends of a run it had just fitted, metres apart. An end that
+# passes a run without meeting its middle line is told by that distance: a
+# branch 30 mm under its main was told of another end 3 metres off.
 
 # VERSION 5 (2026-12-20) - A BRANCH ON THE MAIN'S SIDE FACE IS TAPPED, MAIN
 # JOINED OR NOT. Row 5b-2304. On the owner's real model (Revit 2024) a round 200
@@ -379,3 +385,7 @@ utterances:
   # sentence here; it reached AUTO_SIZE_MEP, and FILLET_LINES once the wall
   # join cards were added.
   - round off this duct corner
+  # ADDED 2026-12-28, rows 5b-2950, 5b-2959 and 5b-2960: what version 6 makes.
+  - put a cross where two branches meet on the main
+  - put the crosses on the sprinkler pipes
+  - fit the cable tray joints

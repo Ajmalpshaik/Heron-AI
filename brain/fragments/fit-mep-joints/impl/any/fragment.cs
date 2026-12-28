@@ -1151,10 +1151,38 @@ Func<Element, Line> lineOf = element =>
     return where == null ? null : where.Curve as Line;
 };
 Func<double, string> asMm = feet => (feet * mmPerFoot).ToString("0.#", invariantCulture);
-Func<ElementId, bool, int> coverOf = (id, lining) =>
+// The insulation or the lining on a run or a fitting, each one's type and
+// thickness. Null when Revit would not say; a cable tray and a conduit have none.
+Func<ElementId, bool, List<KeyValuePair<ElementId, double>>> coversOn = (id, lining) =>
 {
-    try { return (lining ? InsulationLiningBase.GetLiningIds(doc, id) : InsulationLiningBase.GetInsulationIds(doc, id)).Count; }
-    catch (Exception) { return -1; }
+    var none = new List<KeyValuePair<ElementId, double>>();
+    var owner = doc.GetElement(id);
+    if (trayOrConduit(owner) || (lining && owner is Pipe)) return none;
+    try
+    {
+        return (lining ? InsulationLiningBase.GetLiningIds(doc, id) : InsulationLiningBase.GetInsulationIds(doc, id))
+            .Select(one => doc.GetElement(one) as InsulationLiningBase).Where(one => one != null)
+            .Select(one => new KeyValuePair<ElementId, double>(one.GetTypeId(), one.Thickness)).ToList();
+    }
+    catch (Exception) { return null; }
+};
+// The same insulation or lining put on what reads bare, and read back. What it
+// gives is why it is still bare, empty when it is not.
+Func<ElementId, List<KeyValuePair<ElementId, double>>, bool, bool, string> coverLike = (id, covers, lining, ofDuct) =>
+{
+    var now = coversOn(id, lining);
+    if (now == null) return "what it has was not read";
+    if (now.Count > 0) return "";
+    try
+    {
+        foreach (var cover in covers)
+            if (lining) DuctLining.Create(doc, id, cover.Key, cover.Value);
+            else if (ofDuct) DuctInsulation.Create(doc, id, cover.Key, cover.Value);
+            else PipeInsulation.Create(doc, id, cover.Key, cover.Value);
+    }
+    catch (Exception failure) { return failure.Message; }
+    now = coversOn(id, lining);
+    return now != null && now.Count > 0 ? "" : "Revit put none on it and gave no reason";
 };
 Func<ElementId, int> tagsOn = id =>
 {
@@ -1326,7 +1354,8 @@ for (var w = 0; w < teesWanted.Count; w++)
     var mateId = mate == null ? null : mate.Owner.Id;
 
     MEPCurve one = null, two = null;
-    var mainHad = new int[4];
+    int tagsBefore = 0, sideJoinsBefore = 0;
+    var mainCovers = new List<KeyValuePair<ElementId, double>>[2];   // insulation, lining
     var comment = "";
     Line heldLine = null;
     if (onJoint)
@@ -1340,6 +1369,14 @@ for (var w = 0; w < teesWanted.Count; w++)
             continue;
         }
         cut = want.Item5;
+        // Two runs that were there: the fitting is covered where BOTH are.
+        foreach (var lining in new[] { false, true })
+        {
+            var onOne = coversOn(one.Id, lining);
+            var onTwo = coversOn(two.Id, lining);
+            mainCovers[lining ? 1 : 0] = onOne == null || onTwo == null ? null
+                : onTwo.Count == 0 ? onTwo : onOne;
+        }
     }
     else
     {
@@ -1359,7 +1396,9 @@ for (var w = 0; w < teesWanted.Count; w++)
             continue;
         }
 
-        mainHad = new[] { coverOf(holder.Id, false), coverOf(holder.Id, true), tagsOn(holder.Id), sideJoinsOf(holder.Id) };
+        mainCovers = new[] { coversOn(holder.Id, false), coversOn(holder.Id, true) };
+        tagsBefore = tagsOn(holder.Id);
+        sideJoinsBefore = sideJoinsOf(holder.Id);
         var held = commentsOf(holder.Id);
         if (held != null) comment = held.AsString() ?? "";
 
@@ -1440,6 +1479,7 @@ for (var w = 0; w < teesWanted.Count; w++)
     // tap that was in the main's side still there.
     var wrong = new List<string>();
     var between = new List<ElementId>();
+    var betweenOn = new List<ElementId>();   // the run each of those is on
     var allEnds = new List<Connector> { endNear(one.Id, cut), endNear(two.Id, cut), endNear(want.Item1, onBranch) };
     if (mateId != null) allEnds.Add(endNear(mateId, onMate));
     foreach (var end in allEnds)
@@ -1447,7 +1487,7 @@ for (var w = 0; w < teesWanted.Count; w++)
         var fittingThere = end == null ? null
             : joinedTo(end).Select(c => c.Owner).FirstOrDefault(owner => owner is FamilyInstance);
         if (fittingThere == null) wrong.Add(end == null ? "a run lost its end" : end.Owner.Id + " is not joined to it");
-        else if (fittingThere.Id != tee.Id) between.Add(fittingThere.Id);
+        else if (fittingThere.Id != tee.Id) { between.Add(fittingThere.Id); betweenOn.Add(end.Owner.Id); }
     }
     var fall = Math.Sqrt(along.X * along.X + along.Y * along.Y);
     foreach (var side in new[] { 0, 1 })
@@ -1466,7 +1506,7 @@ for (var w = 0; w < teesWanted.Count; w++)
         else if ((off - way * off.DotProduct(way)).GetLength() > 1.0 / mmPerFoot)
             wrong.Add(run.Id + " left the main's line, so its fall changed");
     }
-    if (!onJoint && mainHad[3] > sideJoinsOf(one.Id) + sideJoinsOf(two.Id))
+    if (!onJoint && sideJoinsBefore > sideJoinsOf(one.Id) + sideJoinsOf(two.Id))
         wrong.Add("a branch tapped into the side of the main came off");
     if (wrong.Count > 0)
     {
@@ -1475,20 +1515,39 @@ for (var w = 0; w < teesWanted.Count; w++)
         continue;
     }
 
-    // WHAT THE MAIN CARRIED, on both halves or said.
+    // WHAT THE MAIN CARRIED, on both halves or said. Its insulation and lining go
+    // on the new fitting too: a bare tee is a hole in insulation that was whole
+    // (seen on Revit 2024). What Revit put between takes that of the run it is on.
     var carried = new List<string>();
+    foreach (var lining in new[] { false, true })
+    {
+        var word = lining ? "lining" : "insulation";
+        var had = mainCovers[lining ? 1 : 0];
+        if (had == null) { carried.Add("whether it had " + word + " was not read"); continue; }
+        if (had.Count == 0) continue;
+        var bare = new List<string>();
+        var toCover = new List<ElementId> { tee.Id };
+        if (!onJoint) { toCover.Add(one.Id); toCover.Add(two.Id); }
+        foreach (var id in toCover)
+        {
+            var why = coverLike(id, had, lining, one is Duct);
+            if (why.Length > 0) bare.Add(id + " (" + why + ")");
+        }
+        for (var n = 0; n < between.Count; n++)
+        {
+            var onMain = betweenOn[n] == one.Id || betweenOn[n] == two.Id;
+            var its = onMain ? had : coversOn(betweenOn[n], lining);
+            var why = its == null ? "that of branch " + betweenOn[n] + " was not read"
+                : its.Count == 0 ? "branch " + betweenOn[n] + " has none"
+                : coverLike(between[n], its, lining, one is Duct);
+            if (why.Length > 0) bare.Add(between[n] + " (" + why + ")");
+        }
+        carried.Add(string.Format("its {0} of {1} mm is {2}", word, string.Join(" and ", had.Select(cover => asMm(cover.Value)).ToArray()),
+            bare.Count > 0 ? "NOT on " + string.Join(", ", bare.ToArray()) + " - add it there"
+                : onJoint ? "on the " + kindWanted + " too" : "on both and on the " + kindWanted));
+    }
     if (!onJoint)
     {
-        foreach (var lining in new[] { false, true })
-        {
-            var word = lining ? "lining" : "insulation";
-            var had = mainHad[lining ? 1 : 0];
-            if (trayOrConduit(one)) continue;   // neither is ever insulated or lined
-            if (had < 0) { if (!lining || one is Duct) carried.Add("whether it had " + word + " was not read"); continue; }
-            if (had == 0) continue;
-            var bare = new[] { one.Id, two.Id }.Where(id => coverOf(id, lining) <= 0).Select(id => id.ToString()).ToArray();
-            carried.Add(bare.Length == 0 ? word + " on both" : "NO " + word + " on " + string.Join(" and ", bare) + " - add it there");
-        }
         if (comment.Length > 0)
         {
             var missing = new List<string>();
@@ -1501,9 +1560,9 @@ for (var w = 0; w < teesWanted.Count; w++)
             }
             carried.Add(missing.Count == 0 ? "its Comments on both" : "its Comments are NOT on " + string.Join(" and ", missing.ToArray()));
         }
-        if (mainHad[2] < 0) carried.Add("whether it had tags was not read");
-        else if (mainHad[2] > 0)
-            carried.Add(string.Format("its {0} tag(s): {1} on {2}, {3} on {4}", mainHad[2],
+        if (tagsBefore < 0) carried.Add("whether it had tags was not read");
+        else if (tagsBefore > 0)
+            carried.Add(string.Format("its {0} tag(s): {1} on {2}, {3} on {4}", tagsBefore,
                 Math.Max(0, tagsOn(one.Id)), one.Id, Math.Max(0, tagsOn(two.Id)), two.Id));
     }
     if (fall > 0 && Math.Abs(along.Z) > 1e-6)
@@ -1631,6 +1690,43 @@ for (var i = 0; i < dangling.Count; i++)
         placeOf(dangling[i].Origin), placeOf(partner.Origin), apartMm));
 }
 
+// AN END BESIDE A RUN'S SIDE THAT WAS NOT JOINED (version 6): a branch drawn
+// 30 mm under the main was refused with "the nearest open ends are 3000.1 mm
+// apart", which is how far it is from the main's END. So the distance to the
+// main itself is told, and before that one when it is the smaller. An end that
+// is already joined to that run, the long way round, is not one.
+var nearSide = "";
+var nearSideMm = double.MaxValue;
+foreach (var end in dangling)
+{
+    var itsNearest = double.MaxValue;
+    var said = "";
+    foreach (var candidate in runs)
+    {
+        if (candidate.Id == end.Owner.Id) continue;
+        var reach = sideReach(end, candidate);
+        if (reach == null || reach[3] < 0.5 || reach[0] * mmPerFoot >= GapNamedMm || reach[1] * mmPerFoot >= itsNearest) continue;
+        var itsLine = lineOf(candidate);
+        if (Math.Abs(end.CoordinateSystem.BasisZ.DotProduct(itsLine.Direction)) > 0.75) continue;
+        if (oneChain(end.Owner, candidate)) continue;
+        // Pointing away from it: the far end of a short branch, not a near miss.
+        var towards = itsLine.Project(end.Origin).XYZPoint - end.Origin;
+        if (reach[1] > tolerance && end.CoordinateSystem.BasisZ.DotProduct(towards.Normalize()) < -0.5) continue;
+        var crossing = crossingOf(end, itsLine);
+        if (crossing == null) continue;
+        var miss = crossing.Item1.DistanceTo(crossing.Item2);
+        itsNearest = reach[1] * mmPerFoot;
+        said = string.Format("{0}: the open end of {1} ", placeOf(end.Origin), end.Owner.Id)
+            + (miss > tolerance
+                ? string.Format("passes {0} mm from the middle line of run {1}, so it does not point at it", asMm(miss), candidate.Id)
+                : string.Format("points at run {0} and stops {1} mm short of its side", candidate.Id, asMm(reach[0])));
+        if (fitted > 0 && reach[0] * mmPerFoot > 50.0) said = "";
+    }
+    if (said.Length == 0) continue;
+    if (fitted > 0) gaps.Add(said + " - nothing was moved to close it");
+    if (itsNearest < nearSideMm) { nearSideMm = itsNearest; nearSide = said; }
+}
+
 // WHY NOTHING WAS FITTED, in PLACE_MEP_FITTING's words, when nothing was. A
 // layout that fitted some joints needs none of this: `summary` says what was
 // done and `gaps` what was not.
@@ -1646,6 +1742,9 @@ if (fitted == 0)
                 + "something, so there is no open end here to join";
     else if (notBuilt.Count > 0)
         refused = notBuilt[0];
+    else if (nearSide.Length > 0 && nearSideMm < nearestGapMm)
+        refused = nearSide + ". A branch is joined where its middle line meets the main's. Nothing is moved to close "
+            + "that - where the services run is a decision, not a detail";
     else if (nearestGapMm < double.MaxValue)
         refused = string.Format(invariantCulture,
             "the nearest open ends are {0:0.#} mm apart and a fitting is built where they MEET. Nothing is "

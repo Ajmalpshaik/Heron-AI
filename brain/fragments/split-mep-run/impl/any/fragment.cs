@@ -66,6 +66,11 @@ var refused = new List<ElementId>();
 var notMepCurve = new List<ElementId>();
 var findings = new List<string>();
 
+// Inside a block to the end, so what this works with is not printed in the answer.
+{
+// Which finding is told by where its pieces lie, once every run is cut.
+var saidAfter = new List<Tuple<int, Func<string>>>();
+
 // Feet to the millimetres the modeller typed, to a tenth.
 Func<double, string> asMm = feet => Math.Round(feet * 304.8, 1).ToString(System.Globalization.CultureInfo.InvariantCulture);
 
@@ -136,6 +141,8 @@ foreach (var element in elements)
 
     var curve = location.Curve;
     var length = curve.Length;
+    var startWas = curve.GetEndPoint(0);
+    var alongWas = (curve.GetEndPoint(1) - startWas).Normalize();
 
     // Outside the run, or exactly at either end. The tolerance is a
     // millimetre's worth of feet: closer than that to an end and the shorter
@@ -233,21 +240,25 @@ foreach (var element in elements)
     // VERSION 4 (row 5b-2951): WHICH ID IS WHICH PIECE. Revit keeps the old id on
     // one part and gives the new id to the other, and not always the same way
     // round - on Revit 2024 the old id was seen on the part AFTER the point - so
-    // each piece is read back and told by where it is, never by its id.
+    // each piece is read back and told by where its middle lies, never by its id.
+    // After every run is cut and the model is worked out once more: before that
+    // Revit 2024 still gave the old half's place as the whole run's, and both
+    // parts were said to be at the start.
     Func<Element, string> pieceSaid = piece =>
     {
         var where = piece == null ? null : piece.Location as LocationCurve;
         if (where == null || where.Curve == null) return "could not be read back";
-        var middle = where.Curve.Evaluate(0.5, true);
-        return "is the part " + (middle.DistanceTo(curve.GetEndPoint(0)) < middle.DistanceTo(curve.GetEndPoint(1))
+        var middle = (where.Curve.GetEndPoint(0) + where.Curve.GetEndPoint(1)) * 0.5;
+        return "is the part " + ((middle - startWas).DotProduct(alongWas) < (at - startWas).DotProduct(alongWas)
                 ? "at the start" : "at the far end")
             + ", " + asMm(where.Curve.Length) + " mm long";
     };
-    var pieces = string.Format("{0} {1} ({2} mm long) was split at {3} mm from its start: {1} {4}, and the new {5} {6}",
-        kindName, element.Id, asMm(length), asMm(distance), pieceSaid(halves[0]), newId, pieceSaid(halves[1]));
+    Func<string> pieces = () => string.Format("{0} {1} ({2} mm long) was split at {3} mm from its start: {1} {4}, and the new {5} {6}",
+        kindName, element.Id, asMm(length), asMm(distance), pieceSaid(doc.GetElement(element.Id)), newId, pieceSaid(doc.GetElement(newId)));
     const string JoinedStraight = ". The two are joined straight to each other, with no coupling between them";
 
-    if (alreadyJoined) { halvesJoined.Add(element.Id); findings.Add(pieces + JoinedStraight); continue; }
+    saidAfter.Add(Tuple.Create(findings.Count, pieces));
+    if (alreadyJoined) { halvesJoined.Add(element.Id); findings.Add(JoinedStraight); continue; }
 
     bool nowJoined = false;
     var openBecause = "";
@@ -257,16 +268,19 @@ foreach (var element in elements)
         catch (Exception notJoined) { nowJoined = false; openBecause = ": " + notJoined.Message; }
     }
 
-    if (nowJoined) { halvesJoined.Add(element.Id); findings.Add(pieces + JoinedStraight); }
+    if (nowJoined) { halvesJoined.Add(element.Id); findings.Add(JoinedStraight); }
     else
     {
         halvesLeftOpen.Add(element.Id);
-        findings.Add(string.Format("{0}. The two are NOT joined to each other - the run is open at the cut{1}",
-            pieces, openBecause));
+        findings.Add(". The two are NOT joined to each other - the run is open at the cut" + openBecause);
     }
 }
+
+if (saidAfter.Count > 0) doc.Regenerate();
+foreach (var later in saidAfter) findings[later.Item1] = later.Item2() + findings[later.Item1];
 
 foreach (var kindGiven in elements.Where(e => e != null && !(e is Duct) && !(e is Pipe) && !(e is CableTray) && !(e is Conduit))
     .GroupBy(e => e.Category != null ? e.Category.Name : e.GetType().Name))
     findings.Add(string.Format("{0} of what was given {1} not a duct or a pipe but {2}: only a duct, a pipe, a cable tray or a conduit is split here",
         kindGiven.Count(), kindGiven.Count() == 1 ? "is" : "are", kindGiven.Key));
+}

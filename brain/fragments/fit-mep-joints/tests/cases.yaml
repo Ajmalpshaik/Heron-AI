@@ -53,8 +53,10 @@ positive:
     expect: three tees, newPieces empty, and no two halves joined to each other
   - given: the same, the main insulated, with a tag and a Comments text
     expect: >
-      insulation and the Comments on every piece, or the piece without it
-      named; the tag said, with the piece that holds it
+      insulation of the main's type and thickness on every piece AND on every
+      tee, or the one without it named with Revit's reason; a reducer on a bare
+      branch named as bare; the Comments on every piece; the tag said, with the
+      piece that holds it
   - given: the same branches on a main whose type HAS a takeoff
     expect: taps, the main one piece - version 5's result to the letter
 
@@ -105,6 +107,10 @@ negative:
     expect: THROWS, and says the type is one without fittings
   - given: two runs joined by an elbow in the same call, their far ends 424 mm apart
     expect: no gap named; and two loose ends 6 m apart are not named either
+  - given: a level branch that ends 30 mm under the main's middle line, handed in with the main
+    expect: >
+      nothing fitted, and the reason says the end passes 30 mm from the middle
+      line of that main - never the distance to some other end
   # VERSION 6 (row 5b-2950).
   - given: a branch that ends on that drainage main 40 mm from the elbow at its end
     expect: >
