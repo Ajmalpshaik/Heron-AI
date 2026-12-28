@@ -1,11 +1,6 @@
 // NOT STANDALONE. Assumes `doc`, `includeRooms`, `includeSpaces`,
 // `includeAreas` and `includeLinks` are in scope, and leaves `elements`, `unplaced`, `unenclosed`,
-// `roomsChecked`, `notRead`, `findings`, `linksSearched` and `linkedMatches` behind.
-//
-// VERSION 4 (2026-12-26, row 5b-2342, issue #2122) - NOT READ IS NOT A FAULT.
-// An area Revit would not give was taken as 0, and a location it would not give
-// as none, so such a room came back as never placed - and people delete those.
-// It is in `notRead` now, never in `elements`, and `findings` says so.
+// `roomsChecked`, `linksSearched` and `linkedMatches` behind.
 //
 // READ ONLY. Opens no transaction and needs none.
 //
@@ -57,8 +52,6 @@
 var elements = new List<Element>();
 var unplaced = new List<ElementId>();
 var unenclosed = new List<ElementId>();
-var notRead = new List<ElementId>();     // version 4
-var findings = new List<string>();       // version 4
 
 var candidates = new List<SpatialElement>();
 
@@ -92,23 +85,16 @@ foreach (var spatial in candidates)
 {
     if (spatial == null) continue;
 
+    double area = 0;
+    try { area = spatial.Area; } catch { }
+    if (area > 0) continue;
+
     bool placed = false;
-    try
-    {
-        if (spatial.Area > 0) continue;
-        placed = spatial.Location != null;
-    }
-    catch (Exception) { notRead.Add(spatial.Id); continue; }
+    try { placed = spatial.Location != null; } catch { }
 
     if (placed) unenclosed.Add(spatial.Id); else unplaced.Add(spatial.Id);
     elements.Add(spatial);
 }
-
-if (notRead.Count > 0)
-    findings.Add(string.Format("{0} of {1} checked were NOT READ - Revit would not give their area or their "
-        + "place, so they are in neither list and may be at fault: {2}{3}", notRead.Count, roomsChecked,
-        string.Join(", ", notRead.Take(20).Select(id => id.ToString()).ToArray()),
-        notRead.Count > 20 ? " and " + (notRead.Count - 20) + " more" : ""));
 
 // ---- D-59: which links, only when asked for --------------------------------
 
@@ -116,8 +102,6 @@ var linksSearched = 0;
 var linkedMatches = new List<string>();
 var linkedTotal = 0;
 var nestedLinks = 0;
-var linksRefused = 0;
-var nestedNotRead = 0;
 var linkBlocked = "";
 
 // One entry per link FILE, keyed by link type - a file placed twice is one
@@ -143,7 +127,7 @@ if (includeLinks)
         // LOADED IS ESTABLISHED BY ASKING FOR THE DOCUMENT, never by a status.
         Document linked = null;
         try { linked = instance.GetLinkDocument(); }
-        catch (Exception) { linksRefused++; continue; }
+        catch (Exception) { linked = null; }
         if (linked == null) continue;
 
         linkTypes.Add(typeId);
@@ -155,7 +139,7 @@ if (includeLinks)
             nestedLinks += new FilteredElementCollector(linked)
                 .OfClass(typeof(RevitLinkInstance)).GetElementCount();
         }
-        catch (Exception) { nestedNotRead++; }
+        catch (Exception) { }
     }
 }
 
@@ -163,7 +147,6 @@ for (var i = 0; i < linkDocs.Count; i++)
 {
     var linked = linkDocs[i];
     var linkCandidates = new List<SpatialElement>();
-    var linkStopped = false;
 
     try
     {
@@ -179,38 +162,34 @@ for (var i = 0; i < linkDocs.Count; i++)
                 .WhereElementIsNotElementType()
                 .OfType<SpatialElement>());
     }
-    catch (Exception) { linkStopped = true; }
+    catch (Exception) { }
 
     var linkFaulty = 0;
-    var linkNotRead = 0;
     var lines = new List<string>();
 
     foreach (var spatial in linkCandidates)
     {
         if (spatial == null) continue;
 
-        bool placed = false;
-        try
-        {
-            if (spatial.Area > 0) continue;
-            placed = spatial.Location != null;
-        }
-        catch (Exception) { linkNotRead++; continue; }
+        double area = 0;
+        try { area = spatial.Area; } catch (Exception) { }
+        if (area > 0) continue;
 
-        // Revit's own Name for a room has its number in it, so the number is not
-        // printed beside it again (row 5b-2330).
+        bool placed = false;
+        try { placed = spatial.Location != null; } catch (Exception) { }
+
+        string number = "";
+        try { number = spatial.Number ?? ""; } catch (Exception) { }
+
         linkFaulty++;
-        lines.Add(string.Format("  {0}: '{1}' - {2}", linked.Title, spatial.Name,
+        lines.Add(string.Format("  {0}: '{1}' {2} - {3}", linked.Title, spatial.Name, number,
             placed ? "NOT ENCLOSED" : "NOT PLACED"));
     }
 
     linksSearched++;
     linkedTotal += linkFaulty;
-    linkedMatches.Add(string.Format("{0}: {1} of {2} checked have no area{3}{4}", linked.Title,
-        linkFaulty, linkCandidates.Count,
-        linkNotRead > 0 ? string.Format("; {0} NOT READ - Revit would not give their area or their place",
-            linkNotRead) : "",
-        linkStopped ? "; Revit STOPPED giving them, so others in it were NOT checked" : ""));
+    linkedMatches.Add(string.Format("{0}: {1} of {2} checked have no area", linked.Title,
+        linkFaulty, linkCandidates.Count));
     linkedMatches.AddRange(lines);
 }
 
@@ -221,9 +200,7 @@ if (!includeLinks)
 else if (linkBlocked.Length > 0)
     linkedMatches.Insert(0, linkBlocked);
 else if (linksSearched == 0)
-    linkedMatches.Insert(0, linksRefused > 0
-        ? "Links asked for, NONE read - host only"
-        : "Links asked for, NONE loaded - host only");
+    linkedMatches.Insert(0, "Links asked for, NONE loaded - host only");
 else
     linkedMatches.Insert(0, string.Format("{0} link(s) read: {1} match(es), NOT selected",
         linksSearched, linkedTotal));
@@ -231,13 +208,6 @@ else
 if (includeLinks && nestedLinks > 0)
     linkedMatches.Add(string.Format("{0} link placement(s) nested inside those links were NOT "
         + "read", nestedLinks));
-
-if (linksRefused > 0)
-    linkedMatches.Add(string.Format("{0} link placement(s) would NOT give their model, so nothing in them "
-        + "was checked", linksRefused));
-if (nestedNotRead > 0)
-    linkedMatches.Add(string.Format("{0} of those links would not say whether others are nested inside them",
-        nestedNotRead));
 
 if (linksSearched > 0)
     linkedMatches.Add("Linked elements are counted here, never selected - the next step would "

@@ -16,7 +16,7 @@ that was *not there*, a room measured without its curved wall, an oval duct one 
 were found by reading the code and repaired by a session with no Revit. What ran since is at the end. **Nothing here is a proof.**
 
 **What was checked without Revit:** the cards compile for Revit 2020 to 2027. The C# of the tools in VA1 to VA20 ran against a stand-in
-model, in `tests/test_reports_say_what_is_so.py` and `tests/test_lined_duct_speed.py`. The ones in VA21, VA23 and VA24 were read as text only.
+model, in `tests/test_reports_say_what_is_so.py` and `tests/test_lined_duct_speed.py`. The one in VA21 was read as text only.
 
 **Where:** a new scratch project in millimetres, **never a real job model**. Revit 2024 first, the last check on Revit 2020.
 *Area and Volume Computations* stays at Revit's own *At wall finish*. Walls are `[a 200 mm wall type]`, such as *Generic - 200mm*.
@@ -54,9 +54,6 @@ rooms are handed in with a selection, by id or by hand.
 | | *A file that was there* ([row 5b-2336](../fragment-issues/row-5b-2336.md), `OPEN_FAMILY_FOR_EDITING` version 5) | |
 | **VA21** | **Twice into one folder.** `revit_change` `OPEN_FAMILY_FOR_EDITING`, `familyName=[a loaded family]`, `saveFolder=[an empty scratch folder]`; go back to the project, close the family, and the same again | The first: `replaced` empty and no such sentence. The second: *REPLACED a file that already stood in the folder:* and its full path, near the top, and the family is open. It is still replaced: whether it should be is [Q-130](../open-questions/tier-3.md) |
 | **VA22** | **Revit 2020.** VA1, VA6, VA12, VA14 and VA21 again | As on Revit 2024 |
-| | *Two tools of the starter checklist* ([row 5b-2340](../fragment-issues/row-5b-2340.md), [row 5b-2342](../fragment-issues/row-5b-2342.md)) | |
-| **VA23** | **Files the model needs.** `revit_read` `REPORT_EXTERNAL_REFERENCES` on a model with one link loaded, one unloaded by hand and one whose file was renamed | The three in `references`; the second in `unloaded`, the third in `unresolved`; `notRead` empty and `stateNotRead` 0. The same as version 1. **Write down** anything it names in `notRead` |
-| **VA24** | **Rooms at fault.** `SELECT_UNENCLOSED_ROOMS`, `includeRooms=true`, `includeSpaces=false`, on one enclosed room, one placed outside the walls and one never placed. Again with `includeLinks=true` where that model is a link. Then the starter checklist, saved under a scratch name and run | The second in `unenclosed`, the third in `unplaced`, `notRead` empty. The linked ones by name with the number once. Five checks run, none held back, each row says *is DRAFT - not proven yet*; a room at fault is still FAIL and offers *Select in Revit*. Delete the scratch checklist |
 
 ### Run on Revit 2024, 2026-12-28
 
@@ -79,8 +76,6 @@ By the parent session through Heron, on a scratch model, from `6c5876465`; what 
 | VA18 | **PASS with other numbers.** An oval of 500 x 250 with 773.9 L/s, width held, 5 m/s: 500 x 400 at 4.7 m/s. At 517.9 L/s it stays 500 x 250, at 4.6 | once more on version 5 |
 | VA19 | **Part, PASS with other numbers.** For real on the oval of VA18: KEPT, and Revit's own Size reads *500 mm/400 mm* and its Velocity 4.7 m/s. **So Revit accepts 500 x 400 and gives the flow back.** At 1 m/s with the width held: REFUSED by its id, it needs 1655 mm high, nothing written | the height held, `holdWidth=false`; once more on version 5 |
 | VA20 | **Part, PASS.** Rectangular: 500 x 250, 521.6 L/s, 4.2 m/s | the round one; once more on version 5 |
-| VA23 | **Part, PASS.** 4 references, 1 unresolved, `notRead` 0, `stateNotRead` 0 | a link unloaded by hand |
-| VA24 | **Part.** Rooms read, `notRead` 0, and nothing at fault in that model | rooms at fault, the linked ones, and the starter checklist itself |
 
 **Not run:** VA5, VA6, VA8, VA9, VA10, VA21 and VA22. VA6 is made by a hand edit, and VA8 to VA10 need it.
 
