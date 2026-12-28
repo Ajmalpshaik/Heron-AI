@@ -25,9 +25,9 @@ leaves all of them out.
 |---|---|---|
 | | *What the view does not show takes no dimension* ([row 5b-2700](../fragment-issues/row-5b-2700.md)) | |
 | ~~**VB1**~~ | `revit_change` `CREATE_LINEAR_DIMENSION` version 6, `view=[Plan B]`, `between=` as written under the table, `lineFrom=[a point beside them]`, `lineTo=[the same point]`; then the same with `view=[Plan A]` | **Must refuse** the first: REFUSED, *Not shown in*, both walls named and in `notShown`, 0 added. The second is KEPT with the distance |
-| **VB2** | The same tool in Plan A with one wall hidden there by Hide in View > Elements; then, nothing hidden by hand, with the Walls category off; then with two grids whose lines are only partly in the crop | **Must refuse** the first and the second. The third is drawn: a grid that shows in part is shown |
+| ~~**VB2**~~ | The same tool in Plan A with one wall hidden there by Hide in View > Elements; then, nothing hidden by hand, with the Walls category off; then with two grids whose lines are only partly in the crop | **Must refuse** the first and the second. The third is drawn: a grid that shows in part is shown |
 | **VB3** | The same tool between two reference planes that Plan A shows; then a wall and an element of a linked model, `between=` as written under the table | Both KEPT. The second says that it could NOT BE TOLD whether the view shows the linked one. **Write down** whether the first says so too |
-| **VB4** | `CREATE_ANGULAR_DIMENSION` version 3, `radiusMm=1000`, `between=` as written under the table, with `view=[Plan B]`, then the two grids there; then both in Plan A | **Must refuse** the first two: REFUSED, the ids in `notShown`. The others are KEPT, as version 2 did |
+| ~~**VB4**~~ | `CREATE_ANGULAR_DIMENSION` version 3, `radiusMm=1000`, `between=` as written under the table, with `view=[Plan B]`, then the two grids there; then both in Plan A | **Must refuse** the first two: REFUSED, the ids in `notShown`. The others are KEPT, as version 2 did |
 | ~~**VB5**~~ | One wall: `DIMENSION_ELEMENT_FACES` version 3, `view=[Plan B]`, `offsetMm=500`; then the same in Plan A; then in Plan A with this wall and one of another floor | **Must refuse** the first: REFUSED from `refusal`, *None of the 1 element(s) given is shown*. The second is KEPT. The third is KEPT, `created` 1, the other wall in `notShown` |
 | ~~**VB6**~~ | Two parallel ducts: `CREATE_DIMENSION` version 6, `view=[Plan B]`, `offsetMm=500`; then in Plan A with a third duct that is hidden there by hand | **Must refuse** the first. The second is KEPT over two, the third in `notShown` and named in `problem` |
 | ~~**VB7**~~ | The room: `DIMENSION_ROOMS` version 3, `view=[Plan A]`, `measureTo=inside`, `offsetMm=500`; then the same with one of its walls hidden there; then in Plan B | KEPT, two dimensions. Then KEPT, one, and the hidden wall in `notShown`. **Must refuse** the last |
@@ -57,9 +57,9 @@ leaves all of them out.
 | **VB25** | **Revit 2020.** VB22 there | As VB22. **Write down** the names in the list of what the template carried |
 | ~~**VB27**~~ | The same tool with `sourceView=[a view template that leaves Shadows unticked]`, `targetViews=[two views with no template of their own]` | KEPT, both in `viewsCopied`, `sunCopied` 0, Shadows named as not ticked in that template and copied with the rest. The template's own ticks as they were |
 | | *Nothing drawn is said as refused* ([row 5b-2700](../fragment-issues/row-5b-2700.md)) | |
-| **VB28** | A curtain wall alone: `DIMENSION_ELEMENT_FACES` version 3, `view=[Plan A]`, `direction=across`, `offsetMm=500`; then the same with a wall of layers beside it | **Must refuse** the first: REFUSED from `refusal`, its id and *1 face(s) facing that way - a string needs two*. The second is KEPT, `created` 1, the curtain wall in `noFaces` and `refusal` empty |
+| ~~**VB28**~~ | A curtain wall alone: `DIMENSION_ELEMENT_FACES` version 3, `view=[Plan A]`, `direction=across`, `offsetMm=500`; then the same with a wall of layers beside it | **Must refuse** the first: REFUSED from `refusal`, its id and *1 face(s) facing that way - a string needs two*. The second is KEPT, `created` 1, the curtain wall in `noFaces` and `refusal` empty |
 | | *One name for one layer of bars* ([row 5b-2707](../fragment-issues/row-5b-2707.md)) | |
-| **VB26** | `revit_read` `REPORT_HOST_REBAR` version 2 on a foundation slab with an area reinforcement of three layers; then a floor, and a wall, each with one | Three layers, by Top and Bottom, and the same total of bars as version 1. The floor the same. The wall by Exterior and Interior, each once |
+| ~~**VB26**~~ | `revit_read` `REPORT_HOST_REBAR` version 2 on a foundation slab with an area reinforcement of three layers; then a floor, and a wall, each with one | Three layers, by Top and Bottom, and the same total of bars as version 1. The floor the same. The wall by Exterior and Interior, each once |
 
 The calls that hold a bar, one line each:
 
@@ -137,5 +137,20 @@ By the parent session through Heron, at `2f6d12586`. **A check that passed whole
 | VB26 | **PASS in part.** A concrete floor with area reinforcement lists its Top and Bottom layers only, a wall its Exterior and Interior ones only; main lists each layer twice. The foundation slab with three layers: NOT RUN |
 | VB27 | **PASS.** `viewsCopied` 2, `sunCopied` 0, Shadows named as not ticked and copied |
 
-**Still NOT RUN:** the grids of VB2 and VB4, the linked half of VB3, a wall shown as Parts in VB9, VB20, the foundation slab of VB26, and VB8, VB17 and VB25, which
-need another release. **VB28 is new:** `DIMENSION_ELEMENT_FACES` was mended after this run, so that a call that draws nothing reads REFUSED with the reasons.
+**Mended after that run:** `DIMENSION_ELEMENT_FACES`, so that a call that draws nothing reads REFUSED with the reasons. That is VB28.
+
+### The last ones on Revit 2024, 2026-12-28
+
+By the parent session through Heron, at `31f15d6b7`.
+
+| ID | Result |
+|---|---|
+| VB2 | **PASS** for the grids: two partly in the crop KEPT, 2000 mm; one of them wholly outside it REFUSED, and named |
+| VB4 | **PASS** for the grids: two square to each other KEPT, 90 degrees; one hidden by hand REFUSED, in `notShown`. Two parallel ones: REFUSED, *never meet*, and `CREATE_LINEAR_DIMENSION` named |
+| VB26 | **PASS.** A foundation slab and a floor, each with three layers: Top Major, Top Minor and Bottom Major, once each. A wall: Exterior Major, Exterior Minor and Interior Major, once each. main lists each twice |
+| VB28 | **PASS.** The curtain wall alone: REFUSED, *Not one string could be drawn*, *1 face(s) facing that way - a string needs two*. With a plain wall beside it: KEPT, one string, 200 mm, the curtain wall named |
+
+`CREATE_DIMENSION` on two grids is REFUSED and names `CREATE_LINEAR_DIMENSION`, as it should.
+
+**Still NOT RUN:** the linked half of VB3, a wall shown as Parts in VB9, VB20, and VB8, VB17 and VB25, which need another release. Of VB10 the call
+its answer names, sent, and the two lookups.

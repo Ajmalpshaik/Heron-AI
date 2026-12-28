@@ -16,7 +16,7 @@ capability: DIMENSION_ELEMENT_FACES
 # the card's whole refusal, until now only inside `measured`, is declared as
 # `refusal`. Run on Revit 2024 the same day, a curtain wall asked across drew
 # nothing and read NOTHING CHANGED: now not one string drawn is a refusal,
-# whatever the reason, with the reasons in it. That last part is NOT RUN.
+# whatever the reason, with the reasons in it; seen on 2024 too. Not a proof.
 version: 3
 source: OFFICIAL
 risk: MODIFY

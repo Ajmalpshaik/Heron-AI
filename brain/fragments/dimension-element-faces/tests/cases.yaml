@@ -16,7 +16,7 @@ positive:
       one string through the grid lines, each segment 1500 mm
 
 negative:
-  # VERSION 3 (row 5b-2700). NOT RUN.
+  # VERSION 3 (row 5b-2700). Run on Revit 2024, NEEDS-CHECKING Group VB.
   - given: a wall the plan's crop leaves out, alone, then with a wall it shows
     expect: >
       alone, REFUSED, `refusal` "None of the 1 element(s) given is shown",
