@@ -83,7 +83,7 @@ purpose: |
         - Date modified in File Explorer.
      * One with no file: ask ONCE for it to be saved - the modeller's Ctrl+S
        after a click inside the Revit window, or on their word SAVE_DOCUMENT
-       (PROVEN, Publish) with saveAsPath the full .rvt path they type. The
+       (DRAFT, Publish) with saveAsPath the full .rvt path they type. The
        building-shell method's Stage 0 item 4 says how a save is checked.
   2. Check the units.
      -> REPORT_PROJECT_UNITS (DRAFT); the modeller confirms it in Manage,
@@ -124,8 +124,8 @@ purpose: |
         heron_method(job="mass-family-creation").
   2. Into the project, and placed at each block's insertion point on the
      ground level.
-     -> LOAD_FAMILY (PROVEN), then PLACE_FAMILY_INSTANCES
-        (PROVEN).
+     -> LOAD_FAMILY (DRAFT), then PLACE_FAMILY_INSTANCES
+        (DRAFT).
      * LOAD_FAMILY refuses a family open with unsaved work: a load reads the
        file, so the mass family is saved first.
   3. Verify: every mass with its base, top and height, each block against
@@ -179,7 +179,7 @@ purpose: |
        Group JO.
   3. REVISE AND READ AGAIN: a block changed in its family is reloaded; the
      mass floors follow the new shape.
-     -> LOAD_FAMILY (PROVEN) reload=true - a reload is asked for, never
+     -> LOAD_FAMILY (DRAFT) reload=true - a reload is asked for, never
         assumed (Article 7).
      * Run item 1 again after every change - a number reported before a
        change is not a number about the scheme now.

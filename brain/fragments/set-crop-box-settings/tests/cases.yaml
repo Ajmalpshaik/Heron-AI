@@ -39,5 +39,14 @@ negative:
   - given: VERSION 2 (row 5b-2341). the same plan named twice, cropVisible "off"
     expect: changed 1, not 2
 
+  # VERSION 3, 2026-12-28 (row 5b-2570). NOT RUN.
+  - given: VERSION 3. one drafting view, cropActive "on"; then a legend
+    expect: >
+      REFUSED each time, the view named with "has no crop of its own", changed 0 and
+      nothing modified in Revit. Version 2 answered KEPT and turned its cropping on
+
+  - given: VERSION 3. a drafting view, a floor plan, a section and a 3D view, cropActive "on"
+    expect: changed 3, and the drafting view alone in `refused`
+
 second_route:
   - Select the view, and read Crop Region / Crop Region Visible / Annotation Crop in Properties

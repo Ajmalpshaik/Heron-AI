@@ -121,7 +121,7 @@ purpose: |
      it and start when it has a file; declined, say in one line what is at
      stake and go on. Twice in two days a whole build was lost this way - a
      house with 9 sheets and a 32-floor tower, 2026-10-13 and 14.
-     -> SAVE_DOCUMENT (PROVEN, Publish), on the modeller's word:
+     -> SAVE_DOCUMENT (DRAFT, Publish), on the modeller's word:
         documentPath the model's own .rvt for one that has a file, or
         saveAsPath the full .rvt path the modeller types for one never
         saved - never a path Heron makes up. The add-in saves once Heron's
@@ -225,7 +225,7 @@ purpose: |
      or upper floors that match. Draw one storey's walls, curtain walls and
      slab (Stages 2 and 3 item 1), then copy them up.
      -> FILTER_ELEMENTS_BY_CATEGORY (DRAFT), levelId= that level,
-        categories=Walls, Floors; then COPY_ELEMENTS (PROVEN) with
+        categories=Walls, Floors; then COPY_ELEMENTS (DRAFT) with
         expect_from naming that filter, offset=0,0,0 and toLevels= the levels
         to repeat on - "Level 2..Roof" is every level from Level 2 to Roof by
         height.
@@ -331,7 +331,7 @@ purpose: |
        with no wall or with two.
   2. A DOOR IN A CURTAIN WALL is not placed: it takes the place of one panel,
      once the curtain wall is up (the curtain-wall method).
-     -> LOAD_FAMILY (PROVEN) the curtain-wall door family when its
+     -> LOAD_FAMILY (DRAFT) the curtain-wall door family when its
         type is not in the model; SELECT_IN_REGION (DRAFT) with
         categories=Curtain Panels, on a box inside that one panel only; then
         CHANGE_ELEMENT_TYPE (DRAFT) of that panel to the door type, with
@@ -425,7 +425,7 @@ purpose: |
      open with unsaved work.
      -> ACTIVATE_DOCUMENT (DRAFT) with the project's file, as the family
         method brings a host back (family-creation Stage 8, its nested part
-        e and f); then SAVE_DOCUMENT (PROVEN, Publish) aimed at the project,
+        e and f); then SAVE_DOCUMENT (DRAFT, Publish) aimed at the project,
         documentPath the family's .rfa - saved as ANOTHER open document,
         the case its proof covers (its card, row 5b-2085). Or the modeller's
         Ctrl+S in the family's window - a click inside Revit first, so the
@@ -433,7 +433,7 @@ purpose: |
         says.
   5. Load the .rfa and place it at 0,0,0 on the base level. A point's Z is
      its height in the model, so the family's origin lands on the project's.
-     -> LOAD_FAMILY (PROVEN), then PLACE_FAMILY_INSTANCES (PROVEN).
+     -> LOAD_FAMILY (DRAFT), then PLACE_FAMILY_INSTANCES (DRAFT).
   6. Verify: the family counted once in the project; a picture of where it
      sits against the walls.
      -> COUNT_ELEMENTS (DRAFT, a read); revit_view_image.

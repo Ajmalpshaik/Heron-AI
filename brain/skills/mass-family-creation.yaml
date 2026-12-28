@@ -97,7 +97,7 @@ purpose: |
      through revit_change. (Until 2026-12-18 this line called it not
      proved and offered Create Form by hand - stale.)
   5. A family with no file is saved before the first write: family-creation
-     Stage 0 item 5 (SAVE_DOCUMENT, PROVEN, Publish, saveAsPath the path the
+     Stage 0 item 5 (SAVE_DOCUMENT, DRAFT, Publish, saveAsPath the path the
      modeller types).
   GATE: the modeller confirms the table.
 
@@ -161,15 +161,15 @@ purpose: |
 
   STAGE 6 - INTO THE PROJECT
   1. Save it first - a load reads the file.
-     -> SAVE_DOCUMENT (PROVEN, Publish), as family-creation Stage
+     -> SAVE_DOCUMENT (DRAFT, Publish), as family-creation Stage
         13's SAVE RULE says - its proof saved another open document, not the
         family in front, so its file's time is checked on disk BEFORE the
         load, as Stage 7 says; the modeller's Ctrl+S only where it is refused.
   2. Load it.
      -> ACTIVATE_DOCUMENT (DRAFT) to the project and revit_use_this_model;
-        then LOAD_FAMILY (PROVEN) with the .rfa's path.
+        then LOAD_FAMILY (DRAFT) with the .rfa's path.
   3. Place it.
-     -> PLACE_FAMILY_INSTANCES (PROVEN) on the ground level at the insertion
+     -> PLACE_FAMILY_INSTANCES (DRAFT) on the ground level at the insertion
         point; then revit_view_image with elements= the placed mass.
   4. A family changed after it was placed is loaded again with LOAD_FAMILY
      reload=true, on the modeller's yes, and every instance follows.

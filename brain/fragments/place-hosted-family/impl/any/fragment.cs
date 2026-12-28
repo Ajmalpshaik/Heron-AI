@@ -31,6 +31,11 @@
 // FIRST finding says so, and what to do once the rooms are placed. A window
 // keeps version 4's outward rule and its own wrongRoom line, word for word.
 //
+// VERSION 8 (row 5b-2571) - `problem` HOLDS WHY NOTHING WAS PLACED. A rotation that
+// is no number, and a point far from any wall, were said in `findings` and in lists,
+// and the answer read as if nothing had been asked. Filled only where no instance
+// was placed and none was there already.
+//
 // VERSION 6 (issue #2172) - A CURVED WALL IS SAID TO BE CURVED. Only walls with a
 // straight location line are used, and a curved one was dropped without a word,
 // so a point on it answered "no wall there". Nothing is placed into one still;
@@ -1228,5 +1233,19 @@ else
 var readBack = (hostRefusal == null && hostKind != FamilyHostingBehavior.None
         ? "Host setting read off the family: " + hostKind + ". " : "")
     + string.Join(" | ", hostedIn);
+
+string problem = null;
+if (placed.Count == 0 && alreadyThere.Count == 0)
+{
+    var reasons = noWall.Concat(twoWalls).Concat(noHost).Concat(twoHosts).Concat(sillTooHigh)
+        .Concat(noSillParameter).ToList();
+    if (failed > 0)
+        reasons.Add(failed + " point(s) could not be used"
+            + (firstRefusal == null ? "" : " - Revit said: " + firstRefusal));
+    // No point was looked at, so `findings` holds the one reason the request was turned away.
+    problem = reasons.Count == 0 ? string.Join(" ", findings)
+        : "Nothing was placed. " + string.Join("; ", reasons.Take(10))
+            + (reasons.Count > 10 ? "; and " + (reasons.Count - 10) + " more" : "");
+}
 
 if (firstRefusal != null) findings.Add("Revit's first refusal said: " + firstRefusal);

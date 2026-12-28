@@ -14,6 +14,14 @@ positive:
       the only case that shows the difference
 
 negative:
+  # VERSION 2 (2026-12-28, row 5b-2459). FAILS on version 1, which counted a run
+  # on the call alone and said nothing about the others. NOT RUN.
+  - given: a loose duct and one in a group, or pinned, offset 300 mm
+    expect: >
+      `offset` 1 and the other in `refused`, unless it is read back 300 mm to the
+      side - and `findings` says why it did not go. With the one that will not go
+      alone, `offset` is 0 and nothing is kept
+
   - given: two parallel ducts DRAWN IN OPPOSITE DIRECTIONS, same distance
     expect: >
       they offset to OPPOSITE sides. Not a bug - the side follows each run's own

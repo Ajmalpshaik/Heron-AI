@@ -39,6 +39,11 @@ positive:
     expect: S1 given a symbol, S2 in otherLevel - nothing drawn for a floor of Level 2
 
 negative:
+  # VERSION 3 (row 5b-2544). NOT RUN.
+  - given: S1 and a second structural floor S3 of Level 1, S3 hidden in the plan by Hide in View > Elements
+    expect: >
+      placed 1, on S1; S3 in `notShown`, and findings "1 not shown in this plan". S3
+      alone is REFUSED, "None of the 1 floor(s) given is shown", nothing placed
   # VERSION 2 (row 5b-2486). NOT RUN.
   - given: a symbol type never used in the project, and floors that are not structural
     expect: >

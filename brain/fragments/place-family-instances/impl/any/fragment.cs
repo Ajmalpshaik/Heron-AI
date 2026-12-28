@@ -846,10 +846,14 @@ Func<FamilyInstance, double> standsAt = instance => instance.GetTransform().Orig
 
 var made = new List<FamilyInstance>();
 var askedAt = new List<XYZ>();
+// VERSION 11 (row 5b-2509): which points took none, and why - `failed` counts them.
+var tookNone = new List<string>();
+var pointNumber = 0;
 
 foreach (var point in points)
 {
-    if (point == null) { failed++; continue; }
+    pointNumber++;
+    if (point == null) { failed++; tookNone.Add("point " + pointNumber + " - it holds no place"); continue; }
 
     // On the level's plane at the point's place on plan, the height to follow
     // as the offset; or Revit's call for a point on a level, which reads the
@@ -860,7 +864,13 @@ foreach (var point in points)
 
     // A null return is not an exception and is not a placement. Counted as a
     // failure rather than added as an id nothing can resolve.
-    if (instance == null) { failed++; continue; }
+    if (instance == null)
+    {
+        failed++;
+        tookNone.Add(string.Format("point {0} ({1:0}, {2:0}) - Revit gave nothing back and no reason",
+            pointNumber, point.X * 304.8, point.Y * 304.8));
+        continue;
+    }
 
     placed.Add(instance.Id);
     made.Add(instance);
@@ -871,6 +881,17 @@ if (made.Count > 0) doc.Regenerate();
 
 // THE HEIGHT, where Revit did not put it already - written to the parameter
 // the element carries, or the layout refused when it carries none.
+//
+// VERSION 11 (row 5b-2448): WHY IT CANNOT BE WRITTEN IS SAID AS IT IS. Version 10
+// had one sentence - "it carries no Elevation from Level" - for a height that is
+// not there and for one that is there and read-only, and sent a modeller to look
+// for a parameter they could see.
+// ---- RUN ALONE: begin
+Func<bool, bool, string, string> whyNotHeight = (carries, readOnly, word) =>
+    !carries ? "it carries no " + word + " to correct that with"
+    : readOnly ? "its " + word + " is read-only - this family stays on its level"
+    : "its " + word + " does not hold a length";
+// ---- RUN ALONE: end
 for (var i = 0; i < made.Count; i++)
 {
     var stands = made[i].Location as LocationPoint;
@@ -880,16 +901,19 @@ for (var i = 0; i < made.Count; i++)
     if (height == null || height.IsReadOnly || height.StorageType != StorageType.Double)
         throw new InvalidOperationException(onLevelPlane
             ? string.Format(
-                "'{0}' is work plane-based and carries no Offset from Host on a level's plane, so it "
+                "'{0}' is work plane-based and "
+                + (height == null ? "carries no Offset from Host" : "its Offset from Host cannot be written")
+                + " on a level's plane, so it "
                 + "cannot stand {1} above '{2}' - it sits on the plane it is placed on. Place it on the "
                 + "ceiling's face in Revit (Place on Face), use a hosted version of the family, which "
                 + "carries the offset, or ask for it at the level's own height to put it on '{2}'. "
                 + "Nothing this layout did is kept", named, mm(askedAt[i].Z - levelZ), level.Name)
             : string.Format(
-                "Revit put '{0}' {1} above '{2}' where {3} above it was asked, and it carries no "
-                + "{4} to correct that with. Nothing this layout did is kept", named,
+                "Revit put '{0}' {1} above '{2}' where {3} above it was asked, and {4}. "
+                + "Nothing this layout did is kept", named,
                 stands == null ? "somewhere it gives back no point" : mm(standsAt(made[i]) - levelZ),
-                level.Name, mm(askedAt[i].Z - levelZ), heightWord));
+                level.Name, mm(askedAt[i].Z - levelZ),
+                whyNotHeight(height != null, height != null && height.IsReadOnly, heightWord)));
 
     // The height above the level, which is what both of these parameters hold.
     height.Set(askedAt[i].Z - levelZ);
@@ -1137,7 +1161,9 @@ if (topLevel != null)
 }
 
 findings.Add(string.Format("{0} placed{1} on '{2}', {3} point(s) could not take one", placed.Count,
-    askedKind == "" ? "" : " as " + wanted, level.Name, failed));
+    askedKind == "" ? "" : " as " + wanted, level.Name, failed)
+    + (tookNone.Count == 0 ? "" : ": " + string.Join("; ", tookNone.Take(10))
+        + (tookNone.Count > 10 ? "; and " + (tookNone.Count - 10) + " more" : "")));
 if (turnAsked && made.Count > 0)
     findings.Add(string.Format("Each one turned {0} degrees {1} seen from above, about its own insertion point - "
         + "read back on all {2}", Math.Abs(turnDegrees).ToString("0.##", invariant),

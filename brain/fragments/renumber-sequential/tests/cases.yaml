@@ -79,5 +79,12 @@ negative:
       renumbered 8, collisions empty, heldElsewhere EMPTY - the batch is not a
       clash with itself, and a window's number is not a door's
 
+  # VERSION 5 (2026-12-28, row 5b-2509). FAILS on version 4, which gave the ids and
+  # no reason. NOT RUN.
+  - given: VERSION 5 - 3 doors, parameterName "Zz No Such"
+    expect: >
+      renumbered 0, all 3 in `refused`, and `findings` saying each has no
+      parameter called 'Zz No Such'
+
 second_route:
   - A Revit schedule of the category showing the parameter, sorted - duplicates and gaps both show at a glance

@@ -6221,6 +6221,11 @@ def _here(waiting):
             % ("s" if len(waiting) > 1 else "", ", ".join(waiting)))
 
 
+# How many capabilities that are not PROVEN a method's summary names; the rest
+# are counted there, and named by the stage that uses them.
+_UNPROVEN_NAMED = 3
+
+
 def _method_by_stage(found, revit):
     """
     A method that declares stages (heron_skill.Skill.parts), served a piece
@@ -6302,19 +6307,26 @@ def _method_by_stage(found, revit):
         key = ("not provided%s" % (" on Revit %s" % revit if revit else "")
                if u["missing"] else u["status"] or "-")
         tally[key] = tally.get(key, 0) + 1
-    # THE ONES NOT PROVEN ARE NAMED HERE, not only counted: the method's own
-    # words send a reader to "the list of uses" for which step is DRAFT, and
-    # in the summary this line is that list until the stage is asked for.
-    short = ["%s (%s)" % (u["capability"], u["missing"] or u["status"] or "-")
-             for u in found["uses"]
-             if u["missing"] or u["status"] not in ("PROVEN", "PRODUCTION")]
+    # THE ONES NOT PROVEN ARE COUNTED HERE AND A FEW ARE NAMED, one this Revit
+    # is not given first. All of them were named until 2026-12-28 (#2053): each
+    # card that went back to DRAFT made the summary longer, and it passed the
+    # size a reply is held to. Each stage's answer still prints every
+    # capability it names with its status, so none is hidden.
+    unproven = sorted((u for u in found["uses"]
+                       if u["missing"] or u["status"] not in ("PROVEN", "PRODUCTION")),
+                      key=lambda u: not u["missing"])
+    short = ", ".join("%s (%s)" % (u["capability"], u["missing"] or u["status"] or "-")
+                      for u in unproven[:_UNPROVEN_NAMED])
+    if len(unproven) > _UNPROVEN_NAMED:
+        short += " and %d more" % (len(unproven) - _UNPROVEN_NAMED)
     lines.append("It uses %d capabilities in all - %s.%s Each stage's answer "
                  "lists the ones it names with its status, and the door each "
                  "runs through."
                  % (len(found["uses"]),
                     ", ".join("%d %s" % (n, k) for k, n in
                               sorted(tally.items(), key=lambda kv: (-kv[1], kv[0]))),
-                    " Not PROVEN: %s." % ", ".join(short) if short else ""))
+                    " Not PROVEN: %d - %s." % (len(unproven), short)
+                    if unproven else ""))
     lines.append("")
     lines.append("Each step's values: heron_resolve <capability>, or call it "
                  "with request= and the hand-back says what to type.")

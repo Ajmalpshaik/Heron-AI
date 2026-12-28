@@ -46,6 +46,10 @@ positive:
     expect: one arrow at a point they share, and a finding that it stands for both
 
 negative:
+  # VERSION 8 (2026-12-28, row 5b-2459). FAILS on version 7, which counted an arrow
+  # when Revit took the turn. NOT RUN.
+  - given: an arrow that Revit takes the turn of and leaves lying along the sheet
+    expect: "deleted again, not in `placed`, and `notPlaced` says it read back pointing another way than the flow"
   # VERSION 7 (2026-12-27, row 5b-2490). NOT RUN.
   - given: ducts of one level only, and the plan of another
     expect: "`refused` naming the view, placed 0, and 0 modified"

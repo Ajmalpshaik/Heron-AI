@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-DIM-031
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -51,7 +51,12 @@ semantic-identity: "place tread or riser numbers on a stair run in a plan or ele
 kind: action
 domain: revit.annotation
 capability: PLACE_STAIR_TREAD_NUMBERS
-version: 1
+# VERSION 2 (2026-12-28, FRAGMENT-ISSUES row 5b-2544) - WHAT THE VIEW DOES NOT
+# SHOW TAKES NO NUMBERS, and back to DRAFT. The numbers of a run on another floor,
+# cut away or hidden belong to the view and are never seen. Such a run is in
+# `notShown` and said; none shown is refused. A multistorey stair keeps version 1's
+# rule, the level the plan is cut on. NOT RUN in Revit.
+version: 2
 source: OFFICIAL
 risk: MODIFY
 
@@ -124,11 +129,15 @@ contract:
       # it looked, never a set it made (D-52).
       role: accounting
       type: IList<string>
+    - name: notShown
+      # Version 2. Runs this view does not show, so given no numbers (D-52).
+      role: accounting
+      type: IList<ElementId>
     - name: refused
       # Why a run was not numbered, in words: not a stair, a sketch-based
       # stair, a multistorey stair with no level to choose, Tag Type with no
-      # choice reading tread or riser, a start number Revit has greyed out, or
-      # Revit's own refusal (D-52).
+      # choice reading tread or riser, a start number Revit has greyed out, no
+      # run shown in the view, or Revit's own refusal (D-52).
       role: accounting
       type: IList<string>
     - name: report
@@ -140,6 +149,12 @@ contract:
       type: string
     - name: findings
       type: IList<string>
+
+proof-held: >
+  the proof below is version 1's and is kept as the record. Version 2 leaves out
+  what the view does not show, so its C# moved. It is DRAFT until stairs of two
+  floors are numbered in one plan in Revit - FRAGMENT-ISSUES row 5b-2544, issue
+  #2451, NEEDS-CHECKING Group UU (D-30).
 
 proof:
   date: '2026-11-16'

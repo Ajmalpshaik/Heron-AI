@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-DIM-031
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -24,7 +24,13 @@ capability: MOVE_ANNOTATION
 # on 2026-11-26 (the proof block below, kept as the record of what it
 # proved); its C# moved, so it is DRAFT until NEEDS-CHECKING Group RX is run
 # with furniture as the negative case (D-30).
-version: 4
+#
+# VERSION 5 (2026-12-28, row 5b-2459) - COUNTED WHERE IT STANDS. Version 4 counted
+# a tag as moved when Revit took the call. Each one is now read after a
+# regeneration and counted only within 1 mm of its place; the others are in
+# `notMovable`, and `findings` says why, each by its id. Nothing moved, nothing
+# kept.
+version: 5
 source: OFFICIAL
 risk: MODIFY
 
@@ -79,8 +85,9 @@ contract:
       role: result
       type: IList<ElementId>
     - name: notMovable
-      # Annotation with neither a tag head nor a location point - nothing here
-      # can say where it should go. Given and unusable (D-52).
+      # Annotation that is not where it was sent: no position of its own to
+      # move, pinned, refused by Revit, or read back somewhere else. `findings`
+      # says which, by id. Given and not moved as asked (D-52).
       role: accounting
       type: IList<ElementId>
     - name: modelElements
@@ -90,8 +97,19 @@ contract:
       # moves those. Evidence of a wrong selection, never a thing it moved (D-52).
       role: accounting
       type: IList<ElementId>
+    - name: refused
+      # VERSION 5. Why NOTHING was moved, so the answer reads REFUSED. Null when
+      # anything moved, and when no annotation was given (D-52).
+      role: accounting
+      type: string
     - name: findings
       type: IList<string>
+
+proof-held: >
+  the proof below is version 4's and is kept as the record. Version 5 reads each
+  one back before it is counted, so its C# moved. It is DRAFT until a tag and a
+  dimension are sent to a point in Revit - FRAGMENT-ISSUES row 5b-2459, issue
+  #2391 (D-30).
 
 proof:
   date: '2026-12-03'

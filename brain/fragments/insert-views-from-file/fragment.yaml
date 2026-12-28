@@ -51,7 +51,12 @@ capability: INSERT_VIEWS_FROM_FILE
 # VERSION 3 (2026-12-27, FRAGMENT-ISSUES row 5b-2441): one view named is one
 # view here, with its contents once. On Revit 2024 version 2 brought a drafting
 # view, and a legend, twice.
-version: 3
+#
+# VERSION 4 (2026-12-28, FRAGMENT-ISSUES row 5b-2532): what is hidden in the
+# file's view stays behind, and the reply says how many. A name the file has not
+# got is answered with the names it has. A reference section's mark is named by
+# the view it points at. NOT RUN.
+version: 4
 source: OFFICIAL
 risk: MODIFY
 
@@ -72,7 +77,8 @@ purpose: >
   name each view got. Every view is counted back against what the file's view
   shows; one that brought a second view, or its contents twice, is taken back
   and named, and so is one whose contents Revit refuses. With a target view
-  the elements are added to what that view holds already. Revit opens a
+  the elements are added to what that view holds already. What is hidden in the
+  file's view and does not come is counted in the reply. Revit opens a
   drafting view it copied (seen on Revit 2024).
 
 contract:

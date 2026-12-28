@@ -622,7 +622,9 @@ def as_text():
     check("if (scope.IsActive) scope.Cancel();" in cs, "edit-floor-boundary: a sketch that failed is not left open")
     check(re.search(r'(?m)^revit: \["2022"', card) is not None and "name: editScopeFailures" in card,
           "edit-floor-boundary: offered from 2022, where Revit has sketch editing")
-    check("new ElementId(" not in cs, "edit-floor-boundary: no element id is built from a number")
+    # Version 3 names one of Revit's own categories; that is no number.
+    check("new ElementId(" not in cs.replace("new ElementId(BuiltInCategory.", ""),
+          "edit-floor-boundary: no element id is built from a number")
 
 
 def main():
