@@ -162,6 +162,8 @@ ABSENT_TEXT = {("EDIT_TEXT_VALUES", "replacement"): "(left out)",
 # is not "not asked": leaving the value out must not do it silently. Typed
 # empty still does what the card says.
 KEPT_REFUSED = {
+    ("FIND_NEAREST_ELEMENTS", "metric"):
+        "which way it measures changes the answer, so it is asked and never picked for the modeller",
     ("CREATE_PHASE_FILTER", "filterName"): "its words say EMPTY REFUSES",
     ("REMOVE_MASS_FLOORS", "levelNames"): "its words say EMPTY REFUSES",
     ("SET_FAMILY_FORMULA", "formula"): "empty CLEARS the parameter's formula",
