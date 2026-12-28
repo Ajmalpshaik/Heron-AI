@@ -14,16 +14,16 @@ said - the cards' own C#, run against a stand-in model.
 
     python tests/test_open_ends_and_rooms_run.py
 
-WHY IT EXISTS - rows 5b-2930 to 5b-2933 and 5b-2634, seen on Revit 2024 on 2026-12-28.
+WHY IT EXISTS - rows 5b-2930 to 5b-2933, 5b-2935 and 5b-2634, seen on Revit 2024 on 2026-12-28.
 A room whose wall has a door exactly half way lost that dimension with no word; an
 open pipe end on a run that serves something was counted and named nowhere, and an
 unwired electrical connector was counted as an open end; the insulation round a duct
-was told as joined to it; and a window with no room point was refused.
+was told as joined to it; a window with no room point was refused; and a tag that printed "?" was told as placed.
 
 HOW, AND WHAT IT CANNOT SAY
 As tests/test_railing_all_or_nothing.py: the whole fragment.cs of FIND_DEAD_ENDS,
 REPORT_CONNECTORS and DIMENSION_ROOMS, and from PLACE_HOSTED_FAMILY the part that says
-how Revit left a door, are compiled against a small stand-in. No vendor type is named.
+how Revit left a door, from TAG_ELEMENTS_IN_VIEW the part that reads the new tags, are compiled against a small stand-in. No vendor type is named.
 What Revit itself answers is NEEDS REAL REVIT - Group VR. Exits 3 when .NET is absent
 or cannot build here, which is NOT a pass.
 
@@ -99,6 +99,8 @@ namespace HeronOpenEnds.Stand
         public ElementId Id;
         public string Name = "";
         public Category Category;
+        public ElementId Type = ElementId.InvalidElementId;
+        public ElementId GetTypeId() { return Type; }
         public Location Location;
         public ElementId LevelId = ElementId.InvalidElementId;
         public Dictionary<BuiltInParameter, Parameter> All = new Dictionary<BuiltInParameter, Parameter>();
@@ -109,11 +111,21 @@ namespace HeronOpenEnds.Stand
     public class View : Element { }
     public class Phase : Element { }
     public class RevitLinkInstance : Element { }
+    public class ElementType : Element { public string FamilyName; }
+    public class IndependentTag : Element
+    {
+        public string Holds;
+        // A new tag gives no text until the model is drawn up again.
+        public string TagText { get { if (Holds == "throws") throw new InvalidOperationException("no text"); return Document.DrawnUp ? Holds : ""; } }
+    }
+    public class SpatialElementTag : Element { public string TagText = ""; }
     public class Units { public bool Inches; }
     public class Document
     {
         public Dictionary<string, Element> Model = new Dictionary<string, Element>();
         public Units Units = new Units();
+        public bool DrawnUp;
+        public void Regenerate() { DrawnUp = true; }
         public Units GetUnits() { return Units; }
         public Element GetElement(ElementId id) { Element found; return Model.TryGetValue(id.ToString(), out found) ? found : null; }
         public Creation Create { get { return new Creation { Document = this }; } }
@@ -306,6 +318,19 @@ namespace HeronOpenEnds
         }
     }
 
+    public static class Printed
+    {
+        public static object Run(Document doc, List<ElementId> newTags, List<Tuple<IndependentTag, ElementId, Element>> madeHere, long passed)
+        {
+            const long MostMs = 30000;
+            Func<long> elapsedMs = () => passed;
+            var findings = new List<string>();
+            Func<ElementType, string> typeLabel = t => t == null ? "(no type)" : t.FamilyName + ": " + t.Name;
+%(printed)s
+            return new { findings };
+        }
+    }
+
     public static class Program
     {
         private static Connector At(Element owner, ConnectorManager on, double x)
@@ -415,6 +440,21 @@ namespace HeronOpenEnds
             return Left.Run(door, kind != "outside", kind == "rooms" || kind == "both", kind == "both", hinge, door.To);
         }
 
+        private static object PrintedOne(string kind)
+        {
+            var doc = new Document();
+            var type = doc.Add(new ElementType { FamilyName = "Duct Tag", Name = "Abbreviation" }, 3);
+            var ducts = new Category { Id = new ElementId(BuiltInCategory.OST_PipeCurves), Name = "Ducts" };
+            var made = new List<Tuple<IndependentTag, ElementId, Element>>();
+            var id = 20;
+            foreach (var holds in kind == "blank" ? new[] { "SA", "?", "", " ? \n?" } : kind == "throws" ? new[] { "SA", "throws" } : new[] { "SA", "450x200\n?" })
+            {
+                var duct = doc.Add(new Element { Category = ducts }, id++);
+                made.Add(Tuple.Create(doc.Add(new IndependentTag { Type = type.Id, Holds = holds }, id++), type.Id, duct));
+            }
+            return Printed.Run(doc, made.Select(m => m.Item1.Id).ToList(), made, kind == "late" ? 45000 : 5000);
+        }
+
         public static int Main(string[] args)
         {
             using (var cases = JsonDocument.Parse(File.ReadAllText(args[0])))
@@ -425,7 +465,8 @@ namespace HeronOpenEnds
                     try
                     {
                         said = words[0] == "ends" ? EndsOne(words[1]) : words[0] == "joints" ? JointsOne(words[1] == "inches")
-                            : words[0] == "rooms" ? RoomsOne(words[1], words[2]) : LeftOne(words[1]);
+                            : words[0] == "rooms" ? RoomsOne(words[1], words[2])
+                            : words[0] == "tags" ? PrintedOne(words[1]) : LeftOne(words[1]);
                     }
                     catch (Exception failure) { said = new { threw = failure.ToString() }; }
                     Console.WriteLine(JsonSerializer.Serialize(said));
@@ -440,7 +481,8 @@ CASES = [["ends", "serves"], ["ends", "loose"], ["ends", "chain"], ["ends", "cap
          ["joints", "mm"], ["joints", "inches"],
          ["rooms", "plain", "finish"], ["rooms", "plain", "outside"], ["rooms", "door", "finish"], ["rooms", "door", "outside"],
          ["rooms", "line", "finish"],
-         ["left", "east"], ["left", "west"], ["left", "none"], ["left", "outside"], ["left", "rooms"], ["left", "both"]]
+         ["left", "east"], ["left", "west"], ["left", "none"], ["left", "outside"], ["left", "rooms"], ["left", "both"],
+         ["tags", "blank"], ["tags", "filled"], ["tags", "throws"], ["tags", "late"]]
 
 
 def code(card):
@@ -458,9 +500,18 @@ def how_revit_left_it():
     return '#line 1 "place-hosted-family/fragment.cs"\n%s\n#line default\n            return new { said = asRevitLeft(door, null) };' % body
 
 
+def what_a_tag_prints():
+    """TAG_ELEMENTS_IN_VIEW's own lines, from its mark to the end of the block they stand in."""
+    text = code("tag-elements-in-view")
+    mark, last = "// VERSION 13 (row 5b-2935)", '". Look at them in the view");\n}\n'
+    if mark not in text or last not in text:
+        return ""
+    return '#line 1 "tag-elements-in-view/fragment.cs"\n%s\n#line default' % text[text.index(mark):text.index(last) + len(last)]
+
+
 def run(tfm, work):
     ends, joints, rooms = code("find-dead-ends"), code("report-connectors"), code("dimension-rooms")
-    filled = {"ends": ends, "joints": joints, "rooms": rooms, "left": how_revit_left_it(),
+    filled = {"ends": ends, "joints": joints, "rooms": rooms, "left": how_revit_left_it(), "printed": what_a_tag_prints(),
               "ends_new": "openOnServed = openOnServedRuns.Select(i => i.ToString()), openEndCount, findings" if "openOnServedRuns" in ends
               else "openOnServed = new string[0], openEndCount = -1, findings = new string[0]",
               "rooms_new": "findings" if "var findings" in rooms else "new List<string>()"}
@@ -492,7 +543,7 @@ def run(tfm, work):
 
 
 def main():
-    print("Open ends, insulation, rooms and doors say what is there (rows 5b-2930 to 5b-2933, 5b-2634)")
+    print("Open ends, insulation, rooms and doors say what is there (rows 5b-2930 to 5b-2933, 5b-2935, 5b-2634)")
     tfm = RUNNER._tfm()
     if tfm is None:
         print("  NOT RUN - no framework here that an installed SDK can build AND a runtime can run.")
@@ -516,7 +567,7 @@ def main():
         return " ".join(answer.get("findings") or [])
 
     serves, loose, chain, cap, wire, stub, in_mm, in_inches, plain, outside, door, door_out, line, \
-        east, west, none, from_out, rooms, both = said
+        east, west, none, from_out, rooms, both, blank, filled, throws, late = said
 
     print("\n1. Open ends (rows 5b-2931, 5b-2634)")
     check(serves["openOnServed"] == ["11"] and serves["dead"] == [] and serves["served"] == [] and serves["openEndCount"] == 1
@@ -558,6 +609,13 @@ def main():
     text = code("place-hosted-family")
     check("inWall && hasRooms && toRoomAt.Count != points.Count" in text and "inWall && hasHinges && hingeAt.Count != points.Count" in text,
           "a list of the wrong length is refused, and one left out is not")
+
+    print("\n5. A tag that prints nothing is said (row 5b-2935)")
+    check("3 of the 4 tag(s) placed - 3 of type 'Duct Tag: Abbreviation' on Ducts" in told(blank) and len(blank["findings"]) == 1,
+          "a question mark, nothing, and both: counted with the tag type and what it is on")
+    check(filled["findings"] == [], "tags that print, one of them only in part: nothing said")
+    check("NOT READ for 1 of the 2" in told(throws) and "PRINTS NOTHING" not in told(throws), "text Revit will not give is not read, never blank")
+    check("NOT READ for 2 of the 2" in told(late) and "the time was up" in told(late), "with the time up: said, and not read")
     print()
     print("%d FAILED" % len(RUNNER.FAILURES) if RUNNER.FAILURES else "All passed.")
     return 1 if RUNNER.FAILURES else 0

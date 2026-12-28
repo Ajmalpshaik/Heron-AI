@@ -66,7 +66,12 @@ capability: TAG_ELEMENTS_IN_VIEW
 # Version 12 (2026-12-28, row 5b-2883): the answer no longer prints "started", the
 # working number of its own clock. What is tagged is unchanged. Seen right on Revit
 # 2024 the same day.
-version: 12
+#
+# Version 13 (2026-12-28, row 5b-2935): after placing, what each new tag prints is
+# read once, and `findings` says how many print nothing or only "?", of which tag
+# type and on what. They are kept. The default duct tag printed "?" on a sheet with
+# no word of it. NOT RUN in Revit.
+version: 13
 source: OFFICIAL
 risk: MODIFY
 
@@ -362,7 +367,8 @@ contract:
       # off in the view (placed and NOT SHOWN), and Revit's first refusal in
       # its own words. Version 9: a line when it stopped in time, and where the
       # time went when it took over 10 seconds. Version 10: how many were not
-      # shown, and how many carry a tag the view hides. Prose, so it carries no
+      # shown, and how many carry a tag the view hides. Version 13: how many of
+      # the tags placed print nothing or only "?", by tag type. Prose, so it carries no
       # role (D-51).
       type: IList<string>
 
@@ -381,7 +387,8 @@ proof-held: >
   5b-2426) refuses a leader word it does not know, version 9 (row 5b-2500)
   reads everything before it tags, stops in time and counts a tag that is not
   shown, and version 10 (row 5b-2542) leaves out what the view does not show.
-  Version 10 is owed NEEDS-CHECKING Group UR before it is signed and promoted.
+  Version 10 is owed NEEDS-CHECKING Group UR before it is signed and promoted, and
+  version 13 (row 5b-2935, a tag that prints nothing is said) Group VR.
 proof:
   date: '2026-11-02'
   by: Ajmal PS

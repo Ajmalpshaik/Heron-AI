@@ -5,6 +5,10 @@
 // `unplaced`, `notEnclosed`, `otherLevel`, `notReached`, `notShown`, `refused`
 // and `findings` behind.
 //
+// VERSION 13 (2026-12-28, row 5b-2935) - A TAG THAT PRINTS NOTHING IS SAID. Seen on
+// Revit 2024: the project's own duct tag printed "?" on the sheet, because what it
+// prints was blank on the ducts, and the answer said only that they were tagged.
+//
 // VERSION 11 (2026-12-28, row 5b-2579) - A ROOM, SPACE OR ZONE HIDDEN IN THE VIEW
 // is left out and named in `notShown` too. Seen on Revit 2024: of two rooms, one
 // hidden with Hide in View > Elements, version 10 said 2 placed and Revit drew one.
@@ -1220,6 +1224,49 @@ if (allMs > 10000)
         + "out in another type", (allMs + 500) / 1000, (readMs + 500) / 1000,
         spatialTagged > 0 ? " and tagging rooms, spaces and zones" : "", (placedMs - readMs + 500) / 1000,
         madeHere.Count, (allMs - placedMs + 500) / 1000, wrongType.Count));
+
+// VERSION 13 (row 5b-2935): WHAT EACH TAG PLACED HERE PRINTS. Read once, after the
+// tags are drawn up: before that a new tag gives no text whatever its element holds.
+// A tag whose element holds no value for what the type prints shows "?" or nothing.
+if (newTags.Count > 0)
+{
+    var blankOf = new Dictionary<string, int>();
+    var textNotRead = 0;
+    var drawnUp = elapsedMs() <= MostMs + 10000;
+    try { if (drawnUp) doc.Regenerate(); } catch (Exception) { drawnUp = false; }
+    foreach (var tagId in newTags)
+    {
+        string prints = null;
+        ElementType tagType = null;
+        if (drawnUp)
+        {
+            try
+            {
+                var tagMade = doc.GetElement(tagId);
+                tagType = doc.GetElement(tagMade.GetTypeId()) as ElementType;
+                var asIndependent = tagMade as IndependentTag;
+                var asSpatial = tagMade as SpatialElementTag;
+                prints = asIndependent != null ? asIndependent.TagText ?? "" : asSpatial != null ? asSpatial.TagText ?? "" : null;
+            }
+            catch (Exception) { prints = null; }
+        }
+        if (prints == null) { textNotRead++; continue; }
+        if (prints.Any(letter => letter != '?' && !char.IsWhiteSpace(letter))) continue;
+        var ofElement = madeHere.Where(m => m.Item1.Id == tagId).Select(m => m.Item3.Category.Name).FirstOrDefault();
+        var blankKey = "'" + typeLabel(tagType) + "'" + (ofElement == null ? "" : " on " + ofElement);
+        int blankBefore;
+        blankOf.TryGetValue(blankKey, out blankBefore);
+        blankOf[blankKey] = blankBefore + 1;
+    }
+    if (blankOf.Count > 0)
+        findings.Add("PRINTS NOTHING, or only a question mark: " + blankOf.Values.Sum() + " of the " + newTags.Count
+            + " tag(s) placed - " + string.Join(", ", blankOf.Select(b => b.Value + " of type " + b.Key))
+            + ". What that type prints is empty on those elements. The tags are kept: fill the value in, or give another tag type");
+    if (textNotRead > 0)
+        findings.Add("What they print was NOT READ for " + textNotRead + " of the " + newTags.Count + " tag(s) placed - "
+            + (drawnUp ? "Revit gives no text for them" : "the time was up, or Revit would not draw them up")
+            + ". Look at them in the view");
+}
 }
 
 // THE TWO ANSWERS A PERSON CAN ACT ON. Why each untagged element is untagged,
