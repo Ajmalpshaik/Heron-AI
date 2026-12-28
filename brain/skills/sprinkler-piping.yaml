@@ -72,7 +72,8 @@ purpose: |
        ends - the card lands an arm at least 100 mm or two main diameters in
        from a main's end.
      * The pipe type's routing preference has the junction the modeller
-       wants at a branch - a tap or a tee.
+       wants at a branch - a tap or a tee - and a cross too where two heads
+       sit opposite each other on a type with no takeoff.
      * Every riser, from the head's connector up to the main's centreline,
        is longer than the pipe type's elbow leg plus some straight pipe.
      * The model has a file and was saved before the first change.
@@ -84,7 +85,8 @@ purpose: |
         branch length - riser and arm together. Revit has no pipe twin of the
         duct tap call, so this card draws the riser and the arm, at the
         connector's size, on the main's pipe type and system, and makes NO
-        fitting: `runs` holds the branches and the mains they land on.
+        fitting: it leaves the branches and the mains they land on as the
+        elements for Stage 2.
      * A head with no main that close is listed in noMainNear, never
        connected by a long pipe. A head whose branch Revit refuses, or that
        will not join, is taken back WHOLE.
@@ -96,9 +98,13 @@ purpose: |
 
   STAGE 2 - FIT THE JOINTS
   2. Make the elbow at each riser and the tap or tee on the main.
-     -> FIT_MEP_JOINTS (PROVEN), handed Stage 1's `runs`: it fits them all
-        or rolls back and names the joint that would not fit. Say its words;
-        never retry round them.
+     -> FIT_MEP_JOINTS (DRAFT), straight after Stage 1, with nothing picked in
+        between: the elements it takes are the branches and mains Stage 1 left.
+        It fits them all or rolls back and names the joint that would not fit.
+        Say its words; never retry round them.
+     * A tap comes first. Where the pipe type has no takeoff the main is cut
+       and a tee built; two heads opposite each other then need a cross in the
+       type's rules, and without one the call is refused and says so.
 
   STAGE 3 - VERIFY
   3. Sweep for loose ends: every head and every new pipe joined at every

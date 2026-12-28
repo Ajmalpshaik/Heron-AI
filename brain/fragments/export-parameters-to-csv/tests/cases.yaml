@@ -54,7 +54,21 @@ positive:
       `written` 0, `fileWritten` the path, "Mark" in `blankEverywhere`. The file
       is there to be filled in, so the answer is never "nothing changed"
 
+  # VERSION 5 (2026-12-28, row 5b-3030). FAILS on version 4. NOT RUN.
+  - given: version 5 - 4 ducts, parameterNames "Middle Elevation"
+    expect: >
+      4 cells filled with the height Properties shows, `ambiguous` and
+      `blankEverywhere` empty. Version 4 left the column empty
+
 negative:
+  # VERSION 5 (2026-12-28, row 5b-3030). NOT RUN.
+  - given: >
+      version 5 - a duct accessory with a "Pressure Drop" of its own beside
+      Revit's, parameterNames "Pressure Drop"
+    expect: >
+      the cell EMPTY, the id in `ambiguous`, and findings with what each holds
+      and the column name that reaches each alone
+
   # VERSION 4 (row 5b-2770). NOT RUN in Revit. The card's D-30 negative.
   - given: >
       version 4 - the same 61 furniture pieces, `parameterNames=ZZZNOTHINGHERE`,

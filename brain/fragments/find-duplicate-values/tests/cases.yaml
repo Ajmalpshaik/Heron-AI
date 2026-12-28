@@ -15,6 +15,12 @@ positive:
       those two in `duplicated` and `ambiguous` EMPTY - the count must not
       turn down a name that occurs once
 
+  # VERSION 3 (2026-12-28, row 5b-3030). FAILS on version 2. NOT RUN.
+  - given: VERSION 3 - every sheet of a model, checked on "Sheet Number"
+    expect: >
+      every one read, `ambiguous` empty, and no duplicate, which Revit does not
+      allow. Version 2 read none: Revit gives a second one Properties does not show
+
 negative:
   - given: 200 elements of which 180 have no Mark typed in
     expect: >

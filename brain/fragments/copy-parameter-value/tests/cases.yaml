@@ -8,6 +8,12 @@ positive:
       copied 2, Comments reading the wall type's name, and a finding that the value
       is the TYPE's. Version 2 said the source was empty
 
+  # VERSION 4 (2026-12-28, row 5b-3030). FAILS on version 3. NOT RUN.
+  - given: version 4 - 3 sheets, from "Sheet Number" to "Comments" or another text parameter of theirs
+    expect: >
+      copied 3, `ambiguous` empty, each reading its own number. Version 3 left all
+      3 out: Revit gives a second Sheet Number that Properties does not show
+
 negative:
   - given: version 3 - two walls, from "Length" to "Comments"
     expect: >
@@ -47,7 +53,8 @@ negative:
     expect: >
       those elements in `ambiguous`, copied is 0 for them, and BOTH same-named
       parameters exactly as they were. Before version 2 one of the two - Revit's
-      reference calls the choice random - was written and counted as copied
+      reference calls the choice random - was written and counted as copied (row
+      5b-203). Version 4 (row 5b-3030) also says how each is named alone
 
 second_route:
   - A schedule showing both parameters side by side, before and after

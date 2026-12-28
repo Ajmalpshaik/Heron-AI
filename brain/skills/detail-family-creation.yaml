@@ -109,7 +109,7 @@ purpose: |
   family-creation Stage 2 items 2 and 4 to 8, in the family's one view:
   -> CREATE_REFERENCE_PLANES (DRAFT) on every edge a size moves;
      SET_FAMILY_PLANE_REFERENCE (PROVEN), with Heron's default plane colours
-     (CREATE_LINE_STYLE, PROVEN, for the gray subcategory); and
+     (CREATE_LINE_STYLE, DRAFT, for the gray subcategory); and
      LABEL_FAMILY_DIMENSION (DRAFT) between them.
 
   STAGE 3 - LINES AND FILLS
@@ -118,7 +118,7 @@ purpose: |
         move with the planes; a subcategory for each line weight the drawing
         needs.
   2. Each subcategory's colour, weight and pattern - Object Styles.
-     -> CREATE_LINE_STYLE (PROVEN), familyCategory true and updateExisting
+     -> CREATE_LINE_STYLE (DRAFT), familyCategory true and updateExisting
         true, read back (family-creation Stage 4).
   3. Every fill.
      -> DRAW_FAMILY_FILLED_REGION (DRAFT): a filled region type by name - the
@@ -140,7 +140,7 @@ purpose: |
         family name. It links every element so named, so a part that switches
         on its own is best a nested detail component of its own.
   2. Labels from a seed.
-     -> COPY_ELEMENTS_BETWEEN_DOCUMENTS (PROVEN), labels=true - it was
+     -> COPY_ELEMENTS_BETWEEN_DOCUMENTS (DRAFT), labels=true - it was
         COPY_LABELS_FROM_FAMILY until 2026-11-01 - from a seed family of the
         same category open in the same Revit.
   3. No seed: no Heron tool yet - the modeller makes the label by hand in

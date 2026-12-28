@@ -9,7 +9,12 @@ semantic-identity: "copy one parameter's value into another parameter on the sam
 kind: action
 domain: revit.parameters
 capability: COPY_PARAMETER_VALUE
-version: 3
+# VERSION 4 (2026-12-28, row 5b-3030) - ONE NAME IN PROPERTIES IS ONE PARAMETER. A
+# duct's Middle Elevation could not be copied: Revit gives that one parameter back
+# twice. A name Properties really shows twice is still left out, and the finding
+# says how one alone is named, which is taken here too. Run
+# on Revit 2024 the same day (Group VW).
+version: 4
 source: OFFICIAL
 risk: MODIFY
 
@@ -94,7 +99,7 @@ contract:
 proof-held: >
   the proof below is version 2's and is kept as the record. Version 3 moved the
   C#, so it is DRAFT until NEEDS-CHECKING Group UY is run in Revit (D-30) - row
-  5b-2647.
+  5b-2647. Version 4 (row 5b-3030) is owed Group VW as well.
 
 proof:
   date: '2026-10-18'

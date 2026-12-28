@@ -10,6 +10,10 @@ positive:
   - given: the same 6, asCopy false
     expect: they move to the reflected side and there are still 6 in the model
 
+  # VERSION 5 (2026-12-28, row 5b-2976). NOT RUN IN REVIT - Group VT. FAILS on version 4.
+  - given: VERSION 5 - one pipe of a joined run on Hydronic Supply, without its elbow, asCopy true
+    expect: the copy's System Type reads Hydronic Supply, not Undefined, and findings says it was set back
+
 negative:
   - given: >
       A CONNECTED DUCT RUN mirrored IN PLACE, without its fittings

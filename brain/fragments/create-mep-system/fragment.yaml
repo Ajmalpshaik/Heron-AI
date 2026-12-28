@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-SYS-030
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,7 +9,7 @@ semantic-identity: "make a duct, pipe or electrical system from these elements -
 kind: action
 domain: revit.mep
 capability: CREATE_MEP_SYSTEM
-version: 2
+version: 3
 source: OFFICIAL
 risk: MODIFY
 
@@ -49,6 +49,11 @@ risk: MODIFY
 # written against. Asked both ways at once - a circuit word and a system type,
 # a panel for a duct system, a base equipment for a circuit - nothing is made
 # rather than one input ignored.
+#
+# VERSION 3 (2026-12-28, row 5b-2953): a circuit's number and name are read
+# after Revit has worked the model out again, and after the panel. Version 2
+# read them at once and said "numbered <unnamed>". Where Revit still gives none,
+# the answer says it gives the number when the job is kept.
 purpose: >
   Creates one mechanical duct system, one piping system or one electrical
   circuit from the elements handed in - the equipment and the terminals or
@@ -152,7 +157,8 @@ contract:
     # VERSION 2 - CREATE_ELECTRICAL_CIRCUIT's two answers. Empty for a duct or
     # pipe system.
     - name: circuitNumber
-      # Read off the circuit after it was made.
+      # Read off the circuit after it was made and put on its panel. Empty when
+      # Revit has not given it one yet - never its place-holder (version 3).
       role: result
       type: string
     - name: panelName
@@ -160,6 +166,12 @@ contract:
       # unassigned, which the findings say aloud.
       role: result
       type: string
+
+proof-held: >
+  the proof below is version 2's and is kept as the record. Version 3 reads a
+  circuit's number and name later, so its C# moved. A duct or pipe system is
+  made by the same lines as before. It is DRAFT until NEEDS-CHECKING Group VS
+  is run in Revit - FRAGMENT-ISSUES row 5b-2953 (D-30).
 
 proof:
   date: '2026-11-02'

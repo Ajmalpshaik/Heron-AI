@@ -162,6 +162,20 @@ second_route:
     text - a second route that does not share this fragment's read-back
 
 # Version 5 (5b-1259): an element reference takes a NAME. NEEDS-CHECKING Group HZ.
+# VERSION 6 (row 5b-2957). NOT RUN. FAILS on version 5.
+positive_by_value:
+  - given: "a CSV column Flow with 150 on one supply diffuser's row"
+    expect: "1 value written, none rejected, though Revit shows it with its unit"
+
+# VERSION 6 (row 5b-2952). NOT RUN.
+positive_by_bare_name:
+  - given: "a CSV column Distribution System with 120/208 Wye on one panel's row, one distribution system so called"
+    expect: "1 value written; findings say it was taken as 'Distribution System: 120/208 Wye' with its id"
+
+negative_by_bare_name:
+  - given: the same column with a name no distribution system has
+    expect: the cell left as it was, and the reason names the distribution systems near it
+
 positive_by_name:
   - given: >
       CSV "Id,Material" with one row per M_Round Column instance and the exact

@@ -186,7 +186,13 @@ for name, right, unit in [("PaPerRevitPressure", 1 / foot, "Pa from kg/(ft.s2)")
     has = number(text, name)
     check(has is not None and abs(has - right) < 1e-6 * right, "%s: %s" % (unit, has))
 check("NOSYSTEM'SNAMEHOLDS" in text, "a name no system has is said")
-check("losses.OrderByDescending(l=>l.Item1)" in text, "the highest total comes first")
+# Since version 6 the systems with no critical path are left out of the long lists, so
+# each list is filtered first and then put in order: the lines of the answer, and the
+# totals. tests/test_phases_and_losses_run.py runs the C# and reads the order itself.
+check("losses.Where(l=>l.Item4==null).OrderByDescending(l=>l.Item1))findings.AddRange" in text,
+      "the highest total comes first in the answer")
+check("noPath.Count<=NoPathOneByOne).OrderByDescending(l=>l.Item1).Select(l=>l.Item2)" in text,
+      "the highest total comes first in criticalPathTotals")
 
 print("report-view-filters (issue #2195)")
 text = code("report-view-filters")

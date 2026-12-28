@@ -9,9 +9,14 @@ semantic-identity: "put a fall on these pipes so they drain"
 kind: action
 domain: revit.mep
 capability: SET_MEP_SLOPE
-version: 2
+version: 3
 source: OFFICIAL
 risk: MODIFY
+
+# VERSION 3 (2026-12-28, row 5b-2955) - THE FALL AS A DRAWING WRITES IT. "1%",
+# "1:100", "1 in 100" or "100" in the new optional `slope`; `slopeRatio` takes
+# the number it always took. A ratio below 1 is steeper than 45 degrees: 0.01
+# typed for 1 % is refused, saying to type 100. 1 in 1 itself is still taken.
 
 # VERSION 2 (2026-12-26) - AN UNKNOWN WORD IS NEVER TAKEN AS "low".
 # FRAGMENT-ISSUES row 5b-2341, issue #2121: any `anchorEnd` it did not know held
@@ -65,10 +70,20 @@ contract:
     - name: elements
       type: IList<Element>
     # The X in 1:X. A ratio rather than an angle or a percent because that is
-    # the number written on a drainage drawing.
+    # the number written on a drainage drawing: 100 is 1 in 100, which is 1 %.
+    # Left out when `slope` gives the fall.
     - name: slopeRatio
       type: double
       source: request
+      optional: true
+      absent: -1
+    # VERSION 3: the same fall in words - "1%", "1:100", "1 in 100" or "100".
+    # Both given and not the same fall is refused.
+    - name: slope
+      type: string
+      source: request
+      optional: true
+      absent: ""
     - name: anchorEnd
       type: string
       source: request
@@ -113,7 +128,8 @@ proof-held: >
   the proof below is version 1's and is kept as the record. Version 2 refuses an
   unknown end to hold and a ratio not above 0, and puts back a run that did not
   land, so its C# moved. It is DRAFT until version 1's cases and the refusals are
-  run in Revit - FRAGMENT-ISSUES row 5b-2341, issue #2121 (D-30).
+  run in Revit - FRAGMENT-ISSUES row 5b-2341, issue #2121 (D-30). Version 3 reads
+  the fall from words too - NEEDS-CHECKING Group VS, row 5b-2955.
 
 proof:
   date: '2026-09-10'
@@ -203,3 +219,6 @@ utterances:
   - put a fall on the drainage
   - the drain is running flat
   - re-slope this branch
+  # ADDED 2026-12-28, row 5b-2955: version 3 takes the fall in per cent.
+  - slope the drainage pipes at 1%
+  - slope this pipe at 2 percent

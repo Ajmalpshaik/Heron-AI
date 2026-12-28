@@ -265,7 +265,7 @@ Other ways to ask: *"find everything in galvanised steel"* · *"everything in ga
 
 ### Select by parameter value
 
-**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 5's and is kept as the record. Version 6 moved the C#: a request it cannot match is refused in `refused` instead of thrown. It is DRAFT until version 5's cases and the refusals in tests/cases.yaml are run in Revit on version 6 (D-30).
+**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 5's and is kept as the record. Version 6 moved the C#: a request it cannot match is refused in `refused` instead of thrown. It is DRAFT until version 5's cases and the refusals in tests/cases.yaml are run in Revit on version 6 (D-30). Version 7 (row 5b-3030) is owed Group VW as well.
 
 **What it does:** select the elements whose mark, comments, type or any other parameter matches some text or a number.
 

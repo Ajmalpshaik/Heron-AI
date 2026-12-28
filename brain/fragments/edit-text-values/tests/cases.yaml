@@ -436,6 +436,21 @@ positive_version_13:
       REFUSED asking for renameViews, saying 1 level would be renamed and
       listing it once. Version 12 said 2 and listed it twice
 
+# VERSION 14 (2026-12-28, row 5b-3030). FAILS on version 13. NOT RUN in Revit.
+positive_version_14:
+  - given: >
+      three sheets, field Sheet Number, mode prefix, text "T-"
+    expect: >
+      changed 3, `ambiguous` empty, each number with T- before it. Version 13 left
+      all three out: Revit gives a second one that Properties does not show
+
+negative_version_14:
+  - given: >
+      elements whose field Properties shows TWICE (row 5b-203), and nothing else
+    expect: >
+      changed 0, the ids in `ambiguous`, `refused` saying NOTHING WAS CHANGED, and
+      `findings` how each of the two is named alone
+
 negative_version_13:
   - given: >
       two types of ONE family, "Pump" and "Pump old"; field Name, mode

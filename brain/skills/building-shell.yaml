@@ -203,7 +203,7 @@ purpose: |
   4. Verify: the walls on each level counted, and their length.
      -> FILTER_ELEMENTS_BY_CATEGORY (DRAFT) levelId= that level,
         categories=Walls, then COUNT_ELEMENTS (DRAFT, a read); MEASURE_RUN_QUANTITIES
-        (PROVEN) for the total length against the plan's.
+        (DRAFT) for the total length against the plan's.
   Report: walls made per level, the length against the plan, any tied top
   that moved.
 
@@ -515,7 +515,7 @@ purpose: |
      -> FILTER_ELEMENTS_BY_CATEGORY (DRAFT) then COUNT_ELEMENTS
         (DRAFT, a read); the railings with the filter as in Stage 5 item 2.
   2. The total length of wall against the plan's.
-     -> MEASURE_RUN_QUANTITIES (PROVEN), a read, so nothing is
+     -> MEASURE_RUN_QUANTITIES (DRAFT), a read, so nothing is
         kept: its totalMm, with lengthUnknown naming anything it could not
         measure.
   3. Anything the shell added that Revit warns about - walls that overlap, a

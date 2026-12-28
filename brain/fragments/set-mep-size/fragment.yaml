@@ -76,6 +76,11 @@ purpose: >
   is at least as common as sizing it at creation, and the snap check should have
   one home.
 
+  **ONE RUN TOO SHORT TAKES THE WHOLE CALL BACK.** A new size needs a transition,
+  and a short piece can be shorter than it. Revit says so only as the change ends -
+  "modified to be in the opposite direction" - and nothing is kept. Size the others
+  without the pieces it names, or make those longer first.
+
   ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
 
 contract:

@@ -8,7 +8,11 @@ id: FRG-QA-024
 semantic-identity: "what changed between this model and the last issue of it"
 kind: action
 domain: revit.qa
-version: 3
+# VERSION 4 (2026-12-28, row 5b-3030) - ONE NAME IN PROPERTIES IS ONE PARAMETER. A
+# duct's Middle Elevation was never compared: Revit gives that one parameter back
+# twice. A name Properties really shows twice is still not compared, and the
+# answer says how one alone is named. NOT RUN.
+version: 4
 capability: COMPARE_MODELS
 source: OFFICIAL
 risk: READ

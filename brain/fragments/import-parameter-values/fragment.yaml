@@ -9,7 +9,7 @@ semantic-identity: "put the values from this table back onto the elements they c
 kind: action
 domain: revit.parameters
 capability: IMPORT_PARAMETER_VALUES
-version: 5
+version: 6
 source: OFFICIAL
 risk: MODIFY
 
@@ -138,6 +138,13 @@ purpose: >
 # would not take. The read-back compares the id Revit holds with the id the
 # name named - never the name Revit prints for it. Version 4's proof below no
 # longer described the code: DRAFT at the time, until NEEDS-CHECKING Group HZ.
+#
+# VERSION 6 (2026-12-28, row 5b-2952): the same lookup as
+# SET_PARAMETER_VALUES_BY_ID version 15, word for word - a reference by the bare
+# name Properties shows, a phase and the other kinds, "None" to empty one. A
+# blank cell still clears text only. And a number is read back as a number (row
+# 5b-2957): "150" that Revit shows as "150.0 L/s" was counted as rejected. Still
+# DEPRECATED.
 contract:
   needs:
     - name: doc
