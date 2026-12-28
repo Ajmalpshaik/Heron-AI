@@ -9,7 +9,7 @@ semantic-identity: "put one of these every so many metres along that run"
 kind: action
 domain: revit.geometry
 capability: DISTRIBUTE_ALONG_RUN
-version: 3
+version: 4
 source: OFFICIAL
 risk: MODIFY
 
@@ -28,6 +28,13 @@ risk: MODIFY
 # as beside it: it read the transform's origin, which is not the insertion point of a
 # family whose origin planes were moved. Version 3 ran on Revit 2024
 # that day (Group UY, UY2), but not with a family whose height it has to set.
+#
+# VERSION 4 (2026-12-28, row 5b-2934) - EACH ONE IS ON A LEVEL. What version 3 placed
+# had no level, so no schedule or filter by level showed it. Each is given the run's
+# own level, or, with none, the nearest at or below it, at the same height as before,
+# read back and moved if off. One that will not stand there on a level is placed as
+# version 3 did. `onLevel` is new and names the level, or says NO LEVEL and why.
+# NOT RUN in Revit.
 
 purpose: >
   Places instances of one family at a fixed spacing along a linear element -
@@ -48,7 +55,9 @@ purpose: >
   **What is placed is NOT hosted on the run.** These are point-placed instances
   standing where the run is today. Move the duct and they stay behind. Revit's
   own hanger families work the same way and it surprises people every time, so
-  it is said in the read-back rather than discovered later.
+  it is said in the read-back rather than discovered later. Each is put on the
+  run's own level - or, with none, the nearest at or below it - so a schedule or a
+  filter by level shows it, and `onLevel` says which.
 
   **An end offset keeps the first and last off the joints.** A hanger exactly on
   a fitting is not buildable, and starting flush with the end is almost never
@@ -87,13 +96,18 @@ contract:
       # VERSION 2. Why nothing was placed, in plain words; null when something was.
       role: refusal
       type: string
+    - name: onLevel
+      # VERSION 4. One line for each one placed: its level and whether it is the
+      # run's own, or NO LEVEL and why (D-52).
+      role: accounting
+      type: IList<string>
     - name: findings
       type: IList<string>
 
 proof-held: >
-  the proof below is version 1's and is kept as the record. Versions 2 and 3 moved the
-  C#, so it is DRAFT until NEEDS-CHECKING Group UY is run in Revit (D-30) - rows
-  5b-2640 and 5b-2641.
+  the proof below is version 1's and is kept as the record. Versions 2, 3 and 4 moved
+  the C#, so it is DRAFT until NEEDS-CHECKING Groups UY and VR are run in Revit
+  (D-30) - rows 5b-2640, 5b-2641 and 5b-2934.
 
 proof:
   date: '2026-09-14'

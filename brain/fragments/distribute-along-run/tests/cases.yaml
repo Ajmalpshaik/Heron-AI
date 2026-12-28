@@ -1,4 +1,13 @@
 positive:
+  # VERSION 4 (2026-12-28, row 5b-2934). NOT RUN (Group VR).
+  - given: >
+      version 4 - a duct at 3500 mm whose reference level stands at 3000 mm, and a
+      family that takes a height
+    expect: >
+      each piece's Level reading that level, its insertion point at 3500 mm - not
+      6500 and not 500 - and `onLevel` saying "the run's own level" for each. A
+      schedule filtered by that level lists them. Version 3 gave them no level
+
   # VERSION 3 (2026-12-28, row 5b-2641). RUN on Revit 2024 (Group UY, UY2).
   - given: >
       version 3 - a desk, whose origin planes were moved in its family, along a level

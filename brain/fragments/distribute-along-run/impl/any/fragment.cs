@@ -1,6 +1,6 @@
 // NOT STANDALONE. Assumes `doc`, `run`, `symbol`, `spacingMm` and
-// `startOffsetMm` are in scope; leaves `placed`, `leftoverMm`, `refused` and
-// `findings` behind.
+// `startOffsetMm` are in scope; leaves `placed`, `leftoverMm`, `refused`,
+// `onLevel` and `findings` behind.
 //
 // ASSUMES AN OPEN TRANSACTION (Golden Rule 16), so a run full of hangers is one
 // undo.
@@ -22,6 +22,13 @@
 // LOCATION POINT. Version 2 read its transform's origin, and told desks that stood
 // exactly on the run as beside it.
 //
+// VERSION 4 (2026-12-28, row 5b-2934): EACH ONE IS ON A LEVEL. The call that takes a
+// point alone leaves the piece with no level, and no schedule or filter by level shows
+// it. It is given the run's own level, or, with none, the nearest one at or below its
+// point, and Revit is asked for the height less that level's own. Where it stands is
+// read back; one that is off is moved, and one that will not stand there on a level
+// is taken back and placed as version 3 did, with NO LEVEL and why in `onLevel`.
+//
 // THE SPACING IS NOT STRETCHED TO FIT. A 7.3 m run at 2 m centres takes four
 // and leaves 1.3 m over. Quietly using 1.825 m to come out even is a DIFFERENT
 // instruction, and it is how a support ends up somewhere the drawing says it is
@@ -41,6 +48,7 @@ const double CloseMm = 1.0;
 var placed = new List<ElementId>();
 var leftoverMm = 0.0;
 string refused = null;
+var onLevel = new List<string>();
 var findings = new List<string>();
 
 var location = run == null ? null : run.Location as LocationCurve;
@@ -82,6 +90,23 @@ else
 
         var made = new List<FamilyInstance>();
         var askedAt = new List<XYZ>();
+
+        // ---- WHICH LEVEL (version 4) -----------------------------------------
+        // One entry for each piece: the level it was put on, or null, and why.
+        var putOn = new List<Level>();
+        var whyLevel = new List<string>();
+        Level ownLevel = null;
+        try
+        {
+            var given = run.get_Parameter(BuiltInParameter.RBS_START_LEVEL_PARAM);
+            ownLevel = given == null ? null : doc.GetElement(given.AsElementId()) as Level;
+            if (ownLevel == null) ownLevel = doc.GetElement(run.LevelId) as Level;
+        }
+        catch (Exception) { }
+        var levels = new FilteredElementCollector(doc).OfClass(typeof(Level)).Cast<Level>().ToList();
+        Func<XYZ, Level> levelFor = point => ownLevel ?? levels.Where(each => each.ProjectElevation <= point.Z + 0.0003)
+            .OrderByDescending(each => each.ProjectElevation).FirstOrDefault();
+
         var making = new SubTransaction(doc);
         try
         {
@@ -100,12 +125,36 @@ else
 
                 var point = curve.Evaluate(parameter, true);
 
-                var instance = doc.Create.NewFamilyInstance(point, symbol,
-                    StructuralType.NonStructural);
+                var level = levelFor(point);
+                var why = ownLevel != null ? "the run's own level"
+                    : level != null ? "the nearest level at or below it - the run has none of its own"
+                    : "the run has no level of its own and none stands at or below it";
+                FamilyInstance instance = null;
+                if (level != null)
+                {
+                    try
+                    {
+                        // The height is counted FROM the level given.
+                        instance = doc.Create.NewFamilyInstance(new XYZ(point.X, point.Y,
+                            point.Z - level.ProjectElevation), symbol, level, StructuralType.NonStructural);
+                        if (instance == null) why = "Revit placed nothing on " + level.Name;
+                    }
+                    catch (Exception ex)
+                    {
+                        why = "Revit would not place it on " + level.Name + " - " + ex.Message.TrimEnd('.', ' ');
+                    }
+                }
+                if (instance == null)
+                {
+                    level = null;
+                    instance = doc.Create.NewFamilyInstance(point, symbol, StructuralType.NonStructural);
+                }
 
                 if (instance == null) continue;
                 made.Add(instance);
                 askedAt.Add(point);
+                putOn.Add(level);
+                whyLevel.Add(why);
             }
             doc.Regenerate();
 
@@ -131,24 +180,63 @@ else
                     if (Math.Abs(z - askedAt[i].Z) * MillimetresPerFoot <= CloseMm) return new XYZ(point.X, point.Y, z);
                 return point;
             };
-            var written = false;
-            for (var i = 0; i < made.Count; i++)
+            Action<IEnumerable<int>> raise = which =>
             {
-                var climb = askedAt[i].Z - standsAt(i).Z;
-                if (Math.Abs(climb) * MillimetresPerFoot <= CloseMm) continue;
-                foreach (var id in new[] { BuiltInParameter.INSTANCE_ELEVATION_PARAM,
-                                           BuiltInParameter.INSTANCE_FREE_HOST_OFFSET_PARAM })
+                var written = false;
+                foreach (var i in which)
                 {
-                    var height = made[i].get_Parameter(id);
-                    if (height == null || height.IsReadOnly || height.StorageType != StorageType.Double) continue;
-                    // What it holds now, moved by how far off it stands: right
-                    // whatever level the family was put on. One that will not
-                    // take it is found by the read-back below.
-                    try { if (height.Set(height.AsDouble() + climb)) { written = true; break; } }
-                    catch (Exception) { continue; }
+                    var climb = askedAt[i].Z - standsAt(i).Z;
+                    if (Math.Abs(climb) * MillimetresPerFoot <= CloseMm) continue;
+                    foreach (var id in new[] { BuiltInParameter.INSTANCE_ELEVATION_PARAM,
+                                               BuiltInParameter.INSTANCE_FREE_HOST_OFFSET_PARAM })
+                    {
+                        var height = made[i].get_Parameter(id);
+                        if (height == null || height.IsReadOnly || height.StorageType != StorageType.Double) continue;
+                        // What it holds now, moved by how far off it stands: right
+                        // whatever level the family was put on. One that will not
+                        // take it is found by the read-back below.
+                        try { if (height.Set(height.AsDouble() + climb)) { written = true; break; } }
+                        catch (Exception) { continue; }
+                    }
                 }
+                if (written) doc.Regenerate();
+            };
+            raise(Enumerable.Range(0, made.Count));
+
+            // ---- ON ITS LEVEL AND OFF ITS POINT (version 4) ----------------------
+            // Moved there; one that will not go is taken back and placed as
+            // version 3 did, so a level never costs a piece its place.
+            Func<List<int>> strays = () => Enumerable.Range(0, made.Count).Where(i => putOn[i] != null
+                && standsAt(i).DistanceTo(askedAt[i]) * MillimetresPerFoot > CloseMm).ToList();
+            var astray = strays();
+            foreach (var i in astray)
+            {
+                try { ElementTransformUtils.MoveElement(doc, made[i].Id, askedAt[i] - standsAt(i)); }
+                catch (Exception) { }
             }
-            if (written) doc.Regenerate();
+            if (astray.Count > 0)
+            {
+                doc.Regenerate();
+                astray = strays();
+            }
+            foreach (var i in astray)
+            {
+                whyLevel[i] = string.Format("placed on {0} it stands {1:0.#} mm off its point and would not move there",
+                    putOn[i].Name, standsAt(i).DistanceTo(askedAt[i]) * MillimetresPerFoot);
+                doc.Delete(made[i].Id);
+                made[i] = doc.Create.NewFamilyInstance(askedAt[i], symbol, StructuralType.NonStructural);
+                putOn[i] = null;
+            }
+            if (astray.Count > 0)
+            {
+                doc.Regenerate();
+                foreach (var i in astray)
+                {
+                    firstPoint[i] = pointOf(made[i]);
+                    firstBody[i] = bodyOf(made[i]);
+                }
+                raise(astray);
+            }
 
             // ---- READ BACK WHERE EACH ONE STANDS ---------------------------------
             var stands = Enumerable.Range(0, made.Count).Select(i => standsAt(i)).ToList();
@@ -210,6 +298,21 @@ else
                         + "their points: ids {2}", offPlan.Count, made.Count,
                         string.Join(", ", offPlan.Select(i => made[i].Id.ToString()))));
 
+                // Read off each piece, never taken from what was asked.
+                var ofLevel = new List<string>();
+                foreach (var i in all)
+                {
+                    var on = doc.GetElement(made[i].LevelId) as Level;
+                    ofLevel.Add(on == null ? "NO LEVEL" : on.Name);
+                    onLevel.Add(on == null
+                        ? string.Format("{0}: NO LEVEL - {1}. No schedule or filter by level will show it", made[i].Id,
+                            putOn[i] == null ? whyLevel[i] : "Revit gave it none")
+                        : string.Format("{0}: {1} - {2}", made[i].Id, on.Name,
+                            putOn[i] != null && on.Id == putOn[i].Id ? whyLevel[i] : "the level Revit gave it"));
+                }
+                findings.Add("By level: " + string.Join(", ", ofLevel.GroupBy(name => name)
+                    .Select(group => group.Count() + " on " + group.Key)) + ". Each one's is in `onLevel`");
+
                 if (made.Count < count)
                     findings.Add(string.Format("{0} of them did not come back as elements. Revit refused "
                         + "those placements and the rest continued", count - made.Count));
@@ -225,6 +328,7 @@ else
         catch (Exception ex)
         {
             placed.Clear();
+            onLevel.Clear();
             findings.Clear();
             refused = string.Format("Placing along the run failed after {0}: {1}. The ones already made were "
                 + "taken back. Nothing placed", made.Count, ex.Message);

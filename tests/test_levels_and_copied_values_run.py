@@ -19,7 +19,8 @@ into a text parameter answered without a word of why; Type Name was called empty
 though it stands on the type; a level skipped for its height was told as skipped for
 its name, and one nobody named got a name with no word. And row 5b-2641: desks that
 stood exactly on the run were told as beside it, off the origin of a family whose
-origin planes were moved.
+origin planes were moved. Row 5b-2934: what was placed along a run had no level, so no
+schedule by level showed it.
 
 HOW, AND WHAT IT CANNOT SAY
 As tests/test_railing_all_or_nothing.py: the whole of each fragment.cs is compiled
@@ -70,7 +71,7 @@ namespace HeronEveryday.Stand
     }
     public enum StorageType { None, Integer, Double, String, ElementId }
     public enum BuiltInParameter { INVALID, ALL_MODEL_TYPE_NAME, SYMBOL_NAME_PARAM, ALL_MODEL_FAMILY_NAME, SYMBOL_FAMILY_NAME_PARAM,
-        INSTANCE_ELEVATION_PARAM, INSTANCE_FREE_HOST_OFFSET_PARAM }
+        INSTANCE_ELEVATION_PARAM, INSTANCE_FREE_HOST_OFFSET_PARAM, RBS_START_LEVEL_PARAM }
     public class Definition { public string Name = ""; }
     public class InternalDefinition : Definition { public BuiltInParameter BuiltInParameter; }
 
@@ -115,6 +116,7 @@ namespace HeronEveryday.Stand
             return All.FirstOrDefault(p => ((InternalDefinition)p.Definition).BuiltInParameter == id);
         }
         public ElementId GetTypeId() { return Type; }
+        public ElementId LevelId = ElementId.InvalidElementId;
         public IList<Parameter> GetParameters(string name) { return All.Where(p => p.Definition.Name == name).ToList(); }
         public Parameter LookupParameter(string name) { return All.FirstOrDefault(p => p.Definition.Name == name); }
         public Parameter With(string name, StorageType kind, object held, BuiltInParameter built = BuiltInParameter.INVALID)
@@ -132,6 +134,7 @@ namespace HeronEveryday.Stand
         public readonly double X, Y, Z;
         public XYZ(double x, double y, double z) { X = x; Y = y; Z = z; }
         public double GetLength() { return Math.Sqrt(X * X + Y * Y + Z * Z); }
+        public static XYZ operator -(XYZ a, XYZ b) { return new XYZ(a.X - b.X, a.Y - b.Y, a.Z - b.Z); }
         public double DistanceTo(XYZ other) { return new XYZ(X - other.X, Y - other.Y, Z - other.Z).GetLength(); }
     }
     public class Curve
@@ -155,28 +158,52 @@ namespace HeronEveryday.Stand
         // follows the point it is placed at, and whether its location point rises.
         public double OriginMoved;
         public bool HeightSettable, TakesThePoint, LocationRises = true;
+        // Given a level: how far beside its point it lands, whether it can be moved
+        // from there, and whether the level is refused.
+        public double BesideOnLevel;
+        public bool Moves, RefusesALevel;
         public void Activate() { IsActive = true; }
     }
     public class FamilyInstance : Element
     {
         public FamilySymbol Symbol;
         public XYZ At;
-        private double Height { get { return All[0].AsDouble(); } }
+        // The height is counted FROM the level it is on, and from 0 with none.
+        private double Floor { get { var on = Document.GetElement(LevelId) as Level; return on == null ? 0.0 : on.ProjectElevation; } }
+        private double Height { get { return Floor + All[0].AsDouble(); } }
         public override Location Location
         {
-            get { return new LocationPoint { Point = new XYZ(At.X, At.Y, Symbol.LocationRises ? Height : 0.0) }; }
+            get { return new LocationPoint { Point = new XYZ(At.X, At.Y, Symbol.LocationRises ? Height : Floor) }; }
         }
         public Transform GetTransform() { return new Transform { Origin = new XYZ(At.X + Symbol.OriginMoved, At.Y, Height) }; }
     }
     public class Creation
     {
         public Document Document;
+        private static int _next = 700;
         public FamilyInstance NewFamilyInstance(XYZ at, FamilySymbol symbol, StructuralType structural)
         {
-            var made = Document.Add(new FamilyInstance { Symbol = symbol, At = at }, 700 + Document.Model.Count);
+            var made = Document.Add(new FamilyInstance { Symbol = symbol, At = at }, _next++);
             made.With("Elevation from Level", StorageType.Double, symbol.TakesThePoint ? at.Z : 0.0,
                 BuiltInParameter.INSTANCE_ELEVATION_PARAM).IsReadOnly = !symbol.HeightSettable;
             return made;
+        }
+        public FamilyInstance NewFamilyInstance(XYZ at, FamilySymbol symbol, Level level, StructuralType structural)
+        {
+            if (symbol.RefusesALevel) throw new InvalidOperationException("The family cannot be placed on a level.");
+            var made = NewFamilyInstance(new XYZ(at.X + symbol.BesideOnLevel, at.Y, at.Z), symbol, structural);
+            made.LevelId = level.Id;
+            return made;
+        }
+    }
+    public static class ElementTransformUtils
+    {
+        public static void MoveElement(Document doc, ElementId id, XYZ by)
+        {
+            var one = (FamilyInstance)doc.GetElement(id);
+            if (!one.Symbol.Moves) return;
+            one.At = new XYZ(one.At.X + by.X, one.At.Y + by.Y, one.At.Z);
+            one.All[0].Held = one.All[0].AsDouble() + by.Z;
         }
     }
 
@@ -208,6 +235,7 @@ namespace HeronEveryday.Stand
         public Dictionary<string, Element> Model = new Dictionary<string, Element>();
         public Element GetElement(ElementId id) { Element found; return Model.TryGetValue(id.ToString(), out found) ? found : null; }
         public void Regenerate() { }
+        public void Delete(ElementId id) { Model.Remove(id.ToString()); }
         public Creation Create { get { return new Creation { Document = this }; } }
         public T Add<T>(T one, long id) where T : Element
         {
@@ -287,7 +315,10 @@ namespace HeronEveryday
 #line 1 "distribute-along-run/fragment.cs"
 %(along)s
 #line default
-            return new { refused, findings, leftoverMm, placed = placed.Count,
+            return new { refused, findings, leftoverMm, placed = placed.Count, onLevel = %(onlevel)s,
+                         levels = doc.Model.Values.OfType<FamilyInstance>().Select(i => doc.GetElement(i.LevelId))
+                             .Select(l => l == null ? "none" : l.Name).ToList(),
+                         along = doc.Model.Values.OfType<FamilyInstance>().Select(i => Math.Round(i.At.X * 304.8)).ToList(),
                          left = doc.Model.Values.OfType<FamilyInstance>().Count(),
                          heights = doc.Model.Values.OfType<FamilyInstance>()
                              .Select(i => Math.Round(i.GetTransform().Origin.Z * 304.8)).ToList() };
@@ -331,6 +362,9 @@ namespace HeronEveryday
                 HeightSettable = family != "desk",
                 TakesThePoint = family == "diffuser",
                 LocationRises = family != "column",
+                BesideOnLevel = family == "beside" || family == "stuck" ? 1.0 : 0.0,
+                Moves = family == "beside",
+                RefusesALevel = family == "refusing",
             }, 30);
             symbol.Name = family;
             var up = one.GetProperty("riser").GetBoolean();
@@ -339,6 +373,14 @@ namespace HeronEveryday
                 Location = new LocationCurve { Curve = new Curve {
                     From = new XYZ(0, 0, up ? 0 : 3000 / 304.8), To = new XYZ(up ? 0 : 6000 / 304.8, 0, 3000 / 304.8) } },
             }, 31);
+            // The run's own level, none, or one under it - and never one at 0.
+            var level = one.GetProperty("level").GetString();
+            if (level != "none")
+            {
+                var low = doc.Add(new Level(), 3); low.Name = "Low"; low.ProjectElevation = 2500 / 304.8;
+                if (level == "own")
+                    run.With("Reference Level", StorageType.ElementId, new ElementId(1), BuiltInParameter.RBS_START_LEVEL_PARAM);
+            }
             return Along.Run(doc, run, symbol, up ? 750 : 1500, 0);
         }
 
@@ -372,8 +414,8 @@ def levels(heights, names):
     return {"card": "levels", "heights": heights, "names": names}
 
 
-def along(family, riser=False):
-    return {"card": "along", "family": family, "riser": riser}
+def along(family, riser=False, level="none"):
+    return {"card": "along", "family": family, "riser": riser, "level": level}
 
 
 def copy(source, target):
@@ -385,7 +427,10 @@ CASES = [levels([10800, 14400], ["Heron A"]), levels([3600, 14400], ["Heron A", 
          copy("Length", "Comments"), copy("Type Name", "Comments"), copy("Type Mark", "Mark"), copy("Base Offset", "Length"),
          copy("Mark", "Comments"), copy("Comments", "Description"), copy("Top Offset", "Snapping"), copy("Nothing", "Comments"),
          copy("Base Offset", "Top Offset"),
-         along("desk"), along("diffuser"), along("lifted"), along("column"), along("desk", True), along("lifted", True)]
+         along("desk"), along("diffuser"), along("lifted"), along("column"), along("desk", True), along("lifted", True),
+         along("diffuser", level="own"), along("lifted", level="below"), along("column", level="own"),
+         along("beside", level="own"), along("stuck", level="own"), along("refusing", level="own"),
+         along("lifted", True, "own")]
 
 
 def run(tfm, work):
@@ -395,7 +440,8 @@ def run(tfm, work):
             parts[key] = handle.read()
     with io.open(os.path.join(work, "Program.cs"), "w", encoding="utf-8") as handle:
         handle.write(STAND_INS + HARNESS.replace("%(levels)s", parts["levels"]).replace("%(copy)s", parts["copy"])
-                     .replace("%(along)s", parts["along"]))
+                     .replace("%(along)s", parts["along"])
+                     .replace("%(onlevel)s", "onLevel" if "var onLevel" in parts["along"] else "new List<string>()"))
     with io.open(os.path.join(work, "HeronDelete.csproj"), "w", encoding="utf-8") as handle:
         handle.write(RUNNER.PROJECT % tfm)
     with io.open(os.path.join(work, "cases.json"), "w", encoding="utf-8") as handle:
@@ -440,7 +486,8 @@ def main():
 
     one_name, own_reasons, metres, no_name, spare, \
         kinds, by_type, mark, locked, empty, on_type, snapped, missing, good, \
-        desk, diffuser, lifted, column, desk_up, lifted_up = said
+        desk, diffuser, lifted, column, desk_up, lifted_up, \
+        own, below, rises, beside, stuck, refusing, up_own = said
     print("\n1. Levels")
     check(one_name.get("created") == 2 and '"Heron A" at 10800 mm' in told(one_name)
           and "14400 mm with NO NAME GIVEN" in told(one_name), "two heights and one name: the one nobody named is said")
@@ -482,6 +529,29 @@ def main():
     check(desk_up.get("placed") == 0 and desk_up.get("left") == 0 and "a spot another one is on" in (desk_up.get("refused") or ""),
           "desks up a riser: refused, and none left")
     check(lifted_up.get("heights") == [0, 750, 1500, 2250, 3000] and lifted_up.get("placed") == 5, "the others stand up the riser")
+
+    print("\n4. Each on a level, at the same height (row 5b-2934)")
+    line = [0, 1500, 3000, 4500, 6000]
+
+    def each(answer, words):
+        said_of = answer.get("onLevel") or []
+        return len(said_of) == 5 and all(words in one for one in said_of)
+
+    check(own.get("levels") == ["L1"] * 5 and own.get("heights") == [3000] * 5 and each(own, "L1 - the run's own level"),
+          "the run's own level, and the run's height though that level is at 3600 mm")
+    check(below.get("levels") == ["Low"] * 5 and below.get("heights") == [3000] * 5
+          and each(below, "Low - the nearest level at or below it"), "a run with none: the nearest under it, and the height written from it")
+    check(rises.get("levels") == ["L1"] * 5 and rises.get("heights") == [3000] * 5, "one whose location point does not rise")
+    check(beside.get("levels") == ["L1"] * 5 and beside.get("along") == line and beside.get("heights") == [3000] * 5,
+          "one that lands beside its point is moved onto it, and keeps its level")
+    check(stuck.get("levels") == ["none"] * 5 and stuck.get("along") == line and stuck.get("left") == 5 and stuck.get("placed") == 5
+          and each(stuck, "NO LEVEL - placed on L1 it stands"), "one that will not move is placed as before, once, and told as on no level")
+    check(refusing.get("levels") == ["none"] * 5 and refusing.get("left") == 5 and each(refusing, "NO LEVEL - Revit would not place it on L1"),
+          "one Revit will not put on a level is placed as before, with why")
+    check(each(lifted, "NO LEVEL - the run has no level of its own and none stands at or below it"), "no level under the run: said")
+    check(up_own.get("heights") == [0, 750, 1500, 2250, 3000] and up_own.get("levels") == ["L1"] * 5, "up a riser, each at its own height")
+    check("By level: 5 on L1" in told(own) and "By level: 5 on NO LEVEL" in told(stuck), "and the summary counts them by level")
+    check(not desk_up.get("onLevel"), "nothing placed, no level told")
     print()
     print("%d FAILED" % len(RUNNER.FAILURES) if RUNNER.FAILURES else "All passed.")
     return 1 if RUNNER.FAILURES else 0
