@@ -260,6 +260,18 @@ if (notMoved.Count > 0)
     findings.Add(string.Format("{0} moved the whole way, {1} did NOT reach what the ray met. {2}{3}", snapped, notMoved.Count,
         string.Join(". ", held.Take(10).ToArray()), held.Count > 10 ? ". The rest are in notMoved" : ""));
 
+// VERSION 4 (row 5b-2818): a ray that met nothing is said, with what a ray cannot see.
+if (noHit.Count > 0)
+    findings.Add(string.Format("{0} element(s) met no surface in the view '{1}' within {2} mm along {3}, so they were left "
+        + "where they stand: {4}{5}. A ray meets only what that view shows: a category hidden in it, or anything outside "
+        + "its section box, is not met. Show it there, or give a 3D view that does, or a longer maxDistance",
+        noHit.Count, view3d.Name,
+        Math.Round(maxDistance * MillimetresPerFoot).ToString(System.Globalization.CultureInfo.InvariantCulture),
+        string.Join(", ", new[] { unit.X, unit.Y, unit.Z }.Select(one =>
+            one.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture)).ToArray()),
+        string.Join(", ", noHit.Take(20).Select(id => id.ToString()).ToArray()),
+        noHit.Count > 20 ? " and " + (noHit.Count - 20) + " more" : ""));
+
 if (oneFace.Count > 0)
 {
     findings.Add(string.Format("{0} element(s) stand on a surface that gives only one face, so whether they "
