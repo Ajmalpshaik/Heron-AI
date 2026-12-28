@@ -50,7 +50,7 @@ SAYS_NO = dict.fromkeys("""
     close-view-tabs connect-open-ends convert-mep-placeholders create-global-parameter
     create-mass-floors create-parts create-phase-filter create-walls-by-face create-workset
     disconnect-connectors export-sheets-to-pdf
-    highlight-vs-rest isolate-elements move-to-ray-hit open-view place-rebar-couplers
+    highlight-vs-rest isolate-elements open-view place-rebar-couplers
     place-structural-loads refit-room-elevations remove-mass-floors remove-tags
     reset-graphic-overrides set-design-option set-floor-span-direction set-mass-floor-usage
     set-mep-justification set-mep-system-type set-parts-excluded set-reference-plane-length
