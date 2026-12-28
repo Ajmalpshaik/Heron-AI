@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-SYS-030
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -159,7 +159,11 @@ semantic-identity: "turn the duct and pipe linework of a linked CAD background i
 kind: action
 domain: revit.mep
 capability: DRAW_MEP_FROM_CAD
-version: 1
+# VERSION 2 (2026-12-28, FRAGMENT-ISSUES row 5b-2772) - A PREVIEW READS NOTHING
+# CHANGED. `runsFound` is what was read off the drawing, not what was drawn, and
+# counted as a result it made a preview that drew nothing answer KEPT. It is told
+# as before. What is read and drawn is version 1's; its C# did not move.
+version: 2
 source: OFFICIAL
 risk: MODIFY
 
@@ -314,8 +318,8 @@ contract:
       # two ends in mm (internal coordinates), its length, its size and where
       # the size came from (hint, carried, spacing, default), and "DOUBTFUL
       # PAIR - check" where the double lines could have paired another way.
-      # The first 300.
-      role: result
+      # The first 300. Read, not drawn - so accounting since version 2 (D-52).
+      role: accounting
       type: string
     - name: failedJoins
       # One line per joint left WITHOUT a fitting - no room for it, a run that
@@ -355,6 +359,12 @@ contract:
       type: string
     - name: findings
       type: IList<string>
+
+proof-held: >
+  the proof below is version 1's and is kept as the record. Version 2 moved what
+  the answer counts as done, not the C#. It is DRAFT until a preview and a real
+  run are read in Revit - NEEDS-CHECKING Group VC, FRAGMENT-ISSUES row 5b-2772
+  (D-30).
 
 proof:
   date: '2026-12-05'
