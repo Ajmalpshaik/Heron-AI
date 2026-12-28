@@ -2155,6 +2155,6 @@ Step 6 is finished, and not before. At that point:
 
 **Its own file:** [`needs-checking/group-uw.md`](needs-checking/group-uw.md)
 
-## Group VM - what uses a value is worked out again, and a refusal says what is known - BUILT, NOT RUN IN REVIT (2026-12-28)
+## Group VM - what uses a value is worked out again, and a refusal says what is known - PARTLY RUN ON REVIT 2024 (2026-12-28)
 
 **Its own file:** [`needs-checking/group-vm.md`](needs-checking/group-vm.md)

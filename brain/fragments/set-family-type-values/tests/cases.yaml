@@ -263,7 +263,7 @@ negative_held_precision:
       94.4 L/s with no rounded clause
 
 # VERSION 10 (row 5b-2578, issue #2466) - WHAT USES A VALUE WRITTEN HERE IS WORKED
-# OUT AGAIN. NOT RUN IN REVIT; tests/test_type_values_work_out_their_users.py runs
+# OUT AGAIN. Run on Revit 2024, 2026-12-28 (Group VM); tests/test_type_values_work_out_their_users.py runs
 # them on a make-believe family. The first case fails on version 9: Revit 2024 kept
 # the old table's size and nothing was said (Group UU, UU25). The arrangement: a
 # family with two types, two size tables "Sizes A" and "Sizes B" that give another

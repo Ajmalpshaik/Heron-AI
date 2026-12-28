@@ -82,7 +82,7 @@ public class FamilyManager {
         if (looks.Success) {
             Dictionary<string, double> table; double size;
             if (!Tables.TryGetValue((string)type.Holds[looks.Groups[1].Value], out table) || !table.TryGetValue(looks.Groups[2].Value, out size))
-                throw new Exception("It is an invalid formula string.");
+                throw new Exception("It is an invalid formula string.\r\nParameter name: formula");
             return size / 304.8;
         }
         var plus = System.Text.RegularExpressions.Regex.Match(text, "^([A-Za-z ]+) \\+ (\\d+) mm$");
@@ -222,7 +222,7 @@ RUNS = [
     ("a table's name in another case is not refused before it is tried",'told("all", "Table Name", "sizes b")', "!cannot go into"),
     ("a family with no size table says so", 'noTables("all")', "it holds none. WRITE_FAMILY_SIZE_TABLE"),
     ("no table through another parameter: nothing is kept, every type", 'told("all", "Sub Name", "Sizes X")', "THREW Revit would not work out the size lookup of \"Sub Length\""),
-    ("and the tables it does hold are named", 'told("all", "Sub Name", "Sizes X")', "The size tables this family holds: Sizes A, Sizes B, Sizes C. NOTHING from this call was kept."),
+    ("and the tables it does hold are named", 'told("all", "Sub Name", "Sizes X")', "It is an invalid formula string. The size tables this family holds: Sizes A, Sizes B, Sizes C. NOTHING from this call was kept."),
     ("and one type", 'told("B", "Sub Name", "Sizes X")', "THREW A size lookup would find nothing with these values: \"Sub Length\""),
     ("a formula Revit will not take again: the types are written in turn", 'refusing("Overall")', "Each type was made current in turn"),
     ("and its size follows", 'refusing("Overall")', "Overall 122/122"),

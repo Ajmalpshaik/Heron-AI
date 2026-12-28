@@ -53,7 +53,7 @@ capability: TAG_AREAS
 # hidden by hand is tagged as version 1 did. NOT RUN in Revit.
 # VERSION 3 (2026-12-28, row 5b-2509) - each area in `notPlaced` says why, in the new
 # `notPlacedWhy`, in Revit's own words where Revit refused it. What is tagged is
-# unchanged. NOT RUN.
+# unchanged. Good areas run on Revit 2024, 2026-12-28; one left with a reason NOT RUN.
 version: 3
 source: OFFICIAL
 risk: MODIFY

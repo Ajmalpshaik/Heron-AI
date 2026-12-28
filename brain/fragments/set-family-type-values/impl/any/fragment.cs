@@ -1053,7 +1053,7 @@ if (refused == null && askedMany)
             // other way too, and there Revit says nothing of it.
             if (lookupSaid.Length > 0)
                 throw new InvalidOperationException("Revit would not work out the size lookup of \"" + entering[0] + "\", "
-                    + entering[1] + ", with these values: " + lookupSaid + " " + tablesHeld() + "NOTHING from this call was kept.");
+                    + entering[1] + ", with these values: " + lookupSaid.Split('\n')[0].Trim() + " " + tablesHeld() + "NOTHING from this call was kept.");
         }
     }
 

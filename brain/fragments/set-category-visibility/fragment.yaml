@@ -18,7 +18,8 @@ capability: SET_CATEGORY_VISIBILITY
 # day before: "Duct Tags" refused, and nothing about the template that held it.
 # VERSION 4 (2026-12-28, row 5b-2871): the template is given as the reason only when
 # it holds that tab of Visibility/Graphics - its Include box is read. Version 3
-# called any template "the usual reason". What is switched is unchanged. NOT RUN.
+# called any template "the usual reason". What is switched is unchanged. Run on Revit
+# 2024, 2026-12-28, with the box ticked and unticked.
 version: 4
 source: OFFICIAL
 risk: MODIFY

@@ -31,7 +31,7 @@ negative:
       view has a template" is an answer somebody can act on. VERSION 3 (row
       5b-2509, NOT RUN): each with Revit's own reason and the template's NAME -
       version 2 gave the category's name alone, and FAILS this. VERSION 4 (row
-      5b-2871, NOT RUN): and it says the template holds V/G Overrides Model or
+      5b-2871, seen on Revit 2024, 2026-12-28): and it says the template holds V/G Overrides Model or
       Annotation, whichever tab the category is on
 
   - given: >

@@ -77,7 +77,7 @@ capability: SET_FAMILY_TYPE_VALUES
 # written, and named with what it gives. And a text that names no size table the
 # family holds is refused before anything is written, naming the ones it does hold -
 # Revit takes it, calls the formula invalid and leaves the old size standing. With no
-# formula using what is written, nothing is different. NOT RUN in Revit.
+# formula using what is written, nothing is different. Run on Revit 2024, 2026-12-28.
 version: 10
 source: OFFICIAL
 risk: MODIFY

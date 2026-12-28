@@ -6,7 +6,7 @@
 > reads it back into the register for every tool that reads the register, so a row here is seen
 > exactly as it was seen there.
 
-## Group VM - what uses a value is worked out again, and a refusal says what is known - BUILT, NOT RUN IN REVIT (2026-12-28)
+## Group VM - what uses a value is worked out again, and a refusal says what is known - PARTLY RUN ON REVIT 2024 (2026-12-28)
 
 **Tracked as GitHub issue [#2598](https://github.com/Ajmalpshaik/Heron-AI/issues/2598) since 2026-12-28** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
@@ -48,3 +48,30 @@ change through `revit_change`, one Undo after each, nothing saved. Revit 2024 fi
 | **VM16** | *Must not change:* **two areas of this model,** no tag yet | `tagged` 2, `notPlacedWhy` empty |
 | **VM17** | *Must be left:* **a read-only flow.** `SET_AIR_TERMINAL_FLOW`, a file with a terminal that takes its flow and one whose flow parameter has a formula in its family | The first changed. The second in `refused`, and `refusedWhy` names the parameter and says it is read-only |
 | **VM18** | *Must not change:* **two terminals that take it** | `changed` 2, both flows read back, `refusedWhy` empty |
+
+### Run on Revit 2024, 2026-12-28
+
+By the parent session through Heron, on a scratch family of four types with two size tables and on a scratch project, at 69f46cbea.
+Since then one sentence changed: VM6's refusal ended with Revit's *Parameter name: formula*, and now keeps Revit's first line alone.
+Revit 2020 and Revit 2027: NOT RUN.
+
+| ID | Result |
+|---|---|
+| VM1 | **PASS.** `L` 222 and `M` 242 at once, from 111 and 131, in every type, and both are said with their formulas as they were |
+| VM2 | **PASS.** One type back to *A*: 111 and 131, said |
+| VM3 | **PASS,** both ways. Refused before anything is written, the two tables named |
+| VM4 | **PASS** |
+| VM5 | **Revit takes a table's name in another case:** KEPT, and `L` reads the right size |
+| VM6 | **PASS.** `Table`, `L` and `M` named and right, 222 and 242. *NoSuchTable*: rolled back, the tables named, the values as before |
+| VM7 | **PASS,** both; the family with no size table for one type |
+| VM8 | **PASS.** 300 in every type, and *Q gives 600 mm* is said |
+| VM9 | NOT RUN |
+| VM10 | **PASS,** both: REFUSED with the reason |
+| VM11 | **PASS.** KEPT |
+| VM12 | **PASS.** *Duct Tags* refused with the template and *V/G Overrides Annotation* named; *Walls* the same with *V/G Overrides Model* |
+| VM13 | **PASS for the switch.** Unticked: KEPT, `changed` 1. *Ducts* after it: not reported |
+| VM14 | NOT RUN |
+| VM15 | NOT RUN, and neither is an area Revit itself refuses |
+| VM16 | **PASS.** `notPlacedWhy` empty. A wall is named in `notAreas`, and a floor plan is REFUSED |
+| VM17 | NOT RUN |
+| VM18 | **PASS** with three terminals, read back. A wall is named in `notATerminal`, and `refusedWhy` is empty |

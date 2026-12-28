@@ -11,7 +11,7 @@ domain: revit.mep
 capability: SET_AIR_TERMINAL_FLOW
 # VERSION 2 (2026-12-28, row 5b-2509) - a refused terminal says why, in the new
 # `refusedWhy`, in Revit's own words where Revit refused it. What is written is
-# unchanged. NOT RUN.
+# unchanged. Three flows set on Revit 2024, 2026-12-28; a refused one NOT RUN.
 version: 2
 source: OFFICIAL
 risk: MODIFY
