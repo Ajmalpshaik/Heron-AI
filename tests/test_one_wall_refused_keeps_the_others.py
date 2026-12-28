@@ -103,7 +103,17 @@ namespace HeronTops.Stand
         public IList<ElementId> GetAllElements() { return Lines.ToList(); }
     }
     public class Location { }
-    public class LocationCurve : Location { public Curve Curve; }
+    public class ElementArray : List<Element> { }
+    public class LocationCurve : Location
+    {
+        public Curve Curve; public Wall Of;
+        // A corner at each end when Revit will not let go of it.
+        public ElementArray get_ElementsAtJoin(int end)
+        {
+            var met = new ElementArray { Of }; if (Of.Trouble != "joined") return met;
+            met.Add(new Wall { Id = new ElementId(901 + end), Name = end == 0 ? "West" : "East" }); return met;
+        }
+    }
     public enum ShellLayerType { Exterior, Interior }
     public class Reference { }
     public class PlanarFace { public XYZ Origin; }
@@ -113,7 +123,7 @@ namespace HeronTops.Stand
         public double From, To, Top = 9; public string Trouble = "";
         public double Width { get { return 0.65; } }
         public ElementId SketchId = ElementId.InvalidElementId;
-        public Location Location { get { return new LocationCurve { Curve = Line.CreateBound(new XYZ(From, 0, 0), new XYZ(To, 0, 0)) }; } }
+        public Location Location { get { return new LocationCurve { Of = this, Curve = Line.CreateBound(new XYZ(From, 0, 0), new XYZ(To, 0, 0)) }; } }
         public bool CanHaveProfileSketch() { return true; }
         public object GetGeometryObjectFromReference(Reference r) { return null; }
         public override BoundingBoxXYZ get_BoundingBox(object view) { return new BoundingBoxXYZ { Min = new XYZ(From, -0.3, 0), Max = new XYZ(To, 0.3, Top) }; }
@@ -223,9 +233,10 @@ namespace HeronTops.Stand
         {
             IsActive = false; var wall = _d.All.Values.OfType<Wall>().First(w => w.SketchId == _d.Open.Id); var said = new FailuresAccessor();
             if (wall.Trouble == "refused") said.Messages.Add(new FailureMessageAccessor { Text = "The wall could not be cut.", Severity = FailureSeverity.Error });
+            if (wall.Trouble == "joined") said.Messages.Add(new FailureMessageAccessor { Text = "Can't keep elements joined.", Severity = FailureSeverity.Error });
             if (wall.Trouble == "warned") said.Messages.Add(new FailureMessageAccessor { Text = "Walls overlap.", Severity = FailureSeverity.Warning });
             if (said.Messages.Count > 0) _d.Application.Raise(said);
-            if (wall.Trouble == "refused") { if (!said.Options.Clear) _d.Boxes++; return; }     // rolled back: the profile stays the rectangle
+            if (wall.Trouble == "refused" || wall.Trouble == "joined") { if (!said.Options.Clear) _d.Boxes++; return; }     // rolled back: the profile stays the rectangle
             _d.Open.Profile = _d.Loop(_d.Open);
         }
     }
@@ -253,9 +264,18 @@ namespace HeronTops
                 foreach (var one in cases.RootElement.EnumerateArray())
                 {
                     var doc = new Document();
-                    // The main roof slopes up along the walls; the wing's starts lower over their far end.
-                    doc.Add(new RoofBase { From = -1, To = 31, Low = 10, Slope = 0.2 });
-                    doc.Add(new RoofBase { From = 20, To = 31, Low = 9, Slope = 0 });
+                    if (one.EnumerateArray().Any(t => t.GetString() == "gable"))
+                    {
+                        // Two slopes that meet at 12.5, midway between two of the card's stations.
+                        doc.Add(new RoofBase { From = -1, To = 12.5, Low = 10, Slope = 0.6 });
+                        doc.Add(new RoofBase { From = 12.5, To = 31, Low = 18.1, Slope = -0.6 });
+                    }
+                    else
+                    {
+                        // The main roof slopes up along the walls; the wing's starts lower over their far end.
+                        doc.Add(new RoofBase { From = -1, To = 31, Low = 10, Slope = 0.2 });
+                        doc.Add(new RoofBase { From = 20, To = 31, Low = 9, Slope = 0 });
+                    }
                     var walls = one.EnumerateArray().Select(t => doc.Add(new Wall { From = 0, To = 25, Trouble = t.GetString() })).ToList();
                     object said; var threw = "";
                     try { said = Card(doc, new Discipline(), walls); } catch (Exception e) { said = null; threw = e.Message; }
@@ -271,14 +291,14 @@ namespace HeronTops
 }
 """
 
-CASES = [["", "refused", "", "warned"], ["", "model", ""]]
+CASES = [["", "refused", "", "warned"], ["", "model", ""], ["", "joined"], ["joined"], ["gable"]]
 
 
 def body(bench):
     answers = bench.run(HARNESS, {"tops": CARD}, CASES)
     if answers is None:
         return RUN.check(False, "the card's C# builds and runs against the stand-in")
-    four, stale = answers
+    four, stale, corner, alone, gable = answers
     said = four["said"]
     print("\nfour walls, one of which Revit will not take")
     RUN.check(four["boxes"] == 0, "no warning box is left for Revit to put up", four["boxes"])
@@ -291,6 +311,18 @@ def body(bench):
     RUN.check(bench.word(CARD, said) == RUN.KEPT, "and the call reads KEPT", bench.word(CARD, said))
     print("\na model Revit cannot work out again")
     RUN.check("could not work the model out again" in stale["threw"], "stops the whole call", stale["threw"] or stale["said"])
+    print("\na wall whose corners hold it")
+    text = corner["said"]["refused"]
+    RUN.check(corner["said"]["shaped"] == 1 and "Can't keep elements joined" in text, "the other wall is shaped, this one is told", text)
+    RUN.check("at its start to Wall 901 'West', and at its end to Wall 902 'East'" in text, "the wall at each end is named", text)
+    RUN.check("DISALLOW_JOIN on wall %s alone, whichEnd=both, allowJoin=false" % corner["walls"][1] in text
+              and "stays open afterwards" in text, "and the call that lets it be shaped, with what it leaves", text)
+    RUN.check("DISALLOW_JOIN" not in said["refused"], "a refusal that is not about a join has no such advice", said["refused"])
+    RUN.check(alone["threw"].startswith("Not one wall was shaped") and "DISALLOW_JOIN" in alone["threw"],
+              "with no wall shaped the whole call is thrown, so nothing of it is kept", alone["threw"] or alone["said"])
+    print("\na ridge midway between two stations")
+    RUN.check("through 3 point(s)" in gable["said"]["report"] and "3810 mm along at 5517 mm" in gable["said"]["report"],
+              "one point, at the ridge's own height", gable["said"]["report"])
 
 
 if __name__ == "__main__":

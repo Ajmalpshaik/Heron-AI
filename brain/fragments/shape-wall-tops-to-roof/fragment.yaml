@@ -16,8 +16,11 @@ risk: MODIFY
 # VERSION 2 (2026-12-28, row 5b-3090) - ONE WALL REVIT WILL NOT TAKE DOES NOT COST
 # THE OTHERS. On Revit 2024 eight walls were lost to a warning box at one of them.
 # What Revit says when the edit mode closes is heard by the card, that wall is named
-# with Revit's words and left as it was, and the others are kept. DRAFT until
-# NEEDS-CHECKING Group VY is run.
+# with Revit's words and left as it was, and the others are kept. Run the same day:
+# "Can't keep elements joined.", of a wall joined at both ends; the answer names those
+# walls and the DISALLOW_JOIN call that let it be shaped. With no wall shaped the whole
+# call is thrown and taken back, and a ridge midway between two stations is one point.
+# DRAFT until NEEDS-CHECKING Group VY is run.
 
 # WHY IT EXISTS - comments, not `purpose`, because `purpose` is searched and
 # long text pulls other sentences here.
@@ -67,7 +70,8 @@ purpose: >
   already has an edited profile; a wall in a group; a wall the roof does not
   cover along its whole length. A roof in the selection is the one followed;
   with none, each wall finds the roof above it. A wall Revit will not take with
-  its new outline is left as it was, with Revit's words, and the others are kept.
+  its new outline is left as it was, with Revit's words, and the others are kept;
+  with none of them taken, the whole call is taken back.
 
   **READ BACK.** The profile Revit holds after its edit mode closes must have
   a corner at every point of the roof's underside, to 1 mm; if not, the

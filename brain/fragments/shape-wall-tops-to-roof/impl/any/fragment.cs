@@ -66,9 +66,21 @@
 //   application's own FailuresProcessing event, which comes after the
 //   preprocessor, and sets that option there. Warnings are dismissed as they are
 //   everywhere else, and an error rolls that one wall back. Revit's words go into
-//   that wall's line. NOT KNOWN: what Revit said that day - the box gave no words.
-//   The event's own type is in a namespace a fragment is not given, so it is
-//   reached by name.
+//   that wall's line. The event's own type is in a namespace a fragment is not
+//   given, so it is reached by name.
+//
+//   WHAT REVIT SAID (Revit 2024, 2026-12-28): "Can't keep elements joined.", of one
+//   wall joined to other walls at both its ends; the geometry of none was joined.
+//   With DISALLOW_JOIN on both ends it took its new top; allowing the join again
+//   was rolled back for the same reason. So those words are answered with the
+//   walls at each end, that call, and that the corner stays open.
+//
+//   NOT ONE WALL SHAPED, AND A SKETCH MADE AND REMOVED ON THE WAY, is THROWN, so
+//   Heron takes the whole call back: Revit counts those as changes, and the answer
+//   read KEPT. A wall refused before anything was written is in `refused` as before.
+//
+//   A RIDGE MIDWAY BETWEEN TWO STATIONS IS DRAWN AS ONE. Both stations beside it
+//   were kept, with a flat piece between them 14 mm under the ridge.
 //
 //   EVERY EDGE OF THE OUTLINE IS DRAWN. Version 1 left out an edge of 1 mm or
 //   less, which leaves the outline open. No roof was found that gives one: worked
@@ -84,6 +96,8 @@ var noRoof = new List<ElementId>();
 var refused = "";
 var report = "";
 var findings = new List<string>();
+// A profile sketch was made on a wall and removed again.
+var writtenAndTakenBack = false;
 
 var invariant = System.Globalization.CultureInfo.InvariantCulture;
 Func<double, string> mm = feet => Math.Round(feet * MillimetresPerFoot).ToString(invariant);
@@ -435,6 +449,28 @@ else
             for (var j = 0; j < kept.Count; j++)
             {
                 var k = kept[j];
+                // VERSION 2: BOTH STATIONS BESIDE A RIDGE ARE KEPT when it is midway
+                // between them. The line up to this one and the line on from the next
+                // meet between the two: that point stands for both.
+                if (j > 0 && j + 2 < kept.Count && kept[j + 1] == k + 1)
+                {
+                    var before = stations[kept[j - 1] + 1 < k ? kept[j - 1] + 1 : kept[j - 1]];
+                    var here = stations[k];
+                    var next = stations[k + 1];
+                    var beyond = stations[kept[j + 2] - 1 > k + 1 ? kept[j + 2] - 1 : kept[j + 2]];
+                    var slopeUpTo = (here[1] - before[1]) / (here[0] - before[0]);
+                    var slopeOn = (beyond[1] - next[1]) / (beyond[0] - next[0]);
+                    if (Math.Abs(slopeUpTo - slopeOn) > 1e-9)
+                    {
+                        var u = (next[1] - here[1] + slopeUpTo * here[0] - slopeOn * next[0]) / (slopeUpTo - slopeOn);
+                        if (u > here[0] && u < next[0])
+                        {
+                            points.Add(new[] { u, here[1] + slopeUpTo * (u - here[0]) });
+                            j++;
+                            continue;
+                        }
+                    }
+                }
                 if (j == 0 || j == kept.Count - 1 || k - 1 < 0 || k + 1 >= stations.Count)
                 {
                     points.Add(stations[k]);
@@ -708,7 +744,34 @@ else
                             + "; Discard the change";
                 }
             }
-            refuse(label + ": " + failed.TrimEnd('.') + ". Nothing on it was kept");
+            if (sketchMade) writtenAndTakenBack = true;
+            // THE CURE SEEN ON REVIT 2024 for a wall whose corner holds it.
+            var cure = "";
+            if (stopped.Any(text => text.IndexOf("join", StringComparison.OrdinalIgnoreCase) >= 0))
+            {
+                var ends = new List<string>();
+                var which = new List<string>();
+                for (var e = 0; e < 2; e++)
+                {
+                    var met = new List<string>();
+                    try
+                    {
+                        foreach (Element other in located.get_ElementsAtJoin(e))
+                            if (other != null && !other.Id.Equals(wall.Id)) met.Add(labelOf(other));
+                    }
+                    catch (Exception) { continue; }
+                    if (met.Count == 0) continue;
+                    which.Add(e == 0 ? "start" : "end");
+                    ends.Add("at its " + (e == 0 ? "start" : "end") + " to " + string.Join(" and ", met));
+                }
+                cure = ends.Count == 0
+                    ? ". Revit names nothing joined to it at its ends"
+                    : string.Format(". It is joined {0}. To shape it, take that join off first: DISALLOW_JOIN on wall {1} "
+                        + "alone, whichEnd={2}, allowJoin=false, then ask for this again on that wall. The corner stays "
+                        + "open afterwards: Revit 2024 did not take such a join back with the new top", string.Join(", and ", ends), wall.Id,
+                        which.Count == 2 ? "both" : which[0]);
+            }
+            refuse(label + ": " + failed.TrimEnd('.') + ". Nothing on it was kept" + cure);
             continue;
         }
 
@@ -730,6 +793,12 @@ else
             + (warned.Count == 0 ? "" : ". Revit warned: \"" + string.Join("\", \"", warned) + "\""));
     }
 }
+
+// VERSION 2: a sketch made and removed is a change by Revit's count, so with
+// nothing to show for it the whole call is taken back.
+if (shaped == 0 && writtenAndTakenBack)
+    throw new InvalidOperationException("Not one wall was shaped, so all of it is taken back and the model is as it was. "
+        + refused);
 
 if (shaped > 0)
 {
