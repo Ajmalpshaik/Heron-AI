@@ -127,6 +127,8 @@ FIXED = {
     "MOVE_VIEW_CUT_PLANE": ["throughMm"],
     "PLACE_ADAPTIVE_COMPONENTS": ["pointsMm", "onNodesOf"],
     "PLACE_FAMILY_ON_FACE": ["ray", "facing"],
+    # Row 5b-2933: a door or a window is placed with its points and its level alone.
+    "PLACE_HOSTED_FAMILY": ["sillHeight", "rotation"],
     "PLACE_WALL_SWEEPS": ["side"],
     "PLAN_CONNECTION_ORDER": ["groupKeys"],
     "REPORT_FAMILY_PARAMETERS": ["nameContains"],
@@ -190,7 +192,6 @@ NOT_THE_SHAPE = {
     ("CHECK_ROOM_MEP_COMPLETENESS", "ruleRoomNames"): "an empty item, not the list",
     ("SELECT_BY_PARAMETER_VALUE", "categories"): "at least one is required",
     ("SELECT_TYPES", "categories"): "at least one is required",
-    ("PLACE_HOSTED_FAMILY", "toRoomAt"): "its words say the add-in refuses an empty point list",
 }
 
 # RECORDED, NOT FIXED here - each with its row and issue. None now: row 5b-2110

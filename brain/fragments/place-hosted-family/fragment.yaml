@@ -26,9 +26,16 @@ capability: PLACE_HOSTED_FAMILY
 # run, statement for statement. Version 4 was PROVEN (the proof block below,
 # kept as the record of what it proved); its C# moved, so it is DRAFT until
 # NEEDS-CHECKING Group OU is run (D-30).
-version: 9
+version: 10
 source: OFFICIAL
 risk: MODIFY
+
+# VERSION 10 (2026-12-28, FRAGMENT-ISSUES row 5b-2933) - ONLY THE POINTS ARE ASKED
+# FOR. A window with no room point and no hinge point was refused with "No points
+# were given", and the card told a caller to send the points three times. The room
+# points, the hinge points, the sill and the rotation may each be left out; Revit's
+# own answer is kept, read back and said. A call that gives all four answers as
+# before. NOT RUN in Revit.
 
 # VERSION 9 (2026-12-28, FRAGMENT-ISSUES row 5b-2814) - A WINDOW IS NOT COUNTED AS
 # SWINGING. A window with no room at its toRoomAt was counted as "swinging into the
@@ -94,10 +101,10 @@ purpose: >
   turned - in `hostedIn` and, whole, in `readBack`. `rotation` turns it in
   plan, in degrees; blank leaves it as Revit places it. No offset and no
   sill: the host's face decides its height. `toRoomAt` and `hingeAt` are a
-  door's and a window's and are not read for a roof, floor or ceiling - send
-  the points again, since an empty point list is refused. A window keeps
-  facing its wall's exterior and no hinge is read for it (rows 5b-325,
-  5b-293).
+  door's and a window's and are not read for a roof, floor or ceiling. A window
+  keeps facing its wall's exterior and no hinge is read for it (rows 5b-325,
+  5b-293). What is not asked may be left out, and the reply says what Revit gave:
+  the sill, the To Room and From Room, the way a door opens and its hinge side.
 
   **VERSION 3 SETS THE SILL, AND READS IT EITHER WAY.** `sillHeight` is in
   millimetres above the level, or blank. BLANK IS VERSION 2 EXACTLY: the sill
@@ -266,45 +273,46 @@ contract:
       type: IList<XYZ>
       source: request
     # One per point, for a door or a window: a point inside the room it should
-    # open into - a window's To Room. NOT READ for a floor, a ceiling or a
-    # roof; the add-in refuses an empty point list, so send `points` again.
+    # open into - a window's To Room. Left out, each opens as Revit places it,
+    # and the reply names its To Room and From Room. NOT READ for a floor, a
+    # ceiling or a roof.
     - name: toRoomAt
       type: IList<XYZ>
       source: request
+      optional: true
     # One per point, for a door: a point on the side of the jamb the hinge
     # belongs at - the side wall, when the leaf should open back against it.
-    # NOT READ for a window, a floor, a ceiling or a roof; send `points` again.
+    # Left out, the hinge stays where Revit puts it, and the reply says which
+    # side. NOT READ for a window, a floor, a ceiling or a roof.
     - name: hingeAt
       type: IList<XYZ>
       source: request
+      optional: true
     # The level the walls stand on, or the floors and ceilings belong to.
     # Roofs are found on EVERY level, by what is over the point; this one
     # decides only between two roofs over the same point.
     - name: level
       type: Level
       source: request
-    # Millimetres above the level - "900" - or BLANK: the sill left as Revit
-    # places it. Send it, blank or not.
-    # HISTORY. VERSION 3. Millimetres above the level - "900" - or BLANK for
-    # version 2's behaviour: the sill left as Revit placed it, and only read.
-    # A string so that blank can mean "not asked". NOT marked `optional:
-    # true`, because nothing would honour it: the add-in refuses any `source:
-    # request` need that arrives with no value unless it is a bool
-    # (FRAGMENT-ISSUES 5b-227 and 5b-252).
+    # Millimetres above the level - "900". Left out or blank, the sill stays as
+    # Revit places it, and `sills` says what it reads. A string so that blank can
+    # mean "not asked".
     - name: sillHeight
       type: string
       source: request
+      optional: true
+      absent: ""
     # Degrees, turned anticlockwise in plan from the way the family is drawn -
     # "90" - for a family in a floor, a ceiling or a roof: one for every
-    # point, or one per point with semicolons between. BLANK places it with
-    # its own X along east and leaves it as Revit puts it. A door, a window or
-    # anything else in a wall turns with its wall, so a rotation other than 0
-    # for one is refused before anything is placed. Send it, blank or not.
-    # HISTORY. VERSION 4. A string like sillHeight, so blank can mean "not
-    # asked" - and sent, blank or not, for the same reason (5b-227, 5b-252).
+    # point, or one per point with semicolons between. Left out or blank, it is
+    # left as Revit puts it, its own X along east. A door, a window or anything
+    # else in a wall turns with its wall, so a rotation other than 0 for one is
+    # refused before anything is placed.
     - name: rotation
       type: string
       source: request
+      optional: true
+      absent: ""
   provides:
     - name: placed
       role: result
@@ -451,8 +459,9 @@ contract:
 
 proof-held: >
   the proof below is version 5's and is kept as the record. Version 6 says when
-  the wall at a point is curved, and version 7 activates the type later, so its C#
-  moved. It is DRAFT until a type never used before is placed once and refused
+  the wall at a point is curved, version 7 activates the type later, and version 10
+  takes a call with the points alone, so its C# moved. It is DRAFT until the last is
+  run - row 5b-2933, NEEDS-CHECKING Group VR - and until a type never used before is placed once and refused
   once - row 5b-2486 - and until a door in a
   straight wall and one asked for in a curved wall are run in Revit - issue
   #2172 (D-30).

@@ -87,6 +87,17 @@ positive:
       empty. Sill Height in Properties reads 900 on both, and a section
       through the wall shows each opening's bottom 900 mm above the level
 
+  # VERSION 10 (row 5b-2933). NOT RUN.
+  - given: >
+      VERSION 10. A window type, one point on a wall between two rooms, and
+      nothing else but the level; then a door type the same way at another point
+    expect: >
+      the window placed, facing out; the door placed. `findings` says no room
+      point (for the door, and no hinge point) was given and names each one's To
+      Room and From Room, the room the door swings into and its hinge side;
+      `sills` says what the sill reads. Version 9 refused both, "No points were
+      given"
+
   - given: the same window type and points with `sillHeight` blank
     expect: >
       two windows placed exactly as version 2 placed them, nothing set on
@@ -97,8 +108,8 @@ positive:
   - given: >
       VERSION 4. M_Skylight-Flat 1200 x 1200mm (Revit's US Metric library,
       Windows - a Windows family whose Host reads Roof), `level` "Level 1",
-      one point over the middle of the flat roof on Level 2, `toRoomAt` and
-      `hingeAt` the same point again, `sillHeight` and `rotation` blank
+      one point over the middle of the flat roof on Level 2, `toRoomAt`,
+      `hingeAt`, `sillHeight` and `rotation` left out
     expect: >
       one skylight INTO that roof, found on Level 2 although Level 1 was
       named: `readBack` "Host setting read off the family: Roof", the roof's
