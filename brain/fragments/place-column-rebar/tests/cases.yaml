@@ -11,6 +11,20 @@ positive:
     expect: >
       8 single main bars evenly round the circle and one set of hoops, at the
       column's own Rebar Cover - Other Faces
+  # VERSION 3 (2026-12-28, rows 5b-2850 to 5b-2853). Run on Revit 2024: Group VL.
+  - given: one 400 x 400 column; mainBars 4 x 16mm, ties 10mm @ 200, tieHook a loaded stirrup/tie hook, cover 40
+    expect: >
+      BOTH hook ends of the tie stand inside it in a plan at Detail Level Fine,
+      and the answer says the hooks were read back and turn into the concrete;
+      "made again on the other side" in it means the side rule did not hold on
+      this release, and is written down
+  - given: a 300 mm and a 450 mm round column; mainBars 6 (then 8) x 16mm, ties 10mm @ 300 (then 200), tieHook none, cover 40
+    expect: >
+      the bars round the circle and the ties, each tie one ring whose two ends
+      meet; the answer says the ring is not lapped and that no hooks were asked
+  - given: the same two columns, empty again, tieHook a loaded stirrup/tie hook
+    expect: >
+      the same bars and ties, both hook ends turned into the core
 
 negative:
   - given: the same 400 x 400 column straight after, the same values
@@ -30,6 +44,18 @@ negative:
     expect: >
       the outcome line reads REFUSED and `refused` carries each reason; with one
       column reinforced beside them it reads KEPT and `refused` is empty
+  # VERSION 3 (2026-12-28, row 5b-2853). Run on Revit 2024: Group VL.
+  - given: one 300 mm round column; mainBars 6 x 16mm, ties a bar type so thick that its bend is wider than the hoop @ 200, tieHook none, cover 40
+    expect: >
+      REFUSED naming the hoop as tighter than the bend, "nothing is left in it";
+      no main bar in the column and no new rebar shape in the model, though the
+      main bars are made before the hoop
+  - given: that column and one that can take the same ties, together
+    expect: >
+      KEPT, the second reinforced, the first named and empty
+  - given: a column that is refused with tieHook none and holds no tie
+    expect: >
+      the answer does not say that ties were placed with no hooks
 
 second_route:
   - a plan or section at Detail Level Fine, and each set's Quantity, Layout Rule and Bar Spacing in Properties
