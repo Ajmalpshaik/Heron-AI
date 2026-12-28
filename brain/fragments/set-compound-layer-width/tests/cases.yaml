@@ -38,6 +38,12 @@ positive:
       matches false, differences naming both materials, nothing changed. The same
       with the material it does hold: matches true
 
+  # VERSION 5 (2026-12-28, row 5b-2655). NOT RUN (Group UY, UY14).
+  - given: version 5, checkOnly true with a width the layer does not hold, then the same without it
+    expect: >
+      the check answers NOTHING CHANGED, layersChanged 0, with what differs said; the
+      real call answers KEPT, layersChanged 1. Version 4 answered KEPT for both
+
   - given: >
       VERSION 3, row 5b-1469 (issue #799 item 9, Villa 1, Revit 2024): a basic
       wall type, a layer index and a new widthMm, with material and

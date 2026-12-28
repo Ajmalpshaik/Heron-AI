@@ -243,6 +243,18 @@ def a_cap():
     version_is("cap-open-pipe-ends", 2)
 
 
+def a_check_only():
+    print("8. A check that wrote nothing (row 5b-2655)")
+    name = "set-compound-layer-width"
+    read = {"wasMm": "200", "wasLayer": WHY, "buildUp": WHY}
+    check(word(name, differences=WHY, **read) == "NOTHING CHANGED", "a check that found a difference reads NOTHING CHANGED")
+    check(word(name, matches="true", **read) == "NOTHING CHANGED", "so does one that matched, and a plain read")
+    check(word(name, refused=WHY, wasMm="200", wasLayer=WHY) == "REFUSED", "a change Revit refused reads REFUSED")
+    check(word(name, applied="true", layersChanged="1", **read) == "KEPT", "a real change reads KEPT")
+    check(in_order(code(name), "if (stuck.Count == 0)", "layersChanged = 1;"), "and it is counted once it is read back")
+    version_is(name, 5)
+
+
 def levels_and_values():
     print("7. Levels, and copied values (rows 5b-2647, 5b-2648)")
     check(word("copy-parameter-value", refused=WHY, typeMismatch="true", notCopied="1 item(s) [1]") == "REFUSED",
@@ -262,6 +274,7 @@ a_taken_name()
 two_of_one_name()
 a_cap()
 levels_and_values()
+a_check_only()
 
 print()
 if failures:

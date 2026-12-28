@@ -1,12 +1,15 @@
 // NOT STANDALONE. Assumes `doc`, `hostType`, `layerIndex`, `widthMm`,
 // `material`, `layerFunction` and `checkOnly` are in scope; leaves `applied`,
-// `wasMm`, `wasLayer`, `buildUp`, `matches`, `differences`, `refused` and
+// `layersChanged`, `wasMm`, `wasLayer`, `buildUp`, `matches`, `differences`, `refused` and
 // `findings`.
 //
 // ASSUMES AN OPEN TRANSACTION (Golden Rule 16).
 //
 // VERSION 4 (2026-12-28, FRAGMENT-ISSUES row 5b-2645) - TWO MATERIALS OF ONE NAME
 // were told as "none exactly". Both are named with their ids, and the id is taken.
+//
+// VERSION 5 (2026-12-28, row 5b-2655): `layersChanged` says what was DONE. What was
+// only read no longer counts as done, so a check reads NOTHING CHANGED, not KEPT.
 //
 // VERSION 2 (2026-10-13): ONE LAYER'S WIDTH, MATERIAL AND FUNCTION - any of the
 // three - and a read and a check. Version 1 changed the width and nothing else,
@@ -60,6 +63,7 @@
 const double MillimetresPerFoot = 304.8;
 
 var applied = false;
+var layersChanged = 0;
 var wasMm = 0.0;
 string wasLayer = null;
 string buildUp = null;
@@ -488,6 +492,7 @@ if (refused == null)
                 if (stuck.Count == 0)
                 {
                     applied = true;
+                    layersChanged = 1;
                     buildUp = wholeBuildUp(after, target);
                 }
                 else

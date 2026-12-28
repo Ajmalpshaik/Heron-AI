@@ -3162,7 +3162,7 @@ Other ways to ask: *"which wall ends have their join disallowed"* · *"is joinin
 
 ### Set compound layer width
 
-**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 3's and is kept as the record. Version 4 moved the C#, so it is DRAFT until NEEDS-CHECKING Group UY is run in Revit (D-30) - row 5b-2645.
+**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 3's and is kept as the record. Versions 4 and 5 moved the C#, so it is DRAFT until NEEDS-CHECKING Group UY is run in Revit (D-30) - rows 5b-2645 and 5b-2655.
 
 **What it does:** change one layer of a wall or floor type - its thickness, material or function.
 
@@ -3173,7 +3173,7 @@ Changes one layer in a wall, floor, roof or ceiling type's build-up - its thickn
 | **Kind** | Changes the model (`MODIFY`) |
 | **Reached by** | asking in a Claude chat |
 | **You say** | **host type** - by name, as Revit writes it<br>**layer index** - a whole number - digits only - 250, not 250mm<br>**width mm** - a number - digits only - 250 or 250.5, not 250mm<br>**material** - text; optional, left out means *keep*<br>**layer function** - text; optional, left out means *keep*<br>**check only** - yes or no - true or false; optional |
-| **You get** | applied, was mm, build up, matches, differences, findings |
+| **You get** | applied, layers changed, findings |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | none |
 | **Capability** | `SET_COMPOUND_LAYER_WIDTH` |

@@ -35,6 +35,7 @@ The checks owed are [Group UY](docs/needs-checking/group-uy.md).
   callout on a section works by its own width and height (row 5b-2644).
 - **Set Element Material**, **Set Compound Layer Width** and **Set Object Style** name both materials when two have one name, and take
   the id of one. **Select By Material** looks for both (row 5b-2645).
+- **Set Compound Layer Width** with *check only* reads *NOTHING CHANGED*, not *KEPT* (row 5b-2655).
 - **Cap Open Pipe Ends** places the cap you name, refuses a type that is no pipe cap, and says which cap it placed. With none named,
   Revit picks (row 5b-2646).
 - **Copy Parameter Value** says why a value was not copied, reads a value that stands on the type, and says so when nothing was
