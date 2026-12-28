@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-FAM-012
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,9 +9,22 @@ semantic-identity: "define the light source of the lighting fixture family being
 kind: action
 domain: revit.families
 capability: SET_FAMILY_LIGHT_SOURCE
-version: 2
+version: 3
 source: OFFICIAL
 risk: MODIFY
+
+# VERSION 3 (2026-12-28, row 5b-2795) - WHAT IS ALREADY SO IS SAID, NOT WRITTEN
+# AGAIN. The same shape and distribution asked for twice was written twice and
+# read KEPT, on Revit 2024. What was asked is read first; a call in which all of
+# it already reads as asked changes nothing, leaves `changed` empty and says so
+# in `findings`. Each type's values are judged type by type the same way. A web
+# from an IES file, the seven advanced loss factors, and a type the lighting API
+# does not list are always written: none can be read well enough to call the
+# same. `lightReport` is accounting now - it is what the light IS, not what was
+# done, and as a result it kept such an answer from reading NOTHING CHANGED -
+# and it gives the colour filter as red, green and blue, where it printed
+# "Color Filter 16777215". DRAFT: the proof below is version 2's, kept as its
+# record (NEEDS-CHECKING VJ6).
 
 purpose: >
   Defines the LIGHT SOURCE of a lighting fixture family open in the Family
@@ -165,11 +178,12 @@ contract:
       # The family's light source - shape, distribution, IES file, tilt - and
       # every type changed as read back, with every light value its Type
       # Properties holds, and where the light source sits and which way its Z
-      # axis points, on ONE line.
-      role: result
+      # axis points, on ONE line. What the light IS, whether or not this call
+      # changed it - so accounting since version 3.
+      role: accounting
       type: string
     - name: changed
-      # Each change made.
+      # Each change made. Empty when all that was asked already read so.
       role: result
       type: IList<string>
     - name: notAFamily

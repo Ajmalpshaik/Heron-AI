@@ -66,6 +66,12 @@
 // lighting API, through what Type Properties holds for each type, and through
 // the light source transform - and anything that does not read as asked
 // THROWS, and the host rolls the call back.
+//
+// VERSION 3 (2026-12-28, row 5b-2795): WHAT ALREADY READS AS ASKED IS NOT
+// WRITTEN AGAIN. A call in which nothing differs changes nothing, leaves
+// `changed` empty and says "Nothing was changed:" and what already reads so.
+// And the Type Properties line gives the colour filter as red, green and blue,
+// without the four dialog rows whose own number is 0 whatever they hold.
 
 var findings = new List<string>();
 var lightReport = "";
@@ -564,7 +570,54 @@ Func<object, string> spreadSaid = spread =>
             : spreadName.ToLowerInvariant();
 };
 
-if (refused == null && (shapeStyle != null || distributionStyle != null || moveTo != null || turns.Count > 0))
+// WHAT IS ALREADY SO IS SAID, NOT DONE AGAIN (version 3, row 5b-2795). What was
+// asked is read before anything is written, and a call in which every bit of it
+// already reads as asked writes nothing - version 2 wrote it again and answered
+// as if it had changed. "The same" is closer than the read-back's tolerance, so
+// a small change asked for is still made.
+var alreadySo = new List<string>();
+Func<double, double, bool> same = (a, b) => Math.Abs(a - b) <= 1e-6 * Math.Max(1.0, Math.Abs(b));
+Func<object, bool> shapeAsAsked = lightShape =>
+    lightShape.GetType().Name == shapeStyle + "LightShape"
+    && (shapeStyle == "Point"
+        || shapeStyle == "Circle" && same(number0f(lightShape, "EmitDiameter"), (double)shapeArgs[0])
+        || shapeStyle == "Line" && same(number0f(lightShape, "EmitLength"), (double)shapeArgs[0])
+        || shapeStyle == "Rectangle" && same(number0f(lightShape, "EmitLength"), (double)shapeArgs[0])
+            && same(number0f(lightShape, "EmitWidth"), (double)shapeArgs[1]));
+Func<object, bool> spreadAsAsked = spread =>
+    spread.GetType().Name == distributionStyle + "LightDistribution"
+    && (distributionStyle == "Spherical" || distributionStyle == "Hemispherical"
+        || distributionStyle == "Spot" && same(number0f(spread, "SpotBeamAngle"), (double)distributionArgs[0])
+            && same(number0f(spread, "SpotFieldAngle"), (double)distributionArgs[1])
+            && same(number0f(spread, "TiltAngle"), (double)distributionArgs[2]));
+// Every light type the API lists reads it, or it is not already so.
+Func<string, Func<object, bool>, bool> everyTypeReads = (get, asAsked) =>
+{
+    var types = (int)call(light, "GetNumberOfLightTypes", new object[0]);
+    for (var n = 0; n < types; n++)
+        if (!asAsked(call(call(light, "GetLightType", new object[] { n }), get, new object[0]))) return false;
+    return types > 0;
+};
+var shapeStays = false;
+var spreadStays = false;
+var placeStays = false;
+if (refused == null)
+{
+    // A reading that fails is not "already so": it is written, and read back.
+    // A photometric web is never "already so" here: the same IES file name may
+    // hold new contents, so it is always read in again.
+    try { shapeStays = shapeStyle != null && everyTypeReads("GetLightShape", shapeAsAsked); } catch (Exception) { }
+    try { spreadStays = distributionStyle != null && everyTypeReads("GetLightDistribution", spreadAsAsked); } catch (Exception) { }
+    if (moveTo != null)
+        placeStays = (moveTo - ((Transform)call(light, "GetLightSourceTransform", new object[0])).Origin).GetLength() <= 1e-6;
+    if (shapeStays) alreadySo.Add("the light shape already is " + shapeStyle.ToLowerInvariant() + " as asked, for every type");
+    if (spreadStays) alreadySo.Add("the light distribution already is " + distributionStyle.ToLowerInvariant() + " as asked, for every type");
+    if (placeStays) alreadySo.Add("the light source already sits where it was asked to go");
+}
+var familyHalfWrites = shapeStyle != null && !shapeStays || distributionStyle != null && !spreadStays
+    || moveTo != null && !placeStays || turns.Count > 0;
+
+if (refused == null && familyHalfWrites)
 {
     Transform expected = null;
     try
@@ -690,12 +743,12 @@ if (refused == null && (shapeStyle != null || distributionStyle != null || moveT
                 + plain(expected.Origin.Z * 304.8) + " mm" + (turns.Count > 0 ? ", or points another way" : "")
                 + ". It may be locked to a reference plane - unlock it, or move it by hand. The call failed, and Heron "
                 + "rolls the whole call back.");
-        if (moveTo != null) changed.Add("Light source moved " + moveWords + ".");
+        if (moveTo != null && !placeStays) changed.Add("Light source moved " + moveWords + ".");
         foreach (var turn in turns) changed.Add("Light source turned " + turn.Item3 + ".");
     }
 
-    if (shapeStyle != null) changed.Add("Light shape set to " + shapeStyle.ToLowerInvariant() + " for every type.");
-    if (distributionStyle != null) changed.Add("Light distribution set to " + (distributionStyle == "PhotometricWeb" ? "photometric web" : distributionStyle.ToLowerInvariant()) + " for every type.");
+    if (shapeStyle != null && !shapeStays) changed.Add("Light shape set to " + shapeStyle.ToLowerInvariant() + " for every type.");
+    if (distributionStyle != null && !spreadStays) changed.Add("Light distribution set to " + (distributionStyle == "PhotometricWeb" ? "photometric web" : distributionStyle.ToLowerInvariant()) + " for every type.");
 }
 
 // ---------------------------------------------------------------------------
@@ -721,6 +774,15 @@ Func<FamilyType, BuiltInParameter, string> heldText = (t, bip) =>
         if (p == null || !t.HasValue(p)) return null;
         var text = t.AsValueString(p);
         if (text != null) return text;
+        // A COLOUR IS KEPT AS ONE NUMBER (version 3, row 5b-2795): red + green x
+        // 256 + blue x 65536. "16777215" said nothing; "255 255 255 (white, no
+        // filter)" is what Family Types shows.
+        if (bip == BuiltInParameter.FBX_LIGHT_COLOR_FILTER && p.StorageType == StorageType.Integer && t.AsInteger(p).HasValue)
+        {
+            var packed = t.AsInteger(p).Value;
+            return packed == 0xFFFFFF ? "255 255 255 (white, no filter)"
+                : (packed & 255) + " " + ((packed >> 8) & 255) + " " + ((packed >> 16) & 255);
+        }
         if (p.StorageType == StorageType.Double) return Convert.ToString(t.AsDouble(p), invariant);
         if (p.StorageType == StorageType.Integer) return Convert.ToString(t.AsInteger(p), invariant);
         if (p.StorageType == StorageType.String) return t.AsString(p) ?? "";
@@ -735,6 +797,14 @@ Func<FamilyType, string> typeProperties = t => string.Join(", ", typeRows
     {
         var text = heldText(t, bip);
         if (string.IsNullOrEmpty(text)) return null;
+        // THE FOUR DIALOG BUTTONS HOLD A NUMBER THAT MEANS NOTHING TO READ: the
+        // intensity, colour, loss factor and dimming rows of Type Properties
+        // open a dialog, and their own parameter reads 0 whatever is set there
+        // (measured on Revit 2020 and 2024). Their values are the other rows.
+        double bare;
+        if ((bip == BuiltInParameter.FBX_LIGHT_INITIAL_INTENSITY || bip == BuiltInParameter.FBX_LIGHT_INITIAL_COLOR_CTRL
+                || bip == BuiltInParameter.FBX_LIGHT_LOSS_FACTOR_CTRL || bip == BuiltInParameter.FBX_LIGHT_DIMMING_LIGHT_COLOR)
+            && double.TryParse(text, System.Globalization.NumberStyles.Float, invariant, out bare)) return null;
         string label;
         try { label = LabelUtils.GetLabelFor(bip); } catch (Exception) { label = bip.ToString(); }
         return label + " " + text;
@@ -754,10 +824,77 @@ if (refused == null && (intensityKind != null || kelvin.HasValue || lossKind != 
     var othersBefore = others.ToDictionary(t => t.Name, t => snapshot(t));
     var original = fm.CurrentType;
     var reachedBy = new Dictionary<string, string>();
+    // ALREADY SO, TYPE BY TYPE (version 3): a type the API lists, in which every
+    // value asked for already reads as asked, is not written. A type it does not
+    // list is written as before - reading it back is what proves it was reached.
+    // The seven advanced loss factors are written too: Revit gives back their
+    // product alone here, and two sets can share one.
+    var wrote = 0;
+    var stayed = new List<string>();
+    Func<object, bool> valuesAsAsked = data =>
+    {
+        if (lossKind == "AdvancedLossFactor") return false;
+        if (intensityKind != null)
+        {
+            var start = call(data, "GetInitialIntensity", new object[0]);
+            if (start.GetType().Name != intensityKind) return false;
+            var reads = intensityKind == "InitialFluxIntensity" ? new[] { "Flux" }
+                : intensityKind == "InitialLuminousIntensity" ? new[] { "Luminosity" }
+                : intensityKind == "InitialIlluminanceIntensity" ? new[] { "Distance", "Illuminance" }
+                : new[] { "Efficacy", "Wattage" };
+            for (var n = 0; n < reads.Length; n++)
+                if (!same(number0f(start, reads[n]), (double)intensityArgs[n])) return false;
+        }
+        if (kelvin.HasValue)
+        {
+            var colour = call(data, "GetInitialColor", new object[0]);
+            if (colour.GetType().Name != "CustomInitialColor" || !same(number0f(colour, "Temperature"), kelvin.Value)) return false;
+        }
+        if (lossKind != null)
+        {
+            var loss = call(data, "GetLossFactor", new object[0]);
+            if (loss.GetType().Name != lossKind || !same(number0f(loss, "LossFactorValue"), lossTotal)) return false;
+        }
+        if (dimmingName != null && data.GetType().GetProperty("DimmingColor").GetValue(data).ToString() != dimmingName) return false;
+        if (filterColour != null)
+        {
+            var f = (Color)data.GetType().GetProperty("ColorFilter").GetValue(data);
+            if (f == null || f.Red != filterColour.Red || f.Green != filterColour.Green || f.Blue != filterColour.Blue) return false;
+        }
+        return true;
+    };
+    // Making a type current is itself a change to the family, so a type that is
+    // not the current one is judged where it stands: the API's own reading of it
+    // AND its Type Properties must both be as asked. A dimming shift has no Type
+    // Properties value to read, so that one is made current and read, as before.
+    Func<FamilyType, bool> staysWhereItStands = t =>
+    {
+        var at = lightNames.FindIndex(n => string.Equals(n, t.Name, StringComparison.OrdinalIgnoreCase));
+        if (at < 0 || dimmingName != null || !valuesAsAsked(call(light, "GetLightType", new object[] { at }))) return false;
+        var held = new List<Tuple<double?, double>>();
+        Action<BuiltInParameter, string, string, double> also = (bip, unitName, oldUnitName, asked) =>
+            held.Add(Tuple.Create(heldIn(t, bip, unitName, oldUnitName), asked));
+        if (intensityKind == "InitialFluxIntensity") also(BuiltInParameter.FBX_LIGHT_LIMUNOUS_FLUX, "Lumens", "DUT_LUMENS", (double)intensityArgs[0]);
+        if (intensityKind == "InitialLuminousIntensity") also(BuiltInParameter.FBX_LIGHT_LIMUNOUS_INTENSITY, "Candelas", "DUT_CANDELAS", (double)intensityArgs[0]);
+        if (intensityKind == "InitialIlluminanceIntensity") also(BuiltInParameter.FBX_LIGHT_ILLUMINANCE, "Lux", "DUT_LUX", (double)intensityArgs[1]);
+        if (intensityKind == "InitialWattageIntensity")
+        {
+            also(BuiltInParameter.FBX_LIGHT_WATTAGE, "Watts", "DUT_WATTS", (double)intensityArgs[1]);
+            also(BuiltInParameter.FBX_LIGHT_EFFICACY, "LumensPerWatt", "DUT_LUMENS_PER_WATT", (double)intensityArgs[0]);
+        }
+        if (kelvin.HasValue) also(BuiltInParameter.FBX_LIGHT_INITIAL_COLOR_TEMPERATURE, "Kelvin", "DUT_KELVIN", kelvin.Value);
+        if (lossKind != null) also(BuiltInParameter.FBX_LIGHT_TOTAL_LIGHT_LOSS, null, null, lossTotal);
+        return held.All(h => h.Item1.HasValue && same(h.Item1.Value, h.Item2))
+            && (filterColour == null || (heldText(t, BuiltInParameter.FBX_LIGHT_COLOR_FILTER) ?? "").StartsWith(
+                filterColour.Red + " " + filterColour.Green + " " + filterColour.Blue, StringComparison.Ordinal));
+    };
 
     foreach (var t in targets)
     {
         var name = t.Name;
+        var stays = false;
+        try { stays = (original == null || original.Name != name) && staysWhereItStands(t); } catch (Exception) { }
+        if (stays) { stayed.Add("\"" + name + "\""); reachedBy[name] = ""; continue; }
         Action<bool, string> must = (ok, what) =>
         {
             if (!ok) throw new InvalidOperationException("Type \"" + name + "\" " + what + " The call failed, and Heron "
@@ -778,6 +915,11 @@ if (refused == null && (intensityKind != null || kelvin.HasValue || lossKind != 
                     + "\" current, so there is nothing to write its light through. Nothing was kept. By hand: Family Types, "
                     + "choose \"" + name + "\", and set its Initial Intensity and Initial Color there.");
             var data = call(family, "GetLightType", new object[] { index >= 0 ? index : 0 });
+
+            var asIs = false;
+            try { asIs = index >= 0 && valuesAsAsked(data); } catch (Exception) { }   // not read: written, and read back
+            if (asIs) { stayed.Add("\"" + name + "\""); continue; }
+            wrote++;
 
             if (intensityKind != null) call(data, "SetInitialIntensity", new[] { make(intensityKind, intensityArgs) });
             if (kelvin.HasValue) call(data, "SetInitialColor", new[] { make("CustomInitialColor", new object[] { kelvin.Value }) });
@@ -938,11 +1080,15 @@ if (refused == null && (intensityKind != null || kelvin.HasValue || lossKind != 
                 + "family's light types do not keep apart here. The call failed, and Heron rolls the whole call back.");
     }
 
-    if (intensityKind != null) changed.Add("Initial intensity set on " + targets.Count + " type(s).");
-    if (kelvin.HasValue) changed.Add("Initial colour set to " + plain(kelvin.Value) + " K on " + targets.Count + " type(s).");
-    if (lossKind != null) changed.Add("Light loss factor set to " + plain(lossTotal) + " on " + targets.Count + " type(s).");
-    if (dimmingName != null) changed.Add("Dimming colour shift set to " + dimmingName.ToLowerInvariant() + " on " + targets.Count + " type(s).");
-    if (filterColour != null) changed.Add("Colour filter set on " + targets.Count + " type(s).");
+    if (stayed.Count > 0) alreadySo.Add("every value asked for already reads as asked on " + string.Join(", ", stayed));
+    if (wrote > 0)
+    {
+        if (intensityKind != null) changed.Add("Initial intensity set on " + wrote + " type(s).");
+        if (kelvin.HasValue) changed.Add("Initial colour set to " + plain(kelvin.Value) + " K on " + wrote + " type(s).");
+        if (lossKind != null) changed.Add("Light loss factor set to " + plain(lossTotal) + " on " + wrote + " type(s).");
+        if (dimmingName != null) changed.Add("Dimming colour shift set to " + dimmingName.ToLowerInvariant() + " on " + wrote + " type(s).");
+        if (filterColour != null) changed.Add("Colour filter set on " + wrote + " type(s).");
+    }
     if (intensityKind == "InitialWattageIntensity")
         findings.Add("BV18: Type Properties read the wattage back in watts, as the reference's Wattage property says - the "
             + "constructor's \"universal unit\" did not change it on this Revit.");
@@ -970,6 +1116,8 @@ if (refused == null)
         + plain(at.Origin.Y * 304.8) + ", Z " + plain(at.Origin.Z * 304.8) + " mm, its Z axis pointing ("
         + Math.Round(at.BasisZ.X, 3).ToString(invariant) + ", " + Math.Round(at.BasisZ.Y, 3).ToString(invariant) + ", "
         + Math.Round(at.BasisZ.Z, 3).ToString(invariant) + ").";
+    if (alreadySo.Count > 0)
+        findings.Add((changed.Count == 0 ? "Nothing was changed: " : "Left as it was: ") + string.Join("; ", alreadySo) + ".");
     findings.Add(lightReport);
     findings.Add("What Type Properties shows for each value is what the modeller sees; the proof compares it with what "
         + "was asked on a real fixture, and renders one copy.");

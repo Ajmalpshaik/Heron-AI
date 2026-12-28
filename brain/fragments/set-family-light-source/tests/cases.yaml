@@ -62,6 +62,21 @@ positive:
       "plane Bottom of Fixture offset -10"
     expect: the light source 10 mm below that plane, read back from its transform
 
+  # VERSION 3 (row 5b-2795) - FAILS on version 2, which answered "Light shape
+  # set to circle for every type". tests/test_light_source_already_so.py runs
+  # both on a stand-in.
+  - given: >
+      the first case's family; shape "circle 200", distribution "spot 30 60";
+      then exactly the same call again; then shape "circle 250", distribution
+      "spot 30 60"
+    expect: >
+      the first changes 2 things. The second changes none: `changed` empty,
+      NOTHING CHANGED, findings "Nothing was changed: the light shape already is
+      circle as asked, for every type; the light distribution already is spot as
+      asked, for every type." The third changes the shape alone, and says the
+      distribution was left as it was. `lightReport` prints no bare colour
+      number: "Color Filter 255 255 255 (white, no filter)"
+
 negative:
   - given: >
       a Generic Model family, Light Source not ticked; shape "point"
