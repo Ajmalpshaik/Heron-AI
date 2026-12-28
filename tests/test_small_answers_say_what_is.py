@@ -30,6 +30,7 @@ card's real contract. What Revit does is NEEDS-CHECKING Group UV. Exits 3 when .
 is absent or cannot build here and the rest passed, which is NOT a pass.
 """
 
+import ast
 import importlib.util
 import io
 import json
@@ -53,7 +54,26 @@ ROOT = os.path.abspath(sys.argv[1]) if len(sys.argv) > 1 else HERON
 for folder in ("brain", os.path.join("mcp", "server"), os.path.join("mcp", "client")):
     sys.path.insert(0, os.path.join(HERON, folder))
 
-import heron_server_core as CORE                                  # noqa: E402
+
+def the_rules():
+    """
+    `kept_nothing` and `read_refusal`, READ out of heron_server_core and not imported:
+    that file needs the MCP SDK, which CI's sweep does not install.
+    """
+    path = os.path.join(HERON, "mcp", "server", "heron_server_core.py")
+    with io.open(path, encoding="utf-8") as handle:
+        tree = ast.parse(handle.read())
+    wanted = ("NOTHING_CHANGED", "REFUSED", "kept_nothing", "read_refusal", "_by_its_results",
+              "_refused_beside_its_state", "_own_no")
+    body = [node for node in tree.body
+            if getattr(node, "name", None) in wanted
+            or (isinstance(node, ast.Assign) and any(getattr(one, "id", None) in wanted for one in node.targets))]
+    names = {"os": os, "sys": sys}
+    exec(compile(ast.Module(body=body, type_ignores=[]), path, "exec"), names)
+    return names["kept_nothing"], names["read_refusal"]
+
+
+KEPT_NOTHING, READ_REFUSAL = the_rules()
 
 STAND_INS = r"""
 namespace Stand
@@ -243,9 +263,9 @@ def word(name, values, changes=None):
     """The word the server puts on this answer, or None where it stays KEPT or ANSWERED."""
     reply = {"provides": dict((k, v) for k, v in values.items())}
     if changes is None:
-        return "REFUSED" if CORE.read_refusal(reply, provides(name)) else None
+        return "REFUSED" if READ_REFUSAL(reply, provides(name)) else None
     reply["changes"] = {"events": changes, "witnessed": True, "total": changes, "unreadable": 0}
-    return CORE.kept_nothing(reply, provides(name))
+    return KEPT_NOTHING(reply, provides(name))
 
 
 def as_text():
@@ -341,6 +361,8 @@ def as_run(said):
     kinds = said["openings"]["byKind"]
     check(not any(name.startswith("OST_") for name in kinds) and len(kinds) == 8 and "OST_" not in said["openings"]["left"],
           "SELECT_OPENINGS: eight kinds in plain words, none of Revit's code names (row 5b-2598) - %s" % ", ".join(sorted(kinds)))
+    lists = re.findall(r"(?m)^var (\w+) = new Dictionary", card("select-openings", "impl", "any", "fragment.cs"))
+    check(lists == ["byKind"], "    and no other list of names stands at the top, where the answer prints it - %s" % ", ".join(lists))
     check(sorted(v for v in kinds.values() if v) == [1, 2] and kinds.get("Shaft Openings") == 1 and kinds.get("Floor openings") == 2,
           "    and the two floor openings are on the floor openings' own line")
 

@@ -76,14 +76,18 @@ Func<BuiltInCategory, string> plainKind = category =>
     : category == BuiltInCategory.OST_CeilingOpening ? "Ceiling openings"
     : category == BuiltInCategory.OST_ColumnOpening ? "Column openings"
     : "Openings in beams and braces";
-var kindNames = new Dictionary<string, string>();
-Func<Category, string> kindOf = category =>
+// The names by category id are kept inside the block: at the top they were a list in
+// the answer, "-2000996: Shaft Openings", seen on Revit 2024 on 2026-12-28 (UV14).
+Action<BuiltInCategory, string> nameKind = null;
+Func<Category, bool> isKind = null;
+Func<Category, string> kindOf = null;
 {
-    if (category == null) return "(no category)";
-    var known = "";
-    if (kindNames.TryGetValue(category.Id.ToString(), out known)) return known;
-    return category.Name ?? "(no category)";
-};
+    var names = new Dictionary<string, string>();
+    nameKind = (category, name) => { names[new ElementId(category).ToString()] = name; };
+    isKind = category => names.ContainsKey(category.Id.ToString());
+    kindOf = category => category == null ? "(no category)"
+        : isKind(category) ? names[category.Id.ToString()] : category.Name ?? "(no category)";
+}
 
 // Every category starts at zero, so a kind with none is still in the report -
 // no shafts at all is a finding on a building with risers in it.
@@ -99,7 +103,7 @@ foreach (var category in openingCategories())
     // Two kinds Revit calls the same would be one line: ours tells them apart.
     if (string.IsNullOrEmpty(name) || name.StartsWith("OST_") || byKind.ContainsKey(name))
         name = plainKind(category);
-    kindNames[new ElementId(category).ToString()] = name;
+    nameKind(category, name);
     byKind[name] = 0;
 }
 
@@ -229,7 +233,7 @@ for (var i = 0; i < linkDocs.Count && linkBlocked.Length == 0; i++)
         try { category = element.Category; } catch (Exception) { }
         if (category == null) continue;
 
-        if (!kindNames.ContainsKey(category.Id.ToString())) continue;
+        if (!isKind(category)) continue;
 
         count++;
         var name = kindOf(category);
