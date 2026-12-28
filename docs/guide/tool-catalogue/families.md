@@ -1741,7 +1741,7 @@ Other ways to ask: *"set the sweep profile to the loaded profile family"* · *"c
 
 ### Set family type values
 
-**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 8's and is kept as the record. Version 9 asks the formula itself whether a parameter has one, so its C# moved. A parameter with a formula refused by name, and one text written into every type, ran once on Revit 2024 (Group UH, UH26); it is DRAFT until they are proved and signed - row 5b-2414 (D-30).
+**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 8's and is kept as the record. Version 9 asks the formula itself whether a parameter has one, so its C# moved. A parameter with a formula refused by name, and one text written into every type, ran once on Revit 2024 (Group UH, UH26). Version 10 works out again what uses a value written here, so its C# moved once more. It is DRAFT until those two, a size looked up through a text written into every type, and a text that names no size table are proved and signed - rows 5b-2414 and 5b-2578 (D-30).
 
 **What it does:** give this family type these parameter values, making the type if it is new - or rename or delete the family type.
 

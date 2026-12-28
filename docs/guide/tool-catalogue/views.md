@@ -2252,7 +2252,7 @@ Other ways to ask: *"make all the architecture faint"* · *"halftone the structu
 
 ### Set category visibility
 
-**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 1's and is kept as the record. Version 2 compares the read-back with what was asked and version 3 names the view template, so its C# moved. It is DRAFT until a category switched off, the same one switched off again, and a view whose template holds the setting are each run in Revit - FRAGMENT-ISSUES rows 5b-2338 and 5b-2509, issues #2121 and #2424 (D-30).
+**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 1's and is kept as the record. Version 2 compares the read-back with what was asked, version 3 names the view template and version 4 reads whether that template holds the setting, so its C# moved. It is DRAFT until a category switched off, the same one switched off again, and a view whose template holds the setting are each run in Revit - FRAGMENT-ISSUES rows 5b-2338, 5b-2509 and 5b-2871, issues #2121 and #2424 (D-30).
 
 **What it does:** turn whole categories on or off in one view or view template.
 
