@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-SYS-030
 heron-step: 14
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,7 +9,7 @@ semantic-identity: "what fall do these pipes have, and which are flatter than th
 kind: action
 domain: revit.mep
 capability: MEASURE_MEP_SLOPE
-version: 1
+version: 2
 source: OFFICIAL
 risk: READ
 
@@ -41,15 +41,25 @@ purpose: >
   **The minimum is a per-request input and has no default.** 1:100, 1:40 and 1%
   are different site answers to different pipe sizes and different authorities,
   and a number invented here would be a number quietly relied on. Nothing in
-  this fragment knows what the job requires.
+  this fragment knows what the job requires. Left out, every run is measured
+  and none is judged.
+
+# VERSION 2 (2026-12-28, row 5b-2954): a run set to 1 in 100 reads
+# 0.999999999999998 % and was listed below a minimum of 1. A difference under
+# 0.005 % is not judged now, `findings` describes each run, and the minimum may
+# be left out.
 
 contract:
   needs:
     - name: elements
       type: IList<Element>
+    # The slope every run must reach, as a percentage: 1 is 1 in 100. Left out
+    # (it comes in below 0), every run is measured and none is judged.
     - name: minimumSlopePercent
       type: double
       source: request
+      optional: true
+      absent: -1
   provides:
     - name: slopePercent
       # The slope worked out for every element that has one. Filled in
@@ -58,8 +68,21 @@ contract:
       role: accounting
       type: IDictionary<ElementId, double>
     - name: belowMinimum
+      # Flatter than the minimum by 0.005 % or more. Empty when no minimum
+      # was given.
       role: result
       type: IList<ElementId>
+    # VERSION 2.
+    - name: measured
+      # Every run measured, ONLY when no minimum was given - then the slopes
+      # are the answer. With a minimum the answer is `belowMinimum` and this
+      # is empty.
+      role: result
+      type: IList<ElementId>
+    - name: findings
+      # How many are too flat, each one's slope and the end it falls to, and
+      # the risers left out.
+      type: IList<string>
     - name: vertical
       # Elements standing vertical, which have no slope to measure. The
       # evidence it looked, not a shortfall it found.
@@ -70,6 +93,12 @@ contract:
       # measured. The evidence it looked, never a thing it found (D-52).
       role: accounting
       type: IList<ElementId>
+
+proof-held: >
+  the proof below is version 1's and is kept as the record. Version 2 judges
+  with a tolerance, may be run without a minimum and says what it measured, so
+  its C# moved. How a slope is measured did not. It is DRAFT until
+  NEEDS-CHECKING Group VS is run in Revit - FRAGMENT-ISSUES row 5b-2954 (D-30).
 
 proof:
   date: '2026-09-08'
@@ -105,6 +134,7 @@ compatibility-note: >
 #
 #   "what fall is on this drain"        -> here
 #   "which pipes are too flat"          -> here, with the minimum stated
+#   "what slope is on these pipes"      -> here, with no minimum
 #   "set them all to the same level"    -> ALIGN_ELEMENTS
 #   "put the ducts at 2800"             -> ALIGN_ELEMENTS, by an edge
 #
@@ -134,3 +164,6 @@ utterances:
   - are these sloped enough
   - the drain is not running
   - what fall is on this drain
+  # ADDED 2026-12-28, row 5b-2954: version 2 says each run's slope and which way it falls.
+  - how much does this pipe fall
+  - which end do these drains fall to

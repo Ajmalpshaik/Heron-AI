@@ -128,7 +128,19 @@ capability: COPY_ELEMENTS
 # copy came back onto its original first, could join it there, and was dragged when it
 # turned, so one wall four times as a square failed. A wall's end drawn along its own line
 # where two walls meet, by no more than their two widths, is Revit's corner and not a miss.
-version: 7
+#
+# VERSION 8 (2026-12-28, rows 5b-2975 and 5b-2976) - A COPIED PIPE KEEPS ITS SYSTEM, AND A
+# COPY LEFT OPEN SAYS SO. In Revit 2024 a pipe joined in a system and copied without what
+# it was joined to came out on System Type "Undefined" with no System Name. The copies of
+# pipes, flex pipes, ducts and flex ducts are given their original's system type again and
+# read back. The new `findings` says that, what Revit did not take back, and how many
+# copies have an end open that was joined on the original. A copy already joined to
+# something that was in the model before is left and named. Several joined pipes copied
+# with their elbows can all come out with no system, and Revit then takes none: the joints
+# between the copies are opened, each is set, and the same joints are closed and read back,
+# or all of that is taken back and said. With no duct, pipe or anything else with
+# connectors in the set, version 7 exactly.
+version: 8
 source: OFFICIAL
 risk: MODIFY
 
@@ -309,6 +321,11 @@ contract:
       # thing found (D-52).
       role: accounting
       type: double
+    - name: findings
+      # VERSION 8. The copies whose system type was set back to their original's, those
+      # Revit did not take back, and the copies left with open ends. Empty when there is
+      # nothing to say.
+      type: IList<string>
 
 # WRITTEN ABOVE AN EARLIER PROOF, since replaced by the `proof:` block below -
 # read that block's own date and fingerprint, not this comment, for what ran.
@@ -318,9 +335,11 @@ contract:
 # the path every call that leaves toWorkset out takes.
 proof-held: >
   the proof below is version 6's and is kept as the record. Version 7 reads each
-  copy turned round a point back, so its C# moved. It is DRAFT until the copy by
-  an offset (NEEDS-CHECKING Group PJ) is run again and one round a point is run
-  in Revit - FRAGMENT-ISSUES row 5b-2459, issue #2391 (D-30).
+  copy turned round a point back and version 8 gives a copied pipe or duct its
+  system back, so its C# moved. It is DRAFT until the copy by an offset
+  (NEEDS-CHECKING Group PJ) is run again, one round a point is run in Revit -
+  FRAGMENT-ISSUES row 5b-2459, issue #2391 - and Group VT's copies of a joined
+  pipe are (D-30).
 
 proof:
   date: '2026-11-26'
@@ -394,7 +413,10 @@ compatibility-note: >
   2026-10-17). No id is read as a number: a workset is a WorksetId compared
   with ==, and the parameter is written only with the value an original's own
   parameter holds. Compiled 2020 to 2027; not run in Revit when this was
-  written.
+  written. Version 8 adds `Pipe.SetSystemType`, `Duct.SetSystemType`, the two
+  built-in System Type parameters for a flex, `Connector.AllRefs` and
+  `ConnectorType.Physical`, in RevitAPI.xml of all eight releases; compiled 2020
+  to 2027, not run in Revit.
 
 # WHY VERSION 2 COPIES PLAN TO PLAN - measured 2026-10-14 on Revit 2020 in a
 # scratch Project2, every probe rolled back (FRAGMENT-ISSUES 5b-460):

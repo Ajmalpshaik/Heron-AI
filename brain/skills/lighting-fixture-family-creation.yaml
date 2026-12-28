@@ -245,7 +245,7 @@ purpose: |
      -> revit_view_image of a Realistic view (family-creation Stage 12 item
         6); a lighting analysis is the modeller's.
   3. Check the power: the fixture joins a circuit.
-     -> CREATE_MEP_SYSTEM (PROVEN): its circuitType power, a circuit from the
+     -> CREATE_MEP_SYSTEM (DRAFT): its circuitType power, a circuit from the
         placed fixture on the `panel` the modeller names - never a panel
         Heron picks - reading back its number and panel; then
         REPORT_CONNECTORS (DRAFT) reads the joint, as family-creation Stage

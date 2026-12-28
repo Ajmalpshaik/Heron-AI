@@ -2,6 +2,10 @@
 // in scope, and leaves `overridden`, `skipped`, `wrapsFollowed`, `notALink`,
 // `refused` and `appliedTo` behind.
 //
+// VERSION 4 (2026-12-28, row 5b-2973) - AN ELEMENT THE VIEW DOES NOT SHOW IS NAMED.
+// The look was set on it and counted, nothing moved on screen, and nothing said so.
+// It is still set; one line in `refused` gives the ids.
+//
 // VERSION 3 (2026-12-28, row 5b-2509) - EVERY ELEMENT IN `skipped` SAYS WHY, in
 // `refused`. Version 2 left out an element of another model, and one that is not
 // a link where links were asked for, with an id and no reason, and passed over
@@ -147,10 +151,51 @@ else
     var handedIds = new HashSet<ElementId>();
     foreach (var element in elements) if (element != null) handedIds.Add(element.Id);
 
-    // What the view shows, asked for only once a wrap turns up. A wrap outside
-    // the view has nothing to override, and counting it would pad the report.
+    // What the view shows, asked for once. A wrap outside the view has nothing to
+    // override, and counting it would pad the report. VERSION 4: an element outside
+    // it is still given the look, and is named.
     HashSet<ElementId> shownInView = null;
     var wrapsDone = new HashSet<ElementId>();
+    var notShown = new List<ElementId>();
+    var shownNotTold = new List<ElementId>();
+    var viewNotListed = false;
+    // 1 it is shown, 0 it is not, -1 it cannot be told. The rule of
+    // DIMENSION_ELEMENT_FACES and TAG_ELEMENTS_IN_VIEW: a stacked wall, a curtain
+    // wall, an assembly or a beam system is shown when a piece of it is; where the
+    // view shows an element's PARTS it cannot be told.
+    Func<Element, int> seenHere = lookedFor =>
+    {
+        if (shownInView == null)
+        {
+            shownInView = new HashSet<ElementId>();
+            try
+            {
+                foreach (var shown in new FilteredElementCollector(document, view.Id).WhereElementIsNotElementType())
+                    shownInView.Add(shown.Id);
+            }
+            catch (Exception) { viewNotListed = true; }
+        }
+        if (viewNotListed) return -1;
+        if (shownInView.Contains(lookedFor.Id)) return 1;
+        try
+        {
+            var piecesOfIt = new List<ElementId>();
+            var asWall = lookedFor as Wall;
+            if (asWall != null && asWall.IsStackedWall) piecesOfIt.AddRange(asWall.GetStackedWallMemberIds());
+            if (asWall != null && asWall.CurtainGrid != null)
+            {
+                piecesOfIt.AddRange(asWall.CurtainGrid.GetPanelIds());
+                piecesOfIt.AddRange(asWall.CurtainGrid.GetMullionIds());
+            }
+            if (lookedFor is AssemblyInstance) piecesOfIt.AddRange(((AssemblyInstance)lookedFor).GetMemberIds());
+            if (lookedFor is BeamSystem) piecesOfIt.AddRange(((BeamSystem)lookedFor).GetBeamIds());
+            if (piecesOfIt.Any(pieceId => shownInView.Contains(pieceId))) return 1;
+            if (PartUtils.HasAssociatedParts(document, lookedFor.Id)
+                && PartUtils.GetAssociatedParts(document, lookedFor.Id, true, true).Any(partId => shownInView.Contains(partId))) return -1;
+        }
+        catch (Exception) { return -1; }
+        return 0;
+    };
 
     foreach (var element in elements)
     {
@@ -208,6 +253,12 @@ else
         }
         overridden++;
 
+        // SET, AND IS IT ON SCREEN (version 4). The look is kept either way: it
+        // shows as soon as the view does.
+        var seen = seenHere(element);
+        if (seen == 0) notShown.Add(element.Id);
+        else if (seen < 0) shownNotTold.Add(element.Id);
+
         // A LINK'S OVERRIDE, READ BACK OFF THE VIEW (version 2).
         if (link != null)
         {
@@ -239,12 +290,6 @@ else
         {
             if (handedIds.Contains(wrapId) || !wrapsDone.Add(wrapId)) continue;
 
-            if (shownInView == null)
-            {
-                shownInView = new HashSet<ElementId>();
-                foreach (var shown in new FilteredElementCollector(document, view.Id).WhereElementIsNotElementType())
-                    shownInView.Add(shown.Id);
-            }
             if (!shownInView.Contains(wrapId)) continue;
 
             try
@@ -259,6 +304,15 @@ else
         }
     }
 
+    Func<List<ElementId>, string> tenOf = which => "id " + string.Join(", ", which.Take(10))
+        + (which.Count > 10 ? " and " + (which.Count - 10) + " more" : "");
+    if (notShown.Count > 0)
+        refused.Add(string.Format("{0} of them {1} not shown in '{2}' now ({3}), so nothing changes on it there. The look is "
+            + "set and shows when the view shows {4}", notShown.Count, notShown.Count == 1 ? "is" : "are", view.Name,
+            tenOf(notShown), notShown.Count == 1 ? "it" : "them"));
+    if (shownNotTold.Count > 0)
+        refused.Add(string.Format("whether '{0}' shows {1} of them could not be told ({2}) - look at the view", view.Name,
+            shownNotTold.Count, tenOf(shownNotTold)));
     foreach (var reason in reasons.Take(10))
         refused.Add(string.Format("{0} element(s) in '{1}' left as they were - {2}: id {3}{4}", reason.Value.Count,
             view.Name, reason.Key, string.Join(", ", reason.Value.Take(10)),

@@ -66,6 +66,7 @@
 // read-element-table for why.
 
 var written = 0;
+var alreadySo = 0;
 var stale = new List<string>();
 var refused = new List<string>();
 var findings = new List<string>();
@@ -176,7 +177,8 @@ Func<Parameter, bool> isYesNo = p =>
 // `ParameterType` is gone from 2023 and `SpecTypeId.Reference` begins at
 // 2022. A parameter holding <By Category> and saying nothing more is matched
 // against all three kinds, and a name two of them share is refused.
-// Anything else it holds - a phase, a view - is refused by name.
+// Anything else it holds - a phase, a view template - is matched against its own
+// kind: see "THE NAME AS PROPERTIES SHOWS IT" below.
 //
 // No ElementId is built from a number: the id comes from the element found.
 var materialSpecProperty = (typeof(Document).Assembly.GetType(typeof(Document).Namespace + ".SpecTypeId+Reference")
@@ -188,27 +190,147 @@ var materialSpec = materialSpecProperty == null ? null : materialSpecProperty.Ge
 // this document, read once, the first time a name is asked for.
 List<Tuple<string, ElementId, string, ElementId>> namedElements = null;
 
+// ===========================================================================
+// THE NAME AS PROPERTIES SHOWS IT, AND EVERY OTHER KIND (row 5b-2952).
+// ===========================================================================
+//
+// Properties shows "120/208 Wye" for a panel's Distribution System, and only
+// "Distribution System: 120/208 Wye" was taken. So the full name is looked for
+// first, as before, and then the bare one - among the elements this parameter
+// may hold and nowhere else. One is taken and said in `takenByName`; several
+// are refused, each named in full.
+//
+// WHAT IT MAY HOLD is read off what it holds now: elements of the same class,
+// and of the same category where it has one. When it holds nothing, the
+// built-in parameter says which class - the list below. Classes and parameters
+// are named as text because a release may lack one: Revit 2020 has no circuit
+// naming scheme, and Revit 2027 no longer has two of the hook parameters.
+//
+// "None" and a blank empty a reference, where Revit lets it be empty. An
+// element that is really called None is looked for first.
+var takenByName = new List<string>();
+var holdsByParameter = new Dictionary<BuiltInParameter, Tuple<string, string>>();
+foreach (var kindLine in new[]
+{
+    "phase|Phase|PHASE_CREATED,PHASE_DEMOLISHED,VIEW_PHASE,ROOM_PHASE",
+    "phase filter|PhaseFilter|VIEW_PHASE_FILTER",
+    "scope box|OST_VolumeOfInterest|VIEWER_VOLUME_OF_INTEREST_CROP,DATUM_VOLUME_OF_INTEREST",
+    "guide grid|OST_GuideGrid|SHEET_GUIDE_GRID",
+    "view template|View|VIEW_TEMPLATE,VIEW_TEMPLATE_FOR_SCHEDULE",
+    "analysis display style|Analysis.AnalysisDisplayStyle|VIEW_ANALYSIS_DISPLAY_STYLE",
+    "distribution system|Electrical.DistributionSysType|RBS_FAMILY_CONTENT_DISTRIBUTION_SYSTEM,RBS_FAMILY_CONTENT_SECONDARY_DISTRIBSYS",
+    "circuit naming scheme|Electrical.CircuitNamingScheme|RBS_ELEC_CIRCUIT_NAMING",
+    "wire type|Electrical.WireType|RBS_ELEC_CIRCUIT_WIRE_TYPE_PARAM",
+    "pipe segment|Plumbing.PipeSegment|RBS_PIPE_SEGMENT_PARAM",
+    "rebar cover|Structure.RebarCoverType|CLEAR_COVER,CLEAR_COVER_TOP,CLEAR_COVER_BOTTOM,CLEAR_COVER_OTHER,CLEAR_COVER_INTERIOR,CLEAR_COVER_EXTERIOR",
+    "rebar hook|Structure.RebarHookType|REBAR_ELEM_HOOK_START_TYPE,REBAR_ELEM_HOOK_END_TYPE,REBAR_SHAPE_HOOK_START_TYPE,REBAR_SHAPE_HOOK_END_TYPE",
+    "image|ImageType|ALL_MODEL_IMAGE,ALL_MODEL_TYPE_IMAGE,REBAR_SHAPE_IMAGE",
+    "space type|Analysis.HVACLoadSpaceType|ROOM_SPACE_TYPE_PARAM",
+    "construction type|Mechanical.MEPBuildingConstruction|ROOM_CONSTRUCTION_SET_PARAM",
+})
+{
+    var kindParts = kindLine.Split('|');
+    foreach (var parameterWord in kindParts[2].Split(','))
+    {
+        BuiltInParameter itsParameter;
+        if (Enum.TryParse(parameterWord, out itsParameter))
+            holdsByParameter[itsParameter] = Tuple.Create(kindParts[0], kindParts[1]);
+    }
+}
+
+// Every element of one class or one category: its name in full, its bare name
+// and its id. Read once for each kind asked for.
+var choicesRead = new Dictionary<string, List<Tuple<string, string, ElementId>>>();
+Func<System.Type, ElementId, bool, List<Tuple<string, string, ElementId>>> choicesOf = (ofClass, ofCategory, templates) =>
+{
+    var choiceKey = ofClass.FullName + "|" + ofCategory + "|" + templates;
+    List<Tuple<string, string, ElementId>> choices;
+    if (choicesRead.TryGetValue(choiceKey, out choices)) return choices;
+    choices = new List<Tuple<string, string, ElementId>>();
+    var everything = new FilteredElementCollector(doc).WherePasses(new LogicalOrFilter(
+        new ElementIsElementTypeFilter(true), new ElementIsElementTypeFilter(false)));
+    if (ofCategory != null) everything = everything.OfCategoryId(ofCategory);
+    foreach (var e in everything)
+    {
+        if (e.GetType() != ofClass && (ofClass == typeof(Element) || !ofClass.IsInstanceOfType(e))) continue;
+        var asView = e as View;
+        if (asView != null && asView.IsTemplate != templates) continue;
+        var bareName = "";
+        try { bareName = e.Name ?? ""; } catch (Exception) { }
+        if (bareName.Length == 0) continue;
+        var asType = e as ElementType;
+        choices.Add(Tuple.Create(asType != null && !string.IsNullOrEmpty(asType.FamilyName)
+            ? asType.FamilyName + ": " + bareName : bareName, bareName, e.Id));
+    }
+    choicesRead[choiceKey] = choices;
+    return choices;
+};
+
+// The names a refusal shows: those that share a word with the one given, or -
+// where the kind is known and none does - the first of all there are.
+Func<IEnumerable<string>, string, bool, string> namesNear = (names, given, listAll) =>
+{
+    var all = names.Distinct().OrderBy(n => n, StringComparer.OrdinalIgnoreCase).ToList();
+    var low = given.ToLowerInvariant();
+    var givenWords = low.Split(' ', ':', '-', '_', ',').Where(w => w.Length > 2).ToArray();
+    var near = all.Where(n => n.ToLowerInvariant().Contains(low)
+        || givenWords.Any(w => n.ToLowerInvariant().Contains(w))).ToList();
+    if (near.Count == 0 && !listAll) return "";
+    if (near.Count == 0 && all.Count == 0) return ". This model has none";
+    var toShow = near.Count > 0 ? near : all;
+    return (near.Count > 0 ? ". Near it: " : ". There are: ")
+        + string.Join(", ", toShow.Take(8).Select(n => "'" + n + "'").ToArray())
+        + (toShow.Count > 8 ? " and " + (toShow.Count - 8) + " more" : "");
+};
+var emptyWords = new[] { "", "none", "<none>", "(none)", "<by category>" };
+
 // The id a name resolves to, or null and the reason in words.
 Func<Parameter, string, Tuple<ElementId, string>> referenceByName = (p, text) =>
 {
     var said = (text ?? "").Trim();
     var kind = "any";
     ElementId categoryId = null;
+    Tuple<string, string> itsKind = null;
+    System.Type itsClass = null;
+    var asTemplate = false;
     try
     {
         var heldId = p.AsElementId();
         var held = heldId == null || heldId == ElementId.InvalidElementId ? null : doc.GetElement(heldId);
+        var itsDefinition = p.Definition as InternalDefinition;
+        if (itsDefinition != null) holdsByParameter.TryGetValue(itsDefinition.BuiltInParameter, out itsKind);
         if (held is Material) kind = "material";
         else if (held is Level) kind = "level";
         else if (held is ElementType)
         {
             kind = "type";
+            itsClass = held.GetType();
             if (held.Category != null) categoryId = held.Category.Id;
         }
         else if (held != null)
         {
-            return Tuple.Create((ElementId)null, "it holds a " + held.GetType().Name + " ('" + held.Name
-                + "'), and only a material, a level or a family type can be named");
+            // Its own kind, by class and category. A view template is any view
+            // that is a template: Revit refuses one of the wrong kind itself.
+            kind = "listed";
+            asTemplate = held is View && ((View)held).IsTemplate;
+            itsClass = asTemplate ? typeof(View) : held.GetType();
+            if (!asTemplate && held.Category != null) categoryId = held.Category.Id;
+            if (itsKind == null) itsKind = Tuple.Create(asTemplate ? "view template" : held.GetType().Name, "");
+        }
+        else if (itsKind != null && (itsKind.Item2.StartsWith("OST_")
+                 || typeof(Document).Assembly.GetType(typeof(Document).Namespace + "." + itsKind.Item2) != null))
+        {
+            kind = "listed";
+            asTemplate = itsKind.Item1 == "view template";
+            BuiltInCategory itsCategory;
+            if (Enum.TryParse(itsKind.Item2, out itsCategory))
+            {
+                itsClass = typeof(Element);
+                var itsOwn = Category.GetCategory(doc, itsCategory);
+                if (itsOwn != null) categoryId = itsOwn.Id;
+                else kind = "any";
+            }
+            else itsClass = typeof(Document).Assembly.GetType(typeof(Document).Namespace + "." + itsKind.Item2);
         }
         else if (p.Definition != null)
         {
@@ -241,9 +363,23 @@ Func<Parameter, string, Tuple<ElementId, string>> referenceByName = (p, text) =>
     }
 
     var what = kind == "material" ? "material" : kind == "level" ? "level"
-        : kind == "type" ? "family type" + (categoryId == null ? "" : " of that category")
+        : kind == "type" ? itsKind != null ? itsKind.Item1 : "family type" + (categoryId == null ? "" : " of that category")
+        : kind == "listed" ? itsKind.Item1
         : "material, level or family type";
-    if (said.Length == 0) return Tuple.Create((ElementId)null, "a blank names no " + what);
+    var toEmpty = Array.IndexOf(emptyWords, said.ToLowerInvariant()) >= 0
+        && (!said.StartsWith("<By", StringComparison.OrdinalIgnoreCase) || kind == "material" || kind == "any");
+    // A value left out by mistake must not empty what the parameter holds.
+    if (said.Length == 0)
+        return Tuple.Create((ElementId)null, "no value was given, and a blank does not empty it. Type None to empty it");
+
+    // Row 5b-2952: the elements this parameter may hold, by full name, then bare.
+    var mayHold = kind == "listed" || (kind == "type" && itsClass != null) ? choicesOf(itsClass, categoryId, asTemplate)
+        : kind == "type" ? choicesOf(typeof(ElementType), null, false) : null;
+    if (kind == "listed")
+    {
+        var full = mayHold.Where(c => c.Item1 == said).ToList();
+        if (full.Count == 1) return Tuple.Create(full[0].Item3, (string)null);
+    }
 
     if (namedElements == null)
     {
@@ -267,9 +403,25 @@ Func<Parameter, string, Tuple<ElementId, string>> referenceByName = (p, text) =>
     if (hits.Count == 1) return Tuple.Create(hits[0].Item4, (string)null);
     if (hits.Count == 0)
     {
+        // The bare name, only among what this parameter may hold.
+        var bareHits = mayHold == null ? new List<Tuple<string, string, ElementId>>()
+            : mayHold.Where(c => c.Item2 == said).ToList();
+        if (bareHits.Count == 1)
+        {
+            var took = "'" + said + "' was taken as " + what + " '" + bareHits[0].Item1 + "' (id " + bareHits[0].Item3 + ")";
+            if (bareHits[0].Item1 != said && !takenByName.Contains(took)) takenByName.Add(took);
+            return Tuple.Create(bareHits[0].Item3, (string)null);
+        }
+        if (bareHits.Count > 1)
+            return Tuple.Create((ElementId)null, bareHits.Count + " are called '" + said + "' - name the one meant: "
+                + string.Join(", ", bareHits.Take(8).Select(c => "'" + c.Item1 + "' (id " + c.Item3 + ")").ToArray())
+                + (bareHits.Count > 8 ? " and " + (bareHits.Count - 8) + " more" : ""));
+        if (toEmpty) return Tuple.Create(ElementId.InvalidElementId, (string)null);
         return Tuple.Create((ElementId)null, "no " + what + " in this model is called '" + said + "'"
-            + (kind == "type" || kind == "any" ? " - a family type is named 'Family: Type', as Properties shows it" : "")
-            + ". Names are matched exactly");
+            + (kind == "any" ? " - a family type is named 'Family: Type'" : "")
+            + ". Names are matched exactly"
+            + (mayHold != null ? namesNear(mayHold.Select(c => c.Item1), said, true)
+                : namesNear(namedElements.Where(n => kind == "any" || n.Item1 == kind).Select(n => n.Item3), said, kind != "any")));
     }
     return Tuple.Create((ElementId)null, hits.Count + " elements in this model are called '" + said + "' ("
         + string.Join(", ", hits.Take(3).Select(n => n.Item1 + " " + n.Item4).ToArray())
@@ -328,9 +480,23 @@ Func<Parameter, string, string, string> yesNoAsks = (p, name, value) =>
 // refusal for two writable parameters names each one in the form that
 // reaches it (`namedAs`). A name found as it is spelt is still found that way
 // first.
+//
+// ONE NAME IN PROPERTIES IS ONE PARAMETER (version 15, row 5b-2962). Asked for
+// "Middle Elevation" of a duct, Revit hands back the very same parameter twice;
+// for a door's "Level" it adds one Properties does not show. Each is taken once,
+// by its id, and where there are several the ones Properties shows are the ones
+// meant. Two that are both shown are still two (D-54 s3).
+Func<Element, string, IList<Parameter>> calledAs = (element, name) =>
+{
+    var all = element.GetParameters(name).GroupBy(p => p.Id).Select(hit => hit.First()).ToList();
+    if (all.Count < 2) return all;
+    var shown = element.GetOrderedParameters().Where(p => p.Definition != null && p.Definition.Name == name)
+        .GroupBy(p => p.Id).Select(hit => hit.First()).ToList();
+    return shown.Count > 0 ? shown : all;
+};
 Func<Element, string, IList<Parameter>> parametersCalled = (element, parameterName) =>
 {
-    var found = element.GetParameters(parameterName);
+    var found = calledAs(element, parameterName);
     if (found.Count > 0) return found;
     var text = (parameterName ?? "").Trim();
     var open = text.LastIndexOf('{');
@@ -369,7 +535,7 @@ Func<Element, string, IList<Parameter>> parametersCalled = (element, parameterNa
 Func<Element, string, string> namedAs = (element, name) =>
 {
     var ways = new List<string>();
-    foreach (var one in element.GetParameters(name))
+    foreach (var one in calledAs(element, name))
     {
         if (one.IsReadOnly) continue;
         var definition = one.Definition as InternalDefinition;
@@ -1402,7 +1568,7 @@ if (csvMode)
                             + "WRITE_ELEMENT_PARAMETERS clear=true is Revit's own clear");
                         continue;
                     }
-                    cellsCleared++;
+                    if (p == null || !string.IsNullOrEmpty(p.AsString())) cellsCleared++;
                     cell = "";
                 }
                 var was = p == null ? "" : (readValue(p) ?? "");
@@ -1647,6 +1813,9 @@ else
     var askedIds = new List<ElementId>();
     // Version 14: the number a list's word stands for, the same way.
     var askedNumbers = new List<int?>();
+    // Version 15 (row 5b-2963): what each cell held, by plan row, so one that
+    // held the value already is not counted as written.
+    var heldBefore = plan.Select(step => storedValue(theOne(step.Item1, step.Item2)) ?? "").ToList();
     // VERSION 11 (row 5b-2017): A VALUE REVIT TURNS DOWN AFTER THE CHECK PASSED
     // IS A STALE ROW, NOT AN EXCEPTION. Every row is written in ONE
     // sub-transaction; one turned down - or one Revit throws on - rolls that
@@ -1768,6 +1937,7 @@ else
             valuesRejected++;
             findings.Add(step.Item1.Id + ": " + step.Item2 + " reads back '" + now + "', not '" + step.Item3 + "'");
         }
+        else if ((nowRaw ?? "") == heldBefore[at]) alreadySo++;
         else written++;
         // Version 13: what an id given alone turned out to name.
         Tuple<string, string, string> before = null;
@@ -1787,6 +1957,7 @@ else
 resultJson = "{" + esc("format") + ": 1, "
            + esc("applied") + ": " + (applied ? "true" : "false") + ", "
            + esc("written") + ": " + written + ", "
+           + esc("alreadySo") + ": " + alreadySo + ", "
            + esc("stale") + ": [" + string.Join(", ", staleJson.ToArray()) + "], "
            + esc("readBack") + ": [" + string.Join(", ", readBack.ToArray()) + "]}";
 
@@ -2197,6 +2368,11 @@ if (keyed)
     var idAsked = new Dictionary<string, ElementId>(StringComparer.Ordinal);
     // Version 14: the number a list's word stands for, the same way.
     var numberAsked = new Dictionary<string, int>(StringComparer.Ordinal);
+    // Version 15 (row 5b-2963): what each value was, by element and name.
+    var heldFirst = new Dictionary<string, string>(StringComparer.Ordinal);
+    foreach (var row in keyedPlan)
+        foreach (var pair in row.Item3)
+            heldFirst[row.Item2.Id + "|" + pair.Item1] = storedValue(theOne(row.Item2, pair.Item1)) ?? "";
     // VERSION 8: a ROW is one sub-transaction - one element for a key, every
     // element a pattern names for a pattern - so a pattern row is kept whole or
     // taken back whole.
@@ -2308,6 +2484,7 @@ if (keyed)
     foreach (var row in done)
     {
         var rowDiffers = false;
+        var rowMoved = false;
         foreach (var pair in row.Item3)
         {
             var again = theOne(row.Item2, pair.Item1);
@@ -2320,6 +2497,7 @@ if (keyed)
                          + esc("value") + ": " + esc(now) + ", "
                          + esc("raw") + ": " + esc(nowRaw)
                          + (faceKeeper == null ? "" : faceKeeper.Json(row.Item2)) + "}");
+            if ((nowRaw ?? "") != heldFirst[row.Item2.Id + "|" + pair.Item1]) rowMoved = true;
             var differs = false;
             ElementId idWanted;
             int numberWanted;
@@ -2345,15 +2523,16 @@ if (keyed)
             }
         }
         if (rowDiffers) { storedOther.Add(described(row.Item2)); continue; }
-        written++;
         asAsked.Add(row);
+        if (!rowMoved) { alreadySo++; continue; }
+        written++;
     }
     foreach (var keyRows in done.Where(r => patternKeys.Contains(r.Item1)).GroupBy(r => r.Item1))
     {
         var rowGroup = asAsked.Where(r => r.Item1 == keyRows.Key).ToList();
         findings.Add("'" + keyRows.Key + "' named " + keyRows.Count() + " " + (wantTypes ? "type(s)" : "element(s)")
                      + " in " + where + ", and " + (rowGroup.Count == keyRows.Count() ? "all " : "ONLY ")
-                     + rowGroup.Count + " were written" + (rowGroup.Count == keyRows.Count() ? "" : " as asked") + ": "
+                     + rowGroup.Count + (alreadySo > 0 ? " hold what was asked" : " were written" + (rowGroup.Count == keyRows.Count() ? "" : " as asked")) + ": "
                      + string.Join(", ", rowGroup.Take(10).Select(r => described(r.Item2)).ToArray())
                      + (rowGroup.Count > 10 ? " and " + (rowGroup.Count - 10) + " more" : "") + ".");
     }
@@ -2377,6 +2556,7 @@ if (keyed)
     resultJson = "{" + esc("format") + ": 2, "
                + esc("applied") + ": " + (applied ? "true" : "false") + ", "
                + esc("written") + ": " + written + ", "
+               + esc("alreadySo") + ": " + alreadySo + ", "
                + esc("storedOther") + ": " + storedOther.Count + ", "
                + esc("key") + ": " + esc(keyName) + ", "
                + esc("types") + ": " + (wantTypes ? "true" : "false") + ", "
@@ -2388,6 +2568,9 @@ if (keyed)
                + esc("refused") + ": [" + string.Join(", ", refusedJson.ToArray()) + "], "
                + esc("readBack") + ": [" + string.Join(", ", keyedReadBack.ToArray()) + "]}";
 }
+
+// Version 15 (row 5b-2952): which element a bare name was taken as.
+if (written > 0) findings.AddRange(takenByName);
 
 // ------------------------------------------------------------ keep a face
 // Version 3: what keepFace asked and how it went, on the answer itself.
@@ -2409,6 +2592,19 @@ if (faceKeeper != null)
 // shown whole where a list is cut to three items.
 if (stale.Count > 0) cellsCleared = 0;
 rowFindings = string.Join(" | ", stale.Concat(refused).ToArray());
+
+// VERSION 15 (row 5b-2963): A FILE OR A TABLE TURNED DOWN WHOLE IS A NO. Only
+// `stale` said so, and the reply read NOTHING CHANGED. One sentence in `refused`
+// counts them and names the first few; the lists above stay as they were.
+if (stale.Count > 0)
+    refused.Add("Nothing was written: " + stale.Count + " row(s) or cell(s) were turned down, and it is all or nothing - "
+        + string.Join("; ", stale.Take(3).ToArray()) + (stale.Count > 3 ? "; and " + (stale.Count - 3) + " more" : ""));
+else if (written == 0 && refused.Count == 0 && findings.Count > 0
+         && findings[0].StartsWith("Nothing was written. ", StringComparison.Ordinal))
+    refused.Add(findings[0]);
+if (alreadySo > 0)
+    findings.Insert(0, alreadySo + (keyed ? " row(s)" : " value(s)") + " already held what was asked, so nothing changed there; "
+        + written + " changed.");
 
 // VERSION 13: for ids given alone, what each one named and held before - the
 // line to read, so an id that named the wrong element is seen at once.

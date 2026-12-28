@@ -1,5 +1,6 @@
 // NOT STANDALONE. Assumes `elements` and `minimumSlopePercent` are in scope;
-// leaves `slopePercent`, `belowMinimum`, `vertical` and `noGeometry` behind.
+// leaves `slopePercent`, `belowMinimum`, `measured`, `vertical`, `noGeometry`
+// and `findings` behind.
 //
 // READ ONLY. Opens no transaction and needs none.
 //
@@ -38,16 +39,43 @@
 // is there enough fall here at all. Whether it falls the RIGHT WAY needs to
 // know which end is downstream, and that is TRACE_CONNECTIVITY's job, not
 // this one. Answering it here would mean inventing a flow direction.
+//
+// VERSION 2 (row 5b-2954). A DIFFERENCE THAT MEANS NOTHING ON SITE IS NOT
+// JUDGED: a run set to 1 in 100 reads 0.999999999999998 %, and version 1 listed
+// it as flatter than 1 %. 0.005 % is half a millimetre in ten metres. The
+// minimum may be left out - it comes in below 0 - and then every run is
+// measured and none is judged. `findings` says what was measured: each slope,
+// the end each run falls to, and what was left out.
 
 var slopePercent = new Dictionary<ElementId, double>();
 var belowMinimum = new List<ElementId>();
+var measured = new List<ElementId>();
 var vertical = new List<ElementId>();
 var noGeometry = new List<ElementId>();
+var findings = new List<string>();
 
 // Below this much horizontal run the element is a riser rather than a sloped
-// pipe. 1/16 of a foot is about 1.6 mm - far below any real horizontal run,
-// and far above the floating-point noise on two subtracted coordinates.
+// pipe. 1/16 of a foot is about 19 mm - below any real horizontal run, and far
+// above the floating-point noise on two subtracted coordinates.
 const double MinimumHorizontalRunFeet = 0.0625;
+
+// Slopes nearer than this to the minimum are at the minimum.
+const double SameSlopePercent = 0.005;
+
+// How many runs `findings` describes one by one.
+const int RunsDescribed = 30;
+
+var judged = minimumSlopePercent >= 0;
+var invariant = System.Globalization.CultureInfo.InvariantCulture;
+var lines = new List<string>();
+
+Func<XYZ, string> placeOf = p => string.Format(invariant, "({0:0}, {1:0}, {2:0}) mm",
+    p.X * 304.8, p.Y * 304.8, p.Z * 304.8);
+
+// A few ids in a line, and how many more.
+Func<List<ElementId>, string> someOf = ids =>
+    string.Join(", ", ids.Take(20).Select(id => id.ToString()).ToArray())
+    + (ids.Count > 20 ? " and " + (ids.Count - 20) + " more" : "");
 
 foreach (var element in elements)
 {
@@ -83,5 +111,36 @@ foreach (var element in elements)
     // other end reports the opposite sign, and a signed test would fail it for
     // the way somebody dragged the mouse. A flat pipe fails this whichever way
     // it was drawn, which is the defect that matters and the one this can see.
-    if (Math.Abs(percent) < minimumSlopePercent) belowMinimum.Add(element.Id);
+    var size = Math.Abs(percent);
+    var tooFlat = judged && size < minimumSlopePercent - SameSlopePercent;
+    if (tooFlat) belowMinimum.Add(element.Id);
+    if (!judged) measured.Add(element.Id);
+
+    // Said one by one: the runs that are too flat, or, with nothing to judge
+    // by, every run.
+    if (tooFlat || !judged)
+        lines.Add(string.Format(invariant, "{0} {1}: {2}",
+            element.Category == null ? "Run" : element.Category.Name, element.Id,
+            size < SameSlopePercent
+                ? "level, no fall"
+                : string.Format(invariant, "{0:0.###} % (1 in {1:0.#}), falls to the end at {2}",
+                    size, 100.0 / size, placeOf(rise > 0 ? start : end))));
 }
+
+if (slopePercent.Count > 0)
+    findings.Add(judged
+        ? string.Format(invariant, "{0} run(s) measured, {1} of them flatter than {2:0.###} %",
+            slopePercent.Count, belowMinimum.Count, minimumSlopePercent)
+        : string.Format(invariant, "{0} run(s) measured. No minimum was given, so none is judged too flat",
+            slopePercent.Count));
+findings.AddRange(lines.Take(RunsDescribed));
+if (lines.Count > RunsDescribed)
+    findings.Add(string.Format("... and {0} more run(s), each in `slopePercent`", lines.Count - RunsDescribed));
+if (vertical.Count > 0)
+    findings.Add(string.Format("{0} riser(s) left out - a vertical run has no slope: {1}",
+        vertical.Count, someOf(vertical)));
+if (noGeometry.Count > 0)
+    findings.Add(string.Format("{0} element(s) left out - no centre line to measure along: {1}",
+        noGeometry.Count, someOf(noGeometry)));
+if (lines.Count > 0)
+    findings.Add("Which end is downstream is not known here, so whether a run falls the right way is not judged");

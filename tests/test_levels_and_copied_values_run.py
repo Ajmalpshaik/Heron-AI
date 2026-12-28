@@ -378,7 +378,8 @@ namespace HeronEveryday
             var run = doc.Add(new Element
             {
                 Location = new LocationCurve { Curve = new Curve {
-                    From = new XYZ(0, 0, up ? 0 : 3000 / 304.8), To = new XYZ(up ? 0 : 6000 / 304.8, 0, 3000 / 304.8) } },
+                    From = new XYZ(0, 0, up ? 0 : 3000 / 304.8), To = one.GetProperty("slope").GetBoolean() ? new XYZ(4800 / 304.8, 0, 6600 / 304.8)
+                        : new XYZ(up ? 0 : 6000 / 304.8, 0, 3000 / 304.8) } },
             }, 31);
             // The run's own level, none, or one under it - and never one at 0.
             var level = one.GetProperty("level").GetString();
@@ -421,8 +422,9 @@ def levels(heights, names):
     return {"card": "levels", "heights": heights, "names": names}
 
 
-def along(family, riser=False, level="none"):
-    return {"card": "along", "family": family, "riser": riser, "level": level}
+def along(family, riser=False, level="none", slope=False):
+    """Level at 3000 mm, 6000 long; or a riser; or 6000 long and 3600 up on its way."""
+    return {"card": "along", "family": family, "riser": riser, "level": level, "slope": slope}
 
 
 def copy(source, target):
@@ -437,7 +439,8 @@ CASES = [levels([10800, 14400], ["Heron A"]), levels([3600, 14400], ["Heron A", 
          along("desk"), along("diffuser"), along("lifted"), along("column"), along("desk", True), along("lifted", True),
          along("diffuser", level="own"), along("lifted", level="below"), along("column", level="own"),
          along("beside", level="own"), along("stuck", level="own"), along("refusing", level="own"),
-         along("lifted", True, "own"), along("desk", level="own")]
+         along("lifted", True, "own"), along("desk", level="own"),
+         along("diffuser", level="own", slope=True), along("diffuser", level="below", slope=True), along("lifted", level="own", slope=True)]
 
 
 def run(tfm, work):
@@ -494,7 +497,7 @@ def main():
     one_name, own_reasons, metres, no_name, spare, \
         kinds, by_type, mark, locked, empty, on_type, snapped, missing, good, \
         desk, diffuser, lifted, column, desk_up, lifted_up, \
-        own, below, rises, beside, stuck, refusing, up_own, floor = said
+        own, below, rises, beside, stuck, refusing, up_own, floor, slope_own, slope_below, slope_lifted = said
     print("\n1. Levels")
     check(one_name.get("created") == 2 and '"Heron A" at 10800 mm' in told(one_name)
           and "14400 mm with NO NAME GIVEN" in told(one_name), "two heights and one name: the one nobody named is said")
@@ -562,6 +565,12 @@ def main():
           "one that stands on the floor whatever it is asked is on its own level's floor, not at 0, and told")
     check("By level: 5 on L1" in told(own) and "By level: 5 on NO LEVEL" in told(stuck), "and the summary counts them by level")
     check(not desk_up.get("onLevel"), "nothing placed, no level told")
+    climbs, steps = [3000, 3900, 4800, 5700, 6600], [0, 1200, 2400, 3600, 4800]
+    check(slope_own.get("heights") == climbs and slope_own.get("along") == steps and slope_own.get("levels") == ["L1"] * 5
+          and each(slope_own, "L1 - the run's own level"), "a sloped run: each on the run's level, and at its own height on the slope")
+    check(slope_below.get("heights") == climbs and slope_below.get("levels") == ["Low"] + ["L1"] * 4,
+          "a sloped run with no level: each on the nearest under IT")
+    check(slope_lifted.get("heights") == climbs and slope_lifted.get("levels") == ["L1"] * 5, "one whose height is written, up the slope")
     print()
     print("%d FAILED" % len(RUNNER.FAILURES) if RUNNER.FAILURES else "All passed.")
     return 1 if RUNNER.FAILURES else 0

@@ -474,7 +474,7 @@ Other ways to ask: *"set the global to 3000"* · *"set the global parameter valu
 
 ### Set parameter values by ID
 
-**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 11's and is kept as the record. Version 12 fills applied and readBack for keyed rows, counts a keyed row after reading it back, and names the tool that takes a type's name or a list value, so its C# moved. It is DRAFT until those are seen in Revit - issues #2161, #2192 and #2121 (D-30). Version 13 adds a row of three parts, id|parameter|new (row 5b-2247), and version 14 sets a list value by its word (issue #2192). Both were seen in Revit 2024 on 2026-12-27, in part (Group UI), and neither is proven.
+**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 11's and is kept as the record. Version 12 fills applied and readBack for keyed rows, counts a keyed row after reading it back, and names the tool that takes a type's name or a list value, so its C# moved. It is DRAFT until those are seen in Revit - issues #2161, #2192 and #2121 (D-30). Version 13 adds a row of three parts, id|parameter|new (row 5b-2247), and version 14 sets a list value by its word (issue #2192). Both were seen in Revit 2024 on 2026-12-27, in part (Group UI), and neither is proven. Version 15 takes a reference by its bare name (row 5b-2952), owed Group VS.
 
 **What it does:** a different value for each named element, only if nothing moved since it was read.
 
@@ -561,7 +561,7 @@ Other ways to ask: *"set up the same parameters as the other project"* · *"tran
 
 ### Write element parameters
 
-**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: version 9's proof below (2026-12-09, Revit 2024, QY Rig 1209) wrote text on a wall; this card names a text write on title blocks as its positive - the case row 5b-2186 was found on. It no longer matches the code: version 10 (row 5b-2314, colours) changed the C#. Version 10 is owed NEEDS-CHECKING Group TP (TP4-TP6, a colour) and SA11 (5 title blocks, a text parameter, "60") before it is signed and promoted.
+**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: version 9's proof below (2026-12-09, Revit 2024, QY Rig 1209) wrote text on a wall; this card names a text write on title blocks as its positive - the case row 5b-2186 was found on. It no longer matches the code: version 10 (row 5b-2314, colours) changed the C#. Version 10 is owed NEEDS-CHECKING Group TP (TP4-TP6, a colour) and SA11 (5 title blocks, a text parameter, "60") before it is signed and promoted. Version 13 (row 5b-2952, a reference by its bare name) is owed Group VS as well.
 
 **What it does:** write one parameter value onto these elements.
 

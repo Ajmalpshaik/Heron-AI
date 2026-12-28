@@ -528,7 +528,7 @@ purpose: |
        a plane another step made is named when it is made.
   6. Establish centre, left, right, front, back, top and bottom references
      where applicable.
-     -> SET_FAMILY_PLANE_REFERENCE (PROVEN), and CREATE_LINE_STYLE (PROVEN)
+     -> SET_FAMILY_PLANE_REFERENCE (PROVEN), and CREATE_LINE_STYLE (DRAFT)
         for the gray subcategory below.
      * THE OUTLINE PLANES ARE MADE IN EVERY FAMILY, a fixed-size one too
        (the owner's rule, 2026-11-29): Left, Right, Front, Back, Top and
@@ -888,7 +888,7 @@ purpose: |
   2. Configure suitable line weights.
   3. Configure line colours.
   4. Configure line patterns where required.
-     -> CREATE_LINE_STYLE (PROVEN), familyCategory true, for a subcategory's
+     -> CREATE_LINE_STYLE (DRAFT), familyCategory true, for a subcategory's
         colour, line weight and pattern, as Object Styles sets them
         (updateExisting true once the subcategory exists);
         CREATE_LINE_PATTERN (PROVEN) for a new pattern. The family's own
@@ -904,7 +904,7 @@ purpose: |
      -> SET_FAMILY_FORM_SUBCATEGORY (DRAFT), making the subcategory if it
         is new - the insulation on its own subcategory, for example.
   4. Apply suitable line graphics.
-     -> CREATE_LINE_STYLE (PROVEN), familyCategory true.
+     -> CREATE_LINE_STYLE (DRAFT), familyCategory true.
   5. Check visibility and graphic overrides in the family and project.
      -> revit_view_image in the family (Stage 10 E); in a project, Stage 12.
   Do not create unnecessary subcategories.

@@ -1,6 +1,7 @@
-// NOT STANDALONE. Assumes `doc`, `elements`, `slopeRatio`, `anchorEnd`,
-// `fallAwayFromAnchor` and `maxEndMoveMm` are in scope; leaves `sloped`,
-// `findings`, `risers`, `bothEndsConnected`, `inGroup` and `refused` behind.
+// NOT STANDALONE. Assumes `doc`, `elements`, `slopeRatio`, `slope`,
+// `anchorEnd`, `fallAwayFromAnchor` and `maxEndMoveMm` are in scope; leaves
+// `sloped`, `findings`, `risers`, `bothEndsConnected`, `inGroup` and `refused`
+// behind.
 //
 // ASSUMES AN OPEN TRANSACTION (Golden Rule 16).
 //
@@ -78,10 +79,49 @@ else if (anchor != "start" && anchor != "end" && anchor != "low" && anchor != "h
         + "NOTHING WAS SLOPED", anchorEnd));
     asked = false;
 }
-if (!(slopeRatio > 0) || double.IsInfinity(slopeRatio))
+// VERSION 3 (row 5b-2955): the fall as a drawing writes it - "1%", "1:100",
+// "1 in 100" or "100" - in `slope`, beside the number `slopeRatio` has always
+// taken. `ratio` is the X in 1 in X, whichever of the two gave it.
+var ratio = slopeRatio;
+var plain = System.Globalization.CultureInfo.InvariantCulture;
+var slopeText = (slope ?? "").Trim();
+if (slopeText.Length > 0)
+{
+    var number = System.Globalization.NumberStyles.Float;
+    var percent = slopeText.EndsWith("%");
+    var sides = percent ? new[] { slopeText.TrimEnd('%') }
+        : slopeText.ToLowerInvariant().Replace(" in ", ":").Replace("/", ":").Split(':');
+    double first = 1.0, last;
+    var read = double.TryParse(sides[sides.Length - 1].Trim(), number, plain, out last) && last > 0;
+    if (sides.Length == 2) read = double.TryParse(sides[0].Trim(), number, plain, out first) && first > 0 && read;
+    if (!read || sides.Length > 2)
+    {
+        refused.Add(string.Format("'{0}' is not a fall - write 1%, 1:100, 1 in 100 or 100. NOTHING WAS SLOPED", slope));
+        asked = false;
+    }
+    else
+    {
+        ratio = percent ? 100.0 / last : last / first;
+        if (slopeRatio > 0 && Math.Abs(slopeRatio - ratio) > ratio * 1e-6)
+        {
+            refused.Add(string.Format(plain, "Two different falls were given: '{0}', which is 1 in {1:0.###}, and 1 in {2:0.###}. "
+                + "Give one. NOTHING WAS SLOPED", slope, ratio, slopeRatio));
+            asked = false;
+        }
+    }
+}
+else if (!(slopeRatio > 0) || double.IsInfinity(slopeRatio))
 {
     refused.Add(string.Format("A fall of 1 in {0} cannot be set - the ratio is a number above 0, "
         + "100 for 1 in 100. NOTHING WAS SLOPED", slopeRatio));
+    asked = false;
+}
+// Below 1 is steeper than 45 degrees, and nobody asks a drain for that: 0.01
+// was typed for 1 %.
+if (asked && ratio < 1.0 - 1e-9)
+{
+    refused.Add(string.Format(plain, "'{0}': that reads as 1 in {1:0.####}; for {2:0.###} % type {3:0.###}. NOTHING WAS SLOPED",
+        slopeText.Length > 0 ? slopeText : slopeRatio.ToString(plain), ratio, ratio * 100.0, 1.0 / ratio));
     asked = false;
 }
 if (double.IsNaN(maxEndMoveMm))
@@ -175,7 +215,7 @@ foreach (var element in elements)
     }
 
     // The fall this run's own horizontal length asks for.
-    var drop = run / slopeRatio;
+    var drop = run / ratio;
     var targetZ = fallAwayFromAnchor ? fixedEnd.Z - drop : fixedEnd.Z + drop;
     var moved = Math.Abs(targetZ - movingEnd.Z);
 
@@ -249,5 +289,7 @@ foreach (var element in elements)
     }
 }
 
+if (slopeText.Length > 0 && sloped > 0)
+    findings.Insert(0, string.Format(plain, "'{0}' is a fall of 1 in {1:0.###}, which is {2:0.###} %", slopeText, ratio, 100.0 / ratio));
 if (endNotNamed && sloped > 0)
     findings.Insert(0, "No end to hold was named, so the lower end of each run was held");

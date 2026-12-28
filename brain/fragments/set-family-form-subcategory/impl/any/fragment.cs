@@ -156,9 +156,23 @@ else
     else if (backToCategory) wanted = parent;
     else
     {
-        foreach (Category sub in parent.SubCategories)
-            if (string.Equals(sub.Name, wantedName, StringComparison.OrdinalIgnoreCase)) { wanted = sub; break; }
-        if (wanted == null && !parent.CanAddSubcategory)
+        // VERSION 4 (row 5b-2993): the exact name wins; else capitals and a pair of
+        // < > are left aside, as Revit shows "<Hidden Lines>" without them.
+        Func<string, string> bare = text =>
+        {
+            var t = (text ?? "").Trim();
+            return t.Length > 2 && t[0] == '<' && t[t.Length - 1] == '>' ? t.Substring(1, t.Length - 2).Trim() : t;
+        };
+        var subs = parent.SubCategories.Cast<Category>().ToList();
+        var fits = subs.Where(c => c.Name == wantedName).ToList();
+        if (fits.Count == 0)
+            fits = subs.Where(c => string.Equals(bare(c.Name), bare(wantedName), StringComparison.OrdinalIgnoreCase)).ToList();
+        if (fits.Count == 1) wanted = fits[0];
+        else if (fits.Count > 1)
+            problems.Add("\"" + wantedName + "\" fits " + fits.Count + " subcategories of " + parent.Name + ": \""
+                + string.Join("\", \"", fits.Select(c => c.Name)) + "\". Give the one you mean exactly as it is "
+                + "written here.");
+        else if (!parent.CanAddSubcategory)
             problems.Add("The family's category, " + parent.Name + ", takes no subcategories, so \"" + wantedName
                 + "\" cannot be made in it.");
     }

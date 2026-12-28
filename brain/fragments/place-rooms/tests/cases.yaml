@@ -1,4 +1,8 @@
 positive:
+  # VERSION 9, added 2026-12-28 (row 5b-2974). NOT RUN IN REVIT - Group VT.
+  - given: placeKind rooms, a level and no phase, on a model with one phase only
+    expect: the rooms placed in it, and `phaseUsed` names it. Version 8 refused
+
   # VERSION 4 (row 5b-1118, issue #923). NOT RUN - Group RW, RW5.
   - given: placeKind rooms on a level where two areas have rooms and one enclosed area has none
     expect: >
@@ -139,6 +143,13 @@ negative:
     expect: refused - three names for two points - nothing placed. NOT RUN
   - given: placeKind room with no phase named, after this version
     expect: refused - the phase is still required for rooms and spaces
+  # VERSION 9 (2026-12-28, row 5b-2974). NOT RUN IN REVIT - Group VT.
+  - given: >
+      VERSION 9 - placeKind room, a level and no phase, on a model with "Existing" and
+      "New Construction", a plan of the second in front
+    expect: >
+      refused, nothing placed, the reply listing both names and saying the view
+      in front shows 'New Construction'. Version 8 said only "name the phase"
 
   # VERSION 4 (rows 5b-1113 and 5b-1118, issue #923, 2026-12-03). NOT RUN -
   # NEEDS-CHECKING Group RW, RW3 to RW5. Both rows were measured on Revit 2020

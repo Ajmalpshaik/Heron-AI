@@ -132,6 +132,10 @@ for _stream in (sys.stdout, sys.stderr):
 
 # (sentence, the capability that must answer it, why it is here)
 CHANGES = [
+    ("split this cable tray at 2 metres", "SPLIT_MEP_RUN",
+     "5b-2960: answered REPORT_DUCT_CONDUIT_SIZES"),
+    ("fit the crosses on the sprinkler main", "FIT_MEP_JOINTS",
+     "5b-2959: answered REPORT_SPRINKLER_LAYOUT_SPACES"),
     ("Set the airflow of all the diffusers to 200 L/s.", "SET_AIR_TERMINAL_FLOW",
      "5b-2600: answered FORCE_TAG_LEADER_LSHAPE, 2026-12-28"),
     ("show only the rows longer than 3 m in this schedule", "SET_SCHEDULE_FILTERS",
@@ -401,6 +405,11 @@ CHANGES = [
     # Right on main too, and lost to CREATE_VIEW_FILTER by a draft of its words.
     ("change the filter rule to width greater than 600", "SET_VIEW_FILTER_CATEGORIES",
      "5b-2921: a filter that is there is changed, not made"),
+    # 2026-12-28, rows 5b-3010 and 5b-3011: answered READ_ELEMENT_PHASE, a read.
+    ("these walls are demolished in new construction", "SET_ELEMENT_PHASE",
+     "5b-3010: answered READ_ELEMENT_PHASE"),
+    ("set the phase created of these to existing", "SET_ELEMENT_PHASE",
+     "5b-3011: answered READ_ELEMENT_PHASE"),
 ]
 
 _WORDS = "2026-12-26: a read on main b508d5c6, a write once the write beside it was reworded"
@@ -627,6 +636,13 @@ READS = [
     ("tell me which Revit made E:\\Share\\Struct.rvt", "READ_MODEL_FILE_INFO"),
     ("select all walls of type Curtain Wall", "SELECT_BY_PARAMETER_VALUE"),
     ("which sheets show these dampers", "FIND_VIEWS_SHOWING_ELEMENT"),
+    # 2026-12-28, rows 5b-3015 and 5b-3016, frozen in
+    # routing-sentences-2026-12-28-metres-phases-dampers.yaml: metres for each size is
+    # one tool's now, and a count stays the other's.
+    ("how many square metres of duct of each size", "MEASURE_RUN_QUANTITIES"),
+    ("how long is this pipe", "MEASURE_RUN_QUANTITIES"),
+    ("how many ducts of each size", "GROUP_AND_COUNT"),
+    ("what is the biggest duct size", "GROUP_AND_COUNT"),
 ]
 
 NO_TOOL = []

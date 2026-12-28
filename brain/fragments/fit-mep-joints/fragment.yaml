@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-SYS-030
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,9 +9,49 @@ semantic-identity: "put the fitting every joint in these runs calls for, all in 
 kind: action
 domain: revit.mep
 capability: FIT_MEP_JOINTS
-version: 5
+version: 6
 source: OFFICIAL
 risk: MODIFY
+
+# VERSION 6 (2026-12-28) - A TEE ON A MAIN THAT IS DRAWN ALREADY. Row 5b-2950.
+# On Revit 2024 a drainage pipe type with a tee and no takeoff in its Junctions
+# rules had every branch refused, and after SPLIT_MEP_RUN the halves were joined
+# straight to each other, so no tee was possible either. THE TAP IS STILL TRIED
+# FIRST on every main, and one Revit builds is kept: nothing that worked in
+# version 5 gives another result. Only where the main's type has no takeoff and
+# Revit has refused the tap is the main cut and the tee built, and where two
+# runs are joined straight to each other the two let go and the tee joins them.
+# The piece that holds the next point is found by where it is, never by its id.
+# Read back: three ends joined, both halves on the main's own line and fall,
+# their far ends where they were, every tap in the main's side still there.
+# Insulation, lining, Comments and tags are on both halves or said, and the
+# main's insulation and lining go on the new tee or cross too, type and
+# thickness: Revit leaves a fitting bare, which is a hole in insulation that was
+# whole. A reducer Revit puts on a branch takes the branch's own, or is said to
+# be bare. An error Revit posts only when the job is kept still takes everything
+# back. A main in a group is never cut (row 5b-2964): Revit 2024 would cut one
+# copy of the group and say nothing.
+#
+# ENDS THAT MEET ON A MAIN ARE BRANCHES OF IT (row 5b-2959). Two ducts drawn to
+# one point of a main from opposite sides were given a union OVER the main, two
+# rows of sprinkler arms four, and the reply said "all fitted": the ends were
+# paired with each other before anyone looked for the main under them. Now each
+# is tapped into that main; where its type has no takeoff the main is cut and
+# two in line make a CROSS. No cross in the type, or two that are not in line:
+# refused, said, never a union. And no elbow, union or transition is made inside
+# a run that does not end there: left open, and said in `summary`.
+#
+# CABLE TRAY AND CONDUIT (row 5b-2960) have no tap in Revit, so their branch
+# goes straight to the tee or the cross. Revit cuts neither: the main is
+# shortened to the point and a copy of it is the second half, which takes over
+# what the far end was joined to. A type "without Fittings" gets none, and it is
+# said.
+#
+# A GAP is named only when a person could have meant to close it (row 5b-2961):
+# under 500 mm, and never the two ends of one chain that is joined. Version 5
+# named the far ends of a run it had just fitted, metres apart. An end that
+# passes a run without meeting its middle line is told by that distance: a
+# branch 30 mm under its main was told of another end 3 metres off.
 
 # VERSION 5 (2026-12-20) - A BRANCH ON THE MAIN'S SIDE FACE IS TAPPED, MAIN
 # JOINED OR NOT. Row 5b-2304. On the owner's real model (Revit 2024) a round 200
@@ -71,9 +111,17 @@ purpose: >
   another run's axis, clear of both its ends, is joined with Revit's takeoff and
   the main is not cut - how a duct type whose routing preference is "Taps" wants
   its branches. The owner's correction, the same day: tap, not tee. Draw the
-  main as one straight run and start each branch on its centreline; draw the
-  main split at the branch points and three ends meet there, which is a tee.
-  Which tap family is built is the duct type's routing preference.
+  main as one straight run and start each branch on its centreline. Which tap
+  family is built is the duct type's routing preference.
+
+  **Where the main's type has a tee and no takeoff, it gets a TEE** (version 6).
+  Revit is asked for the tap first and refuses it; then the main is cut at the
+  branch and the tee joins both halves. A branch end where a main was split
+  before, its halves joined straight to each other, gets its tee too. Two
+  branches meeting on a main from opposite sides are a tap each, or one cross -
+  never joined to each other over the main. A cable tray or a conduit has no tap
+  in Revit, so its branch always gets the tee. A main in a group is never cut:
+  that would change one copy of the group alone, so it is refused by name.
 
   **Any other lone end is not a joint - unless the size changes at an outlet.**
   An end on a diffuser's neck, or on a unit's outlet of its own size, has
@@ -99,8 +147,8 @@ contract:
   needs:
     - name: doc
       type: Document
-    # The runs - ducts or pipes. Anything else handed in is counted in
-    # notMepCurve and ignored.
+    # The runs - ducts, pipes, cable trays or conduits. Anything else handed in
+    # is counted in notMepCurve and ignored.
     - name: elements
       type: IList<Element>
     # How close two ends must be to count as meeting. A rounding gap, not a
@@ -135,7 +183,7 @@ contract:
       role: result
       type: int
     - name: notMepCurve
-      # Handed in but not a duct or pipe, so there was nothing here to fit.
+      # Handed in but no duct, pipe, tray or conduit, so nothing here to fit.
       # A count of what it was GIVEN and could not use (D-52).
       role: accounting
       type: IList<ElementId>
@@ -150,7 +198,8 @@ contract:
       # VERSION 3, from PLACE_MEP_FITTING: each pair of free ends of different
       # runs, each the other's nearest, with nothing under either, named with
       # where they are and how far apart - "two open ends 40 mm apart".
-      # Nothing is moved to close a gap. The evidence it looked (D-52).
+      # Nothing is moved to close a gap. Version 6: only under 500 mm, and
+      # never two ends of one joined chain. The evidence it looked (D-52).
       role: accounting
       type: IList<string>
     - name: tapNotes
@@ -160,6 +209,17 @@ contract:
       # The evidence each tap was read back (D-52).
       role: accounting
       type: IList<string>
+    - name: newPieces
+      # VERSION 6: the new half of each main that was cut for a tee or a cross.
+      # Empty when no main was cut.
+      role: result
+      type: IList<ElementId>
+    - name: findings
+      # VERSION 6: how many taps, tees and crosses and why not a tap, what each
+      # joins and what the main carried, the pieces each main is now in, and
+      # each joint left open because it lies inside a run that does not end
+      # there. Empty when there is none of these.
+      type: IList<string>
     - name: refused
       # VERSION 3, from PLACE_MEP_FITTING: why NOTHING was fitted, in that
       # card's words - no duct or pipe, no open end, the nearest gap, or one
@@ -167,6 +227,14 @@ contract:
       # thing it found (D-52).
       role: accounting
       type: string
+
+proof-held: >
+  the proof below is version 5's and is kept as the record. Version 6 builds a
+  tee or a cross where the main's type has no takeoff, reads ends that meet on a
+  main as branches of it, and names fewer gaps, so its C# moved. Every other
+  joint is made by the same lines as before. It is DRAFT until NEEDS-CHECKING
+  Group VS is run in Revit - FRAGMENT-ISSUES rows 5b-2950, 5b-2959 to 5b-2961
+  and 5b-2964 (D-30).
 
 proof:
   date: '2026-12-21'
@@ -240,6 +308,12 @@ compatibility-note: >
   `NewTeeFitting` and `NewCrossFitting`, with `MEPCurve.ConnectorManager`,
   `Connector.Origin`, `Connector.IsConnected`, `Connector.CoordinateSystem` and
   `Connector.Radius` / `Width` / `Height` - all unchanged 2020 to 2027.
+  Version 6 adds `PlumbingUtils.BreakCurve`, `MechanicalUtils.BreakCurve`,
+  `Connector.DisconnectFrom`, `InsulationLiningBase.GetInsulationIds` and
+  `GetLiningIds`, `Element.GetDependentElements`, and for a cable tray or a
+  conduit `ElementTransformUtils.CopyElement`, `IsWithFitting` of its type and
+  the type's own `Tee`, `Cross`, `Elbow`, `Union` and `Transition`, unchanged
+  2020 to 2027.
 
   Millimetres to feet is arithmetic - divide by 304.8, per D-20.
 
@@ -313,3 +387,7 @@ utterances:
   # sentence here; it reached AUTO_SIZE_MEP, and FILLET_LINES once the wall
   # join cards were added.
   - round off this duct corner
+  # ADDED 2026-12-28, rows 5b-2950, 5b-2959 and 5b-2960: what version 6 makes.
+  - put a cross where two branches meet on the main
+  - put the crosses on the sprinkler pipes
+  - fit the cable tray joints
