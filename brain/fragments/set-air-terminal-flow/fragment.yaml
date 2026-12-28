@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-SYS-030
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,7 +9,10 @@ semantic-identity: "set each air terminal's design flow, in L/s, from a file of 
 kind: action
 domain: revit.mep
 capability: SET_AIR_TERMINAL_FLOW
-version: 1
+# VERSION 2 (2026-12-28, row 5b-2509) - a refused terminal says why, in the new
+# `refusedWhy`, in Revit's own words where Revit refused it. What is written is
+# unchanged. NOT RUN.
+version: 2
 source: OFFICIAL
 risk: MODIFY
 
@@ -86,6 +89,10 @@ contract:
       # it held. Named, never counted (D-52).
       role: accounting
       type: IList<ElementId>
+    - name: refusedWhy
+      # Version 2. One line for each reason, with the ids in `refused` it is for.
+      role: accounting
+      type: IList<string>
     - name: builtInDisagrees
       # Written and read back, but the built-in Flow Revit shows still reads
       # something else. Reported for a person to look at (D-52).
@@ -103,6 +110,12 @@ contract:
       type: int
     - name: findings
       type: IList<string>
+
+proof-held: >
+  the proof below is version 1's and is kept as the record. Version 2 says why a
+  terminal was refused, so the C# moved. It is DRAFT until flows are set from a file
+  and a terminal that takes none is named with the reason, in Revit -
+  FRAGMENT-ISSUES row 5b-2509, issue #2424 (D-30).
 
 proof:
   date: '2026-10-18'
