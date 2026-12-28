@@ -16,11 +16,14 @@
 // WHETHER A WALL NOW CUTS ANOTHER IS ASKED OF THE OTHER WALL. Each basic wall
 // whose box meets the curtain wall's is asked for what it holds embedded -
 // `HostObject.FindInserts` with embedded walls included - before and after
-// one regeneration. So the answer says, per curtain wall, which walls it cut
-// before and which it cuts now. ASSUMPTION for the proof: whether ticking the
-// box embeds a curtain wall ALREADY drawn, or only walls drawn after, has not
-// been measured; the before-and-after says which on the model, and nothing is
-// claimed beyond it.
+// one regeneration.
+//
+// VERSION 2 (2026-12-28, row 5b-3092) - "NO WALL NOW" WAS NOT SO. On Revit 2024
+// the box was ticked, the answer said "cut no wall before, no wall now", and once
+// the change was kept the host wall went from 40 to 27 m2: a curtain wall already
+// drawn IS embedded, and the cut is made at the end, after this has read. So a
+// wall that reads the same right after the box was written is said to be not seen
+// yet, with how to look: the same call again writes nothing and reads the cut.
 
 var typesChanged = 0;
 var alreadyThat = new List<string>();
@@ -207,16 +210,38 @@ if (refused.Length == 0)
         typeLines.Add(string.Format("'{0}' now {1} - {2} wall(s) of this type in the model, every one of them "
             + "with it", fullName(types[i]), wanted == 1 ? "ticked" : "off", ofType));
     }
+    // VERSION 2: a box just written is not yet seen in the walls. What each one
+    // cuts is said as so only when no box was written, or Revit already shows it.
     var wallLines = new List<string>();
+    var notSeenYet = false;
     for (var i = 0; i < walls.Count; i++)
-        wallLines.Add(string.Format("curtain wall {0} cut {1} before, {2} now", walls[i].Id, sayCuts(before[i]),
-            sayCuts(cuts(walls[i]))));
+    {
+        var was = sayCuts(before[i]);
+        var isNow = sayCuts(cuts(walls[i]));
+        var itsType = "'" + fullName(walls[i].WallType) + "'";
+        if (alreadyThat.Any(a => a.StartsWith(itsType, StringComparison.Ordinal)))
+            wallLines.Add(string.Format("curtain wall {0} cuts {1}", walls[i].Id, isNow));
+        else if (was != isNow)
+            wallLines.Add(string.Format("curtain wall {0} cut {1} before, {2} now", walls[i].Id, was, isNow));
+        else
+        {
+            notSeenYet = true;
+            wallLines.Add(string.Format("curtain wall {0} cut {1} before; what it cuts now is not seen yet",
+                walls[i].Id, was));
+        }
+    }
+    var look = !notSeenYet ? "" : string.Format("WHAT IT CUTS IS SEEN AFTER THE CHANGE IS KEPT: Revit makes or takes "
+        + "away the opening then, so it cannot be told here. To look, keep the change and ask for the same again "
+        + "(embed={0}): nothing is written then, and the answer says which wall each one cuts. The area of the "
+        + "wall it stands in goes {1} by the opening", wanted == 1 ? "yes" : "no", wanted == 1 ? "down" : "up");
     readBack = string.Format("Automatically Embed, read back off each type: {0}. What each curtain wall cuts, asked "
-        + "of the walls it meets: {1}", string.Join("; ", typeLines), string.Join("; ", wallLines));
+        + "of the walls it meets: {1}", string.Join("; ", typeLines), string.Join("; ", wallLines))
+        + (notSeenYet ? ". " + look : "");
     findings.Add(string.Format("Automatically Embed {0} on {1} type(s); {2} already that way", wanted == 1
         ? "ticked" : "turned off", typesChanged, alreadyThat.Count));
     findings.Add("A type's box changes every wall of that type - see readBack for how many");
     findings.Add(string.Join("; ", wallLines));
+    if (notSeenYet) findings.Add(look);
     if (notCurtain.Count > 0)
         findings.Add(string.Format("{0} other element(s) given and left alone - see notCurtain", notCurtain.Count));
     findings.Add("Read back from Revit - see readBack");

@@ -100,7 +100,7 @@ namespace HeronReason.Stand
     public class Curve { public XYZ A, B; public XYZ GetEndPoint(int which) { return which == 0 ? A : B; } }
     public class Line : Curve { public XYZ Direction { get { return (B - A).Normalize(); } } }
     public class Arc : Curve { }
-    public class CurveArray : List<Curve> { }
+    public class CurveArray : List<Curve> { public int Size { get { return Count; } } }
     public class CurveArrArray : List<CurveArray> { }
     public class Location { }
     public class LocationCurve : Location { public Curve Curve; }
@@ -155,7 +155,7 @@ namespace HeronReason.Stand
     public class ElementType : Element { public string FamilyName = "Curtain Wall"; }
     public class WallType : ElementType { }
     public class Mullion : Element { public Curve LocationCurve; }
-    public class CurtainGridLine : Element { public Curve FullCurve; }
+    public class Panel : Element { } public class CurtainGridLine : Element { public Curve FullCurve; public CurveArray SkippedSegmentCurves = new CurveArray(); }
     public class CurtainCell { public CurveArrArray CurveLoops; }
     public class CurtainGrid
     {

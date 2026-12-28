@@ -35,6 +35,14 @@ positive:
   - given: the first case on the other release of the two
     expect: the same answer
 
+  - given: >
+      VERSION 2 (row 5b-3092). The first case, kept, then the same call again.
+      NOT RUN
+    expect: >
+      the first says "what it cuts now is not seen yet" and how to look, never "no
+      wall now"; the second writes nothing (alreadyThat 1) and says "cuts 'Generic
+      - 200mm' (id ...)"; the basic wall's area went down by the opening
+
 negative:
   - given: >
       The same arrangement with the BASIC wall
