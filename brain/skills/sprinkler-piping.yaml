@@ -96,9 +96,10 @@ purpose: |
 
   STAGE 2 - FIT THE JOINTS
   2. Make the elbow at each riser and the tap or tee on the main.
-     -> FIT_MEP_JOINTS (PROVEN), handed Stage 1's `runs`: it fits them all
-        or rolls back and names the joint that would not fit. Say its words;
-        never retry round them.
+     -> FIT_MEP_JOINTS (PROVEN), on the new branches and the mains they land
+        on, selected in Revit and sent with no expect_from: it does not read
+        Stage 1's `runs`. It fits them all or rolls back and names the joint
+        that would not fit. Say its words; never retry round them.
 
   STAGE 3 - VERIFY
   3. Sweep for loose ends: every head and every new pipe joined at every
