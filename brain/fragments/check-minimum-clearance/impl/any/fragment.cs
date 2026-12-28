@@ -5,6 +5,13 @@
 // `linkedMatches`, `tooCloseIds`, `violations`, `insulatedCount`, `bareCount`,
 // `clashing`, `overlapsMm`, `slopedOrVertical` and `findings` behind.
 //
+// VERSION 8 (2026-12-28, FRAGMENT-ISSUES row 5b-2912) - A WALL IS NOT CALLED
+// BARE. An insulated duct beside a wall was answered "WARNING: 1 element(s)
+// carry NO insulation in the model" (Revit 2024): the wall. `bareCount`, and the
+// warning, now count only what can carry an insulation - ducts, pipes, flex,
+// their fittings and accessories. What takes none is counted beside them, so the
+// line still adds up. No pair and no gap is measured differently.
+//
 // VERSION 6 (2026-12-03) - A SECOND SET BY IDS, `against` (row 135, issue
 // #917; the owner accepted the recommendation there: "Add an optional second
 // set by ids, the same way Find Clashes takes 'against' ... One set stays the
@@ -65,10 +72,11 @@
 // HAD THAT VERSION 2 LACKED:
 //
 //   NO INSULATION MODELLED IS THE SILENT PROBLEM, SO IT IS COUNTED AND SAID
-//   FIRST. `insulatedCount` and `bareCount` split the measurable elements - both
-//   sets, each element once - and with insulation counted and some bare, the
-//   first findings line is a WARNING that for those this is exactly the bare
-//   answer. `assumeThicknessMm` treats every element with no wrap as lagged
+//   FIRST. `insulatedCount` and `bareCount` split the measurable elements that
+//   can carry one (version 8) - both sets, each element once - and with
+//   insulation counted and some bare, the first findings line is a WARNING that
+//   for those this is exactly the bare answer. `assumeThicknessMm` treats
+//   every element with no wrap as lagged
 //   that thick - how a run is checked against what it is GOING to be lagged
 //   with - and every row it touches says ASSUMED. Given above 0 it counts the
 //   insulation even with includeInsulation off, and says so: a thickness asked
@@ -525,12 +533,25 @@ foreach (var element in hostElements)
 
 // ---- version 3: CHECK_INSULATION_CLEARANCE's findings ----------------------
 
+// VERSION 8 (row 5b-2912): BARE IS WHAT CAN CARRY AN INSULATION AND HAS NONE.
+// These eight are what Revit's own insulation goes on, the same list
+// REMOVE_MEP_INSULATION goes by. A wall takes none, so it is not bare.
+var takesInsulation = new HashSet<ElementId>
+{
+    new ElementId(BuiltInCategory.OST_DuctCurves), new ElementId(BuiltInCategory.OST_DuctFitting),
+    new ElementId(BuiltInCategory.OST_DuctAccessory), new ElementId(BuiltInCategory.OST_FlexDuctCurves),
+    new ElementId(BuiltInCategory.OST_PipeCurves), new ElementId(BuiltInCategory.OST_PipeFitting),
+    new ElementId(BuiltInCategory.OST_PipeAccessory), new ElementId(BuiltInCategory.OST_FlexPipeCurves)
+};
 var insulatedCount = 0;
 var bareCount = 0;
+var takesNoneCount = 0;
 foreach (var id in measurable)
 {
-    if (modelledInsulated.Contains(id)) insulatedCount++;
-    else bareCount++;
+    if (modelledInsulated.Contains(id)) { insulatedCount++; continue; }
+    var one = doc.GetElement(id);
+    if (one != null && one.Category != null && takesInsulation.Contains(one.Category.Id)) bareCount++;
+    else takesNoneCount++;
 }
 
 var slopedOrVertical = sloped.Count;
@@ -568,8 +589,10 @@ if (slopedOrVertical > 0)
 if (insulationOn)
 {
     findings.Add(string.Format("{0} element(s) measurable: {1} insulated in the model, {2} with "
-        + "none{3}. Read this line first - it says whether the answer below is about clearance "
+        + "none{3}{4}. Read this line first - it says whether the answer below is about clearance "
         + "or about the model", measurable.Count, insulatedCount, bareCount,
+        takesNoneCount > 0
+            ? string.Format(", {0} that take no insulation (not a duct, a pipe or a part of one)", takesNoneCount) : "",
         assumedFeet > 0.0
             ? string.Format(" (uninsulated treated as {0:F0} mm)", assumeThicknessMm) : ""));
     if (bareCount > 0 && assumedFeet <= 0.0)

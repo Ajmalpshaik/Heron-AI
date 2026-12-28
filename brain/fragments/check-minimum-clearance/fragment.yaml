@@ -47,7 +47,12 @@ capability: CHECK_MINIMUM_CLEARANCE
 # PROVEN 2026-12-03 - is kept as the record; its C# moved, so the card is DRAFT
 # until version 7 is proved on a real model (D-30), NEEDS-CHECKING Group PD,
 # PD3. NOT RUN IN REVIT.
-version: 7
+# VERSION 8 (2026-12-28): FRAGMENT-ISSUES row 5b-2912 - with an insulated duct
+# measured against a wall, the wall was counted as carrying no insulation and
+# the answer opened with a warning about it. `bareCount` and the warning now
+# count only what can carry one. Every pair and gap is version 7's.
+# NOT RUN IN REVIT: NEEDS-CHECKING Group VP.
+version: 8
 source: OFFICIAL
 risk: READ
 
@@ -288,8 +293,9 @@ contract:
       type: int
     - name: bareCount
       # VERSION 3, from CHECK_INSULATION_CLEARANCE: how many carry NONE - the
-      # silent problem, said first when insulation is counted. About the
-      # model, never a pair it failed (D-52).
+      # silent problem, said first when insulation is counted. VERSION 8: only
+      # what can carry one - ducts, pipes, flex, fittings, accessories. About
+      # the model, never a pair it failed (D-52).
       role: accounting
       type: int
     - name: clashing
