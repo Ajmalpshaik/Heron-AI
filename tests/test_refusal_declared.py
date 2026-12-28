@@ -111,7 +111,8 @@ def main():
         no = CORE._own_no(declared)
         kinds = dict((d["name"], str(d.get("type") or "").strip().lower()) for d in declared)
         # A list named `refused` is what was passed over: beside one, a sentence
-        # under another name is never read.
+        # under another name is never read. NOT CAUGHT: a card whose `refused`
+        # is a list or a count and whose C# also fills a string named `refused`.
         ok = no is not None and (kinds[no] == "string" or "refused" not in texts)
         check("%s: declares its own no" % name, ok,
               "its C# holds a refusal text no `provides` entry declares")
