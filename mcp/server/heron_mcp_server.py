@@ -1345,6 +1345,24 @@ def _chain_ran(folder, expect_from, failure):
         _CHAIN.ran(folder, bool((expect_from or "").strip()), failure is None)
 
 
+def _elsewhere(capability, release):
+    """
+    What does this capability's job on Revit `release`, in its card's own words -
+    `other-releases:`, bridge.fragment_elsewhere - or None (row 5b-2721). Said
+    only when every tool it names is a card in use that has that release.
+    """
+    here = str(release or "").strip()
+    for card in _cards_providing(capability) or []:
+        said = bridge.fragment_elsewhere(os.path.join(card["folder"], "fragment.yaml"))
+        names = bridge.TOOL_NAME.findall(said or "")
+        if here and names and all(
+                any(other["status"] not in ("DEPRECATED", "ARCHIVED") and here in (
+                        bridge.fragment_releases(os.path.join(other["folder"], "fragment.yaml")) or [])
+                    for other in _cards_providing(name) or []) for name in names):
+            return said
+    return None
+
+
 def _release_refusal(revit_version, capability, step=False):
     """
     What the user is told when no card for this capability is declared for the
@@ -1373,12 +1391,7 @@ def _release_refusal(revit_version, capability, step=False):
     name = str(capability).strip().upper()
     years = [year for releases in declared for year in releases]
     newest = bridge.newest_release(os.path.join(_repo_root(), "brain", "fragments"))
-    if not bridge.release_wall(name, years, here, newest):
-        return None         # newer than every card: sent, and no other tool is looked for
-    instead = None
-    for card in cards:
-        instead = instead or brain.done_here_by(card["id"], here)
-    return bridge.release_wall(name, years, here, newest, instead, step=step)
+    return bridge.release_wall(name, years, here, newest, _elsewhere(name, here), step=step)
 
 
 def _expected_step(expect_from):
@@ -6393,6 +6406,13 @@ def _other_release_lines(found, indent="  "):
     # asked. It still decides nothing (D-01): "attach the porch posts to the
     # roof" names ATTACH_WALLS here too, and ATTACH_COLUMNS IS that job.
     release = found.get("revit")
+    elsewhere = _elsewhere(other["capability"], release)
+    if elsewhere:
+        return [indent + "NOT ON REVIT %s. %s matches these words best, but it is declared for "
+                "Revit %s, so it is not offered on Revit %s. On Revit %s, %s. Offer the user "
+                "the one of these that does what they asked."
+                % (release, other["capability"], ", ".join(other["revit"]) or "no release",
+                   release, release, elsewhere)]
     return [indent + "NOT ON REVIT %s. %s matches these words best, but it is "
             "declared for Revit %s, so it is not offered on Revit %s. Unless "
             "the tool offered here does exactly what the user asked, tell "
