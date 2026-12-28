@@ -126,7 +126,6 @@ not a proof.
 | ID | Page | Result | Left |
 |---|---|---|---|
 | UV4 | Group UV | **PASS**, the second half, at `42e758711`: a length of 3000 with a wall of 3000.4 shown as 3000 says another value shows the same and is not exactly that number, and gives the two rules to use | move to the page once main is in |
-| UC34 | Group UC | **PASS** again at `42e758711`: a schedule on two sheets handed as both its places: one rule added, sorted once, one column gone; a column with a filter refused and kept; with `removeDependentRules` both gone; a column it has not, refused; a room below its own floor left as it was | - |
 
 ## Two things with no row to sit in
 

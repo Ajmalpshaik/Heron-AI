@@ -357,6 +357,7 @@ or promoted. A row not named here did not run.
 |---|---|---|
 | UC4 | **Part, PASS** (main, commit not named): a true copy of a wall, one of the two with two doors, is not called a duplicate and is named as a pair that differs in its inserts; group copies and stacked wall members are named as *part of* and not handed on; groups are named as not compared; of a true pair with a tag on the newer, the tagged one is kept | a nested family |
 | UC33 | **Part, PASS** (commit not named): a level handed in once more, dry: rolled back, `refused` empty | that the level is named once in the answer |
+| UC34 | **PASS** again (at `42e758711`): a schedule on two sheets handed as both its places: one rule added, sorted once, one column gone; a column with a filter refused and kept; with `removeDependentRules` both gone; a column it has not, refused; a room below its own floor left as it was | - |
 | UC39 | **PASS**, the last case (commit not named): in a view with ceilings hidden nothing moved, `noHit` 1 | - |
 | UC48 | **Part, PASS** (main `60ce409fc`, a copy of the HVAC sample over its linked architect's model): a box of the plan draws the linked walls, cut at the box's edges, and names 4 grids; an id that does not exist REFUSED | a family's Front view |
 | UC60 | **PASS** again (commit not named): `MEASURE_PERIMETER` on a floor with a hole 8000 with `holesSkipped` 1; three walls closing a triangle give three corners and 0 free ends; elements ordered by position; library families found; views showing an element right, though told in ids | - |
