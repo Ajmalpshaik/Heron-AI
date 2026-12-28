@@ -94,6 +94,7 @@ var afterLines = new List<string>();
 var handed = 0;
 var schedulesSeen = 0;
 var requestUnusable = false;
+var rulesLost = false;
 
 // "keep" is what a left-out value or match type is bound as (the card's
 // `absent:`), and "none" a left-out field or rule list.
@@ -657,6 +658,7 @@ foreach (var element in elements)
             putBack = definition.GetFilterCount() == restore.Count;
         }
         catch (Exception) { putBack = false; }
+        if (!putBack) rulesLost = true;
 
         cannotFilterBy.Add(string.Format("'{0}' - Revit refused the rules: {1}. {2}", schedule.Name,
             ex.Message, putBack
@@ -710,4 +712,13 @@ if (!requestUnusable && handed > 0 && schedulesSeen == 0)
         + "the schedule behind it. Click the schedule on the sheet, or select the "
         + "category 'Schedule Graphics'",
         handed));
+}
+
+// VERSION 4 (row 5b-2571): a column the schedule has not got, and a field Revit
+// will not filter on, gave their reason in lists of their own. With no schedule
+// filtered and none left other than it was, they are the refusal.
+if (filtered == 0 && refused.Count == 0 && afterLines.Count == 0 && !rulesLost)
+{
+    refused.AddRange(notPresent);
+    refused.AddRange(cannotFilterBy);
 }

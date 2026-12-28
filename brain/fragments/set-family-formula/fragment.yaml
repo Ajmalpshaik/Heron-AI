@@ -73,7 +73,13 @@ capability: SET_FAMILY_FORMULA
 # formula set before the one it uses kept the old value: every formula that uses one set
 # here is now set again and read twice. That repair ran once on Revit
 # 2024 the same day (UH18), as asked; not proved.
-version: 7
+#
+# VERSION 8 (2026-12-28, row 5b-2575), still DRAFT. ONE FORMULA SET ALONE WORKS OUT
+# WHAT USES IT TOO, in every type, by the list's own working-out, and says what it
+# was. Version 7 left that to the list: "LD = LA / 4" alone gave LD 50 and LE, "LD +
+# 1 mm", still read 11 (Revit 2024). A formula nothing uses is set as before, and a
+# clear moves no value. NOT RUN in Revit.
+version: 8
 source: OFFICIAL
 risk: MODIFY
 
