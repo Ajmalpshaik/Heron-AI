@@ -5,6 +5,16 @@ positive:
       is the only place a person can see it and the whole point is that plan
       cannot
 
+  # VERSION 3 (2026-12-28, row 5b-2902). NOT RUN - Group VO.
+  - given: >
+      VERSION 3 - four diffusers, tolerance 25, one ceiling at 2700: at 2700,
+      2400 and 3000 under and over it, and one 9 m to the side of it; the first 3D
+      view of the model a perspective one, or one with ceilings hidden
+    expect: >
+      AT the ceiling; 300 mm BELOW it; 300 mm ABOVE it; NO CEILING above it, nor
+      under it. outOfPlane holds the second and the third, noCeilingAbove the
+      last. Version 2 read NO CEILING for all four
+
   - given: a diffuser flush in the ceiling
     expect: AT the ceiling, and not in outOfPlane
 
@@ -29,8 +39,11 @@ negative:
 
   - given: a model with no 3D view at all
     expect: >
-      "NOTHING was checked" said plainly, not an empty findings list. A ray needs
-      a real 3D view, and zero findings would read as a clean sweep
+      the same answer as with one: version 3 reads the ceilings themselves. Up to
+      version 2 nothing was checked without a 3D view
+
+  - given: VERSION 3 - a device with a floor or roof between it and the only ceiling over it
+    expect: NO CEILING - the ceiling of the storey above is not its ceiling
 
   - given: a linear diffuser whose insertion point sits at one end
     expect: >
@@ -58,10 +71,9 @@ negative:
     expect: >
       linksSearched 1, not 2 - it counts files, not placements
 
-  - given: the architectural link HIDDEN in the first 3D view, includeLinks true
+  - given: the architectural link HIDDEN in every 3D view, includeLinks true
     expect: >
-      every device counted "with no ceiling above", and the summary naming
-      that view - the proof that a hidden link is not silently read as clear
+      the same lines as with it shown - no view is asked since version 3
 
   # Row 5b-203, added 2026-10-09. NOT RUN - it needs a model that carries a
   # duplicated name, and none has been arranged yet.
