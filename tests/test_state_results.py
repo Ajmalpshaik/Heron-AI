@@ -223,7 +223,7 @@ def the_library():
 # EACH WAS READ IN ITS C# on 2026-12-27: `problem` is filled only where nothing
 # was changed. One more card here is one more to read, not a number to raise.
 SAY_NO_IN_PROBLEM = ["ADD_DATUM_LEADERS", "CREATE_FLOOR", "CREATE_PIPE_SEGMENT", "DIMENSION_ROOMS",
-                     "FLIP_ELEMENTS", "OFFSET_PART_FACES", "PLACE_HOSTED_FAMILY",
+                     "FLIP_ELEMENTS", "HIDE_ELEMENTS", "OFFSET_PART_FACES", "PLACE_HOSTED_FAMILY",
                      "SET_ROUTING_PREFERENCE", "SNAP_TO_GRID", "WRITE_FAMILY_SIZE_TABLE"]
 # Where `problem` can stand beside work done, or it is not certain that it cannot.
 LEFT_ALONE = ["ACTIVATE_DOCUMENT", "EXPORT_MODEL_TO_NWC", "OPEN_FAMILY_FOR_EDITING"]
@@ -265,7 +265,9 @@ def a_no_by_its_role():
         provides = [p for p in cards[name].provides() if p.get("name")]
         no = dict((p["name"], nothing_of(p.get("type"))) for p in provides)
         # By its role, whatever the card calls it; the ones left alone have a `problem`.
-        said_in = next((p["name"] for p in provides if p.get("role") == "refusal"), "problem")
+        # A list with that role is what was passed over, HIDE_ELEMENTS' ids among them.
+        said_in = next((p["name"] for p in provides if p.get("role") == "refusal"
+                        and p.get("type") == "string"), "problem")
         no[said_in] = NO
         want = "REFUSED" if name in SAY_NO_IN_PROBLEM else "NOTHING CHANGED"
         check(word(provides, no) == want, "%s, its `%s` filled and nothing done: %s"
