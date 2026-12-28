@@ -20,7 +20,9 @@ risk: MODIFY
 # `flip` left out: laid to the line's other side, and said. Wholly outside on both
 # sides, or with flip true asked for: refused, nothing kept. The same line on the
 # same face and side a second time is refused too, as the area and column cards
-# refuse it. Not tested in Revit.
+# refuse it. All of that is worked out BEFORE a strip is made: tried on Revit 2024 the
+# same day, a strip made and deleted for a refusal left its slab counted as changed.
+# On a wall, whose own side was not seen, part of it is still read off the made bars.
 
 # VERSION 2 (2026-12-26) - When no value of Face reads as the face asked, the
 # value Revit set is put back, as the finding always said; version 1 left the

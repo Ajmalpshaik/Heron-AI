@@ -166,6 +166,57 @@ if (refused.Length == 0)
 // keeps them there even when that is off the slab. So they are measured in the host.
 var acrossHost = host is Wall ? (host as Wall).Orientation : XYZ.BasisZ;
 Func<XYZ, XYZ> flat = p => p - acrossHost * p.DotProduct(acrossHost);
+Func<List<Solid>> hostSolids = () =>
+{
+    var solids = new List<Solid>();
+    var shape = host.get_Geometry(new Options());
+    if (shape != null) foreach (var piece in shape)
+    {
+        var solid = piece as Solid;
+        if (solid != null && solid.Volume > 0) solids.Add(solid);
+    }
+    return solids;
+};
+
+// WORKED OUT BEFORE ANYTHING IS MADE. A strip laid and deleted again leaves nothing
+// behind, and Revit still counts its slab as changed. The share of the bars that would
+// stand in the host, read by lines straight through it at 8 places along the path and
+// 26 along the bar. NaN when it could not be read - a curved wall, a host with no solid.
+Func<bool, double> shareBeside = turned =>
+{
+    try
+    {
+        var solids = hostSolids();
+        var box = host.get_BoundingBox(null);
+        var wallLine = host is Wall ? host.Location as LocationCurve : null;
+        if (solids.Count == 0 || box == null || (host is Wall && (wallLine == null || !(wallLine.Curve is Line)))) return double.NaN;
+        var depths = new List<double>();
+        foreach (var x in new[] { box.Min.X, box.Max.X })
+            foreach (var y in new[] { box.Min.Y, box.Max.Y })
+                foreach (var z in new[] { box.Min.Z, box.Max.Z })
+                    depths.Add(new XYZ(x, y, z).DotProduct(acrossHost));
+        int within = 0, tried = 0;
+        for (var i = 0; i < 8; i++)
+        {
+            var place = (i + 0.5) / 8 * curves.Count;
+            var curve = curves[Math.Min(curves.Count - 1, (int)Math.Floor(place))];
+            var at = place - Math.Floor(place);
+            var way = flat(curve.Evaluate(Math.Min(1, at + 0.01), true) - curve.Evaluate(Math.Max(0, at - 0.01), true));
+            var aside = way.CrossProduct(acrossHost);
+            if (aside.GetLength() < 1e-9) continue;
+            aside = aside * ((turned ? -1 : 1) / aside.GetLength());
+            for (var j = 0; j < 26; j++)
+            {
+                var foot = flat(curve.Evaluate(at, true)) + aside * (lengthMm / 304.8 * (0.01 + 0.98 * j / 25));
+                var probe = Line.CreateBound(foot + acrossHost * (depths.Min() - 1), foot + acrossHost * (depths.Max() + 1));
+                tried++;
+                if (solids.Any(solid => solid.IntersectWithCurve(probe, new SolidCurveIntersectionOptions()).SegmentCount > 0)) within++;
+            }
+        }
+        return tried == 0 ? double.NaN : within / (double)tried;
+    }
+    catch (Exception) { return double.NaN; }
+};
 
 // The share of the bars' own length that stands in the host: 0 is wholly outside. NaN
 // when neither the bars nor the two boxes could be read.
@@ -173,13 +224,7 @@ Func<PathReinforcement, double> shareInHost = strip =>
 {
     try
     {
-        var solids = new List<Solid>();
-        var shape = host.get_Geometry(new Options());
-        if (shape != null) foreach (var piece in shape)
-        {
-            var solid = piece as Solid;
-            if (solid != null && solid.Volume > 0) solids.Add(solid);
-        }
+        var solids = hostSolids();
         double inside = 0, whole = 0;
         foreach (var setId in strip.GetRebarInSystemIds())
         {
@@ -270,6 +315,42 @@ if (refused.Length == 0)
     }
 }
 
+// Our own no, in place of "Revit refused": Revit keeps what stands outside its host.
+var hostSaid = host == null ? "" : "'" + host.Name + "' (id " + host.Id + ")";
+var hostWord = host is Wall ? "wall" : "slab";
+Func<bool, string> outsideNo = turnedAsked => turnedAsked
+    ? "With flip true every bar stands outside " + hostSaid + ". Leave flip out and the bars go to the side the " + hostWord + " is on"
+    : "The path does not lie on " + hostSaid + ": to neither side of it does a bar stand in the " + hostWord
+        + ". Draw it on the " + hostWord + " or along its edge";
+Func<PathReinforcement, string> twinNo = strip => hostSaid + " already holds path reinforcement id " + strip.Id + " on this line, on its "
+    + faceWord + " face and to the same side - run again would double the bars. REPORT_HOST_REBAR reads it; to change it, "
+    + "delete it first or edit it in Properties";
+
+// THE NO IS SAID HERE, WITH NOTHING MADE. On a slab, whose bars Revit was seen to lay to
+// the right of the line, the side is known too. On a wall which side is Revit's own was
+// not seen, so only a path with no bar in the wall to EITHER side is refused here, and
+// the rest is read off the bars themselves, below.
+var side = flip;
+if (refused.Length == 0)
+{
+    var unturned = shareBeside(false);
+    var turned = shareBeside(true);
+    var no = "";
+    if (unturned == 0 && turned == 0) no = outsideNo(false);
+    else if (host is Floor)
+    {
+        if (flip && turned == 0) no = outsideNo(true);
+        else if (!flip && unturned == 0) side = true;
+        if (no.Length == 0)
+        {
+            var ours = side ? 1 : -1;
+            var twin = onSameLine.FirstOrDefault(strip => sideOf(strip) == 0 || sideOf(strip) == ours);
+            if (twin != null) no = twinNo(twin);
+        }
+    }
+    if (no.Length > 0) refused = no + ". Nothing was placed";
+}
+
 if (refused.Length == 0)
 {
     if (pathType == null)
@@ -282,12 +363,9 @@ if (refused.Length == 0)
     string failure = null;
     var faceShown = "";
     var faceNote = "";
-    var side = flip;
     var stands = double.NaN;
-    // Our own no, in place of "Revit refused": Revit keeps what stands outside its host.
+    // The last safeguard: what the bars themselves say once they stand.
     var ownNo = "";
-    var hostSaid = "'" + host.Name + "' (id " + host.Id + ")";
-    var hostWord = host is Wall ? "wall" : "slab";
     Action<bool> lay = turned =>
     {
         faceNote = "";
@@ -330,24 +408,16 @@ if (refused.Length == 0)
         {
             doc.Delete(made.Id);
             made = null;
-            side = true;
+            side = !side;
             lay(side);
             stands = shareInHost(made);
         }
-        if (stands < 0.01)
-            ownNo = flip
-                ? "With flip true every bar stands outside " + hostSaid + ". Leave flip out and the bars go to the side the "
-                    + hostWord + " is on"
-                : "The path does not lie on " + hostSaid + ": to neither side of it does a bar stand in the " + hostWord
-                    + ". Draw it on the " + hostWord + " or along its edge";
+        if (stands < 0.01) ownNo = outsideNo(flip);
         else
         {
             var ourSide = onSameLine.Count == 0 ? 0 : sideOf(made);
             var twin = onSameLine.FirstOrDefault(strip => ourSide == 0 || sideOf(strip) == 0 || sideOf(strip) == ourSide);
-            if (twin != null)
-                ownNo = hostSaid + " already holds path reinforcement id " + twin.Id + " on this line, on its " + faceWord
-                    + " face and to the same side - run again would double the bars. REPORT_HOST_REBAR reads it; to change it, "
-                    + "delete it first or edit it in Properties";
+            if (twin != null) ownNo = twinNo(twin);
         }
         if (ownNo.Length > 0) failure = ownNo;
     }

@@ -71,7 +71,8 @@ namespace HeronBars.Stand
         public IList<XYZ> Tessellate() { return new[] { A, B }; }
         public Curve CreateTransformed(Transform t) { return new Line { A = A + t.Origin, B = B + t.Origin }; }
     }
-    public class Line : Curve { }
+    public class Line : Curve { public static Line CreateBound(XYZ a, XYZ b) { return new Line { A = a, B = b }; } }
+    public class LocationCurve { public Curve Curve; }
     public class BoundingBoxXYZ { public XYZ Min, Max; }
     public class Options { }
     public class GeometryObject { }
@@ -107,7 +108,7 @@ namespace HeronBars.Stand
     }
     public class Element
     {
-        public ElementId Id; public string Name = ""; public bool IsValidObject = true; public BoundingBoxXYZ Box;
+        public ElementId Id; public string Name = ""; public bool IsValidObject = true; public BoundingBoxXYZ Box; public object Location;
         public Dictionary<BuiltInParameter, Parameter> P = new Dictionary<BuiltInParameter, Parameter>();
         public Parameter get_Parameter(BuiltInParameter p) { return P.ContainsKey(p) ? P[p] : null; }
         public virtual BoundingBoxXYZ get_BoundingBox(object view) { return Box; }
@@ -130,7 +131,7 @@ namespace HeronBars.Stand
     }
     public class PathReinforcement : Element
     {
-        public Curve Path; public bool Flip; public ElementId Host, Bars, Drawn;
+        public static int Made; public Curve Path; public bool Flip; public ElementId Host, Bars, Drawn;
         public Curve Bar()
         {
             var along = (Path.B - Path.A) * (1 / Path.Length);
@@ -147,6 +148,7 @@ namespace HeronBars.Stand
         public IList<ElementId> GetCurveElementIds() { return new[] { Drawn }; }
         public static PathReinforcement Create(Document doc, Element host, IList<Curve> curves, bool flip, ElementId type, ElementId bar, ElementId h1, ElementId h2)
         {
+            Made++;
             var one = doc.Add(new PathReinforcement { Path = curves[0], Flip = flip, Host = host.Id });
             one.Bars = doc.Add(new RebarInSystem { Of = one }).Id;
             one.Drawn = doc.Add(new CurveElement { GeometryCurve = curves[0] }).Id;
@@ -220,9 +222,11 @@ namespace HeronBars
                 foreach (var call in one.EnumerateArray())
                 {
                     var n = call.EnumerateArray().Take(4).Select(v => v.GetDouble() / 304.8).ToArray();
+                    PathReinforcement.Made = 0;
                     said = Card(doc, new List<Element> { slab }, new List<Curve> { new Line { A = new XYZ(n[0], n[1], 0), B = new XYZ(n[2], n[3], 0) } },
                         "10M @ 200", "1200", call[5].GetString(), call[4].GetBoolean(), "none", "only");
                 }
+                said["made"] = PathReinforcement.Made;
                 said["strips"] = doc.All.OfType<PathReinforcement>().Select(p => p.get_BoundingBox(null)).Select(b => Math.Round(b.Min.Y * 304.8) + ".." + Math.Round(b.Max.Y * 304.8)).ToList();
                 Console.WriteLine(JsonSerializer.Serialize(said));
             }
@@ -254,6 +258,7 @@ CASES = [
      [line([200, 2000, 5800, 2000]), line([200, 2000, 5800, 2000], True)], ["800..2000", "2000..3200"], RUN.KEPT, "read it back"),
     ("a line that crosses it is another strip",
      [line([200, 2000, 5800, 2000]), line([3000, 200, 3000, 3800])], ["800..2000", "200..3800"], RUN.KEPT, "read it back"),
+    ("bars 30 mm into the slab are not called outside", [line([200, 30, 5800, 30])], ["-1170..30"], RUN.KEPT, "Only 3 % of the bars' length"),
     ("bars mostly past the edge are said", [line([200, 300, 5800, 300])], ["-900..300"], RUN.KEPT, "Only 25 % of the bars' length"),
 ]
 
@@ -265,6 +270,8 @@ def body(bench):
     for (what, _, strips, word, words), got in zip(CASES, said):
         check(got["strips"] == strips and bench.word(CARD, got) == word and words in " ".join(got["findings"]), what,
               (got["strips"], bench.word(CARD, got), got["findings"]))
+        # A strip made and deleted for a refusal leaves its slab counted as changed.
+        check(got["made"] == (0 if word == RUN.REFUSED else 1), "  and %s made" % ("nothing was" if word == RUN.REFUSED else "one strip was"), got["made"])
 
 
 if __name__ == "__main__":
