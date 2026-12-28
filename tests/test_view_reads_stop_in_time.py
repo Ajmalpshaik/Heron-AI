@@ -87,7 +87,7 @@ namespace HeronViews.Stand
     public class XYZ { public double X, Y, Z; public XYZ(double x, double y, double z) { X = x; Y = y; Z = z; } }
     public class Outline { public XYZ MinimumPoint, MaximumPoint; }
     public class BoundingBoxXYZ { public XYZ Min, Max; }
-    public class Category { public CategoryType CategoryType; }
+    public class Category { public CategoryType CategoryType; public string Name = "Floors"; }
     public class Parameter
     {
         public string Text; public int Number;
@@ -260,7 +260,7 @@ namespace HeronViews
                 doc.Model.Add(new TitleBlock { Id = new ElementId(8000 + sheet.Id.Value), OwnerViewId = sheet.Id });
             doc.Model.Add(new Element { Id = new ElementId(9900), Name = "Title w Line" });
             foreach (var item in one.GetProperty("things").EnumerateArray())
-                doc.Model.Add(new Element { Id = new ElementId(item[0].GetInt64()), OwnerViewId = new ElementId(item[2].GetInt64()),
+                doc.Model.Add(new Element { Id = new ElementId(item[0].GetInt64()), OwnerViewId = new ElementId(item[2].GetInt64()), Name = "Slab 200",
                     Category = new Category { CategoryType = item[1].GetString() == "model" ? CategoryType.Model : CategoryType.Annotation } });
             return doc;
         }
@@ -333,6 +333,10 @@ EVERY = (BIG[0] + [view(700, "Notes", "Legend")], BIG[1] + [[7100 + s, s, 700, "
 
 PLANS = [view(n, "Plan %d" % n, ms=1000, shows=[900] if n % 10 == 0 else []) for n in range(1, 61)]
 PLACED = [view(s, "Sheet %d" % s, "DrawingSheet", ms=3000, sheet="S-%d" % s) for s in (201, 202)]
+# One slab in thirty plans, the last two of them on a sheet.
+SLAB = ([view(n, "Plan %d" % n, "CeilingPlan" if n == 30 else "FloorPlan", shows=[900]) for n in range(1, 31)]
+        + [view(31, "Unused"), view(201, "Ground", "DrawingSheet", sheet="S-1"), view(202, "First", "DrawingSheet", sheet="S-2")])
+SLAB_ON = [[301, 201, 30, "1", 0], [302, 202, 29, "1", 0]]
 ON = [[301, 201, 60, "1", 0], [302, 202, 50, "1", 0]]
 DUCT, NOTE = [900, "model", -1], [901, "note", 400]
 FEW = ([view(1, shows=[900]), view(2), view(3, shows=[900, 901]), view(400, "Notes", "Legend", shows=[901]),
@@ -361,6 +365,9 @@ CASES = {
     "showing, a longer time": case("showing", PLANS + PLACED, ON, [DUCT, [902, "model", -1]], [900, 902], limit=300),
     "showing, one will not say": case("showing", [view(1, shows=[900]), view(2, mute=True)], (), [DUCT], [900]),
     "showing, one slow view": case("showing", [view(1, ms=40000, shows=[900])], (), [DUCT], [900]),
+    "showing, thirty views": case("showing", SLAB, SLAB_ON, [DUCT], [900]),
+    "showing, thirty things": case("showing", [view(1, shows=range(900, 930))], (), [[n, "model", -1] for n in range(900, 930)],
+                                   range(900, 930)),
     "showing, no time": case("showing", PLANS, (), [DUCT], [900], limit=4),
 }
 
@@ -464,10 +471,26 @@ def the_element(said):
     print("2. Which views show an element")
     got = said["showing, a few"]
     check(got["inViews"] == {"900": [1, 3]} and got["onSheets"] == {"900": [201]} and got["nowhere"] == []
-          and got["notRead"] == [] and got["notAsked"] == [] and got["findings"] == [],
-          "in time: the same views in the same order, and nothing more to say - got %s" % got["inViews"])
+          and got["notRead"] == [] and got["notAsked"] == [],
+          "in time: the same views in the same order - got %s" % got["inViews"])
+    # Row 5b-2819: 35 ids and not one view's name.
+    check(got["findings"] == ["Floors 'Slab 200' (id 900): on 1 sheet(s): S-201 'Sheet 201'. In 2 view(s): "
+                              "'View 3' (Floor Plan), 'View 1' (Floor Plan)."],
+          "the views and the sheet by name, the view on the sheet first - %r" % got["findings"])
     check(sorted(got["drawn"]) == [1, 2, 3],
           "a thing in the model is not looked for on a sheet, a legend or a drafting view - drew %s" % got["drawn"])
+    got = said["showing, thirty views"]
+    line = got["findings"][0] if got["findings"] else ""
+    check(len(got["findings"]) == 1 and "on 2 sheet(s): S-1 'Ground', S-2 'First'. In 30 view(s): 'Plan 29' (Floor Plan), "
+          "'Plan 30' (Reflected Ceiling Plan), 'Plan 1' (Floor Plan)" in line and line.endswith("'Plan 23' (Floor Plan) and 5 more.")
+          and "Unused" not in line, "thirty views: 25 named and the rest counted - %r" % line[-120:])
+    got = said["showing, thirty things"]
+    check(len(got["findings"]) == 21 and got["findings"][0].startswith("Floors 'Slab 200' (id 900): on no sheet. In 1 view(s)")
+          and got["findings"][-1].startswith("10 more element(s) are shown in a view and are not named here"),
+          "thirty things: 20 lines and the rest counted - %r" % got["findings"][-1:])
+    card = "\n" + io.open(SHOWING, encoding="utf-8").read()
+    at_top = [name for name in ("sheetsOf", "shows", "toAsk", "wanted", "notReadNames") if "\nvar %s " % name in card]
+    check(not at_top, "none of the card's own working lists is printed in the reply - found %s" % at_top)
     got = said["showing, a note"]
     check(got["inViews"] == {"900": [1, 3], "901": [3, 400]} and got["onSheets"] == {"900": [201], "901": [201, 202]}
           and len(got["drawn"]) == 7,
@@ -490,6 +513,7 @@ def the_element(said):
     got = said["showing, a longer time"]
     check(got["nowhere"] == [902] and got["notAsked"] == [] and got["inViews"]["900"] == [10, 20, 30, 40, 50, 60],
           "a longer time given: every view, and the element shown nowhere is said")
+    check(any(one == "1 element(s) are shown in no view that prints: 902." for one in got["findings"]), "    and in words - %r" % got["findings"][-1:])
     got = said["showing, one will not say"]
     check(got["notRead"] == [2] and got["notAsked"] == [] and "would NOT say" in " ".join(got["findings"]),
           "a view that will not answer is still said, and apart")

@@ -51,5 +51,16 @@ negative:
       viewsNotRead EMPTY. If an ordinary kind of printable view turns up there,
       Revit normally refuses it and this card must leave that kind out
 
+  # VERSION 4 (2026-12-28, row 5b-2819). NOT RUN on version 4. Version 3 gave 35 ids
+  # and no name (Revit 2024).
+  - given: (version 4) one floor shown in 35 views, three of them on sheets
+    expect: >
+      one line: the floor by name and id, "on 3 sheet(s)" by number and name, "In 35
+      view(s)" with the ones on sheets first, each with its kind, and "and 10 more".
+      No list of every sheet or every view of the model in the reply
+
+  - given: (version 4) an element no view shows
+    expect: one line saying so, its id in nowhere, no view named for it
+
 second_route:
   - Try deleting the element in Revit - it warns about elements on sheets, though only sometimes and only for some categories
