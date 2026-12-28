@@ -2995,8 +2995,10 @@ async def exercise_change_report(module):
         # by a rollback, so nothing is sent at all. ONE OF EACH, and each with
         # the reason a rollback cannot take it back. An Admin job's is its own:
         # it was refused with Publish's, about exports, saves and syncs it does
-        # not do (issue #2164).
-        outward = {}
+        # not do (issue #2164). ANY LIVE CARD DOES, a PROVEN one first: a DRAFT
+        # one is refused here the same way (D-249), and on 2026-12-28 the last
+        # two PROVEN exports went back to DRAFT with their code changed.
+        outward, proven = {}, set()
         for folder in sorted(os.listdir(folder_root)):
             card = os.path.join(folder_root, folder, "fragment.yaml")
             if not os.path.isfile(card):
@@ -3007,12 +3009,16 @@ async def exercise_change_report(module):
                     for key in ("capability", "risk", "heron-status"):
                         if line.startswith(key + ":"):
                             seen[key] = line.split(":", 1)[1].strip().strip("\"'")
-            if seen.get("risk") in ("PUBLISH", "ADMIN") and seen.get("heron-status") == "PROVEN":
-                outward.setdefault(seen["risk"], seen.get("capability"))
+            risk, status = seen.get("risk"), seen.get("heron-status")
+            if risk in ("PUBLISH", "ADMIN") and status in ("PROVEN", "DRAFT"):
+                if risk not in outward or (status == "PROVEN" and risk not in proven):
+                    outward[risk] = seen.get("capability")
+                if status == "PROVEN":
+                    proven.add(risk)
         for risk, reason in (("PUBLISH", "an export, a save or a sync is done once it runs"),
                              ("ADMIN", "does not undo a file made, opened or closed")):
             check(outward.get(risk) is not None,
-                  "a PROVEN %s capability is there to try" % risk)
+                  "a live %s capability is there to try" % risk)
             if outward.get(risk) is None:
                 continue
             sent = len(revit.asked)
