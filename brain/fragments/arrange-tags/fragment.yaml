@@ -9,9 +9,15 @@ semantic-identity: "the tags are sitting on top of each other, spread them out"
 kind: action
 domain: revit.annotation
 capability: ARRANGE_TAGS
-version: 5
+version: 6
 source: OFFICIAL
 risk: MODIFY
+
+# VERSION 6 (2026-12-28, row 5b-3095) - ON EACH OTHER AND TOO NEAR ARE TWO THINGS.
+# `stillOverlapping` held two tags that stood clear and were only nearer than the gap
+# asked for, and no sentence said anything. Those are now in `nearerThanGap`, and
+# `findings` says how many moved, which overlap and which are too near. What moves,
+# and where to, is version 5's.
 
 # VERSION 5 (2026-12-28, rows 5b-2459 and 5b-2509) - COUNTED WHERE IT STANDS, AND
 # THE REASON SAID. Version 4 counted a tag that had moved at all, and gave only the
@@ -158,9 +164,14 @@ contract:
       role: result
       type: IList<ElementId>
     - name: stillOverlapping
-      # Tags still clashing when it ran out of passes. What it could NOT fix,
-      # and a run that moved nothing must not read as work because of it
+      # Tags still ON one another when it ran out of passes. What it could NOT
+      # fix, and a run that moved nothing must not read as work because of it
       # (D-52).
+      role: accounting
+      type: IList<ElementId>
+    - name: nearerThanGap
+      # VERSION 6. Tags that stand clear of each other, and nearer than the gap
+      # asked for. Also what it could not do (D-52).
       role: accounting
       type: IList<ElementId>
     - name: notTags
@@ -181,7 +192,8 @@ contract:
       role: accounting
       type: IList<ElementId>
     # Version 5: why each tag in `refused` is not where it was to go, and any
-    # leader whose end could not be put back.
+    # leader whose end could not be put back. Version 6: how many moved, and which
+    # pairs are still on each other or nearer than the gap.
     - name: findings
       role: accounting
       type: IList<string>
@@ -190,7 +202,8 @@ proof-held: >
   the proof below is version 4's and is kept as the record. Version 5 reads each
   tag back against its place and says why one is not there, so its C# moved. It is
   DRAFT until two tags on each other, and one of them pinned, are arranged in
-  Revit - FRAGMENT-ISSUES row 5b-2459, issue #2391 (D-30).
+  Revit - FRAGMENT-ISSUES row 5b-2459, issue #2391 (D-30). Version 6 tells tags
+  on each other from tags too near (row 5b-3095, Group VY).
 
 proof:
   date: '2026-11-26'

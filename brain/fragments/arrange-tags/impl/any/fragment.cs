@@ -1,7 +1,8 @@
 // NOT STANDALONE. Assumes `doc`, `view`, `elements`, `minGapMm`, `maxPasses`,
 // `fallbackTagWidthMm`, `fallbackTagHeightMm` and `roomTagsStayPut` are in
 // scope, and leaves `moved`, `measuredFrom`, `bothHadToMove`,
-// `stillOverlapping`, `notTags`, `refused`, `keptInPlace` and `findings` behind.
+// `stillOverlapping`, `nearerThanGap`, `notTags`, `refused`, `keptInPlace` and
+// `findings` behind.
 //
 // VERSION 4 (2026-11-20) - EACH TAG SPACED BY ITS OWN SIZE, not one median
 // for every tag handed in (row 5b-1652). See where `halfW` is set.
@@ -60,6 +61,7 @@ int moved = 0;
 int measuredFrom = 0;
 var bothHadToMove = new List<ElementId>();
 var stillOverlapping = new List<ElementId>();
+var nearerThanGap = new List<ElementId>();
 var notTags = new List<ElementId>();
 var refused = new List<ElementId>();
 var findings = new List<string>();
@@ -488,14 +490,44 @@ if (why.Count > 0)
 
 // What is still on top of something, after everything. Reported rather than
 // left for the eye to find on the sheet.
+//
+// VERSION 6 (row 5b-3095) - ON EACH OTHER AND TOO NEAR ARE TWO THINGS. Version 5
+// put a pair nearer than the gap in `stillOverlapping`, so two tags standing clear
+// of each other were told as overlapping. Each is measured with the 1 mm a tag may
+// stand off its place (version 5), and said in words with its ids.
+var nearPairs = new List<string>();
+var overPairs = new List<string>();
 for (int i = 0; i < working.Count; i++)
 {
     for (int j = i + 1; j < working.Count; j++)
     {
-        double dx = Math.Abs(atX[working[j]] - atX[working[i]]);
-        double dy = Math.Abs(atY[working[j]] - atY[working[i]]);
-        if (dx >= needXOf(working[i], working[j]) || dy >= needYOf(working[i], working[j])) continue;
-        if (!stillOverlapping.Contains(working[i])) stillOverlapping.Add(working[i]);
-        if (!stillOverlapping.Contains(working[j])) stillOverlapping.Add(working[j]);
+        var one = working[i];
+        var two = working[j];
+        double clearX = Math.Abs(atX[two] - atX[one]) - halfW[one] - halfW[two];
+        double clearY = Math.Abs(atY[two] - atY[one]) - halfH[one] - halfH[two];
+        double clear = Math.Max(clearX, clearY);
+        if (clear >= gap - MmToFeet) continue;
+        bool over = clear < -MmToFeet;
+        (over ? overPairs : nearPairs).Add("ids " + one + " and " + two);
+        var into = over ? stillOverlapping : nearerThanGap;
+        if (!into.Contains(one)) into.Add(one);
+        if (!into.Contains(two)) into.Add(two);
     }
 }
+
+Func<List<string>, string> firstOf = pairs => string.Join("; ", pairs.Take(10))
+    + (pairs.Count > 10 ? "; and " + (pairs.Count - 10) + " more" : "");
+var gapSaid = minGapMm.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture)
+    + " mm on paper you asked for";
+if (working.Count > 0)
+{
+    findings.Insert(0, sent.Count == 0
+        ? "None of the " + working.Count + " tag(s) had to move"
+        : moved + " of " + working.Count + " tag(s) moved, each read back at its new place");
+    findings.Add(overPairs.Count == 0 ? "No tag is on another"
+        : overPairs.Count + " pair(s) of tags are still ON each other: " + firstOf(overPairs));
+    if (nearPairs.Count > 0)
+        findings.Add(nearPairs.Count + " pair(s) stand clear of each other but nearer than the " + gapSaid
+            + ": " + firstOf(nearPairs));
+}
+else findings.Insert(0, "No tag was handed in that can be arranged, so nothing moved");
