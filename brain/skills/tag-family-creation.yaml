@@ -220,7 +220,7 @@ purpose: |
   3. SEE it on real values.
      -> revit_view_image of that view: a Bottom Elevation of +1200 reading
         "Bottom +1200", before it is used on a whole drawing. The value it
-        should show is READ_ELEMENT_PARAMETERS (PROVEN) on the tagged
+        should show is READ_ELEMENT_PARAMETERS (DRAFT) on the tagged
         element. A label that shows nothing, or not that value, is said -
         never passed over.
   4. A fault goes back to the family: ACTIVATE_DOCUMENT to its file, fix,

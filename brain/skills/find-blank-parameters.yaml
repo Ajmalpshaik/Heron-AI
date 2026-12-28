@@ -80,7 +80,7 @@ purpose: |
      -> FILTER_ELEMENTS_BY_CATEGORY (DRAFT): `found`, and `resolvedTo` -
         the categories the words were read as.
   4. Read the parameter's value off each.
-     -> READ_ELEMENT_PARAMETERS (PROVEN), expect_from naming the find, with
+     -> READ_ELEMENT_PARAMETERS (DRAFT), expect_from naming the find, with
         `parameterName`: `values`, `blank` (carries it, holds nothing),
         `absent` (does not carry it), `ambiguous` (two of that name - not
         read, the modeller says which is meant).

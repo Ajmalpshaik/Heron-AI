@@ -319,7 +319,7 @@ purpose: |
        in the project's own units.
      -> Where the modeller wants a few checked in the model:
         FILTER_ELEMENTS_BY_ID (PROVEN) with their ids, then
-        READ_ELEMENT_PARAMETERS (PROVEN) with expect_from naming that find
+        READ_ELEMENT_PARAMETERS (DRAFT) with expect_from naming that find
         and the parameter named, beside the comparison's new values.
      * To take the whole return back, Revit's Undo - one entry; never a
        second change to reverse the first.

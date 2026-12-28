@@ -92,7 +92,7 @@ purpose: |
      not to export, which leave the file with no sign.
      -> For EACH of the two parameters, one chain of its own:
         FILTER_ELEMENTS_BY_CATEGORY (DRAFT), then READ_ELEMENT_PARAMETERS
-        (PROVEN) with `parameterName` that one parameter, then
+        (DRAFT) with `parameterName` that one parameter, then
         GROUP_AND_COUNT (PROVEN) on what was read - each expect_from naming
         the call straight before it, because expect_from names only the one
         call that ran last.
