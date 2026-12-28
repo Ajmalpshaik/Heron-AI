@@ -514,7 +514,7 @@ Func<Connector, Connector, string, string> partCause = (end, other, kind) =>
             var noneSet = new List<string>();
             for (var r = 0; r < rules; r++)
             {
-                // SET TO NONE (version 6): no part was chosen, so none is gone.
+                // SET TO NONE (version 7): no part was chosen, so none is gone.
                 var partId = manager.GetRule(group, r).MEPPartId;
                 if (partId == null || partId == ElementId.InvalidElementId)
                 {

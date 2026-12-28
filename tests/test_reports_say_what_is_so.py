@@ -263,7 +263,7 @@ namespace HeronReports.Stand
         public void RemoveRule(RoutingPreferenceRuleGroupType group, int i) { In(group).RemoveAt(i); }
         public void AddRule(RoutingPreferenceRuleGroupType group, RoutingPreferenceRule rule) { In(group).Add(rule); }
     }
-    public class MEPCurveType : ElementType { public RoutingPreferenceManager RoutingPreferenceManager; }
+    public class MEPCurveType : ElementType { public RoutingPreferenceManager RoutingPreferenceManager; public FamilySymbol Tee, Cross, Elbow, Union, Transition; }
     public class PipeType : MEPCurveType { }
     public class DuctType : MEPCurveType { }
     public class MEPCurve : Element { }
@@ -360,6 +360,8 @@ namespace HeronReports
         {
             Func<FamilySymbol, Domain, int[]> connectorsOfPart = (symbol, domain) => new[] { 3, 3 };
             var causeRead = new Dictionary<string, string>();
+            // Every run here is a pipe; trays and conduits are test_tees_falls_and_circuits.py's.
+            Func<Element, bool> trayOrConduit = run => false, withoutFittings = run => false;
 #line 1 "fit-mep-joints/fragment.cs (partCause)"
 %(partCause)s
 #line default
