@@ -26,7 +26,7 @@ WHAT IT CHECKS
   4. NOBODY IS STILL PROVEN on the proof of older code.
 
 WHAT IT CANNOT DO
-Run a card. tests/test_levels_and_copied_values_run.py runs two of them against a
+Run a card. tests/test_levels_and_copied_values_run.py runs three of them against a
 stand-in. What Revit does with any of these is NEEDS REAL REVIT - Group UY.
 
 A second folder of the same shape may be named, to see it fail on older code:
@@ -155,13 +155,15 @@ def along_a_run():
     check(count(6000, 1500) == (5, 0.0) and count(7300, 2000) == (4, 1300.0) and count(5999, 1500) == (4, 1499.0),
           "6000 at 1500 is five with nothing over; 7300 at 2000 is four with 1300 over")
     check(in_order(text, "making.Start();", "NewFamilyInstance(", "INSTANCE_ELEVATION_PARAM", "height.Set(",
-                   "standsAt(instance)", "if (stands[i].DistanceTo(stands[j])", "else if (onOneSpot > 0) { refused =",
+                   "standsAt(i)", "if (stands[i].DistanceTo(stands[j])", "else if (onOneSpot > 0) { refused =",
                    "making.Commit();", "placed.Add(instance.Id)"),
           "the height is written, read back, and several on one spot is refused before anything is kept")
     check(in_order(text, "catch (Exception ex) { placed.Clear();", "!making.HasEnded()) making.RollBack();"),
           "a failure half way really takes the pieces back")
     check(word("distribute-along-run", refused=WHY) == "REFUSED", "nothing placed, with a reason, reads REFUSED")
-    version_is("distribute-along-run", 2)
+    check(in_order(text, "instance.Location as LocationPoint", "at == null ? bodyOf(instance) : at.Point"),
+          "where one stands is its location point, and its transform only where it has none")
+    version_is("distribute-along-run", 3)
 
 
 def a_shaft():
@@ -172,7 +174,14 @@ def a_shaft():
     check(in_order(text, "cross", "on one line", "NewOpening("), "crossed corners are told as crossed, before the area is asked")
     check(in_order(text, "It looks like METRES, and a corner is in MILLIMETRES", "NewOpening("),
           "a shaft of a few millimetres is refused before it is made")
-    version_is("create-shaft-opening", 2)
+    check(in_order(text, "cutting.Start();", "making.Start();", "SetFailuresPreprocessor(editScopeFailures)", "NewOpening(",
+                   "making.Commit()", "after[id] = measured(doc.GetElement(id))", "cutting.Assimilate()", "cutting.RollBack()"),
+          "the slabs are read after the commit, inside a group that can still take it back")
+    needs = [need.get("name") for need in load("create-shaft-opening").needs()]
+    check("editScopeFailures" in needs, "so the card says that it opens its own transaction")
+    check(in_order(text, "is under the shaft, not in it: its top is on the base level", "reached.Add(element.Id)"),
+          "a slab whose top is on the base level is under the shaft, and not in its reach")
+    version_is("create-shaft-opening", 3)
 
 
 def a_corner():

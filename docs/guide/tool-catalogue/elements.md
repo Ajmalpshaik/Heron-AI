@@ -1068,7 +1068,7 @@ Other ways to ask: *"create a rebar shape for the rebar shape browser"*
 
 ### Create shaft opening
 
-**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 1's and is kept as the record. Version 2 moved the C#, so it is DRAFT until NEEDS-CHECKING Group UY is run in Revit (D-30) - row 5b-2642.
+**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 1's and is kept as the record. Versions 2 and 3 moved the C#, so it is DRAFT until NEEDS-CHECKING Group UY is run in Revit (D-30) - row 5b-2642.
 
 **What it does:** cut a shaft opening from a base level to a top level through every slab between - Architecture > Opening > Shaft - from corners in plan, read back.
 

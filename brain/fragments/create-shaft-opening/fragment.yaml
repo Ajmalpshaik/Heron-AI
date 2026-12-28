@@ -33,7 +33,7 @@ semantic-identity: "cut a shaft opening from a base level to a top level through
 kind: action
 domain: revit.elements
 capability: CREATE_SHAFT_OPENING
-version: 2
+version: 3
 source: OFFICIAL
 risk: MODIFY
 
@@ -45,8 +45,14 @@ risk: MODIFY
 # reads the same is named in `readUnchanged` with both numbers, as not confirmed and
 # never as left whole. A shaft under 10 mm either way is refused as metres - the
 # limit EDIT_FLOOR_BOUNDARY has for a hole. Crossed corners are told as crossed.
-# WHY version 1 read no change is NOT KNOWN from here: the run in Group UY says it.
-# NOT RUN in Revit.
+#
+# VERSION 3 (2026-12-28, the same row) - READ AFTER THE COMMIT. Run on Revit 2024
+# that day, version 2 still read 25 m2 off a slab the next call read at 23.5: Revit
+# cuts the slabs at the commit, and a Regenerate inside the transaction does not show
+# it. So the card makes the shaft in its own transaction (D-112, D-115), commits,
+# reads, and takes the commit back with a group when the shaft reads wrong. And a
+# slab whose top is on the base level is said to be under the shaft: version 2 listed
+# it as in the shaft's reach. NOT RUN in Revit as version 3.
 
 purpose: >
   Cuts a shaft opening from a base level up to a top level, through every
@@ -62,6 +68,12 @@ contract:
   needs:
     - name: doc
       type: Document
+    # D-112's switch, here under D-115 item 1 since version 3: the add-in runs this
+    # with no transaction of its own open, and hands in the failure discipline the
+    # card's own transaction takes.
+    - name: editScopeFailures
+      type: IFailuresPreprocessor
+      source: ambient
     # The level the shaft starts at, by its exact name - "Level 1". A NAME,
     # not a bound Level, so a name nothing has can list every level here.
     - name: baseLevel
@@ -107,7 +119,7 @@ contract:
       type: IList<string>
 
 proof-held: >
-  the proof below is version 1's and is kept as the record. Version 2 moved the
+  the proof below is version 1's and is kept as the record. Versions 2 and 3 moved the
   C#, so it is DRAFT until NEEDS-CHECKING Group UY is run in Revit (D-30) - row
   5b-2642.
 

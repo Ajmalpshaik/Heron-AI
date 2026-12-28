@@ -1,5 +1,5 @@
-// NOT STANDALONE. Assumes `doc`, `baseLevel`, `topLevel` and `corners`;
-// leaves `created`, `openingId`, `built`, `slabsCut`, `readUnchanged`, `refused`
+// NOT STANDALONE. Assumes `doc`, `editScopeFailures`, `baseLevel`, `topLevel` and
+// `corners`; leaves `created`, `openingId`, `built`, `slabsCut`, `readUnchanged`, `refused`
 // and `findings`.
 //
 // VERSION 2 (2026-12-28, FRAGMENT-ISSUES row 5b-2642), all seen on Revit 2024: a
@@ -7,7 +7,15 @@
 // nothing; corners typed in metres cut a shaft 1 mm square; and corners that
 // cross were refused as lying on one line, which they do not.
 //
-// ASSUMES AN OPEN TRANSACTION (Golden Rule 16). Lengths are internal FEET.
+// VERSION 3 (2026-12-28, the same row, run on Revit 2024): THE SLABS ARE READ AFTER
+// THE COMMIT. Version 2 fetched each slab again after a Regenerate and still read
+// 25 m2 where the next call read 23.5: Revit cuts at the commit. And a slab whose
+// top is on the base level was listed as in the shaft's reach. It is under it.
+//
+// THIS FRAGMENT OPENS ITS OWN TRANSACTION, AND ONLY BECAUSE IT HAS TO (D-112,
+// D-115). Declaring `editScopeFailures` makes the add-in run it inside Heron's
+// group with no transaction open, so the job is still one undo and a dry run
+// still rolls all of it back. Lengths are internal FEET.
 //
 // A SHAFT OPENING - Revit's Architecture > Opening > Shaft: one plan outline,
 // drawn from a base level up to a top level, that cuts every floor, roof and
@@ -29,10 +37,10 @@
 //
 // READ BACK, ALL OR NOTHING. The shaft's outline extent is read back against
 // the corners to a millimetre, and its Base Constraint and Top Constraint
-// against the two levels; a miss THROWS and the host rolls the whole call
-// back. Every floor, roof and ceiling whose box lies in the shaft's reach has
-// its volume and its area read before and after: the ones that lost either are
-// `slabsCut`, and the ones that read the same are `readUnchanged`, each with what
+// against the two levels; on a miss the shaft is taken back and refused. Every
+// floor, roof and ceiling whose box lies in the shaft's reach has its volume
+// and its area read before and after: the ones that lost either are `slabsCut`, and
+// the ones that read the same are `readUnchanged`, each with what
 // was read. That is SAID, not refused - a shaft drawn ahead of the slabs is a
 // real thing to want - and it is never told as "took nothing".
 
@@ -181,15 +189,31 @@ else
         Func<Element, double[]> measured = element => new[] {
             numberOf(element, BuiltInParameter.HOST_VOLUME_COMPUTED) * 0.0283168466,
             numberOf(element, BuiltInParameter.HOST_AREA_COMPUTED) * 0.09290304 };
-        var reached = new List<Element>();
+        Func<Element, string> called = element =>
+        {
+            var level = doc.GetElement(element.LevelId) as Level;
+            return (element.Category == null ? "an element" : element.Category.Name) + " \"" + element.Name + "\""
+                + (level == null ? "" : " on \"" + level.Name + "\"") + " (id " + element.Id + ")";
+        };
+        var reached = new List<ElementId>();
+        // Slabs whose top is on the base level, or whose underside is on the top
+        // level: they touch the shaft's end and are not in it.
+        var besideTheEnds = new List<string>();
         var before = new Dictionary<ElementId, double[]>();
         foreach (var element in hosts)
         {
             var box = element.get_BoundingBox(null);
-            if (box == null || box.Max.X < xMin || box.Min.X > xMax || box.Max.Y < yMin || box.Min.Y > yMax
-                || box.Max.Z < z || box.Min.Z > top.ProjectElevation)
+            if (box == null || box.Max.X <= xMin + oneMillimetre || box.Min.X >= xMax - oneMillimetre
+                || box.Max.Y <= yMin + oneMillimetre || box.Min.Y >= yMax - oneMillimetre)
                 continue;
-            reached.Add(element);
+            if (Math.Abs(box.Max.Z - z) <= oneMillimetre)
+                besideTheEnds.Add(called(element) + " is under the shaft, not in it: its top is on the base level \""
+                    + bottom.Name + "\", so it stays whole.");
+            else if (Math.Abs(box.Min.Z - top.ProjectElevation) <= oneMillimetre)
+                besideTheEnds.Add(called(element) + " is over the shaft, not in it: its underside is on the top level \""
+                    + top.Name + "\", so it stays whole.");
+            if (box.Max.Z <= z + oneMillimetre || box.Min.Z >= top.ProjectElevation - oneMillimetre) continue;
+            reached.Add(element.Id);
             before[element.Id] = measured(element);
         }
 
@@ -201,46 +225,95 @@ else
             outline.Append(Line.CreateBound(new XYZ(a.X, a.Y, z), new XYZ(b.X, b.Y, z)));
         }
 
+        // ---- THE CUT, COMMITTED, AND ONLY THEN READ (version 3) ------------------
+        // Revit takes the hole out of the slabs at the COMMIT: a Regenerate inside
+        // the transaction still read them whole (Revit 2024). The group can still
+        // take that commit back, so a shaft that reads wrong leaves nothing.
+        string failed = null;
+        var kept = false;
         Opening shaft = null;
-        try { shaft = doc.Create.NewOpening(bottom, top, outline); }
-        catch (Exception ex)
+        var read = new List<XYZ>();
+        var baseRead = ElementId.InvalidElementId;
+        var topRead = ElementId.InvalidElementId;
+        var after = new Dictionary<ElementId, double[]>();
+        using (var cutting = new TransactionGroup(doc, "Heron: cut a shaft opening"))
         {
-            refused = "Revit refused the shaft: " + ex.Message + " - nothing was cut";
-            findings.Add(refused);
-        }
-        if (refused == null && shaft == null)
-        {
-            refused = "Revit made no shaft - nothing was cut";
-            findings.Add(refused);
-        }
-
-        if (refused == null)
-        {
-            doc.Regenerate();
+            cutting.Start();
+            using (var making = new Transaction(doc, "Heron: make the shaft opening"))
+            {
+                making.Start();
+                var options = making.GetFailureHandlingOptions();
+                options.SetFailuresPreprocessor(editScopeFailures);
+                options.SetClearAfterRollback(true);
+                making.SetFailureHandlingOptions(options);
+                try
+                {
+                    shaft = doc.Create.NewOpening(bottom, top, outline);
+                    if (shaft == null) failed = "Revit made no shaft";
+                }
+                catch (Exception ex)
+                {
+                    failed = "Revit refused the shaft: " + (ex.Message ?? "").Replace("\r", "").Replace("\n", " ").Trim()
+                        .TrimEnd('.');
+                }
+                if (failed != null) making.RollBack();
+                else if (making.Commit() != TransactionStatus.Committed)
+                {
+                    // The discipline the add-in hands in records what Revit posted.
+                    var said = editScopeFailures == null ? null : editScopeFailures.ToString();
+                    failed = "Revit would not keep the shaft"
+                        + (said != null && said.StartsWith("Revit would not let it through", StringComparison.Ordinal)
+                            ? " - " + said : "");
+                }
+            }
 
             // ---- READ BACK, ALL OR NOTHING ---------------------------------------
-            var read = new List<XYZ>();
-            foreach (Curve curve in shaft.BoundaryCurves) read.AddRange(curve.Tessellate());
-            if (read.Count == 0)
-                throw new InvalidOperationException("The shaft has no outline to read back. The call failed, and Heron "
+            if (failed == null)
+            {
+                try
+                {
+                    foreach (Curve curve in shaft.BoundaryCurves) read.AddRange(curve.Tessellate());
+                    var baseIs = shaft.get_Parameter(BuiltInParameter.WALL_BASE_CONSTRAINT);
+                    var topIs = shaft.get_Parameter(BuiltInParameter.WALL_HEIGHT_TYPE);
+                    if (baseIs != null) baseRead = baseIs.AsElementId();
+                    if (topIs != null) topRead = topIs.AsElementId();
+                    foreach (var id in reached) after[id] = measured(doc.GetElement(id));
+                    if (read.Count == 0)
+                        failed = "The shaft has no outline to read back";
+                    else if (Math.Abs(read.Min(p => p.X) - xMin) > oneMillimetre
+                        || Math.Abs(read.Max(p => p.X) - xMax) > oneMillimetre
+                        || Math.Abs(read.Min(p => p.Y) - yMin) > oneMillimetre
+                        || Math.Abs(read.Max(p => p.Y) - yMax) > oneMillimetre)
+                        failed = "The shaft reads X " + mm(read.Min(p => p.X)) + " to " + mm(read.Max(p => p.X)) + ", Y "
+                            + mm(read.Min(p => p.Y)) + " to " + mm(read.Max(p => p.Y)) + " mm, not where its corners are - X "
+                            + mm(xMin) + " to " + mm(xMax) + ", Y " + mm(yMin) + " to " + mm(yMax) + " mm";
+                    else if (baseIs != null && baseRead != bottom.Id)
+                        failed = "The shaft's Base Constraint reads another level than \"" + bottom.Name + "\"";
+                    else if (topIs != null && topRead != top.Id)
+                        failed = "The shaft's Top Constraint reads another level than \"" + top.Name + "\"";
+                }
+                catch (Exception ex) { failed = "The shaft could not be read back - " + (ex.Message ?? "").Trim().TrimEnd('.'); }
+            }
+            if (failed == null)
+            {
+                if (cutting.Assimilate() == TransactionStatus.Committed) kept = true;
+                else failed = "Revit would not keep the shaft";
+            }
+            if (!kept && cutting.GetStatus() == TransactionStatus.Started
+                && cutting.RollBack() != TransactionStatus.RolledBack)
+                throw new InvalidOperationException(failed + ", and it could not be taken back. The call failed, and Heron "
                     + "rolls the whole call back.");
+        }
+
+        if (!kept)
+        {
+            refused = failed + " - nothing was cut";
+            findings.Add(refused);
+        }
+        else
+        {
             var rx0 = read.Min(p => p.X); var rx1 = read.Max(p => p.X);
             var ry0 = read.Min(p => p.Y); var ry1 = read.Max(p => p.Y);
-            if (Math.Abs(rx0 - xMin) > oneMillimetre || Math.Abs(rx1 - xMax) > oneMillimetre
-                || Math.Abs(ry0 - yMin) > oneMillimetre || Math.Abs(ry1 - yMax) > oneMillimetre)
-                throw new InvalidOperationException("The shaft reads X " + mm(rx0) + " to " + mm(rx1) + ", Y " + mm(ry0)
-                    + " to " + mm(ry1) + " mm, not where its corners are - X " + mm(xMin) + " to " + mm(xMax) + ", Y "
-                    + mm(yMin) + " to " + mm(yMax) + " mm. The call failed, and Heron rolls the whole call back.");
-
-            var baseRead = shaft.get_Parameter(BuiltInParameter.WALL_BASE_CONSTRAINT);
-            var topRead = shaft.get_Parameter(BuiltInParameter.WALL_HEIGHT_TYPE);
-            if (baseRead != null && baseRead.AsElementId() != bottom.Id)
-                throw new InvalidOperationException("The shaft's Base Constraint reads another level than \""
-                    + bottom.Name + "\". The call failed, and Heron rolls the whole call back.");
-            if (topRead != null && topRead.AsElementId() != top.Id)
-                throw new InvalidOperationException("The shaft's Top Constraint reads another level than \""
-                    + top.Name + "\". The call failed, and Heron rolls the whole call back.");
-
             created = shaft.Id;
             openingId = shaft.UniqueId;
             var twice = 0.0;
@@ -253,37 +326,34 @@ else
                 + " to " + mm(ry1) + " mm - " + mm(rx1 - rx0) + " x " + mm(ry1 - ry0) + " mm, " + squareMetres
                 + " m2 - read back.";
             findings.Add(built);
-            if (baseRead == null || topRead == null)
+            if (baseRead == ElementId.InvalidElementId || topRead == ElementId.InvalidElementId)
                 findings.Add("The shaft's Base Constraint and Top Constraint could not be read from its parameters, so "
                     + "its levels are the ones it was made with, not read back.");
 
             // ---- WHAT IT CUT, MEASURED AFTER --------------------------------------
-            // Each slab is fetched AGAIN, and its volume AND its area read:
-            // version 1 read the volume alone off the element it held, and told
-            // a shaft that had cut a slab as one that took nothing (seen on
-            // Revit 2024). Where neither moved, what was read is said - never
-            // that nothing was cut.
+            // Each slab was fetched AGAIN after the commit, its volume AND its
+            // area. Where neither moved, what was read is said - never that
+            // nothing was cut.
             Func<double, double, double> lost = (was, now) =>
                 double.IsNaN(was) || double.IsNaN(now) ? 0 : was - now;
             Func<double[], string> readAs = pair =>
                 (double.IsNaN(pair[1]) ? "area not read" : pair[1].ToString("0.###", invariant) + " m2") + ", "
                 + (double.IsNaN(pair[0]) ? "volume not read" : pair[0].ToString("0.###", invariant) + " m3");
-            foreach (var element in reached)
+            foreach (var id in reached)
             {
-                var was = before[element.Id];
-                var now = measured(doc.GetElement(element.Id));
-                var level = doc.GetElement(element.LevelId) as Level;
-                var called = (element.Category == null ? "an element" : element.Category.Name) + " \"" + element.Name
-                    + "\"" + (level == null ? "" : " on \"" + level.Name + "\"") + " (id " + element.Id + ")";
+                var was = before[id];
+                var now = after[id];
+                var slab = doc.GetElement(id);
+                var name = slab == null ? "an element (id " + id + ")" : called(slab);
                 if (lost(was[0], now[0]) > 0.0001 || lost(was[1], now[1]) > 0.0001)
                 {
-                    slabsCut.Add(element.Id);
-                    findings.Add("Cut through " + called + " - " + readAs(was) + " before, " + readAs(now) + " after.");
+                    slabsCut.Add(id);
+                    findings.Add("Cut through " + name + " - " + readAs(was) + " before, " + readAs(now) + " after.");
                 }
                 else
                 {
-                    readUnchanged.Add(element.Id);
-                    findings.Add("CUT NOT CONFIRMED: " + called + " lies in the shaft's reach and reads the same before "
+                    readUnchanged.Add(id);
+                    findings.Add("CUT NOT CONFIRMED: " + name + " lies in the shaft's reach and reads the same before "
                         + "and after - " + readAs(now) + ". That does not say it was left whole: read its Area again "
                         + "now, or look in a section.");
                 }
@@ -291,8 +361,7 @@ else
             if (reached.Count == 0)
                 findings.Add("No floor, roof or ceiling lies in the shaft's reach yet - it will cut the ones drawn there "
                     + "later.");
-            else if (readUnchanged.Count > 0)
-                findings.Add("A slab whose top sits on the base level is under the shaft, not in it.");
+            findings.AddRange(besideTheEnds);
         }
     }
 }
