@@ -71,6 +71,13 @@ WHAT IT CHECKS, AS TEXT
      it is still check 5's, unchanged. A card not in TWINS that reads a
      doubled name before its refusal is not caught here by shape; adding one
      to TWINS is a change of its own, proved, as D-164 item 4 says.
+  8. THE CARDS WITH THE SHARED BLOCK (row 5b-3030). What Revit gives twice is
+     often one parameter, so the cards in BLOCK count a name through
+     `parametersNamed` and not with `GetParameters`. Here each is held to have
+     no LookupParameter left for a name from outside, and to be listed in
+     tests/test_one_name_one_parameter.py - which RUNS each one's own C# on an
+     element that really shows a name twice and fails unless neither is taken
+     and the answer says so. That is check 5's rule, asked of the answer.
 
 WHAT IT CANNOT DO
 Run a fragment. Whether Revit really hands back two parameters for a name, and
@@ -172,16 +179,21 @@ REFUSED = (
     "select-touching",
     "report-space-envelope",
     "report-sprinkler-network",
-    # The seven repaired 2026-11-11 are all written in the inline shape, a
-    # name from outside included, so the refusal itself is read in each.
-    "read-element-parameters",
-    "find-duplicate-values",
-    "compare-elements",
-    "compare-models",
+    # Of the seven repaired 2026-11-11, the three still written in the inline
+    # shape, a name from outside included, so the refusal itself is read in each.
+    # The other four, and export-parameters-to-csv, are in BLOCK below.
     "list-materials",
     "report-material-takeoff",
     "check-sheet-sets-by-parameter",
-    "export-parameters-to-csv",
+)
+
+# Row 5b-3030 (2026-12-28): the cards that find a parameter by name through one
+# shared block. Check 8.
+BLOCK = (
+    "read-element-parameters", "read-element-table", "export-parameters-to-csv", "copy-parameter-value",
+    "select-by-parameter-value", "color-by-parameter", "edit-text-values", "assign-location-data",
+    "compare-elements", "compare-models", "find-duplicate-values", "show-analysis-heatmap", "find-clashes",
+    "check-model-standards", "renumber-sequential",
 )
 
 # D-164 (2026-11-14): the readers that take its one exception, each with the
@@ -578,6 +590,11 @@ def twins_problems(code, helper):
         counted = re.search(r"\b%s\s*=\s*\w+\s*\.\s*GetParameters\(\s*[^()]+?\s*\)\s*\.\s*Count\s*;"
                             % re.escape(var), code[:call.start()])
         if counted is None:
+            # Or counted through the shared block of check 8, the list and then its count.
+            listed = re.search(r"\b(\w+)\s*=\s*parametersNamed\(\s*[^()]+?\s*\)\s*;\s*%s\s*=\s*(\w+)\s*\.\s*Count\s*;"
+                               % re.escape(var), code[:call.start()])
+            counted = listed if listed is not None and listed.group(1) == listed.group(2) else None
+        if counted is None:
             problems.append("the call to %s is guarded by `%s > 1`, and `%s` is not a "
                             "`GetParameters(...).Count` - the guard tests something other than the "
                             "count" % (helper, var, var))
@@ -603,6 +620,22 @@ def the_twins():
                 check(True, "%s (%s): D-164's reading is held" % (name, release))
 
 
+def the_block():
+    print("8. The cards with the shared block read no name another way, and are run elsewhere")
+    ran = read(os.path.join(ROOT, "tests", "test_one_name_one_parameter.py"))
+    listed = re.search(r"^CARDS = \((.*?)^\)", ran, re.MULTILINE | re.DOTALL)
+    check(listed is not None and sorted(re.findall(r'"([a-z-]+)"', listed.group(1))) == sorted(BLOCK),
+          "BLOCK is not the list tests/test_one_name_one_parameter.py runs")
+    for name in BLOCK:
+        for path in impl_files(name):
+            code = without_comments(read(path))
+            check("parametersNamed(" in code and "GetOrderedParameters()" in code,
+                  "%s: the shared block is not in its code" % name)
+            others = sorted(asked for asked in set(LOOKUP.findall(code)) if not asked.startswith('"'))
+            check(not others, "%s: LookupParameter(%s) beside the shared block - the first match of a "
+                  "name from outside (D-54 s3, 5b-3030)" % (name, ", ".join(others)))
+
+
 def main():
     the_guard()
     the_card()
@@ -611,6 +644,7 @@ def main():
     the_refusal()
     the_per_value_road()
     the_twins()
+    the_block()
     if failures:
         print("\n%d check(s) failed, %d passed" % (len(failures), passes[0]))
         return 1

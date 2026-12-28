@@ -8,6 +8,12 @@ positive:
   - given: TRACE_CONNECTIVITY run over the branch afterwards
     expect: one system, not thirteen loose pieces
 
+  # VERSION 7 (row 5b-2956). NOT RUN. The first FAILS on version 6.
+  - given: a floor drain above a sanitary main falling 1 in 100; then a sprinkler under a sprinkler main
+    expect: >
+      the drain's `findings` say its arm is level and to run SET_MEP_SLOPE
+      before the fittings, with the arm's id; the sprinkler's say nothing of it
+
   # VERSION 4 (2026-12-03): the case above that waited on the owner's
   # tolerance is now a NEGATIVE - see "VERSION 4" under negative.
 
@@ -42,8 +48,9 @@ positive:
     expect: >
       for each head a riser of about 500 mm and an arm of 600 mm, at the head's
       connector size, on the main's system and type; each JOINED at the head;
-      branched 2; `runs` holding the four branch pipes and the main. Then
-      FIT_MEP_JOINTS on `runs` puts two elbows and two taps or tees
+      branched 2; `runs` holding the four branch pipes and the main, and
+      `elements` the same five (version 7, row 5b-2958). Then FIT_MEP_JOINTS,
+      taking `elements` from this call, puts two elbows and two taps or tees
 
   - given: a sprinkler directly under the main
     expect: a riser only, landing on the main's axis - no arm - and still joined at the head

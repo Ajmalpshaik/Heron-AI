@@ -21,7 +21,8 @@ SET_ELEMENT_WORKSET, OVERRIDE_GRAPHICS_IN_VIEW and COLOR_BY_PARAMETER gave ids, 
 "refused True", and no reason. Row 5b-2722: SET_GLOBAL_PARAMETER answered a length
 in Revit's internal feet, and said that everything labelled by it had moved where
 nothing was. Row 5b-2723: a pinned curtain grid line was refused with "unpin it
-first", and no tool gave its id.
+first", and no tool gave its id. Row 5b-2973: OVERRIDE_GRAPHICS_IN_VIEW set a look on
+elements the view does not show, and did not say that nothing changes on screen.
 
 HOW, AND WHAT IT CANNOT SAY
 ---------------------------
@@ -105,17 +106,21 @@ namespace HeronReason.Stand
     public class LocationCurve : Location { public Curve Curve; }
 
     public enum BuiltInCategory { OST_CurtainWallPanels = -2000170, OST_Doors = -2000023 }
-    public enum BuiltInParameter { ELEM_PARTITION_PARAM, CURTAIN_WALL_PANELS_WIDTH, CURTAIN_WALL_PANELS_HEIGHT }
+    public enum BuiltInParameter { INVALID, ELEM_PARTITION_PARAM, CURTAIN_WALL_PANELS_WIDTH, CURTAIN_WALL_PANELS_HEIGHT }
     public enum StorageType { None, Integer, Double, String, ElementId }
     public enum ViewType { FloorPlan, Schedule, DrawingSheet, ThreeD }
     public enum TemporaryViewMode { TemporaryHideIsolate }
     public enum CheckoutStatus { OwnedByCurrentUser, OwnedByOtherUser, NotOwned }
     public class Category { public ElementId Id; public string Name; }
     public class Definition { public string Name; public ForgeTypeId Kind; public ForgeTypeId GetDataType() { return Kind; } }
+    public class InternalDefinition : Definition { public BuiltInParameter BuiltInParameter; }
+    public class BindingMap { public bool Contains(Definition one) { return false; } }
     public class Parameter
     {
+        // What a card asks to tell two parameters of one name apart (row 5b-3030).
+        private static long _made; public ElementId Id = new ElementId(++_made); public bool IsShared; public Guid GUID; public Element Element;
         public bool IsReadOnly, HasValue = true, Deaf; public StorageType StorageType; public string Text = ""; public int Whole; public double Number;
-        public string Throws; public Definition Definition = new Definition();
+        public string Throws; public Definition Definition = new InternalDefinition();
         public string AsString() { return Text; }
         public string AsValueString() { return Text; }
         public ElementId AsElementId() { return ElementId.InvalidElementId; }
@@ -142,6 +147,8 @@ namespace HeronReason.Stand
         public bool IsHidden(View view) { return Hidden; }
         public Parameter get_Parameter(BuiltInParameter which) { return which == BuiltInParameter.ELEM_PARTITION_PARAM ? Workset : null; }
         public IList<Parameter> GetParameters(string name) { List<Parameter> found; return Held.TryGetValue(name ?? "", out found) ? found : new List<Parameter>(); }
+        public IList<Parameter> GetOrderedParameters() { return Held.Values.SelectMany(p => p).ToList(); }
+        public Parameter get_Parameter(Guid guid) { return null; }
         public Parameter LookupParameter(string name) { return GetParameters(name).FirstOrDefault(); }
         public IEnumerable Parameters { get { return Held.Values.SelectMany(p => p).ToList(); } }
     }
@@ -159,8 +166,16 @@ namespace HeronReason.Stand
         public ICollection<ElementId> GetMullionIds() { return new List<ElementId>(); }
         public ICollection<CurtainCell> GetCurtainCells() { return new List<CurtainCell> { Cell }; }
     }
-    public class Wall : Element { public CurtainGrid CurtainGrid; public WallType WallType = new WallType { Name = "Storefront" }; }
+    public class Wall : Element { public bool IsStackedWall; public List<ElementId> Stack = new List<ElementId>(); public IList<ElementId> GetStackedWallMemberIds() { return Stack; } public CurtainGrid CurtainGrid; public WallType WallType = new WallType { Name = "Storefront" }; }
     public class CurtainSystem : Element { public IEnumerable CurtainGrids; }
+    public class AssemblyInstance : Element { public List<ElementId> Members = new List<ElementId>(); public ICollection<ElementId> GetMemberIds() { return Members; } }
+    public class BeamSystem : Element { public ICollection<ElementId> GetBeamIds() { return new List<ElementId>(); } }
+    // One made into parts: its part is duct 2, which the plan shows.
+    public static class PartUtils
+    {
+        public static bool HasAssociatedParts(Document doc, ElementId id) { return doc.GetElement(id).Name == "In parts"; }
+        public static ICollection<ElementId> GetAssociatedParts(Document doc, ElementId id, bool withDivided, bool withAll) { return new List<ElementId> { new ElementId(2) }; }
+    }
     public class RevitLinkInstance : Element { }
     public class RevitLinkType : ElementType { }
     public class InsulationLiningBase : Element
@@ -266,6 +281,7 @@ namespace HeronReason.Stand
     public class Application { public double AngleTolerance = 0.0017; }
     public class Document
     {
+        public BindingMap ParameterBindings = new BindingMap();
         public Application Application = new Application(); public bool IsWorkshared; public string Title = "Building";
         public Dictionary<string, Element> Model = new Dictionary<string, Element>();
         public T Add<T>(long id, T one) where T : Element { one.Id = new ElementId(id); one.Document = this; Model[id.ToString()] = one; return one; }
@@ -287,7 +303,7 @@ namespace HeronReason.Stand
     {
         private IEnumerable<Element> _from;
         public FilteredElementCollector(Document doc) { _from = doc.Model.Values.ToList(); }
-        public FilteredElementCollector(Document doc, ElementId view) : this(doc) { }
+        public FilteredElementCollector(Document doc, ElementId view) : this(doc) { _from = _from.Where(e => !e.Hidden).ToList(); }
         public FilteredElementCollector OfClass(Type type) { _from = _from.Where(e => type.IsInstanceOfType(e)).ToList(); return this; }
         public FilteredElementCollector WhereElementIsNotElementType() { _from = _from.Where(e => !(e is ElementType)).ToList(); return this; }
         public IEnumerator<Element> GetEnumerator() { return _from.GetEnumerator(); }
@@ -418,6 +434,10 @@ namespace HeronReason
             }
             doc.Add(6, new InsulationLiningBase { HostElementId = new ElementId(1), NoHide = true, Category = ducts });
             doc.Add(7, new Element { Name = "Duct", Category = ducts, Hidden = true });
+            doc.Add(10, new Element { Name = "Duct on another level", Category = ducts, Hidden = true });
+            doc.Add(11, new AssemblyInstance { Hidden = true, Members = { new ElementId(2) } });
+            doc.Add(12, new Wall { Hidden = true, IsStackedWall = true, Stack = { new ElementId(2) } });
+            doc.Add(13, new Element { Name = "In parts", Hidden = true });
             doc.Add(9, new RevitLinkInstance { TypeId = new ElementId(8) });
             doc.Add(8, new RevitLinkType { Name = "Structure.rvt" });
             doc.Add(20, new View()).Name = "Plan";
@@ -508,6 +528,11 @@ CASES = {
     "look, one Revit refuses, and an insulation": (["look", "1,3", ""], 1, "3",
         ["Revit refused the override: This element cannot be overridden: id 3", "insulation or lining whose run took the look", "id 6"], ["Parameter name"], ""),
     "look, a plain duct": (["look", "2", ""], 1, "", [], [], ""),
+    "look, three of which the plan shows one (row 5b-2973)": (["look", "2,7,10", ""], 3, "",
+        ["2 of them are not shown in 'Plan' now (id 7, 10), so nothing changes on it there"], [], ""),
+    "look, one the plan does not show": (["look", "10", ""], 1, "", ["1 of them is not shown in 'Plan' now (id 10)"], [], ""),
+    "look, an assembly and a stacked wall whose pieces are shown": (["look", "11,12", ""], 2, "", [], [], ""),
+    "look, one shown as its parts": (["look", "13", ""], 1, "", ["whether 'Plan' shows 1 of them could not be told (id 13)"], ["not shown"], ""),
     "colour, one Revit refuses": (["colour", "2,3", "20|System"], 1, "3", ["1 element(s) not coloured - Revit refused the colour: This element cannot be overridden: id 3"], [], ""),
     "colour, one with the name twice": (["colour", "2,4", "20|Mark"], 1, "2", ["it carries two or more parameters called 'Mark'"], [], ""),
     "colour, in a schedule": (["colour", "2,4", "21|System"], 0, "4,2", ["'Duct Schedule' is a view of the kind Schedule, which takes no colour of its own: id 4, 2"], [], "NOTHING WAS COLOURED"),

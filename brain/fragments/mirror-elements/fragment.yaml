@@ -9,9 +9,15 @@ semantic-identity: "mirror these elements across a vertical plane"
 kind: action
 domain: revit.geometry
 capability: MIRROR_ELEMENTS
-version: 4
+version: 5
 source: OFFICIAL
 risk: MODIFY
+
+# VERSION 5 (2026-12-28, row 5b-2976) - A pipe or duct mirrored AS A COPY keeps its
+# system type. Revit leaves one copied without what it was joined to on "Undefined" and
+# says nothing; it is set back to the original's, read back, and said in `findings`, and so
+# are copies left with open ends - the lines are COPY_ELEMENTS'. A mirror in place is
+# version 4 exactly.
 
 # VERSION 4 (2026-12-28) - Each element not mirrored in place says why, and a
 # pinned one is named and not tried. Nothing mirrored at all is a refusal, in the
@@ -86,15 +92,18 @@ contract:
     - name: findings
       # VERSION 3. Why nothing was mirrored, in words, when `degenerate` is true.
       # VERSION 4. And why each one in `notMirrored` and `notChecked` is there.
+      # VERSION 5. And the copies whose system type was set back, or was not.
       # Empty otherwise.
       type: IList<string>
 
 proof-held: >
   the proof below is version 1's and is kept as the record. Version 2 reads an
-  in-place mirror back, version 3 says a refusal in words and version 4 says why
-  each one was not mirrored, so its C# moved. It is DRAFT until a mirror in
-  place, a mirror as a copy, a pinned element and two equal points are run in
-  Revit on version 4 - FRAGMENT-ISSUES row 5b-2509, issue #2424 (D-30).
+  in-place mirror back, version 3 says a refusal in words, version 4 says why
+  each one was not mirrored and version 5 gives a mirrored copy its system back,
+  so its C# moved. It is DRAFT until a mirror in place, a mirror as a copy, a
+  pinned element, two equal points and a joined pipe mirrored as a copy are run
+  in Revit on version 5 - FRAGMENT-ISSUES rows 5b-2509 (issue #2424) and 5b-2976
+  (D-30).
 
 proof:
   date: '2026-09-10'
@@ -125,7 +134,9 @@ tests: tests/
 compatibility-note: >
   One implementation for every release. `ElementTransformUtils.MirrorElements`
   and `Plane.CreateByNormalAndOrigin` are unchanged 2020 to 2027, and the two
-  plan points arrive in internal feet with no units call.
+  plan points arrive in internal feet with no units call. Version 5 adds
+  `Pipe.SetSystemType`, `Duct.SetSystemType`, the two built-in System Type
+  parameters and `Connector.AllRefs`, in RevitAPI.xml of all eight releases.
 
 # ROUTING - the same rows are in the fragments named here. Added 2026-10-04
 # (docs/45): "is this door mirrored" ranked THIS fragment first, a question

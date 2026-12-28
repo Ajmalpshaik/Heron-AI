@@ -172,13 +172,16 @@ def recent(folder=None, limit=10, judge=None):
         # another version, or a hand-edited one, must list rather than raise.
         reply = record.get("reply") if isinstance(record.get("reply"), dict) else {}
         changes = reply.get("changes") if isinstance(reply.get("changes"), dict) else {}
+        word = judged(record, judge)
+        if word != "REFUSED" and reply.get("verdictKind") != "kept":
+            word = None         # a dry run with nothing to change is still ROLLED BACK
         found.append({
             "run": run,
             "fragment": one_line(record.get("fragment")),
             "document": one_line(record.get("document")),
             "at": one_line(record.get("at")),
             "kind": reply.get("verdictKind"),
-            "word": judged(record, judge),
+            "word": word,
             "total": changes.get("total"),
         })
     return found
@@ -387,8 +390,8 @@ def undo_lines(record):
 # the outcome line says NOTHING CHANGED or REFUSED; the record's opening line
 # said KEPT for the same call, from verdictKind alone. The reading is the
 # server's - kept_nothing needs the card, which this file never loads - and it
-# is handed in as `judge(record)`, called only for a `kept` record. A word not
-# in this table, or no judge, leaves KEPT: the rule fails closed, as D-168's
+# is handed in as `judge(record)`, called only for a `kept` record and a dry run
+# whose rollback held. A word not in this table, or no judge, leaves KEPT: the rule fails closed, as D-168's
 # does. The card is read as it is NOW, so a record of a card retired or
 # renamed since reads KEPT.
 NOTHING_ENDED = {
@@ -396,14 +399,21 @@ NOTHING_ENDED = {
                         "the capability declares is empty, so there is nothing to undo"),
     "REFUSED": "REFUSED by the capability itself - it made nothing, so there is nothing to undo",
 }
+# AND OF A DRY RUN THE CAPABILITY SAID NO TO, OR THAT HAD NOTHING TO CHANGE -
+# row 5b-2992, the door's own reading (heron_server_core._dry_run_ending).
+TRIED_ENDED = {
+    "NOTHING CHANGED": "a dry run, rolled back - Revit counted no change, there was nothing to do",
+    "REFUSED": "a dry run, REFUSED by the capability itself - nothing kept",
+}
 
 
 def judged(record, judge):
-    """The door's word for a kept record (NOTHING_ENDED's key), or None."""
+    """The door's word for a kept record or a dry run whose rollback held, or None."""
     if judge is None or not isinstance(record, dict):
         return None
     reply = record.get("reply") if isinstance(record.get("reply"), dict) else {}
-    if reply.get("verdictKind") != "kept":
+    tried = reply.get("verdictKind") == "rolledBack" and reply.get("rolledBack") is True
+    if reply.get("verdictKind") != "kept" and not tried:
         return None
     word = judge(record)
     return word if word in NOTHING_ENDED else None
@@ -418,7 +428,7 @@ def _ended(reply, word=None):
         # apply - the group rolled back, and what it did outside it stands.
         return "rolled back in the model - what it did outside the model still stands"
     if kind == "rolledBack":
-        return "rolled back, nothing kept"
+        return TRIED_ENDED.get(word, "rolled back, nothing kept")
     if kind == "unchanged" and reply.get("outsideStands") is True:
         # Row 5b-1869: D-160's empty keep of an Admin or no-transaction job -
         # nothing changed in the model, but the document or view it opened is

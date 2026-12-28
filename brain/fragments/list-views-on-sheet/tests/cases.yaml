@@ -101,12 +101,14 @@ negative:
   - given: sheetNumber ZZZ999, a number no sheet carries
     expect: >
       viewCount 0, scheduleCount 0, sheetProblem "no sheet numbered 'ZZZ999'"
-      - said by name, and nothing read from any other sheet
+      - said by name, and nothing read from any other sheet. VERSION 5
+      (row 5b-2995): the answer ends REFUSED, and refused names the nearest
+      numbers - for M101 in a set that has M-101, M-101 first
 
   - given: sheetNumber left blank
     expect: >
       sheetProblem "no sheet number was given" and nothing read. Never the
-      sheet in front, never the first sheet in the list
+      sheet in front, never the first sheet in the list. REFUSED (version 5)
 
   - given: a placeholder sheet, by its number
     expect: >
@@ -136,7 +138,7 @@ negative:
   - given: viewName NO SUCH VIEW 999
     expect: >
       no rows, viewProblem "no view or schedule named 'NO SUCH VIEW 999'" -
-      never every view
+      never every view. REFUSED (version 5)
 
 second_route:
   - >

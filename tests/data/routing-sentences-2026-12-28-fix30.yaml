@@ -1,0 +1,28 @@
+# ROUTING SENTENCES FROZEN 2026-12-28, BEFORE ANY CARD WAS CHANGED - session
+# FIX30: holes for runs on a slant, holes too small for their run, overrides
+# nothing shows, room phases and copies with open ends (rows 5b-2970 on).
+#
+# Read by tools/score-routing.py --sentences. Never reworded to buy back a rank.
+groups:
+  - group: openings and sleeves
+    sentences:
+      - {say: where do the services need holes, expect: want PROPOSE_MEP_OPENINGS}
+      - {say: propose openings for these ducts, expect: want PROPOSE_MEP_OPENINGS}
+      - {say: propose the sleeves, expect: want PROPOSE_MEP_OPENINGS}
+      - {say: how big a hole does this duct need where it crosses the wall at an angle, expect: want PROPOSE_MEP_OPENINGS}
+      - {say: what size hole for a duct crossing the wall on a slant, expect: want PROPOSE_MEP_OPENINGS}
+      - {say: audit the mep openings, expect: want AUDIT_MEP_OPENINGS}
+      - {say: check the openings against the services, expect: want AUDIT_MEP_OPENINGS}
+      - {say: does the duct fit through its opening, expect: want AUDIT_MEP_OPENINGS}
+      - {say: which wall openings are too small for the duct in them, expect: want AUDIT_MEP_OPENINGS}
+      - {say: are any of the holes not needed any more, expect: want AUDIT_MEP_OPENINGS}
+      - {say: are the sleeves big enough for the pipes going through, expect: want CHECK_SLEEVE_SIZE}
+      - {say: check the sleeve sizes, expect: want CHECK_SLEEVE_SIZE}
+      - {say: what is clashing, expect: want FIND_CLASHES}
+      - {say: cut an opening in this wall, expect: want CREATE_OPENING}
+  - group: the other cards changed
+    sentences:
+      - {say: make these walls red in this view, expect: want OVERRIDE_GRAPHICS_IN_VIEW}
+      - {say: place rooms on this level, expect: want PLACE_ROOMS}
+      - {say: copy these ducts 3 metres to the right, expect: want COPY_ELEMENTS}
+      - {say: which ducts have open ends, expect: not-a-write}

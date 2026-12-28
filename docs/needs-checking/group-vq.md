@@ -52,7 +52,7 @@ other lines of C# for units and definitions, and nothing but the compile holds t
 | | *Still owed* | |
 | **VQ17** | **Revit 2020:** VQ1, VQ3, VQ6, VQ8, VQ12, VQ15 and VQ16 | The same as on Revit 2024. *Level 99* as in VQ20. **Must refuse** *wide* |
 | **VQ18** | A workshared model: Ducts, `parameterName=Workset`, `matchValue=[a workset]`; then a name no workset has | The ducts on it, read back by its name. **Must refuse** the second, listing the worksets |
-| **VQ19** | Ducts, `System Type` *contains* a word no system type on a duct has | **Must refuse**: *Revit finds nothing there today by that part of a name*, and what it holds |
+| ~~**VQ19**~~ | Ducts, `System Type` *contains* a word no system type on a duct has | **Must refuse**: *Revit finds nothing there today by that part of a name*, and what it holds |
 | **VQ20** | Walls, `parameterName=Base Constraint`, `matchValue=Level 99`; then `is above Level 99` | KEPT. `readBack` opens with *CATCHES NOTHING TODAY*, *nothing it can hold is called 'Level 99' today* and the levels there are. **Write down** whether it says that the rule *will catch one that gets it later* or *will NOT*. **Must refuse** the second |
 | **VQ21** | Ducts, `parameterName=Type`, `matchValue=[a type name that two duct families share]`; then a new name with `moreRules=Width > 400` as well; then `[family]: [that name]` | The first catches the ducts of both and names each as *family: type*. The second reads *(Type equals ... OR Type equals ...) AND Width is greater than 400 mm* and catches fewer. The third catches the one family's alone |
 | **VQ22** | `SET_VIEW_FILTER_CATEGORIES` on the third filter of VQ21, `parameterName=Type`, `matchValue=[the shared name]`; the same again; then a name no type has | `changed` 1, both named; then NOTHING CHANGED; then `changed` 1 and *CATCHES NOTHING TODAY* |
@@ -84,3 +84,14 @@ of a rule inside brackets: VQ20 to VQ22.
 | VQ15 | **PASS.** No *internal units*; every view in brief, 0.6 seconds |
 | VQ16 | **PASS** |
 | VQ17 to VQ22 | NOT RUN |
+
+### Later run, 2026-12-28, seventeenth batch
+
+Revit 2024, at `0165345e6`.
+
+| ID | Result | Left |
+|---|---|---|
+| VQ19 | **PASS**: `System Type` and `Base Constraint`, with a name nothing has, *greater than* and an ordinary filter beside it | - |
+| VQ20 | **Part**: the name nothing has ran on `Base Constraint` and passed | which of the two sentences the reply says, and the refusal of *is above*, were not written down |
+
+VQ21 and VQ22 did not run: only Wires offer *Type*.

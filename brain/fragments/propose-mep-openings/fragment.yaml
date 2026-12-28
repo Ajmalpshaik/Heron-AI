@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-CMP-021
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,6 +9,16 @@ semantic-identity: "where the services go through, and how big the hole needs to
 kind: action
 domain: revit.qa
 capability: PROPOSE_MEP_OPENINGS
+# VERSION 7 (2026-12-28): row 5b-2970 - the hole is sized for the slant the run
+# crosses on, in plan, in height or both, and for a run turned about its own
+# line, a sloped host and a flex run. Version 6 gave a 350 x 200 duct at 19.8
+# degrees to a 200 wall 450 x 300 with 50 each side; it needs 1689 x 300. A
+# square crossing keeps version 6's numbers. A curved wall, a run between two
+# faces that are not opposite, and a run with both ends in the host keep the
+# square size and say so; under 10 degrees to the face no size is given. A host
+# whose box the run does not go through is not looked at, so it is never listed
+# as not measured; and a run through a hole that is there already is named.
+# Written here, not in `purpose`, which is embedded for routing.
 # VERSION 6 (2026-12-09): row 5b-2179, issue #1828 - a proposed hole's width
 # and height are rounded UP to the whole millimetre, where version 5 rounded
 # to the nearest: a 2-inch conduit (60.3 mm) with 25 each side needs 110.3,
@@ -48,7 +58,7 @@ capability: PROPOSE_MEP_OPENINGS
 # proof below - PROVEN 2026-10-18 on Project2 - is kept as the record; its C#
 # moved, so the card is DRAFT until version 3 is proved on a real model
 # (D-30), NEEDS-CHECKING Group QY.
-version: 6
+version: 7
 source: OFFICIAL
 risk: READ
 
@@ -77,7 +87,7 @@ purpose: >
   wall at an angle needs a bigger hole than its own width, and a bounding-box
   answer would be right only for a perpendicular crossing. The solid is
   intersected with the run's centre line, so an oblique penetration reports the
-  length it really cuts.
+  length it really cuts and a hole sized for the angle.
 
   **A RUN THROUGH TWO WALLS IS TWO OPENINGS.** Each intersected segment is
   reported separately, with its own host, because that is how many holes have to
@@ -164,6 +174,11 @@ contract:
       # never an opening it proposed (D-52).
       role: accounting
       type: IList<string>
+    - name: openedAlready
+      # VERSION 7. Runs that go through an opening, a door or window, or a hole in
+      # the outline, already in the host: nothing is proposed there, and it is said.
+      role: accounting
+      type: IList<string>
     - name: findings
       type: IList<string>
     - name: linksSearched
@@ -182,6 +197,11 @@ contract:
       # value (D-54 s3, FRAGMENT-ISSUES 5b-203).
       role: accounting
       type: IList<string>
+
+proof-held: >
+  the proof below is version 6's and is kept as the record. Version 7 sizes the
+  hole for the slant, so its C# moved. It is DRAFT until NEEDS-CHECKING Group VT
+  is run in Revit (row 5b-2970, D-30).
 
 proof:
   date: '2026-12-09'
@@ -277,6 +297,10 @@ compatibility-note: >
   `MEPCurve.Width` / `.Height` / `.Diameter` are unchanged 2020 to 2027 - checked
   by compiling this fragment against the reference assemblies for all eight.
 
+  Version 7 also reads `Face.Project`, `Face.ComputeNormal`, `Curve.Tessellate`,
+  `Curve.ComputeDerivatives` and an end `Connector.CoordinateSystem`, whose X
+  is taken as the way the run's width lies. Compiled for every release.
+
   `MEPCurve.Width`, `.Height` and `.Diameter` THROW for the wrong profile rather
   than returning zero, so each is read inside its own guard.
 
@@ -314,3 +338,7 @@ utterances:
   # CREATE_OPENING, a write), and FIND_CLASHES version 3's "what does each
   # opening cut through in the links" tipped it to the write.
   - propose openings for the ducts
+  # ADDED 2026-12-28, row 5b-2970. On main the write CREATE_OPENING and
+  # REPORT_BOUNDING_BOX answered these.
+  - how big a hole does a duct need where it crosses the wall on a slant
+  - what size hole for a duct crossing the wall at an angle

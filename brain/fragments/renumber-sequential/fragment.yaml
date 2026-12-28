@@ -31,7 +31,16 @@ capability: RENUMBER_SEQUENTIAL
 # VERSION 6 (2026-12-28, row 5b-2923): an element that has its number already is
 # not written again and is counted in the new `alreadySo`. Version 5 counted it as
 # numbered, so the same call sent twice read as a change both times. NOT RUN.
-version: 6
+#
+# VERSION 7 (2026-12-28, rows 5b-3030 and 5b-3031). No sheet could be numbered by
+# Sheet Number: Revit gives a second one that Properties does not show, and what
+# Properties shows once is one parameter now. And a clash read NOTHING CHANGED
+# with the number alone: `refused` is a sentence now - which number is taken, by
+# which element, and the first start from which the whole run is free. The ids it
+# held are `notNumbered`. `existingValues` may be left out: the numbers taken are
+# then read from the same category in the model. Run on Revit 2024 the same day
+# (Group VW).
+version: 7
 source: OFFICIAL
 risk: MODIFY
 
@@ -81,9 +90,16 @@ contract:
     - name: startAt
       type: int
       source: request
+    # The numbers taken already, in the scope the modeller means. VERSION 7: left
+    # out or blank, they are read from the other elements of the same category in
+    # this model. Given, only what is given refuses the batch, as before -
+    # "none" is how to say that nothing is taken, and a number another element
+    # has is then written and named in `heldElsewhere`.
     - name: existingValues
       type: ICollection<string>
       source: request
+      optional: true
+      absent: read from the model
     # VERSION 3 (row 5b-215). How many digits the number has at least, padded
     # with zeros on the left and never cut - 2 gives 01 ... 09, 10 ... 14, and
     # 100 stays 100. Left out, 0: the bare number, version 2's job. Below 0 or
@@ -100,7 +116,13 @@ contract:
     - name: refused
       # Why it declined, in the user's words - the evidence it looked and
       # said no. Never a thing it FOUND, so it must not count toward
-      # "did this come back empty" (D-52).
+      # "did this come back empty" (D-52). VERSION 7: a sentence, null when
+      # something was numbered; the ids it held are `notNumbered`.
+      role: accounting
+      type: string
+    - name: notNumbered
+      # VERSION 7. The elements that took no number - no parameter by that name,
+      # read-only, not text, or Revit kept another value. `findings` says why.
       role: accounting
       type: IList<ElementId>
     - name: ambiguous
@@ -111,7 +133,7 @@ contract:
       role: accounting
       type: IList<ElementId>
     - name: collisions
-      # Intended numbers named in existingValues, CHECKED BEFORE WRITING
+      # Intended numbers taken already, CHECKED BEFORE WRITING
       # ANYTHING so a clash stops the batch instead of leaving a half-
       # renumbered set nobody can unpick. Never a renumber it made (D-52).
       role: accounting
@@ -128,7 +150,7 @@ contract:
       role: accounting
       type: string
     - name: findings
-      # VERSION 5. Why each id in `refused` and `ambiguous` got no number, and
+      # VERSION 5. Why each id in `notNumbered` and `ambiguous` got no number, and
       # how many had theirs already.
       role: accounting
       type: IList<string>
@@ -143,7 +165,8 @@ proof-held: >
   holds, version 5 says why one was not numbered and version 6 leaves a number that
   is there already, so the C# moved. It is DRAFT until a set is numbered, numbered
   again the same way, and one with no such parameter is named with the reason, in
-  Revit - FRAGMENT-ISSUES rows 5b-2509 (issue #2424) and 5b-2923 (D-30).
+  Revit - FRAGMENT-ISSUES rows 5b-2509 (issue #2424) and 5b-2923 (D-30). Version 7
+  (rows 5b-3030 and 5b-3031) is owed NEEDS-CHECKING Group VW as well.
 
 # VERSION 2's PROOF, KEPT AS THE RECORD - version 3 changed impl/ (see the
 # note at `version:`).

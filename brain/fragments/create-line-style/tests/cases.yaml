@@ -86,6 +86,10 @@ negative:
       refused - Reference Planes already has a subcategory named "Secondary
       References" - and it is still gray
 
+  # VERSION 5 (2026-12-28, row 5b-2993). NOT RUN in any Revit.
+  - given: VERSION 5 - styleName "Thin Lines", updateExisting not said, in a project whose own is "<Thin Lines>"
+    expect: refused - "<Thin Lines>" already exists - and no second style made
+
 second_route:
   - Manage > Additional Settings > Line Styles, the row read by eye
   - in a family, Manage > Object Styles, the subcategory's row read by eye

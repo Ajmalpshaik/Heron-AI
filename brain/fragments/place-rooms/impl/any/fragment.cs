@@ -1,7 +1,11 @@
 // NOT STANDALONE. Assumes `doc`, `levelId`, `placeKind`, `phaseId`,
 // `planViewId`, `points`, `areaPlanName`, `names` and `numbers` are in scope;
 // leaves `created`, `refused`, `unbounded`, `untagged`, `pointsRefused`,
-// `refusedPoints` and `notKept` behind.
+// `refusedPoints`, `notKept`, `notNamed` and `phaseUsed` behind.
+//
+// VERSION 9 (2026-12-28, row 5b-2974) - THE PHASE REFUSAL NAMES THE PHASES. It said
+// only "name the phase". Now it lists the model's phases and the one the view in
+// front shows, and a model with one phase only has it taken, in `phaseUsed`.
 //
 // VERSION 7 (2026-12-27, issue #2189) - ROOMS AND SPACES AT POINTS TAKE `names`
 // AND `numbers` TOO, in point order, by the rules areas have: an empty value
@@ -184,6 +188,35 @@ var kindsSaid = (wantSpaces ? 1 : 0) + (wantRooms ? 1 : 0) + (wantAreas ? 1 : 0)
 // Left out ("none"), either one is InvalidElementId and reads back null.
 var level = levelId == null || levelId == ElementId.InvalidElementId ? null : doc.GetElement(levelId) as Level;
 var phase = phaseId == null || phaseId == ElementId.InvalidElementId ? null : doc.GetElement(phaseId) as Phase;
+
+// VERSION 9 (row 5b-2974). The phases this model has, in their own order. With one
+// there is nothing to choose: it is taken and said. With more, the refusal names
+// them and the one the view in front shows. One named that is not here is never
+// replaced.
+string phaseUsed = "";
+var phaseChoice = "";
+if (phase == null && !wantAreas && kindsSaid == 1)
+{
+    var phasesHere = doc.Phases.Cast<Phase>().ToList();
+    if (phasesHere.Count == 1 && (phaseId == null || phaseId == ElementId.InvalidElementId))
+    {
+        phase = phasesHere[0];
+        phaseUsed = "No phase was named, and '" + phase.Name + "' is the only one in this model, so it was used";
+    }
+    else if (phasesHere.Count > 0)
+    {
+        phaseChoice = " This model has: " + string.Join(", ", phasesHere.Select(p => "'" + p.Name + "'")) + ".";
+        try
+        {
+            var front = doc.ActiveView;
+            var shows = front == null ? null : front.get_Parameter(BuiltInParameter.VIEW_PHASE);
+            var shown = shows == null ? null : doc.GetElement(shows.AsElementId()) as Phase;
+            if (shown != null)
+                phaseChoice += " The view in front, '" + front.Name + "', shows '" + shown.Name + "' - likely the one meant.";
+        }
+        catch (Exception) { }
+    }
+}
 
 // VERSION 3. Names and numbers in point order; "none" or empty is none, which
 // leaves Revit's. VERSION 6: an empty value between two commas is
@@ -370,7 +403,7 @@ else if (level == null)
 }
 else if (phase == null)
 {
-    refused = "name the phase. Taking the document's current one silently puts every "
+    refused = "name the phase." + phaseChoice + " Taking the document's current one silently puts every "
             + "room into Existing on a refurbishment job, and every room-based schedule "
             + "then reports on the wrong half of the building";
 }
@@ -618,6 +651,9 @@ else if (placed != null)
                     + "the rooms in " + created.Count + " enclosed area(s) were";
     }
 }
+
+// VERSION 9: a call that placed nothing used no phase.
+if (refused != null) phaseUsed = "";
 
 // VERSION 2: a point Revit refused is named, the others still placed.
 refusedPoints = string.Join("; ", refusedAt);

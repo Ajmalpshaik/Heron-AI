@@ -85,7 +85,7 @@ purpose: |
   4. The IFC identity parameter (Revit's own "IfcGUID"), ONLY when the model
      has it. Copy and paste carries a stored value with it, and two objects
      with one identity overwrite each other in whatever reads the file.
-     -> FIND_DUPLICATE_VALUES (PROVEN) on that parameter.
+     -> FIND_DUPLICATE_VALUES (DRAFT) on that parameter.
   5. Revit's "Export to IFC As" and "Export to IFC" parameters, per
      category, ONLY when the model has them - for Generic Models and
      anything else whose IFC class is blank (a proxy), and for elements set
@@ -93,7 +93,7 @@ purpose: |
      -> For EACH of the two parameters, one chain of its own:
         FILTER_ELEMENTS_BY_CATEGORY (DRAFT), then READ_ELEMENT_PARAMETERS
         (DRAFT) with `parameterName` that one parameter, then
-        GROUP_AND_COUNT (PROVEN) on what was read - each expect_from naming
+        GROUP_AND_COUNT (DRAFT) on what was read - each expect_from naming
         the call straight before it, because expect_from names only the one
         call that ran last.
      * A PARAMETER THE MODEL DOES NOT HAVE IS NOT CHECKED, NEVER ZERO.

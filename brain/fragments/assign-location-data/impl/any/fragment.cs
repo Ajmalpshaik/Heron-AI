@@ -104,6 +104,84 @@
 // element, this model's is written, and the answer counts how often that
 // happened. A linked one is given only where no host container passed. The
 // ELEMENTS written are always this model's own; a linked room is only read.
+//
+// VERSION 7 (2026-12-28, row 5b-3030): ONE NAME IN PROPERTIES IS ONE PARAMETER.
+// Revit gives one parameter back twice on some elements, and it was then left
+// unfilled as two. The block below says which are really two; those are still
+// left unfilled, with how one alone is named.
+
+// ---- ONE NAME IN PROPERTIES IS ONE PARAMETER (row 5b-3030) ----
+// Word for word the same in every card that has it;
+// tests/test_one_name_one_parameter.py holds the copies together.
+//
+// GetParameters(name) can give the SAME parameter back twice - a duct's Middle
+// Elevation - or one more that Properties does not show - a column's Base Offset
+// (probed on Revit 2024). So each is taken once, by its id, and where more than
+// one is left, those Properties shows decide. One is the one the modeller named.
+// More than one is never chosen from (D-54 s3): all are handed back, and the card
+// says so. A name found as it is spelt goes first; then `Name {BUILT_IN_NAME}`
+// and `Name {GUID}` each reach one alone, or `{...}` with no name before it.
+Func<Element, string, List<Parameter>> parametersNamed = (nameOwner, nameAsked) =>
+{
+    var eachOnce = new List<Parameter>();
+    if (nameOwner == null || string.IsNullOrEmpty(nameAsked)) return eachOnce;
+    foreach (var carriedOne in nameOwner.GetParameters(nameAsked))
+        if (carriedOne != null && !eachOnce.Any(had => had.Id.Equals(carriedOne.Id))) eachOnce.Add(carriedOne);
+    if (eachOnce.Count > 1)
+    {
+        var shownIds = new HashSet<ElementId>();
+        try { foreach (var shownOne in nameOwner.GetOrderedParameters()) shownIds.Add(shownOne.Id); }
+        catch (Exception) { shownIds.Clear(); }
+        var inProperties = eachOnce.Where(had => shownIds.Contains(had.Id)).ToList();
+        if (inProperties.Count > 0) eachOnce = inProperties;
+    }
+    if (eachOnce.Count > 0) return eachOnce;
+
+    var textAsked = nameAsked.Trim();
+    var braceAt = textAsked.LastIndexOf('{');
+    if (braceAt < 0 || !textAsked.EndsWith("}")) return eachOnce;
+    var insideBraces = textAsked.Substring(braceAt + 1, textAsked.Length - braceAt - 2).Trim();
+    var beforeBraces = textAsked.Substring(0, braceAt).Trim();
+    Guid guidAsked;
+    BuiltInParameter builtInAsked;
+    if (Guid.TryParse(insideBraces, out guidAsked))
+    {
+        var sharedOne = nameOwner.get_Parameter(guidAsked);
+        if (sharedOne != null && (beforeBraces.Length == 0 || sharedOne.Definition.Name == beforeBraces))
+            eachOnce.Add(sharedOne);
+    }
+    else if (insideBraces.Length > 0 && char.IsLetter(insideBraces[0]) && insideBraces.IndexOf(',') < 0
+        && Enum.TryParse(insideBraces, false, out builtInAsked)
+        && Enum.IsDefined(typeof(BuiltInParameter), builtInAsked) && builtInAsked != BuiltInParameter.INVALID)
+    {
+        var lookedAmong = beforeBraces.Length > 0
+            ? nameOwner.GetParameters(beforeBraces) : nameOwner.Parameters.Cast<Parameter>();
+        foreach (var carriedOne in lookedAmong)
+        {
+            var carriedAs = carriedOne.Definition as InternalDefinition;
+            if (carriedAs != null && carriedAs.BuiltInParameter == builtInAsked && eachOnce.Count == 0)
+                eachOnce.Add(carriedOne);
+        }
+    }
+    return eachOnce;
+};
+
+// Of one parameter among several of a name: whose it is, and how it is named so
+// that it alone is reached.
+Func<Parameter, string[]> toldApart = partedOne =>
+{
+    var partedName = partedOne.Definition.Name;
+    var partedAs = partedOne.Definition as InternalDefinition;
+    if (partedAs != null && partedAs.BuiltInParameter != BuiltInParameter.INVALID)
+        return new[] { "Revit's " + partedAs.BuiltInParameter, "'" + partedName + " {" + partedAs.BuiltInParameter + "}'" };
+    var projectsOwn = false;
+    try { projectsOwn = partedOne.Element.Document.ParameterBindings.Contains(partedOne.Definition); }
+    catch (Exception) { }
+    var whose = projectsOwn ? "the project's own" : "the family's own";
+    return new[] { whose, partedOne.IsShared ? "'" + partedName + " {" + partedOne.GUID + "}' (" + whose + ")"
+        : "(" + whose + ", which has no other name)" };
+};
+// ---- the end of the shared block ----
 
 var written = 0;
 var noRoomFound = new List<ElementId>();
@@ -313,12 +391,19 @@ Func<int, string> named = (i) =>
 // Fills one text parameter and reads it back. 0 written, 1 the name is carried
 // by two or more parameters, 2 no writable text parameter by that name, 3 Revit
 // did not keep the value, 4 the parameter is fine but there is no value to write.
+var waysToName = new Dictionary<string, List<string>>();
 Func<Element, string, string, int> fill = (element, target, value) =>
 {
-    IList<Parameter> carriers = null;
-    try { carriers = element.GetParameters(target); } catch (Exception) { carriers = null; }
-    if (carriers != null && carriers.Count > 1) return 1;
-    var parameter = carriers != null && carriers.Count == 1 ? carriers[0] : null;
+    var carriers = parametersNamed(element, target);
+    if (carriers.Count > 1)
+    {
+        if (!waysToName.ContainsKey(target)) waysToName[target] = new List<string>();
+        foreach (var twin in carriers)
+            if (waysToName[target].Count < 6 && !waysToName[target].Contains(toldApart(twin)[1]))
+                waysToName[target].Add(toldApart(twin)[1]);
+        return 1;
+    }
+    var parameter = carriers.FirstOrDefault();
     if (parameter == null || parameter.IsReadOnly || parameter.StorageType != StorageType.String) return 2;
     if (string.IsNullOrEmpty(value)) return 4;
     try { parameter.Set(value); } catch (Exception) { return 3; }
@@ -620,18 +705,21 @@ if (missingLevelParameter > 0)
 if (ambiguousRoomParameter > 0)
 {
     refused.Add(string.Format("{0} element(s) carry TWO OR MORE parameters called '{1}' - usually a "
-        + "shared or project parameter bound beside a built-in one of the same name. Revit would pick "
-        + "one of them at random, so NEITHER was filled", ambiguousRoomParameter, nameTarget));
+        + "shared or project parameter bound beside a built-in one of the same name. Which one is meant "
+        + "is yours to say, so NEITHER was filled - name it {2}", ambiguousRoomParameter, nameTarget,
+        string.Join(" or ", waysToName[nameTarget])));
 }
 if (ambiguousNumberParameter > 0)
 {
     refused.Add(string.Format("{0} element(s) carry TWO OR MORE parameters called '{1}', so NEITHER "
-        + "was filled", ambiguousNumberParameter, numberTarget));
+        + "was filled - name it {2}", ambiguousNumberParameter, numberTarget,
+        string.Join(" or ", waysToName[numberTarget])));
 }
 if (ambiguousLevelParameter > 0)
 {
     refused.Add(string.Format("{0} element(s) carry TWO OR MORE parameters called '{1}', so NEITHER "
-        + "was filled", ambiguousLevelParameter, levelTarget));
+        + "was filled - name it {2}", ambiguousLevelParameter, levelTarget,
+        string.Join(" or ", waysToName[levelTarget])));
 }
 if (notKept > 0)
 {

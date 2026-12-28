@@ -62,7 +62,15 @@ capability: READ_ELEMENT_PARAMETERS
 # answer said every value twice and "instance" 3,056 times, 162,871 characters. Up
 # to 50 values it answers as version 8 did, word for word; what it reads did not
 # change. DRAFT until the version 9 cases are run (D-30); a read still answers.
-version: 9
+#
+# Version 10 (2026-12-28; FRAGMENT-ISSUES row 5b-3030) changed impl/: ONE NAME IN
+# PROPERTIES IS ONE PARAMETER. On Revit 2024 no duct, pipe or tray's Middle
+# Elevation was read: Revit gives that one parameter back twice. What Properties
+# shows once is read now. A name it really shows twice is still in `ambiguous`
+# and never in `values`, and `findings` gives what each holds, whose it is and how
+# one alone is named: `Name {BUILT_IN_NAME}` or `Name {GUID}`. Run on
+# Revit 2024 the same day (Group VW).
+version: 10
 source: OFFICIAL
 risk: READ
 
@@ -195,7 +203,8 @@ contract:
       # the element, or on its type when the read reached it - where Revit's
       # lookup would pick one at random. Not read: which one was meant is the
       # modeller's to say (D-54 s3, FRAGMENT-ISSUES 5b-203). Turned down,
-      # never found (D-52).
+      # never found (D-52). VERSION 10: only a name PROPERTIES shows twice, and
+      # `findings` gives what each of them holds.
       role: accounting
       type: IList<ElementId>
     - name: resolvedFrom

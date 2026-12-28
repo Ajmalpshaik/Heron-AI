@@ -43,7 +43,7 @@ need Revit 2022 or later.
 | ~~**VK14**~~ | A schedule with two filters on one column: `revit_change` `REMOVE_SCHEDULE_FIELDS`, `fieldNames=[that column]`, `hideOnly=false`, `removeDependentRules=false`; then `removeDependentRules=true`; Undo | **Must refuse** the first: *still used by 2 filter rules*. The second is KEPT, `rulesRemoved` 2 |
 | | *The words of an answer* ([row 5b-2833](../fragment-issues/row-5b-2833.md) to [row 5b-2836](../fragment-issues/row-5b-2836.md)) | |
 | **VK15** | The grid of VK12 with its elbow there: `ADD_DATUM_LEADERS` again. Then any change with Discard pressed in Revit | The first: the last line reads *ROLLED BACK - Revit counted no change, so there was nothing to keep*, or *NOTHING CHANGED*. The second keeps the old words |
-| **VK16** | `revit_read` `READ_ELEMENT_PARAMETERS` on 60 or more pipe fittings with `parameterName=Size`; then on 50 | The first: `findings` counts the different values and says once where they were read, `values` holds each element, `resolvedFrom` is empty. The second lists every element in `findings`. **Write down** how many characters each answer has |
+| ~~**VK16**~~ | `revit_read` `READ_ELEMENT_PARAMETERS` on 60 or more pipe fittings with `parameterName=Size`; then on 50 | The first: `findings` counts the different values and says once where they were read, `values` holds each element, `resolvedFrom` is empty. The second lists every element in `findings`. **Write down** how many characters each answer has |
 | ~~**VK17**~~ | A wall with a door in a 3D view, selected: `revit_change` `DISPLACE_ELEMENTS`, `view=[the 3D view]`, `offset=0,0,3000`; Undo; then `offset=0,0,3` | KEPT, wall and door displaced, no `byHost` in the reply. **Must refuse** the second, saying that 3 metres is 3000 |
 | ~~**VK18**~~ | Two room tags off centre, one PINNED, selected: `revit_change` `CENTER_ROOM_TAGS`; straight after, the pinned one alone, twice | Each time the reply says *it is pinned - unpin it first* under the refused id, once. **Must refuse** the last two: REFUSED |
 
@@ -72,3 +72,12 @@ says *as far as this reply prints it*, and a comment in `ADD_DATUM_LEADERS` chan
 | VK16 | **Part, PASS.** On 347 walls: 7,694 characters, 34 different values, 20 of them named, `resolvedFrom` empty. On 50: NOT RUN |
 | VK17 | **PASS.** KEPT, no `byHost`; `0,0,3` REFUSED |
 | VK18 | **PASS.** The pair, and the pinned one alone twice: the reason each time |
+
+### Run on Revit 2024, 2026-12-28, fifteenth batch
+
+Scratch models and copies of Revit's own samples. Each row names its commit. Nothing is signed
+or promoted. A row not named here did not run.
+
+| ID | Result | Left |
+|---|---|---|
+| VK16 | **PASS**, complete (at `476d56e51`): 380 walls: 8,104 characters, 34 values with their counts, 368 listed below; with exactly 50 every one is listed, and with 51 the counts | - |

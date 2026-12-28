@@ -1,4 +1,12 @@
 positive:
+  # VERSION 6 (row 5b-3014). Run against stand-ins (tests/test_phases_and_losses_run.py), and
+  # findings on Revit 2024, 2026-12-28: NEEDS-CHECKING Group VV.
+  - given: VERSION 6. A model with three systems that have a pressure and more than three that have none
+    expect: >
+      the three with a pressure first, the highest at the top, then ONE line counting the
+      rest with a few names; criticalPathTotals has the three and one line with the number
+      of the rest. One of the rest asked for by its name shows its sections
+
   - given: a fully connected, sized supply air system
     expect: >
       one row per section with flow, velocity and loss - compared against Revit's
@@ -75,7 +83,8 @@ negative:
   - given: a system that is sectioned but names no critical path
     expect: >
       "no critical path" IN WORDS, in findings with the likely cause and in its
-      criticalPathTotals line (version 5), not a zero total. A zero critical-path loss reads as a system that needs no fan
+      criticalPathTotals line (version 5), not a zero total. A zero critical-path loss reads as a system that needs no fan.
+      More than three of them are one line in findings (version 6)
 
   # D-59, added 2026-09-28 with version 2. NONE OF THESE HAS BEEN RUN.
   - given: includeLinks ABSENT, on a model that HAS loaded links

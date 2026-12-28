@@ -21,7 +21,7 @@ in [`tools/jobs/wall-ends-and-floor-boundary-scratch-2026-12-27.yaml`](../../too
 | ID | Do this | Pass looks like |
 |---|---|---|
 | | *CREATE_WALL version 5* (#2173) | |
-| **UF1** | **A new wall whose ends stay free.** A level with one wall standing. Draw a wall whose end touches it, `noJoinAt=all`; then the same beside it with `noJoinAt` left out | First: both ends are not joined and the standing wall is not cut. Second: joined, as before. **Must refuse:** `noJoinAt=left`, and no wall is made. |
+| ~~**UF1**~~ | **A new wall whose ends stay free.** A level with one wall standing. Draw a wall whose end touches it, `noJoinAt=all`; then the same beside it with `noJoinAt` left out | First: both ends are not joined and the standing wall is not cut. Second: joined, as before. **Must refuse:** `noJoinAt=left`, and no wall is made. |
 | | *CREATE_OPENING version 7* (#2193, #2171) | |
 | **UF2** | **An opening by the host's id, and in a curved wall.** Nothing selected, `hostId=` the id of a floor. Then two points on a wall drawn as an arc | The hole is in that floor. The arc wall has an opening at the two points, its size read back. **Must refuse:** `hostId=` two ids; an ellipse wall; two points past the end of the wall. (*A point 300 mm off the arc* stood here until 2026-12-27 and cannot be asked: a wall opening is given by its place along the wall, and takes no point beside it.) |
 | | *REPLACE_MATERIAL version 5* (#2187) | |
@@ -35,7 +35,7 @@ in [`tools/jobs/wall-ends-and-floor-boundary-scratch-2026-12-27.yaml`](../../too
 | ~~**UF7**~~ | **One end, and a length.** A wall 4000 long with a door 1000 from its start: `toPoint=6000,0`; then `newLength=+500`; then `newLength=3500 whichEnd=start` | The other end, the wall's id and the door are where they were. Properties shows the length it says. |
 | ~~**UF8**~~ | **A door near the end that moves, and a joined neighbour.** An L of two walls. Move the free end of one; then the joined end | Nothing else moved. If Revit takes the neighbour or the door along, the wall is put back and that is said: write down which. |
 | ~~**UF9**~~ | **To a boundary.** Three walls of different lengths and `boundary=grid B`; then `boundary=` a wall's id; then two points; then a curved wall | Every end is on the boundary's line. **Must refuse:** a wall beside the grid - its line never meets it; the rest are done. |
-| **UF10** | **What it must leave alone.** `newLength=1200` on the wall with the door; a point 400 mm off its line; a wall shortened past a switch that hangs on it; a curtain wall; a pinned wall; one in a group; one with an edited profile; a duct | **Must refuse:** each with its own reason, and nothing changed. With `turn=true` the wall swings to the point. |
+| ~~**UF10**~~ | **What it must leave alone.** `newLength=1200` on the wall with the door; a point 400 mm off its line; a wall shortened past a switch that hangs on it; a curtain wall; a pinned wall; one in a group; one with an edited profile; a duct | **Must refuse:** each with its own reason, and nothing changed. With `turn=true` the wall swings to the point. |
 | | *EDIT_FLOOR_BOUNDARY, new, Revit 2022 and later* (#2179) | |
 | ~~**UF11**~~ | **A ceiling that goes round a column.** A ceiling with two lights, and an outline with a notch between them; once with a basic ceiling type, once with a compound one. Then a floor with a hole in its sketch, `holes` left out, and once more with `holes=none` | Same id, type and height; the lights still hang on it; the area in Properties is the one it says. The hole stays, then it is filled. |
 | **UF12** | **What it must leave alone.** An outline that crosses itself; one that leaves a light outside; a floor with a slope arrow, and one with a raised shape point; a roof; a pinned floor; one in a group | **Must refuse:** each with its own reason, and nothing changed. No sketch stays open in Revit. |
@@ -144,3 +144,13 @@ signed or promoted. A row not named here did not run.
 | UF10 | **Part, PASS.** A duct is refused, *No wall in this model has the id* | the switch hung on the wall; an edited profile |
 | UF11 | **PASS**, complete: a compound and a basic ceiling, two lights each, a notch between them: the same id, 32 to 31 m2, the lights still hosted | - |
 | UF12 | **Part, PASS.** A light left outside is refused by name, on both ceilings; a roof is refused with its reason | a slope arrow |
+
+### Run on Revit 2024, 2026-12-28, the night run
+
+Main `a633f7717`, scratch models and Revit's own samples. Nothing is signed or
+promoted. A row not named here did not run.
+
+| ID | Result | Left |
+|---|---|---|
+| UF1 | **PASS**, complete: the standing wall reads 3.60 m3 before and after a wall drawn with `noJoinAt=all` touches it, so it is not cut | - |
+| UF10 | **PASS**, complete: a length that would pass a switch hung on the wall is refused, naming it, and a longer one keeps it hosted; a wall with an edited profile is refused, naming *Edit Profile* | - |

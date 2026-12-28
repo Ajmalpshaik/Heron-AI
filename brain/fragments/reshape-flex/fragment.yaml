@@ -38,7 +38,10 @@ capability: RESHAPE_FLEX
 # - ends facing the same way with under 1.5 x the size straight between them -
 # stays TWO points in the smooth shape instead of an 11-point S, which drew no
 # better in 3D at 237 or 347 mm (TM pictures); the room warning stays.
-version: 2
+# VERSION 3 (2026-12-28, row 5b-2977): insulation or lining on the flex is never taken for
+# what an end is joined to. It answers on every connector as a reference, not a joint, and
+# one listed first was named as the partner and its facing used as the aim. NOT RUN.
+version: 3
 source: OFFICIAL
 risk: MODIFY
 

@@ -214,6 +214,48 @@ second_route:
     parameter as a column
 
 # Version 5 (5b-1259): an element reference takes a NAME. NEEDS-CHECKING Group HZ.
+# VERSION 13 (row 5b-2952). Seen right on Revit 2024, 2026-12-28. Each FAILS on version 12.
+positive_by_bare_name:
+  - given: "one panel, Distribution System and 120/208 Wye as Properties shows it"
+    expect: "written 1, and findings say it was taken as 'Distribution System: 120/208 Wye' with its id"
+  - given: two walls, Phase Demolished and the name of a phase of this model; then the same with None
+    expect: written 2 each time - demolished in that phase, then not demolished at all
+
+# VERSION 13 (row 5b-2957). The first FAILED on Revit 2024 on version 12 and
+# was seen right there on version 13, 2026-12-28, and so was the second. A size
+# Revit moves was NOT SEEN: a duct width that is not in the size list is held.
+positive_by_value:
+  - given: "one supply diffuser, Flow and 150 L/s"
+    expect: "written 1, `snapped` empty, no finding that Revit holds something else"
+  - given: a length of 12.4 in a project that shows whole millimetres
+    expect: "written 1, `snapped` empty - Properties shows 12 and Revit holds 12.4"
+  - given: one duct, Width and 412.4, which is not in the model's size list
+    expect: "written 1, `snapped` empty - Revit 2024 holds 412.4 and Properties shows 412"
+
+negative_by_value:
+  - given: one element and a size that Revit moves to another in its list, wherever it does
+    expect: "written 0, the element in `snapped`, and the finding says the size Revit holds"
+
+negative_by_bare_name:
+  - given: "one panel, Distribution System and 120/280 Wye, which none is called"
+    expect: "written 0, the element refused, and findings name 120/208 Wye as near it"
+  - given: one wall demolished in a phase, Phase Demolished and no value, clear left out
+    expect: "written 0, the wall still demolished in that phase, and the reason says to type None or use clear"
+
+# VERSION 13 (rows 5b-2962 and 5b-2963). Seen right on Revit 2024, 2026-12-28,
+# but for the air terminal, NOT RUN. Each FAILS on version 12.
+positive_one_name:
+  - given: two ducts, Middle Elevation and 3100
+    expect: "written 2, `ambiguous` empty, and Properties shows 3100 on both"
+  - given: one air terminal, Flow and 150 L/s; one structural column, Base Offset and 150
+    expect: "written 1 each, on the one Properties shows"
+
+negative_one_name:
+  - given: one duct accessory that shows Pressure Drop twice, Pressure Drop and a value
+    expect: "written 0, the reply reads REFUSED, and findings name each of the two the way that reaches it"
+  - given: three walls, Area and 10
+    expect: "written 0, the three in `readOnly` and in `refused`, and the reply reads REFUSED"
+
 positive_by_name:
   - given: >
       a column type (M_Round Column : 305mm Diameter, Material <By Category>),
