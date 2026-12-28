@@ -15,6 +15,11 @@ positive:
       by 600 mm, legs 400x200
 
 negative:
+  # VERSION 2 (2026-12-28, row 5b-2459). FAILS on version 1, which reported the
+  # stretch moved from the call alone, and left the first break in. NOT RUN.
+  - given: a run whose stretch Revit takes the move of and leaves where it was, or that it will not break a second time
+    expect: refused, saying which piece stands where; `runs` empty and the run whole again, 0 modified
+
   - given: >
       the same pipe with startMm 2000 and endMm 7000 - past its end
     expect: >

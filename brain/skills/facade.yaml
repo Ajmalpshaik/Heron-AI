@@ -222,7 +222,7 @@ purpose: |
      -> a face-based family, the hosted-family-creation method; then
         PLACE_FAMILY_ON_FACE (PROVEN).
   3. It repeats at an even spacing: place one, then copy it.
-     -> COPY_ELEMENTS (PROVEN) with a count and spacingMm - or with
+     -> COPY_ELEMENTS (DRAFT) with a count and spacingMm - or with
         sweepDegrees round a curved facade (ARRAY_ELEMENTS_RADIAL until
         2026-11-01).
   4. Its section is a profile swept along a line (a louvre blade, a fin, a

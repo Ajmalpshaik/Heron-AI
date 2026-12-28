@@ -28,7 +28,9 @@ negative:
   - given: a view whose TEMPLATE controls visibility and graphics
     expect: >
       the category names in `refused`, nothing changed, and NO exception. "That
-      view has a template" is an answer somebody can act on
+      view has a template" is an answer somebody can act on. VERSION 3 (row
+      5b-2509, NOT RUN): each with Revit's own reason and the template's NAME -
+      version 2 gave the category's name alone, and FAILS this
 
   - given: >
       VERSION 2 (row 5b-2338). A category Revit accepts the switch for and does

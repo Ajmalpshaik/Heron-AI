@@ -46,6 +46,13 @@ positive:
       read 2 as 2 model millimetres, 0.02 mm on the sheet
 
 negative:
+  # VERSION 5 (2026-12-28, rows 5b-2459 and 5b-2509). FAILS on version 4, which
+  # gave the id alone. NOT RUN.
+  - given: two leaderless tags on top of each other, one of them pinned
+    expect: >
+      the pinned one in `refused` and `findings` saying it is pinned, the other
+      moved - and both in `stillOverlapping` where half the push was not enough
+
   - given: >
       version 4 - duct tags and diffuser tags of very different sizes, one
       filter of both categories, one call (row 5b-1652, NR1)

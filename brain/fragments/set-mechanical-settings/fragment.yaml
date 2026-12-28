@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-SYS-030
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,8 +9,13 @@ semantic-identity: "change Manage > Mechanical Settings for the whole model - th
 kind: action
 domain: revit.mep
 capability: SET_MECHANICAL_SETTINGS
-version: 1
+version: 2
 source: OFFICIAL
+# VERSION 2 (2026-12-28, row 5b-2530) - A REFUSED CALL READS REFUSED. Asked for
+# two settings where Revit takes the first and refuses the second, version 1 put
+# the first back by writing it again: the answer said NOTHING WAS CHANGED under
+# a line that said KEPT. The settings are now written in a step of their own,
+# rolled back whole.
 # ADMIN, BEHIND THE OWNER'S ADMIN SWITCH (D-106) - graded as
 # SET_STRUCTURAL_SETTINGS and SET_PROJECT_UNITS are. Mechanical Settings are
 # how the project is set up: one connector separator, size suffix or flat on
@@ -66,10 +71,9 @@ risk: ADMIN
 # (fitting angles, pipe slopes, conversion, sizing, calculation); a document
 # with no Duct or Pipe Settings.
 #
-# A SETTING REVIT REFUSES is caught with Revit's own words, every setting this
-# call already wrote is put back to the value read before, and `refused` says
-# so - NOTHING WAS CHANGED. A put-back that fails throws, and the caller's
-# transaction rolls back.
+# A SETTING REVIT REFUSES is caught with Revit's own words, the step the
+# settings are written in is rolled back, and `refused` says so - NOTHING WAS
+# CHANGED.
 #
 # READ BACK: `before` and `after` are every setting above, read off the model;
 # a value that reads back different throws, so nothing is kept.
@@ -126,6 +130,12 @@ contract:
       type: string
     - name: findings
       type: IList<string>
+
+proof-held: >
+  the proof below is version 1's and is kept as the record. Version 2 rolls a
+  refused call back instead of writing the old values again, so its C# moved. It
+  is DRAFT until a kept change and a call Revit refuses half way are run in
+  Revit - FRAGMENT-ISSUES row 5b-2530 (D-30).
 
 proof:
   date: '2026-11-14'

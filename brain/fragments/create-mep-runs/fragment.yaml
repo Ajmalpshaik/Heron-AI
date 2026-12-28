@@ -1,7 +1,7 @@
 heron-agent: HERON-REVIT-SYS-030
 heron-step: 17
-heron-status: PROVEN
-# PROMOTED 2026-12-20 ON AJMAL PS'S WORD ("Prove the duct tool"): version 5
+heron-status: DRAFT
+# VERSION 5 PROMOTED 2026-12-20 ON AJMAL PS'S WORD ("Prove the duct tool"): version 5
 # signed on Revit 2024, session 5652, Flow Bar load test - a d250 Supply Air
 # run with joinEnds true, first point on the Supply flow bar's top inlet
 # (942892): joined 1, gap 0.1 mm, systemsRemoved empty; tracked 1/2/3 segments
@@ -53,7 +53,13 @@ capability: CREATE_MEP_RUNS
 # QPDC model two d200 flexes from 200x200 drops were refused as "a size or
 # shape change is a fitting, not a joint". `transitions` names each one. The
 # flex ends' facing is read back after the joints. DRAFT until signed (D-246).
-version: 7
+# VERSION 8 (2026-12-28, row 5b-2449) - A SIZE IS LOOKED UP BEFORE IT IS DRAWN.
+# Revit 2024 keeps 40 mm on a conduit whose standard has 35 and 41, so version 7
+# read 40 back and counted it sized. A conduit's size is now looked up in its
+# standard, and a pipe's in its type's segments, as SET_MEP_SIZE does: not there,
+# refused with the nearest named; there, the listed size is what is drawn. A
+# cable tray keeps an unlisted size, as Revit does, and `summary` says so.
+version: 8
 source: OFFICIAL
 risk: MODIFY
 
@@ -267,6 +273,13 @@ contract:
     - name: summary
       role: result
       type: string
+
+proof-held: >
+  the proof below is version 7's and is kept as the record. Version 8 looks a
+  conduit's and a pipe's size up before it is drawn, so its C# moved. It is DRAFT
+  until a listed conduit, a conduit at 40 mm, a pipe size its segment lacks and a
+  tray at 310 mm are run in Revit - FRAGMENT-ISSUES row 5b-2449, issue #2393
+  (D-30).
 
 proof:
   date: '2026-12-21'

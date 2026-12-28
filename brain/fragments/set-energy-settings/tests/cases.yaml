@@ -35,6 +35,14 @@ negative:
       choices: ..." with Revit's list; before and after empty;
       REPORT_ENERGY_SETTINGS reads exactly what MM1 recorded
 
+  - given: >
+      VERSION 2: settings "sliver space tolerance=310; core offset=99999999" - the
+      first Revit takes, the second it refuses. KEPT, not rolled back
+    expect: >
+      the outcome line reads REFUSED, never KEPT; changed 0; refused gives Revit's
+      own reason and "the 1 setting(s) already written were put back"; the sliver
+      space tolerance reads what it read before
+
   - given: settings "ground plane=Level 99"
     expect: refused with the levels the model has; nothing changed
 
