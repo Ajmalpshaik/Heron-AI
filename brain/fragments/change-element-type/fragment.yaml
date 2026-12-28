@@ -9,9 +9,14 @@ semantic-identity: "swap these elements to a different type"
 kind: action
 domain: revit.elements
 capability: CHANGE_ELEMENT_TYPE
-version: 4
+version: 5
 source: OFFICIAL
 risk: MODIFY
+
+# VERSION 5 (2026-12-28, row 5b-3143) - WHAT REVIT DID BESIDE IT IS NAMED. A duct
+# given another type got two transitions, and the answer said "Only the TYPE changed".
+# The family instances of the model are read before and after, and what came or went
+# is said by category and id. What is changed and refused is version 4's.
 
 # VERSION 4 (2026-12-26) - When Revit replaces an element to change its type,
 # the new element is read and its id named; version 3 read the old one, which
@@ -126,7 +131,8 @@ contract:
 
 proof-held: >
   the proof below is version 3's and is kept as the record. Version 4 reads the
-  new element when Revit replaces one, so its C# moved. It is DRAFT until an
+  new element when Revit replaces one and version 5 names what Revit added (row
+  5b-3143), so its C# moved. It is DRAFT until an
   ordinary change and a curtain panel given a wall type are run in Revit (D-30).
 
 proof:

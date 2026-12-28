@@ -230,6 +230,20 @@ else
     var replacements = new List<string>();
     var alreadyGone = 0;
 
+    // VERSION 5 (row 5b-3143): the family instances of the model before the change,
+    // so that what Revit adds or takes away by itself - a transition at each end of a
+    // duct given another shape - can be named after it.
+    Func<Dictionary<ElementId, string>> piecesNow = () =>
+    {
+        var held = new Dictionary<ElementId, string>();
+        foreach (var one in new FilteredElementCollector(doc).OfClass(typeof(FamilyInstance)))
+            held[one.Id] = one.Category == null ? "Family instances" : one.Category.Name;
+        return held;
+    };
+    var piecesBefore = piecesNow();
+    var newIds = new HashSet<ElementId>();
+    var oldIds = new HashSet<ElementId>();
+
     foreach (var element in elements)
     {
         if (element == null) continue;
@@ -300,7 +314,7 @@ else
         if (tookIt)
         {
             changed++;
-            if (isNew) replacements.Add(id + " is now " + replacedBy);
+            if (isNew) { replacements.Add(id + " is now " + replacedBy); newIds.Add(replacedBy); oldIds.Add(id); }
         }
         else
         {
@@ -336,8 +350,26 @@ else
         findings.Add(string.Format("{0} more refused - run on fewer elements to read each reason",
             reasons.Count - 20));
 
+    // VERSION 5: what Revit did beside it, by category and id. A duct given another
+    // type gets a transition at each end, and "only the TYPE changed" hid them.
+    var beside = new List<string>();
     if (changed > 0)
-        findings.Add("Only the TYPE changed. Mark, comments, offsets and every other instance "
+    {
+        doc.Regenerate();
+        var piecesAfter = piecesNow();
+        Func<IEnumerable<KeyValuePair<ElementId, string>>, string> byKind = pieces => string.Join(", ",
+            pieces.GroupBy(p => p.Value).OrderByDescending(g => g.Count()).Select(g => g.Count() + " " + g.Key + " ("
+                + string.Join(", ", g.Take(10).Select(p => p.Key.ToString())) + (g.Count() > 10 ? ", ..." : "") + ")"));
+        var came = piecesAfter.Where(p => !piecesBefore.ContainsKey(p.Key) && !newIds.Contains(p.Key)).ToList();
+        var went = piecesBefore.Where(p => !piecesAfter.ContainsKey(p.Key) && !oldIds.Contains(p.Key)).ToList();
+        if (came.Count > 0) beside.Add("ADDED " + byKind(came));
+        if (went.Count > 0) beside.Add("TOOK AWAY " + byKind(went));
+    }
+    if (beside.Count > 0)
+        findings.Add("Revit itself " + string.Join(" and ", beside) + " to suit the new type - look at them. One Undo takes all of it back");
+
+    if (changed > 0)
+        findings.Add((beside.Count > 0 ? "On the elements you gave, only" : "Only") + " the TYPE changed. Mark, comments, offsets and every other instance "
             + "parameter are exactly as they were - COPY_PARAMETER_VALUE is what moves those, "
             + "and it is a separate decision");
 }

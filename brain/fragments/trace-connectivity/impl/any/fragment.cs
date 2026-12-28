@@ -1,6 +1,6 @@
 // NOT STANDALONE. Assumes `start`, `elements` and `tolerance` are in scope;
 // leaves `reached`, `openEnds`, `joinedByGeometry`, `islandOf`, `islandSizes`,
-// `sourceless` and `islandCount` behind.
+// `sourceless`, `islandCount`, `touching` and `findings` behind.
 //
 // READ ONLY. Opens no transaction and needs none.
 //
@@ -75,6 +75,25 @@ var reached = new List<Element>();
 var seen = new HashSet<string>();
 var openEnds = 0;
 var joinedByGeometry = 0;
+
+// VERSION 3 (2026-12-28, row 5b-3139): WHICH ENDS TOUCH AND ARE NOT JOINED, and
+// where. The count alone left the modeller to look for them. Each pair is once, met
+// from either side, in the order found; `findings` says the whole answer in words.
+var touching = new List<string>();
+var pairsTouching = new List<KeyValuePair<string, XYZ>>();
+var findings = new List<string>();
+Func<Element, string> named = one =>
+    (one.Category == null ? "element" : one.Category.Name) + " " + one.Id;
+Action<Element, Element, XYZ> touch = (one, other, at) =>
+{
+    // The place is part of the pair: two pieces can touch at both ends.
+    var pair = string.CompareOrdinal(one.UniqueId, other.UniqueId) < 0
+        ? one.UniqueId + "|" + other.UniqueId : other.UniqueId + "|" + one.UniqueId;
+    if (pairsTouching.Any(p => p.Key == pair && p.Value.DistanceTo(at) <= tolerance)) return;
+    pairsTouching.Add(new KeyValuePair<string, XYZ>(pair, at));
+    touching.Add(string.Format("{0} and {1} at ({2}, {3}, {4}) mm", named(one), named(other),
+        Math.Round(at.X * MillimetresPerFoot), Math.Round(at.Y * MillimetresPerFoot), Math.Round(at.Z * MillimetresPerFoot)));
+};
 
 // VERSION 2 - the whole-set partition's answers. Empty when `start` is given.
 var islandOf = new Dictionary<ElementId, int>();
@@ -203,7 +222,7 @@ else
     // leaves open is looked at once: another element of the set with a
     // connector there is `joinedByGeometry`, and nothing there is `openEnds`.
     // Neither changes an island.
-    var farEnds = new List<KeyValuePair<string, XYZ>>();
+    var farEnds = new List<KeyValuePair<Element, XYZ>>();
     foreach (var element in elements)
     {
         if (element == null) continue;
@@ -213,7 +232,7 @@ else
         {
             if (far.ConnectorType != ConnectorType.End &&
                 far.ConnectorType != ConnectorType.Curve) continue;
-            farEnds.Add(new KeyValuePair<string, XYZ>(element.UniqueId, far.Origin));
+            farEnds.Add(new KeyValuePair<Element, XYZ>(element, far.Origin));
         }
     }
 
@@ -242,16 +261,16 @@ else
             if (declared) continue;
 
             var origin = connector.Origin;
-            var touching = false;
+            Element meets = null;
             foreach (var far in farEnds)
             {
-                if (far.Key == element.UniqueId) continue;
+                if (far.Key.UniqueId == element.UniqueId) continue;
                 if (far.Value.DistanceTo(origin) > tolerance) continue;
-                touching = true;
+                meets = far.Key;
                 break;
             }
 
-            if (touching) joinedByGeometry++;
+            if (meets != null) { joinedByGeometry++; touch(element, meets, origin); }
             else openEnds++;
         }
     }
@@ -308,6 +327,7 @@ while (queue.Count > 0)
                 if (far.Origin.DistanceTo(origin) > tolerance) continue;
 
                 foundByGeometry = true;
+                touch(current, candidate, origin);
                 if (seen.Add(candidate.UniqueId)) queue.Enqueue(candidate);
                 break;
             }
@@ -319,3 +339,26 @@ while (queue.Count > 0)
         else openEnds++;
     }
 }
+
+// VERSION 3: THE ANSWER IN WORDS. The values alone left the reader to know what each
+// number means - and which of the networks was the one nothing feeds.
+if (start != null)
+    findings.Add(string.Format("From {0}: {1} element(s) reached, itself included; {2} end(s) open.",
+        named(start), reached.Count, openEnds));
+else if (reached.Count == 0)
+    findings.Add("Nothing was handed in to split into networks: hand in the ducts, pipes, fittings and equipment, or name one in `start`.");
+else
+{
+    findings.Add(string.Format("{0} element(s) in {1} network(s), by Revit's own joins; {2} end(s) open.",
+        reached.Count, islandCount, openEnds));
+    if (sourceless.Count > 0)
+        findings.Add(string.Format("{0} network(s) hold no equipment and no plumbing fixture of those handed in, so nothing here feeds them: {1}{2}.",
+            sourceless.Count,
+            string.Join("; ", sourceless.OrderByDescending(n => islandSizes[n]).Take(10).Select(n =>
+                "network " + n + ", " + islandSizes[n] + " element(s), with " + named(reached.First(e => islandOf[e.Id] == n)))),
+            sourceless.Count > 10 ? "; and " + (sourceless.Count - 10) + " more" : ""));
+}
+if (touching.Count > 0)
+    findings.Add(string.Format("{0} place(s) where two ends TOUCH AND ARE NOT JOINED in Revit: {1}{2}. CONNECT_OPEN_ENDS joins them.",
+        touching.Count, string.Join("; ", touching.Take(20)),
+        touching.Count > 20 ? "; and " + (touching.Count - 20) + " more, in `touching`" : ""));
