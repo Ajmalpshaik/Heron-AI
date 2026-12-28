@@ -327,6 +327,7 @@ namespace Heron.Revit.Addin
             internal string Id;         // Revit's DialogId; "" when it gave none
             internal string Kind;       // task dialog, message box, dialog
             internal string Message;    // Revit's words, one line; "" when the kind has none
+            internal string Posted;     // for one with no words: what Revit posted last before it; else ""
             internal int Answer;        // the code Revit accepted; 0 when it accepted none
             internal bool FailsRun;
         }
@@ -354,6 +355,33 @@ namespace Heron.Revit.Addin
         /// </summary>
         internal bool Refused { get; private set; }
 
+        /// <summary>How many of the messages Revit posted a dialog without words is given.</summary>
+        internal const int PostedSaid = 5;
+
+        private string _posted = "";
+
+        /// <summary>
+        /// What Revit posted at the transaction it is ending now, each already
+        /// "the error ..." or "the warning ...". ONLY THE LAST ONE IS KEPT, and
+        /// an empty list forgets the one before: words from an earlier step
+        /// are not what a later box is about. MORE says Revit had others.
+        /// </summary>
+        internal void Heard(IEnumerable<string> posted, bool more)
+        {
+            var kept = new List<string>();
+            if (posted != null)
+            {
+                foreach (var one in posted)
+                {
+                    var words = Words(one);
+                    if (words.Length == 0 || kept.Contains(words)) continue;
+                    if (kept.Count == PostedSaid) { more = true; break; }
+                    kept.Add(words);
+                }
+            }
+            _posted = string.Join(", ", kept.ToArray()) + (kept.Count > 0 && more ? " and more" : "");
+        }
+
         /// <summary>
         /// Record one dialog. `answer` is the code Revit ACCEPTED - 0 when it
         /// took none of them.
@@ -368,6 +396,8 @@ namespace Heron.Revit.Addin
                 Answer = answer,
                 FailsRun = failsRun,
             };
+            met.Posted = met.Message.Length == 0 ? _posted : "";
+            _posted = "";
             _met.Add(met);
             if (answer != 0) Answered++;
             if (failsRun || answer == 0) Refused = true;
@@ -407,9 +437,17 @@ namespace Heron.Revit.Addin
                 // NOT "WITH NO TEXT" (issue #2203): Revit hands over the words of a task
                 // dialog and a message box alone. A warning window had words the
                 // modeller could read, and the reply said it had none.
-                text.Append(met.Message.Length == 0
-                    ? "a " + met.Kind + " whose words Revit did not give Heron, so they are not known here"
-                    : "\"" + met.Message + "\"");
+                //
+                // AND WHAT REVIT POSTED JUST BEFORE IT, when it posted anything
+                // (row 5b-2363): it may be the same words, and is said as no more
+                // than that - Revit does not say what the box is showing, and
+                // these can be an earlier step's.
+                text.Append(met.Message.Length > 0
+                    ? "\"" + met.Message + "\""
+                    : "a " + met.Kind + " whose words Revit did not give Heron, "
+                      + (met.Posted.Length == 0
+                            ? "so they are not known here"
+                            : "but Revit posted this before it, which may be what it said: " + met.Posted));
                 text.Append(" (").Append(met.Kind);
                 text.Append(met.Id.Length == 0 ? ", no id" : ", id " + met.Id);
                 text.Append(met.Answer == 0
@@ -551,6 +589,7 @@ namespace Heron.Revit.Addin
                 listed.Add(Json.Obj(Json.Str("id", met.Id),
                                     Json.Str("kind", met.Kind),
                                     Json.Str("message", met.Message),
+                                    Json.Str("postedBefore", met.Posted),
                                     Json.Str("answer", AnswerName(met.Answer)),
                                     Json.Bool("stoppedTheJob", met.FailsRun || met.Answer == 0)));
             }

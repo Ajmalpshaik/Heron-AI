@@ -4534,7 +4534,7 @@ namespace Heron.Revit.Addin
                     foreach (var message in messages) batch.Add(Read(message, doc));
 
                     if (_said.RollsBack(_step, batch, (int)FailureSeverity.Warning))
-                        return FailureProcessingResult.ProceedWithRollBack;
+                        return RolledBackSilently(accessor);
 
                     // RollsBack answered false, so EVERY message is a warning.
                     for (var i = 0; i < messages.Count; i++)
@@ -4547,7 +4547,7 @@ namespace Heron.Revit.Addin
                         {
                             _said.CouldNotDismiss(_step, batch[i].Text, batch[i].Elements,
                                                   batch[i].Ids, Innermost(failure).Message);
-                            return FailureProcessingResult.ProceedWithRollBack;
+                            return RolledBackSilently(accessor);
                         }
                     }
 
@@ -4556,8 +4556,46 @@ namespace Heron.Revit.Addin
                 catch (Exception failure)
                 {
                     _said.Unreadable(_step, Innermost(failure).Message);
-                    return FailureProcessingResult.ProceedWithRollBack;
+                    return RolledBackSilently(accessor);
                 }
+            }
+
+            /// <summary>
+            /// The answer that rolls back, with Revit told first to clear what it
+            /// posted instead of showing it - row 5b-3111.
+            ///
+            /// WHY HERE AS WELL AS IN Discipline. A transaction carries
+            /// SetClearAfterRollback in its own options. An EDIT MODE does not: a
+            /// tool closes a sketch or a stair with EditScope.Commit, which takes
+            /// this preprocessor and no options, so nothing had set it for that
+            /// one transaction. Revit's help for ProceedWithRollBack, the same on
+            /// 2020 to 2027: "If this is not set, default failure processing will
+            /// continue, and failures may be delivered to the user even though the
+            /// transaction will be rolled back" - a box that waits for a click,
+            /// which HeronDialogWatch then declines and the whole job stops on.
+            ///
+            /// ONLY WHERE IT IS NOT SET ALREADY, so every ordinary transaction goes
+            /// as it went. What Revit said is in the note before this is asked, so
+            /// clearing it takes no word from the answer. If Revit will not take
+            /// the option the change is rolled back all the same, as before.
+            /// </summary>
+            private static FailureProcessingResult RolledBackSilently(FailuresAccessor accessor)
+            {
+                try
+                {
+                    var options = accessor.GetFailureHandlingOptions();
+                    if (!options.GetClearAfterRollback())
+                    {
+                        options.SetClearAfterRollback(true);
+                        accessor.SetFailureHandlingOptions(options);
+                    }
+                }
+                catch (Exception failure)
+                {
+                    HeronApplication.Log("Revit would not clear what it posted before a rollback, so it may "
+                                         + "show it: " + Innermost(failure).Message);
+                }
+                return FailureProcessingResult.ProceedWithRollBack;
             }
 
             /// <summary>
@@ -6248,7 +6286,8 @@ namespace Heron.Revit.Addin
                     var given = HeronBindingNote.CardSaysNotGiven(type, defaulted)
                         ? double.NaN
                         : FromRequest(givenText, type, name, target, selected,
-                                      reading, out problem, takesSubcategories);
+                                      reading, out problem, takesSubcategories,
+                                      HeronBindingNote.WordForLinked(givenText, pickedInLinks, linksNotAsked));
                     if (problem != null)
                     {
                         return Json.Error("bad_request_value",
@@ -8324,6 +8363,40 @@ namespace Heron.Revit.Addin
         }
 
         /// <summary>
+        /// One room, space or area - by its element id, by "Name Number" as
+        /// Revit writes it, by its number, or by its name, in that order; or a
+        /// refusal that lists every one the words fit. Row 5b-3071.
+        ///
+        /// HeronNearNames decides, and is proved without Revit. ROOM_NAME is
+        /// the name alone, on a space and an area too; Element.Name is the two
+        /// together.
+        /// </summary>
+        private static object OneRoom(Document doc, string text, out string problem)
+        {
+            problem = null;
+            var found = new List<Element>();
+            var rows = new List<HeronNearNames.RoomRow>();
+            foreach (var element in new FilteredElementCollector(doc).WhereElementIsNotElementType())
+            {
+                var room = element as SpatialElement;
+                if (room == null) continue;
+                var row = new HeronNearNames.RoomRow { Id = room.Id.ToString(), Kind = room.GetType().Name };
+                try { row.Full = room.Name; } catch { }
+                try { row.Number = room.Number; } catch { }
+                try { row.Name = room.get_Parameter(BuiltInParameter.ROOM_NAME)?.AsString(); } catch { }
+                try { row.Level = room.Level?.Name; } catch { }
+                found.Add(room);
+                rows.Add(row);
+            }
+
+            string by;
+            var hits = HeronNearNames.RoomsSaid(text, rows, out by);
+            if (hits.Count == 1) return found[hits[0]];
+            problem = HeronNearNames.WhichRoom(text, rows, hits, by, doc.Title);
+            return null;
+        }
+
+        /// <summary>
         /// One element, by name, or a refusal that says how to name it.
         ///
         /// THE NEED'S NAME DECIDES WHICH OF TWO THINGS THIS IS, AND THAT IS THE
@@ -8378,7 +8451,8 @@ namespace Heron.Revit.Addin
         }
 
         private static object OneElement(Document doc, string need, string text,
-                                         IList<ElementId> selected, out string problem)
+                                         IList<ElementId> selected, string pickedElsewhere,
+                                         out string problem)
         {
             // THE NEED'S NAME DECIDES, BECAUSE THE TYPE CANNOT. `wallType` and
             // `reference` are both written `Element` in a contract and mean
@@ -8416,7 +8490,8 @@ namespace Heron.Revit.Addin
                     problem = null;
                     if (selected == null || selected.Count == 0)
                     {
-                        problem = "'" + need + "' means one particular element and \"" + text
+                        // Picked, but inside a link (row 5b-2613).
+                        problem = pickedElsewhere ?? "'" + need + "' means one particular element and \"" + text
                                 + "\" means the one selected in Revit - but NOTHING is selected. "
                                 + "Click the element in the model and run this again.";
                         return null;
@@ -9440,7 +9515,8 @@ namespace Heron.Revit.Addin
         private static object FromRequest(string text, string type, string need,
                                           Document doc, IList<ElementId> selected,
                                           bool reading, out string problem,
-                                          bool takesSubcategories = false)
+                                          bool takesSubcategories = false,
+                                          string pickedElsewhere = null)
         {
             problem = null;
             var wanted = (type ?? "").Replace(" ", "");
@@ -9485,7 +9561,7 @@ namespace Heron.Revit.Addin
             if (wanted == "View") return OneView(doc, text, out problem);
             if (wanted == "Level") return OneLevel(doc, text, out problem);
             if (wanted == "Element")
-                return OneElement(doc, need, text, selected, out problem);
+                return OneElement(doc, need, text, selected, pickedElsewhere, out problem);
 
             // A POINT, IN MILLIMETRES. See OnePoint for why that unit and
             // why a direction needs no separate rule.
@@ -9648,11 +9724,12 @@ namespace Heron.Revit.Addin
             // A ROOM OR A SPACE BY NAME, AND THIS ONE IS NOT THE INSTANCE TRAP.
             // `Element.Name` on an ordinary instance returns its TYPE's name,
             // which is why OneElement refuses instances outright. A Room's Name
-            // is its own Name PARAMETER - "Office 101", typed by whoever laid
-            // the room out - so it names one room and not a thousand.
+            // is its own Name PARAMETER and its number, "Office 101", typed by
+            // whoever laid the room out - so it names one room and not a
+            // thousand. Either of the two alone does as well, when only one
+            // room has it (row 5b-3071).
             if (wanted == "SpatialElement")
-                return OneOfClass(doc, typeof(SpatialElement), "room or space",
-                                  text, out problem);
+                return OneRoom(doc, text, out problem);
 
             // AND A PANEL, BY THE SAME ARGUMENT ONE LAYER ALONG. An electrical
             // panel is a FamilyInstance, so `Element.Name` gives its type's name
@@ -9709,7 +9786,7 @@ namespace Heron.Revit.Addin
                 {
                     if (selected == null || selected.Count == 0)
                     {
-                        problem = "\"" + (text ?? "").Trim() + "\" means what is selected in "
+                        problem = pickedElsewhere ?? "\"" + (text ?? "").Trim() + "\" means what is selected in "
                                 + "Revit, and nothing is selected. Select the elements and run "
                                 + "this again.";
                         return null;

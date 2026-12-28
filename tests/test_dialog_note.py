@@ -151,6 +151,30 @@ def subscribed():
           "and the table's code is one of the row's, tried in order")
 
 
+def words_before():
+    """ROW 5b-2363: what Revit posted just before a box it gives no words for is
+    READ, and nothing about how Revit handles it is changed."""
+    print("\n1a. what Revit posts is listened to, and only listened to (row 5b-2363)")
+    watch = code(WATCH)
+    check(re.search(r"ControlledApplication\.FailuresProcessing\s*\+=\s*OnFailuresProcessing",
+                    FN.body_of(watch, "void Attach(") or "") is not None
+          and re.search(r"ControlledApplication\.FailuresProcessing\s*-=\s*OnFailuresProcessing",
+                        FN.body_of(watch, "void Detach(") or "") is not None,
+          "Attach listens to FailuresProcessing, and Detach stops")
+    try:
+        handler = FN.body_of(watch, "void OnFailuresProcessing(") or ""
+    except Exception:          # an old file without the method: a failure, not a crash
+        handler = ""
+    guard = re.search(r"if\s*\(\s*met\s*==\s*null[^)]*\)\s*return\s*;", handler)
+    check(guard is not None and guard.start() < handler.find("GetFailuresAccessor("),
+          "it returns before reading anything when no job is armed")
+    acts = re.findall(r"SetProcessingResult|DeleteWarning|DeleteAllWarnings|ResolveFailure|RollBackPending"
+                      r"|CommitPending|SetCurrentResolutionType|SetTransactionName|SetFailureHandlingOptions|\bthrow\b",
+                      handler)
+    check(bool(handler) and not acts and re.search(r"catch\s*\(Exception", handler) is not None,
+          "it dismisses nothing, resolves nothing, sets no result and never throws: %s" % acts)
+
+
 def caller_answers():
     print("\n1b. a caller's answer to one dialog lives for one job (D-145)")
     watch = code(WATCH)
@@ -372,6 +396,7 @@ def rule():
 
 def main():
     subscribed()
+    words_before()
     caller_answers()
     dispatcher()
     write_paths()
