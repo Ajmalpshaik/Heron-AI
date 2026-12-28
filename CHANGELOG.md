@@ -38,8 +38,11 @@ The checks owed are [Group WA](docs/needs-checking/group-wa.md). Each tool named
 - **Trace Connectivity** names each pair of ends that touch and are not joined, with the point. **Read Room Geometry** gives the corners in
   millimetres. **Describe Elements** names a type. **Place Fabric Reinforcement** says why no slab took it (rows 5b-3139 to 5b-3142).
 - **Change Element Type** names beforehand the joined ends where Revit will put a transition (row 5b-3143).
-- **Export Views To DWG** names a sheet's file *number - name*, as its PDF is, and an unknown export setup is refused with the ones there are.
-  Nine job methods are put right (row 5b-3144).
+- **A sheet's DWG has a new name.** It was *name.dwg*, "Plans.dwg", and is *number - name.dwg* now, "A101 - Plans.dwg", as its PDF is. A drawing
+  that links to the old name will not find the new file. *fileNaming=name* gives the old names. **Export Views To DWG**, **Export Sheets To
+  PDF** and **Export Views To CAD Format** take *fileNaming*: *number - name*, *name - number*, *name* or *number*; Heron asks once before an
+  export of sheets, and the answer shows one file name (row 5b-3144).
+- **Export Views To DWG** refuses an unknown export setup with the ones there are. Nine job methods are put right (row 5b-3144).
 - **Select Types** lists text, dimension and filled region types. **Edit Text Values** says when no note holds the words. **Create Section
   View** can cut along a run (rows 5b-3146 to 5b-3148).
 

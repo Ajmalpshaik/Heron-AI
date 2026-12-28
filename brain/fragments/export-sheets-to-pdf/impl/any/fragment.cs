@@ -1,6 +1,9 @@
-// NOT STANDALONE. Assumes `doc`, `elements`, `exportFolder` and
-// `combinedFileName` are in scope, and leaves `exported`, `notExported`,
+// NOT STANDALONE. Assumes `doc`, `elements`, `exportFolder`, `combinedFileName`
+// and `fileNaming` are in scope, and leaves `exported`, `notExported`,
 // `folderProblem`, `exportProblem`, `overwrote`, `findings` and `refused` behind.
+//
+// VERSION 5 (2026-12-28, row 5b-3144) - `fileNaming` says how the files of a file
+// for each sheet are named; left out, "number - name", as version 4.
 //
 // VERSION 4 (2026-12-28, row 5b-2914) - A FILE FOR EACH SHEET. `combinedFileName`
 // left out, empty or "none" is one PDF for each sheet, "number - name", by Revit's
@@ -47,6 +50,9 @@ var each = name.Length == 0 || name.Equals("none", StringComparison.OrdinalIgnor
 // VERSION 2: Revit adds the ".pdf" itself.
 if (name.EndsWith(".pdf", StringComparison.OrdinalIgnoreCase))
     name = name.Substring(0, name.Length - 4).Trim();
+var naming = (fileNaming ?? "").Replace(" ", "").ToLowerInvariant();
+var namingAsked = naming.Length > 0;
+if (!namingAsked) naming = "number-name";
 
 var sheets = new List<ViewSheet>();
 foreach (var element in elements)
@@ -61,6 +67,9 @@ foreach (var element in elements)
 
 if (folder.Length == 0) folderProblem = "no export folder was given";
 else if (!each && name.Length == 0) folderProblem = "no file name was given";
+else if (!new[] { "number-name", "name-number", "name", "number" }.Contains(naming))
+    folderProblem = "\"" + fileNaming.Trim() + "\" is no way to name the files. Give fileNaming as \"number - name\" (what it is left out), "
+        + "\"name - number\", \"name\" or \"number\"";
 
 if (folderProblem.Length == 0)
 {
@@ -92,17 +101,23 @@ else if (each && sheets.Count > 0)
     var taken = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
     var byRule = new List<ElementId>();
     var alone = new List<ViewSheet>();
+    // What a file name is made of, in its order (version 5).
+    var made = naming == "name" ? new[] { BuiltInParameter.SHEET_NAME }
+        : naming == "number" ? new[] { BuiltInParameter.SHEET_NUMBER }
+        : naming == "name-number" ? new[] { BuiltInParameter.SHEET_NAME, BuiltInParameter.SHEET_NUMBER }
+        : new[] { BuiltInParameter.SHEET_NUMBER, BuiltInParameter.SHEET_NAME };
     foreach (var sheet in sheets)
     {
         if (nameOf.ContainsKey(sheet.Id)) continue;
-        var asDrawn = sheet.SheetNumber + " - " + sheet.Name;
+        var asDrawn = string.Join(" - ", made.Select(p => p == BuiltInParameter.SHEET_NUMBER ? sheet.SheetNumber : sheet.Name).ToArray());
         var clean = new string(asDrawn.Select(c => notInAName.IndexOf(c) >= 0 || char.IsControl(c) ? '-' : c).ToArray()).Trim();
         nameOf[sheet.Id] = clean;
         // Two sheets that come to one name: the second would write over the first.
         if (!taken.Add(clean))
         {
             notExported.Add(sheet.Id);
-            problems.Add("'" + asDrawn + "' comes to the same file name as another sheet, '" + clean + "', and was left out");
+            problems.Add("Sheet " + sheet.SheetNumber + ", '" + sheet.Name + "', comes to the same file name as another sheet, '" + clean
+                + "', and was left out" + (naming == "name" ? ". fileNaming \"number - name\" keeps the two apart" : ""));
         }
         else if (clean == asDrawn) byRule.Add(sheet.Id);
         else alone.Add(sheet);
@@ -123,14 +138,14 @@ else if (each && sheets.Count > 0)
             // One sheet that fails does not keep the rest back; it is named below.
             options.StopOnError = false;
             var rule = new List<TableCellCombinedParameterData>();
-            foreach (var which in new[] { BuiltInParameter.SHEET_NUMBER, BuiltInParameter.SHEET_NAME })
+            for (var i = 0; i < made.Length; i++)
             {
                 var part = TableCellCombinedParameterData.Create();
                 part.CategoryId = new ElementId(BuiltInCategory.OST_Sheets);
-                part.ParamId = new ElementId(which);
+                part.ParamId = new ElementId(made[i]);
                 part.Prefix = "";
                 part.Suffix = "";
-                part.Separator = which == BuiltInParameter.SHEET_NUMBER ? " - " : "";
+                part.Separator = i + 1 < made.Length ? " - " : "";
                 rule.Add(part);
             }
             options.SetNamingRule(rule);
@@ -184,6 +199,11 @@ else if (each && sheets.Count > 0)
     exportProblem = string.Join(". ", problems.ToArray());
     findings.Add(string.Format("One PDF for each sheet: {0} of {1} sheet(s) have a file",
         byRule.Count + alone.Count - without.Count, nameOf.Count));
+    // One name read off the folder, never the one that was meant.
+    var shown = byRule.Concat(alone.Select(s => s.Id)).Where(id => !without.Contains(id)).Select(id => nameOf[id]).FirstOrDefault();
+    if (shown != null)
+        findings.Add("Each file is named \"" + naming.Replace("-", " - ") + "\", as \"" + shown + ".pdf\""
+            + (namingAsked ? "" : ": nobody chose, so this is the default. fileNaming takes \"name - number\", \"name\" or \"number\" too"));
 }
 else if (sheets.Count > 0)
 {
@@ -231,6 +251,8 @@ else if (sheets.Count > 0)
                 + " is still the OLD one, it was not rewritten. Close it if it is open, and export again";
         foreach (var sheet in sheets) notExported.Add(sheet.Id);
     }
+    if (namingAsked)
+        findings.Add("fileNaming does not apply: all the sheets go into one file, which has the name given, \"" + name + "\"");
 }
 
 if (overwrote.Count > 0)

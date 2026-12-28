@@ -99,7 +99,11 @@ purpose: |
   2. ASK WHAT THE ISSUE IS, ONCE (D-33): which sheets, and the revision's
      description, date, issued to and issued by - or which EXISTING revision
      the issue goes out under. For an export: PDF, DWG or both, the folder
-     for it, the PDF's file name, and for DWG the export setup.
+     for it, the PDF's file name, and for DWG the export setup. And how the
+     files of single sheets are named, unless they said: "number - name" -
+     "A101 - Plans" - offered first, or "name - number", "name", "number".
+     It is one question, for PDF and DWG together, and it goes to the cards
+     as fileNaming. No answer is "number - name".
      -> no Heron tool yet: these are the modeller's answers. None is
         assumed, and no date is taken from today's.
 
@@ -163,7 +167,7 @@ purpose: |
      -> EXPORT_SHEETS_TO_PDF (DRAFT) with the exportFolder the modeller
         gives, expect_from naming the find. combinedFileName is the name of
         one combined file; left out, each sheet is a file of its own,
-        "number - name". Its `exported` are the files found on disk
+        named as fileNaming says. Its `exported` are the files found on disk
         afterwards; `notExported`, `exportProblem` and `folderProblem` are
         read out, never left.
      * The card names a file it wrote over in `overwrote`, when it is already
@@ -181,7 +185,9 @@ purpose: |
      -> EXPORT_VIEWS_TO_DWG (DRAFT) with views the sheets, each by its
         NUMBER - A101, A102 - the folder and that setupName. Never by name:
         two sheets can share one, and a comma in a name cuts it in two.
-        Each file is "number - name", as the PDFs are.
+        Each file is named as fileNaming says, "number - name" when it is
+        left out. Drawings that link to an older issue's DWG by the sheet's
+        name alone do not find the new one: fileNaming=name keeps that name.
      * The card names a file it replaced in `wouldOverwrite` and exports all
        the same - which is why the folder is settled before the call.
 

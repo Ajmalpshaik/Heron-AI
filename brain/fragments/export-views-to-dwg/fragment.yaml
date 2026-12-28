@@ -23,10 +23,12 @@ capability: EXPORT_VIEWS_TO_DWG
 # Version 1's proof below is kept as the record of what it proved; its C#
 # moved, so the card is DRAFT until version 2 is proved (D-30). NOT RUN IN
 # REVIT.
-# VERSION 3 (2026-12-28, row 5b-3144) - A SHEET'S FILE IS ALWAYS "number - name", as
-# its PDF is; it was so only where two names clashed in the run. A view's file keeps
-# the view's name. A setup the project does not have is refused with the ones it has.
-# NOT RUN.
+# VERSION 3 (2026-12-28, row 5b-3144) - A SHEET'S FILE IS "number - name", as its PDF
+# is, or what the optional `fileNaming` says. It was the name alone unless two
+# clashed, and fileNaming=name is that still. The owner, 2026-12-28, spoken: "for
+# default settings, it will be name and number. Then the same time, Heron will ask
+# for the which name should be keep". A setup the project does not have is refused
+# with the ones it has. NOT RUN.
 version: 3
 source: OFFICIAL
 # PUBLISH since D-107 (Q-59, 2026-09-28): it writes files out of the model,
@@ -63,6 +65,14 @@ contract:
     - name: setupName
       type: string
       source: request
+    # VERSION 3. How a SHEET'S file is named: "number - name", "name - number",
+    # "name" or "number". Left out, "number - name". ASK THE MODELLER ONCE, before
+    # the export, which one, "number - name" offered first, when they have not said.
+    - name: fileNaming
+      type: string
+      source: request
+      optional: true
+      absent: ""
   provides:
     - name: created
       role: result
@@ -83,6 +93,11 @@ contract:
       # VERSION 2. Each view with no fresh file on disk afterwards, by name,
       # with the reason - a schedule, a template, a file held open by another
       # program. A delivery that failed, never a file it wrote (D-52).
+      role: accounting
+      type: IList<string>
+    - name: findings
+      # VERSION 3. How the sheets' files were named, with one of them, and the
+      # names two sheets share. The files are `created` (D-52).
       role: accounting
       type: IList<string>
 

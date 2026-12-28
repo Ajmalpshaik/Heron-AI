@@ -8,7 +8,7 @@
 # See docs/29-metadata-standard.md
 
 """
-A section along a run, the types Revit gives no category, and a sheet's DWG name.
+A section along a run, the types Revit gives no category, and the names of the files sheets go to.
 
     python tests/test_sections_types_and_dwg_names_run.py
 
@@ -19,6 +19,7 @@ Seen on Revit 2024, and not a proof:
     EDIT_TEXT_VALUES       nothing handed in, or words no note holds: no sentence (5b-3147)
     EXPORT_VIEWS_TO_DWG    a sheet's file was its name alone unless two clashed, and an
                            unknown setup did not name the ones there are (5b-3144)
+    EXPORT_VIEWS_TO_CAD_FORMAT   the same choice of names (5b-3144)
 
 THE CARDS ARE RUN, all of each - of EDIT_TEXT_VALUES its last block, which writes the two
 sentences - against a stand-in model (tests/support/cards_run). The
@@ -43,7 +44,7 @@ _SPEC = importlib.util.spec_from_file_location(
 RUN = importlib.util.module_from_spec(_SPEC)
 _SPEC.loader.exec_module(RUN)
 check = RUN.check
-CARDS = {"cut": "create-section-view", "types": "select-types", "dwg": "export-views-to-dwg"}
+CARDS = {"cut": "create-section-view", "types": "select-types", "dwg": "export-views-to-dwg", "cad": "export-views-to-cad-format"}
 
 HARNESS = r"""
 namespace HeronViews.Stand
@@ -91,7 +92,9 @@ namespace HeronViews.Stand
     public class DimensionType : ElementType { public DimensionStyleType StyleType; }
     public class SpotDimensionType : DimensionType { }
     public class ViewFamilyType : ElementType { public ViewFamily ViewFamily; }
-    public class View : Element { public int Scale = 50; public ViewType ViewType; }
+    public class View : Element { public int Scale = 50; public ViewType ViewType; public bool IsTemplate, CanBePrinted = true; }
+    public class View3D : View { }
+    public class ViewSet : List<View> { public void Insert(View one) { Add(one); } }
     public class ViewSheet : View { public string SheetNumber; }
     public class ViewSection : View
     {
@@ -105,9 +108,30 @@ namespace HeronViews.Stand
         public static ExportDWGSettings FindByName(Document doc, string name) { return ListNames(doc).Contains(name) ? new ExportDWGSettings() : null; }
         public static IList<string> ListNames(Document doc) { return new List<string> { "Office", "Office - no hatch" }; }
     }
+    public enum ExportUnit { Default, Millimeter, Centimeter, Meter, Inch, Foot }
+    public class SATExportOptions { }
+    public class DWFExportOptions { public bool MergedViews; }
+    public class DWFXExportOptions { public bool MergedViews; }
+    public class STLExportOptions { public ElementId ViewId; public ExportUnit TargetUnit; }
+    public class OBJExportOptions { public ElementId ViewId; public ExportUnit TargetUnit; }
+    public class DGNExportOptions
+    {
+        public bool MergedViews;
+        public static IList<string> GetPredefinedSetupNames(Document doc) { return new List<string>(); }
+        public static DGNExportOptions GetPredefinedOptions(Document doc, string name) { return null; }
+    }
+    public class Application { public string VersionNumber = "2024"; }
     public class Document
     {
         public List<Element> All = new List<Element>();
+        public Application Application = new Application();
+        private static bool Write(string folder, string file) { File.WriteAllText(Path.Combine(folder, file), ""); return true; }
+        public bool Export(string folder, string name, ICollection<ElementId> views, DGNExportOptions options) { return Write(folder, name + ".dgn"); }
+        public bool Export(string folder, string name, ICollection<ElementId> views, SATExportOptions options) { return Write(folder, name + ".sat"); }
+        public bool Export(string folder, string name, ViewSet views, DWFExportOptions options) { return Write(folder, name + ".dwf"); }
+        public bool Export(string folder, string name, ViewSet views, DWFXExportOptions options) { return Write(folder, name + ".dwfx"); }
+        public bool Export(string folder, string name, STLExportOptions options) { return Write(folder, name + ".stl"); }
+        public bool Export(string folder, string name, OBJExportOptions options) { return Write(folder, name + ".obj"); }
         public bool Export(string folder, string name, ICollection<ElementId> views, DWGExportOptions options) { File.WriteAllText(Path.Combine(folder, name + ".dwg"), ""); return true; }
     }
     public class FilteredElementCollector : IEnumerable<Element>
@@ -158,12 +182,25 @@ namespace HeronViews
     }
     public static class Dwg
     {
-        public static object Run(Document doc, IList<View> views, string folder, string setupName)
+        public static object Run(Document doc, IList<View> views, string folder, string setupName, string fileNaming)
         {
 #line 1 "export-views-to-dwg/fragment.cs"
 %(dwg)s
 #line default
             var all = %(dwg.said)s;
+            all["files"] = Directory.GetFiles(folder).Select(f => Path.GetFileName(f)).OrderBy(f => f, StringComparer.Ordinal).ToList();
+            return all;
+        }
+    }
+
+    public static class Cad
+    {
+        public static object Run(Document doc, IList<View> views, string format, string folder, string fileName, string setupName, string units, bool overwrite, string fileNaming)
+        {
+#line 1 "export-views-to-cad-format/fragment.cs"
+%(cad)s
+#line default
+            var all = %(cad.said)s;
             all["files"] = Directory.GetFiles(folder).Select(f => Path.GetFileName(f)).OrderBy(f => f, StringComparer.Ordinal).ToList();
             return all;
         }
@@ -211,8 +248,10 @@ namespace HeronViews
             var asked = (BuiltInCategory)Enum.Parse(typeof(BuiltInCategory), "OST_" + kind);
             return Types.Run(doc, new List<Category> { new Category { Id = new ElementId(asked) } }, "", name);
         }
-        private static object DwgOne(string kind, string folder)
+        // "own", "clash", "plan", "no setup" - and how the files are named after a colon.
+        private static object DwgOne(string what, string asked, string folder)
         {
+            var kind = asked.Split(':')[0]; var naming = asked.Contains(":") ? asked.Split(':')[1] : "";
             var views = new List<View> { new ViewSheet { Id = new ElementId(1), Name = "Plans", SheetNumber = "A101", ViewType = ViewType.DrawingSheet },
                 new View { Id = new ElementId(2), Name = "Level 1", ViewType = ViewType.FloorPlan } };
             if (kind == "clash")
@@ -220,9 +259,11 @@ namespace HeronViews
                 views.Add(new ViewSheet { Id = new ElementId(3), Name = "Plans", SheetNumber = "A102", ViewType = ViewType.DrawingSheet });
                 views.Add(new View { Id = new ElementId(4), Name = "Level 1", ViewType = ViewType.CeilingPlan });
             }
-            folder = Path.Combine(folder, kind.Replace(" ", ""));
+            if (kind == "plan") views.RemoveAt(0);
+            folder = Path.Combine(folder, what + asked.Replace(" ", "").Replace(":", "_"));
             Directory.CreateDirectory(folder);
-            return Dwg.Run(new Document(), views, folder, kind == "no setup" ? "Ofice" : "Office");
+            if (what != "dwg") return Cad.Run(new Document(), views, what == "dwf" ? "dwf" : "dgn", folder, what == "dgn" ? "" : "Tender", "default", "", false, naming);
+            return Dwg.Run(new Document(), views, folder, kind == "no setup" ? "Ofice" : "Office", naming);
         }
 
         public static int Main(string[] args)
@@ -231,7 +272,7 @@ namespace HeronViews
             {
                 var what = one[0].GetString(); var a = one[1].GetString(); var b = one[2].GetString();
                 Console.WriteLine(JsonSerializer.Serialize(what == "cut" ? CutOne(a, b) : what == "types" ? TypesOne(a, b)
-                    : what == "words" ? Words.Run(int.Parse(a), int.Parse(b), "replace", "10 bar", "12 bar") : DwgOne(a, b)));
+                    : what == "words" ? Words.Run(int.Parse(a), int.Parse(b), "replace", "10 bar", "12 bar") : DwgOne(what, a, b)));
             }
             return 0;
         }
@@ -240,6 +281,7 @@ namespace HeronViews
 """
 
 
+NAMED = ["own:number - name", "own:name - number", "own:name", "own:number", "own:Number-Name", "own:date", "plan:number", "clash:name"]
 LAST = "// VERSION 15 (row 5b-3147)"
 
 
@@ -254,13 +296,17 @@ def body(bench):
             ["types", "TextNotes", ""], ["types", "Dimensions", ""], ["types", "SpotElevations", ""], ["types", "DetailComponents", ""],
             ["types", "Walls", ""], ["types", "Rooms", ""], ["types", "TextNotes", "9 mm"],
             ["words", "0", "0"], ["words", "1", "0"], ["words", "3", "1"],
-            ["dwg", "own", folder], ["dwg", "clash", folder], ["dwg", "no setup", folder]])
+            ["dwg", "own", folder], ["dwg", "clash", folder], ["dwg", "no setup", folder]]
+            + [["dwg", asked, folder] for asked in NAMED] + [["dgn", asked, folder] for asked in NAMED]
+            + [["dgn", "own", folder], ["dgn after", "own:number", folder], ["dwf", "own:name", folder]])
     finally:
         shutil.rmtree(folder, ignore_errors=True)
     if not check(said is not None, "the cards' C# builds and answers every case (%s)" % bench.tfm):
         return
     across, along, riser, sideways, text, dims, spots, regions, walls, rooms, no_name, \
-        no_one, no_words, some, own, clash, no_setup = said
+        no_one, no_words, some, own, clash, no_setup = said[:17]
+    dwg, dgn = dict(zip(NAMED, said[17:])), dict(zip(NAMED, said[17 + len(NAMED):]))
+    dgn_own, dgn_after, dwf = said[17 + 2 * len(NAMED):]
 
     def told(answer):
         return " ".join(answer.get("findings") or [])
@@ -289,10 +335,33 @@ def body(bench):
     check(told(some) == "", "one of three changed: nothing to add", some)
 
     print("\n4. EXPORT_VIEWS_TO_DWG (row 5b-3144)")
-    check(own["files"] == ["A101 - Plans.dwg", "Level 1.dwg"], "a sheet's file is number - name, a view's its name", own)
+    check(own["files"] == ["A101 - Plans.dwg", "Level 1.dwg"] and "\"number - name\", as \"A101 - Plans.dwg\": nobody chose" in told(own),
+          "left out: a sheet's file is number - name, said with one of them; a view's its name", own)
     check(clash["files"] == ["A101 - Plans.dwg", "A102 - Plans.dwg", "Level 1 - CeilingPlan.dwg", "Level 1 - FloorPlan.dwg"], "names that clash, as before", clash)
     check(no_setup["files"] == [] and "\"Office\", \"Office - no hatch\"" in (no_setup["refused"] or ""), "a setup that is not there: the ones that are", no_setup)
 
+    print("\n5. How the files of sheets are named (row 5b-3144)")
+    for card, got, end in (("dwg", dwg, ".dwg"), ("cad", dgn, ".dgn")):
+        for naming, stem in (("number - name", "A101 - Plans"), ("name - number", "Plans - A101"), ("name", "Plans"), ("number", "A101")):
+            one = got["own:" + naming]
+            check(one["files"] == sorted([stem + end, "Level 1" + end])
+                  and "is named \"%s\", as \"%s\"." % (naming, stem + end) in told(one), "%s, %s: %s, and said" % (end, naming, stem), one)
+        check(got["own:Number-Name"]["files"] == sorted(["A101 - Plans" + end, "Level 1" + end]), "%s: typed without its spaces" % end, got["own:Number-Name"])
+        unknown = got["own:date"]
+        check(unknown["files"] == [] and bench.word(CARDS[card], unknown) == RUN.REFUSED
+              and all("\"%s\"" % word in unknown["refused"] for word in ("number - name", "name - number", "name", "number")),
+              "%s, a word it does not know: REFUSED with the four, no file" % end, unknown)
+        check("no sheet was exported" in told(got["plan:number"]) and got["plan:number"]["files"] == ["Level 1" + end],
+              "%s, no sheet: a view keeps its name, and said" % end, got["plan:number"])
+    same = dwg["clash:name"]
+    check(same["files"] == clash["files"] and "called \"Plans\"" in told(same), "two sheets of one name, DWG: the number in front, as before, and said", same)
+    same = dgn["clash:name"]
+    check("Plans.dgn" in same["files"] and "Plans (2).dgn" in same["files"] and "file of sheet A102 is \"Plans (2)\"" in told(same),
+          "two sheets of one name, DGN: numbered, as before, and which is which", same)
+    check(dgn_own["files"] == ["A101 - Plans.dgn", "Level 1.dgn"] and "nobody chose" in told(dgn_own), "DGN, left out: number - name, as before, and said", dgn_own)
+    check(dgn_after["files"] == ["Tender - A101.dgn", "Tender - Level 1.dgn"] and "after \"Tender\"" in told(dgn_after), "DGN with a name in front", dgn_after)
+    check(dwf["files"] == ["Tender.dwf"] and "does not apply" in told(dwf), "one DWF for them all: its own name, and fileNaming does not apply", dwf)
+
 
 if __name__ == "__main__":
-    sys.exit(RUN.suite("Sections, types and DWG names (rows 5b-3144, 5b-3146 to 5b-3148)", body))
+    sys.exit(RUN.suite("Sections, types and the names of files (rows 5b-3144, 5b-3146 to 5b-3148)", body))

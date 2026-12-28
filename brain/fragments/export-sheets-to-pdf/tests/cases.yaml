@@ -28,8 +28,21 @@ positive:
       written over, and the answer opens with REPLACED and the names, each with
       when it was last changed. The "/" is a dash in the file name
 
+  # VERSION 5 (2026-12-28, row 5b-3144) - NOT RUN IN REVIT. Group WA.
+  - given: >
+      the three sheets, no combinedFileName, fileNaming "name - number", then
+      "name", then "number"; then a combinedFileName with fileNaming "name"
+    expect: >
+      "Plans - A101.pdf"; "Plans.pdf"; "A101.pdf"; the answer names the way and one
+      file. The combined file has its own name, and fileNaming is said not to apply
+
 negative:
-  # VERSION 4 (2026-12-28, row 5b-2914) - NOT RUN IN REVIT. Group VP.
+  # VERSION 5 (2026-12-28, row 5b-3144) - NOT RUN IN REVIT. Group WA.
+  - given: fileNaming "date"
+    expect: REFUSED, with the four it takes; nothing written
+  - given: two sheets of one name, fileNaming "name"
+    expect: one file; the second in notExported, `exportProblem` with its number
+  # VERSION 4(2026-12-28, row 5b-2914) - NOT RUN IN REVIT. Group VP.
   - given: >
       three sheets, no combinedFileName, and the PDF of one of them there already
       and OPEN in a reader that locks it

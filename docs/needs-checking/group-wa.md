@@ -69,9 +69,13 @@ and *ANSWERED* are the word the answer opens with.
 | | *`CHANGE_ELEMENT_TYPE`, version 5* | |
 | **WA41** | A 300x200 duct joined at both ends, to a round duct type | *At 2 joined end(s)*, the ids, the sizes, *when the change is kept*. The `changed:` line counts the fittings it told of |
 | **WA42** | A duct to another type of its own shape; a joined fitting to another type of its family | No word of a transition, and none added |
-| | *`EXPORT_VIEWS_TO_DWG`, version 3* | |
-| **WA43** | One sheet by its number, a setup the project has | One file, *number - name.dwg* |
+| | *`EXPORT_VIEWS_TO_DWG`, version 3, `EXPORT_SHEETS_TO_PDF`, version 5, `EXPORT_VIEWS_TO_CAD_FORMAT`, version 2* | |
+| **WA43** | Two sheets and a plan to DWG, `fileNaming` left out; the two sheets to PDF, one file each | Each sheet's file *number - name*, the plan's its own name. The answer says it is the default and shows one name |
 | **WA44** | *Must be refused:* a setup it does not have | REFUSED, naming the ones it has. No file |
+| **WA50** | The two sheets to DWG, to PDF and to DGN with `fileNaming` *name - number*, then *name*, then *number* | The files are named so |
+| **WA51** | Two sheets of one name, `fileNaming=name`, to DWG and to PDF | DWG: the number in front of both, and said. PDF: one file, the other sheet named with its number |
+| **WA52** | *Must be refused:* `fileNaming=date`, all three | REFUSED with the four it takes, no file |
+| **WA53** | *How do I issue these sheets* in a new chat | Heron asks once how the files are named, *number - name* first |
 | | *`SELECT_TYPES`, version 2, `EDIT_TEXT_VALUES`, version 15, `CREATE_SECTION_VIEW`, version 3* | |
 | **WA45** | `categories` Text Notes, Dimensions, Spot Elevations, Detail Items | The types of the Type Selector, *no category of their own* |
 | **WA46** | *Must find none:* Rooms; then Walls | None, and why; the wall types as version 1 |
@@ -88,4 +92,4 @@ Scratch project, the branch at e4810af1e.
 | WA1, WA5, WA12, WA13, WA17, WA18, WA21, WA22, WA23, WA24, WA25, WA26, WA27, WA31, WA32, WA33, WA39 | PASS |
 | WA6, WA7, WA8 | FAIL. Refused in the right words, but the strip was made and deleted, so the slab was counted as changed. Mended since: run again |
 | WA41 | FAIL. The transitions came at the commit, after the read, and the answer said only the type changed. Mended since: run again |
-| WA2, WA3, WA4, WA9, WA10, WA11, WA14, WA15, WA16, WA19, WA20, WA34, WA36, WA40, WA42 to WA49 | NOT RUN |
+| WA2, WA3, WA4, WA9, WA10, WA11, WA14, WA15, WA16, WA19, WA20, WA34, WA36, WA40, WA42 to WA53 | NOT RUN |
