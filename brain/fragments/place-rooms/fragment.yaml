@@ -19,7 +19,10 @@ capability: PLACE_ROOMS
 # them, and then a name may hold a comma; on Revit 2024 version 7 put "Office;
 # Store; Pantry" on one room. Points that got no name or number are said
 # (`notNamed`). NOT RUN.
-version: 8
+# VERSION 9 (2026-12-28, row 5b-2974): with no phase named the refusal lists the
+# model's phases and the one the view in front shows; a model with one phase has it
+# taken and said (`phaseUsed`). NOT RUN.
+version: 9
 source: OFFICIAL
 risk: MODIFY
 
@@ -146,7 +149,7 @@ contract:
       type: string
       source: request
     # May be left out ("none") - an AREA has no phase. Rooms and spaces with
-    # none named are refused.
+    # none named are refused, with the phases listed, unless the model has only one.
     # HISTORY. Version 3: may be left out ("none") - an AREA has no phase.
     # Rooms and spaces with none named are refused, as before.
     - name: phaseId
@@ -250,6 +253,11 @@ contract:
       # VERSION 8. Where some names or numbers were given, the points that got
       # none, counted from 1. Empty when each got one, or none was asked for. A
       # point Revit refused is in `refusedPoints` alone.
+      role: accounting
+      type: string
+    - name: phaseUsed
+      # VERSION 9. Says the model's only phase was taken when none was named.
+      # Empty otherwise.
       role: accounting
       type: string
 
