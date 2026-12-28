@@ -252,8 +252,15 @@ negative:
   - given: VERSION 7. Walls, Base Constraint "Level 2", then "is above Level 1", then "Level 99"
     expect: >
       the walls that start on Level 2; the walls on every level higher than Level 1
-      by elevation; then nothing made, and the levels there are. (Revit offers no
-      filter on a duct's Reference Level)
+      by elevation; then the filter kept, and the read-back opens with "CATCHES
+      NOTHING TODAY", that nothing is called 'Level 99' and the levels there are.
+      "is above Level 99" is refused. (Revit offers no filter on a duct's Reference
+      Level)
+
+  - given: VERSION 7. Ducts, Type "Standard", a name two of the types share, then with moreRules "Width > 400"
+    expect: >
+      the ducts of both types, each named "family: type" in the read-back; then of
+      those only the ones wider than 400. "Round Duct: Standard" takes that one alone
 
   - given: VERSION 7. Floors, Structural with "yes", "true" and "1", then "maybe"
     expect: the ticked ones each time, read back as 'Yes'; then nothing made
