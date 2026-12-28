@@ -13,7 +13,11 @@ capability: CREATE_ASSEMBLY_VIEWS
 # says why an assembly, a view, a part list or a takeoff was not made; version 1
 # gave an id alone, or nothing. What is made did not move. The proof below is
 # version 1's; the C# moved, so DRAFT until run.
-version: 2
+#
+# VERSION 3 (2026-12-28, row 5b-3156): `findings` names each view, part list and
+# takeoff made, with its id and its assembly; the answer was a count alone. What
+# is made did not move. NOT RUN IN REVIT.
+version: 3
 source: OFFICIAL
 risk: MODIFY
 
@@ -80,8 +84,9 @@ contract:
       role: accounting
       type: IList<ElementId>
     - name: findings
-      # VERSION 2. Why each refused assembly, view, part list or takeoff was
-      # not made, in Revit's own words. Empty when everything asked was made.
+      # Each view, part list and takeoff made, by name and id, a line for each
+      # assembly (version 3); and why each that was not made was not, in Revit's
+      # own words (version 2).
       role: accounting
       type: IList<string>
 
