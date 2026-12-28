@@ -3,6 +3,10 @@
 # nothing the second time, and a plan takes fewer settings than a 3D view.
 
 positive:
+  # VERSION 7 (2026-12-28, row 5b-2993). NOT RUN (Group VY).
+  - given: a project with a line style "Wide Lines" of its own, a preset with silhouettes, a view with none
+    expect: Revit's own <Wide Lines>, as in version 6 where the project has no such style
+
   - given: >
       the perspective view "Heron Frame - Heater" framing a duct heater in a
       scratch copy of Project1 (Revit 2020), preset Equipment Close-up,
