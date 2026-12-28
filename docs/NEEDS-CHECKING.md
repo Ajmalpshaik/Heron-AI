@@ -2154,3 +2154,7 @@ Step 6 is finished, and not before. At that point:
 ## Group UZ - a tool that refuses says REFUSED, repaired on 2026-12-28 - PARTLY RUN ON REVIT 2024 (2026-12-28)
 
 **Its own file:** [`needs-checking/group-uz.md`](needs-checking/group-uz.md)
+
+## Group VL - rebar hooks at both ends, and round columns, repaired on 2026-12-28 - PARTLY RUN ON REVIT 2024 (2026-12-28)
+
+**Its own file:** [`needs-checking/group-vl.md`](needs-checking/group-vl.md)

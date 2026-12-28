@@ -199,20 +199,26 @@ Func<Rebar, IList<Curve>, XYZ, XYZ, int[]> hookStands = (bar, drawn, startWanted
     IList<Curve> chain = null;
     try { chain = bar.GetCenterlineCurves(false, false, false, MultiplanarOption.IncludeOnlyPlanarCurves, 0); } catch (Exception) { }
     if (chain == null || chain.Count < 3) return stands;
-    // Which end of the chain is the start: the longest piece that lies on what was
-    // drawn says whether Revit gives the bar back the way it was drawn.
+    // Which end of the chain is the start: the longest piece, beside the nearest line
+    // drawn that runs its way, says whether Revit gives the bar back as drawn. Revit
+    // moves a bar to its stirrup - 12 mm seen on 2024 - so near is 50 mm or two bars.
+    var barType = bar.Document.GetElement(bar.GetTypeId()) as RebarBarType;
+    var reach = Math.Max(50 * hair, barType == null ? 0 : 2 * modelOf(barType));
     var way = 0;
+    var moved = XYZ.Zero;   // how far a single straight bar was moved
     foreach (var piece in chain.Skip(1).Take(chain.Count - 2).OrderByDescending(c => c.Length))
     {
         var middle = piece.ComputeDerivatives(0.5, true);
+        var nearest = reach;
         foreach (var line in drawn)
         {
             var on = line.Project(middle.Origin);
-            if (on == null || on.Distance > 5 * hair) continue;
+            if (on == null || on.Distance > nearest) continue;
             var together = line.ComputeDerivatives(on.Parameter, false).BasisX.Normalize().DotProduct(middle.BasisX.Normalize());
             if (Math.Abs(together) < 0.9) continue;
+            nearest = on.Distance;
             way = together > 0 ? 1 : -1;
-            break;
+            if (drawn.Count == 1 && line is Line) moved = middle.Origin - on.XYZPoint;
         }
         if (way != 0) break;
     }
@@ -224,8 +230,8 @@ Func<Rebar, IList<Curve>, XYZ, XYZ, int[]> hookStands = (bar, drawn, startWanted
     };
     var firstTip = freeEnd(chain[0], chain[1]);
     var lastTip = freeEnd(chain[chain.Count - 1], chain[chain.Count - 2]);
-    var atStart = ((way > 0 ? firstTip : lastTip) - drawn[0].GetEndPoint(0)).DotProduct(startWanted);
-    var atEnd = ((way > 0 ? lastTip : firstTip) - drawn[drawn.Count - 1].GetEndPoint(1)).DotProduct(endWanted);
+    var atStart = ((way > 0 ? firstTip : lastTip) - drawn[0].GetEndPoint(0) - moved).DotProduct(startWanted);
+    var atEnd = ((way > 0 ? lastTip : firstTip) - drawn[drawn.Count - 1].GetEndPoint(1) - moved).DotProduct(endWanted);
     stands[0] = atStart > hair ? 1 : atStart < -hair ? -1 : 0;
     stands[1] = atEnd > hair ? 1 : atEnd < -hair ? -1 : 0;
     return stands;

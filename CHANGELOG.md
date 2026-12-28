@@ -30,6 +30,19 @@ The checks owed are [Group UZ](docs/needs-checking/group-uz.md).
 - **Said in words where nothing was, or only a list, before:** a wall given to *Set Datum Bubbles*, *Maximize Datum Extents*,
   *Ungroup Elements* or *Edit Slab Shape*; a CAD file that is not there; rebar where every host was passed over (#2512).
 
+### Rebar hooks that turn into the concrete at both ends, and round columns, 28 December 2026 (partly run on Revit 2024)
+
+The checks owed are [Group VL](docs/needs-checking/group-vl.md).
+
+- **LOOK AT HOOKED BARS PLACED BEFORE THIS.** *Place Column Rebar*, *Place Beam Rebar* and *Place Footing Rebar* put the hook at the
+  START of every hooked bar on the wrong side, so each tie, stirrup or hooked bar they placed has one hook pointing out of the
+  concrete. Heron does not change bars that are already there: delete that host's rebar and place it again (#2589).
+- **Both hooks now turn into the concrete,** and Heron reads each one back after it is made and says so (#2589).
+- **A round column takes its bars and ties.** It was refused as *not a circle*. Each tie is one ring whose two ends meet; it is not
+  lapped, and the answer says that (#2590, #935).
+- **A host that Revit refuses is left as it was,** nothing of the try behind, and the other hosts are still done (#2592).
+- **"Placed with no hooks, as asked" is said only when ties were placed** (#2591).
+
 ### Schedule filters by type, level and number, and answers that say what is so, 28 December 2026 (partly run on Revit 2024)
 
 The checks owed are [Group UV](docs/needs-checking/group-uv.md).

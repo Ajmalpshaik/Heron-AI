@@ -14,7 +14,8 @@ capability: PLACE_BEAM_REBAR
 # below is version 1's, kept as the record.
 # VERSION 3 (2026-12-28) - the hook at the START of every hooked bar turned out
 # of the concrete and now turns in (row 5b-2850); version 1's proof did not look.
-# A beam Revit refuses leaves nothing (row 5b-2853). NOT RUN IN REVIT.
+# A beam Revit refuses leaves nothing (row 5b-2853). RUN ON REVIT 2024 the same
+# day, before the hooks' read-back was mended: Group VL. Not proved.
 version: 3
 source: OFFICIAL
 risk: MODIFY
