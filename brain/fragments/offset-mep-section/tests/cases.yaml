@@ -1,6 +1,8 @@
-# VERSION 3 (2026-12-28, row 5b-2990). NOT RUN in Revit - NEEDS-CHECKING Group VU.
-# tests/test_offset_is_whole.py runs the arithmetic and the order on a stand-in,
-# which is not evidence of what Revit does.
+# VERSION 3 (2026-12-28, row 5b-2990). Run on Revit 2024 on 2026-12-28, each result
+# read back - NEEDS-CHECKING Group VU says which, and what is still NOT RUN: a lining,
+# a tag, a pinned run, a type with no elbow rule, a shared model, and any other
+# release. No proof is signed. tests/test_offset_is_whole.py runs the arithmetic and
+# the order on a stand-in, which is not evidence of what Revit does.
 positive:
   - given: >
       one straight DN100 pipe 6000 mm long at 3000 mm, joined at both ends,
