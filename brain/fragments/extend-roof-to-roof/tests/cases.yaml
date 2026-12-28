@@ -30,22 +30,20 @@
 
 positive:
   # VERSION 2's footprint way was run on Revit 2024 on 2026-12-28 and refused:
-  # "Revit says this roof's sketch cannot be edited from an add-in".
+  # "Revit says this roof's sketch cannot be edited from an add-in". The way
+  # version 3 uses was tried there the same day as a probe, in a dry run: the
+  # end 5000 mm further, both slopes 30 degrees as before.
   - given: >
       VERSION 3, any release - a roof by footprint (Wing F, below) and the main
-      roof, maxExtendMm 10000. NOT RUN IN REVIT; tests/test_footprint_roof_extends.py
-      runs the card's C# on a stand-in
+      roof, maxExtendMm 10000. tests/test_footprint_roof_extends.py runs the
+      card's C# on a stand-in
     expect: >
       extended 1, extendedRoof Wing F's id; report "EXTENDED: roof by footprint
       ...'s end line <id> moved <needMm> mm out, with the two lines beside it
-      lengthened to meet it ... every footprint line kept its slope (set by
-      each line's geometry curve)" - or by a later way, "after Revit did not
-      take it another way", with Revit's words; Edit Footprint shows the south
-      line moved south and the east and west lines lengthened to it, each
-      line's Defines Slope and Slope as written down. When no way holds:
-      extended 0, refused "... Revit did not take its moved end line - by ...:
-      ...; by ...: ... Each was taken back. Nothing was changed", the roof as
-      it was - Revit's words for each are the answer row 5b-1930 owes
+      lengthened to meet it ... every footprint line kept its slope"; Edit
+      Footprint shows the south line moved south and the east and west lines
+      lengthened to it, corners closed, each line's Defines Slope and Slope as
+      written down. Asked again: refused "already meets ..."
 
   - given: >
       the wing roof and the main roof selected (select-in-region over both,

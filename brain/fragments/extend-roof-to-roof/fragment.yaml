@@ -98,16 +98,16 @@ capability: EXTEND_ROOF_TO_ROOF
 # MODE. Run on Revit 2024 that day (OY6), version 2's way was refused:
 # SketchEditScope.IsSketchEditingSupported is false for a footprint roof's
 # sketch, so it could never work. Now the end line and the two lines beside it
-# are set TOGETHER in one ordinary transaction, so the loop is closed when
-# Revit looks at it. Revit's reference does not say which call it takes on such
-# a line, so three stand one behind the other - each line's geometry curve
-# (CurveElement.SetGeometryCurve), its location curve (LocationCurve.Curve),
-# and the end line moved with the two beside it set - each in a group of its
-# own, taken back when Revit refuses it or the read-back disagrees; the answer
-# says which held. Every call is in the 2020 API, so 2020 and 2021 are no
-# longer refused. A roof by extrusion is changed exactly as in version 2. BACK
-# TO DRAFT: the proof below is version 2's, kept as its record. NOT TESTED IN
-# REVIT - OY6 to OY8.
+# are set TOGETHER in one ordinary transaction, with
+# CurveElement.SetGeometryCurve, so the loop is closed when Revit looks at it.
+# MEASURED the same day, on Revit 2024: a footprint line given a curve along
+# its own direction stays as it was, IN SILENCE, so each side line is first
+# stood a little aside and then put where it belongs; tried that way in a dry
+# run, all three lines went and every slope stayed. All three are read back
+# before the commit and the roof after it. Every call is in the 2020 API, so
+# 2020 and 2021 are no longer refused. A roof by extrusion is changed exactly
+# as in version 2. BACK TO DRAFT: the proof below is version 2's, kept as its
+# record. This version as it stands is owed on Revit - OY6 to OY8.
 version: 3
 source: OFFICIAL
 risk: MODIFY
@@ -189,8 +189,7 @@ contract:
       # and a roof by footprint's gable end), how many of its points met the
       # other roof and the nearest and farthest distance, and, when it
       # extended, the parameter changed with its value before and after - or
-      # the footprint line moved and which way Revit took it - and how far the
-      # end moved, read back.
+      # the footprint line moved - and how far the end moved, read back.
       role: accounting
       type: string
     - name: refused
@@ -283,8 +282,7 @@ compatibility-note: >
   One implementation for every release, both kinds of roof (version 3; version
   2's sketch edit mode was in the API from 2022 only, and Revit 2024 refused
   it on a footprint roof). CurveElement.SetGeometryCurve(Curve, bool) (since
-  2015), LocationCurve.Curve, ElementTransformUtils.MoveElement,
-  TransactionGroup, CurveElement.GeometryCurve, FootPrintRoof.GetProfiles and
+  2015), TransactionGroup, CurveElement.GeometryCurve, FootPrintRoof.GetProfiles and
   its DefinesSlope and SlopeAngle (get_DefinesSlope, get_SlopeAngle), ExtrusionRoof.GetProfile,
   CurveElement.SketchPlane, SketchPlane.GetPlane, Plane.Normal and Origin, the
   ReferenceIntersector(ElementId, FindReferenceTarget, View3D) constructor,

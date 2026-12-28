@@ -70,13 +70,13 @@ purpose: |
        2025 on).
        -> ATTACH_WALLS (DRAFT).
      * Where ONE ROOF has to meet ANOTHER and the roof to extend is a roof by
-       extrusion - or, from Revit 2022, a roof by footprint whose gable end
-       (a line that defines no slope) faces the other roof: rays cast from
+       extrusion, or a roof by footprint whose gable end (a line that
+       defines no slope) faces the other roof: rays cast from
        its end to the other roof in a 3D view say how far the end has to go,
        and nothing changes until it is asked again with a limit
        (maxExtendMm); then the end moves - an extrusion's Extrusion Start or
-       End, a footprint's gable-end line in sketch edit mode, every line
-       keeping its slope - and is read back.
+       End, a footprint's gable-end line with the two lines beside it, every
+       line keeping its slope - and is read back.
        -> EXTEND_ROOF_TO_ROOF (DRAFT).
        The end is flat and goes to its farthest point, so elsewhere it runs
        through the other roof and on under it: the two roofs joined after it
@@ -87,10 +87,9 @@ purpose: |
        modeller's yes for this one operation, through revit_change. The
        distance EXTEND_ROOF_TO_ROOF measured is said to the modeller before
        a limit is given.
-  2. WHEN NO OTHER WAY GETS THERE - a roof by footprint on Revit 2020 or 2021
-     (no sketch editing for an add-in before 2022), or one whose end facing
-     the other roof is not a gable end, is that case - say so, and say the
-     job is done by hand in Revit:
+  2. WHEN NO OTHER WAY GETS THERE - a roof by footprint whose end facing the
+     other roof is not a gable end, or one whose moved lines Revit refuses,
+     is that case - say so, and say the job is done by hand in Revit:
      Modify > Join/Unjoin Roof, then pick the edge of the roof to extend and
      the face it is to meet. Never offer a tool that makes a new roof in its
      place.
@@ -130,9 +129,9 @@ utterances:
   - join/unjoin roof
 
 # CAPABILITIES, never fragment ids - the other ways step 1 offers: the walls
-# to the roof, and a roof's end (by extrusion, or from Revit 2022 by
-# footprint - EXTEND_ROOF_TO_ROOF version 2) to the other roof, then the two
-# joined. Step 2 is by hand, so nothing for it is listed.
+# to the roof, and a roof's end (by extrusion or by footprint -
+# EXTEND_ROOF_TO_ROOF version 3) to the other roof, then the two joined.
+# Step 2 is by hand, so nothing for it is listed.
 needs:
   - SHAPE_WALL_TOPS_TO_ROOF
   - ATTACH_WALLS

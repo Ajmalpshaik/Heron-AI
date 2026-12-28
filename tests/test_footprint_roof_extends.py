@@ -16,14 +16,16 @@ together - the card's own C#, run against a stand-in model.
 WHY IT EXISTS - row 5b-1930. EXTEND_ROOF_TO_ROOF version 2 opened a sketch edit
 mode, and Revit 2024 refuses one on a footprint roof (2026-12-28), so its
 footprint half could never work. Moving the end line alone was refused at the
-commit, "Base sketch for roof is invalid": its corners stood open.
+commit, "Base sketch for roof is invalid": its corners stood open. And a side line
+given a longer curve along itself stays as it was, in silence, so the first three
+ways of version 3 were refused the same.
 
 HOW, AND WHAT IT CANNOT SAY
 As tests/test_railing_all_or_nothing.py: the whole of fragment.cs is compiled
 against a small stand-in, whose transactions and groups really put the lines
-back, whose commit refuses an open loop, and whose edit mode is refused as
-Revit 2024 refuses it. No vendor type is named. WHICH CALL REVIT ITSELF TAKES
-is NEEDS REAL REVIT - Group OY. Exits 3 when .NET is absent or cannot build
+back, whose commit refuses an open loop, whose lines ignore a curve along
+themselves, and whose edit mode is refused - all as Revit 2024 was seen to do. No
+vendor type is named. What Revit itself does is NEEDS REAL REVIT - Group OY. Exits 3 when .NET is absent or cannot build
 here, which is NOT a pass.
 
 A second folder of the same shape may be named, to see it fail on older code:
@@ -105,8 +107,7 @@ namespace HeronRoof.Stand
     public class LocationCurve : Location
     {
         public CurveElement Of;
-        // A line joined to the one moved is dragged with it, as Revit's reference warns.
-        public Curve Curve { get { return Of.GeometryCurve; } set { Of.Take(value, true, "location"); } }
+        public Curve Curve { get { return Of.GeometryCurve; } set { Of.Take(value, "location"); } }
     }
     public class Element
     {
@@ -130,23 +131,18 @@ namespace HeronRoof.Stand
         public Curve GeometryCurve;
         public SketchPlane SketchPlane;
         public override Location Location { get { return Document.Says("no location") ? null : new LocationCurve { Of = this }; } }
-        public void SetGeometryCurve(Curve to, bool overrideJoins) { Take(to, !overrideJoins, "geometry"); }
-        public void Take(Curve to, bool drags, string way)
+        public void SetGeometryCurve(Curve to, bool overrideJoins) { Take(to, "geometry"); }
+        public void Take(Curve to, string way)
         {
             if (Document.Open == null) throw new InvalidOperationException("Modification of the document is forbidden.");
             if (Document.Says(way + " throws")) throw new ArgumentException("The curve\r\nis not taken.");
             Document.Way = way;
-            if (Document.Says("nothing moves by " + way)) return;
-            var was = GeometryCurve;
+            // AS REVIT 2024 WAS SEEN TO DO (2026-12-28): a line given a curve along itself stays as it was, in silence.
+            var asIs = (Line)GeometryCurve;
+            Func<XYZ, bool> onIt = p => { var d = p - asIs.GetEndPoint(0); return (d - asIs.Direction.Multiply(d.DotProduct(asIs.Direction))).GetLength() < 1e-6; };
+            if (onIt(to.GetEndPoint(0)) && onIt(to.GetEndPoint(1))) return;
+            if (Document.Says("line " + Id + " stays")) return;
             GeometryCurve = to;
-            if (!drags) return;
-            foreach (var other in Document.Model.Values.OfType<CurveElement>().Where(c => c != this))
-                for (var i = 0; i < 2; i++)
-                    for (var k = 0; k < 2; k++)
-                        if (other.GeometryCurve.GetEndPoint(i).DistanceTo(was.GetEndPoint(k)) < 1e-6)
-                            other.GeometryCurve = i == 0
-                                ? Line.CreateBound(to.GetEndPoint(k), other.GeometryCurve.GetEndPoint(1))
-                                : Line.CreateBound(other.GeometryCurve.GetEndPoint(0), to.GetEndPoint(k));
         }
     }
     public class ModelCurve : CurveElement { public bool Slopes; public double Angle = 0.577350; }
@@ -247,7 +243,7 @@ namespace HeronRoof.Stand
         public TransactionStatus RollBack() { _doc.Open = null; _doc.PutBack(_was); return _is = TransactionStatus.RolledBack; }
         public TransactionStatus Commit()
         {
-            var why = _doc.Says(_doc.Way + " refused at commit") ? "Can't make the roof." : _doc.LoopStandsOpen() ? "Base sketch for roof is invalid" : null;
+            var why = _doc.Says(_doc.Way + " refused at commit") ? "The roof cannot be made" : _doc.LoopStandsOpen() ? "Base sketch for roof is invalid" : null;
             if (why != null) { ((Failures)_options.By).Said.Add(why); return RollBack(); }
             if (_doc.Says("slope lost by " + _doc.Way)) foreach (var c in _doc.Model.Values.OfType<ModelCurve>()) c.Slopes = false;
             _doc.Open = null; _doc.Commits++;
@@ -284,7 +280,7 @@ namespace HeronRoof.Stand
         {
             var line = (CurveElement)doc.GetElement(id);
             var c = line.GeometryCurve;
-            line.Take(Line.CreateBound(c.GetEndPoint(0) + by, c.GetEndPoint(1) + by), false, "move");
+            line.Take(Line.CreateBound(c.GetEndPoint(0) + by, c.GetEndPoint(1) + by), "move");
         }
     }
 
@@ -298,7 +294,7 @@ namespace HeronRoof.Stand
         public int Commits;
         public bool Says(string what) { return Does.Split(',').Contains(what); }
         public Element GetElement(ElementId id) { Element found; return Model.TryGetValue(id.ToString(), out found) ? found : null; }
-        public void Regenerate() { }
+        public void Regenerate() { if (Says("regenerate throws")) throw new InvalidOperationException("Regeneration failed."); }
         public T Add<T>(T one, long id) where T : Element { one.Document = this; one.Id = new ElementId(id); Model[id.ToString()] = one; return one; }
         public bool LoopStandsOpen()
         {
@@ -402,29 +398,19 @@ namespace HeronRoof
 """
 
 MOVED = "11:0,0>4000,0; 12:4000,0>4000,9000 slopes; 13:4000,9000>0,9000; 14:0,0>0,9000 slopes"
-BY_GEOMETRY = "each line's geometry curve"
-BY_LOCATION = "each line's location curve"
-BY_MOVE = "the end line moved, and the two beside it by their geometry curves"
-OUT_OF_WAYS = "geometry throws,no location,move refused at commit"
 
-# label: (case, the way that holds, words the report must hold)
 EXTENDS = {
-    "the three lines set together, the first way": (dict(most=10000), BY_GEOMETRY, []),
-    "the same on Revit 2020, which has every call it uses": (dict(most=10000, release="2020"), BY_GEOMETRY, []),
-    "the first way thrown at, the second holds": (dict(most=10000, does="geometry throws"), BY_LOCATION,
-                                                  ["The curve is not taken"]),
-    "the first way refused at the commit, the second holds": (dict(most=10000, does="geometry refused at commit"), BY_LOCATION,
-                                                              ["would not keep the moved lines", "Can't make the roof."]),
-    "the first way moves nothing, the second holds": (dict(most=10000, does="nothing moves by geometry"), BY_LOCATION,
-                                                      ["the end moved 0 mm"]),
-    "the first way costs a slope, the second holds": (dict(most=10000, does="slope lost by geometry"), BY_LOCATION,
-                                                      ["footprint line 12 was slope 0.57735 and reads no slope"]),
+    "the three lines set together": dict(most=10000),
+    "the same on Revit 2020, which has every call it uses": dict(most=10000, release="2020"),
 }
+BY_HAND = ["has to extend 3000 mm", "Nothing was changed", "Modify > Join/Unjoin Roof"]
 # label: (case, words the refusal must hold)
 REFUSES = {
-    "no way is taken": (dict(most=10000, does=OUT_OF_WAYS), ["has to extend 3000 mm", BY_GEOMETRY, "The curve is not taken",
-                                                             BY_LOCATION, "gives footprint line 11 no location curve", BY_MOVE,
-                                                             "Nothing was changed", "Modify > Join/Unjoin Roof"]),
+    "a line Revit will not take": (dict(most=10000, does="geometry throws"), BY_HAND + ["The curve is not taken"]),
+    "a side line that stays where it was": (dict(most=10000, does="line 14 stays"), BY_HAND + ["did not put footprint line 14 where it was asked"]),
+    "Revit's rebuild failing": (dict(most=10000, does="regenerate throws"), BY_HAND + ["Regeneration failed"]),
+    "refused at the commit": (dict(most=10000, does="geometry refused at commit"), BY_HAND + ["would not keep the moved lines", "The roof cannot be made"]),
+    "a slope lost": (dict(most=10000, does="slope lost by geometry"), BY_HAND + ["footprint line 12 was slope 0.57735 and reads no slope"]),
     "more than the limit": (dict(most=500), ["has to extend 3000 mm", "more than the 500 mm allowed. Nothing was changed"]),
     "no limit, measured only": (dict(), ["MEASURED, NOTHING CHANGED", "has to extend 3000 mm"]),
     "a hip has no gable end": (dict(wing="hip", most=10000), ["NOTHING MET", "lines that define no slope"]),
@@ -465,7 +451,7 @@ def main():
     if tfm is None:
         print("  NOT RUN - no framework here that an installed SDK can build AND a runtime can run.")
         return RUNNER.COULD_NOT_RUN
-    cases = [row[0] for row in EXTENDS.values()] + [row[0] for row in REFUSES.values()] + [EXTRUSION]
+    cases = list(EXTENDS.values()) + [row[0] for row in REFUSES.values()] + [EXTRUSION]
     work = tempfile.mkdtemp(prefix="heron-roof-")
     try:
         said = run(cases, tfm, work)
@@ -476,17 +462,16 @@ def main():
         shutil.rmtree(work, ignore_errors=True)
     if not check(said is not None, "the card's C# builds and answers every case (%s)" % tfm):
         return 1
-    for (label, (_, way, words)), answer in zip(EXTENDS.items(), said):
+    for label, answer in zip(EXTENDS, said):
         check(answer["extended"] == 1 and answer["roof"] == "2" and answer["after"] == MOVED and not answer["open"],
               "%s: the end and the two lines beside it moved, every slope kept - %s %r" % (label, answer["after"], answer["refused"]))
-        held = "every footprint line kept its slope (set by %s" % way
-        check(held in answer["report"] and all(word in answer["report"] for word in words)
-              and "its end moved 3000 mm" in answer["report"] and "\r" not in answer["report"],
-              "%s: the answer says which way held, and why not the one before - %r" % (label, answer["report"]))
+        check("every footprint line kept its slope" in answer["report"] and "its end moved 3000 mm" in answer["report"],
+              "%s: the answer says so - %r" % (label, answer["report"]))
     for (label, (_, words)), answer in zip(REFUSES.items(), said[len(EXTENDS):]):
         check(answer["extended"] == 0 and answer["after"] == answer["before"] and not answer["open"],
               "%s: the model is as it was - %s" % (label, answer["after"]))
         check(all(word in answer["refused"] for word in words), "%s: said why - %r" % (label, answer["refused"]))
+        check("\r" not in answer["refused"] and ".." not in answer["refused"], "%s: one line, as a modeller reads it" % label)
     extrusion = said[-1]
     check(extrusion["extended"] == 1 and extrusion["after"] == "2:0..9000"
           and "Extrusion Start is 0 mm (was 3000 mm), and its end moved 3000 mm" in extrusion["report"],

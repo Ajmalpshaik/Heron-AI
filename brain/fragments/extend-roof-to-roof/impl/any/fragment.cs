@@ -38,12 +38,19 @@
 // corners stood open. So the three lines are set together. Nothing used here
 // is newer than 2020, so 2020 and 2021 have it too.
 //
-// WHICH CALL REVIT TAKES ON A FOOTPRINT LINE IS NOT IN ITS REFERENCE, so the
-// ways stand one behind the other, each in a group of its own that is taken
-// back when Revit refuses it or the read-back disagrees, and the answer says
-// which one held. After each the end has to have moved by the distance, the
-// other end not at all, and every footprint line has to keep the Defines Slope
-// and Slope it had. NOT SEEN IN REVIT (NEEDS-CHECKING Group OY, OY6 to OY8).
+// A SIDE LINE IS SET TWICE, AND THAT IS NOT A MISTAKE. Measured on Revit 2024,
+// 2026-12-28: a footprint line given a curve along its OWN direction is ignored
+// in silence - by SetGeometryCurve, its joins set aside or not, and by
+// LocationCurve.Curve - so lengthening the two side lines left them as they
+// were, and the commit was refused. A line that is not along itself is taken.
+// So each side line's moved end is first stood a little ASIDE, then put where
+// it belongs. All three are read back before the commit, and one that did not
+// go is named.
+//
+// AND READ BACK AFTER THE COMMIT: the end has to have moved by the distance,
+// the other end not at all, and every footprint line has to keep the Defines
+// Slope and Slope it had, or the group takes it all back (NEEDS-CHECKING Group
+// OY, OY6).
 //
 // WHICH WAY START AND END GO. NewExtrusionRoof's reference says both are
 // "measured from refPlane in the direction of the plane normal" - but the
@@ -477,118 +484,107 @@ else
                 else
                 {
                     // WHERE THE THREE LINES GO, worked out before any of them is
-                    // touched: Revit may drag a line joined to the one just moved,
-                    // and a line read after that would be moved twice.
-                    var targets = new List<Tuple<ElementId, Line>>
+                    // touched: the end line, then each side line with its moved
+                    // end stood ASIDE and with it where it belongs. Aside is along
+                    // the end line, a tenth of its length and at most a foot, and
+                    // the same way for both, so the two cross nothing.
+                    var aside = (p1 - p0).Normalize().Multiply(Math.Min(1.0, p0.DistanceTo(p1) / 10));
+                    var targets = new List<Tuple<ElementId, Line, Line>>
                     {
-                        Tuple.Create(edge.Id, Line.CreateBound(p0 + shift, p1 + shift))
+                        Tuple.Create(edge.Id, (Line)null, Line.CreateBound(p0 + shift, p1 + shift))
                     };
                     foreach (var b in beside)
                     {
                         var c = b.Item1.GeometryCurve;
-                        var fixedEnd = c.GetEndPoint(1 - b.Item2);
-                        var movedEnd = c.GetEndPoint(b.Item2) + shift;
-                        targets.Add(Tuple.Create(b.Item1.Id, b.Item2 == 1
-                            ? Line.CreateBound(fixedEnd, movedEnd) : Line.CreateBound(movedEnd, fixedEnd)));
+                        var endMoved = b.Item2;
+                        var fixedEnd = c.GetEndPoint(1 - endMoved);
+                        var movedEnd = c.GetEndPoint(endMoved) + shift;
+                        Func<XYZ, Line> upTo = at => endMoved == 1
+                            ? Line.CreateBound(fixedEnd, at) : Line.CreateBound(at, fixedEnd);
+                        targets.Add(Tuple.Create(b.Item1.Id, upTo(movedEnd + aside), upTo(movedEnd)));
                     }
-                    Action<ElementId, Line> setGeometry = (id, to) =>
+                    Action<ElementId, Line> set = (id, to) =>
                         ((CurveElement)doc.GetElement(id)).SetGeometryCurve(to, true);
-                    Action<ElementId, Line> setLocation = (id, to) =>
+                    Func<XYZ, XYZ, bool> same = (a, b) => a.DistanceTo(b) <= oneMillimetre;
+                    Func<ElementId, Line, bool> stands = (id, to) =>
                     {
-                        var place = doc.GetElement(id).Location as LocationCurve;
-                        if (place == null) throw new InvalidOperationException("Revit gives footprint line "
-                            + id + " no location curve");
-                        place.Curve = to;
-                    };
-                    var ways = new List<Tuple<string, Action>>
-                    {
-                        Tuple.Create<string, Action>("each line's geometry curve", () =>
-                        {
-                            foreach (var to in targets) setGeometry(to.Item1, to.Item2);
-                        }),
-                        Tuple.Create<string, Action>("each line's location curve", () =>
-                        {
-                            foreach (var to in targets) setLocation(to.Item1, to.Item2);
-                        }),
-                        Tuple.Create<string, Action>("the end line moved, and the two beside it by their "
-                            + "geometry curves", () =>
-                        {
-                            ElementTransformUtils.MoveElement(doc, edge.Id, shift);
-                            foreach (var to in targets.Skip(1)) setGeometry(to.Item1, to.Item2);
-                        })
+                        var now = ((CurveElement)doc.GetElement(id)).GeometryCurve;
+                        XYZ n0 = now.GetEndPoint(0), n1 = now.GetEndPoint(1), t0 = to.GetEndPoint(0), t1 = to.GetEndPoint(1);
+                        return same(n0, t0) && same(n1, t1) || same(n0, t1) && same(n1, t0);
                     };
 
                     var slopesBefore = slopesOf(footprint);
-                    var notHeld = new List<string>();
-                    foreach (var way in ways)
+                    string failed = null;
+                    // A GROUP, INSIDE HERON'S: Revit rebuilds the roof and looks at
+                    // its sketch at the COMMIT, so the last read-back comes after
+                    // it - and a group can still take a commit back.
+                    using (var trial = new TransactionGroup(doc, "Heron: extend the roof by footprint"))
                     {
-                        string failed = null;
-                        // A GROUP A TRY, INSIDE HERON'S: Revit rebuilds the roof and
-                        // looks at its sketch at the COMMIT, so the read-back comes
-                        // after it - and a group can still take a commit back.
-                        using (var trial = new TransactionGroup(doc, "Heron: extend the roof by footprint"))
+                        trial.Start();
+                        using (var draw = new Transaction(doc, "Heron: move the roof's end line"))
                         {
-                            trial.Start();
-                            using (var draw = new Transaction(doc, "Heron: move the roof's end line"))
+                            draw.Start();
+                            discipline(draw);
+                            try
                             {
-                                draw.Start();
-                                discipline(draw);
-                                try { way.Item2(); }
-                                catch (Exception notMoved)
-                                {
-                                    failed = "Revit refused the lines - "
-                                        + (notMoved.Message ?? "").Replace("\r", "").Replace("\n", " ").Trim().TrimEnd('.');
-                                }
-                                if (failed != null) draw.RollBack();
-                                else if (draw.Commit() != TransactionStatus.Committed)
-                                    failed = "Revit would not keep the moved lines";
+                                foreach (var to in targets) set(to.Item1, to.Item2 ?? to.Item3);
+                                foreach (var to in targets.Skip(1)) set(to.Item1, to.Item3);
+                                doc.Regenerate();
+                                var stayed = targets.Where(to => !stands(to.Item1, to.Item3)).ToList();
+                                if (stayed.Count > 0)
+                                    failed = "Revit did not put footprint line " + string.Join(" and ",
+                                        stayed.Select(to => to.Item1.ToString())) + " where it was asked, so the "
+                                        + "roof's outline would stand open";
                             }
-                            if (failed == null)
+                            catch (Exception notMoved)
                             {
-                                // READ BACK - the end moved by the distance, the other
-                                // end not at all, and every line's slope as it was.
-                                var again = doc.GetElement(roof.Id) as FootPrintRoof;
-                                var after = again == null ? new List<XYZ>() : pointsOf(again);
-                                var hereAfter = after.Count == 0 ? double.NaN : after.Max(p => p.DotProduct(toward));
-                                var backAfter = after.Count == 0 ? double.NaN : after.Max(p => p.DotProduct(toward.Negate()));
-                                var slopesAfter = again == null ? new Dictionary<string, string>() : slopesOf(again);
-                                var changedSlopes = slopesBefore.Where(kv => !slopesAfter.ContainsKey(kv.Key)
-                                        || slopesAfter[kv.Key] != kv.Value)
-                                    .Select(kv => string.Format("footprint line {0} was {1} and reads {2}", kv.Key, kv.Value,
-                                        slopesAfter.ContainsKey(kv.Key) ? slopesAfter[kv.Key] : "nothing - it has gone"))
-                                    .Concat(slopesAfter.Keys.Where(k => !slopesBefore.ContainsKey(k))
-                                        .Select(k => "footprint line " + k + " is new")).ToList();
-                                if (!near(hereAfter, hereBefore + distance) || !near(backAfter, backBefore)
-                                    || changedSlopes.Count > 0)
-                                    failed = string.Format("Revit kept the lines, and read back the end moved {0} mm "
-                                        + "and its other end {1} mm, where {2} mm and 0 were asked{3}",
-                                        double.IsNaN(hereAfter) ? "?" : mm(hereAfter - hereBefore),
-                                        double.IsNaN(backAfter) ? "?" : mm(backAfter - backBefore), mm(distance),
-                                        changedSlopes.Count == 0 ? "" : ", and a slope changed: "
-                                            + string.Join(", ", changedSlopes));
-                                else if (trial.Assimilate() != TransactionStatus.Committed)
-                                    failed = "Revit would not keep the moved lines";
-                                else
-                                    movedWhat = string.Format("{0}'s end line {1} moved {2} mm out, with the two lines "
-                                        + "beside it lengthened to meet it, and its end moved {3} mm toward {4}; every "
-                                        + "footprint line kept its slope (set by {5}{6})", labelOf(roof), edge.Id,
-                                        mm(distance), mm(hereAfter - hereBefore), labelOf(other), way.Item1,
-                                        notHeld.Count == 0 ? "" : ", after Revit did not take it another way: "
-                                            + string.Join("; ", notHeld) + revitSaid());
+                                failed = "Revit refused the moved lines - "
+                                    + (notMoved.Message ?? "").Replace("\r", "").Replace("\n", " ").Trim().TrimEnd('.');
                             }
-                            if (movedWhat == null && trial.GetStatus() == TransactionStatus.Started
-                                && trial.RollBack() != TransactionStatus.RolledBack)
-                                throw new InvalidOperationException(labelOf(roof) + "'s moved end line could not "
-                                    + "be taken back, so NOTHING from this call was kept");
+                            if (failed != null) draw.RollBack();
+                            else if (draw.Commit() != TransactionStatus.Committed)
+                                failed = "Revit would not keep the moved lines" + revitSaid();
                         }
-                        if (movedWhat != null) break;
-                        notHeld.Add("by " + way.Item1 + ": " + failed);
+                        if (failed == null)
+                        {
+                            // READ BACK - the end moved by the distance, the other
+                            // end not at all, and every line's slope as it was.
+                            var again = doc.GetElement(roof.Id) as FootPrintRoof;
+                            var after = again == null ? new List<XYZ>() : pointsOf(again);
+                            var hereAfter = after.Count == 0 ? double.NaN : after.Max(p => p.DotProduct(toward));
+                            var backAfter = after.Count == 0 ? double.NaN : after.Max(p => p.DotProduct(toward.Negate()));
+                            var slopesAfter = again == null ? new Dictionary<string, string>() : slopesOf(again);
+                            var changedSlopes = slopesBefore.Where(kv => !slopesAfter.ContainsKey(kv.Key)
+                                    || slopesAfter[kv.Key] != kv.Value)
+                                .Select(kv => string.Format("footprint line {0} was {1} and reads {2}", kv.Key, kv.Value,
+                                    slopesAfter.ContainsKey(kv.Key) ? slopesAfter[kv.Key] : "nothing - it has gone"))
+                                .Concat(slopesAfter.Keys.Where(k => !slopesBefore.ContainsKey(k))
+                                    .Select(k => "footprint line " + k + " is new")).ToList();
+                            if (!near(hereAfter, hereBefore + distance) || !near(backAfter, backBefore)
+                                || changedSlopes.Count > 0)
+                                failed = string.Format("Revit kept the lines, and read back the end moved {0} mm "
+                                    + "and its other end {1} mm, where {2} mm and 0 were asked{3}",
+                                    double.IsNaN(hereAfter) ? "?" : mm(hereAfter - hereBefore),
+                                    double.IsNaN(backAfter) ? "?" : mm(backAfter - backBefore), mm(distance),
+                                    changedSlopes.Count == 0 ? "" : ", and a slope changed: "
+                                        + string.Join(", ", changedSlopes));
+                            else if (trial.Assimilate() != TransactionStatus.Committed)
+                                failed = "Revit would not keep the moved lines" + revitSaid();
+                            else
+                                movedWhat = string.Format("{0}'s end line {1} moved {2} mm out, with the two lines "
+                                    + "beside it lengthened to meet it, and its end moved {3} mm toward {4}; every "
+                                    + "footprint line kept its slope", labelOf(roof), edge.Id, mm(distance),
+                                    mm(hereAfter - hereBefore), labelOf(other));
+                        }
+                        if (movedWhat == null && trial.GetStatus() == TransactionStatus.Started
+                            && trial.RollBack() != TransactionStatus.RolledBack)
+                            throw new InvalidOperationException(labelOf(roof) + "'s moved end line could not "
+                                + "be taken back, so NOTHING from this call was kept");
                     }
                     if (movedWhat == null)
-                        refused = string.Format("{0} has to extend {1} mm, and Revit did not take its moved end "
-                            + "line - {2}{3}. Each was taken back. Nothing was changed - join it by hand: Modify > "
-                            + "Join/Unjoin Roof", labelOf(roof), mm(distance), string.Join("; ", notHeld),
-                            revitSaid());
+                        refused = string.Format("{0} has to extend {1} mm, and {2}. It was taken back. Nothing "
+                            + "was changed - join it by hand: Modify > Join/Unjoin Roof", labelOf(roof),
+                            mm(distance), failed.TrimEnd('.'));
                 }
             }
 
