@@ -35,6 +35,12 @@
 // that lies more than 45 degrees off reads too kindly - the angle taken is said.
 // One size is judged, as before: for a sleeve read by its Width, across that.
 //
+// AND ITS SIZE IS READ FROM ITS TYPE TOO (row 5b-2978). Version 4 asked only the
+// placed sleeve, and most makers' families keep the size on the type, so they
+// came back unreadable. For each name the placed one is asked first, then its type,
+// and the row says "Width on its type". One with no size by any of the names is
+// told with the lengths it does have.
+//
 // READ ONLY. Opens no transaction and needs none. Sizes are internal FEET.
 //
 // THE SERVICE IS FOUND BY GEOMETRY, NOT BY A PARAMETER. A sleeve family almost
@@ -108,6 +114,31 @@ Func<Element, string, double> readNamed = (element, name) =>
 // shared name is never read at all. See the header.
 Func<Element, string, bool> nameIsShared = (element, name) =>
     element.GetParameters(name).Count > 1;
+
+// The lengths over 0 an element holds, "Depth 200 mm, ...", by name, 8 at most.
+// A length is anything Revit can show in millimetres, so a pipe size is one too.
+Func<Element, string> lengthsOf = element =>
+{
+    var held = new List<string>();
+    foreach (Parameter parameter in element.Parameters)
+    {
+        try
+        {
+            if (parameter.StorageType != StorageType.Double || !parameter.HasValue || parameter.AsDouble() <= 0) continue;
+#if REVIT2020
+            var isLength = UnitUtils.GetValidDisplayUnits(parameter.Definition.UnitType).Contains(DisplayUnitType.DUT_MILLIMETERS);
+#elif REVIT2021
+            var isLength = UnitUtils.GetValidUnits(parameter.Definition.GetSpecTypeId()).Contains(UnitTypeId.Millimeters);
+#else
+            var isLength = UnitUtils.GetValidUnits(parameter.Definition.GetDataType()).Contains(UnitTypeId.Millimeters);
+#endif
+            if (isLength) held.Add(string.Format("{0} {1:0.#} mm", parameter.Definition.Name, parameter.AsDouble() * 304.8));
+        }
+        catch (Exception) { }     // a plain number has no units and throws: not a length
+    }
+    held.Sort(StringComparer.OrdinalIgnoreCase);
+    return string.Join(", ", held.Take(8)) + (held.Count > 8 ? " and " + (held.Count - 8) + " more" : "");
+};
 
 // A service's size, in feet, by Revit's built-in parameters (row 5b-2162) -
 // -1 when none reads. See the header for the order.
@@ -378,32 +409,45 @@ foreach (var sleeve in sleeves)
         continue;
     }
 
-    // The sleeve's own size, by whichever name its family used.
+    // The sleeve's own size, by whichever name its family used: for each name the
+    // placed one first, then its type (row 5b-2978).
     var sleeveSize = -1.0;
     var sizeNameUsed = "";
     var sizeNameShared = "";
+    var sizeFrom = "";
+    var sleeveType = doc.GetElement(sleeve.GetTypeId());
     foreach (var name in SIZE_NAMES)
     {
-        if (nameIsShared(sleeve, name)) { sizeNameShared = name; break; }
-        var value = readNamed(sleeve, name);
-        if (value > 0) { sleeveSize = value; sizeNameUsed = name; break; }
+        foreach (var source in new[] { sleeve, sleeveType })
+        {
+            if (source == null) continue;
+            var place = source == sleeve ? "" : " on its type";
+            if (nameIsShared(source, name)) { sizeNameShared = name + "'" + place; break; }
+            var value = readNamed(source, name);
+            if (value > 0) { sleeveSize = value; sizeNameUsed = name; sizeFrom = place; break; }
+        }
+        if (sleeveSize > 0 || sizeNameShared.Length > 0) break;
     }
 
     if (sizeNameShared.Length > 0)
     {
         unreadable++;
-        findings.Add(string.Format("sleeve {0}: TWO OR MORE parameters are named '{1}' - asked by name, "
+        findings.Add(string.Format("sleeve {0}: TWO OR MORE parameters are named '{1} - asked by name, "
             + "Revit picks one of them at random, so its size was NOT read and it is not checked. Select "
-            + "it and look in Properties to see both", sleeve.Id, sizeNameShared));
+            + "it and look in Properties, or in Edit Type, to see both", sleeve.Id, sizeNameShared));
         continue;
     }
 
     if (sleeveSize <= 0)
     {
         unreadable++;
-        findings.Add(string.Format("sleeve {0}: no size parameter this recognises. Tried {1}. Add the "
-            + "family's own name to the list rather than reading this as a pass",
-            sleeve.Id, string.Join(", ", SIZE_NAMES)));
+        // What it does have, so the modeller sees which one is its size.
+        var onIt = lengthsOf(sleeve);
+        var onType = sleeveType == null ? "" : lengthsOf(sleeveType);
+        findings.Add(string.Format("sleeve {0}: no size parameter this recognises, so it is NOT CHECKED - not a "
+            + "pass. Tried {1}. The lengths it has: {2}", sleeve.Id, string.Join(", ", SIZE_NAMES),
+            onIt.Length + onType.Length == 0 ? "none, on it or on its type"
+                : (onIt.Length > 0 ? onIt : "none") + " on it; " + (onType.Length > 0 ? onType : "none") + " on its type"));
         continue;
     }
 
@@ -465,7 +509,7 @@ foreach (var sleeve in sleeves)
         var slack = sleeveSize - required;
 
         var describe = string.Format("sleeve {0} ({1} = {2:0.#} mm) round {3}{4} {5:0.#} mm{6}{8}: needs {7:0.#} mm",
-            sleeve.Id, sizeNameUsed, sleeveSize * 304.8,
+            sleeve.Id, sizeNameUsed + sizeFrom, sleeveSize * 304.8,
             through.Category == null ? "service" : through.Category.Name,
             several ? " " + through.Id : "",
             serviceSize * 304.8,

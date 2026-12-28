@@ -240,9 +240,26 @@ namespace HeronSlant.Stand
     }
     public class Category { public string Name; public ElementId Id; }
     public class BoundingBoxXYZ { public XYZ Min, Max; }
+    // What a number is: a length has millimetres among its units, a plain number has none.
+    public enum ForgeTypeId { Length, Angle, Number }
+    public enum UnitTypeId { Millimeters, Degrees }
+    public static class UnitUtils
+    {
+        public static IList<UnitTypeId> GetValidUnits(ForgeTypeId spec)
+        {
+            if (spec == ForgeTypeId.Number) throw new ArgumentException("specTypeId is not a measurable spec identifier.");
+            return new[] { spec == ForgeTypeId.Length ? UnitTypeId.Millimeters : UnitTypeId.Degrees };
+        }
+    }
+    public class Definition
+    {
+        public string Name;
+        public ForgeTypeId GetDataType() { return Name.Contains("Angle") ? ForgeTypeId.Angle : Name.Contains("Count") ? ForgeTypeId.Number : ForgeTypeId.Length; }
+    }
     public class Parameter
     {
         public double Number;
+        public Definition Definition;
         public bool HasValue { get { return true; } }
         public StorageType StorageType { get { return StorageType.Double; } }
         public double AsDouble() { return Number; }
@@ -263,11 +280,13 @@ namespace HeronSlant.Stand
         public Dictionary<string, List<double>> Named = new Dictionary<string, List<double>>();
         public Dictionary<BuiltInParameter, double> BuiltIn = new Dictionary<BuiltInParameter, double>();
         public bool IsValidObject { get { return true; } }
-        public ElementId GetTypeId() { return ElementId.InvalidElementId; }
+        public Element Kind;
+        public ElementId GetTypeId() { return Kind == null ? ElementId.InvalidElementId : Kind.Id; }
+        public IEnumerable<Parameter> Parameters { get { return Named.Keys.SelectMany(GetParameters); } }
         public GeometryElement get_Geometry(Options how) { return Shape; }
         public BoundingBoxXYZ get_BoundingBox(object view) { return Box; }
         public Parameter get_Parameter(BuiltInParameter which) { return BuiltIn.ContainsKey(which) ? new Parameter { Number = BuiltIn[which] } : null; }
-        public IList<Parameter> GetParameters(string name) { return Named.ContainsKey(name) ? Named[name].Select(n => new Parameter { Number = n }).ToList() : new List<Parameter>(); }
+        public IList<Parameter> GetParameters(string name) { return Named.ContainsKey(name) ? Named[name].Select(n => new Parameter { Number = n, Definition = new Definition { Name = name } }).ToList() : new List<Parameter>(); }
         public Parameter LookupParameter(string name) { return GetParameters(name).FirstOrDefault(); }
         public GeometryObject GetGeometryObjectFromReference(Reference reference) { return reference.Face; }
     }
@@ -478,6 +497,11 @@ namespace HeronSlant
                 if (Has(one, "hand")) made.HandOrientation = Way(one, "hand");
                 if (Has(one, "facing")) made.FacingOrientation = Way(one, "facing");
                 foreach (var p in one.GetProperty("named").EnumerateObject()) made.Named[p.Name] = p.Value.EnumerateArray().Select(v => v.GetDouble() / 304.8).ToList();
+                if (Has(one, "typed"))
+                {
+                    made.Kind = new ElementType { Id = new ElementId(700) };
+                    foreach (var p in one.GetProperty("typed").EnumerateObject()) made.Kind.Named[p.Name] = p.Value.EnumerateArray().Select(v => v.GetDouble() / 304.8).ToList();
+                }
                 return made;
             }
             var cut = new Opening { Id = id, Box = box, Host = host };
@@ -502,6 +526,7 @@ namespace HeronSlant
                     var runs = one.GetProperty("runs").EnumerateArray().Select(r => (Element)Run(r, doc)).ToList();
                     var holes = one.GetProperty("holes").EnumerateArray().Select(h => Hole(h, hosts)).ToList();
                     doc.All.AddRange(runs);
+                    doc.All.AddRange(holes.Where(h => h.Kind != null).Select(h => h.Kind));
                     if (Has(one, "inserts"))
                         foreach (var i in one.GetProperty("inserts").EnumerateArray())
                         {
@@ -814,6 +839,31 @@ sleeve("a riser leaning 20 through a slab's sleeve", through([math.sin(math.radi
 sleeve("a duct at 60 to the wall, a sleeve read by its Width", in_plan(60, DUCT), 350 / math.cos(math.radians(30)) + 200 * tan(30), 30, wide=600, high=300)
 sleeve("a duct that climbs, a sleeve read by its Width", rising(30, DUCT), 350, 30, wide=600, high=300)
 
+# WHERE A SLEEVE KEEPS ITS SIZE (row 5b-2978): the words its row holds, and those it must not.
+KEPT = {}
+
+
+def kept(label, named, typed, words, without=(), degrees=90, wide=610):
+    """An opening family with `named` on the placed one and `typed` on its type, a d152 pipe through it."""
+    sleeve(label, in_plan(degrees, round_(152), kind="pipe"), 0, wide=wide, high=wide)
+    del SLEEVES[label]
+    CASES[label]["holes"][0].update({"named": named, "typed": typed})
+    KEPT[label] = (words, without)
+
+
+TYPED = {"Width": [610], "Height": [610]}
+MANY = dict(("Side %d" % i, [10 * i]) for i in range(1, 10))
+kept("a size on the type, square", {}, TYPED, ["(Width on its type = 610 mm)", "needs 152 mm", "ok, 458 mm spare"])
+kept("a size on the type, 25 degrees off", {}, TYPED, ["(Width on its type = 610 mm)", "needs 261 mm", "25 degrees off"], degrees=65)
+kept("a Width on both, the placed one wins", {"Width": [160]}, TYPED, ["(Width = 160 mm)", "ok, 8 mm spare"], ["on its type"])
+kept("a Width of 0 on the placed one", {"Width": [0]}, TYPED, ["(Width on its type = 610 mm)"])
+kept("two of one name on the type", {}, {"Width": [610, 300]}, ["TWO OR MORE parameters are named 'Width' on its type", "NOT read"], ["needs"])
+kept("two of one name on the placed one", {"Width": [610, 300]}, TYPED, ["TWO OR MORE parameters are named 'Width' - asked"], ["needs"])
+kept("no size by any name", {"Bore": [610], "Swing Angle": [1], "Hole Count": [3], "Offset": [0]}, dict(MANY, Depth=[200]),
+     ["NOT CHECKED - not a pass", "Tried Diameter,", "The lengths it has: Bore 610 mm on it; Depth 200 mm, Side 1 10 mm,", "and 2 more on its type"],
+     ["Angle", "Count", "Offset", "to the list"])
+kept("no length at all", {}, {}, ["The lengths it has: none, on it or on its type"])
+
 
 def build_and_run(tfm, work):
     propose = io.open(card("propose-mep-openings"), encoding="utf-8").read()
@@ -993,6 +1043,10 @@ def main():
         check(got is not None and abs(float(got.group(1)) - needs) < 0.1, "%s: needs %.1f by hand - %s" % (label, needs, line))
         check(("%s degrees off the sleeve's own line" % off in line) if off else "degrees" not in line,
               "%s: the angle is said when it counts, and only then - %s" % (label, line))
+
+    for label, (words, without) in KEPT.items():
+        line = " ".join(said[label].get("findings", [])[1:]) or said[label].get("threw", "")
+        check(all(word in line for word in words) and not any(word in line for word in without), "%s: %s" % (label, line))
 
     print("\n%d case(s), %d check(s) failed" % (len(CASES), len(RUNNER.FAILURES)))
     return 1 if RUNNER.FAILURES else 0
