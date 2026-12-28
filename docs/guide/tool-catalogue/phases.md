@@ -75,18 +75,18 @@ Other ways to ask: *"list the phase filters"* · *"how is the Show Complete phas
 
 ### Set element phase
 
-**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 1's and is kept as the record. Version 2 carries on past an element Revit throws on and gives the reason, so its C# moved. It is DRAFT until one changed and one refused are run in Revit (D-30).
+**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 1's and is kept as the record. Version 2 carries on past an element Revit throws on and gives the reason, and version 4 takes a demolition back and looks at the order of the phases, so its C# moved. It is DRAFT until one changed and one refused are run in Revit (D-30) - NEEDS-CHECKING Group VV.
 
 **What it does:** put these elements on a different phase.
 
-Moves elements onto a different created-phase, or sets when they are demolished. **Before this, *"set the phase"* resolved to SET_ELEMENT_WORKSET** - a write, to the wrong property, that looks like it worked. A workset and a phase are both invisible groupings that decide what a view shows, and confusing them silently moves work into another team's ownership while leaving it in the wrong phase. **Changing a phase changes what every view shows, not just this one.** A view has a phase and a phase filter; an element on the wrong phase vanishes from some views, appears as demolished in others, and comes out of the wrong schedule. That is the whole point of phases and it is why this is a bulk change worth confirming before running. **Demolishing is a separate field from creating**, and setting the wrong one is how existing work disappears. Which one is being set is required, never inferred from the phase's name.
+Moves elements onto a different created-phase, or sets when they are demolished. **Before this, *"set the phase"* resolved to SET_ELEMENT_WORKSET** - a write, to the wrong property, that looks like it worked. A workset and a phase are both invisible groupings that decide what a view shows, and confusing them silently moves work into another team's ownership while leaving it in the wrong phase. **Changing a phase changes what every view shows, not just this one.** A view has a phase and a phase filter; an element on the wrong phase vanishes from some views, appears as demolished in others, and comes out of the wrong schedule. That is the whole point of phases and it is why this is a bulk change worth confirming before running. **Demolishing is a separate field from creating**, and setting the wrong one is how existing work disappears. Which one is being set is required, never inferred from the phase's name. **Taking a demolition back** is `whichPhase` "not demolished" with no phase: Phase Demolished goes to None. One that was never demolished is counted as already so. **A thing cannot be demolished before it was created.** That is told with the two phases by name, and the others are still done.
 
 | | |
 |---|---|
 | **Kind** | Changes the model (`MODIFY`) |
 | **Reached by** | asking in a Claude chat |
 | **Works on** | what is selected in Revit: elements |
-| **You say** | **phase id** - the NAME of the thing, never its number - "Level 1" for a levelId. The field's own name says which kind<br>**which phase** - text |
+| **You say** | **phase id** - the NAME of the thing, never its number - "Level 1" for a levelId. The field's own name says which kind; optional, left out means *none*<br>**which phase** - text |
 | **You get** | changed |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | none |

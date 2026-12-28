@@ -38,6 +38,13 @@ family takes the level is Group VO's. What is measured is its INSERTION point: i
 family whose origin planes were moved the transform's origin is hundreds of mm away
 (1,247 instances measured there), and a valve moved by that leaves the run. Exits 3 when
 .NET is absent or cannot build here, which is NOT a pass.
+
+AT POINTS (row 5b-3013): many on one run in one call. The stand-in cuts as Revit does and
+gives the new id to either half, since Revit does not always give it to the same one. What
+Revit makes of two dampers on one duct is Group VV's.
+
+A second folder of the same shape may be named, to see it fail on older code:
+    python tests/test_through_pair.py <folder>
 """
 
 import importlib.util
@@ -55,7 +62,7 @@ RUNNER = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(RUNNER)
 check = RUNNER.check
 
-FRAGMENT = os.path.join(RUNNER.ROOT, "brain", "fragments", "place-accessory-on-run", "impl", "any", "fragment.cs")
+FRAGMENT = os.path.join(os.path.abspath(sys.argv[1]) if len(sys.argv) > 1 else RUNNER.ROOT, "brain", "fragments", "place-accessory-on-run", "impl", "any", "fragment.cs")
 
 STAND_INS = r"""
 namespace HeronPair.Stand
@@ -172,8 +179,10 @@ namespace HeronPair.Stand
     public class Element
     {
         public ElementId Id; public string Name = ""; public Location Location; public ElementId LevelId = ElementId.InvalidElementId;
+        public Category Category { get { return new Category { Name = this is MEPCurve ? GetType().Name + "s" : "Walls" }; } }
         public Parameter get_Parameter(BuiltInParameter which) { return this is MEPCurve ? new Parameter { Of = LevelId } : null; }
     }
+    public class Category { public string Name; }
     public class Level : Element { public double ProjectElevation; public double Elevation { get { return ProjectElevation + 999; } } }
     public class FilteredElementCollector : IEnumerable<Element>
     {
@@ -295,16 +304,24 @@ namespace HeronPair.Stand
         }
         public void Dispose() { }
     }
-    // As measured: the original id stays with the SECOND half.
+    // As measured: the original id stays with the SECOND half - or, `Other`, with the first, which Revit does too.
     public static class Breaks
     {
+        public static bool Other;
         public static ElementId Cut(Document doc, ElementId id, XYZ at)
         {
             var run = (MEPCurve)doc.GetElement(id); var line = ((LocationCurve)run.Location).Curve;
             var dia = run.ConnectorManager.Connectors.All[0].Half * 2 * 304.8;
             var made = doc.NextId(); var number = long.Parse(made.ToString());
-            doc.Model.Add(run is Duct ? (Element)new Duct(number, line.A, at, dia) : new Pipe(number, line.A, at, dia));
-            ((LocationCurve)run.Location).Curve = Line.CreateBound(at, line.B);
+            XYZ a = Other ? at : line.A, b = Other ? line.B : at;
+            var piece = run is Duct ? (MEPCurve)new Duct(number, a, b, dia) : new Pipe(number, a, b, dia);
+            piece.LevelId = run.LevelId;
+            doc.Model.Add(piece);
+            // What was joined at the end the new piece takes goes with it.
+            var end = Other ? 1 : 0;
+            var old = run.ConnectorManager.Connectors.All[end];
+            foreach (var other in old.Refs.ToList()) { other.Refs.Remove(old); old.Refs.Remove(other); piece.ConnectorManager.Connectors.All[end].ConnectTo(other); }
+            ((LocationCurve)run.Location).Curve = Other ? Line.CreateBound(line.A, at) : Line.CreateBound(at, line.B);
             return made;
         }
     }
@@ -332,14 +349,14 @@ namespace HeronPair
     {
         static string[] Ids(IEnumerable<ElementId> all) { return all.Select(id => id.ToString()).ToArray(); }
 
-        public static object Place(Document doc, IList<Element> elements, FamilySymbol accessorySymbol, double positionAlong)
+        public static object Place(Document doc, IList<Element> elements, FamilySymbol accessorySymbol, double positionAlong, IList<XYZ> points)
         {
             var saidBeforeTheCard = doc.Said();
 #line 1 "place-accessory-on-run/fragment.cs"
 //%card%
 #line default
             return new { placed = Ids(placed), leftSevered = Ids(leftSevered), refused = Ids(refused), refusedWhy, notTurned, notSized,
-                notTrimmed, notJoined, sidePorts = //%side%, onLevel = //%level%,
+                notTrimmed, notJoined, sidePorts = //%side%, onLevel = //%level%, atPoints = //%at%, notARun = Ids(notARun),
                 stands = doc.Model.OfType<FamilyInstance>().Select(e => string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0:0.#},{1:0.#},{2:0.#} on {3}",
                     e.Point.X * 304.8, e.Point.Y * 304.8, e.Point.Z * 304.8, e.LevelId)).ToArray(), same = saidBeforeTheCard == doc.Said(), after = doc.Said() };
         }
@@ -377,7 +394,11 @@ namespace HeronPair
                         var dia = run.GetProperty("dia").GetDouble();
                         doc.Model.Add(run.GetProperty("kind").GetString() == "duct" ? (Element)new Duct(id++, a, b, dia) : new Pipe(id++, a, b, dia));
                     }
+                    foreach (var wall in Enumerable.Range(0, one.GetProperty("walls").GetInt32())) doc.Model.Add(new Element { Id = new ElementId(60 + wall) });
                     var runs = doc.Model.ToList();
+                    Breaks.Other = one.GetProperty("other").GetBoolean();
+                    var points = one.GetProperty("points").EnumerateArray().Select(p => p.EnumerateArray().Select(n => n.GetDouble() / 304.8).ToArray())
+                        .Select(p => new XYZ(p[0], p[1], p[2])).ToList();
                     // Levels are 101, 102 ... at these heights; the runs are on `own`, or on none (0).
                     var number = 101;
                     foreach (var height in one.GetProperty("levels").EnumerateArray())
@@ -389,11 +410,11 @@ namespace HeronPair
                     // A card that throws fails its own case, and the others still answer.
                     object said;
                     var none = new string[0];
-                    try { said = Card.Place(doc, runs, symbol, 0.5); }
+                    try { said = Card.Place(doc, runs, symbol, one.GetProperty("along").ValueKind == JsonValueKind.Null ? double.NaN : one.GetProperty("along").GetDouble(), points); }
                     catch (Exception ex)
                     {
                         said = new { placed = none, leftSevered = none, refused = none, refusedWhy = new[] { "THE CARD THREW: " + ex.Message },
-                            notTurned = none, notSized = none, notTrimmed = none, notJoined = none, sidePorts = none, onLevel = none, stands = none, same = false, after = doc.Said() };
+                            notTurned = none, notSized = none, notTrimmed = none, notJoined = none, sidePorts = none, onLevel = none, atPoints = none, notARun = none, stands = none, same = false, after = doc.Said() };
                     }
                     Console.WriteLine(JsonSerializer.Serialize(said));
                 }
@@ -499,21 +520,56 @@ LEVELS = {
 }
 
 
+# ---- at points (row 5b-3013): the runs, the part, the points in mm, how far along (None: left out), walls handed in
+# beside the runs, and whether Revit gives the new id to the far half instead.
+DUCT, BESIDE = run("duct", 300, 0, 0, 3000, 9000, 0, 3000), run("duct", 300, 0, 2000, 3000, 9000, 2000, 3000)
+FALL = run("pipe", 50, 0, 0, 3000, 4000, 0, 0)
+BOX = [port([-100, 0, 0], WEST, 300, False, "duct"), port([100, 0, 0], EAST, 300, False, "duct")]
+ALONG_X = [[2000, 0, 3000], [7000, 0, 3000], [4500, 0, 3000]]
+
+
+def at(runs, points, part=BOX, along=None, walls=0, other=False):
+    return {"runs": runs, "ports": part, "points": points, "along": along, "walls": walls, "other": other}
+
+
+POINTS = {
+    "three walls on one duct": at([DUCT], ALONG_X),
+    "the same, the ids the other way round": at([DUCT], ALONG_X, other=True),
+    "two ducts, three points": at([DUCT, BESIDE], [[2000, 0, 3000], [2000, 2000, 3000], [7000, 2000, 3000]]),
+    "one point on no run": at([DUCT, BESIDE], [[2000, 0, 3000], [4000, 700, 3000], [7000, 0, 3000]]),
+    "every point on no run": at([DUCT], [[4000, 700, 3000], [4000, 0, 2500]]),
+    "points printed in whole mm": at([FALL], [[1001, 0, 2249], [2999, 0, 751]], STRAINER),
+    "a riser": at([run("pipe", 100, 0, 0, 0, 0, 0, 9000)], [[0, 0, 2000], [0, 0, 6500]], alarm(100)),
+    "the same point twice": at([DUCT], [[2000, 0, 3000], [2000, 0, 3002]]),
+    "two points inside one damper": at([DUCT], [[2000, 0, 3000], [2060, 0, 3000], [7000, 0, 3000]]),
+    "at the very end": at([DUCT], [[9000, 0, 3000], [4500, 0, 3000]]),
+    "two too near for both": at([DUCT], [[2000, 0, 3000], [2150, 0, 3000]]),
+    "both ways to say where": at([DUCT], [[2000, 0, 3000]], along=0.5),
+    "neither": at([DUCT], []),
+    "walls and no duct": at([], [], along=0.5, walls=3),
+    "walls and no duct, by point": at([], [[0, 0, 0]], walls=3),
+    "a wall beside the duct": at([DUCT], [[2000, 0, 3000]], walls=1),
+    "a quarter along": at([DUCT, BESIDE], [], along=0.25, walls=1),
+}
+
+
 def build_and_run(tfm, work, card):
     text = STAND_INS + HARNESS
     parts = card.split("// ---- RUN ALONE: begin (tests/test_through_pair.py)")
     rule = parts[1].split("// ---- RUN ALONE: end", 1)[0] if len(parts) == 2 else NO_RULE
     for key, value in (("//%card%", card), ("//%rule%", rule),
                        ("//%side%", "sidePorts" if "var sidePorts" in card else "new List<string>()"),
-                       ("//%level%", "onLevel" if "var onLevel" in card else "new List<string>()")):
+                       ("//%level%", "onLevel" if "var onLevel" in card else "new List<string>()"),
+                       ("//%at%", "atPoints" if "var atPoints" in card else "new List<string>()")):
         text = text.replace(key, value)
     with io.open(os.path.join(work, "Program.cs"), "w", encoding="utf-8") as fh:
         fh.write(text)
     with io.open(os.path.join(work, "HeronDelete.csproj"), "w", encoding="utf-8") as fh:
         fh.write(RUNNER.PROJECT % tfm)
     asked = {"rule": [ends for ends, _ in RULE.values()], "card": [
-        {"runs": one[0], "ports": one[1], "levels": one[2], "own": one[3], "way": one[4]}
-        for one in [case + ([], 0, "") for case in CARD.values()] + [case for case, _, _ in LEVELS.values()]]}
+        {"runs": one[0], "ports": one[1], "levels": one[2], "own": one[3], "way": one[4], "points": [], "along": 0.5, "walls": 0, "other": False}
+        for one in [case + ([], 0, "") for case in CARD.values()] + [case for case, _, _ in LEVELS.values()]]
+        + [dict(case, levels=[0], own=101, way="") for case in POINTS.values()]}
     with io.open(os.path.join(work, "cases.json"), "w", encoding="utf-8") as fh:
         json.dump(asked, fh)
     out = os.path.join(work, "out")
@@ -528,11 +584,11 @@ def build_and_run(tfm, work, card):
     ran = subprocess.run(["dotnet", os.path.join(out, "HeronDelete.dll"), os.path.join(work, "cases.json")],
                          stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     lines = (ran.stdout or b"").decode("utf-8", "replace").splitlines()
-    if ran.returncode != 0 or len(lines) != len(RULE) + len(CARD) + len(LEVELS):
+    if ran.returncode != 0 or len(lines) != len(RULE) + len(CARD) + len(LEVELS) + len(POINTS):
         print("\n".join("    " + line for line in lines[-25:]))
         return None
     said = [json.loads(line) for line in lines]
-    return dict(zip(RULE, said)), dict(zip(list(CARD) + list(LEVELS), said[len(RULE):]))
+    return dict(zip(RULE, said)), dict(zip(list(CARD) + list(LEVELS) + list(POINTS), said[len(RULE):]))
 
 
 def says(lines, *words):
@@ -546,6 +602,64 @@ def through(said, count=1):
 
 def left_whole(said, *words):
     return said["same"] and not said["placed"] and not said["leftSevered"] and len(said["refused"]) == 1 and says(said["refusedWhy"], *words)
+
+
+def chain(got):
+    """Every end of every piece that is joined to nothing, and how many pieces: a run that is
+    whole again but for its accessories has two, however many times it was cut."""
+    pieces = [one.split(" ")[1:] for one in got["after"].split(" | ")]
+    loose = [end for piece in pieces if piece[0] in ("Duct", "Pipe") for end in piece[1:] if ">" not in end]
+    return sorted(loose), sum(piece[0] in ("Duct", "Pipe") for piece in pieces)
+
+
+def at_points(said):
+    print("\nAt points, many on one run (row 5b-3013)")
+    for label in ("three walls on one duct", "the same, the ids the other way round"):
+        got = said[label]
+        check(through(got, 3) and got["stands"] == ["2000,0,3000 on 101", "7000,0,3000 on 101", "4500,0,3000 on 101"] and not got["refused"],
+              "%s: %s" % (label, got["stands"] or got["refusedWhy"]))
+        check(chain(got) == (["0,0,3000", "9000,0,3000"], 4), "    four pieces, joined all the way through: %s" % (chain(got),))
+        check("1900,0,3000" in got["after"] and "2100,0,3000" in got["after"], "    and each piece stops at the damper's face")
+        check(len(got["atPoints"]) == 3 and "point 2 (7000, 0, 3000 mm): accessory %s, on run 1, 0 mm" % (got["placed"] + ["?"] * 2)[1] in got["atPoints"][1]
+              and "up to 5 mm" in got["atPoints"][0], "    which one stands at which point: %s" % got["atPoints"])
+    got = said["two ducts, three points"]
+    check(through(got, 3) and "on run 1," in got["atPoints"][0] and "on run 2," in got["atPoints"][2] and chain(got)[1] == 5,
+          "two ducts, three points: each on its own duct")
+    got = said["one point on no run"]
+    check(through(got, 2) and says(got["refusedWhy"], "point 2 (4000, 700, 3000 mm)", "lies on none of the runs", "nearest is run 1", "700 mm away", "5 mm is the most")
+          and got["refused"] == ["1"] and "no point lies on 1 of the 2 run(s) handed in, left as they are: 2" in got["atPoints"][-1],
+          "one point on no run: the other two are placed, and it is said which - %s" % got["refusedWhy"])
+    got = said["every point on no run"]
+    check(got["same"] and not got["placed"] and len(got["refused"]) == len(got["refusedWhy"]) == 2, "every point on no run: refused, nothing changed")
+    got = said["points printed in whole mm"]
+    check(through(got, 2) and "on run 1, 0.2 mm from the point (a point up to 5 mm off" in got["atPoints"][0] and chain(got)[1] == 3,
+          "points rounded to whole mm on a steep pipe: put on its line - %s" % got["stands"])
+    check("mm from the point - the run lies there now" in got["atPoints"][1],
+          "    and the second goes on the piece as it lies after the first, and that is said: %s" % got["atPoints"][1])
+    got = said["a riser"]
+    check(through(got, 2) and got["stands"] == ["0,0,2000 on 101", "0,0,6500 on 101"] and all(one.startswith("point ") for one in got["notTurned"]),
+          "a riser: two, and each line says its point - %s" % got["notTurned"])
+    got = said["the same point twice"]
+    check(through(got) and says(got["refusedWhy"], "point 2", "same place on run 1 as point 1"), "the same point twice: one, and it is said")
+    got = said["two points inside one damper"]
+    check(through(got, 2) and says(got["refusedWhy"], "point 2", "accessory this call put in before"), "a point inside a damper just placed: %s" % got["refusedWhy"])
+    got = said["at the very end"]
+    check(through(got) and says(got["refusedWhy"], "point 1", "an end of the run"), "a point at the very end: refused, the other placed")
+    got = said["two too near for both"]
+    check(through(got) and says(got["refusedWhy"], "point 2", "turn the half round") and chain(got) == (["0,0,3000", "9000,0,3000"], 2),
+          "two too near for both: the first stays whole, the second is put back - %s" % got["refusedWhy"])
+
+    print("\nWhere is said in one way (row 5b-3013)")
+    for label, words in (("both ways to say where", "both given"), ("neither", "nothing says where"), ("walls and no duct", "3 Walls and no straight duct or pipe"),
+                         ("walls and no duct, by point", "3 Walls and no straight duct or pipe")):
+        got = said[label]
+        check(got["same"] and got["refused"] and says(got["refusedWhy"], words, "NOTHING WAS PLACED"), "%s: %s" % (label, got["refusedWhy"]))
+    check(said["walls and no duct"]["notARun"] == ["60", "61", "62"], "    and the walls are still in notARun")
+    got = said["a wall beside the duct"]
+    check(through(got) and got["notARun"] == ["60"] and not got["refused"], "a wall beside the duct: the duct is done and the wall is in notARun")
+    got = said["a quarter along"]
+    check(through(got, 2) and got["stands"] == ["2250,0,3000 on 101", "2250,2000,3000 on 101"] and got["notARun"] == ["60"] and not got["atPoints"],
+          "positionAlong 0.25 on two ducts: as before - %s" % got["stands"])
 
 
 def main():
@@ -609,6 +723,8 @@ def main():
         check(through(got) and got["stands"] == [stands], "%s: %s" % (label, ", ".join(got["stands"]) or got["after"]))
         check(says(got["onLevel"], *words), "    and it says so: %s" % got["onLevel"])
     check(said["a riser too short for it"]["onLevel"] == [], "    no level is named for a valve that was taken back")
+
+    at_points(said)
 
     print()
     if RUNNER.FAILURES:

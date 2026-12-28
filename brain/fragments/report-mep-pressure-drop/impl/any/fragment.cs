@@ -3,7 +3,15 @@
 // `criticalPathTotals`, `linksSearched`, `linkedMatches`, `skippedSections` and
 // `systemsNotRead` behind.
 //
-// VERSION 5 (2026-12-27, FRAGMENT-ISSUES rows 5b-2432 and 5b-2480):
+// VERSION 6 (2026-12-28, FRAGMENT-ISSUES row 5b-3014) - THE SYSTEMS WITH A PRESSURE
+// COME FIRST, HIGHEST FIRST, AND THOSE WITH NO CRITICAL PATH ARE SAID ONCE. A
+// model with many small systems printed 236 of them one by one, each with "no
+// critical path", between the few that answer the question. Past three, one line
+// now counts them and names a few, `criticalPathTotals` ends with their number, and
+// asked for by name each shows its sections as before. The same in a link, where
+// every one is still named, many to a line.
+//
+// VERSION 5(2026-12-27, FRAGMENT-ISSUES rows 5b-2432 and 5b-2480):
 //   * EVERY FIGURE HAS ITS UNIT, in L/s, m/s, Pa and Pa/m, with Revit's own
 //     number in brackets. Version 4 printed Revit's own numbers alone and called
 //     them "internal units", which nobody can size a fan with.
@@ -167,11 +175,19 @@ var systems = new List<MEPSystem>();
         findings.Add("\"all\" was read as every system, not as text a name holds.");
 }
 
+// VERSION 6: past this many, the systems with no critical path are said in one
+// line - in this model and in each link.
+const int NoPathOneByOne = 3;
+var noCriticalPath = 0;
+
 // The braces keep `losses` out of the reply: it only puts the totals in order.
+// Its total, its line for `criticalPathTotals`, its own lines for `findings`, and
+// its name where Revit names no critical path for it - null for every other.
 {
-var losses = new List<Tuple<double, string>>();
+var losses = new List<Tuple<double, string, List<string>, string>>();
 foreach (var system in systems)
 {
+    var here = new List<string>();
     var name = system.Name ?? "";
 
     var mech = system as MechanicalSystem;
@@ -207,7 +223,7 @@ foreach (var system in systems)
     }
     catch (Exception ex) { criticalWhy = ex.Message.Length == 0 ? "no reason given" : ex.Message; }
 
-    findings.Add(string.Format("'{0}' - {1} section(s):", name, sectionCount));
+    here.Add(string.Format("'{0}' - {1} section(s):", name, sectionCount));
 
     var criticalLoss = 0.0;
     var criticalSeen = 0;
@@ -259,13 +275,13 @@ foreach (var system in systems)
 
     // Critical path first - it is what sizes the plant.
     if (criticalWhy.Length > 0)
-        findings.Add("    CRITICAL PATH: COULD NOT BE READ - " + criticalWhy + ". The rows below are this "
+        here.Add("    CRITICAL PATH: COULD NOT BE READ - " + criticalWhy + ". The rows below are this "
             + "system's sections, with none marked");
     else if (noCritical.Length > 0)
-        findings.Add("    CRITICAL PATH: " + noCritical + ". That is not a loss of 0 - a system that is sectioned "
+        here.Add("    CRITICAL PATH: " + noCritical + ". That is not a loss of 0 - a system that is sectioned "
             + "and names no index run is usually not fully connected end to end");
     else
-        findings.Add(string.Format("    CRITICAL PATH: {0} section(s), total pressure loss {1}. "
+        here.Add(string.Format("    CRITICAL PATH: {0} section(s), total pressure loss {1}. "
             + "This is what the fan or pump has to overcome",
             criticalSeen, inUnit(criticalLoss, PaPerRevitPressure, "Pa")));
 
@@ -273,24 +289,38 @@ foreach (var system in systems)
     if (unreadHere > 0)
     {
         skippedSections += unreadHere;
-        findings.Add(string.Format("    {0} of its {1} section(s) could not be read and are in neither the "
+        here.Add(string.Format("    {0} of its {1} section(s) could not be read and are in neither the "
             + "rows below nor the critical-path total above - that total may be short", unreadHere, sectionCount));
     }
 
-    foreach (var row in rows) findings.Add(row);
+    foreach (var row in rows) here.Add(row);
 
     losses.Add(Tuple.Create(criticalWhy.Length > 0 || noCritical.Length > 0 ? double.NegativeInfinity : criticalLoss,
         criticalWhy.Length > 0
         ? string.Format("{0} = NOT READ ({1})", name, criticalWhy)
         : string.Format("{0} = {1}", name,
                 noCritical.Length > 0 ? noCritical : inUnit(criticalLoss, PaPerRevitPressure, "Pa"))
-            + (unreadHere == 0 ? "" : string.Format(" - may be short, {0} section(s) not read", unreadHere))));
+            + (unreadHere == 0 ? "" : string.Format(" - may be short, {0} section(s) not read", unreadHere)),
+        here, criticalWhy.Length == 0 && criticalNumbers.Count == 0 ? name : null));
     systemsCalculated++;
 }
 
+// VERSION 6: the tables, the highest loss first; then the systems with no critical
+// path, one by one while they are few and in one line when they are not.
+foreach (var one in losses.Where(l => l.Item4 == null).OrderByDescending(l => l.Item1)) findings.AddRange(one.Item3);
+var noPath = losses.Where(l => l.Item4 != null).ToList();
+noCriticalPath = noPath.Count;
+if (noPath.Count <= NoPathOneByOne) foreach (var one in noPath) findings.AddRange(one.Item3);
+else findings.Add(string.Format("{0} system(s) have no critical path - no flow, or not joined to equipment: {1} and {2} more. "
+    + "That is not a loss of 0. Ask for one by its name to see its sections",
+    noPath.Count, string.Join(", ", noPath.Take(NoPathOneByOne).Select(l => l.Item4)), noPath.Count - NoPathOneByOne));
+
 // VERSION 5: the highest total first, and past ten systems the ten highest are
 // said before the tables - in a model of 150 the worst one was 2,000 lines down.
-criticalPathTotals.AddRange(losses.OrderByDescending(l => l.Item1).Select(l => l.Item2));
+// VERSION 6: more than three with no critical path are one line here too.
+criticalPathTotals.AddRange(losses.Where(l => l.Item4 == null || noPath.Count <= NoPathOneByOne)
+    .OrderByDescending(l => l.Item1).Select(l => l.Item2));
+if (noPath.Count > NoPathOneByOne) criticalPathTotals.Add(string.Format("and {0} with no critical path", noPath.Count));
 if (losses.Count > 10 && losses.Any(l => l.Item1 > double.NegativeInfinity))
     findings.Insert(0, "Highest critical path totals: " + string.Join("; ", losses.Where(l => l.Item1 > double.NegativeInfinity)
         .OrderByDescending(l => l.Item1).Take(10).Select(l => l.Item2)));
@@ -305,11 +335,12 @@ if (uncalculated.Count > 0)
 findings.AddRange(systemsNotRead);
 
 // With no system to read, why there is none stands first.
-findings.Insert(systems.Count == 0 ? findings.Count : 0, string.Format("{0} system(s) with hydraulics calculated, {1} uncalculated{2}. "
+findings.Insert(systems.Count == 0 ? findings.Count : 0, string.Format("{0} system(s) with hydraulics calculated{3}, {1} uncalculated{2}. "
     + "In brackets is Revit's own number: flow in ft3/s, velocity in ft/s, pressure in kg/(ft.s2), friction in "
     + "kg/(ft2.s2). Compare one with the system's own properties in Revit, where the same figures appear",
     systemsCalculated, uncalculated.Count,
-    systemsNotRead.Count == 0 ? "" : string.Format(", {0} that could not be read", systemsNotRead.Count)));
+    systemsNotRead.Count == 0 ? "" : string.Format(", {0} that could not be read", systemsNotRead.Count),
+    noCriticalPath <= NoPathOneByOne ? "" : string.Format(" ({0} of them with no critical path)", noCriticalPath)));
 
 // ---- D-59: the same read, in each link -------------------------------------
 
@@ -339,7 +370,8 @@ for (var i = 0; i < linkDocs.Count; i++)
     var linkUncalculated = 0;
     var linkNotRead = 0;
     var linkNamed = 0;
-    var rows = new List<string>();
+    // Its loss, its line, and its name where Revit names no critical path for it.
+    var rows = new List<Tuple<double, string, string>>();
     foreach (var system in linkSystems)
     {
         var name = system.Name ?? "";
@@ -382,13 +414,14 @@ for (var i = 0; i < linkDocs.Count; i++)
         }
 
         linkCalculated++;
-        rows.Add(criticalWhy.Length > 0
+        rows.Add(Tuple.Create(criticalWhy.Length == 0 && linkSeen > 0 ? criticalLoss : double.NegativeInfinity, criticalWhy.Length > 0
             ? string.Format("  {0} - '{1}' critical path NOT READ ({2})", linked.Title, name, criticalWhy)
             : string.Format("  {0} - '{1}' {2}{3}", linked.Title, name,
                 linkSeen > 0 ? "critical path " + inUnit(criticalLoss, PaPerRevitPressure, "Pa")
                     : criticalNumbers.Count == 0 ? "no critical path - Revit names none for this system"
                     : "critical path NOT READ (none of its sections could be read)",
-                linkUnread == 0 ? "" : string.Format(" - may be short, {0} section(s) not read", linkUnread)));
+                linkUnread == 0 ? "" : string.Format(" - may be short, {0} section(s) not read", linkUnread)),
+            criticalWhy.Length == 0 && criticalNumbers.Count == 0 ? name : null));
     }
 
     linksSearched++;
@@ -399,7 +432,18 @@ for (var i = 0; i < linkDocs.Count; i++)
         linkListWhy.Length > 0 ? " - its list of systems COULD NOT ALL BE READ: " + linkListWhy
             : linkNamed == 0 && linkSystems.Count > 0 ? string.Format(" - no system's name holds '{0}', of the {1} in it",
                 (systemNameContains ?? "").Trim(), linkSystems.Count) : ""));
-    linkedMatches.AddRange(rows);
+    // VERSION 6: as above. A link's systems stand nowhere else, so every name is
+    // given here, twenty to a line.
+    linkedMatches.AddRange(rows.Where(r => r.Item3 == null).OrderByDescending(r => r.Item1).Select(r => r.Item2));
+    var linkNoPath = rows.Where(r => r.Item3 != null).ToList();
+    if (linkNoPath.Count <= NoPathOneByOne) linkedMatches.AddRange(linkNoPath.Select(r => r.Item2));
+    else
+    {
+        linkedMatches.Add(string.Format("  {0} - {1} system(s) have no critical path - no flow, or not joined to equipment. "
+            + "That is not a loss of 0. They are:", linked.Title, linkNoPath.Count));
+        for (var from = 0; from < linkNoPath.Count; from += 20)
+            linkedMatches.Add("    " + string.Join(", ", linkNoPath.Skip(from).Take(20).Select(r => r.Item3)));
+    }
 }
 
 // THE ANSWER SAYS WHAT IT READ. Asked-and-found, asked-and-none-loaded and not

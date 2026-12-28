@@ -9,7 +9,7 @@ semantic-identity: "put the room sizes on the plan as real dimensions"
 kind: action
 domain: revit.annotation
 capability: DIMENSION_ROOMS
-version: 4
+version: 5
 source: OFFICIAL
 risk: MODIFY
 
@@ -32,6 +32,12 @@ risk: MODIFY
 # direction not dimensioned, with its wall and why. Two rooms with doors, inside and
 # outside, and a room with a separation line ran right on Revit 2024 the same day
 # (Group VR).
+#
+# VERSION 5 (2026-12-28, FRAGMENT-ISSUES row 5b-3012) - WHAT IS NOT A ROOM IS SAID.
+# Pipes handed in by mistake read NOTHING CHANGED with no word. With no room among
+# them `problem` now says what they are, by category and count; with rooms among
+# them the rooms are done and the last line of `findings` names the rest. What is
+# drawn has not moved. Run on Revit 2024 the same day (Group VV); not a proof.
 
 purpose: >
   Draws real Revit dimensions across each room - its overall width and depth,
@@ -121,8 +127,9 @@ contract:
       type: IList<ElementId>
     - name: problem
       # VERSION 2. That `measureTo` is not inside, outside or centre, so nothing
-      # was dimensioned. Null when the word is known (D-52). `refusal` (row
-      # 5b-2408): no room is looked at when it is filled.
+      # was dimensioned. VERSION 5: or that no room was handed in, and what was.
+      # Null when there is a room and the word is known (D-52). `refusal` (row
+      # 5b-2408): nothing is dimensioned when it is filled.
       role: refusal
       type: string
     - name: refusedWhy
@@ -137,8 +144,9 @@ contract:
       type: IList<ElementId>
     - name: findings
       # VERSION 4. How many were made and how many not, then one line for each
-      # room or direction not dimensioned: its side, its wall and why. Empty
-      # when every room has both sizes (D-52).
+      # room or direction not dimensioned: its side, its wall and why. VERSION 5:
+      # last, what was handed in beside the rooms. Empty when every room has both
+      # sizes and only rooms were handed in (D-52).
       role: accounting
       type: IList<string>
 
@@ -146,9 +154,10 @@ proof-held: >
   the proof below is version 1's and is kept as the record. Version 2 refuses a
   word it does not know and says why a room was not dimensioned; version 3 leaves
   out a room whose walls the view does not show; version 4 finds the face of a wall
-  with a door in its middle and names what it left out. So its C# moved. It is DRAFT
-  until all are run in Revit - FRAGMENT-ISSUES rows 5b-2341, 5b-2700 and 5b-2930,
-  NEEDS-CHECKING Groups VB and VR (D-30).
+  with a door in its middle and names what it left out; version 5 says what was
+  handed in that is no room. So its C# moved. It is DRAFT until all are run in
+  Revit - FRAGMENT-ISSUES rows 5b-2341, 5b-2700, 5b-2930 and 5b-3012,
+  NEEDS-CHECKING Groups VB, VR and VV (D-30).
 
 proof:
   date: '2026-09-10'

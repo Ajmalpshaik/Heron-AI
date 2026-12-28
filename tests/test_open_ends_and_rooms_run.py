@@ -46,6 +46,9 @@ RUNNER = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(RUNNER)
 check = RUNNER.check
 
+sys.path.insert(0, os.path.join(HERE, "support"))
+import cards_run                                                  # noqa: E402
+
 BASE = os.path.abspath(sys.argv[1]) if len(sys.argv) > 1 else RUNNER.ROOT
 FRAGMENTS = os.path.join(BASE, "brain", "fragments")
 
@@ -299,7 +302,7 @@ namespace HeronOpenEnds
 #line 1 "dimension-rooms/fragment.cs"
 %(rooms)s
 #line default
-            return new { made = values.Values.Select(v => Math.Round(v * 304.8)).ToList(), missing = noReference.Count, problem,
+            return new { created = created.Select(i => i.ToString()), notARoom = notARoom.Select(i => i.ToString()), made = values.Values.Select(v => Math.Round(v * 304.8)).ToList(), missing = noReference.Count, problem,
                          disagreed = disagreed.Count, findings = %(rooms_new)s };
         }
     }
@@ -409,6 +412,15 @@ namespace HeronOpenEnds
             var doc = new Document();
             var view = doc.Add(new View { Name = "Plan" }, 2);
             var room = doc.Add(new Room { Name = "Office" }, 5);
+            // Things that are no rooms, handed in by mistake or beside one (row 5b-3012).
+            var asked = new List<Element> { room };
+            if (kind == "pipes" || kind == "mixed")
+            {
+                if (kind == "pipes") asked.Clear();
+                for (var n = 0; n < (kind == "pipes" ? 16 : 3); n++)
+                    asked.Add(doc.Add(new Element { Category = new Category { Name = n == 2 ? "Walls" : "Pipes" } }, 60 + n));
+                if (kind == "mixed") asked.Add(doc.Add(new Element(), 90));
+            }
             var loop = new List<BoundarySegment>();
             var corners = new[] { new XYZ(0, 0, 0), new XYZ(6000 / F, 0, 0), new XYZ(6000 / F, 4000 / F, 0), new XYZ(0, 4000 / F, 0) };
             var outward = new[] { new XYZ(0, -1, 0), new XYZ(1, 0, 0), new XYZ(0, 1, 0), new XYZ(-1, 0, 0) };
@@ -428,7 +440,7 @@ namespace HeronOpenEnds
                 loop.Add(new BoundarySegment { Curve = Line.CreateBound(a, b), ElementId = there.Id });
             }
             room.Loops.Add(loop);
-            return Rooms.Run(doc, view, new List<Element> { room }, measureTo, 500);
+            return Rooms.Run(doc, view, asked, measureTo, 500);
         }
 
         private static object LeftOne(string kind)
@@ -482,7 +494,8 @@ CASES = [["ends", "serves"], ["ends", "loose"], ["ends", "chain"], ["ends", "cap
          ["rooms", "plain", "finish"], ["rooms", "plain", "outside"], ["rooms", "door", "finish"], ["rooms", "door", "outside"],
          ["rooms", "line", "finish"],
          ["left", "east"], ["left", "west"], ["left", "none"], ["left", "outside"], ["left", "rooms"], ["left", "both"],
-         ["tags", "blank"], ["tags", "filled"], ["tags", "throws"], ["tags", "late"]]
+         ["tags", "blank"], ["tags", "filled"], ["tags", "throws"], ["tags", "late"],
+         ["rooms", "pipes", "finish"], ["rooms", "mixed", "finish"], ["rooms", "pipes", "centreline"]]
 
 
 def code(card):
@@ -507,6 +520,11 @@ def what_a_tag_prints():
     if mark not in text or last not in text:
         return ""
     return '#line 1 "tag-elements-in-view/fragment.cs"\n%s\n#line default' % text[text.index(mark):text.index(last) + len(last)]
+
+
+def word(card, answer):
+    """The word the whole answer ends on, as the server gives it."""
+    return cards_run.Bench(BASE).word(card, answer)
 
 
 def run(tfm, work):
@@ -567,7 +585,7 @@ def main():
         return " ".join(answer.get("findings") or [])
 
     serves, loose, chain, cap, wire, stub, in_mm, in_inches, plain, outside, door, door_out, line, \
-        east, west, none, from_out, rooms, both, blank, filled, throws, late = said
+        east, west, none, from_out, rooms, both, blank, filled, throws, late, pipes, mixed, bad_word = said
 
     print("\n1. Open ends (rows 5b-2931, 5b-2634)")
     check(serves["openOnServed"] == ["11"] and serves["dead"] == [] and serves["served"] == [] and serves["openEndCount"] == 1
@@ -597,6 +615,15 @@ def main():
     check(line["made"] == [4000] and "room 'Office' (5), left to right: on the left stands Room Separation 43" in told(line)
           and "1 dimension(s) made, and 1 room(s) or direction(s) NOT dimensioned" in told(line),
           "a side with no wall: the room, the direction, the side and what stands there")
+
+    print("\n3b. What is handed in and is no room (row 5b-3012)")
+    check((pipes["problem"] or "").startswith("15 Pipes and 1 Walls and no room was handed in, so NOTHING WAS DIMENSIONED") and len(pipes["notARoom"]) == 16,
+          "sixteen things and no room: said, by category and count")
+    empty = {"created": [], "values": [], "disagreed": [], "notRectangular": []}
+    check(word("dimension-rooms", dict(pipes, **empty)) == "REFUSED", "    and the answer reads REFUSED, not NOTHING CHANGED")
+    check(mixed["made"] == [6000, 4000] and mixed["problem"] is None and mixed["findings"] == ["Left out, not a room: 2 Pipes, 1 Walls and 1 element(s) of no category."],
+          "a room among them: it is dimensioned, and the rest are named")
+    check("is not inside, outside or centre" in (bad_word["problem"] or ""), "a word it does not know is still said first")
 
     print("\n4. What Revit chose for a door is said (row 5b-2933)")
     check((east["said"] or "").startswith("To Room 'Office', From Room 'Corridor', swings into 'Office', hinged on the left"),

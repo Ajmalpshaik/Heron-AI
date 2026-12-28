@@ -1,0 +1,61 @@
+# Read by tools/score-routing.py --sentences. Never reworded to buy back a rank:
+# a sentence here is the instrument. Those said word for word on a card are in a
+# group of their own; the rest are declared on none. "total the lengths by size" was
+# first wanted of MEASURE_RUN_QUANTITIES; it stayed where it was, because moving it sent
+# two right answers of the older sets to a wrong tool.
+groups:
+- group: 'said on a card'
+  sentences:
+  - say: how many metres of pipe of each size
+    expect: want MEASURE_RUN_QUANTITIES
+  - say: how many metres of each size
+    expect: want MEASURE_RUN_QUANTITIES
+  - say: total the lengths by size
+    expect: want GROUP_AND_COUNT
+  - say: this wall is not demolished any more
+    expect: want SET_ELEMENT_PHASE
+  - say: take the demolition back on these
+    expect: want SET_ELEMENT_PHASE
+  - say: put a fire damper in the duct at each of these wall crossings
+    expect: want PLACE_ACCESSORY_ON_RUN
+  - say: place the dampers in the duct at these points
+    expect: want PLACE_ACCESSORY_ON_RUN
+- group: 'metres for each size'
+  expect: want MEASURE_RUN_QUANTITIES
+  sentences:
+  - give me the metres of duct per size
+  - how many metres of copper pipe do we have for each diameter
+  - length of pipe by size and system
+  - how many square metres of duct of each size
+  - total length of cable tray by width
+- group: 'a count, not metres'
+  expect: want GROUP_AND_COUNT
+  sentences:
+  - how many pipes of each size do we have
+  - what sizes are these ducts
+  - how many ducts of each size
+  - count the pipes by size
+  - what is the biggest duct size
+- group: 'phases'
+  expect: want SET_ELEMENT_PHASE
+  sentences:
+  - undo the demolition of this wall
+  - these walls are demolished in new construction
+  - set the phase created of these to existing
+- group: 'accessories in a run'
+  expect: want PLACE_ACCESSORY_ON_RUN
+  sentences:
+  - put a valve in this pipe
+  - put two dampers in this duct, at these two points
+- group: 'neighbours'
+  sentences:
+  - say: how long is this pipe
+    expect: want MEASURE_RUN_QUANTITIES
+  - say: size these pipes
+    expect: want AUTO_SIZE_PIPE
+  - say: what is the pressure drop of this system
+    expect: want REPORT_MEP_PRESSURE_DROP
+  - say: which ducts cross this wall
+    expect: neutral
+  - say: demolish this wall
+    expect: neutral

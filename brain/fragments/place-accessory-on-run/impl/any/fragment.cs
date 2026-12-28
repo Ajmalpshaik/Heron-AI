@@ -1,7 +1,7 @@
-// NOT STANDALONE. Assumes `doc`, `elements`, `accessorySymbol` and
-// `positionAlong` are in scope, and leaves `placed`, `leftSevered`,
-// `notARun`, `refused`, `refusedWhy`, `notTurned`, `notSized`, `notTrimmed`,
-// `notJoined`, `sidePorts` and `onLevel` behind.
+// NOT STANDALONE. Assumes `doc`, `elements`, `accessorySymbol`,
+// `positionAlong` and `points` are in scope, and leaves `placed`,
+// `leftSevered`, `notARun`, `refused`, `refusedWhy`, `notTurned`, `notSized`,
+// `notTrimmed`, `notJoined`, `sidePorts`, `onLevel` and `atPoints` behind.
 //
 // ASSUMES AN OPEN TRANSACTION (Golden Rule 16). It matters more here than
 // usual: a half-done insert leaves a severed system, and one undo has to put
@@ -172,6 +172,24 @@
 // insertion point stands is read back; 0.1 mm off, it is moved, and read again. If Revit refuses, or
 // it still stands elsewhere, that is taken back and it is placed as version 8 did -
 // so it always stands on the run - and onLevel says NO LEVEL and why.
+//
+// AT POINTS, MANY ON ONE RUN - VERSION 10 (row 5b-3013).
+//
+// The usual job is a damper at each rated wall a duct crosses. The crossings are
+// printed as points in mm, and version 9 took only one fraction for each run. Now
+// `points` may be given instead of positionAlong, and everything above is done for
+// each one:
+//   - A point goes to the run handed in whose middle line is nearest, within 5 mm:
+//     a printed point is rounded to a whole mm, and two runs never lie that close.
+//     It is put exactly on that line. One that is on no run is refused by its place,
+//     and the others go on.
+//   - EACH CUT CHANGES WHICH PIECE HOLDS THE NEXT POINT, and which half keeps the id
+//     is not to be relied on. So the pieces of each run handed in are remembered,
+//     and the one that holds the next point is found by where it is, read fresh.
+//   - Every line about a point begins with its number and its place. atPoints says
+//     which accessory stands at which.
+// positionAlong and points together, or neither, is refused whole. And a call that
+// holds no duct or pipe at all says what it was given: version 9 said nothing.
 
 var placed = new List<ElementId>();
 var leftSevered = new List<ElementId>();
@@ -184,6 +202,7 @@ var notTrimmed = new List<string>();
 var notJoined = new List<string>();
 var sidePorts = new List<string>();
 var onLevel = new List<string>();
+var atPoints = new List<string>();
 
 // Version 9: the level an accessory goes on - the run's own reference level, else
 // the nearest at or below the point - and how it was chosen, in words.
@@ -251,7 +270,7 @@ Func<Parameter, string> rawValue = p =>
 };
 
 double along = positionAlong;
-if (along <= 0 || along >= 1) along = 0.5;
+if (!(along > 0 && along < 1)) along = 0.5;     // left out it is not a number
 
 Func<Element, List<Connector>> freeConnectorsOf = element =>
 {
@@ -439,13 +458,149 @@ Action<XYZ> tryPlacing = at =>
     finally { try { if (trial.HasStarted() && !trial.HasEnded()) trial.RollBack(); } catch { } }
 };
 
-foreach (var element in elements)
+// Version 10: where to put one, in order: the run handed in and, by point, the
+// point's number and its place on that run's line.
+Func<List<Tuple<Element, int, XYZ>>> placesAsked = null;
+// The piece of that run that holds the place now, and the place on that piece's
+// line, or null; and a piece a cut made.
+Func<ElementId, XYZ, Tuple<MEPCurve, XYZ>> pieceAt = null;
+Action<ElementId, ElementId> pieceMade = null;
+// Every line said from now on is about this place.
+Action<string> nowAt = null;
+Action noPointOn = () => { };       // the runs handed in that no point is on, said last
+Func<int, string> pointSaid = number => string.Format("point {0} ({1:0.#}, {2:0.#}, {3:0.#} mm)", number,
+    points[number - 1].X * 304.8, points[number - 1].Y * 304.8, points[number - 1].Z * 304.8);
 {
+    const double nearMm = 5;
+    // The nearest place on a run's line, how far it is, and how far that place is
+    // from the nearer end. Every duct and pipe is straight.
+    Func<Element, XYZ, Tuple<XYZ, double, double>> nearestOn = (run, at) =>
+    {
+        var where = run.Location as LocationCurve;
+        if (where == null || where.Curve == null) return null;
+        XYZ from = where.Curve.GetEndPoint(0), to = where.Curve.GetEndPoint(1);
+        double length = from.DistanceTo(to);
+        if (length < 1e-9) return null;
+        var way = (to - from).Normalize();
+        double t = Math.Max(0, Math.Min(length, (at - from).DotProduct(way)));
+        var spot = from + way * t;
+        return Tuple.Create(spot, spot.DistanceTo(at), Math.Min(t, length - t));
+    };
+    var pieces = new Dictionary<ElementId, List<ElementId>>();
+
+    placesAsked = () =>
+    {
+        var asked = new List<Tuple<Element, int, XYZ>>();
+        var given = elements.Where(each => each != null).ToList();
+        bool byPoint = points != null && points.Count > 0, byPart = !double.IsNaN(positionAlong);
+        var runs = given.Where(each => (each is Duct || each is Pipe) && each.Location is LocationCurve)
+            .GroupBy(each => each.Id).Select(same => same.First()).ToList();
+
+        string wrong = null;
+        if (byPoint && byPart)
+            wrong = "positionAlong and points were both given, and they are two ways to say where, so NOTHING WAS PLACED. "
+                + "Give points to put one at each of them, or positionAlong to put one that far along each run";
+        else if (!byPoint && !byPart)
+            wrong = "nothing says where, so NOTHING WAS PLACED. Give positionAlong (0 to 1, 0.5 is the middle) to put one on "
+                + "each run, or points (x,y,z in mm, a semicolon between two) to put one at each of them";
+        else if (given.Count > 0 && runs.Count == 0)
+            wrong = string.Join(", ", given.GroupBy(each => each.Category == null ? "element(s) of no category" : each.Category.Name)
+                .OrderByDescending(kind => kind.Count()).Select(kind => kind.Count() + " " + kind.Key))
+                + " and no straight duct or pipe was handed in, so NOTHING WAS PLACED";
+        if (wrong != null)
+        {
+            foreach (var each in given)
+            {
+                refused.Add(each.Id);
+                if (!runs.Any(run => run.Id == each.Id)) notARun.Add(each.Id);
+            }
+            refusedWhy.Add(wrong);
+            return asked;
+        }
+
+        if (!byPoint) return given.Select(each => Tuple.Create(each, 0, (XYZ)null)).ToList();
+
+        foreach (var each in given) if (!runs.Any(run => run.Id == each.Id)) notARun.Add(each.Id);
+        foreach (var run in runs) pieces[run.Id] = new List<ElementId> { run.Id };
+        for (int number = 1; number <= points.Count; number++)
+        {
+            // The nearest line; of two as near, the one it is further from the end of.
+            var best = runs.Select(run => new { run, near = nearestOn(run, points[number - 1]) }).Where(each => each.near != null)
+                .OrderBy(each => Math.Round(each.near.Item2 * 304.8, 1)).ThenByDescending(each => each.near.Item3).FirstOrDefault();
+            string no = null;
+            if (best == null) no = "Revit gives no line for any run handed in";
+            else if (best.near.Item2 * 304.8 > nearMm)
+                no = string.Format("it lies on none of the runs handed in - the nearest is run {0}, its middle line {1:0.#} mm away, "
+                    + "and {2:0} mm is the most that is taken as on it", best.run.Id, best.near.Item2 * 304.8, nearMm);
+            else
+            {
+                var same = asked.FirstOrDefault(other => other.Item1.Id == best.run.Id && other.Item3.DistanceTo(best.near.Item1) * 304.8 <= nearMm);
+                if (same != null) no = string.Format("it is the same place on run {0} as point {1}, and one goes there", best.run.Id, same.Item2);
+            }
+            if (no == null) { asked.Add(Tuple.Create(best.run, number, best.near.Item1)); continue; }
+            // A point has no id: the run nearest to it stands for it in `refused`.
+            refused.Add((best == null ? runs[0] : best.run).Id);
+            refusedWhy.Add(pointSaid(number) + ": " + no + ". Nothing was placed for it");
+        }
+        var without = runs.Where(run => !asked.Any(each => each.Item1.Id == run.Id)).Select(run => run.Id.ToString()).ToList();
+        if (without.Count > 0) noPointOn = () => atPoints.Add(string.Format("no point lies on {0} of the {1} run(s) handed in, "
+            + "left as they are: {2}", without.Count, runs.Count, string.Join(", ", without)));
+        return asked;
+    };
+
+    pieceAt = (handedIn, at) =>
+    {
+        // At least 1 mm from both ends: at an end there is nothing to cut, and a
+        // place inside an accessory put in before is on no piece at all. How far off the
+        // piece it is does not count here: an accessory stands level on a sloped run, so
+        // the pieces beside it lie a little off the line they were cut from.
+        return pieces[handedIn].Select(id => doc.GetElement(id) as MEPCurve).Where(piece => piece != null)
+            .Select(piece => new { piece, near = nearestOn(piece, at) })
+            .Where(each => each.near != null && each.near.Item3 * 304.8 >= 1)
+            .OrderBy(each => each.near.Item2).Select(each => Tuple.Create(each.piece, each.near.Item1)).FirstOrDefault();
+    };
+    pieceMade = (handedIn, made) =>
+    {
+        List<ElementId> known;
+        if (pieces.TryGetValue(handedIn, out known)) known.Add(made);
+    };
+
+    var said = new[] { refusedWhy, notTurned, notSized, notTrimmed, notJoined };
+    var before = new int[said.Length];
+    var label = "";
+    nowAt = next =>
+    {
+        for (int k = 0; k < said.Length; k++)
+        {
+            for (int i = before[k]; i < said[k].Count; i++) said[k][i] = label + said[k][i];
+            before[k] = said[k].Count;
+        }
+        label = next;
+    };
+}
+
+foreach (var place in placesAsked())
+{
+    var element = place.Item1;
+    nowAt(place.Item3 == null ? "" : pointSaid(place.Item2) + ", ");
     var run = element as MEPCurve;
     if (run == null || accessorySymbol == null)
     {
         if (element != null) notARun.Add(element.Id);
         continue;
+    }
+    XYZ spot = null;
+    if (place.Item3 != null)
+    {
+        var piece = pieceAt(element.Id, place.Item3);
+        if (piece != null) { run = piece.Item1; spot = piece.Item2; }
+        if (piece == null)
+        {
+            refused.Add(element.Id);
+            refusedWhy.Add(string.Format("run {0}: there is no length of it to cut at that place - it is an end of the run, or "
+                + "an accessory this call put in before stands there. Nothing was placed for it", element.Id));
+            continue;
+        }
     }
 
     var location = run.Location as LocationCurve;
@@ -453,7 +608,7 @@ foreach (var element in elements)
     if (line == null) { notARun.Add(run.Id); continue; }
 
     XYZ point;
-    try { point = line.Evaluate(along, true); }
+    try { point = spot ?? line.Evaluate(along, true); }
     catch
     {
         refused.Add(run.Id);
@@ -583,6 +738,7 @@ foreach (var element in elements)
         continue;
     }
     bool takeBack = false;
+    ElementId cutOff = null;        // version 10: the piece this cut made
     int turnedBefore = notTurned.Count, trimmedBefore = notTrimmed.Count;
     try
     {
@@ -609,6 +765,8 @@ foreach (var element in elements)
             refusedWhy.Add(string.Format("run {0}: Revit did not cut it - left as it was", runId));
             continue;
         }
+
+        cutOff = otherHalfId;
 
         // Re-fetched by id: the original id now belongs to the SECOND half.
         var halfOne = doc.GetElement(runId);
@@ -983,7 +1141,7 @@ foreach (var element in elements)
                         turnsRound = string.Format("run {0}: the half {1} is {2:0} mm from its far end to the cut, and "
                             + "the accessory's end reaches {3:0} mm past the cut on that side, so joining it would turn "
                             + "the half round (Revit's \"opposite direction\") - left as it was; a longer run, or "
-                            + "positionAlong nearer the middle, leaves room",
+                            + "a place (positionAlong, or the point) nearer the middle, leaves room",
                             runId, half.Id, toCut.GetLength() * 304.8,
                             (sameSide.Origin - point).DotProduct(side.Normalize()) * 304.8);
                 }
@@ -1205,6 +1363,15 @@ foreach (var element in elements)
                 accessory.Id, noLevel ?? "Revit gave it none")
             : string.Format("{0}: {1} - {2}", accessory.Id, standsOn.Name,
                 level.Item1 != null && standsOn.Id == level.Item1.Id ? level.Item2 : "the level Revit gave it"));
+        if (place.Item3 != null)
+        {
+            // How far it stands from the point given: what the point was off the run, and
+            // more where an accessory put in before has moved a sloped run's piece.
+            double stood = point.DistanceTo(points[place.Item2 - 1]) * 304.8;
+            atPoints.Add(string.Format("{0}: accessory {1}, on run {2}, {3:0.#} mm from the point{4}", pointSaid(place.Item2),
+                accessory.Id, element.Id, stood, stood <= 5.05 ? " (a point up to 5 mm off a run's middle line is taken)"
+                    : " - the run lies there now, since an accessory stands level on a sloped run and moves the pieces beside it"));
+        }
 
         if (joins == 2) placed.Add(accessory.Id);
         else
@@ -1241,5 +1408,8 @@ foreach (var element in elements)
             }
         }
         catch { }
+        if (!takeBack && cutOff != null) pieceMade(element.Id, cutOff);
     }
 }
+nowAt("");
+noPointOn();

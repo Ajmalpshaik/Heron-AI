@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-SYS-030
 heron-step: 14
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,9 +9,16 @@ semantic-identity: "how long each of these is and the total length - ducts, pipe
 kind: action
 domain: revit.mep
 capability: MEASURE_RUN_QUANTITIES
-version: 2
+version: 3
 source: OFFICIAL
 risk: READ
+
+# VERSION 3 (2026-12-28, row 5b-3015) - METRES FOR EACH SIZE, IN ONE CALL, AND THE
+# UNIT SAID. On Revit 2024 "how many metres of pipe of each size" took three cards and
+# came back in feet with no unit: 29.53 for 9.00 m. `groupBy` gives each group's total
+# in m or m2; `quantitiesAre` says what `quantities` holds, and `quantitiesMm` or
+# `quantitiesM2` has the same numbers in mm or m2. Left out, `groupBy` changes nothing
+# version 2 gave. Run on Revit 2024 the same day (Group VV); DRAFT until it is proved.
 
 purpose: >
   Reads the two numbers a takeoff is built from - each element's length, and
@@ -37,13 +44,13 @@ purpose: >
   is a plausible number and a false one - the exact shape of failure this
   project is built around. `areaUnknown` names them instead.
 
-  **IT MEASURES AND DOES NOT GROUP.** The question always arrives as "how many
-  metres of each size", which sounds like one job and is two: read the numbers,
-  then total them per group. `GROUP_AND_COUNT` does the second half for any
-  quantity and any key, so the same totalling serves insulation, tray weight and
-  concrete without being rewritten per material. Composed with
-  `READ_ELEMENT_PARAMETERS` for the size, those three answer the takeoff
-  question between them.
+  **HOW MANY METRES OF EACH SIZE** (version 3): `groupBy` names one or more
+  parameters, a comma between them - "Size", "Size, System Type", "Type Name",
+  "Level" - and `findings` gives each group in metres, or m² for an area, with
+  how many pieces, the largest total first and the grand total above them:
+  "25 mmø: 9.00 m, 2 pieces". Every element handed in is in one group; one with
+  no value, or with no length, is said and never dropped. A name none of them
+  carries is refused. Totals of any other quantity are `GROUP_AND_COUNT`'s.
 
   **WHICH MEASURE TO TOTAL IS A REQUEST INPUT, NOT A GUESS.** "How much
   ductwork is there" means metres to one person and square metres to another,
@@ -72,7 +79,24 @@ contract:
       source: request
       optional: true
       absent: length
+    # Version 3. Parameter names as Properties shows them, a comma between two;
+    # `Name {BUILT_IN_NAME}` or `Name {GUID}` where two share a name. Left out,
+    # nothing is grouped.
+    - name: groupBy
+      type: string
+      source: request
+      optional: true
+      absent: ""
   provides:
+    # Version 3. The totals in words, in m or m2: the grand total, then a line for
+    # each group. Empty without `groupBy`.
+    - name: findings
+      type: IList<string>
+    # Version 3. What `quantities` holds and that it is Revit's own unit.
+    - name: quantitiesAre
+      role: accounting
+      type: string
+    # In FEET or SQUARE FEET, by `measure` - which is why no `unit:` stands here.
     - name: quantities
       role: result
       type: IDictionary<ElementId, double>
@@ -113,6 +137,22 @@ contract:
     - name: totalMm
       role: result
       type: double
+    # Version 3. `quantities` again, in mm when it holds lengths and in m2 when it
+    # holds areas; the other one is empty. GROUP_AND_COUNT tells the kind by it.
+    - name: quantitiesMm
+      role: accounting
+      type: IDictionary<ElementId, double>
+      unit: mm
+    - name: quantitiesM2
+      role: accounting
+      type: IDictionary<ElementId, double>
+      unit: m2
+
+proof-held: >
+  the proof below is version 2's and is kept as the record. Version 3 added the
+  totals for each group and what kind of number `quantities` holds; nothing version 2
+  gave has changed, but the C# has. It is DRAFT until it is proved again on
+  version 3 - FRAGMENT-ISSUES row 5b-3015 (D-30).
 
 proof:
   date: '2026-11-02'
@@ -187,12 +227,8 @@ compatibility-note: >
 #   "what is the total length of wall"   -> here, totalMm
 #   "how many ducts"                     -> COUNT_ELEMENTS
 #   "what sizes are the ducts"           -> READ_ELEMENT_PARAMETERS, grouped
-#   "how much 300x300 duct is there"     -> a COMPOSITION:
-#                                           READ_ELEMENT_PARAMETERS for the
-#                                           size, this card for the lengths,
-#                                           GROUP_AND_COUNT keyed on size.
-#                                           GROUP_AND_COUNT only counts, and
-#                                           "how much" is a length
+#   "how much 300x300 duct is there"     -> here, groupBy Size (version 3; a
+#                                           composition of three cards before)
 #   "dimension these ducts"              -> CREATE_DIMENSION - a distance put
 #                                           ON THE DRAWING. Asking a question
 #                                           must not annotate the model
@@ -205,9 +241,8 @@ compatibility-note: >
 #   "how many kilos of ductwork is this" -> REPORT_DUCT_WEIGHT, which turns
 #                                           the area into metal through a
 #                                           gauge table
-#   "total it by size"                   -> GROUP_AND_COUNT, fed from here
-#                                           (SUM_BY_GROUP until it was merged
-#                                           into that card, 2026-11-01)
+#   "how many metres of each size"       -> here, groupBy Size (version 3)
+#   "how many of each size"              -> GROUP_AND_COUNT - a count, no metres
 
 utterances:
   - how long are the ducts
@@ -232,3 +267,8 @@ utterances:
   # declared "draw a new duct" in the same change; it then went to that
   # write, a question answered by a change.
   - how long is this duct run
+  # ADDED 2026-12-28 (row 5b-3015): the one call that gives metres for each size. The
+  # first MOVED from GROUP_AND_COUNT, which has no lengths of its own to add up.
+  - how many metres of each size
+  - how many metres of pipe of each size
+  - square metres of duct for each size

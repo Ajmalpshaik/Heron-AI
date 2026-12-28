@@ -21,6 +21,20 @@ DRAFT again until it is proved again; it still runs in a chat, saying DRAFT
 ([D-249](docs/decisions/D-249.md)). What was found and not repaired is in rows 5b-2328 to 5b-2352, each with
 its issue.
 
+### Metres for each size, an accessory at each point, and a demolition taken back, 28 December 2026 (partly run on Revit 2024)
+
+Each tool named here is DRAFT and says so when it runs. What ran, and what is owed, is in [Group VV](docs/needs-checking/group-vv.md).
+
+- **Measure Run Quantities** answers *how many metres of pipe of each size* in one call: name the parameter to group by, or two, and
+  each group comes in metres or square metres with its pieces (row 5b-3015).
+- **Group And Count** says the unit of its totals. They came in feet with no word of it (row 5b-3016).
+- **Place Accessory On Run** takes a list of points: a damper at each wall a duct goes through, several on one duct, in one call. The
+  fire damper method works that way now (row 5b-3013).
+- **Set Element Phase** takes a demolition back, and says which phase comes first when two are the wrong way round. *Not demolished*
+  with a phase given is refused; it demolished the element in that phase (rows 5b-3010, 5b-3011).
+- **Dimension Rooms** says what it was handed when that is no room (row 5b-3012).
+- **Report MEP Pressure Drop** opens with the systems that have a pressure, the highest first, and says the rest in one line (row 5b-3014).
+
 ### The whole offset, a dry run that is refused, and line styles by the name you see, 28 December 2026 (partly run on Revit 2024)
 
 Each tool named here is DRAFT and says so when it runs. What was tested on Revit 2024, and the checks owed, are in
