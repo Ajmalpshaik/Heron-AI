@@ -278,7 +278,10 @@ def tags_on_each_other():
           "stack-tags: a call that moved nothing reads REFUSED")
     check(word("stack-tags", stacked="4", overlapping="4 item(s) [1, 2, 3, 4]") == "KEPT",
           "stack-tags: four stacked that touch reads KEPT")
-    version_is("stack-tags", 3)
+    check(in_order(text, "refused.Add(id); whyNot.Add(", 'saidWhy = "NOT moved: "', "if (stacked == 0 && problem.Length == 0) problem = saidWhy;"),
+          "stack-tags: each tag not moved says why, and none moved is a refusal (row 5b-2509)")
+    check("catch { refused.Add(tag.Id)" not in text, "stack-tags: and Revit's own words are not dropped")
+    version_is("stack-tags", 4)
 
 
 def the_title_block_stays():
