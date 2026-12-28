@@ -64,6 +64,29 @@ negative:
       no finding that the ceiling lies over both, and heights and coverage are
       the first room's, whichever room is asked last
 
+  # VERSION 5 (2026-12-28, row 5b-2361). NOT RUN in Revit - Group VA.
+  - given: >
+      (version 5) two rooms side by side, 5000 mm wide each, and one ceiling at
+      2700 mm over the first, drawn 10 mm past the wall into the second
+    expect: >
+      mainHeight 2700 for the first alone. The second in noCeiling, with a
+      finding that names it, says NO CEILING of its own and gives the ceiling's
+      id as one that only touches its edge. Version 4 gave it 2700 mm
+  - given: >
+      (version 5) the same two rooms, the second with its Upper Limit below
+      2700 mm
+    expect: >
+      the second in noCeiling and NOT in limitBelowCeiling - never told to raise
+      its limit to reach the first room's ceiling
+  - given: (version 5) the same two rooms, the ceiling drawn 100 mm past the wall
+    expect: >
+      both measured at 2700 mm as version 4 did, and a finding that the second
+      room's ceiling covers only 2% of it and may be the room beside's
+  - given: (version 5) a 1000 x 1000 mm canopy in the middle of a 50 x 40 m hall
+    expect: >
+      the canopy's height for the hall, as version 4 gave it - it covers under
+      0.5% of the hall and lies wholly over it, so it is not a neighbour's
+
   # VERSION 4 (2026-12-26, row 5b-2342). NOT RUN in Revit.
   - given: (version 4) an unplaced room among the rooms asked about
     expect: >

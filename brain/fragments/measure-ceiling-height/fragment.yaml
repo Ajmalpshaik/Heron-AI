@@ -9,9 +9,24 @@ semantic-identity: "how much clear height there is under the ceiling in each roo
 kind: action
 domain: revit.geometry
 capability: MEASURE_CEILING_HEIGHT
-version: 4
+version: 5
 source: OFFICIAL
 risk: READ
+
+# VERSION 5 (2026-12-28) - A ROOM IS NOT GIVEN THE CEILING OF THE ROOM BESIDE IT.
+# FRAGMENT-ISSUES row 5b-2361, issue #2251. A ceiling is often drawn a little past
+# the wall, and any overlap in plan, however small, made it the next room's ceiling
+# too: a room with none of its own was given its neighbour's height. Now a ceiling
+# that covers less than 0.5% of the room, and has less than half of itself over it,
+# only TOUCHES it: it is not the room's, is not counted in `ceilingsOver`, and does
+# not make the room one that stops short of its ceiling. The room is in `noCeiling`
+# and `findings` names the ceiling. A small canopy wholly inside a very large hall
+# is still that hall's. AND A DOUBTFUL ONE IS SAID, NOT DECIDED: a main ceiling that
+# covers less than 10% of the room and lies mostly outside it is measured as before,
+# with a sentence that it may be the room beside's. Linked ceilings the same. The
+# two limits are this card's own choice, not Revit's. WHAT IT CANNOT SEE: the room's
+# extent is an upright box, so for an L-shaped or turned room a ceiling that stands
+# in the empty corner of that box still counts.
 
 # VERSION 4 (2026-12-26) - ONE CEILING OVER SEVERAL ROOMS, AND WHAT WAS NOT READ.
 # FRAGMENT-ISSUES row 5b-2342, issue #2122: `heights` and `coverage` hold one
@@ -184,7 +199,9 @@ contract:
       # floor, how many ceilings lie over it above that and the lowest one's
       # height. VERSION 4 adds, in millimetres, each room's own clear height and
       # coverage under a ceiling that lies over several of the rooms, and the
-      # ceilings and rooms not measured. Empty when none of these is so.
+      # ceilings and rooms not measured. VERSION 5 (row 5b-2361) adds a room with
+      # no ceiling of its own beside one, and a main ceiling that may be the room
+      # beside's. Empty when none of these is so.
       type: IList<string>
     - name: ceilingsNotRead
       # VERSION 4. This model's ceilings Revit gives no extent, no level or no
@@ -215,9 +232,10 @@ contract:
 proof-held: >
   the proof below is version 3's and is kept as the record. Version 4 gives each
   room's own height under a ceiling that several share and says what it could not
-  measure, so its C# moved. It is DRAFT until version 3's cases, and the
-  shared ceiling, are run in Revit on version 4 - FRAGMENT-ISSUES row 5b-2342,
-  issue #2122 (D-30).
+  measure, and version 5 no longer gives a room the ceiling of the room beside it,
+  so its C# moved twice. It is DRAFT until version 3's cases, the shared ceiling
+  and the two rooms side by side are run in Revit on version 5 - FRAGMENT-ISSUES
+  rows 5b-2342 and 5b-2361, NEEDS-CHECKING Groups UC and VA (D-30).
 
 proof:
   date: '2026-11-13'
