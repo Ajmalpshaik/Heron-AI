@@ -177,6 +177,18 @@ if (refusal == null)
             }
             else if (how == "split")
             {
+                // VERSION 6 (2026-12-28, row 5b-3157): LOOKED AT FIRST. Revit refuses to split
+                // a toposolid that holds a subdivision ("the sub-divide can not be
+                // completed"), and says so only at the end, when the whole call is taken back.
+                var held = topo.GetSubDivisionIds();
+                if (held.Count > 0)
+                {
+                    lines.Add("toposolid " + topo.Id + ": left as it was - it holds " + held.Count + " subdivision(s), "
+                        + string.Join(", ", held.Take(10).Select(i => i.ToString())) + (held.Count > 10 ? " and " + (held.Count - 10) + " more" : "")
+                        + ", and Revit does not split a toposolid that holds one. Split first and subdivide after: delete "
+                        + "the subdivision(s), split, then make them again on the piece they belong to.");
+                    continue;
+                }
                 var z = sketchHeight(topo);
                 var curveLoops = new List<CurveLoop>();
                 foreach (var loop in loops)

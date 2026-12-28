@@ -86,5 +86,12 @@ negative:
     expect: >
       NOTHING CHANGED, "nothing to simplify", and nothing counted as changed by Revit
 
+  - given: >
+      VERSION 6 (row 5b-3157, NOT RUN) - a toposolid with a subdivision on it, mode split,
+      value one closed loop inside it
+    expect: >
+      REFUSED before anything is made, naming the subdivision's id and "Split first and
+      subdivide after"; with a second toposolid that holds none, that one is split
+
 second_route:
   - Revit's Excavate and Simplify Surface on the same toposolid, read in a section
