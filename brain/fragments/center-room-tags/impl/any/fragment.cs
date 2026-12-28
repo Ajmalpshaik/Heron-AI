@@ -1,6 +1,6 @@
 // NOT STANDALONE. Assumes `doc` and `elements` are in scope, and leaves
-// `centred`, `landedAt`, `interiorPointUsed`, `orphanTags`, `notRoomTags` and
-// `refused` behind.
+// `centred`, `landedAt`, `interiorPointUsed`, `orphanTags`, `notRoomTags`,
+// `refused` and `findings` behind.
 //
 // ASSUMES AN OPEN TRANSACTION (Golden Rule 16). One plan of tags, one undo.
 //
@@ -45,6 +45,14 @@ var interiorPointUsed = new List<ElementId>();
 var orphanTags = new List<ElementId>();
 var notRoomTags = new List<ElementId>();
 var refused = new List<ElementId>();
+
+// VERSION 3 (2026-12-28, rows 5b-2459 and 5b-2509): WHY each refused tag was
+// refused, in `findings`; and a tag counts where it is read back standing at the
+// middle, after a regeneration - version 2 counted one it could read at all.
+var findings = new List<string>();
+var why = new List<string>();
+var toSend = new List<Tuple<RoomTag, XYZ, bool>>();     // where its head is to go, and was that point sampled
+Action<ElementId, string> refuse = (id, said) => { refused.Add(id); why.Add("id " + id + " - " + said); };
 
 var boundaryOptions = new SpatialElementBoundaryOptions();
 
@@ -95,11 +103,11 @@ foreach (var element in elements)
         {
             RevitLinkInstance link = null;
             try { link = doc.GetElement(taggedId.LinkInstanceId) as RevitLinkInstance; } catch { }
-            if (link == null) { refused.Add(tag.Id); continue; }
+            if (link == null) { refuse(tag.Id, "its room is in a link that is no longer in this model"); continue; }
 
             Document linkedDocument = null;
             try { linkedDocument = link.GetLinkDocument(); } catch { }
-            if (linkedDocument == null) { refused.Add(tag.Id); continue; }
+            if (linkedDocument == null) { refuse(tag.Id, "its room is in link '" + link.Name + "', which is not loaded"); continue; }
 
             try { room = linkedDocument.GetElement(taggedId.LinkedElementId) as Room; } catch { }
             try { toHost = link.GetTotalTransform(); } catch { toHost = Transform.Identity; }
@@ -186,7 +194,7 @@ foreach (var element in elements)
                 catch { }
             }
 
-            if (best == null) { refused.Add(tag.Id); continue; }
+            if (best == null) { refuse(tag.Id, "no point inside its room could be found, and the middle falls outside it"); continue; }
             target = best;
             sampled = true;
         }
@@ -214,10 +222,11 @@ foreach (var element in elements)
         catch { }
     }
 
-    if (target == null) { refused.Add(tag.Id); continue; }
+    if (target == null) { refuse(tag.Id, "its room gives no boundary, no box and no point to find a middle from"); continue; }
 
     XYZ inHostCoordinates;
-    try { inHostCoordinates = toHost.OfPoint(target); } catch { refused.Add(tag.Id); continue; }
+    try { inHostCoordinates = toHost.OfPoint(target); }
+    catch { refuse(tag.Id, "the middle of its linked room could not be brought into this model"); continue; }
 
     // The tag keeps its own height. A room tag is annotation in a plan, and
     // its Z belongs to the view it is drawn in, not to the room.
@@ -225,16 +234,55 @@ foreach (var element in elements)
     try { head = tag.TagHeadPosition; } catch { }
     double z = head != null ? head.Z : inHostCoordinates.Z;
 
-    try { tag.TagHeadPosition = new XYZ(inHostCoordinates.X, inHostCoordinates.Y, z); }
-    catch { refused.Add(tag.Id); continue; }
-
-    // Where it actually IS, read back, never where it was sent.
-    XYZ now = null;
-    try { now = tag.TagHeadPosition; } catch { }
-
-    if (now == null) { refused.Add(tag.Id); continue; }
-
-    landedAt[tag.Id] = now;
-    centred++;
-    if (sampled) interiorPointUsed.Add(tag.Id);
+    // A pinned tag is not tried: Revit takes the move and refuses it at the end,
+    // with every other tag's move.
+    if (tag.Pinned) { refuse(tag.Id, "it is pinned - unpin it first"); continue; }
+    toSend.Add(Tuple.Create(tag, new XYZ(inHostCoordinates.X, inHostCoordinates.Y, z), sampled));
 }
+
+if (toSend.Count > 0)
+{
+    using (var attempt = new SubTransaction(doc))
+    {
+        attempt.Start();
+        var sent = new List<Tuple<RoomTag, XYZ, bool>>();
+        foreach (var one in toSend)
+        {
+            try { one.Item1.TagHeadPosition = one.Item2; sent.Add(one); }
+            catch (Exception failure)
+            {
+                refuse(one.Item1.Id, "Revit would not move it: " + (failure.Message ?? "").Split('\n')[0].Trim().TrimEnd('.'));
+            }
+        }
+        doc.Regenerate();
+
+        // Where it actually IS, read back, never where it was sent - and held
+        // against where it was sent, on the paper of its own view.
+        foreach (var one in sent)
+        {
+            var tag = one.Item1;
+            XYZ now = null;
+            try { now = tag.TagHeadPosition; } catch { }
+            if (now == null) { refuse(tag.Id, "where it stands could not be read back"); continue; }
+
+            var its = doc.GetElement(tag.OwnerViewId) as View;
+            var gap = now - one.Item2;
+            var miss = 304.8 * (its == null ? gap.GetLength()
+                : Math.Sqrt(Math.Pow(gap.DotProduct(its.RightDirection), 2) + Math.Pow(gap.DotProduct(its.UpDirection), 2)));
+            if (miss > 1.0)
+            {
+                refuse(tag.Id, "Revit took the move and it stands " + Math.Round(miss).ToString("0") + " mm from the middle of its room");
+                continue;
+            }
+            landedAt[tag.Id] = now;
+            centred++;
+            if (one.Item3) interiorPointUsed.Add(tag.Id);
+        }
+        if (centred > 0) attempt.Commit();
+        else attempt.RollBack();
+    }
+}
+
+if (why.Count > 0)
+    findings.Add(refused.Count + " tag(s) NOT centred: " + string.Join("; ", why.Take(10))
+        + (why.Count > 10 ? "; and " + (why.Count - 10) + " more" : ""));

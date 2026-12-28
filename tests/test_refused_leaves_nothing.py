@@ -7,8 +7,9 @@
 # See docs/29-metadata-standard.md
 
 """
-Two cards that said no the wrong way: one left its half-made component in the
-model, one threw where it should have refused. Held in their C#, read as text.
+Four cards that said no the wrong way: one left its half-made component in the
+model, one threw where it should have refused, and two settings cards wrote the
+old value back where they should have rolled back. Held in their C#, read as text.
 
     python tests/test_refused_leaves_nothing.py
 
@@ -17,7 +18,10 @@ WHY THIS EXISTS
 Row 5b-2341: PLACE_ADAPTIVE_COMPONENTS made an instance, then set its points;
 a point Revit would not take left the instance in the model, uncounted. And
 SELECT_BY_PARAMETER_VALUE threw on a matchMode it does not know, which Heron
-counts as a tool that crashed.
+counts as a tool that crashed. Row 5b-2530: SET_ENERGY_SETTINGS and
+SET_MECHANICAL_SETTINGS, refused on the second setting, wrote the first one's old
+value over it - a second change to Revit - and the reply read KEPT above
+"NOTHING WAS CHANGED".
 
 IT READS THE ORDER OF WORDS IN THE C#, AND NOTHING MORE. No Revit runs here, so
 no check here says that a component is really taken back or that a refusal is
@@ -94,6 +98,15 @@ modes = ("contains", "equals", "exact", "is", "begins", "ends", "notcontains", "
          "gt", "gte", "lt", "lte", "between", "eq", "ne")
 check(said is not None and all(re.search(r"\b%s\b" % m, said.group(0)) for m in modes),
       "an unknown mode is told every mode there is")
+
+print("\nA settings card rolls a refused call back whole (row 5b-2530)")
+for name, write in (("set-energy-settings", "p.Item4(p.Item2)"), ("set-mechanical-settings", "p.Item5(p.Item3)"),
+                    ("set-structural-settings", "p.Item4(ss)"), ("set-reinforcement-settings", "p.Item4(rs)")):
+    cs = code(name)
+    check(in_order(cs, "new SubTransaction(doc)", "attempt.Start();", "foreach (var p in plans)", write,
+                   "if (refused != null || written.Count == 0) attempt.RollBack();", "else attempt.Commit();"),
+          "%s writes inside a step of its own, and rolls it back when Revit refuses one" % name)
+    check("Enumerable.Reverse(written)" not in cs, "    and never writes an old value back over a new one")
 
 print()
 if failures:

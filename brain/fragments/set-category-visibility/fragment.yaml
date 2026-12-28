@@ -13,7 +13,10 @@ capability: SET_CATEGORY_VISIBILITY
 # Revit took the switch for and did not hold is in `refused`, by name. Version 1
 # counted it as already that way. The proof below is version 1's; the C# moved,
 # so DRAFT until run.
-version: 2
+# VERSION 3 (2026-12-28, row 5b-2509): a refused category says why - Revit's own
+# words, and the view template the view follows, by name. Seen in Revit 2024 the
+# day before: "Duct Tags" refused, and nothing about the template that held it.
+version: 3
 source: OFFICIAL
 risk: MODIFY
 # A settings change: after it runs from the chat, the Companion page offers its values
@@ -82,10 +85,10 @@ contract:
 
 proof-held: >
   the proof below is version 1's and is kept as the record. Version 2 compares
-  the read-back with what was asked, so its C# moved. It is DRAFT until a
-  category switched off, the same one switched off again, and a view whose
-  template holds the setting are each run in Revit - FRAGMENT-ISSUES row
-  5b-2338, issue #2121 (D-30).
+  the read-back with what was asked and version 3 names the view template, so its
+  C# moved. It is DRAFT until a category switched off, the same one switched off
+  again, and a view whose template holds the setting are each run in Revit -
+  FRAGMENT-ISSUES rows 5b-2338 and 5b-2509, issues #2121 and #2424 (D-30).
 
 proof:
   date: '2026-09-13'

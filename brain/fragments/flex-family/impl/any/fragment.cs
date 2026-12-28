@@ -1,6 +1,11 @@
 // NOT STANDALONE. Assumes `doc` and `trials` are in scope; leaves `allHeld`,
 // `trialResults`, `restored`, `notAFamily`, `refused` and `findings` behind.
 //
+// VERSION 10 (2026-12-28, row 5b-2533). A FAMILY WITH NOTHING LABELLED HAS A LAST
+// LINE OF ITS OWN. With no labelled dimension and no tied connector `allHeld` stays
+// false, and the last line sent the modeller to "the trials marked NOT HELD" when
+// none was marked. Now it says that no size could be compared.
+//
 // VERSION 9 (2026-12-27, row 5b-2462). A SOLID THAT IS GONE AT A SIZE IS SAID,
 // FIRST. An extrusion whose start and end were one height had no body in that
 // trial; Revit gives it no box, so it was not counted, "54 solid(s)" stood where
@@ -1093,6 +1098,11 @@ if (refused == null)
           + (hasNested ? "solids and nested families" : "solids") + " moved with their planes. Compare the sizes "
           + "above with the sizes tried - that "
           + "comparison is the modeller's, and a square trial alone hides a width and depth swapped."
+        // VERSION 10 (row 5b-2533): no trial is marked, and nothing could be compared.
+        : every
+        ? "NO SIZE COULD BE COMPARED - this family has no labelled dimension and no tied connector to read. In every trial the "
+          + (hasNested ? "solids or nested families" : "solids") + " did move, and the family is back as it was. Compare the "
+          + "sizes above with the values tried - that comparison is the modeller's."
         : "NOT EVERYTHING HELD - see the trials marked NOT HELD. The family is back as it was.");
 }
 

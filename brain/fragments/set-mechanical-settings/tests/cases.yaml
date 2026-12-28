@@ -48,6 +48,14 @@ negative:
       Pipe Settings, Revit holds them on each system type - with "duct
       rise/drop annotation size" named; nothing changed
 
+  - given: >
+      VERSION 2: settings "air density=1.3; duct fitting annotation size=99999999" -
+      the first Revit takes, the second it refuses. KEPT, not rolled back
+    expect: >
+      the outcome line reads REFUSED, never KEPT; changed 0; refused gives Revit's
+      own reason and "the 1 setting(s) already written were put back"; the air
+      density reads what it read before
+
   - given: settings "air density=0"
     expect: refused - not a density above 0 - nothing changed
 
