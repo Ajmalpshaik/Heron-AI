@@ -8,6 +8,8 @@
 
 ## Group VX - a zone that needs a space, a storey that is not a slab, tags already in the middle, and a filter for a name to come, repaired on 2026-12-28 - PARTLY RUN ON REVIT 2024 (2026-12-28)
 
+**Tracked as GitHub issue [#2704](https://github.com/Ajmalpshaik/Heron-AI/issues/2704) since 2026-12-28** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+
 **Why:** everyday jobs on Revit 2024 showed an empty zone kept after every wall given to it was refused ([row 5b-3055](../fragment-issues/row-5b-3055.md)), a device
 above the ceiling told as in no room because a level stood 19 mm above the room's own ([row 5b-3056](../fragment-issues/row-5b-3056.md)), four tags told as centred that had not
 moved ([row 5b-3053](../fragment-issues/row-5b-3053.md), and [row 5b-2410](../fragment-issues/row-5b-2410.md) for tags refused with no reason), a filter for a name to come refused
@@ -16,7 +18,8 @@ over in a room they run through ([row 5b-3085](../fragment-issues/row-5b-3085.md
 group named ([row 5b-3054](../fragment-issues/row-5b-3054.md)), and a list of words was printed ([row 5b-3072](../fragment-issues/row-5b-3072.md)). All repaired by a session with no Revit.
 
 **What was checked without Revit:** the C# compiles for Revit 2020 to 2027. `tests/test_tags_zones_and_templates_run.py`,
-`tests/test_a_no_reads_as_a_no_run.py` and `tests/test_view_filter_values.py` run the cards' own C# against a stand-in, and fail on the
+`tests/test_a_no_reads_as_a_no_run.py`, `tests/test_view_filter_values.py`, `tests/test_through_pair.py`, `tests/test_offset_is_whole.py` and
+`tests/test_metres_per_size_run.py` run the cards' own C# against a stand-in, and fail on the
 cards before. The Revit 2027 half of the zone tool is compiled only. **Nothing here is a proof.**
 
 **Where:** a scratch project, nothing saved. Every change through `revit_change` with one Undo after it. *REFUSED*, *NOTHING CHANGED*, *KEPT*
