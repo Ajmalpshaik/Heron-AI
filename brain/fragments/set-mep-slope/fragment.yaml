@@ -18,9 +18,13 @@ risk: MODIFY
 # end without a word, the end on the main went up, and the arm fell back from it.
 # On a level run "low", "high" or empty now holds the end that is joined, or that
 # stands on the side of another run, and says so; both alike is refused with the
-# two points. Every line names the end that stayed, its point, and from where to
-# where it falls. A run held at its end is written start to end, as it was drawn;
-# version 3 turned it round. Not tested in Revit.
+# two points. Joined at one end and standing on a run at the other, the end on the
+# run is held - an arm on its drain, whose riser moves with it - and with
+# fallAwayFromAnchor true, which may be a vent, it is refused with the two points.
+# Every line names the end that stayed, its point, and from where to where it falls.
+# A run held at its end is written start to end, as it was drawn; version 3 turned
+# it round. Tried in part on Revit 2024 on 2026-12-28; the arm that is joined to its
+# riser and stands on its drain was not.
 
 # VERSION 3 (2026-12-28, row 5b-2955) - THE FALL AS A DRAWING WRITES IT. "1%",
 # "1:100", "1 in 100" or "100" in the new optional `slope`; `slopeRatio` takes

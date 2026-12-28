@@ -234,7 +234,24 @@ foreach (var element in elements)
         var aJoined = endIsConnected(element, a);
         var bJoined = endIsConnected(element, b);
         var holdA = aJoined;
-        if (aJoined != bJoined) heldWhy = "it is the end that is joined";
+        // An arm joined to its riser and only STANDING on its drain: the drain is the low
+        // side, and holding the riser made the arm fall away from it. Asked to fall AWAY
+        // from the held end it may be a vent, so which end is held is asked.
+        var drainOn = aJoined == bJoined ? null : standsOn(element, aJoined ? b : a);
+        if (drainOn != null && fallAwayFromAnchor)
+        {
+            refused.Add(string.Format("{0}: it is level, so neither end is {1}, and its {2} is joined while its {3} stands on run {4}. "
+                + "Say anchorEnd=start to hold {5} or anchorEnd=end to hold {6}; it falls away from the one held. It was not sloped",
+                element.Id, anchor == "low" ? "the lower" : "the higher", aJoined ? "start" : "end", aJoined ? "end" : "start",
+                drainOn, at(a), at(b)));
+            continue;
+        }
+        if (drainOn != null)
+        {
+            holdA = bJoined;
+            heldWhy = "it stands on run " + drainOn + ", which is the low side; the end that is joined is the one that moved";
+        }
+        else if (aJoined != bJoined) heldWhy = "it is the end that is joined";
         else if (!aJoined)
         {
             var aOn = standsOn(element, a);

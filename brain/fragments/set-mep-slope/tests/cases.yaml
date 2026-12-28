@@ -7,6 +7,12 @@ positive:
       sloped 1; the end on the drain stayed, `findings` naming it, its point and the run
       it stands on, and the fall going to the drain. Version 3 held the riser's end
 
+  - given: >
+      the same arm, joined to its riser by an elbow and only standing on the drain
+    expect: >
+      the same: the end on the drain stayed, the riser and its elbow moved with the
+      other end and are still joined, and the line says something was connected there
+
   # VERSION 3, added 2026-12-28 (row 5b-2955). NOT RUN.
   - given: >
       one free-ended drain 6 m long and slope "1%"; again with "1:100", with
@@ -51,6 +57,11 @@ negative:
     expect: >
       sloped 0, the pipe as it was, and `refused` saying neither end is the lower, with
       the points of start and end
+
+  - given: >
+      a level arm joined to its riser and standing on a drain, anchorEnd "low",
+      fallAwayFromAnchor true
+    expect: sloped 0 and refused, naming which end is joined and which stands on the run
 
   - given: >
       a free-ended drain, slopeRatio 100, anchorEnd "downstream"

@@ -133,9 +133,9 @@ namespace HeronArms
             var arm = doc.Run(new ElementId(200L), Mm(2000, 1500, 0), Mm(2000, 0, how == "falling" ? -30 : 0), new ElementId(1L));
             if (how != "free")
             {
-                doc.Run(new ElementId(100L), Mm(0, 0, 0), Mm(9000, 0, 0), new ElementId(1L));
+                if (how != "joined, no main") doc.Run(new ElementId(100L), Mm(0, 0, 0), Mm(9000, 0, 0), new ElementId(1L));
                 var riser = doc.Run(new ElementId(300L), Mm(2000, 1500, 1000), Mm(2000, 1500, 0), new ElementId(1L));
-                if (how == "joined") arm.ConnectorManager.All[0].ConnectTo(riser.ConnectorManager.All[1]);
+                if (how.StartsWith("joined")) arm.ConnectorManager.All[0].ConnectTo(riser.ConnectorManager.All[1]);
             }
             var said = Fall(doc, new List<Element> { arm }, 100, "", anchor, away, 500);
             said["ends"] = Ends(arm);
@@ -184,7 +184,12 @@ CASES = [
      ["Its end stayed, at (2000, 0, 0) mm, because the run was level and it stands on run 100", "falls from (2000, 1500, 15) mm to (2000, 0, 0) mm"], []),
     ("a level arm, high: the same end", ["arm", "level", "high", False], "15>0", RUN.KEPT, ["it stands on run 100"], []),
     ("a level arm, no end named: the same end, and said", ["arm", "level", "", False], "15>0", RUN.KEPT, ["No end to hold was named", "it stands on run 100"], []),
-    ("a level arm joined to its riser: that end stays", ["arm", "joined", "low", True], "0>-15", RUN.KEPT, ["Its start stayed", "it is the end that is joined"], []),
+    ("a level arm joined to its riser and standing on the drain: it falls to the drain", ["arm", "joined", "low", False], "15>0", RUN.KEPT,
+     ["Its end stayed, at (2000, 0, 0) mm", "it stands on run 100, which is the low side", "SOMETHING WAS CONNECTED"], []),
+    ("the same asked to fall away from the held end: refused with both points", ["arm", "joined", "low", True], "0>0", RUN.REFUSED,
+     ["its start is joined while its end stands on run 100", "anchorEnd=start to hold (2000, 1500, 0) mm"], []),
+    ("joined to its riser and standing on nothing: the joined end stays", ["arm", "joined, no main", "low", True], "0>-15", RUN.KEPT,
+     ["Its start stayed", "it is the end that is joined"], []),
     ("a level run beside nothing: refused with both points", ["arm", "free", "low", False], "0>0", RUN.REFUSED,
      ["neither end is the lower", "anchorEnd=start to hold (2000, 1500, 0) mm"], []),
     ("end named: held as asked, and said", ["arm", "free", "end", False], "15>0", RUN.KEPT, ["Its end stayed, at (2000, 0, 0) mm;"], ["because"]),
