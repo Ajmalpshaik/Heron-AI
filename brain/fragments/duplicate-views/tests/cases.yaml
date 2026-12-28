@@ -135,8 +135,10 @@ negative:
       duplicated. A template is copied only when it is asked for by name, and a
       template copied here by accident is a second template nobody asked for
 
-  - given: an empty element list
-    expect: all outputs empty or zero, reported as nothing to do
+  - given: VERSION 7 (row 5b-3094). An empty element list, and no templateName
+    expect: >
+      REFUSED - "No view was handed in, so none was duplicated ..." naming FIND_VIEWS
+      and templateName. Version 6 read NOTHING CHANGED, as if the copy was there
 
 second_route:
   - count the views in the Project Browser before and after - the rise must equal duplicated
