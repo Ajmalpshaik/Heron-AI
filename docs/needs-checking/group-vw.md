@@ -71,6 +71,6 @@ By the parent session through Heron, in a scratch project, at 8e47b09f9. Nothing
 | VW14 | **PASS** |
 | VW15 | **PASS** |
 | VW16 | **PASS** |
-| VW17 | **PASS** as a dry run: from 3, four rooms numbered |
+| VW17 | **PASS** as a dry run, as it was reported: from 3, four rooms numbered. Why four and not five was not written down |
 | VW18 | **PASS** |
 | VW19 to VW21 | NOT RUN |
