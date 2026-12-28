@@ -2207,6 +2207,10 @@ Step 6 is finished, and not before. At that point:
 
 **Its own file:** [`needs-checking/group-vr.md`](needs-checking/group-vr.md)
 
+## Group VW - one name in Properties is one parameter, and a number that is taken is said in words, repaired on 2026-12-28 - PARTLY RUN ON REVIT 2024 (2026-12-28)
+
+**Its own file:** [`needs-checking/group-vw.md`](needs-checking/group-vw.md)
+
 ## Group VK - a floor's outline that keeps its dimensions, hidden rooms, and answers that say why once, repaired on 2026-12-28 - PARTLY RUN ON REVIT 2024 (2026-12-28)
 
 **Its own file:** [`needs-checking/group-vk.md`](needs-checking/group-vk.md)

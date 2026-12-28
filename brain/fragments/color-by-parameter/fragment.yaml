@@ -16,7 +16,7 @@ capability: COLOR_BY_PARAMETER
 # VERSION 4 (2026-12-28, row 5b-3030) - ONE NAME IN PROPERTIES IS ONE PARAMETER. By
 # Middle Elevation no duct was coloured: Revit gives that one parameter back
 # twice. A name Properties really shows twice is still left out, and the reason
-# says how one alone is named. NOT RUN.
+# says how one alone is named. Run on Revit 2024 the same day (Group VW).
 version: 4
 source: OFFICIAL
 risk: MODIFY

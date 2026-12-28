@@ -42,7 +42,8 @@ capability: FIND_CLASHES
 # VERSION 6 (2026-12-28, row 5b-3030) - ONE NAME IN PROPERTIES IS ONE PARAMETER.
 # compareParameter Middle Elevation was not read on any duct: Revit gives that one
 # parameter back twice. A name Properties really shows twice is still not read, and
-# the line says how one alone is named. NOT RUN.
+# the line says how one alone is named. Middle Elevation was read on Revit 2024 the
+# same day (Group VW).
 version: 6
 source: OFFICIAL
 risk: READ

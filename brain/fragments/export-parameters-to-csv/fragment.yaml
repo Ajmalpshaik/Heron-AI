@@ -13,7 +13,7 @@ capability: EXPORT_PARAMETERS_TO_CSV
 # Middle Elevation column came out empty on every duct, because Revit gives that
 # one parameter back twice. A name Properties really shows twice still leaves the
 # cell EMPTY; `findings` gives what each holds and the column name that reaches
-# one alone. NOT RUN.
+# one alone. Run on Revit 2024 the same day (Group VW).
 version: 5
 source: OFFICIAL
 risk: PUBLISH

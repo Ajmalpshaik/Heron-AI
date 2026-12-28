@@ -21,6 +21,20 @@ DRAFT again until it is proved again; it still runs in a chat, saying DRAFT
 ([D-249](docs/decisions/D-249.md)). What was found and not repaired is in rows 5b-2328 to 5b-2352, each with
 its issue.
 
+### One name in Properties is one parameter, and a number that is taken is said, 28 December 2026 (partly run on Revit 2024)
+
+What ran on Revit 2024, and what is owed, is in [Group VW](docs/needs-checking/group-vw.md). Each tool named here is DRAFT and says so when it runs.
+
+- **A name that Properties shows once is one parameter now.** A duct's Middle Elevation, an air terminal's Flow, a column's Base Offset and a
+  sheet's Sheet Number were refused as two parameters of one name, because Revit hands them out twice. Mended in fifteen tools (row 5b-3030):
+  **Read Element Parameters**, **Read Element Table**, **Export Parameters To CSV**, **Copy Parameter Value**, **Select By Parameter Value**,
+  **Color By Parameter**, **Edit Text Values**, **Assign Location Data**, **Compare Elements**, **Compare Models**, **Find Duplicate Values**,
+  **Show Analysis Heatmap**, **Find Clashes**, **Check Model Standards** and **Renumber Sequential**.
+- **A name that Properties really shows twice is still never chosen from.** The answer says how each one is named, and a tool that reads gives
+  what both hold.
+- **Renumber Sequential** refuses in words when a number is taken: the number, the room or sheet that has it, and the first start that is free.
+  The numbers taken are read from the model when none are given (row 5b-3031).
+
 ### A door in the middle of a wall, open ends that are named, and a level for each piece, 28 December 2026 (partly run on Revit 2024)
 
 The checks owed are [Group VR](docs/needs-checking/group-vr.md). Each tool named here is DRAFT and says so when it runs.

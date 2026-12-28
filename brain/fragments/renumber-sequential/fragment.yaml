@@ -38,7 +38,8 @@ capability: RENUMBER_SEQUENTIAL
 # with the number alone: `refused` is a sentence now - which number is taken, by
 # which element, and the first start from which the whole run is free. The ids it
 # held are `notNumbered`. `existingValues` may be left out: the numbers taken are
-# then read from the same category in the model. NOT RUN.
+# then read from the same category in the model. Run on Revit 2024 the same day
+# (Group VW).
 version: 7
 source: OFFICIAL
 risk: MODIFY

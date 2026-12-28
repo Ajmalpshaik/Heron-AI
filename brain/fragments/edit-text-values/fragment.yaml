@@ -67,7 +67,8 @@ capability: EDIT_TEXT_VALUES
 # A sheet's Sheet Number could not be edited: Revit gives a second one that
 # Properties does not show. A name Properties really shows twice is still left
 # out; the new `findings` says how one alone is named, and where nothing else was
-# edited `refused` says it too. NOT RUN.
+# edited `refused` says it too. Run by Sheet Number on Revit
+# 2024 the same day; a name really shown twice was not tried there (Group VW).
 version: 14
 source: OFFICIAL
 risk: MODIFY

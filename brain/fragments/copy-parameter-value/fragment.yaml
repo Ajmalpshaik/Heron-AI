@@ -12,7 +12,8 @@ capability: COPY_PARAMETER_VALUE
 # VERSION 4 (2026-12-28, row 5b-3030) - ONE NAME IN PROPERTIES IS ONE PARAMETER. A
 # duct's Middle Elevation could not be copied: Revit gives that one parameter back
 # twice. A name Properties really shows twice is still left out, and the finding
-# says how one alone is named, which is taken here too. NOT RUN.
+# says how one alone is named, which is taken here too. Run
+# on Revit 2024 the same day (Group VW).
 version: 4
 source: OFFICIAL
 risk: MODIFY

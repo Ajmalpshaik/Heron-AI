@@ -21,7 +21,8 @@ capability: READ_ELEMENT_TABLE
 # version 2 called it two parameters and it could not be edited. A name Properties
 # really shows twice is still not editable: its cell gives what each holds, and
 # `findings` how one alone is named as a column. The proof below is version 2's,
-# kept as the record; it no longer matches the C#. NOT RUN.
+# kept as the record; it no longer matches the C#. Run once on Revit 2024 the same
+# day (Group VW), which is no proof.
 version: 3
 source: OFFICIAL
 risk: READ

@@ -42,7 +42,7 @@ capability: SELECT_BY_PARAMETER_VALUE
 # Version 7 (2026-12-28, row 5b-3030) changed impl/: ONE NAME IN PROPERTIES IS ONE
 # PARAMETER. By Middle Elevation no duct was matched or missed: Revit gives that
 # one parameter back twice, and every duct was in `ambiguous`. A name Properties
-# really shows twice still is. NOT RUN.
+# really shows twice still is. Run on Revit 2024 the same day (Group VW).
 version: 7
 source: OFFICIAL
 risk: READ

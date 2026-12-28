@@ -68,7 +68,8 @@ capability: READ_ELEMENT_PARAMETERS
 # Elevation was read: Revit gives that one parameter back twice. What Properties
 # shows once is read now. A name it really shows twice is still in `ambiguous`
 # and never in `values`, and `findings` gives what each holds, whose it is and how
-# one alone is named: `Name {BUILT_IN_NAME}` or `Name {GUID}`. NOT RUN.
+# one alone is named: `Name {BUILT_IN_NAME}` or `Name {GUID}`. Run on
+# Revit 2024 the same day (Group VW).
 version: 10
 source: OFFICIAL
 risk: READ

@@ -12,7 +12,7 @@ capability: COMPARE_ELEMENTS
 # VERSION 5 (2026-12-28, row 5b-3030) - ONE NAME IN PROPERTIES IS ONE PARAMETER. A
 # duct's Middle Elevation was never compared: Revit gives that one parameter back
 # twice. A name Properties really shows twice is still not compared, except the
-# built-in twins of version 3. NOT RUN.
+# built-in twins of version 3. Run on Revit 2024 the same day (Group VW).
 version: 5
 source: OFFICIAL
 risk: READ

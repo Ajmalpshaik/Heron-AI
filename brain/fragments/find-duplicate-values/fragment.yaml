@@ -13,7 +13,8 @@ capability: FIND_DUPLICATE_VALUES
 # PARAMETER. No sheet's Sheet Number was read: Revit gives a second one that
 # Properties does not show. A name Properties really shows twice is still not
 # compared, and the finding says how one alone is named. The proof below is
-# version 2's, kept as the record. NOT RUN.
+# version 2's, kept as the record. Run once on Revit 2024 the same day (Group VW),
+# which is no proof.
 version: 3
 source: OFFICIAL
 risk: READ
