@@ -223,7 +223,7 @@ purpose: |
        Level` there is refused), and the placed column's top drives `Upper
        Ref. Level`: see Stage 3 D.
   5. Save the family to the requested location if it has no saved file.
-     -> SAVE_DOCUMENT (PROVEN, Publish) with saveAsPath the full .rfa path
+     -> SAVE_DOCUMENT (DRAFT, Publish) with saveAsPath the full .rfa path
         the modeller types - never a path Heron makes up; or the modeller's
         Ctrl+S.
      * Whether it has a file: REPORT_OPEN_DOCUMENTS (DRAFT) names a family
@@ -1273,7 +1273,7 @@ purpose: |
      -> FIND_LIBRARY_FAMILIES (DRAFT), in the library folders the modeller
         names.
   3. Create or load the required nested family.
-     -> LOAD_FAMILY (PROVEN) for one that has a file.
+     -> LOAD_FAMILY (DRAFT) for one that has a file.
      * A NESTED PART THAT IS NOT A FAMILY YET - the tyre of a car, the motor
        of a fan - is made in its own window and brought back, one call at a
        time:
@@ -1301,14 +1301,14 @@ purpose: |
        e. ACTIVATE_DOCUMENT (DRAFT) with the host's file - the host in front
           again. It is aimed at no model (row 5b-2281): the file named is
           what it brings forward, whatever this chat is pinned to.
-       f. SAVE_DOCUMENT (PROVEN, Publish) aimed at the host, documentPath the
+       f. SAVE_DOCUMENT (DRAFT, Publish) aimed at the host, documentPath the
           part's file, closeWindow=true - saved, its window closed. LOAD_FAMILY
           refuses a part still open with unsaved work: a load reads the file.
           Refused, or the add-in is older than version 3, the modeller saves
           the part with Ctrl+S in its window and closes it. Either save is
           checked as Stage 13's SAVE RULE says. b needs the Admin switch and f
           the Publish switch, each with Changes.
-       g. LOAD_FAMILY (PROVEN) into the host, PLACE_FAMILY_INSTANCES at each
+       g. LOAD_FAMILY (DRAFT) into the host, PLACE_FAMILY_INSTANCES at each
           point, then count the host's elements of that category against the
           number placed - a stray copy is found by the count (row 5b-350).
   4. Place it at the correct location.
@@ -1464,7 +1464,7 @@ purpose: |
      3D from above: the forms show in plan as they are. A PLAN SYMBOL: its
      own nested 2D family - a Generic Annotation or a Detail Item, built by
      DETAIL-FAMILY-CREATION in its own window and saved in
-     "01_Nested_Families" - LOAD_FAMILY (PROVEN) into this family,
+     "01_Nested_Families" - LOAD_FAMILY (DRAFT) into this family,
      PLACE_FAMILY_INSTANCES (DRAFT) on Ref. Level, LOCK_NESTED_FAMILY_TO_PLANES
      (DRAFT) in that plan, shown at the levels the modeller chose, and the
      3D hidden in plan with SET_FAMILY_FORM_VISIBILITY (DRAFT). A fire
@@ -1739,10 +1739,10 @@ purpose: |
         card's proof run made a family; the project route is on the same card
         but not in that run, so read its reply); or a scratch project the
         modeller opens. ACTIVATE_DOCUMENT (DRAFT) and revit_use_this_model to
-        work in it; then LOAD_FAMILY (PROVEN) with the .rfa's path. A family
+        work in it; then LOAD_FAMILY (DRAFT) with the .rfa's path. A family
         of the same name already loaded is refused; reload=true replaces it
         after each change - said once in Stage 0's list, so not asked again
-        each time. The test project is saved with SAVE_DOCUMENT (PROVEN,
+        each time. The test project is saved with SAVE_DOCUMENT (DRAFT,
         Publish) after each reload.
   2. Check placement behaviour.
   3. Check hosting behaviour.
@@ -1825,7 +1825,7 @@ purpose: |
      * SET_FAMILY_PREVIEW_VIEW (PROVEN) sets the view the preview picture is
        taken from at the next save.
   6. Save the family.
-     -> SAVE_DOCUMENT (PROVEN, Publish), documentPath its own .rfa.
+     -> SAVE_DOCUMENT (DRAFT, Publish), documentPath its own .rfa.
   7. Check the actual RFA modification time.
   8. Confirm the file exists and is accessible.
   9. Confirm the final saved version.
@@ -1841,7 +1841,7 @@ purpose: |
   12. Report any assumptions approved by the modeller.
      -> section 6.
   13. Close what is not needed (section 0 r).
-     -> SAVE_DOCUMENT (PROVEN, Publish), documentPath each family, nested
+     -> SAVE_DOCUMENT (DRAFT, Publish), documentPath each family, nested
         part and test window this build opened, closeWindow=true - saved,
         then closed - keeping open only the modeller's project, or the test
         model where the modeller has no project open. Revit lets no tool
@@ -1894,7 +1894,7 @@ purpose: |
         connectors and their sizes; typical proportions marked typical, and
         the build as detailed as the pictures whatever the source.
   3. Save the family.
-     -> Stage 0 item 5 (SAVE_DOCUMENT, PROVEN, Publish).
+     -> Stage 0 item 5 (SAVE_DOCUMENT, DRAFT, Publish).
   4. Set category and confirm OmniClass.
      -> Stage 1 items 1 to 3 (SET_FAMILY_SETTINGS, PROVEN).
   5. Add only necessary parameters.

@@ -125,7 +125,7 @@ purpose: |
   STAGE 3 - PLACE THE DAMPERS
   7. See that the damper type is in the model.
      -> SELECT_TYPES (PROVEN), on Duct Accessories, by the family and type
-        name given. Not there: LOAD_FAMILY (PROVEN) with the file the
+        name given. Not there: LOAD_FAMILY (DRAFT) with the file the
         modeller names - never one picked for him.
   8. For each duct on the list, read where its two ends are.
      -> REPORT_CONNECTORS (DRAFT), on the duct: each end's position in mm.

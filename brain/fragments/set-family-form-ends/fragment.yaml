@@ -9,9 +9,13 @@ semantic-identity: "change where an extrusion, blend or revolve that is already 
 kind: action
 domain: revit.families
 capability: SET_FAMILY_FORM_ENDS
-version: 1
+version: 2
 source: OFFICIAL
 risk: MODIFY
+
+# VERSION 2 (2026-12-28, row 5b-2596) - it said the ends "are the same in every type of
+# the family" and had read one type. Now it names the type it read and how many it did
+# not look at: to look, it would have to switch the family through its types.
 
 # WHY IT EXISTS - a comment, not `purpose`, because `purpose` is searched. Issue
 # #2213: a body came out 0.1 mm too deep, and three forms were deleted and built
