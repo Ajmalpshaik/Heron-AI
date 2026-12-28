@@ -329,6 +329,9 @@ namespace Heron.BindingNote.TestHost
             StoppedPartWay();
             SetupFirst();
             SetupMadeTypes();
+            PickedInsideALink();
+            TheInputIsNamed();
+            RevisionsAndNearNames();
             LinkedRead();
 
             Console.WriteLine();
@@ -1368,6 +1371,153 @@ namespace Heron.BindingNote.TestHost
                   "a name with no record falls back to the chain's newest, as before");
             Check(by(null, "elements", null) == "the previous fragment",
                   "and with nothing recorded at all the words are the old ones");
+        }
+
+        /// <summary>
+        /// ROW 5b-2615, 2026-12-28: a revision was found by its full name
+        /// alone, and a name not found did not say which names there are.
+        /// </summary>
+        private static void RevisionsAndNearNames()
+        {
+            Console.WriteLine();
+            Console.WriteLine("A revision by the words a modeller has for it, and the names there are (5b-2615)");
+
+            Func<int, string, string, string, HeronNearNames.RevisionRow> row = (seq, printed, what, date) =>
+                new HeronNearNames.RevisionRow { Sequence = seq, Printed = printed, Description = what, Date = date,
+                                                 Name = "Seq. " + seq + " - " + what, Id = (9000 + seq).ToString() };
+            var rows = new List<HeronNearNames.RevisionRow>
+            {
+                row(1, "A", "Tender", "2026-01-10"), row(2, "B", "For issue", "2026-02-20"),
+                row(3, "4", "Tender", "2026-03-30"), row(4, "C", "As built", "2026-04-04"),
+                row(12, null, "", "")
+            };
+            Func<string, string> said = text =>
+                string.Join(",", HeronNearNames.RevisionsSaid(text, rows).ConvertAll(i => "" + rows[i].Sequence).ToArray());
+
+            Check(said("For issue") == "2" && said("for ISSUE ") == "2", "by its description, capitals or not");
+            Check(said("2") == "2" && said("Seq. 2") == "2" && said("seq 2") == "2"
+                  && said("revision 2") == "2" && said("Rev. 2") == "2" && said("rev 2") == "2",
+                  "by its number: 2, Seq. 2, revision 2, rev 2");
+            Check(said("2026-02-20") == "2" && said("Seq. 2 - For issue") == "2" && said("9002") == "2",
+                  "by its date, its full name, its element id");
+            Check(said("b") == "2" && said("rev B") == "2", "by the number it prints");
+            Check(said("Tender") == "1,3", "two of one description: both, so it is refused with both named");
+            Check(said("4") == "3,4", "4 is a sequence and another's printed number: both");
+            Check(said("Seq. 4") == "4", "and Seq. 4 is the sequence alone");
+            Check(said("1") == "1", "1 is not 12");
+            Check(said("") == "" && said("  ") == "" && said(null) == "",
+                  "nothing said is no revision, not the one with no description");
+            Check(said("Issue") == "" && said("Seq.") == "" && said("revision") == "",
+                  "a part of a description, or the word alone, names none");
+            var words = new List<HeronNearNames.RevisionRow> { row(1, "1", "Revision 2", ""), row(2, "2", "x", "") };
+            Check(string.Join(",", HeronNearNames.RevisionsSaid("Revision 2", words)
+                      .ConvertAll(i => "" + words[i].Sequence).ToArray()) == "1,2",
+                  "a description that reads as another's number: both, never a guess");
+            Check(rows[1].Label == "Seq. 2 'For issue' 2026-02-20", "and each is named as the dialog shows it");
+
+            Check(HeronNearNames.There("x", new string[0]) == " There are none here.", "no names at all is said");
+            Check(HeronNearNames.There("level 2", new[] { "Roof", "Level 2", "Level 1" })
+                      == " There are: \"Level 2\", \"Level 1\", \"Roof\".",
+                  "few names: all of them, the one with other capitals first - got "
+                  + HeronNearNames.There("level 2", new[] { "Roof", "Level 2", "Level 1" }));
+            var many = new List<string>();
+            for (var i = 10; i < 40; i++) many.Add("Storey " + i);
+            many.Add("Basement"); many.Add("Basement");
+            var listed = HeronNearNames.There("Basment", many);
+            Check(listed.StartsWith(" The nearest of the 31 there are: \"Basement\", ", StringComparison.Ordinal)
+                  && listed.EndsWith(", and 21 more.", StringComparison.Ordinal)
+                  && listed.Split('"').Length - 1 == 20,
+                  "many: ten of them, a slip of the keys first, one name once, and how many more - got " + listed);
+        }
+
+        /// <summary>
+        /// ROW 5b-2614, 2026-12-28: `points` typed and `toRoomAt` empty was
+        /// answered "No points were given". By reflection, as the two below:
+        /// on the code before the row the rule is missing and these fail as
+        /// checks. That the binder asks it is test_binding_note.py's to read.
+        /// </summary>
+        private static void TheInputIsNamed()
+        {
+            Console.WriteLine();
+            Console.WriteLine("A value's refusal names the input it is about (5b-2614)");
+
+            var rule = typeof(HeronBindingNote).GetMethod("WhichInput", BindingFlags.NonPublic | BindingFlags.Static);
+            Check(rule != null, "the binder has a rule that names the input");
+            Func<string, string, bool, string, string> say = (need, given, own, problem) =>
+                rule == null ? "" : (string)rule.Invoke(null, new object[] { need, given, own, problem }) ?? "";
+            const string points = "No points were given. Separate them with semicolons.";
+
+            Check(say("toRoomAt", "", false, points) == "'toRoomAt' was given empty: " + points,
+                  "an empty list says which input, and keeps the advice word for word");
+            Check(say("toRoomAt", "  ", false, points).StartsWith("'toRoomAt' was given empty: ", StringComparison.Ordinal),
+                  "and so does one of blanks only");
+            Check(say("count", "", false, "\"\" is not a whole number.") == "'count' was given empty: \"\" is not a whole number.",
+                  "an empty number the same");
+            Check(say("points", "1,2", false, "\"1,2\" is not a point.") == "'points': \"1,2\" is not a point.",
+                  "a value that is typed and wrong is named, and never called empty");
+            Check(say("points", ";", false, points) == "'points': " + points,
+                  "separators alone are not called empty either");
+            Check(say("host", "x", false, "'host' means one particular element.") == "'host' means one particular element.",
+                  "a refusal that names its input already is left as it is");
+            Check(say("which", "", true, points).IndexOf("given empty", StringComparison.Ordinal) < 0
+                  && say("which", "", true, points).StartsWith("'which' was left out", StringComparison.Ordinal),
+                  "the card's own default is never called something the caller gave");
+        }
+
+        /// <summary>
+        /// ROW 5b-2612, 2026-12-28: a door picked inside a link was answered
+        /// "Nothing is selected in Revit" while the modeller sees it highlighted.
+        /// By reflection, as SetupMadeTypes: on the code before the row both
+        /// rules are missing and these fail as checks. That the binder asks
+        /// Revit and them is test_binding_note.py's to read.
+        /// </summary>
+        private static void PickedInsideALink()
+        {
+            Console.WriteLine();
+            Console.WriteLine("What is picked inside a link is said to be there (5b-2612)");
+
+            const BindingFlags Rule = BindingFlags.NonPublic | BindingFlags.Static;
+            var words = typeof(HeronBindingNote).GetMethod("NothingToTake", Rule);
+            Check(words != null, "the binder has words for a selection that gave no element of this model");
+            Func<IDictionary<string, int>, bool, string> say = (links, unasked) =>
+                words == null ? "" : (string)words.Invoke(null, new object[] { links, unasked }) ?? "";
+            const string old = "Nothing is selected in Revit, and no earlier fragment in this "
+                             + "session left a value of that name.";
+            var none = new Dictionary<string, int>();
+
+            Check(say(none, false) == old, "nothing selected at all: the old words, letter for letter");
+            Check(say(null, false) == old, "and with nothing to go by the same");
+
+            var door = say(new Dictionary<string, int> { { "Architecture", 1 } }, false);
+            Check(door.IndexOf("Nothing is selected", StringComparison.Ordinal) < 0
+                  && door.IndexOf("inside a linked model", StringComparison.Ordinal) >= 0
+                  && door.IndexOf("1 element in 'Architecture'", StringComparison.Ordinal) >= 0,
+                  "one linked door: never 'Nothing is selected', and how many in which model - got \"" + door + "\"");
+            Check(door.IndexOf("only what is in this model itself", StringComparison.Ordinal) >= 0
+                  && door.IndexOf("SELECT_FROM_LINK", StringComparison.Ordinal) >= 0
+                  && door.IndexOf("COPY_FROM_LINK", StringComparison.Ordinal) >= 0
+                  && door.IndexOf("with that model open", StringComparison.Ordinal) >= 0,
+                  "and what the tool takes, with the three things that can be done");
+
+            var two = new Dictionary<string, int> { { "Structure", 3 }, { "Architecture", 1 } };
+            Check(say(two, false).IndexOf("1 element in 'Architecture', 3 elements in 'Structure'",
+                                          StringComparison.Ordinal) >= 0,
+                  "two links: each with its own count, by name");
+
+            var unknown = say(none, true);
+            Check(unknown.IndexOf("Nothing is selected", StringComparison.Ordinal) < 0
+                  && unknown.IndexOf("cannot tell", StringComparison.Ordinal) >= 0
+                  && unknown.IndexOf("If you picked something inside a link", StringComparison.Ordinal) >= 0,
+                  "Revit cannot be asked: nothing is claimed about the links - got \"" + unknown + "\"");
+
+            var note = typeof(HeronBindingNote).GetMethod("LinkedLeftOut", Rule);
+            Check(note != null, "the binder has a line for the linked part of a mixed selection");
+            Func<IDictionary<string, int>, string> left = links =>
+                note == null ? "" : (string)note.Invoke(null, new object[] { "elements", links });
+            Check((left(two) ?? "").StartsWith("elements - left out of the selection", StringComparison.Ordinal)
+                  && (left(two) ?? "").IndexOf("3 elements in 'Structure'", StringComparison.Ordinal) >= 0,
+                  "own and linked together: the linked ones are said to be left out");
+            Check(left(none) == null && left(null) == null, "and with none linked the note has no such line");
         }
 
         /// <summary>

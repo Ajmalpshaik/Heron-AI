@@ -1,4 +1,28 @@
 positive:
+  # VERSION 3 (2026-12-28, row 5b-2641). RUN on Revit 2024 (Group UY, UY2).
+  - given: >
+      version 3 - a desk, whose origin planes were moved in its family, along a level
+      duct
+    expect: >
+      nothing said about standing beside the run: its Location is on the line.
+      Version 2 read its transform and said five of five were beside their points
+
+  # VERSION 2 (2026-12-28, rows 5b-2640 and 5b-2641). RUN on Revit 2024 (Group UY,
+  # UY1 to UY3); a riser by version 3 is owed.
+  - given: version 2 - a 5000 mm duct, 1000 mm centres, 500 mm start offset
+    expect: >
+      five placed, leftoverMm 0 and "nothing is left over". Version 1 placed four
+      and said 1000 mm was left over
+
+  - given: >
+      version 2 - a family that sits on a level (a chair) along a duct whose centre
+      line is at 3000 mm
+    expect: >
+      each standing at 3000 mm when its height is read in Revit, and the answer
+      saying so. Where the family has no height to set, the answer says they do
+      NOT stand at the run's height, with both heights and the ids. Version 1 left
+      them on the floor and said nothing
+
   - given: >
       a 7300 mm duct, a hanger family, 2000 mm centres, 150 mm start offset
     expect: >
@@ -15,6 +39,16 @@ positive:
       apart following the pipe
 
 negative:
+  - given: version 2 - the same family up a vertical riser
+    expect: >
+      either each one at its own height up the riser, or refused with nothing
+      placed. Never several on one spot told as placed, which version 1 did
+
+  - given: version 2 - a placement Revit throws at, part way along the run
+    expect: >
+      refused, `placed` empty and no instance left in the model - the ones already
+      made are taken back
+
   - given: a 7300 mm run at 2000 mm centres
     expect: >
       the last gap 1000 mm and REPORTED, not the spacing quietly changed to

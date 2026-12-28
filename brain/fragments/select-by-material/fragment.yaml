@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-ELE-010
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,9 +9,15 @@ semantic-identity: "the elements made of one material"
 kind: filter
 domain: revit.selection
 capability: SELECT_BY_MATERIAL
-version: 5
+version: 6
 source: OFFICIAL
 risk: READ
+
+# VERSION 6 (2026-12-28, FRAGMENT-ISSUES row 5b-2645) - TWO MATERIALS OF ONE NAME.
+# A project can hold two materials both named Glass - seen on Revit 2024 - and this
+# looked for the first alone, leaving out what is made of the second with no word.
+# Every material of the name is looked for, and the answer names them. NOT RUN in
+# Revit.
 
 # VERSION 5 (2026-11-26, row 5b-2035, issue #1380) - ONE SENTENCE. In a
 # family, the finding for forms that take their material <By Category> said to
@@ -134,6 +140,11 @@ contract:
       # up in THIS model (FRAGMENT-ISSUES row 75).
       role: accounting
       type: IList<string>
+
+proof-held: >
+  the proof below is version 5's and is kept as the record. Version 6 moved the
+  C#, so it is DRAFT until NEEDS-CHECKING Group UY is run in Revit (D-30) - row
+  5b-2645.
 
 proof:
   date: '2026-11-26'

@@ -892,7 +892,7 @@ purpose: |
         colour, line weight and pattern, as Object Styles sets them
         (updateExisting true once the subcategory exists);
         CREATE_LINE_PATTERN (PROVEN) for a new pattern. The family's own
-        category is SET_OBJECT_STYLE (PROVEN) - its card is written for a
+        category is SET_OBJECT_STYLE (DRAFT) - its card is written for a
         model's categories and does not say it was run in a family, so read
         the result back with LIST_CATEGORIES.
   5. Review material-related graphic settings where applicable.

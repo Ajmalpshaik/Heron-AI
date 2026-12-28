@@ -27,7 +27,22 @@ positive:
       Count the level heads in an elevation: one more than before, not two and
       not none
 
+  # VERSION 4 (2026-12-28, row 5b-2648). NOT RUN (Group UY).
+  - given: VERSION 4. Heights 21000 and 24000 mm and one name, "Heron A"
+    expect: >
+      two levels, and findings saying "Heron A" stands at 21000 mm and that the
+      level at 24000 mm had no name given for it and what Revit called it. Version
+      3 gave that name with no word
+
 negative:
+  - given: >
+      VERSION 4. A height a level already stands at with a free name, and a free
+      height with a name a level already has
+    expect: >
+      no level created, and `refused` giving each its own reason - the first its
+      height, the second its name - each with the level in the way; `alreadyThere`
+      in millimetres. Version 3 said both names were taken
+
   - given: >
       VERSION 3. Only "Level 2" asked for, at a free height, while the project
       has "Level 2"
