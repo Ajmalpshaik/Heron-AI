@@ -271,7 +271,7 @@ purpose: |
   2. Place it on TWO hosts of DIFFERENT THICKNESS - two walls, or two
      ceilings.
      -> PLACE_HOSTED_FAMILY (DRAFT) into a wall, floor, ceiling or roof;
-        PLACE_FAMILY_ON_FACE (PROVEN) for a face-based one, searchLinks on for
+        PLACE_FAMILY_ON_FACE (DRAFT) for a face-based one, searchLinks on for
         a linked face; or the modeller places it by hand.
   3. Check the cut and the side on each host.
      -> revit_view_image of each: the body on its side, the opening through

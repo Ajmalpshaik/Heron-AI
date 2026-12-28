@@ -31,7 +31,7 @@ WHAT IT CHECKS
   5. TAGGING: everything is read before the first tag, nothing between two tags,
      and the clock stops it with what was tagged kept (row 5b-2500).
   6. WHAT STANDS IN A ZONE: the boxes are compared before any solid is, in this
-     model and in a link, and the ceiling ray is made once (row 5b-2512).
+     model and in a link, and the ceilings are read once (rows 5b-2512, 5b-2900).
 
 WHAT IT CANNOT DO
 Run a card. What Revit does with any of these is NEEDS REAL REVIT - Group UR.
@@ -191,9 +191,8 @@ RULES = {
                       ["refused = new List<ElementId>()"], []),
     "set-mep-insulation": (4, ["typeGiven is DuctInsulationType", "typeGiven is PipeInsulationType",
                                "if (isDuct ? !typeFitsDucts : !typeFitsPipes)", "take one of: "], [], []),
-    "check-valve-accessibility": (4, ["insideOf(doc, zone)", "insideOf(linkDocs[i], moved)",
-                                      "if (upward == null && ceilingIds.Count > 0)",
-                                      "if (upwardInLinks == null)"], ["var intersector = new"], []),
+    "check-valve-accessibility": (5, ["insideOf(doc, zone)", "insideOf(linkDocs[i], moved)", "ceilingFrom(centre, true, accessory)"],
+                                  ["new ReferenceIntersector("], []),
     "check-equipment-clearance": (4, ["insideOf(doc, zone)", "insideOf(linkDocs[i], moved)"], [], []),
     "tag-elements-in-view": (9, ["const long MostMs = 30000;", "ElementOwnerViewFilter(view.Id)", "STOPPED IN TIME: ",
                                  "Element.ChangeTypeId(doc, sameType"],
@@ -309,9 +308,9 @@ def the_zones():
         quick = text.find("new BoundingBoxIntersectsFilter(new Outline(low - spare, high + spare))")
         check(0 < quick < text.find("new ElementIntersectsSolidFilter("), "%s: and the boxes go first" % name)
     valves = code("check-valve-accessibility")
-    check(valves.count("new ReferenceIntersector(") == 2
-          and 0 < valves.find("ReferenceIntersector upward = null;") < valves.find("foreach (var accessory in accessories)"),
-          "check-valve-accessibility: the two rays outlive the valve they were made for")
+    check(valves.count("WherePasses(three)") == 1
+          and 0 < valves.find("gather(doc, null);") < valves.find("foreach (var accessory in accessories)"),
+          "check-valve-accessibility: the ceilings, floors and roofs are read once, before the first valve")
 
 
 the_word()

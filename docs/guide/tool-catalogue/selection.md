@@ -237,7 +237,7 @@ Other ways to ask: *"show me the doors in this wall"* · *"what doors and window
 
 ### Select by material
 
-**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 5's and is kept as the record. Version 6 moved the C#, so it is DRAFT until NEEDS-CHECKING Group UY is run in Revit (D-30) - row 5b-2645.
+**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 5's and is kept as the record. Versions 6 and 7 moved the C#, so it is DRAFT until NEEDS-CHECKING Groups UY and VO are run in Revit (D-30) - rows 5b-2645 and 5b-2906.
 
 **What it does:** the elements made of one material.
 
