@@ -93,6 +93,12 @@ positive:
       "Width on its type = 610 mm" both times; needs 152 square, and 261 at 25 degrees -
       152/cos(25) + 200 x tan(25). With a Width on the placed one as well, that one is read
 
+  # VERSION 6 (2026-12-28, rows 5b-2978 and 5b-2464). NOT RUN (Group VY).
+  - given: a sleeve with Width 300 on the placed one and Diameter 100 on its type
+    expect: '"Width = 300 mm" in its row, never the type''s Diameter'
+  - given: two sleeves found by FILTER_ELEMENTS_BY_ID, a duct selected, expect_from the filter
+    expect: the two found are checked, not the duct. Version 5 was refused before it was sent
+
 negative:
   - given: a sleeve with no service passing through it
     expect: >

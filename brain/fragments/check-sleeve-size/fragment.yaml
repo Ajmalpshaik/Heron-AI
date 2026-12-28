@@ -35,7 +35,11 @@ capability: CHECK_SLEEVE_SIZE
 # placed one, and said "Width on its type". Version 4 asked only the placed one, so two
 # common opening families read unreadable in Revit 2024 on 2026-12-28. A sleeve with none
 # of the names is told with the lengths it does have, on it and on its type.
-version: 5
+# VERSION 6 (2026-12-28, rows 5b-2978 and 5b-2464): every name is asked of the placed
+# sleeve before any is asked of its type. And the sleeves a find left are taken, as
+# AUDIT_MEP_OPENINGS takes them: held back until now, because one line of the contract
+# makes a proof stale, and version 5 had made it stale already.
+version: 6
 source: OFFICIAL
 risk: READ
 
@@ -111,7 +115,9 @@ contract:
     - name: doc
       type: Document
     - name: sleeves
+      # What a find left, else the selection (row 5b-2464).
       type: IList<Element>
+      binds: elements
     - name: annularClearance
       type: double
       source: request
@@ -171,7 +177,8 @@ proof-held: >
   the proof below is version 4's and is kept as the record. Version 5 sizes a
   service that crosses its sleeve on a slant and reads a sleeve's size from its
   type, so its C# moved. It is DRAFT until NEEDS-CHECKING Group VT is run in
-  Revit (rows 5b-2972 and 5b-2978, D-30).
+  Revit (rows 5b-2972 and 5b-2978, D-30). Version 6 asks the placed sleeve every
+  name before its type any, and takes what a find left: Group VY.
 
 proof:
   date: '2026-12-04'
@@ -284,16 +291,18 @@ compatibility-note: >
 #
 # KEPT APART FROM AUDIT_MEP_OPENINGS, the owner's answer to row 5b-1878 (B) on
 # 2026-11-26: "Keep two". Both pair a hole with what passes through it by box;
-# this one judges its SIZE, that one its PLACE and whether it is still needed.
+# this one judges its SIZE with the clearance the job wants, that one its PLACE,
+# whether it is still needed and, since its version 4, whether the run fits through
+# it as it lies - with no clearance asked for.
 #
 #   "are the sleeves big enough for the pipes going through" -> here
 #   "check the sleeves against what goes through them"       -> here
 #   "is the hole the right size for that duct"               -> here
 #   "which of my openings are wrong now the ducts have moved" -> AUDIT_MEP_OPENINGS
 #                                        - that asks whether each opening is
-#                                          still in the right PLACE and still
-#                                          needed; this asks whether it is the
-#                                          right SIZE
+#                                          still in the right PLACE, still needed
+#                                          and big enough as the run lies; this
+#                                          asks for the clearance round it too
 #   "what is too close to what"          -> CHECK_MINIMUM_CLEARANCE - a gap
 #                                          between two things that must NOT
 #                                          touch; a sleeve and its pipe must
