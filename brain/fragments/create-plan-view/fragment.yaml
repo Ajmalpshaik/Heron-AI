@@ -13,7 +13,12 @@ capability: CREATE_PLAN_VIEW
 # "site plan" are refused, naming CREATE_AREA_PLAN for the first. Version 2 made
 # a FLOOR PLAN of both, because each says "plan". A plain "plan" still makes a
 # floor plan. The proof below is version 2's; the C# moved, so DRAFT until run.
-version: 3
+#
+# VERSION 4 (2026-12-28, FRAGMENT-ISSUES row 5b-2644): a name another plan of the
+# same kind has is refused naming that plan, before one is made, and whatever else
+# Revit will not take puts the plan back. Read off the code, after CREATE_CALLOUT
+# was seen throwing "Name must be unique." on Revit 2024. NOT RUN in Revit.
+version: 4
 source: OFFICIAL
 risk: MODIFY
 
@@ -89,7 +94,7 @@ proof-held: >
   the proof below is version 2's and is kept as the record. Version 3 refuses an
   area plan and a site plan, so its C# moved. It is DRAFT until "floor plan",
   "area plan" and "site plan" are each asked in Revit - FRAGMENT-ISSUES row
-  5b-2334 (D-30).
+  5b-2334 (D-30). Version 4's taken name is owed with them - row 5b-2644, Group UY.
 
 proof:
   date: '2026-12-04'

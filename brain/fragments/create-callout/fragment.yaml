@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-VIE-013
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,9 +9,17 @@ semantic-identity: "draw a callout around this part of a view, enlarged"
 kind: action
 domain: revit.views
 capability: CREATE_CALLOUT
-version: 1
+version: 2
 source: OFFICIAL
 risk: MODIFY
+
+# VERSION 2 (2026-12-28, FRAGMENT-ISSUES row 5b-2644) - A TAKEN NAME IS REFUSED.
+# Seen on Revit 2024: a name another view had ended in "threw while running: Name
+# must be unique." It is refused before anything is made, naming the view that has
+# it. Anything else Revit will not take puts the callout back. Corners typed in
+# metres are refused at SET_VIEW_CROP's limit, and the rectangle is measured in the
+# view's own directions: on a section, X or Y alone refused a good one. NOT RUN in
+# Revit.
 
 purpose: >
   Draws a callout over a rectangle of a parent view and makes the enlarged view
@@ -56,6 +64,11 @@ contract:
       # "did this come back empty" (D-52).
       role: accounting
       type: string
+
+proof-held: >
+  the proof below is version 1's and is kept as the record. Version 2 moved the
+  C#, so it is DRAFT until NEEDS-CHECKING Group UY is run in Revit (D-30) - row
+  5b-2644.
 
 proof:
   date: '2026-09-10'
