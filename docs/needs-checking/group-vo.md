@@ -62,7 +62,8 @@ change through `revit_change`, one Undo after each. Revit 2024 first, then 2020.
 ### Run on Revit 2024, 2026-12-28
 
 By the parent session through Heron, on a scratch copy of a sample project of 13,900 elements. What ran of VO1 to VO10 and VO18 to VO25 was at 39cdbee76,
-what ran of VO11 to VO17 and VO26 at acdd744ff. **Revit 2020: NOT RUN.** Nothing was signed.
+what ran of VO11 to VO17 and VO26 at acdd744ff. **Revit 2020: NOT RUN.** Nothing was signed. The C# behind VO24 and
+VO25 moved after they ran: a name that is nowhere is now refused. Only VO26 was run on that.
 
 | ID | Result |
 |---|---|
