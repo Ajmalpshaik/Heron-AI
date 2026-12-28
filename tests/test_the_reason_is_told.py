@@ -185,7 +185,7 @@ namespace HeronReason.Stand
         public bool IsTemplate, NoOverrides, NoTemporary; public string TemplateWords, NameWords; public bool TemplateDeaf; public ViewType ViewType = ViewType.FloorPlan;
         private ElementId _template = ElementId.InvalidElementId; private string _name = "";
         public HashSet<string> Coloured = new HashSet<string>();
-        public override string Name { get { return _name; } set { if (Document != null && Document.Model.Values.OfType<View>().Any(v => v != this && v.Name == value)) throw new InvalidOperationException("Name must be unique.\r\nParameter name: name"); _name = value; } }
+        public override string Name { get { return _name; } set { if (Document != null && Document.Model.Values.OfType<View>().Any(v => v != this && v.ViewType == ViewType && v.Name == value)) throw new InvalidOperationException("Name must be unique.\r\nParameter name: name"); _name = value; } }
         public ElementId ViewTemplateId
         {
             get { return _template; }
@@ -420,6 +420,7 @@ namespace HeronReason
             doc.Add(22, new View { IsTemplate = true }).Name = "Coordination";
             doc.Add(23, new View { TemplateDeaf = true }).Name = "Deaf plan";
             doc.Add(24, new ViewSheet { ViewType = ViewType.DrawingSheet }).Name = "Sheet";
+            doc.Add(26, new View { ViewType = ViewType.ThreeD }).Name = "Services 3D";
             doc.Add(25, new Element { OwnerViewId = new ElementId(24), Name = "Title block" });
             Curtain(doc, 100, new Line { A = Mm(0, 0, 0), B = Mm(9000, 0, 0) });
             Curtain(doc, 200, new Arc { A = Mm(0, 0, 0), B = Mm(9000, 0, 0) });
@@ -476,8 +477,9 @@ CASES = {
          "does not have it when it is read back: id 23"], ["Parameter name"], ""),
     "template, on a plan": (["template", "20", ""], 1, "", [], [], ""),
     "3D view, a new name": (["3d", "", "300|Coordination 3D"], 1, "named", [], [], ""),
-    "3D view, a name in use": (["3d", "", "300|Plan"], 1, "",
-        ["the 3D view was made and is called '3D View 1', not 'Plan' - Revit refused it: Name must be unique"], ["Parameter name"], ""),
+    "3D view, a name that only a plan has": (["3d", "", "300|Plan"], 1, "named", [], [], ""),
+    "3D view, a name in use": (["3d", "", "300|Services 3D"], 1, "",
+        ["the 3D view was made and is called '3D View 1', not 'Services 3D' - Revit refused it: Name must be unique"], ["Parameter name"], ""),
     "3D view, of a type that is not one": (["3d", "", "20|Coordination 3D"], 0, "",
         ["no 3D view was made - Revit refused it: The ElementId viewFamilyTypeId is not a three-dimensional view family type"], [], ""),
     "hide, two ducts and one that cannot be": (["hide", "1,2,3", "20"], 2, "3", ["1 element(s) not hidden - Revit does not let it be hidden in this view (Ducts): id 3"], [], ""),
