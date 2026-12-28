@@ -21,12 +21,14 @@ capability: WRITE_ELEMENT_PARAMETERS
 # this parameter may hold is called that, and `findings` says which; several are
 # refused, each named. A phase, a scope box, a view template, a pipe segment, a
 # rebar cover or hook and the others Properties lists are taken by name too.
-# "None" or a blank empties one Revit lets be empty, read back.
+# "None" empties one Revit lets be empty, read back; a blank is refused, as in
+# version 12, so a value left out by mistake empties nothing.
 # And `snapped` is for a VALUE Revit changed, never for how it is written (row
 # 5b-2957): "150 L/s" was written right on Revit 2024, came back off by less than
 # the display shows, and was listed there. Now a number is the one asked for when
 # it is equal but for rounding noise, or when Revit shows it as it did right
-# after the write; a size moved to another in its list is still named. NOT RUN.
+# after the write; a size moved to another in its list is still named. Run in part
+# on Revit 2024: NEEDS-CHECKING Group VS.
 version: 13
 source: OFFICIAL
 risk: MODIFY
@@ -639,3 +641,6 @@ utterances:
   # this line: with either, "read the Mark of the selected doors" came here again.
   - put a text into the parameter
   - write this text into the Comments of the selected ducts
+  # ADDED 2026-12-28, row 5b-2952: version 13 takes these by the name shown.
+  - set the distribution system on this panel to 120/208 Wye
+  - set the phase demolished on these to none

@@ -351,7 +351,9 @@ Func<Parameter, string, Tuple<ElementId, string>> referenceByName = (p, text) =>
         : "material, level or family type";
     var toEmpty = Array.IndexOf(emptyWords, said.ToLowerInvariant()) >= 0
         && (!said.StartsWith("<By", StringComparison.OrdinalIgnoreCase) || kind == "material" || kind == "any");
-    if (said.Length == 0) return Tuple.Create(ElementId.InvalidElementId, (string)null);
+    // A value left out by mistake must not empty what the parameter holds.
+    if (said.Length == 0)
+        return Tuple.Create((ElementId)null, "no value was given, and a blank does not empty it. Type None to empty it");
 
     // Row 5b-2952: the elements this parameter may hold, by full name, then bare.
     var mayHold = kind == "listed" || (kind == "type" && itsClass != null) ? choicesOf(itsClass, categoryId, asTemplate)

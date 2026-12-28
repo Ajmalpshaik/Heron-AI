@@ -279,8 +279,8 @@ capability: SET_PARAMETER_VALUES_BY_ID
 # one element this parameter may hold is called that, and `findings` says which;
 # several are refused, each named. A phase, a scope box, a view template, a pipe
 # segment, a rebar cover or hook and the others Properties lists are taken too.
-# "None" or a blank empties one Revit lets be empty. A blank CSV cell is what
-# it was: text only. NOT RUN.
+# "None" empties one Revit lets be empty; a blank is refused, so a value left
+# out by mistake empties nothing. A blank CSV cell is what it was: text only.
 version: 15
 source: OFFICIAL
 risk: MODIFY

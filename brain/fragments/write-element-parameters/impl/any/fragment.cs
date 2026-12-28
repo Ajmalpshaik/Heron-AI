@@ -130,6 +130,11 @@ var ambiguous = new List<ElementId>();
 var refused = new List<ElementId>();
 var alreadyThat = new List<ElementId>();
 var findings = new List<string>();
+var cleared = 0;
+var alreadyEmpty = new List<ElementId>();
+
+// Inside a block to the end, so what this works with is not printed in the answer.
+{
 
 // ===========================================================================
 // EVERY REFUSAL SAYS WHY (version 8, row 5b-1827).
@@ -273,8 +278,6 @@ Func<bool, string> bracesFinding = null;
 //
 // `clear` with a value as well is two opposite asks, and is refused before
 // anything is touched.
-var cleared = 0;
-var alreadyEmpty = new List<ElementId>();
 var clearOnType = 0;
 var clearRefusals = new List<string>();
 var notThere = 0;
@@ -653,6 +656,9 @@ var emptyWords = new[] { "", "none", "<none>", "(none)", "<by category>" };
 Func<Parameter, string, Tuple<ElementId, string>> referenceByName = (p, text) =>
 {
     var said = (text ?? "").Trim();
+    // A value left out by mistake must not empty what the parameter holds.
+    if (said.Length == 0)
+        return Tuple.Create((ElementId)null, "no value was given, and a blank does not empty it. Type None to empty it, or use clear");
 
     // VERSION 8: A KEY PARAMETER takes the Key Name of a row of its own key
     // schedule - the words Properties shows for it. Found first, because a
@@ -755,7 +761,6 @@ Func<Parameter, string, Tuple<ElementId, string>> referenceByName = (p, text) =>
         : "material, level or family type";
     var toEmpty = Array.IndexOf(emptyWords, said.ToLowerInvariant()) >= 0
         && (!said.StartsWith("<By", StringComparison.OrdinalIgnoreCase) || kind == "material" || kind == "any");
-    if (said.Length == 0) return Tuple.Create(ElementId.InvalidElementId, (string)null);
 
     // Row 5b-2952: the elements this parameter may hold, by full name, then bare.
     var mayHold = kind == "listed" || (kind == "type" && itsClass != null) ? choicesOf(itsClass, categoryId, asTemplate)
@@ -1429,4 +1434,5 @@ if (clear && !clearAndValue)
     findings.Add(string.Format("{0} cleared, {1} already empty. An empty field and a zero are different "
         + "things in a schedule - blank means nobody has said, 0 means somebody said none",
         cleared, alreadyEmpty.Count));
+}
 }

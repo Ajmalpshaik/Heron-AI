@@ -254,7 +254,7 @@ namespace HeronNames
             {
                 var path = Path.Combine(Path.GetTempPath(), "heron-names-" + Guid.NewGuid().ToString("N") + ".csv");
                 File.WriteAllText(path, "ElementId," + name + "\n100," + value + "\n");
-                try { said = Cards.Import(doc, new List<Element> { one }, path, false, "skip"); }
+                try { said = Cards.Import(doc, new List<Element> { one }, path, false, "clear"); }
                 finally { File.Delete(path); }
             }
             var p = one.LookupParameter(name);
@@ -280,7 +280,7 @@ namespace HeronNames
 ASKED = {
     "bare": ("Distribution System", "120/208 Wye"), "full": ("Distribution System", "Distribution System: 120/208 Wye"),
     "near": ("Distribution System", "120/280 Wye"), "not another kind": ("Distribution System", "480/277 Wye"),
-    "phase": ("Phase Demolished", "Existing"), "none": ("Phase Demolished", "None"),
+    "phase": ("Phase Demolished", "Existing"), "none": ("Phase Demolished", "None"), "blank": ("Phase Demolished", ""),
     "scope box": ("Scope Box", "Zone A"),
     "several": ("Door Type", "Standard"), "one of several": ("Door Type", "Double: Standard"),
     "flow": ("Flow", "150 L/s"), "flow bare": ("Flow", "150"), "rounded": ("Length", "12.4"), "moved": ("Size", "130"),
@@ -342,6 +342,8 @@ def look(answers):
         check(wrote("scope box") and got("scope box")["held"] == "18",
               "%s: a scope box is taken by name - %r" % (card, got("scope box")))
         check(wrote("none") and got("none")["held"] == "-1", "%s: None empties it - %r" % (card, got("none")))
+        check(got("blank")["held"] == "13" and not wrote("blank"),
+              "%s: a blank does not empty a reference - %r" % (card, got("blank")))
         check(got("several")["held"] == "16" and "'Single: Standard' (id 14)" in said("several")
               and "'Double: Standard' (id 15)" in said("several"),
               "%s: a name two types share is refused, both named - %r" % (card, got("several")))
@@ -360,6 +362,8 @@ def main():
     begin, end = "// THE NAME AS PROPERTIES SHOWS IT", "var emptyWords ="
     blocks = [raw(card).split(begin)[-1].split(end)[0].replace("\r", "") if begin in raw(card) else card
               for card in CARDS + ("set-parameter-values-by-id",)]
+    check(all("a blank does not empty it. Type None to empty it" in raw(card) for card in CARDS + ("set-parameter-values-by-id",)),
+          "all three refuse a blank for a reference, and say what to type")
     check(len(set(blocks)) == 1, "the three cards that take a name look it up with the same text")
     tfm = RUNNER._tfm()
     if tfm is None:

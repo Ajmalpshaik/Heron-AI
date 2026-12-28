@@ -36,6 +36,8 @@ negative_by_bare_name:
     expect: nothing written, and both are named as Family Type with their ids
   - given: one wall's id, Phase Created and None
     expect: nothing written, with Revit's own words - a wall is always created in a phase
+  - given: a demolished wall's id, Phase Demolished and a blank value
+    expect: nothing written, the wall still demolished in that phase, and the reason says to type None
 
 positive_by_key:
   - given: >
