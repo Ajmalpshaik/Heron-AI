@@ -170,6 +170,17 @@ negative:
     expect: >
       linksSearched 1, not 2 - it counts files, not placements
 
+  - given: >
+      version 9 (NOT RUN) - a room of 3400 with a ceiling at 2700, a second level
+      just above its own, one air terminal at 3000 and one at 3600
+    expect: >
+      the one at 3000 is counted in the room, the one at 3600 in none
+  - given: >
+      version 9 (NOT RUN) - a room on the lowest level and an air terminal 300 mm
+      below its floor
+    expect: >
+      counted in no room, as on the storeys above, and findings says it is below the floor
+
 second_route:
   - >
     A Revit schedule of the same category with the Room or Space field added,

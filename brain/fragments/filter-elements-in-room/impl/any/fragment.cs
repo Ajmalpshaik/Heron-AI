@@ -65,6 +65,12 @@
 // has no area too. Version 4 put all 9 elements outside a room that was not
 // enclosed with no word of it (Revit 2024). What is inside and outside is as
 // version 4 had it.
+//
+// VERSION 6 (2026-12-28, row 5b-2886): THE HEIGHT THE ROOM WAS GIVEN COUNTS. A ceiling
+// cuts the room's box, and a second level just above its own cuts its storey, so a
+// device above that ceiling was outside a room whose own height reaches it. The top is
+// now the largest of three: the storey, the box, and the room's or space's own
+// Unbounded Height from its own base.
 
 var inside = new List<Element>();
 var outside = new List<ElementId>();
@@ -167,6 +173,17 @@ try
         {
             storeyTop = next - at;
             if (roomBox != null) storeyTop = Math.Max(storeyTop, roomBox.Max.Z - floorZ);
+            // VERSION 6: and the top of the height the room itself was given.
+            try
+            {
+                var ownRoom = room as Room;
+                var ownSpace = room as Space;
+                var ownHeight = ownRoom != null ? ownRoom.UnboundedHeight : ownSpace != null ? ownSpace.UnboundedHeight : 0.0;
+                if (ownHeight > 0)
+                    storeyTop = Math.Max(storeyTop, at + (ownRoom != null ? ownRoom.BaseOffset : ownSpace.BaseOffset)
+                        + ownHeight - floorZ);
+            }
+            catch (Exception) { }
         }
     }
 }

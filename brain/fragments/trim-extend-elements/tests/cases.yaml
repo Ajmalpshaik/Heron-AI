@@ -57,6 +57,10 @@ negative:
       the connection BROKEN at the moved ends and the report saying so. Silence
       here would leave a disconnected system that still looks joined on screen
 
+  - given: version 3 (NOT RUN) - two walls squared off, then two model lines
+    expect: >
+      the corner, and no word of an MEP connection or of FIT_MEP_JOINTS
+
 second_route: >
   Measure the gap in Revit before and after with the tape tool, and re-select
   each element to read its endpoints fresh. The re-selection matters: it is the

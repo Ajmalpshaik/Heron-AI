@@ -62,7 +62,11 @@ capability: TAG_ELEMENTS_IN_VIEW
 # Version 11 (2026-12-28, row 5b-2579, seen on Revit 2024): a room, a space or a
 # zone hidden by element in the view is left out and named in `notShown`. Version
 # 10 tagged it, and that tag is not drawn. One outside the crop is tagged as before.
-version: 11
+#
+# Version 12 (2026-12-28, row 5b-2883): the answer no longer prints "started", the
+# working number of its own clock. What is tagged is unchanged. Seen right on Revit
+# 2024 the same day.
+version: 12
 source: OFFICIAL
 risk: MODIFY
 

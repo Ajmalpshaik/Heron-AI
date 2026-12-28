@@ -15,6 +15,11 @@
 // refused - and each end is put on its own line, so a slope stays the slope it was.
 // The corner is said in millimetres. If one of the two does not take, neither is kept.
 //
+// VERSION 3 (2026-12-28, row 5b-2881) - TWO WALLS HAVE NO MEP CONNECTION. Seen on
+// Revit 2024: two walls, and two lines, squared off were told that any MEP connection
+// is broken and that FIT_MEP_JOINTS makes an elbow. It is said only where one of the
+// two is a duct, a pipe, a tray or a conduit, and the elbow only where both are.
+//
 // WRITING THE CURVE IS NOT PROOF IT TOOK. Reassigning a location curve in place
 // has been seen to do NOTHING for two drafting lines that already shared an
 // endpoint - no exception, the transaction commits clean, and re-reading the
@@ -156,8 +161,10 @@ else
                         findings.Add(string.Format("THEY DO NOT TOUCH: they were trimmed in plan, and at the corner "
                             + "{0} is at {1} mm and {2} at {3} mm - {4} mm apart in height",
                             named(elements[0]), mm(cornerA.Z), named(elements[1]), mm(cornerB.Z), mm(gap)));
-                    findings.Add("Any MEP connection at a moved end is now broken - Revit does not put it "
-                        + "back. FIT_MEP_JOINTS joins the new corner with a real elbow");
+                    // VERSION 3: only where there is a duct, pipe, tray or conduit to break.
+                    if (elements[0] is MEPCurve || elements[1] is MEPCurve)
+                        findings.Add("Any MEP connection at a moved end is now broken - Revit does not put it back"
+                            + (bothRuns ? ". FIT_MEP_JOINTS joins the new corner with a real elbow" : ""));
                 }
                 else
                 {

@@ -28,6 +28,13 @@
 // counts. The same test is put to a linked room, with the link's own levels.
 // findings says how many devices were counted this way.
 //
+// VERSION 4 (2026-12-28, row 5b-2886): THE HEIGHT THE ROOM WAS GIVEN COUNTS. A ceiling
+// cuts the room's box, and a second level just above its own cuts its storey, so a
+// device above that ceiling was not counted in a room whose own height reaches it. The
+// top is now the largest of three: the storey, the box, and the room's own Unbounded
+// Height from its own base. AND A ROOM WITH ENOUGH SAYS HOW MANY IT HOLDS. Only a room
+// that was short did, so the count of everything handed in read as the room's own.
+//
 // ROOMS WITH NO AREA ARE EXCLUDED AND COUNTED, NEVER FAILED. An unenclosed room
 // has no boundary, every test against it returns false, and it would report as
 // missing everything - dozens of false failures burying the real ones.
@@ -105,6 +112,13 @@ Func<Room, Tuple<BoundingBoxXYZ, double, bool, double>> shapeOf = forRoom =>
             {
                 top = next - at;
                 if (box != null) top = Math.Max(top, box.Max.Z - floorZ);
+                // VERSION 4: and the top of the height the room itself was given.
+                try
+                {
+                    if (forRoom.UnboundedHeight > 0)
+                        top = Math.Max(top, at + forRoom.BaseOffset + forRoom.UnboundedHeight - floorZ);
+                }
+                catch (Exception) { }
             }
         }
     }
@@ -155,12 +169,13 @@ else
     {
         var category = ruleCategories[r];
         var found = foundByCategory.ContainsKey(category) ? foundByCategory[category] : 0;
-        findings.Add(string.Format("'{0}': {1} found across everything handed in{2}",
+        findings.Add(string.Format("'{0}': {1} handed in, whether in a room or not{2}",
             category, found,
             found == 0 ? "  <- ZERO ANYWHERE. They are probably in a LINKED model, in which case every "
                 + "room below will read as missing them and none of it means anything" : ""));
     }
 
+    var roomsWithEnough = 0;
     foreach (var element in elements)
     {
         if (element == null) continue;
@@ -173,6 +188,7 @@ else
         var roomName = (room.Name ?? "");
         var matched = 0;
         var missing = new List<string>();
+        var holding = new List<string>();   // version 4: what the room has, for each rule
 
         for (var r = 0; r < ruleCount; r++)
         {
@@ -201,8 +217,8 @@ else
                 if (held == 2) countedFromVoid.Add(device.Id);
             }
 
-            if (count < minimum)
-                missing.Add(string.Format("{0} ({1} of {2})", category, count, minimum));
+            holding.Add(string.Format("{0} ({1} of {2})", category, count, minimum));
+            if (count < minimum) missing.Add(holding[holding.Count - 1]);
         }
 
         if (matched == 0) { noRule.Add(room.Id); continue; }
@@ -212,7 +228,12 @@ else
             shortRooms.Add(room.Id);
             findings.Add(string.Format("{0}  - short of: {1}", roomName, string.Join(", ", missing)));
         }
+        // VERSION 4: a room with enough says how many are IN IT - 20 rooms, then a count.
+        else if (++roomsWithEnough <= 20)
+            findings.Add(string.Format("{0}  - has: {1}", roomName, string.Join(", ", holding)));
     }
+    if (roomsWithEnough > 20)
+        findings.Add(string.Format("{0} more room(s) have what the rules ask for", roomsWithEnough - 20));
 
     findings.Add(string.Format(
         "{0} room(s) short of what the rules ask for. {1} had no area and could not be checked at all, "

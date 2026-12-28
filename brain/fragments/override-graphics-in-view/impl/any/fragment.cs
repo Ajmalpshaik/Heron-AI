@@ -39,11 +39,13 @@
 //   after any override on such a view a sentence in `refused` names the view
 //   and REPORT_VIEW_TEMPLATE_CONTROL.
 //
-//   NOT CARRIED, AND WHY: nothing. SET_LINK_GRAPHICS' warning that a CATEGORY
-//   override in the host never reaches inside a link stays true, and is the
-//   reason a link is greyed here, by its instance. Overriding categories
-//   INSIDE a link is still not done - the collector it needs is absent on
-//   Revit 2020.
+//   WHAT A HOST CATEGORY OVERRIDE DOES TO A LINK (row 5b-2791). It reaches a link
+//   shown By Host View - seen on Revit 2024, 2026-12-28: a link's walls took the
+//   host's colour. SET_LINK_GRAPHICS said it never does. It does not reach a link
+//   shown By Linked View or Custom with its own categories, from Revit's own dialog,
+//   not looked at. The link's instance, here, greys it whole whichever way it is
+//   shown. Overriding categories INSIDE a link is still not done - the collector it
+//   needs is absent on Revit 2020.
 //
 // ASSUMES AN OPEN TRANSACTION. Golden Rule 16 - the TransactionGroup belongs to
 // the operation, so a grayout of six categories is ONE undo entry.

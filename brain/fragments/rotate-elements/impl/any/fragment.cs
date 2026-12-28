@@ -5,6 +5,10 @@
 // ASSUMES AN OPEN TRANSACTION (Golden Rule 16). The angle is in RADIANS;
 // `pivot` and `axisLine` are MILLIMETRES, converted below (D-71).
 //
+// VERSION 8 (2026-12-28, row 5b-2882) - A LINKED MODEL IS CHECKED TOO. Seen on Revit
+// 2024: a link turned 90 degrees and the answer was "0 turned, 1 could not be
+// checked". Its transform is read, as MOVE_ELEMENTS reads it. What turns is unchanged.
+//
 // VERSION 6 (2026-12-28, row 5b-2811) - AN ERROR FROM REVIT IS NOT PROOF THAT IT
 // DID NOT TURN. Revit 2024 raises one from another call and changes the model all
 // the same (row 5b-2185), so one that raised an error is read back like the rest.
@@ -86,6 +90,17 @@ Func<Element, string> orientationOf = e =>
         try
         {
             var t = instance.GetTransform();
+            parts.Add("T" + at(t.Origin) + ";" + at(t.BasisX) + ";" + at(t.BasisY) + ";" + at(t.BasisZ));
+        }
+        catch { }
+    }
+    // VERSION 8: a linked model or an import has no point, no curve and often no box
+    // of its own. Its placement is its transform, and that turns with it.
+    else if (e is Instance)
+    {
+        try
+        {
+            var t = ((Instance)e).GetTotalTransform();
             parts.Add("T" + at(t.Origin) + ";" + at(t.BasisX) + ";" + at(t.BasisY) + ";" + at(t.BasisZ));
         }
         catch { }
@@ -249,7 +264,12 @@ else
                     // Nothing to turn it about, and this fragment will not invent one.
                     // VERSION 5: never tried, so it is refused, not unverified.
                     refused.Add(element.Id);
-                    why.Add("id " + element.Id + " - it has no point of its own to turn about; give a pivot");
+                    // VERSION 8: a link or an import is placed by an origin, so that one is offered.
+                    var origin = element is RevitLinkInstance || element is ImportInstance
+                        ? ((Instance)element).GetTotalTransform().Origin : null;
+                    why.Add("id " + element.Id + " - it has no point of its own to turn about; give a pivot"
+                        + (origin == null ? "" : string.Format(System.Globalization.CultureInfo.InvariantCulture,
+                            " - its own origin is at {0:0.#}, {1:0.#}, {2:0.#} mm", origin.X * 304.8, origin.Y * 304.8, origin.Z * 304.8)));
                     continue;
                 }
                 about = placed.Point;

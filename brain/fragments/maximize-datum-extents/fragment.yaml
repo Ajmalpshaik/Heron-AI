@@ -14,7 +14,13 @@ capability: MAXIMIZE_DATUM_EXTENTS
 # done, the ids Revit would not maximize are `notMaximized`, and `findings` says
 # what happened. The proof below is version 1's, kept as the record. NOT RUN IN
 # REVIT.
-version: 2
+#
+# VERSION 3 (2026-12-28, rows 5b-2696 and 5b-2509) - a datum already at the extent reads
+# NOTHING CHANGED: the asking is taken back when nothing reads differently, and the
+# lengths and the view overrides are told as what was looked at, not as results. A level
+# is compared where an elevation or a section shows it. Each refusal has its reason.
+# Seen right on Revit 2024 the same day, but for one short in height only: NOT RUN.
+version: 3
 source: OFFICIAL
 risk: MODIFY
 
@@ -65,7 +71,9 @@ contract:
       role: result
       type: int
     - name: lengthsAfter
-      role: result
+      # Read back for every datum asked, changed or not, so never a change by
+      # itself (version 3).
+      role: accounting
       type: IDictionary<ElementId, double>
       # In Revit's internal feet (the grid's Curve.Length), as the C# keeps it; the reply shows it in mm
       # (row 5b-1158, read off the code 2026-12-03).
@@ -79,8 +87,9 @@ contract:
       # Datums whose end is on a view-specific extent, which OVERRIDES the
       # shared one - so this fix changes nothing in exactly the view somebody
       # is looking at, and reads as broken. Found and named rather than left
-      # to be discovered.
-      role: result
+      # to be discovered. Said of an unchanged datum too, so not a result
+      # (version 3).
+      role: accounting
       type: IList<ElementId>
     - name: notADatum
       # Handed in but not a grid or a level, so there was nothing here to act

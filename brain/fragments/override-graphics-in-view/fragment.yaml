@@ -40,8 +40,9 @@ purpose: >
 
   **A whole linked model, too** (version 2, from SET_LINK_GRAPHICS). A link
   is one element in the host, so one override on it greys or fades
-  everything inside it - and a CATEGORY override in the host never reaches
-  inside a link, which is why a greyout on a linked job appears to do
+  everything inside it. A CATEGORY override in the host reaches a link shown
+  By Host View, and not one shown By Linked View or Custom with its own
+  categories - where a greyout by category appears to do
   nothing. Asked for links only, anything else handed in is counted and left
   alone; each link's override is read back and named by its file. A view
   template is refused, and a view following one is warned that the template
@@ -246,10 +247,11 @@ compatibility-note: >
 #                                        into this card on 2026-11-01: a link is
 #                                        ONE element in the host, so one
 #                                        override on it covers everything
-#                                        inside - and a CATEGORY override in the
-#                                        host reaches into a link not at all,
-#                                        which is why a grayout on a linked job
-#                                        appears to do nothing. LIST_LINKED_
+#                                        inside. A CATEGORY override in the
+#                                        host reaches a link shown By Host View
+#                                        (Revit 2024, row 5b-2791), not one shown
+#                                        By Linked View or Custom with its own
+#                                        categories. LIST_LINKED_
 #                                        MODELS finds the links; this names them
 #                                        by file and says when a view template
 #                                        is overruling the result

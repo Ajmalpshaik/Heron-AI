@@ -118,6 +118,12 @@ negative:
       rotated 1; the grouped one as it was, in `refused`, and `findings` saying it is
       IN A GROUP, with the group's id. The word "pinned" of it is the defect
 
+  # VERSION 8 (2026-12-28, row 5b-2882). FAILS on version 7. NOT RUN.
+  - given: VERSION 8 - a linked model, unpinned, 90 degrees about a pivot
+    expect: >
+      rotated 1 and its id in `rotatedIds`, `unverified` empty. "1 could not be
+      checked" is the defect
+
 second_route:
   - the element's own Rotation in Revit's properties palette, read after
   - one Ctrl+Z puts the whole rotation back in a single step (Golden Rule 16)

@@ -126,7 +126,7 @@ def main():
           "the sketch-plane test passes over a pinned id")
 
     print("4. the finding")
-    finding = re.search(r"if \(pinned\.Count > 0\) \{(.*?)\}\s*$", flat)
+    finding = re.search(r"if \(pinned\.Count > 0\) \{(.*?)\} if \(stop != null\) refused = stop;", flat)
     check(finding is not None, "a finding is added when anything is pinned, after every other")
     text = finding.group(1) if finding else ""
     check("PINNED and were not moved" in text and "(id {1}{2})" in text, "it names the pinned ids")

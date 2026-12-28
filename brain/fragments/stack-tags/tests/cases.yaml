@@ -84,7 +84,12 @@ negative:
 
   - given: a tag Revit refuses to move
     expect: >
-      its id in `refused` and NOT counted, established by reading the head back
+      its id in `refused` and NOT counted, established by reading the head back.
+      VERSION 4 (row 5b-2509, NOT RUN): `findings` says why, and `problem` too when
+      not one tag was moved
+
+  - given: VERSION 4 (row 5b-2883, NOT RUN) - any stack, with gapMm given
+    expect: no line called `gap`, `scale` or `down` in the answer. FAILS on version 3
 
   - given: gapMm 0
     expect: >

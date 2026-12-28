@@ -1598,6 +1598,15 @@ async def exercise_show(module):
               and "not measured" in said,
               "an answer with no count says the model was not measured")
 
+        # A WINDOW NOBODY LOOKS AT IS SAID OF A ZOOM, NEVER OF A SWITCH (row 5b-2810).
+        revit.reply = dict(reply, wasActiveDocument=False)
+        zoomed = await call("revit_show", {"capability": "ZOOM_TO_ELEMENTS"})
+        switched = await call("revit_show", {"capability": "ACTIVATE_DOCUMENT",
+                                             "values": "documentPath=Project1"})
+        check("is not the model in front" in zoomed and "ACTIVATE_DOCUMENT ran" in switched
+              and "is not the model in front" not in switched,
+              "a zoom in a model behind another says so, a switch of the model in front does not")
+
         # A LOST ANSWER CARRIED THE COUNT AWAY WITH IT.
         revit.reply = {"ok": False, "error": "unknown_outcome",
                        "message": "The request reached Revit but the answer was lost."}

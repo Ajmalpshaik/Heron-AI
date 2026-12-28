@@ -200,6 +200,14 @@ negative:
       written 0, every element named in noRoomFound, and both parameters
       exactly as they were
 
+  - given: >
+      version 6 (NOT RUN) - a room of 3400 with a ceiling at 2700, a second level
+      just above its own, one air terminal at 3000 and one at 3600
+    expect: >
+      the one at 3000 is written with the room, because the room's own height
+      reaches it. The one at 3600 is above the room, is not written, and is named
+      as above that room's storey
+
 second_route:
   - Schedule the equipment with the room parameter as a column and compare against a plan
   - COUNT_BY_SPATIAL_CONTAINER with containerKind space on the same elements, on one storey whose levels are storeys - every element it puts in a space that is also inside it or in its ceiling void is written that space's name and number here; any other is named in refused with the reason
