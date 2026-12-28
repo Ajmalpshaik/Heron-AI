@@ -1,7 +1,7 @@
 // NOT STANDALONE. Assumes `doc`, `view`, `elements`, `minGapMm`, `maxPasses`,
 // `fallbackTagWidthMm`, `fallbackTagHeightMm` and `roomTagsStayPut` are in
 // scope, and leaves `moved`, `measuredFrom`, `bothHadToMove`,
-// `stillOverlapping`, `notTags`, `refused` and `keptInPlace` behind.
+// `stillOverlapping`, `notTags`, `refused`, `keptInPlace` and `findings` behind.
 //
 // VERSION 4 (2026-11-20) - EACH TAG SPACED BY ITS OWN SIZE, not one median
 // for every tag handed in (row 5b-1652). See where `halfW` is set.
@@ -62,6 +62,11 @@ var bothHadToMove = new List<ElementId>();
 var stillOverlapping = new List<ElementId>();
 var notTags = new List<ElementId>();
 var refused = new List<ElementId>();
+var findings = new List<string>();
+var why = new List<string>();
+// Revit's own words, on one line.
+Func<Exception, string> saidBy = failure => string.Join(" ", (failure.Message ?? "").Split(
+    new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries).Take(1).ToArray()).Trim().TrimEnd('.');
 // VERSION 2 (row 5b-1732): room, space and area tags held still on request.
 var keptInPlace = new List<ElementId>();
 
@@ -114,7 +119,12 @@ var typeOfTag = new Dictionary<ElementId, ElementId>();
 foreach (var anyTag in tags)
 {
     XYZ head = headOf(anyTag);
-    if (head == null) { refused.Add(anyTag.Id); continue; }
+    if (head == null)
+    {
+        refused.Add(anyTag.Id);
+        why.Add("id " + anyTag.Id + " - Revit gives no place for its head, so it was left out");
+        continue;
+    }
 
     heads[anyTag.Id] = head;
     try { typeOfTag[anyTag.Id] = anyTag.GetTypeId(); } catch { typeOfTag[anyTag.Id] = ElementId.InvalidElementId; }
@@ -383,56 +393,98 @@ for (int i = 0; i < working.Count && !anyLeft; i++)
 if (anyLeft) separate(true);
 
 // ---- write it back ----
+//
+// VERSION 5 (2026-12-28, row 5b-2459) - COUNTED WHERE IT STANDS. Version 4 counted
+// a tag that had moved at all. Now all are written, Revit regenerates once, and a
+// tag is counted only within 1 mm of the place worked out for it. The others are in
+// `refused`, `findings` says why (row 5b-2509), and what still overlaps is worked
+// out from where the tags ARE. Where none left its place the step is rolled back.
+var sent = new Dictionary<ElementId, XYZ>();
+var refusedBecause = new Dictionary<ElementId, string>();
 foreach (var id in working)
 {
     var head = heads[id];
     double alongRight = atX[id] - head.DotProduct(right);
     double alongUp = atY[id] - head.DotProduct(up);
     if (Math.Abs(alongRight) < 1e-9 && Math.Abs(alongUp) < 1e-9) continue;
-
-    XYZ target = head + right * alongRight + up * alongUp;
-
-    // VERSION 2: a room, space or area tag, by its head.
-    var spatialToMove = doc.GetElement(id) as SpatialElementTag;
-    if (spatialToMove != null)
-    {
-        try { spatialToMove.TagHeadPosition = target; }
-        catch { refused.Add(id); continue; }
-        XYZ spatialNow = null;
-        try { spatialNow = spatialToMove.TagHeadPosition; } catch { }
-        if (spatialNow == null || spatialNow.IsAlmostEqualTo(head)) { refused.Add(id); continue; }
-        moved++;
-        continue;
-    }
-
-    var tag = doc.GetElement(id) as IndependentTag;
-    if (tag == null) { refused.Add(id); continue; }
-
-    try { tag.TagHeadPosition = target; }
-    catch { refused.Add(id); continue; }
-
-    // Put the free leader end back where it was pointing.
-    if (freeEnds.ContainsKey(id))
-    {
-        var end = freeEnds[id];
-#if REVIT2020 || REVIT2021
-        try { tag.LeaderEnd = end; } catch { }
-#else
-        try
-        {
-            var references = tag.GetTaggedReferences();
-            if (references != null && references.Count > 0) tag.SetLeaderEnd(references[0], end);
-        }
-        catch { }
-#endif
-    }
-
-    XYZ now = null;
-    try { now = tag.TagHeadPosition; } catch { }
-    if (now == null || now.IsAlmostEqualTo(head)) { refused.Add(id); continue; }
-
-    moved++;
+    sent[id] = head + right * alongRight + up * alongUp;
 }
+
+if (sent.Count > 0)
+{
+    using (var attempt = new SubTransaction(doc))
+    {
+        attempt.Start();
+        foreach (var step in sent)
+        {
+            var element = doc.GetElement(step.Key);
+            // Revit refuses a pinned one only at the end, and takes every other move
+            // back with it - so it is never tried.
+            bool pinned = false;
+            try { pinned = element.Pinned; } catch (Exception) { }
+            if (pinned) { refusedBecause[step.Key] = "it is pinned, so it was not tried"; continue; }
+
+            // VERSION 2: a room, space or area tag, by its head.
+            var spatialToMove = element as SpatialElementTag;
+            var tag = element as IndependentTag;
+            try
+            {
+                if (spatialToMove != null) spatialToMove.TagHeadPosition = step.Value;
+                else tag.TagHeadPosition = step.Value;
+            }
+            catch (Exception failure) { refusedBecause[step.Key] = "Revit refused it - " + saidBy(failure); continue; }
+
+            // Put the free leader end back where it was pointing.
+            if (tag == null || !freeEnds.ContainsKey(step.Key)) continue;
+            var end = freeEnds[step.Key];
+            try
+            {
+#if REVIT2020 || REVIT2021
+                tag.LeaderEnd = end;
+#else
+                var references = tag.GetTaggedReferences();
+                if (references != null && references.Count > 0) tag.SetLeaderEnd(references[0], end);
+#endif
+            }
+            catch (Exception failure)
+            {
+                findings.Add("The leader of tag id " + step.Key + " could not be put back where it pointed: "
+                    + saidBy(failure) + ". Look at its arrow");
+            }
+        }
+
+        doc.Regenerate();
+
+        bool shiftedAny = false;
+        foreach (var step in sent)
+        {
+            var now = headOf(doc.GetElement(step.Key));
+            if (now == null || now.DistanceTo(heads[step.Key]) > 1e-6) shiftedAny = true;
+            var where = now ?? heads[step.Key];
+            atX[step.Key] = where.DotProduct(right);
+            atY[step.Key] = where.DotProduct(up);
+            var apart = step.Value - where;
+            double off = Math.Sqrt(Math.Pow(apart.DotProduct(right), 2) + Math.Pow(apart.DotProduct(up), 2));
+            if (now != null && off < MmToFeet) { moved++; continue; }
+
+            refused.Add(step.Key);
+            string said;
+            if (!refusedBecause.TryGetValue(step.Key, out said))
+                said = now == null ? "it could not be read back"
+                    : (now.DistanceTo(heads[step.Key]) <= 1e-6 ? "Revit took the new place and left it where it was"
+                        : "it stands " + Math.Round(off / MmToFeet, 1).ToString("0.#", System.Globalization.CultureInfo.InvariantCulture)
+                            + " mm from the place it was sent to");
+            why.Add("id " + step.Key + " - " + said);
+        }
+
+        if (shiftedAny) attempt.Commit();
+        else attempt.RollBack();
+        if (!shiftedAny) why.Add("nothing moved, so nothing was kept");
+    }
+}
+if (why.Count > 0)
+    findings.Add(refused.Count + " tag(s) are NOT where they were to go: " + string.Join("; ", why.Take(10))
+        + (why.Count > 10 ? "; and " + (why.Count - 10) + " more" : ""));
 
 // What is still on top of something, after everything. Reported rather than
 // left for the eye to find on the sheet.
