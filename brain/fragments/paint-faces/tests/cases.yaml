@@ -32,6 +32,11 @@ negative:
       painted 0 and `report` carrying Revit's own reason, not only the count in
       `notPainted`. NOT RUN
 
+  - given: VERSION 3 (row 5b-2697) - a floor alone, faces exterior; then remove on a wall with no paint
+    expect: >
+      the first REFUSED, saying those faces belong to walls, where version 2 read
+      NOTHING CHANGED; the second NOTHING CHANGED, as before. NOT RUN
+
 second_route:
   - a 3D view with Realistic style, the painted faces seen; Modify > Paint's own Remove Paint undoes one by hand
   - one Ctrl+Z takes every face back in a single step (Golden Rule 16)

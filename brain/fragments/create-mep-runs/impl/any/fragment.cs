@@ -1,10 +1,16 @@
 // NOT STANDALONE. Assumes `doc`, `systemType`, `ductType`, `level`, `runs`,
 // `maxLengthMm`, `runKind` and `joinEnds` are in scope; leaves `elements`,
 // `runsDrawn`, `segments`, `sized`, `lengthMm`, `joined`, `joints`,
-// `endsOpen`, `systemsRemoved`, `flexEnds`, `flexLengths`, `transitions` and
-// `summary` behind.
+// `endsOpen`, `systemsRemoved`, `flexEnds`, `flexLengths`, `transitions`,
+// `refusal` and `summary` behind.
 //
 // ASSUMES AN OPEN TRANSACTION (Golden Rule 16) and does not open one.
+//
+// VERSION 10 (2026-12-28, row 5b-2820) - A RUN THAT CANNOT BE DRAWN IS REFUSED IN
+// WORDS. A flex past `maxLengthMm`, a size not listed, a run that will not read: each
+// was thrown, so Revit 2024 answered ROLLED BACK, as if something had gone wrong half
+// way. Nothing was ever drawn, so it is said in `refusal`. A fault met WHILE drawing is
+// still thrown: that one must take the whole job back.
 //
 // DUCT OR PIPE (version 2, 2026-11-01). CREATE_PIPE, which drew straight pipe
 // between consecutive points, is DEPRECATED and merged into this card, the way
@@ -491,11 +497,15 @@ if ((isConduit || isPipe) && runDiameter.Any(d => d > 0))
     }
 }
 
+// VERSION 10 (row 5b-2820): said, not thrown. Nothing has been drawn yet, so with no
+// run left there is nothing below to do and nothing for Revit to roll back.
+var refusal = "";
 if (problems.Count > 0)
 {
-    throw new InvalidOperationException(string.Format(
-        "{0} problem(s) reading the runs, so nothing was drawn: {1}",
-        problems.Count, string.Join(" | ", problems)));
+    refusal = string.Format("{0} problem(s) reading the runs, so nothing was drawn: {1}",
+        problems.Count, string.Join(" | ", problems));
+    runPoints.Clear();
+    problems.Clear();
 }
 
 // Which parameter takes each part of a size, for what is drawn.
@@ -823,7 +833,7 @@ if (problems.Count > 0)
 
 // VERSION 4 - JOIN EACH RUN'S FIRST AND LAST POINT TO AN OPEN CONNECTOR IT
 // LANDS ON, when asked. See the header for the four tests and the fixed gap.
-if (joinEnds)
+if (joinEnds && refusal.Length == 0)
 {
     doc.Regenerate();
 
@@ -1274,7 +1284,7 @@ foreach (var aimed in flexAimed)
 Func<string, int> flexesSaying = words => flexLengths.Count(line => line.Contains(words));
 Func<string> limitSaid = () => isFlex && maxLengthMm > 0 ? "; " + flexLimitSaid(flexLengths, maxLengthMm) : "";
 
-summary = string.Format(
+if (refusal.Length == 0) summary = string.Format(
     "{0} run(s) drawn as {1} {3} piece(s), {4} mm along the points given; {2} sized as asked. ",
     runsDrawn, segments, sized, drawn, Math.Round(lengthMm).ToString(invariant))
     + (flexesSaying("IS FOLDED") > 0 ? "LOOK AT " + flexesSaying("IS FOLDED") + " FLEX(ES) BEFORE USING THEM: Revit's own "

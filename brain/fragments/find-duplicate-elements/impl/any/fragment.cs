@@ -652,8 +652,11 @@ HashSet<int> asking = null;
 
 // Its connected ends - quick, so asked of every one with a copy. When Revit
 // refuses, more than any other has, so that one is kept.
+Func<int, double> endsOf = null;
+{
+// The braces keep `endsKnown` out of the reply, as `hostedOn` below (row 5b-2883).
 var endsKnown = new Dictionary<int, double>();
-Func<int, double> endsOf = index =>
+endsOf = index =>
 {
     double known;
     if (endsKnown.TryGetValue(index, out known)) return known;
@@ -679,6 +682,7 @@ Func<int, double> endsOf = index =>
     endsKnown[index] = known;
     return known;
 };
+}
 Func<int, double[]> worthOf = null;
 {
 // The braces keep `hostedOn` out of the reply: it is every host in the model, and

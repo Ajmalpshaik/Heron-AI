@@ -39,5 +39,10 @@ negative:
       `report` says the reset changed nothing, because the railing was on its
       host's own path already; edited 0. Run on Revit 2024 (UM7)
 
+  - given: VERSION 5 (row 5b-2697) - a wall alone, flip true; then a free railing alone, reset true
+    expect: >
+      both REFUSED with the reason, where version 4 read NOTHING CHANGED. A railing
+      already on its host's path is still NOTHING CHANGED. NOT RUN
+
 second_route:
   - Revit's Edit Path and the Flip arrow on the same railing

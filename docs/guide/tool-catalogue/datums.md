@@ -153,7 +153,7 @@ Stretches grids and levels to span the whole model, so every grid of the same di
 | **Kind** | Changes the model (`MODIFY`) |
 | **Reached by** | asking in a Claude chat |
 | **Works on** | what is selected in Revit: elements |
-| **You get** | maximized, lengths after, hidden by view extent, findings |
+| **You get** | maximized, findings |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | none |
 | **Capability** | `MAXIMIZE_DATUM_EXTENTS` |
