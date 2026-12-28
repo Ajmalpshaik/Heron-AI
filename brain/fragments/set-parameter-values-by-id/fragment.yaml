@@ -286,7 +286,7 @@ capability: SET_PARAMETER_VALUES_BY_ID
 # table turned down whole says so in `refused`, so the reply reads REFUSED and no
 # longer NOTHING CHANGED; a value that stood already is not in `written` but
 # counted in `alreadySo`, so the same file sent again says nothing changed (row
-# 5b-2963). Both NOT RUN.
+# 5b-2963). Both seen right on Revit 2024, 2026-12-28.
 version: 15
 source: OFFICIAL
 risk: MODIFY

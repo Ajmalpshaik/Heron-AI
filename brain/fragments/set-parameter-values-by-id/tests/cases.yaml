@@ -39,7 +39,8 @@ negative_by_bare_name:
   - given: a demolished wall's id, Phase Demolished and a blank value
     expect: nothing written, the wall still demolished in that phase, and the reason says to type None
 
-# VERSION 15 (rows 5b-2962 and 5b-2963). NOT RUN. Each FAILS on version 14.
+# VERSION 15 (rows 5b-2962 and 5b-2963). Middle Elevation and the CSV cases seen
+# right on Revit 2024, 2026-12-28. Each FAILS on version 14.
 positive_one_name:
   - given: two ducts' ids, Middle Elevation and 3100
     expect: written 2, and Properties shows 3100 on both - Revit hands that parameter back twice

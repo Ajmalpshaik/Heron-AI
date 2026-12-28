@@ -33,7 +33,7 @@ capability: WRITE_ELEMENT_PARAMETERS
 # Elevation, which Revit hands back twice, was refused as two on every duct, pipe,
 # tray and conduit. Two that Properties shows are still refused, each way to name
 # them given. And when nothing at all could be written, the reply is REFUSED and
-# no longer NOTHING CHANGED (row 5b-2963). Both NOT RUN.
+# no longer NOTHING CHANGED (row 5b-2963). Both seen right on Revit 2024.
 version: 13
 source: OFFICIAL
 risk: MODIFY

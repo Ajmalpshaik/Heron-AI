@@ -14,7 +14,7 @@
 ([row 5b-2950](../fragment-issues/row-5b-2950.md), [row 5b-2951](../fragment-issues/row-5b-2951.md)), two branches from opposite sides joined over the main ([row 5b-2959](../fragment-issues/row-5b-2959.md)), no branch and no split for a cable tray or a conduit ([row 5b-2960](../fragment-issues/row-5b-2960.md)), a gap named metres away
 ([row 5b-2961](../fragment-issues/row-5b-2961.md)), a reference refused by the name Properties shows ([row 5b-2952](../fragment-issues/row-5b-2952.md)), a right value called snapped ([row 5b-2957](../fragment-issues/row-5b-2957.md)), a circuit *numbered unnamed* ([row 5b-2953](../fragment-issues/row-5b-2953.md)), a right slope called too
 flat ([row 5b-2954](../fragment-issues/row-5b-2954.md)), 0.01 read as 1 in 0.01 ([row 5b-2955](../fragment-issues/row-5b-2955.md)), level arms on a drain not said ([row 5b-2956](../fragment-issues/row-5b-2956.md)), the next step given the heads and not the pipes ([row 5b-2958](../fragment-issues/row-5b-2958.md)), one *Middle Elevation* counted as two ([row 5b-2962](../fragment-issues/row-5b-2962.md)), and a
-table turned down whole that read as nothing changed ([row 5b-2963](../fragment-issues/row-5b-2963.md)). Repaired by a session with no Revit.
+table turned down whole that read as nothing changed ([row 5b-2963](../fragment-issues/row-5b-2963.md)). The run itself found one copy of a group cut and the others not ([row 5b-2964](../fragment-issues/row-5b-2964.md)). Repaired by a session with no Revit.
 
 **What was checked without Revit:** the C# compiles for Revit 2020 to 2027, and the cards run whole against a stand-in in
 `tests/test_tees_falls_and_circuits.py`, `tests/test_names_and_numbers_held.py` and `tests/test_one_name_one_parameter.py`. All three fail on the code before. **Nothing here is a proof.** Whether Revit
@@ -42,7 +42,7 @@ what only Revit can say.
 | **VS11** | **A cable tray.** A 300x100 main, its far end on an elbow, and a branch that ends on its middle line | 1 tee, the main in two pieces, the far one still joined to the elbow. `findings` say Revit has no tap for a cable tray |
 | **VS12** | **A conduit** the same way | As the tray |
 | **VS13** | *Must be refused:* **a type without fittings,** the tray again | Nothing kept, and the answer says so |
-| **VS14** | **Split both** at 2000 mm. Then, *must be refused*, one that is in a group | 2000 and 4000 mm on one line, the fitting at the far end still joined. In the group: refused, and no copy left on top of it |
+| **VS14** | **Split both** at 2000 mm. Then, *must be refused*, a cable tray and a pipe in a group that is placed twice | 2000 and 4000 mm on one line, the fitting at the far end still joined. In the group: refused, the run and the group named, *Edit Group* or *Ungroup*, and both copies of the group hold what they held |
 | **VS15** | **Split a pipe** of 5000 mm at 2000 | One finding: which id is the start and which the far end, 2000 and 3000 mm, no coupling between them |
 | **VS16** | **Gaps.** The three trays joined above; then two loose pipe ends 200 mm apart; then two 6 m apart | Named only for the 200 mm |
 | | *Names as Properties shows them* - `WRITE_ELEMENT_PARAMETERS` | |
@@ -55,7 +55,7 @@ what only Revit can say.
 | | *Snapped* - `WRITE_ELEMENT_PARAMETERS` | |
 | **VS23** | **A flow.** *150 L/s* on a supply diffuser | `written` 1 and `snapped` empty |
 | **VS24** | **A length shown rounded.** 12.4 where the project shows whole millimetres | `snapped` empty, and Revit holds 12.4 |
-| **VS25** | *Must be named:* **a size Revit moves,** a duct width that is not in the list | In `snapped`, with the size Revit holds |
+| **VS25** | **A size that is not in the list,** a duct width of 412.4 | `snapped` empty, and Revit holds 412.4. *Where a release moves it instead:* in `snapped`, with the size Revit holds |
 | | *A circuit's number* - `CREATE_MEP_SYSTEM` | |
 | **VS26** | **A power circuit,** with a panel, then without | The number Properties shows, or the answer says that Revit gives it when the job is kept. Never *unnamed* |
 | **VS27** | *Must not change:* **a duct system** from two diffusers and a unit | Made and named as before |
@@ -77,6 +77,9 @@ what only Revit can say.
 | **VS39** | *Must be refused:* **a CSV with an id this model does not have;** the same id on two lines; a read-only column; a name nothing has | REFUSED each time, with how many and the first few. Nothing written, `stale` has every one |
 | **VS40** | **A right CSV, then the same file again;** then with one cell changed | Written, every cell. Then `written` 0 and *already held what was asked*, NOTHING CHANGED. Then 1 written and the rest already so |
 | **VS41** | *Must be refused:* **three walls,** *Area* 10, then a name no wall has - `WRITE_ELEMENT_PARAMETERS` | REFUSED, with the reason. A tick box that is ticked already still reads NOTHING CHANGED |
+| | *A main in a group* - `FIT_MEP_JOINTS` | |
+| **VS42** | *Must be refused:* **a tee into a main in a group** that is placed twice. A drain type, a branch that ends on its middle line; then a cable tray | Nothing kept. The main and the group named, *Edit Group* or *Ungroup*. Both copies hold what they held |
+| **VS43** | *Must not change:* **a tap into a main in a group,** a type with a takeoff; then an elbow on the open end of a run in a group | Whatever Revit does with each. **Write down** what the other copy of the group shows |
 
 ### Run on Revit 2024, 2026-12-28
 
@@ -119,3 +122,35 @@ On a scratch model, at head 339ea2a69. Four things were repaired after this run;
 | VS33 | NOT RUN | |
 | VS34 | NOT RUN | |
 | VS35 to VS41 | NOT RUN | Found in this run and repaired after it |
+
+### Run again on Revit 2024, 2026-12-28
+
+At head 11e5e74f0. What was wrong in the run above was run again, with the checks not run then. VS14 was repaired after this run (row 5b-2964) and is owed again, with VS42 and VS43.
+
+| Check | Result | What was seen |
+|---|---|---|
+| VS3 | PASS | 3 taps, the main one piece |
+| VS4 | PASS | A main insulated 25 mm: the 3 tees and the 3 new pieces carry it. The reducer on the bare side is named, *add it there* |
+| VS6 | PASS | An end 30 mm above the main: refused, and the answer says 30 mm |
+| VS13 | PASS | Nothing kept, *is a type without fittings, so Revit makes none* |
+| VS14 | FAIL | In a group placed twice the cable tray was split and kept, and a pipe too. One copy held 2000 and 2000 mm, the other 2000 and 6000 mm, and the new piece was outside the group. Repaired after |
+| VS15 | PASS | The words are right |
+| VS16 | PASS | Only the 200 mm is named |
+| VS19 | PASS | A phase with no value: refused, and kept as it was |
+| VS20 | NOT RUN | |
+| VS21 | NOT RUN | |
+| VS22 | NOT RUN | |
+| VS24 | PASS | Revit holds 12.4, `snapped` empty |
+| VS25 | PASS | Revit 2024 takes 412.4 for a duct width that is not in the list and does not move it. `snapped` empty, Properties shows 412. A size that Revit moves was not seen |
+| VS27 | NOT RUN | |
+| VS33 | NOT RUN | |
+| VS34 | NOT RUN | |
+| VS35 | PASS | Through both tools: 2 ducts, a pipe, a cable tray and a conduit |
+| VS36 | PARTLY | The column passed. The air terminal was not run |
+| VS37 | PASS | Refused. Typed the way it names, written |
+| VS38 | NOT RUN | |
+| VS39 | PASS | All four |
+| VS40 | PASS | All three |
+| VS41 | PASS | All three |
+| VS42 | NOT RUN | Added after this run |
+| VS43 | NOT RUN | Added after this run |
