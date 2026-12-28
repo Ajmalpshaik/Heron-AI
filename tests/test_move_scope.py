@@ -81,6 +81,15 @@ def main():
     check("front.Document.Equals(doc)" in scope,
           "the selection is read only from the model the move is in")
 
+    linked = scope.find("RevitFragment.PickedInLinks(front, doc, out notAsked)")
+    refused = scope.find("HeronBindingNote.MoveOfLinked(inLinks, category, doc.Title)")
+    check(0 <= selection < linked < refused < view
+          and "if (linked != null) return Json.Error(" in scope[refused:view],
+          "with only linked things picked it is refused before the active view is taken (row 5b-2613)")
+    check("LinksNotAsked = notAsked" in scope
+          and "HeronBindingNote.MoveMayMissLinked" in body(text, "public string Says("),
+          "and where Revit cannot say what is picked in a link, the preview says so")
+
     print("\n3. each scope lists its own, and the whole document only for the whole model")
     pool = body(text, "public string Pool(")
     check("new FilteredElementCollector(doc, ViewId)" in pool,

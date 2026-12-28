@@ -1071,9 +1071,7 @@ namespace Heron.Revit.Addin
         internal static string NothingToTake(IDictionary<string, int> inLinks, bool couldNotAsk)
         {
             const string noEarlier = "no earlier fragment in this session left a value of that name.";
-            const string whatToDo = "SELECT_FROM_LINK lists what is in a link by category, for the "
-                + "reading tools that take it, COPY_FROM_LINK brings a copy into this model, and what "
-                + "is in the linked model itself is changed with that model open.";
+            const string whatToDo = LinkedWays;
 
             if (inLinks != null && inLinks.Count > 0)
             {
@@ -1103,6 +1101,52 @@ namespace Heron.Revit.Addin
             return need + " - left out of the selection, as inside a linked model and not in this one: "
                  + InLinks(inLinks);
         }
+
+        /// <summary>What can be done about something picked inside a link.</summary>
+        private const string LinkedWays = "SELECT_FROM_LINK lists what is in a link by category, for the "
+            + "reading tools that take it, COPY_FROM_LINK brings a copy into this model, and what "
+            + "is in the linked model itself is changed with that model open.";
+
+        /// <summary>
+        /// Why the word WORD - "selected" - names nothing when this model's own
+        /// selection is empty but something inside a link is picked, or may be
+        /// (row 5b-2613). Null when neither: the old words stand.
+        /// </summary>
+        internal static string WordForLinked(string word, IDictionary<string, int> inLinks, bool couldNotAsk)
+        {
+            word = (word ?? "").Trim();
+            if (inLinks != null && inLinks.Count > 0)
+                return "\"" + word + "\" means what is selected in this model itself, and what is selected in "
+                     + "Revit is inside a linked model: " + InLinks(inLinks) + ". " + LinkedWays;
+            if (couldNotAsk)
+                return "\"" + word + "\" means what is selected in this model itself, and nothing is. Revit "
+                     + "cannot tell Heron whether something inside a linked model is. If you picked "
+                     + "something inside a link: " + LinkedWays + " Else select it in this model and run this again.";
+            return null;
+        }
+
+        /// <summary>
+        /// Why a move of CATEGORY in TITLE is refused when all that is picked
+        /// is inside linked models - or null when nothing is picked there. The
+        /// move then took every one in the active view: the modeller saw a
+        /// linked duct lit up, said "move this", and was offered this model's
+        /// own ducts (row 5b-2613).
+        /// </summary>
+        internal static string MoveOfLinked(IDictionary<string, int> inLinks, string category, string title)
+        {
+            if (inLinks == null || inLinks.Count == 0) return null;
+            return "What is selected in Revit is inside a linked model, not in " + title + ": " + InLinks(inLinks)
+                 + ". A move takes only what is in " + title + " itself. Select the " + category + " of that model to "
+                 + "move, or clear the selection to move the " + category + " in the active view. What is in the "
+                 + "linked model is moved with that model open. Nothing was changed.";
+        }
+
+        /// <summary>
+        /// What the preview of a move adds when it took the active view and Revit
+        /// could not say whether something inside a link is picked (2020 to 2022).
+        /// </summary>
+        internal const string MoveMayMissLinked = " (nothing in this model itself is selected; this Revit cannot tell "
+            + "Heron whether something inside a linked model is, and a move never takes that)";
 
         /// <summary>"1 element in 'Architecture', 3 elements in 'Structure'", by name.</summary>
         private static string InLinks(IDictionary<string, int> inLinks)

@@ -36,6 +36,9 @@
              Link="HeronReadRules.cs" />
     <Compile Include="..\..\revit\Heron.Revit.Addin\HeronRegionNotes.cs"
              Link="HeronRegionNotes.cs" />
+    <!-- Row 5b-3110: how much of a 3D view's picture is drawn. -->
+    <Compile Include="..\..\revit\Heron.Revit.Addin\HeronDrawnPart.cs"
+             Link="HeronDrawnPart.cs" />
   </ItemGroup>
 
 </Project>

@@ -198,10 +198,12 @@ def wiring():
           < way.find("return Exported("),
           "which is asked after the commit and before the export")
     check(len(re.findall(r"\.HideElementsTemporary\b", code)) == 1
-          and len(re.findall(r"\.HideElements\b", code)) == 3
-          and not re.search(r"ConvertTemporaryHideIsolateToPermanent|\.IsHidden\(", code),
+          and len(re.findall(r"\.HideElements\b", code)) == 4
+          and "ConvertTemporaryHideIsolateToPermanent" not in code
+          and len(re.findall(r"\.IsHidden\(", code)) == 1
+          and ".IsHidden(" in NOTE.body_of(code, "static List<Element> Reaching3D("),
           "and nothing else in the file hides an element, or asks IsHidden, which a temporary "
-          "hide never sets")
+          "hide never sets, of anything but what the modeller hid")
 
     check(re.search(r"Margin\(Math\.Max\([^;]*doc\.IsFamilyDocument\)", elements) is not None
           and "Margin(span, doc.IsFamilyDocument)" in NOTE.body_of(code, "static string OfRegion(")
@@ -219,6 +221,21 @@ def wiring():
     skipped = NOTE.body_of(raw, "static void Skipped(")
     check("left.Add(id +" in skipped and "was skipped" in skipped,
           "a skipped id goes into what the reply says was left out")
+
+    print("\n2b'. row 5b-2428: a tag Revit gives no box is framed by its head and what it tags")
+    way = NOTE.body_of(code, "static string OfRegion(")
+    asked_box = way.find("element.get_BoundingBox(view)")
+    placed = way.find("TagPlace(doc, view, element, ref low, ref high, out place)")
+    check(0 <= asked_box < placed < way.find("if (why != null)", placed)
+          and "past.Also.Add(place)" in way[placed:] and "asked.Add(element)" in way[placed:],
+          "only when Revit gives no box, and the reply says what the picture is round")
+    head = NOTE.body_of(code, "static bool TagPlace(")
+    check(head.count("TagHeadPosition") == 2 and "if (head == null) return false;" in head
+          and "is RevitLinkInstance || !doc.Equals(host.Document)) continue;" in head,
+          "a tag, or a room, space or area tag, by its head; never the whole of a linked model")
+    tagged = NOTE.body_of(raw, "static List<Element> Tagged(")
+    check('"GetTaggedLocalElementIds"' in tagged and '"GetTaggedLocalElement"' in tagged,
+          "and what it tags is asked by the member each release has")
 
     print("\n2c. issues #2169 and #2209: nothing drawn past the crop stretches a region")
     region = NOTE.body_of(code, "static string OfRegion(")
@@ -285,12 +302,53 @@ def wiring():
           and code.count("past: past") == 1,
           "and only a region's picture, which is of the copy, is tidied that way")
 
+    print("\n2c'. row 5b-3110: a 3D view's picture is its crop's or its section box's, not a speck")
+    whole = NOTE.body_of(code, "static byte[] Tidied3D(")
+    check(re.search(r"else if \(mode == \"\" && view is View3D\)\s*picture = Tidied3D\(", exported) is not None
+          and 0 <= exported.find("ExportOnce(") < exported.find("Tidied3D(") < exported.find("HeronPicture.Size("),
+          "a named 3D view goes through Tidied3D, after its first export and before its size is read")
+    check(0 <= whole.find("HeronPicture.SameShape(picture,") < whole.find("LeavingOut(")
+          < whole.find("ExportOnce(") < whole.find("HeronPictureCut.Cut("),
+          "one that has its crop's shape is left as it is; else what reaches out is left out of a "
+          "copy, that is pictured, and only then is a picture cut")
+    check(whole.count("ExportOnce(") == 1 and "HeronDrawnPart.Bigger(" in whole,
+          "one more export at most, at a size the rule caps")
+    check(re.search(r"if \(!mayCopy\)", whole) is not None and "HeronStop.IsStopped" in exported,
+          "with Heron stopped, or in a file that cannot be written, no copy is made")
+    leaving = NOTE.body_of(code, "static View3D LeavingOut(")
+    check("IsTemporaryHideIsolateActive()" in whole
+          and 0 <= leaving.find("view.Duplicate(") < leaving.find("Reaching3D(") < leaving.find("Hide(able, copy.HideElements)")
+          < leaving.find("transaction.Commit()"),
+          "the copy is made, judged and hidden in one transaction, and a view under a temporary "
+          "hide is never copied, as its copy would show more")
+    reaching = NOTE.body_of(code, "static List<Element> Reaching3D(")
+    check("HeronPicture.BoxReach(" in reaching and "HeronPicture.ReachesOut(" in reaching
+          and "SetCurveInView" not in reaching and "Shorten(" not in reaching,
+          "HeronPicture decides what reaches out of a crop or a section box, and in a 3D view "
+          "nothing is shortened")
+    drawn_past = re.search(r"DrawnPast =\s*\{([^}]*)\}", code)
+    check(drawn_past is not None and all("OST_" + name in drawn_past.group(1) for name in
+                                         ("VolumeOfInterest", "Levels", "Grids")),
+          "scope boxes, seen to stretch a picture, are among what is looked for, with levels and grids")
+    wide = reaching.find("new FilteredElementCollector(doc)")
+    check(wide >= 0 and "DrawnPast" in reaching and "copy.GetCategoryHidden(" in reaching
+          and "element.IsHidden(copy)" in reaching,
+          "and in the whole model, as a view with a section box does not list what stands outside it; "
+          "one the view does not show is passed over")
+    check(re.search(r"foreach \(var past in DrawnPast\)[^;]*;[^;]*SwitchedOff\(copy, past\)", leaving) is not None,
+          "one Revit will not hide by itself goes with its category, as was seen to work")
+    check("OST_VolumeOfInterest" in NOTE.body_of(code, "static void Put("), "and a scope box is told by its name")
+    check("notes.AddRange(" in whole and "HeronDrawnPart.Words(" in whole,
+          "and what was done is told in the reply's own notes")
+
     print("\n2d. the modeller's own view is never set: every write is on what Heron made")
-    owned = {"OfRegion": "copy", "OfView": None, "KeepToCrop": "copy", "ClearLinked": "copy", "CropTo": "copy"}
+    owned = {"OfRegion": "copy", "OfView": None, "KeepToCrop": "copy", "ClearLinked": "copy", "CropTo": "copy",
+             "LeavingOut": "copy", "Tidied3D": None, "SwitchedOff": "copy"}
     writes = (r"\b(\w+)\.(?:CropBox|CropBoxActive|Scale|ViewTemplateId|DetailLevel|DisplayStyle)"
               r"\s*=[^=]|\b(\w+)\.(?:HideElements\w*|UnhideElements|SetCategoryHidden|IsolateElements\w*|"
               r"DisableTemporaryViewMode)\b")
-    returns = {"CropTo": "void", "KeepToCrop": "void", "ClearLinked": "bool"}
+    returns = {"CropTo": "void", "KeepToCrop": "void", "ClearLinked": "bool", "LeavingOut": "View3D",
+               "Tidied3D": "byte[]", "SwitchedOff": "bool"}
     for name, made in sorted(owned.items()):
         body = NOTE.body_of(code, "static %s %s(" % (returns.get(name, "string"), name))
         on = set(a or b for a, b in re.findall(writes, body))
