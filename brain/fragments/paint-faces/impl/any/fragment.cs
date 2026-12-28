@@ -165,7 +165,7 @@ if (refusal == null)
         }
         if (refusedFaces > 0) lines.Add(element.Id + ": Revit refused " + refusedFaces + " face(s) - " + string.Join(" / ", reasons));
         if (count > 0) elementsTouched.Add(element.Id);
-        else lines.Add(element.Id + ": no " + which + " face " + (remove ? "had paint to take off" : "would take the paint") + ".");
+        else if (!remove || refusedFaces == 0) lines.Add(element.Id + ": no " + which + " face " + (remove ? "had paint to take off" : "would take the paint") + ".");
     }
 
     findings.Add((remove ? "Paint taken off " : "Painted ") + painted + " " + which + " face(s)"
@@ -176,3 +176,7 @@ if (refusal == null)
 if (refusal != null) lines.Add(refusal);
 var report = string.Join(" | ", lines);
 findings.AddRange(lines);
+// VERSION 3 (row 5b-2697): every element passed over is a no, with each one's reason. One
+// that had no paint to take off is not: it is already as asked.
+if (refusal == null && painted == 0 && lines.Count > 0 && !lines.Any(line => line.Contains("had paint to take off")))
+    refusal = "NOTHING WAS CHANGED. " + string.Join(" ", lines.Take(10)) + (lines.Count > 10 ? " And " + (lines.Count - 10) + " more." : "");

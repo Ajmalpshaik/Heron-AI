@@ -35,6 +35,7 @@ WHAT IT DOES NOT PROVE
   a test arguing for the defect.
 """
 
+import copy
 import io
 import os
 import re
@@ -419,6 +420,26 @@ def main():
         check("WHERE EACH ONE ACTUALLY LANDED" in text
               and "the RETRIEVER said so itself" not in text,
               "a five-field recording still emits, and claims no complaint")
+
+    print()
+    print("where the composition runs is said whatever the steps' status")
+    # The paragraph was written only when a step was PROVEN already. The day
+    # the last PROVEN step of a skill went back to DRAFT, its job file no
+    # longer said that running the steps together is still owed.
+    with_proven = next((p for p in real if p.already), None)
+    check(with_proven is not None, "there is a plan with a PROVEN step")
+    if with_proven is not None:
+        none_proven = copy.copy(with_proven)
+        none_proven.already = []
+        for plan, what in ((with_proven, "a PROVEN step"),
+                           (none_proven, "no PROVEN step")):
+            text = PS.job_file(plan, by_slug, chain, threshold_ordinal,
+                               threshold_name, ladder, None)
+            check("tools/run-skill.py" in text
+                  and "heron_bridge_client.py prove" in text,
+                  "a plan with %s says where the composition runs" % what)
+            check(("READ THIS BEFORE RUNNING IT" in text) == bool(plan.already),
+                  "and it lists ALREADY steps only where there are some")
 
     print()
     print("what the retriever said about how little it found")

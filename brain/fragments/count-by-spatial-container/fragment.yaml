@@ -14,8 +14,8 @@ capability: COUNT_BY_SPATIAL_CONTAINER
 # space found in plan - every container is asked, and one taken only when the
 # element is inside it, or in plan of it and between its floor and the next
 # storey level up (ASSIGN_LOCATION_DATA's rule; a container with no storey
-# level above or below has no top or bottom there, so a single-storey model
-# counts as before); a group reads the room's name once, not "Room 1 1";
+# level above has no top there, and until version 9 one with none below had no
+# bottom); a group reads the room's name once, not "Room 1 1";
 # and a link that is not loaded is named. Version 2's proof below is kept as
 # the record; its C# moved, so it is DRAFT until re-proved (D-30).
 #
@@ -52,7 +52,13 @@ capability: COUNT_BY_SPATIAL_CONTAINER
 # VERSION 8 (2026-12-28, row 5b-2592): a containerKind that is none of the three
 # is REFUSED in `refused`, naming the three, where the answer's first line read
 # ANSWERED over "0 element(s) counted". Every count is version 7's.
-version: 8
+# VERSION 9 (2026-12-28, row 5b-2886): the top of a container's storey is never
+# lower than the height the room or space itself was given (Unbounded Height).
+# A ceiling cuts its box and a second level just above its own cuts its storey, and
+# a device above that ceiling was then in no room. And below a container's floor is
+# out on the lowest storey too, where version 3 gave it no bottom: seen on Revit
+# 2024, an air terminal 300 mm under a room's floor was counted in the room.
+version: 9
 source: OFFICIAL
 risk: READ
 

@@ -146,7 +146,7 @@ purpose: |
   1. Measure from the template's own centre and wall-face planes, never from
      a form: a plane each side of the frame, the leaf's thickness plane, a
      window's head and sill.
-     -> CREATE_REFERENCE_PLANES (PROVEN); SET_FAMILY_PLANE_REFERENCE (PROVEN),
+     -> CREATE_REFERENCE_PLANES (DRAFT); SET_FAMILY_PLANE_REFERENCE (PROVEN),
         Heron's default gray for every plane the build adds;
         LABEL_FAMILY_DIMENSION (DRAFT).
      * Width or Height wanted as INSTANCE parameters: they are built in to

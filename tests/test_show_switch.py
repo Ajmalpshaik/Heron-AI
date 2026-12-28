@@ -280,6 +280,21 @@ def the_door(module):
     check(pinned.title == CLOSED["document"],
           "and the pin did not move - still %r" % pinned.title)
 
+    # ROW 5b-2810: the add-in reads which model is in front before the switch runs, so a
+    # switch that worked was told that what it showed is in a window nobody is looking at.
+    behind = "is not the model in front in Revit"
+    said, _asked = run("ACTIVATE_DOCUMENT", "documentPath=%s" % FAMILY,
+                       dict(activate_reply("Project1", True, "Plenum Box", "", "'Plenum Box' is now in front"),
+                            wasActiveDocument=False))
+    check(stated(said) == "ANSWERED" and behind not in (said or ""),
+          "a switch that happened is not said to be in a window nobody is looking at")
+    said, _asked = run("OPEN_VIEW", "viewName=Level 1",
+                       {"ok": True, "ran": "open-view", "bound": "all as given",
+                        "document": CLOSED["document"], "documentPath": CLOSED["documentPath"],
+                        "projectKey": "key-closed", "wasActiveDocument": False,
+                        "elementsCounted": 10, "provides": {}})
+    check(behind in (said or ""), "NEGATIVE: a view opened in a model that is not in front still says so")
+
     # NEGATIVE: another show card is still aimed at the pin.
     said, asked = run("OPEN_VIEW", "viewName=Level 1",
                       {"ok": True, "ran": "open-view", "bound": "all as given",
