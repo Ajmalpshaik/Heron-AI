@@ -23,7 +23,11 @@ capability: EXPORT_VIEWS_TO_DWG
 # Version 1's proof below is kept as the record of what it proved; its C#
 # moved, so the card is DRAFT until version 2 is proved (D-30). NOT RUN IN
 # REVIT.
-version: 2
+# VERSION 3 (2026-12-28, row 5b-3144) - A SHEET'S FILE IS ALWAYS "number - name", as
+# its PDF is; it was so only where two names clashed in the run. A view's file keeps
+# the view's name. A setup the project does not have is refused with the ones it has.
+# NOT RUN.
+version: 3
 source: OFFICIAL
 # PUBLISH since D-107 (Q-59, 2026-09-28): it writes files out of the model,
 # so the owner's Publish switch guards it, with Changes. It was MODIFY.

@@ -69,9 +69,14 @@ else
 
     if (settings == null)
     {
+        // VERSION 3: the setups there are, so the right one can be named at once.
+        string there = null;
+        try { there = string.Join(", ", ExportDWGSettings.ListNames(doc).Select(n => "\"" + n + "\"").ToArray()); }
+        catch (Exception) { there = null; }
         refused = string.Format(
-            "this project has no DWG export setup called \"{0}\". That is a refusal "
-            + "rather than a fall back to the defaults, deliberately", setup);
+            "this project has no DWG export setup called \"{0}\". {1}. That is a refusal "
+            + "rather than a fall back to the defaults, deliberately", setup,
+            there == null ? "Which it has could not be read" : there.Length == 0 ? "It has none" : "It has " + there);
     }
     else
     {
@@ -103,14 +108,13 @@ else
             // commonest form so the overwrite check is looking at the right
             // names. It is a prediction, not a guarantee - which is why the
             // report says "would overwrite" rather than "overwrote".
+            // VERSION 3 (row 5b-3144): A SHEET'S FILE IS ALWAYS "number - name", as its
+            // PDF is. It was that only where two names clashed in the run, so one
+            // issue held "Plans.dwg" beside "A102 - Details.dwg".
             var stem = asFileName(view.Name);
-            if (repeats.Contains(stem))
-            {
-                var sheet = view as ViewSheet;
-                stem = sheet != null
-                    ? asFileName(sheet.SheetNumber + " - " + view.Name)
-                    : asFileName(view.Name + " - " + view.ViewType);
-            }
+            var sheet = view as ViewSheet;
+            if (sheet != null) stem = asFileName(sheet.SheetNumber + " - " + view.Name);
+            else if (repeats.Contains(stem)) stem = asFileName(view.Name + " - " + view.ViewType);
             var plain = stem;
             for (var n = 2; !taken.Add(stem); n++) stem = plain + " (" + n + ")";
 
