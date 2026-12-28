@@ -179,7 +179,7 @@ def the_filter(code, card):
 def the_check(code):
     print()
     print("CHECK_ROOM_MEP_COMPLETENESS - one test for this model's rooms and a link's")
-    check(bool(re.search(r"holds\(\s*room\s*,\s*point\.Point\s*\)", code)),
+    check(bool(re.search(r"holds\(\s*room\s*,\s*point\s*\)", code)) and "placeOf(device)" in code,
           "this model's rooms count a device by the ceiling-void rule")
     check(bool(re.search(r"holds\(\s*room\s*,\s*local\s*\)", code)),
           "a linked room counts a device by the same rule")

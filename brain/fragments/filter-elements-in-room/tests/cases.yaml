@@ -110,7 +110,8 @@ negative:
   - given: an element with neither a location point nor a location curve
     expect: >
       it is in noPoint, NOT silently treated as outside. Assuming outside drops
-      it from the schedule with nothing to show it was ever considered
+      it from the schedule with nothing to show it was ever considered. Since version 7
+      one whose extent has its middle in the room is in the room, and findings says so
 
   - given: >
       version 7 (NOT RUN) - a room of 3400 with a ceiling at 2700, a second level

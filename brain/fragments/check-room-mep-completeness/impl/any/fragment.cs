@@ -1,6 +1,6 @@
 // NOT STANDALONE. Assumes `doc`, `elements`, `devices`, `ruleRoomNames`,
 // `ruleCategories`, `ruleMinimums` and `includeLinks` are in scope; leaves
-// `findings`, `shortRooms`, `unbounded`, `noRule`, `linksSearched` and
+// `findings`, `shortRooms`, `unbounded`, `noRule`, `noPoint`, `linksSearched` and
 // `linkedMatches` behind.
 //
 // READ ONLY. Opens no transaction and needs none.
@@ -9,8 +9,8 @@
 // claim a device standing in the notch of an L-shaped room, and that is exactly
 // the room somebody is checking.
 //
-// A DEVICE IS PLACED BY ITS INSERTION POINT, so one in the ceiling void above
-// the room still counts. That is what is wanted for a diffuser, and it is said
+// A DEVICE IS PLACED BY ITS INSERTION POINT, or by the middle of its line, so one in
+// the ceiling void above the room still counts. That is what is wanted for a diffuser, and it is said
 // rather than left to be discovered.
 //
 // VERSION 3 (2026-12-03, row 5b-175, issue #923): AND NOW THE CODE DOES WHAT
@@ -42,6 +42,12 @@
 // `findings` names the level taken, the ones passed by, and how many devices stand
 // above it. A model without such a level answers as before.
 //
+// AND A DEVICE ALONG A LINE COUNTS (row 5b-3085). Only a device with a point was looked
+// at, so "Ducts, 2" read 0 of 2 in a room two ducts run through, with no word of it
+// (Revit 2024). Each device stands where the other two room cards put it: its point, else
+// the middle of its line, else the middle of its extent. A run through three rooms counts
+// in the one its middle is in. One with none of them is in `noPoint`, and is named.
+//
 // ROOMS WITH NO AREA ARE EXCLUDED AND COUNTED, NEVER FAILED. An unenclosed room
 // has no boundary, every test against it returns false, and it would report as
 // missing everything - dozens of false failures burying the real ones.
@@ -60,6 +66,38 @@ var findings = new List<string>();
 var shortRooms = new List<ElementId>();
 var unbounded = new List<ElementId>();
 var noRule = new List<ElementId>();
+var noPoint = new List<ElementId>();
+
+// WHERE AN ELEMENT STANDS (row 5b-3085), the same in COUNT_BY_SPATIAL_CONTAINER,
+// FILTER_ELEMENTS_IN_ROOM and CHECK_ROOM_MEP_COMPLETENESS: its point; else the middle
+// of its line, or the centre of a full circle; else the middle of its extent, which
+// Item2 says. Item1 null: no place at all.
+Func<Element, Tuple<XYZ, bool>> standsAt = element =>
+{
+    var atPoint = element.Location as LocationPoint;
+    if (atPoint != null && atPoint.Point != null) return Tuple.Create(atPoint.Point, false);
+    var atCurve = element.Location as LocationCurve;
+    if (atCurve != null && atCurve.Curve != null)
+    {
+        if (atCurve.Curve.IsBound) return Tuple.Create(atCurve.Curve.Evaluate(0.5, true), false);
+        if (atCurve.Curve is Arc) return Tuple.Create(((Arc)atCurve.Curve).Center, false);
+        if (atCurve.Curve is Ellipse) return Tuple.Create(((Ellipse)atCurve.Curve).Center, false);
+    }
+    BoundingBoxXYZ extent = null;
+    try { extent = element.get_BoundingBox(null); } catch (Exception) { extent = null; }
+    return Tuple.Create(extent == null ? null : (extent.Min + extent.Max) * 0.5, extent != null);
+};
+// Each device's place, worked out once and not once for every room.
+Func<Element, XYZ> placeOf = null;
+{
+    var places = new Dictionary<ElementId, XYZ>();
+    placeOf = device =>
+    {
+        XYZ at;
+        if (!places.TryGetValue(device.Id, out at)) places[device.Id] = at = standsAt(device).Item1;
+        return at;
+    };
+}
 
 var ruleCount = Math.Min(ruleRoomNames.Count, Math.Min(ruleCategories.Count, ruleMinimums.Count));
 
@@ -208,6 +246,7 @@ else
         var name = device.Category.Name;
         if (!foundByCategory.ContainsKey(name)) foundByCategory[name] = 0;
         foundByCategory[name] = foundByCategory[name] + 1;
+        if (ruleCategories.Take(ruleCount).Contains(name) && placeOf(device) == null) noPoint.Add(device.Id);
     }
 
     for (var r = 0; r < ruleCount; r++)
@@ -219,6 +258,11 @@ else
             found == 0 ? "  <- ZERO ANYWHERE. They are probably in a LINKED model, in which case every "
                 + "room below will read as missing them and none of it means anything" : ""));
     }
+
+    if (noPoint.Count > 0)
+        findings.Add(string.Format("{0} device(s) have no point, no line and no extent, so which room they are in is "
+            + "NOT KNOWN and they are counted in none: id {1}{2}", noPoint.Count, string.Join(", ", noPoint.Take(20)),
+            noPoint.Count > 20 ? " and " + (noPoint.Count - 20) + " more" : ""));
 
     var roomsWithEnough = 0;
     foreach (var element in elements)
@@ -252,12 +296,12 @@ else
                 if (device == null || device.Category == null) continue;
                 if (device.Category.Name != category) continue;
 
-                var point = device.Location as LocationPoint;
-                if (point == null) continue;
+                var point = placeOf(device);
+                if (point == null) continue;   // named in `noPoint`
 
                 // Revit's own boundary test, not a box - and, version 3, the
                 // ceiling void above the room.
-                var held = holds(room, point.Point);
+                var held = holds(room, point);
                 if (held > 0) { count++; countedInRoom.Add(device.Id); }
                 if (held == 2) countedFromVoid.Add(device.Id);
                 if (held == -1) standsAbove(device.Id, shapeOf(room).Item5);
@@ -356,12 +400,12 @@ for (var i = 0; i < linkDocs.Count && ruleCount > 0; i++)
     foreach (var device in devices)
     {
         if (device == null || device.Category == null) continue;
-        var point = device.Location as LocationPoint;
-        if (point == null) continue;
+        var point = placeOf(device);
+        if (point == null) continue;   // named in `noPoint`
         var here = new List<XYZ>();
         foreach (var placement in linkPlacements[i])
         {
-            try { here.Add(placement.GetTotalTransform().Inverse.OfPoint(point.Point)); }
+            try { here.Add(placement.GetTotalTransform().Inverse.OfPoint(point)); }
             catch (Exception) { }
         }
         localPoints.Add(new KeyValuePair<string, List<XYZ>>(device.Category.Name, here));

@@ -11,7 +11,8 @@
 // somebody counts on site.
 //
 // ONE POINT PER ELEMENT, AND THAT IS A REAL LIMIT. A point-based element uses
-// its point; a curve-based one uses its MIDPOINT. A duct crossing three rooms
+// its point; a curve-based one uses its MIDPOINT; one with neither the middle of its
+// extent (version 7). A duct crossing three rooms
 // belongs to whichever contains its midpoint. Deciding how much of a run must
 // be inside to count is a question about the JOB - a takeoff wants length per
 // room, a terminal count wants the point - so this reports the point test and
@@ -78,6 +79,10 @@
 // word. The next level that is at least half as high up as the room itself is taken
 // now, `findings` names it and the ones passed by, and `aboveStorey` names what stands
 // over the room and above that top. A model without such a level answers as before.
+// AND ONE PLACE FOR ONE ELEMENT IN THE THREE ROOM CARDS (row 5b-3085): an element with
+// no point and no line is in the room when the middle of its extent is, as
+// COUNT_BY_SPATIAL_CONTAINER counts it, and `findings` says how many. One whose middle
+// is not is in `noPoint`, where every one of them was.
 
 var inside = new List<Element>();
 var outside = new List<ElementId>();
@@ -214,6 +219,27 @@ try
 catch (Exception) { storeyTop = -1.0; storeyWords = asked => ""; voidNotRead.Add("storey levels"); }
 var leftUnknown = 0;
 
+// WHERE AN ELEMENT STANDS (row 5b-3085), the same in COUNT_BY_SPATIAL_CONTAINER,
+// FILTER_ELEMENTS_IN_ROOM and CHECK_ROOM_MEP_COMPLETENESS: its point; else the middle
+// of its line, or the centre of a full circle; else the middle of its extent, which
+// Item2 says. Item1 null: no place at all.
+Func<Element, Tuple<XYZ, bool>> standsAt = element =>
+{
+    var atPoint = element.Location as LocationPoint;
+    if (atPoint != null && atPoint.Point != null) return Tuple.Create(atPoint.Point, false);
+    var atCurve = element.Location as LocationCurve;
+    if (atCurve != null && atCurve.Curve != null)
+    {
+        if (atCurve.Curve.IsBound) return Tuple.Create(atCurve.Curve.Evaluate(0.5, true), false);
+        if (atCurve.Curve is Arc) return Tuple.Create(((Arc)atCurve.Curve).Center, false);
+        if (atCurve.Curve is Ellipse) return Tuple.Create(((Ellipse)atCurve.Curve).Center, false);
+    }
+    BoundingBoxXYZ extent = null;
+    try { extent = element.get_BoundingBox(null); } catch (Exception) { extent = null; }
+    return Tuple.Create(extent == null ? null : (extent.Min + extent.Max) * 0.5, extent != null);
+};
+var inByExtent = 0;
+
 var doorsCategory = new ElementId(BuiltInCategory.OST_Doors);
 var windowsCategory = new ElementId(BuiltInCategory.OST_Windows);
 
@@ -280,23 +306,8 @@ foreach (var element in elements)
         }
     }
 
-    XYZ point = null;
-
-    var atPoint = element.Location as LocationPoint;
-    if (atPoint != null)
-    {
-        point = atPoint.Point;
-    }
-    else
-    {
-        var atCurve = element.Location as LocationCurve;
-        if (atCurve != null && atCurve.Curve != null)
-        {
-            if (atCurve.Curve.IsBound) point = atCurve.Curve.Evaluate(0.5, true);
-            else if (atCurve.Curve is Arc) point = ((Arc)atCurve.Curve).Center;
-            else if (atCurve.Curve is Ellipse) point = ((Ellipse)atCurve.Curve).Center;
-        }
-    }
+    var stands = standsAt(element);
+    var point = stands.Item1;
 
     if (point == null || (asRoom == null && asSpace == null))
     {
@@ -353,7 +364,7 @@ foreach (var element in elements)
                 }
             }
             catch (Exception) { if (tooHigh) inPlan = false; else { noPoint.Add(element.Id); continue; } }
-            if (inPlan && tooHigh) aboveStorey.Add(element.Id);
+            if (inPlan && tooHigh) { if (!stands.Item2) aboveStorey.Add(element.Id); }
             else if (inPlan)
             {
                 within = true;
@@ -362,7 +373,10 @@ foreach (var element in elements)
         }
     }
 
-    if (within) inside.Add(element);
+    // One with an extent alone - a floor, a ceiling - is in the room when its middle is.
+    // When it is not, some of it may be: not known, as before, and never `outside`.
+    if (within) { inside.Add(element); if (stands.Item2) inByExtent++; }
+    else if (stands.Item2) noPoint.Add(element.Id);
     else outside.Add(element.Id);
     if (byPointBecause != null)
         doorsAndWindows.Add(openingLabel + ": judged by its point, " + (within ? "inside" : "outside") + " - "
@@ -379,5 +393,8 @@ if (storeyWords(inCeilingVoid.Count + aboveStorey.Count > 0).Length > 0)
 if (aboveStorey.Count > 0)
     findings.Add(string.Format("{0} element(s) stand over this room and ABOVE its storey: they are in `outside` for "
         + "their height alone, and named in `aboveStorey`.", aboveStorey.Count));
+if (inByExtent > 0)
+    findings.Add(string.Format("{0} element(s) have no point and no line of their own - a floor, a ceiling - and are "
+        + "in the room because the middle of their extent is.", inByExtent));
 
 elements = inside;

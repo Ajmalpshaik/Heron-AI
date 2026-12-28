@@ -19,8 +19,16 @@ positive:
       its short, checked, unbounded and no-rule counts, and each short room
       is named - checked by opening one of them in a plan with the link shown
 
-  # VERSION 3 (row 5b-175, issue #923). NOT RUN - Group SC. POINT-BASED
-  # DEVICES, never ducts: a duct has no insertion point and is never counted.
+  # VERSION 5 (row 5b-3085). Seen on Revit 2024 as "short of: Ducts (0 of 2)". NOT RUN.
+  - given: a room two ducts run through, a rule "Ducts, 2", the ducts handed in
+    expect: >
+      the room HAS Ducts (2 of 2) - the number FILTER_ELEMENTS_IN_ROOM and
+      COUNT_BY_SPATIAL_CONTAINER give. The same for a pipe, a tray and a conduit, and
+      with includeLinks for a room of the link. A run through three rooms counts in
+      the one its middle is in
+
+  # VERSION 3 (row 5b-175, issue #923). NOT RUN - Group SC. Devices with a point; until
+  # version 5 a duct had none here and was never counted.
   - given: >
       a room whose Upper Limit stops at the ceiling, one air terminal in plan
       of it in the ceiling void, and a rule wanting one Air Terminal
@@ -30,6 +38,12 @@ positive:
       Terminals (0 of 1)" (NEEDS-CHECKING AJ5)
 
 negative:
+  # VERSION 5 (row 5b-3085). NOT RUN.
+  - given: a device of a category a rule names with no point, no line and no extent
+    expect: >
+      it is in `noPoint`, `findings` says 1 device is counted in none and gives its id,
+      and no room holds it. Never passed over without a word
+
   # VERSION 3. NOT RUN - Group SC.
   - given: >
       the same rule, and the only air terminal in plan of the room sits on the

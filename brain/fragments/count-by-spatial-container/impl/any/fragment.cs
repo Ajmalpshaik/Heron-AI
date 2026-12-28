@@ -90,7 +90,9 @@
 // CHECK_ROOM_MEP_COMPLETENESS version 5 keep in the same words. A level 19 mm above a
 // room's own ended its storey, and a device over the room's own height was in none.
 // `findings` names the level taken, the ones passed by, and how many stand above it. A
-// model without such a level is counted as before.
+// model without such a level is counted as before. AND AN ELEMENT ALONG A LINE STANDS AT
+// THE MIDDLE OF THE LINE (row 5b-3085), as in those two cards; the middle of its extent,
+// which this card took, is the same place for a straight run and not for a bent one.
 //
 // VERSION 3: A ROOM'S NAME IS ITS NAME PARAMETER. Revit's `Name` of a room or
 // space already carries its number, so version 2's label read "Room 1 1"
@@ -304,15 +306,24 @@ if (linkedSkipped > 0)
     linkedMatches.Add(string.Format("{0} linked {1}(s) are UNPLACED or UNENCLOSED and were not asked",
         linkedSkipped, kind == "room" ? "room" : "space"));
 
-Func<Element, XYZ> pointOf = element =>
+// WHERE AN ELEMENT STANDS (row 5b-3085), the same in COUNT_BY_SPATIAL_CONTAINER,
+// FILTER_ELEMENTS_IN_ROOM and CHECK_ROOM_MEP_COMPLETENESS: its point; else the middle
+// of its line, or the centre of a full circle; else the middle of its extent, which
+// Item2 says. Item1 null: no place at all.
+Func<Element, Tuple<XYZ, bool>> standsAt = element =>
 {
-    var location = element.Location as LocationPoint;
-    if (location != null && location.Point != null) return location.Point;
-
-    BoundingBoxXYZ box = null;
-    try { box = element.get_BoundingBox(null); } catch (Exception) { }
-    if (box == null) return null;
-    return (box.Min + box.Max) * 0.5;
+    var atPoint = element.Location as LocationPoint;
+    if (atPoint != null && atPoint.Point != null) return Tuple.Create(atPoint.Point, false);
+    var atCurve = element.Location as LocationCurve;
+    if (atCurve != null && atCurve.Curve != null)
+    {
+        if (atCurve.Curve.IsBound) return Tuple.Create(atCurve.Curve.Evaluate(0.5, true), false);
+        if (atCurve.Curve is Arc) return Tuple.Create(((Arc)atCurve.Curve).Center, false);
+        if (atCurve.Curve is Ellipse) return Tuple.Create(((Ellipse)atCurve.Curve).Center, false);
+    }
+    BoundingBoxXYZ extent = null;
+    try { extent = element.get_BoundingBox(null); } catch (Exception) { extent = null; }
+    return Tuple.Create(extent == null ? null : (extent.Min + extent.Max) * 0.5, extent != null);
 };
 
 // VERSION 3: a room's or space's label - its Name PARAMETER and its number.
@@ -591,7 +602,7 @@ systemZonesOf = space =>
 
 Func<Element, string> groupFor = element =>
 {
-    var point = pointOf(element);
+    var point = standsAt(element).Item1;
     if (point == null) return "(no location Revit can read)";
 
     if (kind == "room")
@@ -606,8 +617,10 @@ Func<Element, string> groupFor = element =>
             linkedLanded++;
             return linkedRoomsFrom[fromLink.Item1] + " :: " + labelOf(linkedRooms[fromLink.Item1]);
         }
-        if (inHost.Item2 || fromLink.Item2) otherStoreyOnly++;
-        standsAbove(inHost.Item3.Length > 0 ? inHost.Item3 : fromLink.Item3);
+        // Told once: above a storey, or else under a floor.
+        var aboveRoom = inHost.Item3.Length > 0 ? inHost.Item3 : fromLink.Item3;
+        if ((inHost.Item2 || fromLink.Item2) && aboveRoom.Length == 0) otherStoreyOnly++;
+        standsAbove(aboveRoom);
         return "(in no room)";
     }
 
@@ -630,7 +643,7 @@ Func<Element, string> groupFor = element =>
             linkedLanded++;
         }
     }
-    if (containing == null && turnedDown) otherStoreyOnly++;
+    if (containing == null && turnedDown && aboveSpace.Length == 0) otherStoreyOnly++;
     if (containing == null) standsAbove(aboveSpace);
 
     if (kind == "space")
@@ -747,8 +760,8 @@ else
 }
 
 if (otherStoreyOnly > 0)
-    findings.Add(string.Format("{0} element(s) were in plan only of a {1} on ANOTHER STOREY - below its floor or "
-        + "above its storey - and are counted in none: a {1} is taken only for an element inside it or on its "
+    findings.Add(string.Format("{0} element(s) were in plan only of a {1} on ANOTHER STOREY - below its "
+        + "floor - and are counted in none: a {1} is taken only for an element inside it or on its "
         + "own storey (version 3, row 5b-1858)", otherStoreyOnly, kind == "room" ? "room" : "space"));
 // VERSION 10: which level each storey was taken to end at, where that left one out, and
 // where a nearer level was passed by. Four of each, and how many more.

@@ -360,6 +360,16 @@ namespace HeronNo
             doc.Add(20, new Room { Name = "Meeting 20", Category = Of(BuiltInCategory.OST_Rooms, "Rooms"), Level = ground, Box = Between(0, 2700 * Mm), UnboundedHeight = 3400 * Mm, Location = new LocationPoint { Point = new XYZ(5, 5, 0) } });
             var heights = new[] { 3000.0, 3600.0, -500.0, 5500.0 };
             for (var n = 0; n < 4; n++) doc.Add(21 + n, new FamilyInstance { Category = new Category { Id = new ElementId(-22L), Name = "Air Terminals" }, Location = new LocationPoint { Point = new XYZ(5, 5, heights[n] * Mm) } });
+            // 71 and 72 run through the room, 73 is a full circle round its middle, 74 has an extent alone, 75 no place
+            // at all, 76 an extent alone beside the room, 77 a bent run whose middle is in the room and its extent's is not.
+            Func<double, double, double, double, double, Line> run = (x, y, u, v, high) => new Line { A = new XYZ(x, y, high * Mm), B = new XYZ(u, v, high * Mm) };
+            doc.Add(71, new MEPCurve { Category = ducts, Location = new LocationCurve { Curve = run(2, 5, 8, 5, 1500) } });
+            doc.Add(72, new MEPCurve { Category = ducts, Location = new LocationCurve { Curve = run(5, 2, 5, 8, 2900) } });
+            doc.Add(73, new MEPCurve { Category = ducts, Location = new LocationCurve { Curve = new Arc { IsBound = false, Center = new XYZ(5, 5, 3) } } });
+            doc.Add(74, new Element { Category = ducts, Box = Between(1, 2) });
+            doc.Add(75, new Element { Category = ducts });
+            doc.Add(76, new Element { Category = ducts, Box = new BoundingBoxXYZ { Min = new XYZ(50, 50, 0), Max = new XYZ(60, 60, 9) } });
+            doc.Add(77, new MEPCurve { Category = ducts, Location = new LocationCurve { Curve = run(2, 5, 8, 5, 1500) }, Box = new BoundingBoxXYZ { Min = new XYZ(2, 5, 1), Max = new XYZ(90, 90, 9) } });
             doc.Add(31, new MEPCurve { Category = ducts, Location = Along(0, 0, 8, 0) });
             doc.Add(32, new MEPCurve { Category = ducts, Location = Along(10, 2, 10, 9) });
             doc.Add(33, new Element { Category = new Category { Name = "Lines" }, Location = Along(0, 0, 8, 0) });
@@ -412,7 +422,18 @@ namespace HeronNo
                 if (asked[0] == "routing") answer = Cards.Routing(doc, given(2), asked[1], "");
                 if (asked[0] == "count") answer = Cards.Count(doc, given(1), "room", false);
                 if (asked[0] == "complete")
-                    answer = Cards.Complete(doc, new List<Element> { doc.Model["20"] }, given(2), new List<string> { "" }, new List<string> { "Air Terminals" }, new List<int> { int.Parse(asked[1]) }, false);
+                {
+                    // "2 Ducts" asks for two ducts, "2" for two air terminals; "linked" puts the room in the link alone.
+                    var wants = asked[1].Split(' ');
+                    var inLink = wants[wants.Length - 1] == "linked";
+                    if (inLink)
+                    {
+                        var other = ((RevitLinkInstance)doc.Model["60"]).Holds;
+                        var level = other.Add(15, new Level { Name = "Ground", ProjectElevation = 0 });
+                        other.Add(20, new Room { Name = "Meeting 20", Category = Of(BuiltInCategory.OST_Rooms, "Rooms"), Level = level, Box = Between(0, 2700 * Mm), UnboundedHeight = 3400 * Mm, Location = new LocationPoint { Point = new XYZ(5, 5, 0) } });
+                    }
+                    answer = Cards.Complete(doc, inLink ? new List<Element>() : new List<Element> { doc.Model["20"] }, given(2), new List<string> { "" }, new List<string> { wants.Length > 1 ? wants[1] : "Air Terminals" }, new List<int> { int.Parse(wants[0]) }, inLink);
+                }
                 answer["_touched"] = doc.Touched;
                 Console.WriteLine(JsonSerializer.Serialize(answer));
             }
@@ -462,7 +483,7 @@ CASES = {
     # Row 5b-3056: the level 19 mm up is lower than half of the room's 3400, so First, 5000 mm up, is the storey
     # above and the device at 3600 is the room's. Until then that level ended the storey at 3400.
     "counting devices by room": (["count", "21", "22", "23", "24"], ANSWERED,
-        ["2 landed in one, 2 did not", "2 element(s) were in plan only", TAKEN + ". " + PASSED,
+        ["2 landed in one, 2 did not", "1 element(s) were in plan only of a room on ANOTHER STOREY - below its floor - ", TAKEN + ". " + PASSED,
          "1 element(s) stand over a room and ABOVE its storey"], []),
     "a room asked for one device, four handed in": (["complete", "1", "21", "22", "23", "24"], ANSWERED,
         ["Meeting 20  - has: Air Terminals (2 of 1)", "4 handed in, whether in a room or not", TAKEN + ". " + PASSED,
@@ -471,9 +492,19 @@ CASES = {
     "one device over the ceiling, no level just above the room's own": (["room-plain", "21"], ANSWERED, [TAKEN], [PASSED]),
     # The same three cards where no level is passed by: the numbers version 6, 9 and 4 gave.
     "counting by room, no level just above the room's own": (["count-plain", "21", "22", "23", "24"], ANSWERED,
-        ["2 landed in one, 2 did not", "2 element(s) were in plan only"], [PASSED]),
+        ["2 landed in one, 2 did not", "1 element(s) were in plan only of a room on ANOTHER STOREY - below its floor - "], [PASSED]),
     "a room asked for one, no level just above the room's own": (["complete-plain", "1", "21", "22", "23", "24"], ANSWERED,
         ["Meeting 20  - has: Air Terminals (2 of 1)"], [PASSED]),
+    # Row 5b-3085: one place for one element in the three room cards. Until then the completeness card passed over
+    # everything that runs along a line, without a word.
+    "a room asked for two ducts, two run through it": (["complete", "2 Ducts", "71", "72"], ANSWERED, ["Meeting 20  - has: Ducts (2 of 2)", "'noPoint': []"], ["- short of"]),
+    "a room of a link asked for two ducts": (["complete", "2 Ducts linked", "71", "72"], ANSWERED, ["0 of 1 room(s) checked are short"], ["short of: Ducts"]),
+    "a room of a link asked for three": (["complete", "3 Ducts linked", "71", "72"], ANSWERED, ["short of: Ducts (2 of 3)"], []),
+    "a room asked for every kind of duct": (["complete", "5 Ducts", "71", "72", "73", "74", "75", "76", "77"], ANSWERED,
+        ["Meeting 20  - has: Ducts (5 of 5)", "1 device(s) have no point, no line and no extent", "counted in none: id 75", "'noPoint': ['75']"], []),
+    "the same ducts counted by room": (["count", "71", "72", "73", "74", "75", "76", "77"], ANSWERED, ["5 landed in one, 2 did not"], []),
+    "the same ducts in the room": (["room-plain", "71", "72", "73", "74", "75", "76", "77"], ANSWERED,
+        ["'outside': [], 'noPoint': ['75', '76']", "1 element(s) have no point and no line of their own"], []),
     "a room with nothing over it, no level just above": (["room-plain", "23"], ANSWERED, ["'findings': []"], []),
     "three devices over the ceiling, no level just above": (["room-plain", "21", "22", "24"], ANSWERED, [], [PASSED]),
     "a device over the ceiling, within the room's own height": (["room", "21"], ANSWERED, [TAKEN, PASSED], []),
@@ -503,6 +534,9 @@ def the_cards_run(bench):
     check(by["a grid at full length and height"]["_touched"] == 0,
           "a grid that was at full length and height is put back, so Revit counts no change")
     check(by["a grid short in height alone"]["_touched"] == 1, "one that grew in height alone is kept")
+    check(len(by["the same ducts in the room"]["elements"]) == 5, "the other five are in the room, as the other two cards count")
+    rules = [re.search(r"standsAt = element =>.*?\n};", open(bench.path(CARDS[key], "impl", "any", "fragment.cs"), encoding="utf-8").read(), re.S) for key in ("room", "count", "complete")]
+    check(all(rules) and len(set(rule.group(0) for rule in rules)) == 1, "where an element stands is one rule, word for word, in the three room cards")
     room = [by[name] for name in list(CASES)[-4:]]
     check([len(one["outside"]) for one in room] == [0, 0, 1, 1],
           "the storey above decides, never a level 19 mm up: 3000 and 3600 are in, -500 and 5500 are out",
