@@ -52,10 +52,13 @@ other lines of C# for units and definitions, and nothing but the compile holds t
 | | *Still owed* | |
 | **VQ17** | **Revit 2020:** VQ1, VQ3, VQ6, VQ8, VQ12, VQ15 and VQ16 | The same as on Revit 2024. **Must refuse** *wide* and *Level 99* |
 | **VQ18** | A workshared model: Ducts, `parameterName=Workset`, `matchValue=[a workset]`; then a name no workset has | The ducts on it, read back by its name. **Must refuse** the second, listing the worksets |
+| **VQ19** | Ducts, `System Type` *contains* a word no system type on a duct has | **Must refuse**: *Revit finds nothing there today by that part of a name*, and what it holds |
 
 ### Run on Revit 2024, 2026-12-28
 
-By the parent session through Heron, on a scratch model, at bf751e4b9. The C# has not changed since.
+By the parent session through Heron, on a scratch model, at bf751e4b9. Since then one sentence of the refusal
+for part of a name changed in both cards that make a rule: it said Revit never finds one, and VQ11 showed that it can. **That
+refusal has not run in Revit**: in VQ11 the part was found.
 
 | ID | Result |
 |---|---|
@@ -75,4 +78,4 @@ By the parent session through Heron, on a scratch model, at bf751e4b9. The C# ha
 | VQ14 | **PASS.** REFUSED, still *> 400* |
 | VQ15 | **PASS.** No *internal units*; every view in brief, 0.6 seconds |
 | VQ16 | **PASS** |
-| VQ17, VQ18 | NOT RUN |
+| VQ17 to VQ19 | NOT RUN |

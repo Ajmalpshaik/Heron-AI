@@ -1030,8 +1030,8 @@ Func<ElementId, string, string, FilterRule> ruleFor = (pid, op, said) =>
         }
         catch (Exception) { }
         if (catches) return textRule(pid, op, said);
-        factoryProblem = string.Format("{0} - a type, a level or the like - and Revit filters it by the whole name, never by "
-            + "part of one, so '{1}' would catch nothing. Use equals or does not equal with the whole name. {2}", where, op,
+        factoryProblem = string.Format("{0} - a type, a level or the like - and Revit finds nothing there today by that part of "
+            + "a name, '{1} {2}'. Use equals or does not equal with the whole name. {3}", where, plain, said,
             held.Item3.Count == 0 ? "Nothing in these categories holds one now" : "It holds: " + nearNames(said, shows.Count > 0 ? shows : held.Item3.Values.ToList()));
         return null;
     }

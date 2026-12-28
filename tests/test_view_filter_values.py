@@ -24,7 +24,9 @@ HOW, AND WHAT IT CANNOT SAY
 As tests/test_schedule_filter_values.py: each whole fragment.cs is compiled
 against small stand-in Revit classes, whose rules are EVALUATED, so a case says
 which ducts a filter catches and not only what kind of rule it is. A text rule
-catches nothing on a parameter that holds no text, as seen in Revit. The stand-in
+catches nothing on a parameter that holds no text. Revit 2024 does so on a number,
+but on 2026-12-28 it did find ducts by part of a System Type's name, so the road
+where a part of a name IS found is not run here: Group VQ, VQ11. The stand-in
 reads millimetres and feet and inches only, and is compiled as Revit 2022 and
 later: the 2020 and 2021 lines are held by the compile gate alone. What a real
 Revit holds is NEEDS-CHECKING Group VQ. Exits 3 when .NET is absent or cannot
@@ -556,7 +558,7 @@ CASES = {
     "above a level": (one("Reference Level", "is above Level 1"), {"F": [3, 4, 5]}, "Reference Level is greater than 'Level 1'"),
     "at or below a level": (one("Reference Level", "<= Level 2"), {"F": [1, 2, 3, 4]}, "is less than or equal to 'Level 2'"),
     "no such level": (one("Reference Level", "Level 9"), {}, "nothing it can hold is called 'Level 9'. There are: Level 1, Level 2"),
-    "part of a level's name": (one("Reference Level", "contains Level"), {}, "Revit filters it by the whole name"),
+    "part of a level's name": (one("Reference Level", "contains Level"), {}, "Revit finds nothing there today by that part of a name, 'contains Level'"),
     "a phase nothing is in": (one("Phase Created", "Existing"), {"F": []}, "Phase Created equals 'Existing'"),
     "above a phase": (one("Phase Created", "> Existing"), {}, "only levels are above or below one another"),
     "two types of one name": (one("Type", "Standard"), {}, "2 of them are called 'Standard'"),
@@ -569,7 +571,11 @@ CASES = {
     "text in quotes": (one("Mark", '100, "is it, really"', names="A/B"), {"A": [5], "B": [4]}, None),
     "text by the letters": (one("Mark", "is greater than D"), {"F": [1, 2, 4]}, "goes by the letters"),
     "no value": (one("Mark", "has no value"), {"F": []}, "Mark has no value"),
-    # MORE RULES.
+    # MORE RULES. The first three are on text alone, and pass on version 6 as well:
+    # < and > became operators there, and a value that holds one is still a value.
+    "a second rule, = with a sign in its text": (one("Mark", "does not contain zz", more="Mark = > 5"), {"F": [3]}, "Mark equals '> 5'"),
+    "a second rule, contains with a sign": (one("Mark", "does not contain zz", more="Mark contains > 5"), {"F": [3]}, "Mark contains '> 5'"),
+    "a second rule, != with two signs": (one("Mark", "begins with D", more="Mark != x<=y"), {"F": [1, 2]}, "Mark does not equal 'x<=y'"),
     "two rules on numbers": (one("Width", ">= 300", more="Width <= 400; Mark contains D-"), {"F": [1, 2]}, "Width is less than or equal to 400 mm"),
     "either of two": (one("Width", "600", more="Reference Level = Level 1", how="or"), {"F": [1, 2, 4]}, " OR "),
     "a rule's text that holds a sign": (one("Width", "> 1", more="Mark equals > 5"), {"F": [3]}, "Mark equals '> 5'"),
