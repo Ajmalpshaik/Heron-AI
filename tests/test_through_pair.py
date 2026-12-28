@@ -29,7 +29,12 @@ As tests/test_moved_means_moved.py: the card's own C# is compiled against a
 small stand-in whose SubTransaction really puts the model back and whose fixed
 ports take no size, as that valve's did. It cannot say what Revit reports for a
 connector's facing or for a link between two connectors, nor whether Revit
-fits a reducer once the card has ended: NEEDS-CHECKING Group UX. Exits 3 when
+fits a reducer once the card has ended: NEEDS-CHECKING Group UX.
+
+THE LEVEL (row 5b-2905): a valve placed at a point has no level and none can be
+given it later. The stand-in's call with a level counts the height FROM it, as
+measured on Revit 2024 (a level at 3600, z 3000, landed at 6600). How a real
+family takes the level is Group VO's. Exits 3 when
 .NET is absent or cannot build here, which is NOT a pass.
 """
 
@@ -98,7 +103,8 @@ namespace HeronPair.Stand
     public class Line : Curve { public static Line CreateBound(XYZ a, XYZ b) { return new Line { A = a, B = b }; } }
     public class Location { }
     public class LocationCurve : Location { public Curve Curve { get; set; } }
-    public class Transform { public XYZ BasisZ; }
+    public class Transform { public XYZ BasisZ, Origin; }
+    public enum BuiltInParameter { RBS_START_LEVEL_PARAM }
 
     public class MEPConnectorInfo { public Connector LinkedConnector; }
     public class ConnectorSet : IEnumerable
@@ -160,7 +166,20 @@ namespace HeronPair.Stand
             Refs.Add(other); other.Refs.Add(this);
         }
     }
-    public class Element { public ElementId Id; public string Name = ""; public Location Location; }
+    public class Element
+    {
+        public ElementId Id; public string Name = ""; public Location Location; public ElementId LevelId = ElementId.InvalidElementId;
+        public Parameter get_Parameter(BuiltInParameter which) { return this is MEPCurve ? new Parameter { Of = LevelId } : null; }
+    }
+    public class Level : Element { public double ProjectElevation; public double Elevation { get { return ProjectElevation + 999; } } }
+    public class FilteredElementCollector : IEnumerable<Element>
+    {
+        readonly Document _doc; Type _type;
+        public FilteredElementCollector(Document doc) { _doc = doc; }
+        public FilteredElementCollector OfClass(Type type) { _type = type; return this; }
+        public IEnumerator<Element> GetEnumerator() { return _doc.Model.Where(e => _type.IsInstanceOfType(e)).ToList().GetEnumerator(); }
+        IEnumerator IEnumerable.GetEnumerator() { return GetEnumerator(); }
+    }
     public class MEPSystem : Element { }
     public class InsulationLiningBase : Element { }
     public class MEPCurve : Element
@@ -177,26 +196,38 @@ namespace HeronPair.Stand
     public class Duct : MEPCurve { public Duct(long id, XYZ a, XYZ b, double dia) : base(id, Domain.DomainHvac, a, b, dia) { } }
     public class Pipe : MEPCurve { public Pipe(long id, XYZ a, XYZ b, double dia) : base(id, Domain.DomainPiping, a, b, dia) { } }
     public class MEPModel { public ConnectorManager ConnectorManager = new ConnectorManager(); }
-    public class FamilyInstance : Element { public MEPModel MEPModel = new MEPModel(); public XYZ Point; public double Angle; }
+    public class FamilyInstance : Element
+    {
+        public MEPModel MEPModel = new MEPModel(); public XYZ Point; public double Angle; public string Way;
+        public Transform GetTransform() { return new Transform { Origin = Point }; }
+    }
     public class Definition { public string Name; }
     public class Parameter
     {
         public ElementId Id = new ElementId(1); public Definition Definition = new Definition { Name = "Type Comments" };
         public StorageType StorageType { get { return StorageType.String; } }
         public double AsDouble() { return 0; } public int AsInteger() { return 0; }
-        public ElementId AsElementId() { return null; } public string AsString() { return ""; }
+        public ElementId Of; public ElementId AsElementId() { return Of; } public string AsString() { return ""; }
     }
     // One port: x, y, z in mm, the way it faces, its size, fixed or not, its kind, the port it is linked to.
     public class Port { public double[] At; public double[] Faces; public double Dia; public bool Fixed; public string Kind; public int Link; }
     public class FamilySymbol : Element
     {
-        public bool IsActive; public List<Port> Ports; public List<Parameter> Parameters = new List<Parameter> { new Parameter() };
+        // On a level: "" lands right, "off" 50 mm away and moves, "stuck" 50 mm away and stays, "no" is refused.
+        public string Way = ""; public bool IsActive; public List<Port> Ports; public List<Parameter> Parameters = new List<Parameter> { new Parameter() };
         public void Activate() { IsActive = true; }
     }
     public class Application { public double ShortCurveTolerance = 0.8 / 304.8; }
     public class Creator
     {
         public Document Doc;
+        public FamilyInstance NewFamilyInstance(XYZ at, FamilySymbol symbol, Level level, StructuralType kind)
+        {
+            if (symbol.Way == "no") throw new InvalidOperationException("This family is not placed on a level.");
+            var made = NewFamilyInstance(at + new XYZ(0, 0, level.ProjectElevation + (symbol.Way == "" ? 0 : 50 / 304.8)), symbol, kind);
+            made.LevelId = level.Id; made.Way = symbol.Way;
+            return made;
+        }
         public FamilyInstance NewFamilyInstance(XYZ at, FamilySymbol symbol, StructuralType kind)
         {
             var made = new FamilyInstance { Id = Doc.NextId(), Point = at };
@@ -227,7 +258,7 @@ namespace HeronPair.Stand
         public string Said()
         {
             Func<XYZ, string> mm = p => string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0:0},{1:0},{2:0}", p.X * 304.8, p.Y * 304.8, p.Z * 304.8);
-            return string.Join(" | ", Model.Select(e => e.Id + " " + e.GetType().Name + " " + string.Join(" ", Of(e).Select(c =>
+            return string.Join(" | ", Model.Where(e => !(e is Level)).Select(e => e.Id + " " + e.GetType().Name + " " + string.Join(" ", Of(e).Select(c =>
                 (c.Off == null || c.Domain != Domain.DomainElectrical ? mm(c.Origin) : "") + (c.Refs.Count > 0 ? ">" + c.Refs[0].Owner.Id : "")).ToArray())).ToArray());
         }
     }
@@ -274,6 +305,7 @@ namespace HeronPair.Stand
     public static class PlumbingUtils { public static ElementId BreakCurve(Document doc, ElementId id, XYZ at) { return Breaks.Cut(doc, id, at); } }
     public static class ElementTransformUtils
     {
+        public static void MoveElement(Document doc, ElementId id, XYZ by) { var one = (FamilyInstance)doc.GetElement(id); if (one.Way != "stuck") one.Point = one.Point + by; }
         public static void RotateElement(Document doc, ElementId id, Line about, double angle) { ((FamilyInstance)doc.GetElement(id)).Angle += angle; }
     }
 }
@@ -300,7 +332,9 @@ namespace HeronPair
 //%card%
 #line default
             return new { placed = Ids(placed), leftSevered = Ids(leftSevered), refused = Ids(refused), refusedWhy, notTurned, notSized,
-                notTrimmed, notJoined, sidePorts = //%side%, same = saidBeforeTheCard == doc.Said(), after = doc.Said() };
+                notTrimmed, notJoined, sidePorts = //%side%, onLevel = //%level%,
+                stands = doc.Model.OfType<FamilyInstance>().Select(e => string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0:0.#},{1:0.#},{2:0.#} on {3}",
+                    e.Point.X * 304.8, e.Point.Y * 304.8, e.Point.Z * 304.8, e.LevelId)).ToArray(), same = saidBeforeTheCard == doc.Said(), after = doc.Said() };
         }
     }
 
@@ -336,17 +370,23 @@ namespace HeronPair
                         var dia = run.GetProperty("dia").GetDouble();
                         doc.Model.Add(run.GetProperty("kind").GetString() == "duct" ? (Element)new Duct(id++, a, b, dia) : new Pipe(id++, a, b, dia));
                     }
-                    var symbol = new FamilySymbol { Id = new ElementId(500), Name = "Part", Ports = one.GetProperty("ports").EnumerateArray().Select(p => new Port {
+                    var runs = doc.Model.ToList();
+                    // Levels are 101, 102 ... at these heights; the runs are on `own`, or on none (0).
+                    var number = 101;
+                    foreach (var height in one.GetProperty("levels").EnumerateArray())
+                    { doc.Model.Add(new Level { Id = new ElementId(number), Name = "L" + (number - 100), ProjectElevation = height.GetDouble() / 304.8 }); number++; }
+                    foreach (var run in runs) if (one.GetProperty("own").GetInt32() > 0) run.LevelId = new ElementId(one.GetProperty("own").GetInt32());
+                    var symbol = new FamilySymbol { Id = new ElementId(500), Name = "Part", Way = one.GetProperty("way").GetString(), Ports = one.GetProperty("ports").EnumerateArray().Select(p => new Port {
                         At = p[0].EnumerateArray().Select(n => n.GetDouble()).ToArray(), Faces = p[1].EnumerateArray().Select(n => n.GetDouble()).ToArray(),
                         Dia = p[2].GetDouble(), Fixed = p[3].GetBoolean(), Kind = p[4].GetString(), Link = p[5].GetInt32() }).ToList() };
                     // A card that throws fails its own case, and the others still answer.
                     object said;
                     var none = new string[0];
-                    try { said = Card.Place(doc, doc.Model.ToList(), symbol, 0.5); }
+                    try { said = Card.Place(doc, runs, symbol, 0.5); }
                     catch (Exception ex)
                     {
                         said = new { placed = none, leftSevered = none, refused = none, refusedWhy = new[] { "THE CARD THREW: " + ex.Message },
-                            notTurned = none, notSized = none, notTrimmed = none, notJoined = none, sidePorts = none, same = false, after = doc.Said() };
+                            notTurned = none, notSized = none, notTrimmed = none, notJoined = none, sidePorts = none, onLevel = none, stands = none, same = false, after = doc.Said() };
                     }
                     Console.WriteLine(JsonSerializer.Serialize(said));
                 }
@@ -432,19 +472,38 @@ CARD = {
     "a riser too short for it": ([run("pipe", 100, 0, 0, 0, 0, 0, 200)], alarm(100)),
 }
 
+# ---- the level: the runs, the ports, the heights of levels 101, 102 ..., the runs' own level (0 none), what the family
+# does on a level; and where it must stand, on which level, and words in onLevel.
+HIGH, SLOPED = run("pipe", 50, 0, 0, 6600, 0, 3000, 6600), run("pipe", 50, 0, 0, 6500, 0, 3000, 6700)
+UPSTAIRS = run("pipe", 100, 0, 0, 5000, 0, 0, 6500)
+LEVELS = {
+    "a level pipe on L2": (([HIGH], STRAINER, [0, 3600], 102, ""), "0,1500,6600 on 102", ["L2", "own level"]),
+    "a pipe of L1 hung high": (([HIGH], STRAINER, [0, 3600], 101, ""), "0,1500,6600 on 101", ["L1", "own level"]),
+    "a riser on L2": (([UPSTAIRS], alarm(100), [0, 3600], 102, ""), "0,0,5750 on 102", ["L2", "own level"]),
+    "a sloped pipe on L2": (([SLOPED], STRAINER, [0, 3600], 102, ""), "0,1500,6600 on 102", ["L2", "own level"]),
+    "a run with no level": (([HIGH], STRAINER, [0, 3600, 9000], 0, ""), "0,1500,6600 on 102", ["L2", "nearest level at or below"]),
+    "no level at or below it": (([HIGH], STRAINER, [9000], 0, ""), "0,1500,6600 on -1", ["NO LEVEL", "none stands at or below"]),
+    "one that lands 50 off and moves": (([HIGH], STRAINER, [0, 3600], 102, "off"), "0,1500,6600 on 102", ["L2", "own level"]),
+    "one that will not leave its place": (([HIGH], STRAINER, [0, 3600], 102, "stuck"), "0,1500,6600 on -1", ["NO LEVEL", "50 mm off the run"]),
+    "one Revit refuses on a level": (([HIGH], STRAINER, [0, 3600], 102, "no"), "0,1500,6600 on -1", ["NO LEVEL", "not placed on a level"]),
+}
+
 
 def build_and_run(tfm, work, card):
     text = STAND_INS + HARNESS
     parts = card.split("// ---- RUN ALONE: begin (tests/test_through_pair.py)")
     rule = parts[1].split("// ---- RUN ALONE: end", 1)[0] if len(parts) == 2 else NO_RULE
     for key, value in (("//%card%", card), ("//%rule%", rule),
-                       ("//%side%", "sidePorts" if "var sidePorts" in card else "new List<string>()")):
+                       ("//%side%", "sidePorts" if "var sidePorts" in card else "new List<string>()"),
+                       ("//%level%", "onLevel" if "var onLevel" in card else "new List<string>()")):
         text = text.replace(key, value)
     with io.open(os.path.join(work, "Program.cs"), "w", encoding="utf-8") as fh:
         fh.write(text)
     with io.open(os.path.join(work, "HeronDelete.csproj"), "w", encoding="utf-8") as fh:
         fh.write(RUNNER.PROJECT % tfm)
-    asked = {"rule": [ends for ends, _ in RULE.values()], "card": [{"runs": runs, "ports": ports} for runs, ports in CARD.values()]}
+    asked = {"rule": [ends for ends, _ in RULE.values()], "card": [
+        {"runs": one[0], "ports": one[1], "levels": one[2], "own": one[3], "way": one[4]}
+        for one in [case + ([], 0, "") for case in CARD.values()] + [case for case, _, _ in LEVELS.values()]]}
     with io.open(os.path.join(work, "cases.json"), "w", encoding="utf-8") as fh:
         json.dump(asked, fh)
     out = os.path.join(work, "out")
@@ -459,11 +518,11 @@ def build_and_run(tfm, work, card):
     ran = subprocess.run(["dotnet", os.path.join(out, "HeronDelete.dll"), os.path.join(work, "cases.json")],
                          stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     lines = (ran.stdout or b"").decode("utf-8", "replace").splitlines()
-    if ran.returncode != 0 or len(lines) != len(RULE) + len(CARD):
+    if ran.returncode != 0 or len(lines) != len(RULE) + len(CARD) + len(LEVELS):
         print("\n".join("    " + line for line in lines[-25:]))
         return None
     said = [json.loads(line) for line in lines]
-    return dict(zip(RULE, said)), dict(zip(CARD, said[len(RULE):]))
+    return dict(zip(RULE, said)), dict(zip(list(CARD) + list(LEVELS), said[len(RULE):]))
 
 
 def says(lines, *words):
@@ -533,6 +592,13 @@ def main():
     got = said["a riser too short for it"]
     check(left_whole(got, "turn the half round"), "a riser too short for it: refused and put back - %s" % got["refusedWhy"])
     check(got["notTurned"] == [] and got["sidePorts"] == [], "    and nothing is said of a valve that is not there: %s" % got["notTurned"])
+
+    print("\nOn its level, and on the run (row 5b-2905)")
+    for label, (_, stands, words) in LEVELS.items():
+        got = said[label]
+        check(through(got) and got["stands"] == [stands], "%s: %s" % (label, ", ".join(got["stands"]) or got["after"]))
+        check(says(got["onLevel"], *words), "    and it says so: %s" % got["onLevel"])
+    check(said["a riser too short for it"]["onLevel"] == [], "    no level is named for a valve that was taken back")
 
     print()
     if RUNNER.FAILURES:

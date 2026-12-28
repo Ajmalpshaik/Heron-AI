@@ -1,7 +1,7 @@
 // NOT STANDALONE. Assumes `doc`, `elements`, `accessorySymbol` and
 // `positionAlong` are in scope, and leaves `placed`, `leftSevered`,
 // `notARun`, `refused`, `refusedWhy`, `notTurned`, `notSized`, `notTrimmed`,
-// `notJoined` and `sidePorts` behind.
+// `notJoined`, `sidePorts` and `onLevel` behind.
 //
 // ASSUMES AN OPEN TRANSACTION (Golden Rule 16). It matters more here than
 // usual: a half-done insert leaves a severed system, and one undo has to put
@@ -160,6 +160,18 @@
 //     joined to a 100 riser with no reducer, and the reply said only that Revit
 //     "may fit a transition".
 //   - The turn and trim lines of a run that is then taken back go with it.
+//
+// ON THE RUN'S OWN LEVEL - VERSION 9 (row 5b-2905).
+//
+// Revit 2024, 2026-12-28: a valve put in by this card had NO level - LevelId -1,
+// and its Level could not be set afterwards - so it was missing from every
+// schedule and filter by level. The call that takes a point and no level leaves it
+// so. The one that takes a level gives it, with the height counted FROM that level.
+// Now the run's reference level is given, or, with none on the run, the nearest one
+// at or below the cut, and the point is asked for less that level's height. Where it
+// stands is read back; 0.1 mm off, it is moved, and read again. If Revit refuses, or
+// it still stands elsewhere, that is taken back and it is placed as version 8 did -
+// so it always stands on the run - and onLevel says NO LEVEL and why.
 
 var placed = new List<ElementId>();
 var leftSevered = new List<ElementId>();
@@ -171,6 +183,29 @@ var notSized = new List<string>();
 var notTrimmed = new List<string>();
 var notJoined = new List<string>();
 var sidePorts = new List<string>();
+var onLevel = new List<string>();
+
+// Version 9: the level an accessory goes on - the run's own reference level, else
+// the nearest at or below the point - and how it was chosen, in words.
+Func<MEPCurve, double, Tuple<Level, string>> levelFor = null;
+{
+    List<Level> levels = null;
+    levelFor = (run, z) =>
+    {
+        Level own = null;
+        try
+        {
+            var given = run.get_Parameter(BuiltInParameter.RBS_START_LEVEL_PARAM);
+            own = given == null ? null : doc.GetElement(given.AsElementId()) as Level;
+        }
+        catch { }
+        if (own != null) return Tuple.Create(own, "the run's own level");
+        if (levels == null) levels = new FilteredElementCollector(doc).OfClass(typeof(Level)).Cast<Level>().ToList();
+        var under = levels.Where(each => each.ProjectElevation <= z + 0.0003).OrderByDescending(each => each.ProjectElevation).FirstOrDefault();
+        return Tuple.Create(under, under == null ? "the run has no level of its own and none stands at or below it"
+            : "the nearest level at or below it - the run has none of its own");
+    };
+}
 
 // Size of a connector as text, in mm, for the lines a person reads.
 Func<Connector, string> sizeText = c =>
@@ -531,6 +566,9 @@ foreach (var element in elements)
     }
     catch { haveRunSize = false; }
 
+    // Version 9: read before the cut, like the size.
+    var level = levelFor(run, point.Z);
+
     // Version 3: this run's cut, placement and turn are one step of their own,
     // so a half that would turn round can be taken back before anything is
     // joined (row 5b-2164).
@@ -586,12 +624,66 @@ foreach (var element in elements)
         if (!accessorySymbol.IsActive) { accessorySymbol.Activate(); doc.Regenerate(); }
 
         FamilyInstance accessory = null;
-        try
+
+        // Version 9: on its level first. A rebuild Revit cannot do is not caught
+        // here either: it takes this back and stops the call.
+        string noLevel = level.Item1 == null ? level.Item2 : null;
+        if (level.Item1 != null)
         {
-            accessory = doc.Create.NewFamilyInstance(
-                point, accessorySymbol, StructuralType.NonStructural);
+            SubTransaction leveled = null;
+            try { leveled = new SubTransaction(doc); leveled.Start(); }
+            catch { leveled = null; noLevel = "Revit would not open a step of its own to place it on a level"; }
+            if (leveled != null)
+            {
+                bool stands = false;
+                try
+                {
+                    try
+                    {
+                        accessory = doc.Create.NewFamilyInstance(
+                            new XYZ(point.X, point.Y, point.Z - level.Item1.ProjectElevation),
+                            accessorySymbol, level.Item1, StructuralType.NonStructural);
+                        if (accessory == null) noLevel = "Revit placed nothing on " + level.Item1.Name;
+                    }
+                    catch (Exception ex) { noLevel = "Revit would not place it on " + level.Item1.Name + " - " + ex.Message.TrimEnd('.', ' '); }
+                    if (accessory != null)
+                    {
+                        const double hair = 0.1 / 304.8;
+                        doc.Regenerate();
+                        var off = point - accessory.GetTransform().Origin;
+                        if (off.GetLength() > hair)
+                        {
+                            try { ElementTransformUtils.MoveElement(doc, accessory.Id, off); }
+                            catch { }
+                            doc.Regenerate();
+                            off = point - accessory.GetTransform().Origin;
+                        }
+                        stands = off.GetLength() <= hair;
+                        if (!stands) noLevel = string.Format("placed on {0} it stands {1:0.#} mm off the run and would not move there",
+                            level.Item1.Name, off.GetLength() * 304.8);
+                    }
+                }
+                finally
+                {
+                    if (leveled.HasStarted() && !leveled.HasEnded())
+                    {
+                        if (stands) leveled.Commit();
+                        else leveled.RollBack();
+                    }
+                    if (!stands) accessory = null;
+                }
+            }
         }
-        catch { }
+
+        if (accessory == null)
+        {
+            try
+            {
+                accessory = doc.Create.NewFamilyInstance(
+                    point, accessorySymbol, StructuralType.NonStructural);
+            }
+            catch { }
+        }
 
         if (accessory == null)
         {
@@ -1097,6 +1189,14 @@ foreach (var element in elements)
                 + "open: {2}", runId, cutHalves.Count, string.Join(", ", new Element[] { halfOne, halfTwo }
                     .Where(half => cutHalves.All(paired => paired.Id != half.Id))
                     .Select(half => half.Id.ToString()))));
+
+        // Version 9: read off the accessory, never taken from what was asked.
+        var standsOn = doc.GetElement(accessory.LevelId) as Level;
+        onLevel.Add(standsOn == null
+            ? string.Format("{0}: NO LEVEL - {1}. It stands on the run, and no schedule or filter by level will show it",
+                accessory.Id, noLevel ?? "Revit gave it none")
+            : string.Format("{0}: {1} - {2}", accessory.Id, standsOn.Name,
+                level.Item1 != null && standsOn.Id == level.Item1.Id ? level.Item2 : "the level Revit gave it"));
 
         if (joins == 2) placed.Add(accessory.Id);
         else

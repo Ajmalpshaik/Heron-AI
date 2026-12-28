@@ -87,7 +87,13 @@ capability: PLACE_ACCESSORY_ON_RUN
 # uncut. Connectors of another kind, an electrical one, are passed over. The
 # joint sizes are read back and an unequal joint is said to be one. Run on Revit
 # 2024 on 2026-12-28 (Group UX); an electrical connector and Revit 2020 are owed.
-version: 8
+# VERSION 9 (2026-12-28) - row 5b-2905. On Revit 2024 a valve this card placed had
+# NO Level, so no schedule or filter by level showed it, and none can be given it
+# later. It is now placed on the run's own reference level - with none, the nearest
+# at or below the point - at the height version 8 put it, read back and moved if it
+# is off. One that will not stand there on a level is placed as version 8 did.
+# `onLevel` (new) names the level, or says NO LEVEL and why. NOT RUN in Revit.
+version: 9
 source: OFFICIAL
 risk: MODIFY
 
@@ -145,6 +151,9 @@ purpose: >
   opposite ways on one line, the largest pair if there are more. Trim, drain
   and test ports beside them are named once in sidePorts. A part with no such
   pair, or with equal ones (an angle part, a cross), is refused before the cut.
+
+  **IT STANDS ON THE RUN'S LEVEL.** The accessory gets the run's own reference
+  level, or the nearest at or below it, and its height does not change for it.
 
   ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16), so the
   break, the placement and both connections are one undo entry - which matters
@@ -229,13 +238,19 @@ contract:
       # Never a fault, and never a find (D-52).
       role: accounting
       type: IList<string>
+    - name: onLevel
+      # Version 9 (row 5b-2905). One line for each accessory placed: its level and
+      # whether it is the run's own, or NO LEVEL and why (D-52).
+      role: accounting
+      type: IList<string>
 
 proof-held: >
   the proof below is an earlier version's and is kept as the record. Version 7
-  activates the type inside the steps that place it, and version 8 judges a part
-  by the two ends the run goes through, so the C# moved again. It is DRAFT until
-  a type never used before is placed once and refused once in Revit (row 5b-2486)
-  and a part with side ports is too (row 5b-2630, D-30).
+  activates the type inside the steps that place it, version 8 judges a part by
+  the two ends the run goes through, and version 9 puts it on a level, so the C#
+  moved again. It is DRAFT until a type never used before is placed once and
+  refused once in Revit (row 5b-2486), a part with side ports is too (row
+  5b-2630), and its level is read back (row 5b-2905, Group VO, D-30).
 
 proof:
   date: '2026-12-20'
