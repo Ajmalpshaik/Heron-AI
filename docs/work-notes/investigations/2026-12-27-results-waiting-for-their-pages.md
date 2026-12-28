@@ -121,11 +121,39 @@ not a proof.
 | `DELETE_ELEMENTS` v10, `CREATE_WALL_FOUNDATION` v1 | 3 walls deleted, counted by Revit; a wall foundation made | - |
 | `SET_SCHEDULE_FILTERS` v4 or v5 | a number filter KEPT; the same again NOTHING CHANGED | text given for a number |
 
+### Runs that passed, 2026-12-28, seventeenth batch
+
+Revit 2024, scratch models with known answers, main `565944f86`. A version is the card's there. A run is not a proof. Faults seen in the same work went to the sessions repairing them, or have rows of their own (5b-3070 to 5b-3073, and those the next repair session writes).
+
+| Job | What was run and came out right |
+|---|---|
+| A whole sheet | `CREATE_PLAN_VIEW` v4, `SET_VIEW_CROP` v5, `SET_VIEW_PROPERTIES` v5, `TAG_ELEMENTS_IN_VIEW` v11, `FIND_OVERLAPPING_TAGS` v2, `CREATE_DIMENSION` v6, `DIMENSION_ELEMENT_FACES` v3, `CREATE_SHEETS` v9, `PLACE_VIEW_ON_SHEET` v6, `SET_SHEET_TITLE_BLOCK` v3, `CENTER_VIEWPORTS_ON_SHEETS` v2, `LIST_VIEWS_ON_SHEET` v3, `EXPORT_SHEETS_TO_PDF` v3 (the PDF looked at) |
+| A second storey | `COPY_ELEMENTS` v7 to a level, `CREATE_SECTION_VIEW` v2, `MEASURE_RUN_QUANTITIES` v2, `RENUMBER_SEQUENTIAL` v5, `TEST_VIEW_FILTER_MATCH` v1 |
+| A small building | 5 walls, rooms of 23.04 and 13.44 m2, doors and windows, a floor of 42.64 m2, two ceilings at 2700, 4 room elevations, a 20 degree gable roof, walls shaped to it |
+| Structure | grids, 6 columns of 0.486 m3 and 6 footings, 7 beams of 1.026 and 0.819 m3 by hand, supports 13 and 0, beam tags and spot heights, a schedule with totals |
+| Electrical | 4 lights and a panel, a circuit of 4 x 96 = 384 VA, panel circuits, 3 wires, a panel schedule, a light taken off and added again |
+| Drainage | a slope of 1.00 % (90 mm over 9 m), 3 drains connected, fixture connectivity 3 then 0, 3 elbows |
+| Sheets and revisions | sheets made, copied and refused on a clash, viewports centred, a revision, its cloud and the sheets found by it |
+| Clashes | 3 beams then none; duct weight 123.09 kg as by hand; `CHECK_MINIMUM_CLEARANCE` v7 |
+| Spaces | spaces of 23.04 and 13.44 m2, 62.208 m3, actual supply 470 |
+| Openings | a square crossing of a 102 pipe: 202 x 202 |
+| Sprinklers | 8 heads at 4.0 x 3.0 m (12.00 m2 as by hand), coverage, risers and arms joined at the heads |
+| VAV | drops, taps, elbows and diffuser joins; 1.667 m/s and the sizes at 2.5 m/s as by hand; the plan looked at |
+| Pipe loop | 9 pipes, 7 elbows, 2 transitions, 2 joins to the boiler, no open end |
+| Tray and conduit | elbows flat and rising, a tee of three ends |
+| Areas, rooms, phases | an area of 104.16 m2 as by hand, room dimensions 8000, 8200 and 8400, 4 elevations, two phase settings and the selection by phase |
+| Stair | a U stair, 20 risers of 180 with 280 treads, a slab opening of 1.04 m3 as by hand, tread numbers in the picture |
+| Fire dampers | 3 crossings, rectangular and round dampers in the middle of the rated wall, joined |
+
+Method walks on the same day, each on the head of a repair branch: system colours by view filter (3 filters, copied to a second plan, pictures looked at); parameters out to CSV and back (10 columns, read back right, Marks still 007); size breakdown; room set-up; views for each level; spaces and airflow.
+
 ### Checks whose page is not on this branch yet
 
 | ID | Page | Result | Left |
 |---|---|---|---|
 | UV4 | Group UV | **PASS**, the second half, at `42e758711`: a length of 3000 with a wall of 3000.4 shown as 3000 says another value shows the same and is not exactly that number, and gives the two rules to use | move to the page once main is in |
+| VQ19 | Group VQ | **PASS** at `0165345e6`, Revit 2024: `System Type` and `Base Constraint`, with a name nothing has, *greater than* and an ordinary filter beside it | move to the page once main is in |
+| VQ20 | Group VQ | **Part** at `0165345e6`: the name nothing has ran on `Base Constraint` and passed. Which of the two sentences the reply says, and the refusal of *is above*, were not written down. VQ21 and VQ22 did not run: only Wires offer *Type* | those two points; move to the page once main is in |
 
 ### Runs that passed, 2026-12-28, fifteenth batch
 
