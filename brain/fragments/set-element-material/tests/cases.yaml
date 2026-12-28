@@ -2,6 +2,11 @@
 # NOT RUN - written 2026-10-20 for NEEDS-CHECKING Group IA (IA9, IA10).
 
 positive:
+  # VERSION 3 (2026-12-28, row 5b-2645). NOT RUN (Group UY).
+  - given: >
+      version 3 - a project holding two materials both named "Glass", and
+      `material` the id of one of them, read off the refusal below
+    expect: that very material written and read back, the other one untouched
   - given: >
       the Group IA scratch project: two M_Rectangular Column instances of one
       type whose Material is <By Category>, selected; material
@@ -20,6 +25,11 @@ positive:
       Realistic view
 
 negative:
+  - given: version 3 - the same project, `material` "Glass"
+    expect: >
+      refused, nothing written: 2 materials are named exactly 'Glass', each
+      with its id, class, colour and how many types hold it, and to type the id.
+      Version 2 said none is named so exactly
   - given: the same columns straight after, the same material
     expect: writtenIds empty, alreadyAsAsked 1 - nothing written twice
   - given: two Basic Wall instances of a layered type, material "ABC_Concrete Smooth"

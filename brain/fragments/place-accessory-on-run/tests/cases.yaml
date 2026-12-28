@@ -90,7 +90,49 @@ positive:
       Then the same on an insulated round duct with a round damper, and on an
       uninsulated duct (unchanged from version 4)
 
+  # VERSION 8 (2026-12-28), rows 5b-2630 and 5b-2631. Run on Revit 2024 the same
+  # day, Group UX, but for the electrical connector. The valve is
+  # Revit's own M_Alarm Check Valve: pipe ends of 100 below and above, trim
+  # ports of 50 and 32 on its side. The other two of the five runs are in
+  # `negative` and just below.
+  - given: >
+      version 8 - a d100 pipe riser drawn UP and the 100 mm valve; then one drawn
+      DOWN
+    expect: >
+      each: placed 1, both halves joined, notSized empty, notTurned saying only
+      that the run is vertical, and one sidePorts line - 2 side port(s), 50 dia
+      and 32 dia. Version 7 joined them too, and said the valve was left at its
+      own size, 100 dia on the first and 50 dia on the second
+
+  - given: version 8 - a d100 pipe riser and the 65 mm type of that valve
+    expect: >
+      joined at both ends, and one notSized line that opens THE JOINT SIZES ARE
+      NOT EQUAL and gives 100 dia and 65 dia for each half. Revit fitted no
+      reducer there on 2026-12-28
+
+  - given: version 8 - a level d100 pipe and a Y strainer, which has two ends
+    expect: as version 7 - turned, sized, joined, and sidePorts empty
+
+  - given: >
+      version 8 - a duct and a motorised damper with an electrical connector
+    expect: >
+      turned to the run, sized and joined, sidePorts empty. Version 7's code
+      counts the electrical connector as a third end (read, not seen in Revit)
+
 negative:
+  # VERSION 8 (row 5b-2630). Run on Revit 2024, 2026-12-28, Group UX.
+  - given: a LEVEL d100 pipe and M_Alarm Check Valve, 100 mm
+    expect: >
+      the pipe in `refused`, refusedWhy saying the valve's flow is VERTICAL,
+      `placed` and `leftSevered` empty, the pipe whole under its own id. Version
+      7 cut it and stood the valve up, one half joined and one open
+
+  - given: >
+      an angle valve, a three-way valve with no two ends in line, or a part with
+      two equal pairs of ends (a cross), on a level pipe
+    expect: >
+      the pipe in `refused` and whole, refusedWhy saying why no run goes through
+      that part
   # VERSION 7 (row 5b-2486). NOT RUN.
   - given: a loaded accessory type never used in the project, and a run with a tap on it
     expect: >

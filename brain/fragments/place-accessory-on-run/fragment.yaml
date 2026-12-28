@@ -77,7 +77,17 @@ capability: PLACE_ACCESSORY_ON_RUN
 # VERSION 7 (2026-12-27, row 5b-2486): the accessory's type is activated inside
 # the trial placement and again inside the step that places it, so a call that
 # refuses every run changes nothing. NOT RUN in Revit.
-version: 7
+# VERSION 8 (2026-12-28) - rows 5b-2630 and 5b-2631. On Revit 2024 the library's
+# M_Alarm Check Valve, which has two trim ports beside its two pipe ends, was
+# kept upright on a LEVEL pipe with one half open, and on a riser was joined
+# right and said to be the wrong size: version 7 judged only a part with exactly
+# two ends. A part is now judged by the two ends that face opposite ways on one
+# line - the largest such pair, or the one the family links between equal ones;
+# the others are named in sidePorts (new). No such pair, or equal ones: refused,
+# uncut. Connectors of another kind, an electrical one, are passed over. The
+# joint sizes are read back and an unequal joint is said to be one. Run on Revit
+# 2024 on 2026-12-28 (Group UX); an electrical connector and Revit 2020 are owed.
+version: 8
 source: OFFICIAL
 risk: MODIFY
 
@@ -130,6 +140,11 @@ purpose: >
   valve whose ends are one above the other goes on a riser and not on a level
   pipe, and one with its ends side by side the reverse. That is asked before
   the cut: such a run is refused, whole, with the reason in refusedWhy.
+
+  **SIDE PORTS ARE LEFT OPEN.** The run goes through the two ends that face
+  opposite ways on one line, the largest pair if there are more. Trim, drain
+  and test ports beside them are named once in sidePorts. A part with no such
+  pair, or with equal ones (an angle part, a cross), is refused before the cut.
 
   ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16), so the
   break, the placement and both connections are one undo entry - which matters
@@ -193,7 +208,8 @@ contract:
       # Version 4. Runs whose accessory was left at its own size - a
       # different shape, a TYPE size parameter, a size Revit refused or a
       # family whose ends do not follow - one line each, with the run's id,
-      # both sizes and why. Accounting, never a find (D-52).
+      # both sizes and why. Version 8: opens with THE JOINT SIZES ARE NOT EQUAL
+      # where they read back so after the join. Accounting, never a find (D-52).
       role: accounting
       type: IList<string>
     - name: notTrimmed
@@ -207,12 +223,19 @@ contract:
       # Revit's own reason - the run is also in leftSevered (D-52).
       role: accounting
       type: IList<string>
+    - name: sidePorts
+      # Version 8 (row 5b-2630). The ends beside the two on the run, left open
+      # on purpose: how many, their sizes, and the accessories that have them.
+      # Never a fault, and never a find (D-52).
+      role: accounting
+      type: IList<string>
 
 proof-held: >
   the proof below is an earlier version's and is kept as the record. Version 7
-  activates the type inside the steps that place it, so the C# moved again. It is
-  DRAFT until a type never used before is placed once and refused once in Revit -
-  row 5b-2486 (D-30).
+  activates the type inside the steps that place it, and version 8 judges a part
+  by the two ends the run goes through, so the C# moved again. It is DRAFT until
+  a type never used before is placed once and refused once in Revit (row 5b-2486)
+  and a part with side ports is too (row 5b-2630, D-30).
 
 proof:
   date: '2026-12-20'
