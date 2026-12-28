@@ -7,6 +7,8 @@
 
 using System;
 using System.Collections.Generic;
+using Autodesk.Revit.DB;
+using Autodesk.Revit.DB.Events;
 using Autodesk.Revit.UI;
 using Autodesk.Revit.UI.Events;
 
@@ -45,7 +47,16 @@ namespace Heron.Revit.Addin
     /// "Duplicate Types" here, where HeronDialogRule's one row answers it OK:
     /// this project's types, the owner's answer on issue #910. Revit's
     /// FAILURES are not dialogs to this class: FailureDiscipline answers them
-    /// on every transaction, so none is left for Revit to show.
+    /// on every transaction HERON or a tool opens. Revit ends some of its own -
+    /// a sketch being edited - and there its error box did open inside a job.
+    ///
+    /// THE WORDS OF SUCH A BOX (issue #2203, row 5b-2363). Revit hands this
+    /// event the words of a task dialog and a message box, and of no other
+    /// kind. So OnFailuresProcessing keeps what Revit posted last, and a box
+    /// with no words is reported with that beside it. IT ONLY READS: it answers
+    /// nothing, dismisses nothing and sets no result, so what Revit does with a
+    /// failure is what it did before. Whether Revit raises that event for a
+    /// sketch it ends itself has not been run (NEEDS-CHECKING Group VZ).
     ///
     /// HERON NEVER ANSWERS ITS OWN QUESTION. A prompt Heron puts up for the
     /// modeller during a job - the Keep or Discard question, RevitFragment's
@@ -81,11 +92,13 @@ namespace Heron.Revit.Addin
         {
             _log = log ?? delegate { };
             application.DialogBoxShowing += OnDialogBoxShowing;
+            application.ControlledApplication.FailuresProcessing += OnFailuresProcessing;
         }
 
         internal static void Detach(UIControlledApplication application)
         {
             application.DialogBoxShowing -= OnDialogBoxShowing;
+            application.ControlledApplication.FailuresProcessing -= OnFailuresProcessing;
             _armed = null;
             _callerAnswers = null;
         }
@@ -166,6 +179,44 @@ namespace Heron.Revit.Addin
             }
         }
 
+        /// <summary>How many of Revit's messages are read at once: there can be thousands.</summary>
+        private const int MessagesRead = 50;
+
+        /// <summary>
+        /// Revit is going over what a transaction posted. READ AND NOTHING
+        /// ELSE, and only while a job is armed: see the class summary.
+        /// </summary>
+        private static void OnFailuresProcessing(object sender, FailuresProcessingEventArgs e)
+        {
+            var met = _armed;
+            if (met == null || e == null) return;
+
+            try
+            {
+                var posted = new List<string>();
+                var more = false;
+                var accessor = e.GetFailuresAccessor();
+                var messages = accessor == null ? null : accessor.GetFailureMessages();
+                if (messages != null)
+                {
+                    more = messages.Count > MessagesRead;
+                    for (var i = 0; i < messages.Count && i < MessagesRead; i++)
+                    {
+                        var words = messages[i].GetDescriptionText();
+                        if (string.IsNullOrEmpty(words)) continue;
+                        posted.Add((messages[i].GetSeverity() == FailureSeverity.Warning ? "the warning \"" : "the error \"")
+                                   + words.Trim() + "\"");
+                    }
+                }
+                met.Heard(posted, more);
+            }
+            catch (Exception ex)
+            {
+                // WORDS FOR A REPLY, never worth stopping Revit's own work for.
+                _log("Could not read what Revit posted during a Heron job: " + ex.Message);
+            }
+        }
+
         /// <summary>
         /// Revit is about to show a dialog. Answered only while a job is armed
         /// and Heron is not asking a question of its own.
@@ -224,7 +275,9 @@ namespace Heron.Revit.Addin
             var said = met.Dialogs[met.Count - 1].Message;
             _log("Revit dialog during a Heron job: id '" + id + "', " + kind + ", answered "
                  + HeronDialogNote.AnswerName(answered) + (failsRun ? ", the job stops" : "")
-                 + (said.Length == 0 ? "" : ": " + said));
+                 + (said.Length == 0 ? "" : ": " + said)
+                 + (met.Dialogs[met.Count - 1].Posted.Length == 0
+                        ? "" : ", after Revit posted " + met.Dialogs[met.Count - 1].Posted));
         }
     }
 }

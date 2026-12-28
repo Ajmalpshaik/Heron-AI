@@ -40,3 +40,7 @@
 | **VZ15** | A duct tagged in a floor plan: `revit_view_image` with the plan and `around=<the tag's id>` | A picture with the tag's words and the duct in it. The note says it is round the tag's head and what it tags, by id - or nothing, if Revit gives this tag a box |
 | **VZ16** | The same round a room tag, and round a tag on something inside a link | The tag's words are in both pictures. For the linked one the note says it is not round what is tagged, and the picture is not of the whole link |
 | **VZ17** | *Must be refused:* `around=<the id of a level>` | Refused as before: it is a datum. Nothing pictured |
+| | *The words of a box that stops a job* | |
+| **VZ18** | On a scratch copy, a job that makes Revit open its own error box - `EDIT_FLOOR_BOUNDARY` moving an edge that a dimension measures is one that did. Watch for the box, and read it if it stays long enough | The job is refused and rolled back. The reply says most likely the box said ..., in the words Revit showed. **If it still says that the words are not known, write that down:** Revit then does not raise its event there |
+| **VZ19** | The same edit made by hand, no Heron job running | Revit's box opens and waits for a click, as always. Heron answers nothing |
+| **VZ20** | *Must stay as it was:* a job that Revit warns about and that is kept, and one that Revit refuses with an error and no box | The first is kept with its warning quoted, the second refused with the error quoted. Neither says that a box was shown |

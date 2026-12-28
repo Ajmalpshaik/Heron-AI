@@ -210,6 +210,44 @@ namespace Heron.DialogNote.TestHost
                   && !Has(silent.RefusedSentence(), "no text") && !Has(silent.RefusedSentence(), "\"\""),
                   "a dialog whose words did not arrive is said so (issue #2203) - never that it had none, never quoted empty");
 
+            // ROW 5b-2363: what Revit posted just before a dialog with no words.
+            var heard = typeof(HeronDialogNote).GetMethod("Heard",
+                System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+            Action<HeronDialogNote, bool, string[]> hear = (note, more, posted) =>
+            {
+                if (heard != null) heard.Invoke(note, new object[] { posted, more });
+            };
+            var box = new HeronDialogNote();
+            hear(box, false, new[] { "the error \"Can't keep\r\n elements joined.\"", "the error \"Can't keep elements joined.\"",
+                                     "the warning \"A dimension is gone.\"" });
+            box.Add("Dialog_Plain", "dialog", "", Cancel, true);
+            var boxSaid = box.RefusedSentence();
+            Check(Has(boxSaid, "most likely it said what Revit posted just before it: the error \"Can't keep elements joined.\", the warning \"A dimension is gone.\" (dialog")
+                  && Has(boxSaid, "whose words Revit did not give Heron") && Has(boxSaid, "answered Cancel"),
+                  "a dialog with no words carries what Revit posted just before it, once each, and says it is only likely - got: " + boxSaid);
+            Check(Has(HeronDialogNote.Attach(Json.Error("dialog_refused", "x"), box, true), "\"postedBefore\": \"the error"),
+                  "and the reply's own list of dialogs has it apart from the words Revit gave");
+
+            var worded = new HeronDialogNote();
+            hear(worded, false, new[] { "the error \"Something else.\"" });
+            worded.Add("Dialog_Task", "task dialog", "Its own words", Cancel, true);
+            worded.Add("Dialog_Plain", "dialog", null, Cancel, true);
+            Check(!Has(worded.RefusedSentence(), "Something else") && Has(worded.RefusedSentence(), "Its own words"),
+                  "a dialog that has words is quoted by them, and no later one is given what came before it");
+
+            var cleared = new HeronDialogNote();
+            hear(cleared, false, new[] { "the error \"From an earlier step.\"" });
+            hear(cleared, false, new string[0]);
+            cleared.Add("Dialog_Plain", "dialog", null, Cancel, true);
+            Check(Has(cleared.RefusedSentence(), "so they are not known here"),
+                  "and what an earlier step posted is not said to be the box's");
+
+            var many = new HeronDialogNote();
+            hear(many, false, new[] { "a1", "a2", "a3", "a4", "a5", "a6" });
+            many.Add("Dialog_Plain", "dialog", null, Cancel, true);
+            Check(Has(many.RefusedSentence(), "a5 and more") && !Has(many.RefusedSentence(), "a6"),
+                  "a long list is cut, and says there were more");
+
             var noisy = new HeronDialogNote();
             noisy.Add("x", "task dialog", "  one\ttwo\n\nthree\u0007  ", Cancel, true);
             Check(noisy.Dialogs[0].Message == "one two three",
