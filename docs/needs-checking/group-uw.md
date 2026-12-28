@@ -14,8 +14,8 @@
 Revit 2024 a family's connectors and the parts round the one asked for were named as hidden and were drawn. And
 [row 5b-2612](../fragment-issues/row-5b-2612.md): a door picked inside a link was answered *Nothing is selected in Revit*. Both
 repaired by a session with no Revit. [Row 5b-2614](../fragment-issues/row-5b-2614.md), a refusal that did not say which input was
-empty, and [row 5b-2615](../fragment-issues/row-5b-2615.md), a revision found by
-its full name alone, are checked here too.
+empty, [row 5b-2615](../fragment-issues/row-5b-2615.md), a revision found by its full name alone, and
+[row 5b-2616](../fragment-issues/row-5b-2616.md), a 3D view refused by the name Heron writes, are checked here too.
 
 **What was checked without Revit:** the add-in compiles for Revit 2020 to 2027; the rule for what may be said to be hidden runs in
 `tests/test_picture_fit.py`, and the words for a linked pick and for an input's name in
@@ -25,7 +25,7 @@ its full name alone, are checked here too.
 they did before.
 
 **Where, UW1 to UW9:** a new scratch family, or a scratch copy, **never a job's family**: about twelve forms, one of them small, two
-nested parts, three connectors on faces away from the small form. **UW10 to UW16:** a scratch project with a linked model that has
+nested parts, three connectors on faces away from the small form. **UW10 to UW17:** a scratch project with a linked model that has
 doors. Nothing is saved. Revit 2024 first, then 2020, then 2027.
 
 | ID | Do this | Pass looks like |
@@ -50,3 +50,4 @@ doors. Nothing is saved. Revit 2024 first, then 2020, then 2027.
 | | *A revision, and the names there are* | |
 | **UW15** | **A revision by its other words.** A scratch project with four revisions, two of one description. SET_SHEET_REVISIONS on one sheet as a dry run, `revisionIds` as the description of one, then *4*, *revision 4*, *Seq. 4*, its date and its full name; once with numbering Per Project, once Per Sheet. Then the description two share; then a word none has | The same revision each time. The shared one is refused with both named. The last lists the four, as *Seq. 4 'For issue'* and the date |
 | **UW16** | **The names there are.** A tool that takes a level with *level 1* typed for *Level 1*; one that takes a wall type with a letter wrong | Refused as before, and nothing bound. The level's list has *Level 1* first. The wall type's has at most 10, the near one first, and how many more. The answer comes without a wait |
+| **UW17** | **A 3D view by the name Heron writes.** MOVE_TO_RAY_HIT as a dry run, `view3d` as *ThreeD: 3D Ortho*, *3D View: 3D Ortho*, *3D Ortho*, its element id, and the default *{3D}*. Then a floor plan's name, then a 3D view template's | The five are taken, each the view meant. The last two are refused: the plan is named as *FloorPlan: ...*, *not a 3D view*; the template as *a view template*. Both list the 3D views there are, no template among them |

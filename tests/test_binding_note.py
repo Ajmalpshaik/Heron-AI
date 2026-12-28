@@ -882,7 +882,8 @@ def names_there_are(text):
          and 0 <= exact < one.find("HeronNearNames.RevisionsSaid(text, rows)")
          and "if (hits.Count == 1) return ids[hits[0]];" in one,
          "a revision is asked by its full name first, then by its other words, and only one match binds (row 5b-2615)"),
-        (len(lists) == 3 and text.count("HeronNearNames.There(") == 3,
+        # the fourth is a 3D view's, row 5b-2616: tests/test_view3d_by_name.py
+        (len(lists) == 3 and text.count("HeronNearNames.There(") == 4,
          "a revision, a level or a named class not found lists the names there are, and binds nothing"),
     ]
 

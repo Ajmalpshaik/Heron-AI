@@ -58,6 +58,8 @@ All are in the add-in: they work once this build is installed with Revit closed.
   match are both named and nothing is chosen (row 5b-2615).
 - **A name that is not found lists the names there are**: at most ten, the nearest first. For revisions, levels, types, materials,
   phases and linked models. What is chosen does not change (row 5b-2615).
+- **A tool that needs a 3D view takes *ThreeD: 3D Ortho***, as Heron writes it, and the view's element id. It took the
+  plain name alone. A view template is no longer taken as a 3D view (row 5b-2616).
 
 ### A heat map that runs, and an earlier tool's answer used as asked, 27 December 2026 (partly run on Revit 2024)
 
