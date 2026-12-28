@@ -36,7 +36,19 @@ positive:
       the first in unenclosed and the second in unplaced, both handed on;
       rooms and spaces read as before (version 3)
 
+  # VERSION 4 (2026-12-26, row 5b-2342). NOT RUN in Revit.
+  - given: (version 4) one enclosed room, one placed outside the walls and one never placed
+    expect: >
+      the second in unenclosed, the third in unplaced, both in elements;
+      notRead and findings EMPTY
+
 negative:
+  # VERSION 4 (2026-12-26, row 5b-2342). NOT RUN in Revit.
+  - given: (version 4) a room whose area or location Revit refuses to give
+    expect: >
+      its id in notRead and in a finding - not in elements, unplaced or
+      unenclosed. Version 3 listed it as never placed
+
   - given: a room that exists in the schedule and was never placed
     expect: >
       its id in `unplaced`, NOT in `unenclosed`. Sending somebody to look for
