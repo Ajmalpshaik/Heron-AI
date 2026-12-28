@@ -46,6 +46,12 @@ negative:
       the outcome line reads REFUSED, and `refused` says the wall is not a grid
       or a level
 
+  # VERSION 3 (2026-12-28, row 5b-2696). FAILS on version 2, which read KEPT. NOT RUN.
+  - given: the same grids and levels again, straight after they were maximized
+    expect: >
+      NOTHING CHANGED; every one in `unchanged`, the lengths still given, and nothing
+      counted as changed by Revit
+
   - given: a level, which has no curve
     expect: >
       it counted as done with a zero length, and no throw. Only a grid has a

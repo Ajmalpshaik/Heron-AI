@@ -70,7 +70,12 @@ capability: ASSIGN_LOCATION_DATA
 # refused was called unplaced. What is WRITTEN has not changed, but for one case:
 # where Revit will not give every level, no storey top is known, so an element
 # above a room is not written and is named - it could get another storey's room.
-version: 5
+# VERSION 6 (2026-12-28, row 5b-2886) - THE HEIGHT THE ROOM WAS GIVEN COUNTS. Seen
+# on Revit 2024: a second level 19 mm above the room's own cut its storey, a ceiling
+# cut its box, and devices above that ceiling were not written although the room's
+# own height reached past them. The top of the storey is now never lower than the
+# room's or space's Unbounded Height. What is above that is left alone, as before.
+version: 6
 source: OFFICIAL
 risk: MODIFY
 

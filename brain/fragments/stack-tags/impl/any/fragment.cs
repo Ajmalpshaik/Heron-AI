@@ -3,6 +3,11 @@
 // `notTags`, `refused`, `overlapping`, `problem`, `perSide`, `usedTagExtent`
 // and `findings` behind.
 //
+// VERSION 4 (2026-12-28, rows 5b-2883 and 5b-2509) - THE WORKING STAYS INSIDE. The
+// answer printed `gap`, in feet, beside `gapMm` in millimetres (Revit 2024). And a tag
+// that could not be moved was an id in `refused` with no reason: each now has one.
+// Where the tags go is unchanged.
+//
 // VERSION 3 (2026-12-28, row 5b-2702) - THE GAP IS FROM HEAD TO HEAD, AND TAGS
 // THAT TOUCH ARE SAID. 5 mm on four wall tags about 6.5 mm high, Revit 2024,
 // answered "stacked 5" over tags lying on each other. What the number does is
@@ -69,15 +74,23 @@
 // so both are handled explicitly, which the compiler can check and a reflected
 // property name cannot.
 
-const double MmToFeet = 1.0 / 304.8;
-
 int stacked = 0;
 var noHead = new List<ElementId>();
 var notTags = new List<ElementId>();
 var refused = new List<ElementId>();
+var overlapping = new List<ElementId>();
+var problem = "";
 var perSide = new Dictionary<string, int>();
 var usedTagExtent = false;
 var findings = new List<string>();
+
+// VERSION 4: everything from here is working, and stays in these braces. A value left
+// at the top is printed in the answer, and the working gap is in feet.
+{
+const double MmToFeet = 1.0 / 304.8;
+var whyNot = new List<string>();   // VERSION 4: one line for each tag not moved
+Action<ElementId, string> turnDown = (id, reason) => { refused.Add(id); whyNot.Add("id " + id + " - " + reason); };
+Func<Exception, string> words = failure => "Revit would not move it: " + (failure.Message ?? "").Split('\n')[0].Trim().TrimEnd('.');
 
 // VERSION 2: which road. `point` (left out) is version 1's one column.
 var layoutWord = (layout ?? "").Trim().ToLowerInvariant();
@@ -108,8 +121,6 @@ try { scale = Math.Max(1, view.Scale); } catch { }
 // boxes once their order is known. Given, it is what it always was.
 var gapWorkedOut = double.IsNaN(gapMm);
 double gap = gapWorkedOut ? 0 : gapMm * MmToFeet * scale;
-var overlapping = new List<ElementId>();
-var problem = "";
 // The tags as they stand, top first: one column, or the left and the right -
 // and where each head was sent, for the last reading.
 var placedColumns = new List<List<Element>> { new List<Element>(), new List<Element>() };
@@ -330,7 +341,7 @@ if (edges && layoutProblem.Length == 0)
     if (leftEdge == double.MaxValue || rightEdge == double.MinValue)
     {
         // Nothing to measure against and nothing to park.
-        foreach (var entry in movable) refused.Add(entry.Value.Id);
+        foreach (var entry in movable) turnDown(entry.Value.Id, "this view gives no edge to park a tag against");
     }
     else
     {
@@ -383,7 +394,7 @@ if (edges && layoutProblem.Length == 0)
                     if (independent != null) independent.TagHeadPosition = goal;
                     else ((SpatialElementTag)tag).TagHeadPosition = goal;
                 }
-                catch { refused.Add(tag.Id); continue; }
+                catch (Exception failure) { turnDown(tag.Id, words(failure)); continue; }
 
                 if (freeEnd != null && independent != null)
                 {
@@ -402,7 +413,7 @@ if (edges && layoutProblem.Length == 0)
 
                 // Read back: a head that did not move is not a parked tag.
                 var now = headOf(tag);
-                if (now == null || !now.IsAlmostEqualTo(goal)) { refused.Add(tag.Id); continue; }
+                if (now == null || !now.IsAlmostEqualTo(goal)) { turnDown(tag.Id, "it reads back at another place than it was sent to"); continue; }
 
                 stacked++;
                 perSide[side] = perSide[side] + 1;
@@ -458,7 +469,7 @@ foreach (var entry in movable.OrderBy(m => m.Key))
         if (independent != null) independent.TagHeadPosition = target;
         else ((SpatialElementTag)tag).TagHeadPosition = target;
     }
-    catch { refused.Add(tag.Id); continue; }
+    catch (Exception failure) { turnDown(tag.Id, words(failure)); continue; }
 
     if (freeEnd != null && independent != null)
     {
@@ -477,7 +488,7 @@ foreach (var entry in movable.OrderBy(m => m.Key))
 
     // Read back: a head that did not move is not a stacked tag.
     var now = headOf(tag);
-    if (now == null || !now.IsAlmostEqualTo(target)) { refused.Add(tag.Id); continue; }
+    if (now == null || !now.IsAlmostEqualTo(target)) { turnDown(tag.Id, "it reads back at another place than it was sent to"); continue; }
 
     stacked++;
     index++;
@@ -554,4 +565,11 @@ if (stacked > 0)
     if (gapWorkedOut)
         findings.Add(string.Format(System.Globalization.CultureInfo.InvariantCulture,
             "No gap was given, so {0} mm on paper was used from head to head - the smallest that clears these tags", paperGap));
+}
+if (whyNot.Count > 0)
+{
+    var saidWhy = "NOT moved: " + string.Join("; ", whyNot.Take(10)) + (whyNot.Count > 10 ? "; and " + (whyNot.Count - 10) + " more" : "");
+    findings.Add(saidWhy);
+    if (stacked == 0 && problem.Length == 0) problem = saidWhy;
+}
 }

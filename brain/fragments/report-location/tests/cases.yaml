@@ -130,6 +130,11 @@ negative:
       the farthest distance given in metres and NO warning beside it - the
       only limit named is Revit's own, and nothing nearer is called far
 
+  - given: version 7 (row 5b-2882, NOT RUN) - a linked model, moved 5000 mm along X and turned 90 degrees
+    expect: >
+      a LINKED MODEL, the origin of its own model at that place, turned 90 degrees,
+      `withoutLocation` 0. "no position and no bounding box" is the defect
+
 second_route:
   - >
     Revit's own Properties palette for a point-based element, and the tape measure

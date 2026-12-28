@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-PHS-032
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,9 +9,15 @@ semantic-identity: "the elements created in one phase, or demolished in one"
 kind: filter
 domain: revit.selection
 capability: SELECT_BY_PHASE
-version: 2
+version: 3
 source: OFFICIAL
 risk: READ
+
+# VERSION 3 (2026-12-28) - THE REFUSAL IS IN `refused`. FRAGMENT-ISSUES row
+# 5b-2880: no phase named, or a phase this model has not got, was only a finding,
+# so the answer opened ANSWERED over a no. What is found has not changed. Version 2
+# was PROVEN (the proof block below, kept as the record); its C# moved, so it is
+# DRAFT until version 2's cases are run again (D-30).
 
 purpose: >
   Narrows the model to the elements whose Phase Created, or Phase Demolished,
@@ -87,6 +93,11 @@ contract:
       # worked - never a match it found (D-52).
       role: accounting
       type: int
+    - name: refused
+      # VERSION 3. Why nothing was looked for: no phase named, or no phase of
+      # that name here or in a link that was read - with the names there are.
+      role: refusal
+      type: string
     - name: findings
       type: IList<string>
     - name: linksSearched
@@ -103,6 +114,11 @@ contract:
       # up in THIS model (FRAGMENT-ISSUES row 75).
       role: accounting
       type: IList<string>
+
+proof-held: >
+  the proof below is version 2's and is kept as the record. Version 3 puts the
+  refusal in `refused`, so its C# moved. It is DRAFT until version 2's cases are
+  run again in Revit on version 3 - FRAGMENT-ISSUES row 5b-2880 (D-30).
 
 proof:
   date: '2026-10-18'
