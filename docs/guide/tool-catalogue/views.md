@@ -211,7 +211,7 @@ Adds a filter to a view or a view template and sets its whole row on the Visibil
 |---|---|
 | **Kind** | Changes the model (`MODIFY`) |
 | **Reached by** | asking in a Claude chat |
-| **You say** | **view** - a view, by name - resolved BY NAME in Revit; a name matching twice is refused<br>**filter** - by name, as Revit writes it<br>**more filters** - text; optional<br>**more views** - comma separated, resolved BY NAME in Revit; a name matching twice is refused, a name holding a comma in double quotes - "Smith, John", Level 2; one such name alone in two pairs - ""Smith, John""; optional<br>**overrides** - settings separated by semicolons - "halftone=true; transparency=50; projection-line-colour=255,0,0", or none for no override. Also takes detail-level, projection-line-weight, projection-line-pattern, surface-foreground-pattern, surface-foreground-colour, surface-foreground-visible, surface-background-pattern, surface-background-colour, surface-background-visible, cut-line-colour, cut-line-weight, cut-line-pattern, cut-foreground-pattern, cut-foreground-colour, cut-foreground-visible, cut-background-pattern, cut-background-colour, cut-background-visible, surface-colour and cut-colour. A pattern is its name as Revit shows it, or solid; a colour is three numbers 0-255<br>**visible** - yes or no - true or false<br>**enabled** - text<br>**keep other settings** - text<br>**solid fill** - text |
+| **You say** | **view** - a view, by name - resolved BY NAME in Revit; a name matching twice is refused<br>**filter** - by name, as Revit writes it<br>**more filters** - text; optional<br>**more views** - comma separated, resolved BY NAME in Revit; a name matching twice is refused, a name holding a comma in double quotes - "Smith, John", Level 2; one such name alone in two pairs - ""Smith, John""; optional<br>**overrides** - settings separated by semicolons - "halftone=true; transparency=50; projection-line-colour=255,0,0", or none for no override. Also takes detail-level, projection-line-weight, projection-line-pattern, surface-foreground-pattern, surface-foreground-colour, surface-foreground-visible, surface-background-pattern, surface-background-colour, surface-background-visible, cut-line-colour, cut-line-weight, cut-line-pattern, cut-foreground-pattern, cut-foreground-colour, cut-foreground-visible, cut-background-pattern, cut-background-colour, cut-background-visible, surface-colour and cut-colour. A pattern is its name as Revit shows it, or solid; a colour is three numbers 0-255<br>**visible** - yes or no - true or false<br>**enabled** - text; optional<br>**keep other settings** - text; optional<br>**solid fill** - text; optional |
 | **You get** | applied, findings, applied count |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | none |
@@ -816,7 +816,7 @@ Other ways to ask: *"I need interior elevations of this toilet"* · *"put an ele
 
 ### Create section view
 
-**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 1's and is kept as the record. Version 2 names the section it made and says why it made none, so its C# moved. It is DRAFT until both are read in Revit - FRAGMENT-ISSUES row 5b-2704, NEEDS-CHECKING Group VB (D-30).
+**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 1's and is kept as the record. Version 2 names the section it made and says why it made none, and version 3 can cut along a run (row 5b-3148), so its C# moved. It is DRAFT until both are read in Revit - FRAGMENT-ISSUES row 5b-2704, NEEDS-CHECKING Group VB (D-30).
 
 **What it does:** cut a real section view through these elements.
 
@@ -827,7 +827,7 @@ Creates a new section view cut through a set of elements, sized to contain them 
 | **Kind** | Changes the model (`MODIFY`) |
 | **Reached by** | asking in a Claude chat |
 | **Works on** | what is selected in Revit: elements |
-| **You say** | **margin mm** - a number - digits only - 250 or 250.5, not 250mm |
+| **You say** | **margin mm** - a number - digits only - 250 or 250.5, not 250mm<br>**look** - text; optional, left out means *across* |
 | **You get** | created, findings |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | none |
