@@ -33,7 +33,7 @@
 // device above that ceiling was not counted in a room whose own height reaches it. The
 // top is now the largest of three: the storey, the box, and the room's own Unbounded
 // Height from its own base. AND A ROOM WITH ENOUGH SAYS HOW MANY IT HOLDS. Only a room
-// that was short did, so the count of everything handed in read as the room's own.
+// that was short did, and the count of everything handed in could be taken for it.
 //
 // ROOMS WITH NO AREA ARE EXCLUDED AND COUNTED, NEVER FAILED. An unenclosed room
 // has no boundary, every test against it returns false, and it would report as
