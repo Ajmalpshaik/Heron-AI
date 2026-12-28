@@ -6,7 +6,7 @@
 
 **Every tool Heron has for Revit, by job** - what each one does, how you reach it, what it needs, what you get, and on which Revit releases it is built and proved. It is written by a script from Heron's own tool cards, so no count or status on these pages is typed by a person.
 
-Heron holds **655 live tools**: **248 are proved**, and 407 are not proved yet but run in a chat as a proved one does - a status is a label (D-249). 138 retired tools are left out - each one's card names the tool that replaced it.
+Heron holds **655 live tools**: **246 are proved**, and 409 are not proved yet but run in a chat as a proved one does - a status is a label (D-249). 138 retired tools are left out - each one's card names the tool that replaced it.
 
 ## How you reach a tool
 
@@ -67,7 +67,7 @@ Heron starts with every switch off, so it only reads until you turn **Changes** 
 | [Levels and grids](tool-catalogue/datums.md) | 10 | 4 | 6 | 0 |
 | [MEP - ducts, pipes, systems and equipment](tool-catalogue/mep.md) | 90 | 30 | 60 | 0 |
 | [Model checks](tool-catalogue/model-checks.md) | 30 | 11 | 19 | 0 |
-| [Model elements and types](tool-catalogue/elements.md) | 130 | 54 | 76 | 0 |
+| [Model elements and types](tool-catalogue/elements.md) | 130 | 53 | 77 | 0 |
 | [Parameters](tool-catalogue/parameters.md) | 19 | 5 | 14 | 0 |
 | [Phases](tool-catalogue/phases.md) | 3 | 1 | 2 | 0 |
 | [Reports](tool-catalogue/reports.md) | 11 | 6 | 5 | 0 |
@@ -75,7 +75,7 @@ Heron starts with every switch off, so it only reads until you turn **Changes** 
 | [Schedules](tool-catalogue/schedules.md) | 12 | 8 | 4 | 0 |
 | [Sheets and title blocks](tool-catalogue/sheets.md) | 30 | 20 | 10 | 0 |
 | [The project and its settings](tool-catalogue/project.md) | 46 | 16 | 30 | 0 |
-| [Views and visibility](tool-catalogue/views.md) | 95 | 30 | 65 | 0 |
+| [Views and visibility](tool-catalogue/views.md) | 95 | 29 | 66 | 0 |
 
 ## Keeping this page true
 
