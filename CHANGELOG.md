@@ -21,6 +21,25 @@ DRAFT again until it is proved again; it still runs in a chat, saying DRAFT
 ([D-249](docs/decisions/D-249.md)). What was found and not repaired is in rows 5b-2328 to 5b-2352, each with
 its issue.
 
+### A floor's new outline keeps its dimensions, and answers that say why once, 28 December 2026 (not run in Revit)
+
+The checks owed are [Group VK](docs/needs-checking/group-vk.md).
+
+- **Edit Floor Boundary** moves the edges a new outline changes, and leaves the others alone, so a dimension stays and an edge that
+  follows a wall goes on following it. A floor with a dimension on it was refused by Revit. A dimension that would lose its edge is
+  named before anything is changed (row 5b-2576, #2467).
+- **Tag Elements In View** and **Tag Views By Rules** leave a room, space or zone hidden in the view, and name it. Revit made the
+  tag and did not draw it, and it was counted (row 5b-2579, #2492).
+- **Set Schedule Filters** says that *contains* is not possible on a type or level column, and names what the column holds (row
+  5b-2830). **Remove Schedule Fields** counts the rules that use a column (row 5b-2831).
+- **Add Datum Leaders** says that an end shows no bubble in the view, not Revit's own words for it (row 5b-2832).
+- **A change that found nothing to change** says there was nothing to keep. It said to send it again once *what stopped it* is fixed
+  (row 5b-2833).
+- **Read Element Parameters** on more than 50 elements counts the different values and lists each element once, not three times (row
+  5b-2834).
+- **Displace Elements** no longer prints a table of its own (row 5b-2835).
+- **A refusal that repeats** is printed with its reason every time (row 5b-2836).
+
 ### Schedule filters by type, level and number, and answers that say what is so, 28 December 2026 (partly run on Revit 2024)
 
 The checks owed are [Group UV](docs/needs-checking/group-uv.md).
