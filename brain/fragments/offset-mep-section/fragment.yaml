@@ -9,10 +9,13 @@ semantic-identity: "lift or drop a stretch of this duct or pipe to go over or un
 kind: action
 domain: revit.mep
 capability: OFFSET_MEP_SECTION
+# VERSION 3 (2026-12-28, row 5b-2990) - THE WHOLE OFFSET. The four elbows, the
+# insulation and lining, cable tray and conduit, and an offset to the side. Version
+# 2 left four open corners and named a tool that would not take what it left.
 # VERSION 2 (2026-12-28, row 5b-2459) - THE FIVE PIECES ARE READ BACK, OR NOTHING
 # STAYS. Version 1 reported the stretch moved from the call alone, and left the
 # first break in the run where Revit would not make the second.
-version: 2
+version: 3
 source: OFFICIAL
 risk: MODIFY
 
@@ -20,30 +23,46 @@ purpose: >
   Takes one straight duct or pipe and moves the stretch between two distances
   along it up or down by an offset - to go over a beam, under a duct, round a
   clash - joining it back with a leg at each end, straight up and down or at
-  45 degrees. The coordination fix a modeller makes by hand most days.
+  45 degrees. The coordination fix a modeller makes by hand most days. Trays and
+  conduits too, and to the side as well as up and down.
 
-  **IT BREAKS, MOVES AND DRAWS; FIT_MEP_JOINTS FITS.** The run is broken at the
-  two points with Revit's own break, the middle piece is moved by the offset,
-  and the two legs are drawn on the run's type, system and size. `runs` hands
-  the five pieces to FIT_MEP_JOINTS, which puts the four elbows in and rolls
-  everything back if one will not fit - the owner's order: draw, then fit.
+  **IT BREAKS, MOVES, DRAWS AND FITS.** The run is broken at the two points, the
+  middle piece is moved by the offset, the two legs are drawn on the run's type,
+  system and size, and the four elbows are made by the type's own routing rule -
+  all four, or the run is left as it was. `makeElbows=false` leaves the corners
+  open, as versions 1 and 2 did.
+
+  **AN ELBOW IS MEASURED FIRST.** Two of them are built on long trial pieces to
+  the side, read and rolled back, so an offset too short for its elbows is
+  refused before the run is touched, with the shortest one that works.
 
   **THE FAR ENDS STAY WHERE THEY WERE, JOINED TO WHAT THEY WERE JOINED TO.**
-  Only the stretch between the two points moves. The two breaks are made by
-  Revit, which keeps the run's own end connections; the joints at the two
-  points are opened, because a leg goes in there.
+  Only the stretch between the two points moves, and what the run is joined to
+  is compared before and after. Where Revit gives no break, as for a tray, the
+  first piece keeps the run's id, the rest is drawn new on its type
+  and size, and the far end is joined again.
+
+  **WHAT EVERY PIECE KEEPS:** the type, size, system and slope; the insulation
+  and the lining, on the elbows too; the workset and phase; the comments and the
+  project's own parameters. Not the Mark, which belongs to one element. System
+  names settle when Revit commits the change and are not read here.
 
   **THE DISTANCES ARE FROM THE RUN'S OWN START**, as SPLIT_MEP_RUN measures
   them - whichever end it was modelled from. Both are refused when they fall
   outside the run, and the reply says where it ends so the number can be
   corrected.
 
-  **A RISING OR VERTICAL RUN IS REFUSED** - up and down are the offset here,
-  and a riser needs a sideways one this version does not make. Cable tray and
-  conduit are refused: Revit gives no break for them.
+  **A RISING OR VERTICAL RUN NEEDS A DIRECTION** - up and down is no offset for
+  it. Say left, right, north, south, east or west.
 
   **AT 45 DEGREES EACH LEG RUNS AS FAR ALONG AS IT RISES**, so the stretch must
   exceed twice the offset, or it is refused.
+
+  REFUSED, with nothing changed: a flexible run, a fabrication part or a
+  placeholder; one that is pinned, in a group, in another design option, or held
+  by somebody else; anything joined into the stretch that moves; a flat-sided run
+  rolled about its own line. What Revit itself refuses at the very end of the job
+  still takes all of it back.
 
   ASSUMES AN OPEN TRANSACTION (Golden Rule 16). One operation is one undo
   entry, and the caller owns it.
@@ -52,7 +71,7 @@ contract:
   needs:
     - name: doc
       type: Document
-    # The one duct or pipe to reroute - selected.
+    # The one duct, pipe, cable tray or conduit to reroute - selected.
     - name: run
       type: Element
       source: request
@@ -67,15 +86,36 @@ contract:
     - name: offsetMm
       type: double
       source: request
-    # 90 - legs straight up and down; 45 - legs at 45 degrees.
+    # 90 - legs straight up and down; 45 or 30 - sloping legs. Any angle 10 to 90.
     - name: angleDegrees
       type: double
       source: request
+    # Which way: up, down, left, right (looking from the run's start to its end),
+    # north, south, east or west on plan. Left out, a plus offset goes up and a
+    # minus one down.
+    - name: direction
+      type: string
+      source: request
+      optional: true
+      absent: ""
+    # false leaves the four corners open, as versions 1 and 2 did.
+    - name: makeElbows
+      type: bool
+      source: request
+      optional: true
+      absent: "true"
   provides:
     - name: runs
       # The five pieces in order - the start piece, the first leg, the moved
-      # stretch, the second leg, the end piece - for FIT_MEP_JOINTS. Empty
-      # when nothing was done.
+      # stretch, the second leg, the end piece. Empty when nothing was done.
+      role: result
+      type: IList<Element>
+    - name: elements
+      # The same five, under the name the next tool reads.
+      role: result
+      type: IList<Element>
+    - name: elbows
+      # The four elbows, in the order of the run. Empty with makeElbows=false.
       role: result
       type: IList<Element>
     - name: refused
@@ -86,9 +126,9 @@ contract:
 
 proof-held: >
   the proof below is version 1's and is kept as the record. Version 2 reads the
-  five pieces back and takes a half-made one away, so its C# moved. It is DRAFT
-  until a pipe and a duct are offset, and a stretch past the end refused, in
-  Revit - FRAGMENT-ISSUES row 5b-2459, issue #2391 (D-30).
+  five pieces back, and version 3 makes the elbows, the insulation, cable tray
+  and conduit, so its C# moved. It is DRAFT until those are run in Revit, with an
+  offset too short refused - FRAGMENT-ISSUES row 5b-2990 (D-30).
 
 proof:
   date: '2026-10-18'
@@ -133,6 +173,10 @@ compatibility-note: >
   `RBS_PIPE_DIAMETER_PARAM`, `RBS_DUCT_SYSTEM_TYPE_PARAM`,
   `RBS_PIPING_SYSTEM_TYPE_PARAM`) are present 2020 through 2027, read with
   tools/api-surface on 2026-10-14. Millimetres to feet by 304.8 (D-20).
+  Version 3 adds `Document.Create.NewElbowFitting`, `CableTray.Create` and
+  `CurveNormal`, `Conduit.Create`, `DuctInsulation`, `PipeInsulation` and
+  `DuctLining.Create`, `MEPCurveType.Elbow` and `RoutingPreferenceManager`, all
+  in the RevitAPI.xml of 2020 and of 2027.
 
 # ROUTING - cross-referenced in SPLIT_MEP_RUN, ALIGN_ELEMENTS and
 # FIT_MEP_JOINTS.
@@ -143,7 +187,7 @@ compatibility-note: >
 #   "break this duct in two"                -> SPLIT_MEP_RUN - a break, nothing moved
 #   "align the tops"                        -> ALIGN_ELEMENTS - the WHOLE run
 #                                              moves, no legs
-#   "put the elbows in"                     -> FIT_MEP_JOINTS, on `runs`
+#   "put the elbows in"                     -> FIT_MEP_JOINTS - this one has made its own
 #   "what is clashing"                      -> FIND_CLASHES - a read, first
 
 utterances:

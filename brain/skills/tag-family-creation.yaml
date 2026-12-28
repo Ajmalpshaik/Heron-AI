@@ -177,7 +177,7 @@ purpose: |
   1. The box and lines around the labels - a box, a divider between two
      lines.
      -> DRAW_FAMILY_DETAIL_LINES (DRAFT), a subcategory for each line weight;
-        its colour, weight and pattern CREATE_LINE_STYLE (PROVEN),
+        its colour, weight and pattern CREATE_LINE_STYLE (DRAFT),
         familyCategory true (family-creation Stage 4).
   2. A filled or masked background.
      -> DRAW_FAMILY_FILLED_REGION (DRAFT): a filled region type by name, or

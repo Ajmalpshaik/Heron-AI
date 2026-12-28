@@ -52,6 +52,10 @@ negative:
       refused as neither a form nor a detail or symbolic line; nothing changed
       and no subcategory made
 
+  # VERSION 4 (2026-12-28, row 5b-2993). NOT RUN in any Revit.
+  - given: VERSION 4 - a subcategory the family has, named with capitals changed and its < > left off
+    expect: the form put on it, createdSubcategory false, and no second one made
+
 second_route:
   - >
       Manage, Object Styles in the Family Editor by hand on a copy: New

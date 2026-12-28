@@ -840,6 +840,27 @@ def _beside(failure, reply):
     return failure
 
 
+# WHAT REVIT MEANS BY A REFUSAL AT THE END OF A CHANGE, where its words do not say
+# what to do (row 5b-2994): Revit's own words, lower case, and one line for the
+# modeller. Whichever tool the change came from. Revit writes them in its own
+# language; one this table has not got is printed as Revit wrote it, as before.
+REVIT_MEANS = (
+    ("modified to be in the opposite direction",
+     "What that means: a duct or pipe Revit names there is too short. A new size or a new "
+     "fitting takes more of its length than it has - the transition, elbow or tap at its "
+     "end - and Revit turned it inside out, so the whole call was taken back. Do the others "
+     "without the ones it names, or make those pieces longer first."),
+)
+
+
+def what_revit_means(failure):
+    """The lines of REVIT_MEANS that fit a change Revit itself refused, or none."""
+    said = " ".join(str(failure.message or "").split()).lower()
+    if failure.refused_by_revit is not True and "revit would not let it through" not in said:
+        return []
+    return [means for words, means in REVIT_MEANS if words in said]
+
+
 def explain(failure):
     """
     The failure as a person should hear it: what happened, then what to do.
@@ -853,6 +874,7 @@ def explain(failure):
         return None
 
     lines = [failure.message or ("It failed: %s." % failure.reason)]
+    lines += what_revit_means(failure)
 
     # A ROLLBACK THE ADD-IN SAYS DID NOT HOLD (row 5b-1901): the outcome line
     # says OUTCOME UNKNOWN, and this says why, in the reply's own words.

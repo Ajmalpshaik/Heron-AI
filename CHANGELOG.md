@@ -21,6 +21,22 @@ DRAFT again until it is proved again; it still runs in a chat, saying DRAFT
 ([D-249](docs/decisions/D-249.md)). What was found and not repaired is in rows 5b-2328 to 5b-2352, each with
 its issue.
 
+### The whole offset, a dry run that is refused, and line styles by the name you see, 28 December 2026 (partly run on Revit 2024)
+
+Each tool named here is DRAFT and says so when it runs. What was tested on Revit 2024, and the checks owed, are in
+[Group VU](docs/needs-checking/group-vu.md).
+
+- **Offset MEP Section** makes the whole offset in one step: four elbows, insulation and lining, up, down or to a side, on ducts,
+  pipes, cable trays and conduits. Too short for its elbows, it says the shortest that works (row 5b-2990).
+- **A tool sends a chat only to a next tool that takes what it left.** Offset MEP Section and the sprinkler method named a result Heron
+  then refused (row 5b-2991).
+- **A dry run the tool refused** reads REFUSED, no longer ROLLED BACK with how to keep it. One with nothing to change says so (row 5b-2992).
+- **Remap Line Styles**, **Create Line Style**, **Draw Family Detail Lines**, **Draw Family Symbolic Lines** and **Set Family Form
+  Subcategory** find a style by the name you see, with or without its brackets, capitals no matter (row 5b-2993).
+- **A duct or pipe too short for its new size:** Heron says what Revit's *opposite direction* means and what to do, whichever tool
+  asked (row 5b-2994).
+- **List Views On Sheet** refuses a sheet number that is not in the model and names the nearest (row 5b-2995).
+
 ### A door in the middle of a wall, open ends that are named, and a level for each piece, 28 December 2026 (partly run on Revit 2024)
 
 The checks owed are [Group VR](docs/needs-checking/group-vr.md). Each tool named here is DRAFT and says so when it runs.

@@ -16,7 +16,11 @@ capability: DRAW_FAMILY_SYMBOLIC_LINES
 # One nearer the first than Revit's shortest curve was moved onto it without a
 # word. The same lines are drawn; `findings`, and any refusal, say where it was
 # written and how far off. NOT RUN in any Revit.
-version: 3
+# VERSION 4 (2026-12-28, row 5b-2993): a subcategory by the name the modeller sees.
+# The exact name wins; else capitals and Revit's own < > are left aside, so "Hidden
+# Lines" finds "<Hidden Lines>" and makes no second one; a name that fits two is
+# refused with both. NOT RUN in any Revit.
+version: 4
 source: OFFICIAL
 risk: MODIFY
 
