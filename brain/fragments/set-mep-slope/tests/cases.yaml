@@ -1,4 +1,12 @@
 positive:
+  # VERSION 4, added 2026-12-28 (row 5b-3132). NOT RUN.
+  - given: >
+      an arm 1500 mm long, drawn level from a riser to the middle of a drain, slope "1%",
+      anchorEnd "low", fallAwayFromAnchor false
+    expect: >
+      sloped 1; the end on the drain stayed, `findings` naming it, its point and the run
+      it stands on, and the fall going to the drain. Version 3 held the riser's end
+
   # VERSION 3, added 2026-12-28 (row 5b-2955). NOT RUN.
   - given: >
       one free-ended drain 6 m long and slope "1%"; again with "1:100", with
@@ -37,6 +45,12 @@ negative:
   # VERSION 2, added 2026-12-26 (row 5b-2341). NOT RUN.
   - given: anchorEnd left empty and slopeRatio 0
     expect: refused, sloped 0, and `findings` NOT saying the lower end was held
+
+  # VERSION 4, added 2026-12-28 (row 5b-3132). NOT RUN.
+  - given: a level pipe joined to nothing and touching nothing, slopeRatio 100, anchorEnd "low"
+    expect: >
+      sloped 0, the pipe as it was, and `refused` saying neither end is the lower, with
+      the points of start and end
 
   - given: >
       a free-ended drain, slopeRatio 100, anchorEnd "downstream"

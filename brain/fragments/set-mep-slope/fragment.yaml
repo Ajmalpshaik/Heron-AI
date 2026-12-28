@@ -9,9 +9,18 @@ semantic-identity: "put a fall on these pipes so they drain"
 kind: action
 domain: revit.mep
 capability: SET_MEP_SLOPE
-version: 3
+version: 4
 source: OFFICIAL
 risk: MODIFY
+
+# VERSION 4 (2026-12-28, row 5b-3132) - A LEVEL RUN HAS NO LOWER END. Seen on
+# Revit 2024: anchorEnd "low" or "high" on an arm drawn level to a drain held one
+# end without a word, the end on the main went up, and the arm fell back from it.
+# On a level run "low", "high" or empty now holds the end that is joined, or that
+# stands on the side of another run, and says so; both alike is refused with the
+# two points. Every line names the end that stayed, its point, and from where to
+# where it falls. A run held at its end is written start to end, as it was drawn;
+# version 3 turned it round. Not tested in Revit.
 
 # VERSION 3 (2026-12-28, row 5b-2955) - THE FALL AS A DRAWING WRITES IT. "1%",
 # "1:100", "1 in 100" or "100" in the new optional `slope`; `slopeRatio` takes
@@ -129,7 +138,8 @@ proof-held: >
   unknown end to hold and a ratio not above 0, and puts back a run that did not
   land, so its C# moved. It is DRAFT until version 1's cases and the refusals are
   run in Revit - FRAGMENT-ISSUES row 5b-2341, issue #2121 (D-30). Version 3 reads
-  the fall from words too - NEEDS-CHECKING Group VS, row 5b-2955.
+  the fall from words too - NEEDS-CHECKING Group VS, row 5b-2955. Version 4 asks
+  which end of a level run is held - row 5b-3132.
 
 proof:
   date: '2026-09-10'
