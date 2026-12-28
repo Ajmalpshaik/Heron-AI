@@ -174,7 +174,7 @@ from heron_server_core import (                             # noqa: E402
 # and the line a reply carries the word on, are the core's.
 from heron_server_core import (                             # noqa: E402
     ANSWERED, _change_outcome, _failure_outcome, KEPT, kept_nothing,
-    NOT_ANSWERED, NOTHING_CHANGED, read_refusal, shown_refusal,
+    NOT_ANSWERED, NOTHING_CHANGED, _nothing_to_keep, read_refusal, shown_refusal,
     NOT_RUN, _outcome, REFUSED, ROLLED_BACK, ROLLED_BACK_AS_ASKED, _sent,
     STILL_RUNNING, UNKNOWN, word_said)
 # HELPERS THAT LIVE IN FILES OF THEIR OWN, AND HOLD NO TOOL (2026-11-24): what
@@ -2790,7 +2790,7 @@ def revit_change(capability: str = "", values: str = "",
         lines.append("")
         lines.append(can_undo)
 
-    _outcome(ended)
+    _outcome(ended, says=_nothing_to_keep(reply))
     # The activity list's label follows: a card's own refusal is "refused".
     return _ended("refused" if ended == REFUSED else "ok", "\n".join(lines))
 
