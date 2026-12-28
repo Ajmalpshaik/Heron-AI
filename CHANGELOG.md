@@ -21,9 +21,9 @@ DRAFT again until it is proved again; it still runs in a chat, saying DRAFT
 ([D-249](docs/decisions/D-249.md)). What was found and not repaired is in rows 5b-2328 to 5b-2352, each with
 its issue.
 
-### A floor's new outline keeps its dimensions, and answers that say why once, 28 December 2026 (not run in Revit)
+### A floor's new outline keeps its dimensions, and answers that say why once, 28 December 2026 (partly run on Revit 2024)
 
-The checks owed are [Group VK](docs/needs-checking/group-vk.md).
+What ran on Revit 2024, and what is owed, is in [Group VK](docs/needs-checking/group-vk.md).
 
 - **Edit Floor Boundary** moves the edges a new outline changes, and leaves the others alone, so a dimension stays and an edge that
   follows a wall goes on following it. A floor with a dimension on it was refused by Revit. A dimension that would lose its edge is

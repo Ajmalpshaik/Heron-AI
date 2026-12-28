@@ -94,8 +94,8 @@ if (refusal == null)
             }
             catch (Exception ex)
             {
-                // VERSION 4 (row 5b-2832): an end can HAVE a bubble and not show it here - a
-                // grid whose end is outside the crop. Revit refuses, in a programmer's words.
+                // VERSION 4 (row 5b-2832): an end can HAVE a bubble and not show it here;
+                // why it did not on Revit 2024 was not seen. Revit refuses, in a programmer's words.
                 bool shown = true;
                 try { shown = datum.IsBubbleVisibleInView(end, view); } catch { }
                 if (!shown)

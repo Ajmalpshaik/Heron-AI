@@ -403,7 +403,7 @@ var findings = "";
             ? " All " + values.Count + " hold \"" + cut(same[0].Key) + "\"."
             : " They hold " + same.Count + " different values" + (most.Count < same.Count
                 ? ", the " + most.Count + " most common: " : ": ") + string.Join("; ", most) + ".";
-        line += " Which element holds which is in `values`.";
+        line += " Which element holds which is in `values`, as far as this reply prints it.";
         if (sources.Count == 1)
         {
             line += " Every one was read from the " + sources[0] + ", so `resolvedFrom` is left empty.";

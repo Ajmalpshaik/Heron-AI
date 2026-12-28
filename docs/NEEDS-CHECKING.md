@@ -2151,6 +2151,6 @@ Step 6 is finished, and not before. At that point:
 
 **Its own file:** [`needs-checking/group-uv.md`](needs-checking/group-uv.md)
 
-## Group VK - a floor's outline that keeps its dimensions, hidden rooms, and answers that say why once, repaired on 2026-12-28 - NOT RUN
+## Group VK - a floor's outline that keeps its dimensions, hidden rooms, and answers that say why once, repaired on 2026-12-28 - PARTLY RUN ON REVIT 2024 (2026-12-28)
 
 **Its own file:** [`needs-checking/group-vk.md`](needs-checking/group-vk.md)
