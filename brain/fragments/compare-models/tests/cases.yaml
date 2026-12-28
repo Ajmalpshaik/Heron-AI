@@ -37,6 +37,14 @@ positive:
       open and left open, and the file IS STILL OPEN afterwards with its
       change. Version 2 could close it without saving
 
+  # VERSION 4 (2026-12-28, row 5b-3030). FAILS on version 3. NOT RUN.
+  - given: >
+      this model and an earlier save of it, one duct moved up in between,
+      parameterNames "Middle Elevation"
+    expect: >
+      changed 1 with the old height and the new, `ambiguous` empty. Version 3 read
+      it on no duct
+
 negative:
   # VERSION 3, added 2026-12-21. NOT RUN.
   - given: a path that does not exist, version 3

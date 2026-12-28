@@ -9,7 +9,11 @@ semantic-identity: "what is actually different between these two elements"
 kind: action
 domain: revit.qa
 capability: COMPARE_ELEMENTS
-version: 4
+# VERSION 5 (2026-12-28, row 5b-3030) - ONE NAME IN PROPERTIES IS ONE PARAMETER. A
+# duct's Middle Elevation was never compared: Revit gives that one parameter back
+# twice. A name Properties really shows twice is still not compared, except the
+# built-in twins of version 3. NOT RUN.
+version: 5
 source: OFFICIAL
 risk: READ
 
@@ -131,7 +135,8 @@ proof-held: >
   the proof below is version 3's and is kept as the record. Version 4 names the
   elements it did not compare and the values it could not read, so its C# moved.
   It is DRAFT until version 3's cases, and a selection of ten, are run in Revit
-  on version 4 - FRAGMENT-ISSUES row 5b-2342, issue #2122 (D-30).
+  on version 4 - FRAGMENT-ISSUES row 5b-2342, issue #2122 (D-30). Version 5 (row
+  5b-3030) is owed NEEDS-CHECKING Group VW as well.
 
 proof:
   date: '2026-11-14'

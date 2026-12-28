@@ -38,7 +38,12 @@ capability: SELECT_BY_PARAMETER_VALUE
 # this does not know, a numeric mode with no number - is said in `refused`, and
 # not thrown. Thrown, Heron read it as the tool having crashed. Every rule that
 # says NO is the same, word for word, and nothing is scanned either way.
-version: 6
+#
+# Version 7 (2026-12-28, row 5b-3030) changed impl/: ONE NAME IN PROPERTIES IS ONE
+# PARAMETER. By Middle Elevation no duct was matched or missed: Revit gives that
+# one parameter back twice, and every duct was in `ambiguous`. A name Properties
+# really shows twice still is. NOT RUN.
+version: 7
 source: OFFICIAL
 risk: READ
 
@@ -293,7 +298,7 @@ proof-held: >
   the proof below is version 5's and is kept as the record. Version 6 moved the
   C#: a request it cannot match is refused in `refused` instead of thrown. It is
   DRAFT until version 5's cases and the refusals in tests/cases.yaml are run in
-  Revit on version 6 (D-30).
+  Revit on version 6 (D-30). Version 7 (row 5b-3030) is owed Group VW as well.
 
 proof:
   date: '2026-11-24'

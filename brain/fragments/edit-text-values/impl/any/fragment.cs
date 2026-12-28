@@ -2,8 +2,8 @@
 // `replacement` (optional since version 12) and `renameViews` (version 10) are in scope, and leaves
 // `changed`, `untouched`, `blank`, `readOnly`, `absent`, `ambiguous`,
 // `unverified`, `refused`, `noteFormatting`, `typesEdited`, `collisions`,
-// `notMatched`, `familyRename`, `nameNote` (version 9) and `levelNote`
-// (version 10) behind.
+// `notMatched`, `familyRename`, `nameNote` (version 9), `levelNote`
+// (version 10) and `findings` (version 14) behind.
 //
 // VERSION 13 (2026-12-26, issue #2185) - TYPES OF DIFFERENT FAMILIES MAY TAKE
 // ONE NAME. Two loadable families may each hold a type called "Standard" -
@@ -267,6 +267,92 @@
 // renumbered with the 2-4 it is listed with - puts the note in `unverified`
 // with the paragraph said. Every FormattedText member used here reads the same
 // in RevitAPI for each release 2020 to 2027, so there is no #if.
+//
+// VERSION 14 (2026-12-28, row 5b-3030): ONE NAME IN PROPERTIES IS ONE PARAMETER.
+// Revit gives one parameter back twice on some elements, and the field was then
+// left out as two. The block below says which are really two; those are still
+// left out, and one alone is named with the braces.
+
+// ---- ONE NAME IN PROPERTIES IS ONE PARAMETER (row 5b-3030) ----
+// Word for word the same in every card that has it;
+// tests/test_one_name_one_parameter.py holds the copies together.
+//
+// GetParameters(name) can give the SAME parameter back twice - a duct's Middle
+// Elevation - or one more that Properties does not show - a column's Base Offset
+// (probed on Revit 2024). So each is taken once, by its id, and where more than
+// one is left, those Properties shows decide. One is the one the modeller named.
+// More than one is never chosen from (D-54 s3): all are handed back, and the card
+// says so. A name found as it is spelt goes first; then `Name {BUILT_IN_NAME}`
+// and `Name {GUID}` each reach one alone, or `{...}` with no name before it.
+Func<Element, string, List<Parameter>> parametersNamed = (nameOwner, nameAsked) =>
+{
+    var eachOnce = new List<Parameter>();
+    if (nameOwner == null || string.IsNullOrEmpty(nameAsked)) return eachOnce;
+    foreach (var carriedOne in nameOwner.GetParameters(nameAsked))
+        if (carriedOne != null && !eachOnce.Any(had => had.Id.Equals(carriedOne.Id))) eachOnce.Add(carriedOne);
+    if (eachOnce.Count > 1)
+    {
+        var shownIds = new HashSet<ElementId>();
+        try { foreach (var shownOne in nameOwner.GetOrderedParameters()) shownIds.Add(shownOne.Id); }
+        catch (Exception) { shownIds.Clear(); }
+        var inProperties = eachOnce.Where(had => shownIds.Contains(had.Id)).ToList();
+        if (inProperties.Count > 0) eachOnce = inProperties;
+    }
+    if (eachOnce.Count > 0) return eachOnce;
+
+    var textAsked = nameAsked.Trim();
+    var braceAt = textAsked.LastIndexOf('{');
+    if (braceAt < 0 || !textAsked.EndsWith("}")) return eachOnce;
+    var insideBraces = textAsked.Substring(braceAt + 1, textAsked.Length - braceAt - 2).Trim();
+    var beforeBraces = textAsked.Substring(0, braceAt).Trim();
+    Guid guidAsked;
+    BuiltInParameter builtInAsked;
+    if (Guid.TryParse(insideBraces, out guidAsked))
+    {
+        var sharedOne = nameOwner.get_Parameter(guidAsked);
+        if (sharedOne != null && (beforeBraces.Length == 0 || sharedOne.Definition.Name == beforeBraces))
+            eachOnce.Add(sharedOne);
+    }
+    else if (insideBraces.Length > 0 && char.IsLetter(insideBraces[0]) && insideBraces.IndexOf(',') < 0
+        && Enum.TryParse(insideBraces, false, out builtInAsked)
+        && Enum.IsDefined(typeof(BuiltInParameter), builtInAsked) && builtInAsked != BuiltInParameter.INVALID)
+    {
+        var lookedAmong = beforeBraces.Length > 0
+            ? nameOwner.GetParameters(beforeBraces) : nameOwner.Parameters.Cast<Parameter>();
+        foreach (var carriedOne in lookedAmong)
+        {
+            var carriedAs = carriedOne.Definition as InternalDefinition;
+            if (carriedAs != null && carriedAs.BuiltInParameter == builtInAsked && eachOnce.Count == 0)
+                eachOnce.Add(carriedOne);
+        }
+    }
+    return eachOnce;
+};
+
+// Of one parameter among several of a name: whose it is, and how it is named so
+// that it alone is reached.
+Func<Parameter, string[]> toldApart = partedOne =>
+{
+    var partedName = partedOne.Definition.Name;
+    var partedAs = partedOne.Definition as InternalDefinition;
+    if (partedAs != null && partedAs.BuiltInParameter != BuiltInParameter.INVALID)
+        return new[] { "Revit's " + partedAs.BuiltInParameter, "'" + partedName + " {" + partedAs.BuiltInParameter + "}'" };
+    var projectsOwn = false;
+    try { projectsOwn = partedOne.Element.Document.ParameterBindings.Contains(partedOne.Definition); }
+    catch (Exception) { }
+    var whose = projectsOwn ? "the project's own" : "the family's own";
+    return new[] { whose, partedOne.IsShared ? "'" + partedName + " {" + partedOne.GUID + "}' (" + whose + ")"
+        : "(" + whose + ", which has no other name)" };
+};
+// ---- the end of the shared block ----
+
+var findings = new List<string>();
+var waysToName = new List<string>();
+Action<List<Parameter>> noteWays = twins =>
+{
+    foreach (var twin in twins)
+        if (waysToName.Count < 6 && !waysToName.Contains(toldApart(twin)[1])) waysToName.Add(toldApart(twin)[1]);
+};
 
 var changed = new List<ElementId>();
 var untouched = new List<ElementId>();
@@ -1560,9 +1646,10 @@ foreach (var element in elements)
         // Autodesk's own reference - and the read-back below would agree with
         // itself. Checked on the instance, and on the type when the search
         // reaches it (D-54 s3, FRAGMENT-ISSUES 5b-203).
-        if (element.GetParameters(field).Count > 1) { ambiguous.Add(element.Id); continue; }
+        var onElement = parametersNamed(element, field);
+        if (onElement.Count > 1) { ambiguous.Add(element.Id); noteWays(onElement); continue; }
 
-        parameter = element.LookupParameter(field);
+        parameter = onElement.FirstOrDefault();
         // The type is asked second, never first: an instance parameter of the
         // same name is the one the modeller edited. Version 6: an instance
         // parameter that is NOT TEXT gives way to a text one of the same name on
@@ -1573,30 +1660,23 @@ foreach (var element in elements)
         {
             Element elementType = null;
             try { elementType = doc.GetElement(element.GetTypeId()); } catch { }
-            int onType = 0;
-            if (elementType != null) { try { onType = elementType.GetParameters(field).Count; } catch { } }
+            var onType = parametersNamed(elementType, field);
             // Ambiguous on the type only where the type would be the one
             // edited: always when the instance has no such field, and - for a
             // non-text instance field - only when one of the type's is text.
             // Otherwise the instance's field stands, as in version 5.
-            if (onType > 1)
+            if (onType.Count > 1)
             {
-                bool typeWouldBeUsed = parameter == null;
-                if (!typeWouldBeUsed)
+                if (parameter == null || onType.Any(candidate => candidate.StorageType == StorageType.String))
                 {
-                    try
-                    {
-                        foreach (Parameter candidate in elementType.GetParameters(field))
-                            if (candidate.StorageType == StorageType.String) typeWouldBeUsed = true;
-                    }
-                    catch { }
+                    ambiguous.Add(element.Id);
+                    noteWays(onType);
+                    continue;
                 }
-                if (typeWouldBeUsed) { ambiguous.Add(element.Id); continue; }
             }
             else
             {
-                Parameter typeParameter = null;
-                if (elementType != null) typeParameter = elementType.LookupParameter(field);
+                var typeParameter = onType.FirstOrDefault();
                 if (typeParameter != null
                     && (parameter == null || typeParameter.StorageType == StorageType.String))
                 {
@@ -1798,6 +1878,18 @@ else if (refused == null && !editingName && handed > 0 && notText == handed)
         + "not exactly 2500 inside, and writing the display back would store the rounded "
         + "figure as the truth", field, handed);
     readOnly.Clear();
+}
+
+// VERSION 14: a doubled field, said with how each of them is named alone. With
+// nothing changed it is why, so it is the refusal too.
+if (ambiguous.Count > 0)
+{
+    findings.Add(string.Format("{0} element(s) carry TWO OR MORE parameters called '{1}', on them or on their type, and "
+        + "which one is meant is yours to say, so none of theirs was edited. Name the one meant {2}. The elements: {3}{4}",
+        ambiguous.Count, field, string.Join(" or ", waysToName),
+        string.Join(", ", ambiguous.Take(20)), ambiguous.Count > 20 ? " and " + (ambiguous.Count - 20) + " more" : ""));
+    if (refused == null && changed.Count == 0 && ambiguous.Count == handed)
+        refused = "NOTHING WAS CHANGED. " + findings[0];
 }
 
 // VERSION 7 - RENAME_ELEMENTS' `notMatched`: for a replace, what did not hold

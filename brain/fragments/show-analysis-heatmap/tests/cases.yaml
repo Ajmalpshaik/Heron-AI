@@ -126,7 +126,13 @@ negative:
   - given: version 3 - two parameters of that name on one element
     expect: >
       the element in `leftOut`, NOT READ. Revit's lookup by name gives one of
-      them at random
+      them at random (row 5b-203). Version 4: only where Properties shows both,
+      and the line says how each is named alone
+
+  - given: version 4 (row 5b-3030, NOT RUN) - air terminals, parameterName Flow, which Properties shows once
+    expect: >
+      each painted. Version 3 left every one out: Revit gives a second Flow that
+      Properties does not show
 
   - given: version 3 - earlierMap=clear on a view holding another add-in's results
     expect: >

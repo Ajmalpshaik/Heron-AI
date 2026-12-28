@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-PAR-011
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -15,7 +15,14 @@ capability: READ_ELEMENT_TABLE
 # on Villa 1, Revit 2024, every cell carrying its raw value, its edit flags and
 # the reason. Left out it is false, and the table is format 1 as before - what
 # the Companion's editable table is built from.
-version: 2
+#
+# Version 3 (2026-12-28, FRAGMENT-ISSUES row 5b-3030), BACK TO DRAFT: ONE NAME IN
+# PROPERTIES IS ONE PARAMETER. Revit gives a duct's Middle Elevation back twice, so
+# version 2 called it two parameters and it could not be edited. A name Properties
+# really shows twice is still not editable: its cell gives what each holds, and
+# `findings` how one alone is named as a column. The proof below is version 2's,
+# kept as the record; it no longer matches the C#. NOT RUN.
+version: 3
 source: OFFICIAL
 risk: READ
 
@@ -84,6 +91,11 @@ contract:
     - name: findings
       role: accounting
       type: IList<string>
+
+proof-held: >
+  the proof below is version 2's and is kept as the record. Version 3 takes what
+  Properties shows once as one parameter, so its C# moved. It is DRAFT until
+  NEEDS-CHECKING Group VW is run in Revit - FRAGMENT-ISSUES row 5b-3030 (D-30).
 
 proof:
   date: '2026-11-07'

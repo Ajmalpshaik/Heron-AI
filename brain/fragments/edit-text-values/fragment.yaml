@@ -63,7 +63,12 @@ capability: EDIT_TEXT_VALUES
 # types only; two types of ONE family, and every other kind of element, are
 # checked together as before. And an element given twice is edited once. NOT
 # RUN.
-version: 13
+# VERSION 14 (2026-12-28, row 5b-3030) - ONE NAME IN PROPERTIES IS ONE PARAMETER.
+# A sheet's Sheet Number could not be edited: Revit gives a second one that
+# Properties does not show. A name Properties really shows twice is still left
+# out; the new `findings` says how one alone is named, and where nothing else was
+# edited `refused` says it too. NOT RUN.
+version: 14
 source: OFFICIAL
 risk: MODIFY
 
@@ -329,6 +334,11 @@ contract:
       # 5b-203). Turned down, never found (D-52).
       role: accounting
       type: IList<ElementId>
+    - name: findings
+      # Version 14. For a field in `ambiguous`: how many elements, and how each
+      # of the parameters sharing the name is named alone. Empty otherwise.
+      role: accounting
+      type: IList<string>
     - name: unverified
       # Elements Revit accepted and then altered, so the read-back does not
       # match what was intended. The evidence it could not confirm, never a

@@ -89,6 +89,84 @@
 // not in `doc`. A linked element's ids belong to the link; asked of the host
 // they name nothing, or something else. For a host element the two are the
 // same document, so nothing the host answer measured has moved.
+//
+// VERSION 7 (2026-12-28, row 5b-3030): ONE NAME IN PROPERTIES IS ONE PARAMETER. By
+// Middle Elevation no duct could be selected: Revit gives that one parameter back
+// twice, and two was refused. The block below says which are really two; those are
+// counted in `ambiguous` as before, with how one alone is named.
+
+// ---- ONE NAME IN PROPERTIES IS ONE PARAMETER (row 5b-3030) ----
+// Word for word the same in every card that has it;
+// tests/test_one_name_one_parameter.py holds the copies together.
+//
+// GetParameters(name) can give the SAME parameter back twice - a duct's Middle
+// Elevation - or one more that Properties does not show - a column's Base Offset
+// (probed on Revit 2024). So each is taken once, by its id, and where more than
+// one is left, those Properties shows decide. One is the one the modeller named.
+// More than one is never chosen from (D-54 s3): all are handed back, and the card
+// says so. A name found as it is spelt goes first; then `Name {BUILT_IN_NAME}`
+// and `Name {GUID}` each reach one alone, or `{...}` with no name before it.
+Func<Element, string, List<Parameter>> parametersNamed = (nameOwner, nameAsked) =>
+{
+    var eachOnce = new List<Parameter>();
+    if (nameOwner == null || string.IsNullOrEmpty(nameAsked)) return eachOnce;
+    foreach (var carriedOne in nameOwner.GetParameters(nameAsked))
+        if (carriedOne != null && !eachOnce.Any(had => had.Id.Equals(carriedOne.Id))) eachOnce.Add(carriedOne);
+    if (eachOnce.Count > 1)
+    {
+        var shownIds = new HashSet<ElementId>();
+        try { foreach (var shownOne in nameOwner.GetOrderedParameters()) shownIds.Add(shownOne.Id); }
+        catch (Exception) { shownIds.Clear(); }
+        var inProperties = eachOnce.Where(had => shownIds.Contains(had.Id)).ToList();
+        if (inProperties.Count > 0) eachOnce = inProperties;
+    }
+    if (eachOnce.Count > 0) return eachOnce;
+
+    var textAsked = nameAsked.Trim();
+    var braceAt = textAsked.LastIndexOf('{');
+    if (braceAt < 0 || !textAsked.EndsWith("}")) return eachOnce;
+    var insideBraces = textAsked.Substring(braceAt + 1, textAsked.Length - braceAt - 2).Trim();
+    var beforeBraces = textAsked.Substring(0, braceAt).Trim();
+    Guid guidAsked;
+    BuiltInParameter builtInAsked;
+    if (Guid.TryParse(insideBraces, out guidAsked))
+    {
+        var sharedOne = nameOwner.get_Parameter(guidAsked);
+        if (sharedOne != null && (beforeBraces.Length == 0 || sharedOne.Definition.Name == beforeBraces))
+            eachOnce.Add(sharedOne);
+    }
+    else if (insideBraces.Length > 0 && char.IsLetter(insideBraces[0]) && insideBraces.IndexOf(',') < 0
+        && Enum.TryParse(insideBraces, false, out builtInAsked)
+        && Enum.IsDefined(typeof(BuiltInParameter), builtInAsked) && builtInAsked != BuiltInParameter.INVALID)
+    {
+        var lookedAmong = beforeBraces.Length > 0
+            ? nameOwner.GetParameters(beforeBraces) : nameOwner.Parameters.Cast<Parameter>();
+        foreach (var carriedOne in lookedAmong)
+        {
+            var carriedAs = carriedOne.Definition as InternalDefinition;
+            if (carriedAs != null && carriedAs.BuiltInParameter == builtInAsked && eachOnce.Count == 0)
+                eachOnce.Add(carriedOne);
+        }
+    }
+    return eachOnce;
+};
+
+// Of one parameter among several of a name: whose it is, and how it is named so
+// that it alone is reached.
+Func<Parameter, string[]> toldApart = partedOne =>
+{
+    var partedName = partedOne.Definition.Name;
+    var partedAs = partedOne.Definition as InternalDefinition;
+    if (partedAs != null && partedAs.BuiltInParameter != BuiltInParameter.INVALID)
+        return new[] { "Revit's " + partedAs.BuiltInParameter, "'" + partedName + " {" + partedAs.BuiltInParameter + "}'" };
+    var projectsOwn = false;
+    try { projectsOwn = partedOne.Element.Document.ParameterBindings.Contains(partedOne.Definition); }
+    catch (Exception) { }
+    var whose = projectsOwn ? "the project's own" : "the family's own";
+    return new[] { whose, partedOne.IsShared ? "'" + partedName + " {" + partedOne.GUID + "}' (" + whose + ")"
+        : "(" + whose + ", which has no other name)" };
+};
+// ---- the end of the shared block ----
 
 var elements = new List<Element>();
 var withoutParameter = 0;
@@ -305,10 +383,11 @@ else
 
     // VERSION 5: every parameter by this name on one element or type. As it
     // is spelt first; then, for "Name {...}", the one that braces name - and
-    // only while it is still called Name.
+    // only while it is still called Name. VERSION 7: the shared block first; a
+    // built-in it does not find among the element's own is asked for as before.
     Func<Element, IList<Parameter>> calledOn = owner =>
     {
-        var asSpelt = owner.GetParameters(wantName);
+        var asSpelt = parametersNamed(owner, wantName);
         if (asSpelt.Count > 0 || !qualified) return asSpelt;
         var one = wantGuid != Guid.Empty ? owner.get_Parameter(wantGuid) : owner.get_Parameter(wantBuiltIn);
         var reached = new List<Parameter>();
@@ -318,11 +397,10 @@ else
         return reached;
     };
 
-    // Version 5: the lookup valueOf and parameterOf make. A name as typed is
-    // Revit's own LookupParameter, exactly as version 4.
+    // Version 5: the lookup valueOf and parameterOf make - asked only once
+    // nameIsShared has said there is no more than one.
     Func<Element, Parameter> lookUp = owner =>
     {
-        if (!qualified) return owner.LookupParameter(wantName);
         var reached = calledOn(owner);
         return reached.Count > 0 ? reached[0] : null;
     };
@@ -332,16 +410,9 @@ else
     Action<Element> noteReach = owner =>
     {
         if (reachedAs.Count >= 6) return;
-        foreach (var one in owner.GetParameters(wantName))
+        foreach (var one in calledOn(owner))
         {
-            var definition = one.Definition as InternalDefinition;
-            string way;
-            if (definition != null && definition.BuiltInParameter != BuiltInParameter.INVALID)
-                way = "'" + wantName + " {" + definition.BuiltInParameter + "}'";
-            else if (one.IsShared)
-                way = "'" + wantName + " {" + one.GUID + "}'";
-            else
-                way = "(a project parameter, which has no other name)";
+            var way = toldApart(one)[1];
             if (!reachedAs.Contains(way) && reachedAs.Count < 6) reachedAs.Add(way);
         }
     };

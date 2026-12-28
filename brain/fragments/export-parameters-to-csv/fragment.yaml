@@ -9,7 +9,12 @@ semantic-identity: "get these parameters out into a spreadsheet"
 kind: action
 domain: revit.parameters
 capability: EXPORT_PARAMETERS_TO_CSV
-version: 4
+# VERSION 5 (2026-12-28, row 5b-3030) - ONE NAME IN PROPERTIES IS ONE PARAMETER. A
+# Middle Elevation column came out empty on every duct, because Revit gives that
+# one parameter back twice. A name Properties really shows twice still leaves the
+# cell EMPTY; `findings` gives what each holds and the column name that reaches
+# one alone. NOT RUN.
+version: 5
 source: OFFICIAL
 risk: PUBLISH
 
@@ -171,7 +176,8 @@ proof-held: >
   the proof below is version 3's and is kept as the record. Version 4 says that
   a file was replaced and writes none when no column is on any element, so its
   C# moved. It is DRAFT until both are run in Revit - NEEDS-CHECKING Group VD,
-  FRAGMENT-ISSUES row 5b-2770 (D-30).
+  FRAGMENT-ISSUES row 5b-2770 (D-30). Version 5 (row 5b-3030) is owed Group VW
+  as well.
 
 proof:
   date: '2026-12-03'

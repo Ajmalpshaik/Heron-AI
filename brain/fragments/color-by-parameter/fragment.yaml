@@ -13,7 +13,11 @@ capability: COLOR_BY_PARAMETER
 # new `refusedWhy`, in Revit's own words where Revit refused it; and where the view
 # took no colour at all `refused` says so, with no legend. What is coloured is
 # unchanged. NOT RUN.
-version: 3
+# VERSION 4 (2026-12-28, row 5b-3030) - ONE NAME IN PROPERTIES IS ONE PARAMETER. By
+# Middle Elevation no duct was coloured: Revit gives that one parameter back
+# twice. A name Properties really shows twice is still left out, and the reason
+# says how one alone is named. NOT RUN.
+version: 4
 source: OFFICIAL
 risk: MODIFY
 
@@ -121,7 +125,8 @@ proof-held: >
   the proof below is version 2's and is kept as the record. Version 3 says why an
   element was left uncoloured, so the C# moved. It is DRAFT until ducts are
   coloured, and a view that takes no colour is named with that reason, in Revit -
-  FRAGMENT-ISSUES row 5b-2509, issue #2424 (D-30).
+  FRAGMENT-ISSUES row 5b-2509, issue #2424 (D-30). Version 4 (row 5b-3030) is
+  owed NEEDS-CHECKING Group VW as well.
 
 proof:
   date: '2026-10-18'
