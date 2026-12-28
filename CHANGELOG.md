@@ -26,7 +26,8 @@ its issue.
 Each tool named here is DRAFT and says so when it runs. The checks owed are [Group VB](docs/needs-checking/group-vb.md).
 
 - **What the view does not show takes no dimension**, and is named: between walls, grids, planes, lines, faces and families, angles,
-  arcs, wall layers, runs, equipment and rooms. In a plan cropped away from the walls they were drawn there unseen (#2519).
+  arcs, wall layers, runs, equipment and rooms. In a plan cropped away from the walls they were drawn there unseen.
+  When the tool for faces draws nothing at all, it now says REFUSED and why (#2519).
 - **Walls given to the run dimension tool** in a view that does not show them are told so, no longer that they are not parallel. In a view
   that shows them they are dimensioned centre to centre, as before. Asked for in plain words, a dimension between two walls and one
   across a room now reach the tools that draw them (#2520).

@@ -173,6 +173,16 @@ def a_dimension_nobody_can_see():
           "dimension-element-faces: such a reply reads REFUSED, from an output of its own")
     check(word("dimension-element-faces", created="1 item(s) [9]", noFaces="1 item(s) [1]", notShown="1 item(s) [1]") == "KEPT",
           "dimension-element-faces: one of two strung reads KEPT")
+    # Seen on Revit 2024: a curtain wall asked across has one face that way, no
+    # string was drawn, `refusal` was empty and the reply read NOTHING CHANGED.
+    text = code("dimension-element-faces")
+    check(in_order(text, "findings.AddRange(lines);", "else if (created.Count == 0)", "refusal =",
+                   'string.Join(" ", lines.Take(5))'),
+          "dimension-element-faces: not one string drawn is a refusal, with each element's reason in it")
+    check(tight("created.Count == 0 && notShown.Count > 0") not in text,
+          "dimension-element-faces: and not only when the view does not show one")
+    check(word("dimension-element-faces", refusal=WHY, noFaces="1 item(s) [1]") == "REFUSED",
+          "dimension-element-faces: an element that is shown and offers no string reads REFUSED")
     check(word("dimension-rooms", problem=WHY, refusedWhy=WHY, noReference="1 item(s) [1]", notShown="2 item(s) [1, 2]") == "REFUSED",
           "dimension-rooms: such a reply reads REFUSED")
     check(word("dimension-rooms", created="1 item(s) [9]", refusedWhy=WHY, notShown="1 item(s) [2]") == "KEPT",

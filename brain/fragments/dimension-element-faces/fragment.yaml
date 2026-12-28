@@ -14,7 +14,9 @@ capability: DIMENSION_ELEMENT_FACES
 # leaves out got its string, "read back", where nobody can see it. It is now in
 # `notShown` and in `noFaces`, with a line saying so; none shown is refused. And
 # the card's whole refusal, until now only inside `measured`, is declared as
-# `refusal`, so a call that drew nothing can say REFUSED. NOT RUN in Revit.
+# `refusal`. Run on Revit 2024 the same day, a curtain wall asked across drew
+# nothing and read NOTHING CHANGED: now not one string drawn is a refusal,
+# whatever the reason, with the reasons in it. That last part is NOT RUN.
 version: 3
 source: OFFICIAL
 risk: MODIFY
@@ -155,8 +157,8 @@ contract:
       role: accounting
       type: IList<ElementId>
     - name: refusal
-      # Version 3. Why nothing was drawn at all, in plain words. Empty when the
-      # elements were looked at one by one.
+      # Version 3. Why nothing was drawn at all, in plain words, with each
+      # element's own reason. Empty when one string or more was drawn.
       role: refusal
       type: string
     - name: findings

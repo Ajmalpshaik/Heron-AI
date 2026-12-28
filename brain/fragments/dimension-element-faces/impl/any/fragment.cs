@@ -80,9 +80,9 @@
 // VERSION 3 (2026-12-28, row 5b-2700) - AN ELEMENT THIS VIEW DOES NOT SHOW GETS
 // NO STRING. On Revit 2024, in a plan whose crop left the wall out, version 2
 // drew its string, kept it and read it back, and nobody could see it. Now it is
-// left out, named in `notShown`, and the rest are strung; when nothing is left
-// to string the call is refused. `refusal` is handed back too, so a call
-// refused whole says so in an output of its own and not only in `measured`.
+// left out, named in `notShown`, and the rest are strung. `refusal` is handed
+// back too: when not one string is drawn, for this or any other reason, it says
+// why in an output of its own and not only in `measured`.
 
 const double MmPerFoot = 304.8;
 var created = new List<ElementId>();
@@ -607,14 +607,18 @@ if (refusal == null)
         findings.Add("It could NOT BE TOLD whether \"" + view.Name + "\" shows " + string.Join(", ", shownNotTold.Distinct())
             + " - shown as parts, or Revit would not list what the view shows. Look at the view: where the view does not "
             + "show it, nobody sees the string either.");
-    if (created.Count == 0 && notShown.Count > 0)
-        refusal = (notShown.Count == targets.Count ? "None of the " + targets.Count + " element(s) given is shown in '"
-                : "Not one string could be drawn, and " + notShown.Count + " of the " + targets.Count
-                    + " element(s) given is not shown in '")
-            + view.Name + "'. A dimension there would belong to that view and never be seen. Name the view that shows "
-            + "them. NOTHING WAS DRAWN.";
 }
 
-if (refusal != null) lines.Add(refusal);
-var measured = string.Join(" | ", lines);
+// NOT ONE STRING DRAWN IS A REFUSAL, whatever the reason (version 3). A curtain
+// wall asked across has one face that way, and the call read NOTHING CHANGED.
+var measured = string.Join(" | ", refusal == null ? lines : lines.Concat(new[] { refusal }));
 findings.AddRange(lines);
+if (refusal != null) findings.Add(refusal);
+else if (created.Count == 0)
+    refusal = (targets.Count > 0 && notShown.Count == targets.Count
+            ? "None of the " + targets.Count + " element(s) given is shown in '" + view.Name + "'. A dimension there would "
+                + "belong to that view and never be seen. Name the view that shows them."
+            : lines.Count == 0 ? "No element was given to dimension."
+            : "Not one string could be drawn in '" + view.Name + "'. " + string.Join(" ", lines.Take(5))
+                + (lines.Count > 5 ? " And " + (lines.Count - 5) + " more, each with its reason in measured." : ""))
+        + " NOTHING WAS DRAWN.";
