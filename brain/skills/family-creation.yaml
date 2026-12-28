@@ -669,7 +669,7 @@ purpose: |
       an organic body. It is a FIXED shape that no plane or parameter moves
       and no lock or label reaches, so say that before using it.
     * Imported geometry as reference only, when necessary -> IMPORT_CAD
-      (PROVEN), into a named view of the family as an underlay; it is taken
+      (DRAFT), into a named view of the family as an underlay; it is taken
       out again before delivery (DELETE_ELEMENTS, DRAFT, on the modeller's
       yes - section 5 - tried first with dry_run=true and expect_from naming
       the read that picked it, so the yes names Revit's own count, then

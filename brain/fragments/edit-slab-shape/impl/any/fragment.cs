@@ -264,3 +264,8 @@ if (refusal == null)
 if (refusal != null) lines.Add(refusal);
 var report = string.Join(" | ", lines);
 findings.AddRange(lines);
+
+// VERSION 2 (row 5b-2690): no element was edited - none given, none that has a
+// shape to edit, or Revit's own no - so that is the card's answer.
+if (refusal == null && edited == 0)
+    refusal = "No element was shape-edited. " + (report.Length == 0 ? "None was given." : report);

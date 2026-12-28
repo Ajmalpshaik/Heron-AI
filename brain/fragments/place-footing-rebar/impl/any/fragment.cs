@@ -433,3 +433,9 @@ else
     findings.AddRange(skipped);
     findings.AddRange(readBackWrong);
 }
+
+// VERSION 2 (row 5b-2695): nothing at all was placed and every host was passed
+// over for a reason - those reasons are the answer.
+if (refused.Length == 0 && placed.Count == 0 && skipped.Count > 0)
+    refused = "Nothing was placed. " + string.Join("; ", skipped.Take(10))
+        + (skipped.Count > 10 ? "; and " + (skipped.Count - 10) + " more" : "");

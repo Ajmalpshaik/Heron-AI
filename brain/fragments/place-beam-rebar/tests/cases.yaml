@@ -18,6 +18,10 @@ negative:
   - given: the beam with no rebar, bottomBars 12 x 20mm
     expect: >
       placed 0 in it, skipped naming the bars as closer than their diameter
+  # VERSION 2 (2026-12-28, row 5b-2695). NOT RUN IN REVIT.
+  - given: any negative above where every beam handed in is passed over
+    expect: >
+      the outcome line reads REFUSED and `refused` carries each reason
 
 second_route:
   - a section through the beam, Detail Level Fine; select each set and read Quantity, Layout Rule and Bar Spacing in Properties

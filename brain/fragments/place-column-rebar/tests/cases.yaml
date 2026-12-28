@@ -25,6 +25,11 @@ negative:
   - given: the first column's values with mainBars 4 x T16 and no bar type named T16
     expect: >
       placed 0, refused naming the loaded bar types - T16 is never read as 16 mm
+  # VERSION 2 (2026-12-28, row 5b-2695). NOT RUN IN REVIT.
+  - given: any negative above where every column handed in is passed over
+    expect: >
+      the outcome line reads REFUSED and `refused` carries each reason; with one
+      column reinforced beside them it reads KEPT and `refused` is empty
 
 second_route:
   - a plan or section at Detail Level Fine, and each set's Quantity, Layout Rule and Bar Spacing in Properties
