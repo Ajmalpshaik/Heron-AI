@@ -169,7 +169,8 @@ def the_rule(folder, capability, code):
 def the_filter(code, card):
     print()
     print("FILTER_ELEMENTS_IN_ROOM - below the floor never, and it says what came in")
-    check(bool(re.search(r"above\s*>=\s*-\s*tolerance", code)),
+    check(bool(re.search(r"tooLow\s*=\s*above\s*<\s*-\s*tolerance", code))
+          and bool(re.search(r"if\s*\(inPlan && tooLow\)\s*underFloor\(\);\s*else if\s*\(inPlan && tooHigh\)[^;]*;\s*else if\s*\(inPlan\)\s*\{\s*within = true", code)),
           "an element below the room's floor is never in it")
     check("inCeilingVoid.Add(" in code, "inCeilingVoid is filled in the C#")
     check(bool(re.search(r"^\s*-\s*name:\s*inCeilingVoid\s*$", card, re.M)),
@@ -179,11 +180,12 @@ def the_filter(code, card):
 def the_check(code):
     print()
     print("CHECK_ROOM_MEP_COMPLETENESS - one test for this model's rooms and a link's")
-    check(bool(re.search(r"holds\(\s*room\s*,\s*point\.Point\s*\)", code)),
+    check(bool(re.search(r"holds\(\s*room\s*,\s*point\s*\)", code)) and "placeOf(device)" in code,
           "this model's rooms count a device by the ceiling-void rule")
     check(bool(re.search(r"holds\(\s*room\s*,\s*local\s*\)", code)),
           "a linked room counts a device by the same rule")
-    check(bool(re.search(r"if\s*\(\s*above\s*<\s*-\s*tolerance\s*\)\s*return\s+0", code)),
+    check(bool(re.search(r"tooLow\s*=\s*above\s*<\s*-\s*tolerance", code)) and code.count("return tooLow ? -2 : tooHigh ? -1 : 2;") == 2
+          and "if (held <= 0) continue;" in code and "if (held > 0) { count++;" in code,
           "a device below the room's floor never counts")
     check("ceiling void" in code, "findings says how many came in from the ceiling void")
 

@@ -43,9 +43,16 @@ positive:
 negative:
   - given: usage "usde" - a typo for "used"
     expect: >
-      found is 0 and a finding names the bad mode. NOT every template. A mode
-      that is not understood falling back to "no filter" hands the whole list
-      to whatever runs next, and what runs next is often a delete
+      REFUSED on the answer's first line, and `refused` names the bad mode and the
+      three it knows. NOT every template. A mode that is not understood falling
+      back to "no filter" hands the whole list to whatever runs next, and what
+      runs next is often a delete. FAILS on version 2, whose first line said
+      ANSWERED (row 5b-3051)
+
+  - given: VERSION 3. a nameContains no template has, usage "all"
+    expect: >
+      ANSWERED, found 0 and `refused` empty. Nothing found is an answer about the
+      model; only a request it cannot read is a refusal
 
   - given: >
       a project with no view templates at all, usage "all"

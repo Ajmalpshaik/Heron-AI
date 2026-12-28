@@ -21,6 +21,26 @@ DRAFT again until it is proved again; it still runs in a chat, saying DRAFT
 ([D-249](docs/decisions/D-249.md)). What was found and not repaired is in rows 5b-2328 to 5b-2352, each with
 its issue.
 
+### A zone needs a space, a slab level is not a storey, and a filter for a name to come, 28 December 2026 (partly run on Revit 2024)
+
+The checks owed are [Group VX](docs/needs-checking/group-vx.md). Each tool named here is DRAFT and says so when it runs.
+
+- **Create HVAC Zone** makes no zone when nothing given is a space, and with *addToExisting* puts the spaces in the zone of that name
+  that is there (row 5b-3055).
+- **Filter Elements In Room**, **Count By Spatial Container** and **Check Room MEP Completeness** no longer take a level lower than half
+  the room's height for the storey above, name the level they took, and tell what stands above it (row 5b-3056).
+- **Center Room Tags** counts only the tags that moved, says which stood in the middle already, and gives the reason for each one refused
+  (rows 5b-3053, 5b-2410).
+- **Create View Filter** and **Set View Filter Categories** make the rule again for a part of a name nothing has today, and say it catches
+  nothing today. Where Revit goes by no part of a name, as on a wall's Base Constraint, the rule is refused: it could never catch
+  anything (row 5b-3052).
+- **Check Room MEP Completeness** counts a duct, a pipe or a tray in the room its middle is in; it passed over them without a word. The
+  three room tools now find where an element stands by one rule, and name what has no place (row 5b-3085).
+- **Place Accessory On Run** leaves a run in a model group whole and names the group; a cut there changes one copy of the group alone.
+  **Offset MEP Section**, which refused it already, names the group too (row 5b-3054).
+- **Measure Run Quantities** no longer prints the lists of words it works with (row 5b-3072).
+- **Select View Templates** refuses a usage it does not know (row 5b-3051).
+
 ### One name in Properties is one parameter, and a number that is taken is said, 28 December 2026 (partly run on Revit 2024)
 
 What ran on Revit 2024, and what is owed, is in [Group VW](docs/needs-checking/group-vw.md). Each tool named here is DRAFT and says so when it runs.

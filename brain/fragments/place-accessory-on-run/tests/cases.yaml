@@ -147,6 +147,15 @@ positive:
       counts the electrical connector as a third end (read, not seen in Revit)
 
 negative:
+  # VERSION 11 (row 5b-3054). NOT RUN (Group VX).
+  - given: >
+      version 11 - a duct in a model group placed twice and a duct in no group, one
+      accessory in the middle of each; then a point on the grouped duct
+    expect: >
+      placed on the duct in no group alone. The grouped one is in `refused`, refusedWhy
+      naming the group and its id, and both copies of the group hold what they held.
+      Version 10 cut the one copy and said nothing
+
   # VERSION 10 (row 5b-3013). RAN on Revit 2024 (Group VV).
   - given: version 10 - one duct and three points, the middle one 700 mm to the side of it
     expect: >

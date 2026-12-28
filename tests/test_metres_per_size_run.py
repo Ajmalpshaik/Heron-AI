@@ -25,6 +25,7 @@ A second tree may be named, to see it fail on older code:
     python tests/test_metres_per_size_run.py <folder>
 """
 
+import re
 import os
 import sys
 
@@ -282,6 +283,16 @@ def body(bench):
           "the same numbers in mm or in square metres, one of the two")
     first = [float(one.strip("[]").split(", ")[1]) for one in (got.get("quantitiesMm") or ["[0, 0]"])[:1] + (said["area"].get("quantitiesM2") or ["[0, 0]"])[:1]]
     check([round(one, 6) for one in first] == [6000, 5], "    6000 mm for the first pipe, 5 m\u00b2 for the first duct", first)
+
+    # Row 5b-3072: what is declared outside every block is printed in the answer.
+    code = re.sub(r'"(?:\\.|[^"\\])*"|//[^\n]*|\'(?:\\.|[^\'])\'', "", open(bench.path("measure-run-quantities", "impl", "any", "fragment.cs"), encoding="utf-8").read())
+    outside, depth = "", 0
+    for letter in code:
+        depth -= letter == "}"
+        outside += letter if depth == 0 else ""
+        depth += letter == "{"
+    shown = [name for name in ("measureWords", "areaWords", "lengthWords", "namesOneOf", "wantedMeasure") if re.search(r"\b%s\s*=" % name, outside)]
+    check(shown == [] and "quantitiesAre =" in outside, "the word lists it works with are not printed (row 5b-3072)", shown)
 
     print("\n5. The totals of GROUP_AND_COUNT say their unit (row 5b-3016)")
     check(lines("chain") == ["Total: 17500 mm (17.50 m), 5 pieces, in 3 group(s)", "25 mm: 9000 mm (9.00 m), 2 pieces", "100 mm: 4500 mm (4.50 m), 2 pieces",

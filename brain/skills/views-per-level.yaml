@@ -105,9 +105,9 @@ purpose: |
         guessed: a reflected ceiling plan looks upward - and the viewName.
         Each call is one entry in Revit's undo list, and `refused` says why a
         plan was not made.
-  4. THE VIEW TEMPLATE, before any dependent is made: a dependent follows
-     its parent - reported, NOT YET MEASURED here (NEEDS REAL REVIT), so
-     step 7 reads each dependent's template back.
+  4. THE VIEW TEMPLATE, on the PARENT: its dependents take it with it, at
+     once - measured on Revit 2024 only, 2026-12-28 (FRAGMENT-ISSUES row
+     5b-3050) - and step 7 reads each dependent's template back.
      -> APPLY_VIEW_TEMPLATE (DRAFT) with views the new plans, each by its
         name - "FloorPlan: Level 1" when a ceiling plan shares the name - and
         templateId the template by its name.
@@ -139,14 +139,13 @@ purpose: |
        level. A plan WITH dependents takes none itself - it keeps the whole
        floor - and each dependent takes its own. A parent that already holds
        one has it taken off first, on the modeller's word.
-     * WHY THIS ORDER, AND WHAT IS NOT KNOWN: Revit is reported to make a
-       dependent's Scope Box read-only while its parent holds one. That is
-       not measured here - no Revit was reachable - and this order does not
-       depend on it: a parent holding none cannot lock its dependents. If
-       the card still refuses a dependent with "the scope box is read-only
-       here, usually because a view template controls it", the cause may be
-       the PARENT's scope box and not a template: say both to the modeller,
-       and do not change a template on that sentence alone.
+     * WHY: the parent shows the whole floor and each dependent its own
+       part. It is not a lock: on Revit 2024, the one release it was
+       measured on, 2026-12-28 (row 5b-3050), a dependent took its own scope
+       box while its parent held one. So "the scope box is read-only here,
+       usually because a view template controls it" is not about the
+       parent's box: look at the template, and change it only on the
+       modeller's word.
 
   STAGE 3 - VERIFY - THE CHECK IS THE PROOF
   7. THE CHECK - the calls not failing is not.
