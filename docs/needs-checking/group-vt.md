@@ -60,6 +60,7 @@ nothing saved. Revit 2024 first, then 2020.
 | **VT28** | **The same with no type of that name here** | Copied, and the type that is missing is named |
 | **VT30** | **Two pipes and their two elbows** out of a closed loop. `COPY_ELEMENTS` | Both on the original's type, System Name filled, each joint between the copies still joined |
 | **VT31** | **Pipe, elbow, pipe** of an open run, copied whole | Both on it, and no line that one is not |
+| **VT37** | **VT31 with three pipes and two elbows.** Then `MIRROR_ELEMENTS` as a copy | All three on it once kept, and nothing said about a system |
 | **VT32** | **VT30 as a mirrored copy.** `MIRROR_ELEMENTS` | As VT30 |
 | **VT33** | **VT30 out of another open project.** `COPY_ELEMENTS_BETWEEN_DOCUMENTS` | As VT30, on this model's type of that name |
 | | *A run with no system* - `SET_MEP_SYSTEM_TYPE` | |
@@ -72,7 +73,7 @@ nothing saved. Revit 2024 first, then 2020.
 ### Run on Revit 2024, 2026-12-28
 
 By the parent session through Heron, on a scratch project. VT1 to VT14 at 24ffb7a76, VT8, VT9 and VT18 at cb4c746d5, where VT1 was run
-again. VT15 to VT26 at 00aec5c1e. Revit 2020: NOT RUN.
+again. VT15 to VT23 and VT26 at 00aec5c1e, the rest at fcd191995. Revit 2020: NOT RUN.
 
 | ID | Result |
 |---|---|
@@ -91,7 +92,7 @@ again. VT15 to VT26 at 00aec5c1e. Revit 2020: NOT RUN.
 | VT13 | NOT RUN |
 | VT14 | **PASS,** both |
 | VT15 | **PASS.** *Width on its type = 610 mm*; needs 152.4, 202.4 and 272.4 at a clearance of 0, 25 and 60 |
-| VT16 | **PASS for the size,** 280: the opening is 240 deep with its trim. The line did not say so; it does since, and that is NOT RUN |
+| VT16 | **PASS.** 280, *25 degrees off the sleeve's own line over 240 mm of sleeve*: the opening's depth with its trim |
 | VT17 | **PASS.** NOT CHECKED, its three lengths named |
 | VT18 | **PASS,** both |
 | VT19 | **PASS** |
@@ -99,10 +100,16 @@ again. VT15 to VT26 at 00aec5c1e. Revit 2020: NOT RUN.
 | VT21 | **PASS.** Set back, read back, System Name filled, one open end said |
 | VT22 | **PASS.** Two ends, then none |
 | VT23 | **PASS** |
-| VT24 | NOT RUN |
-| VT25 | **PASS for the system.** The open end was not said then |
+| VT24 | **PASS** |
+| VT25 | **PASS** as a copy |
 | VT26 | **PASS for the pipe** |
-| VT27 to VT29 | NOT RUN |
-| VT30 | **FAIL at 00aec5c1e:** both pipes stayed Undefined. Repaired since; the repair is NOT RUN |
-| VT31 | **FAIL at 00aec5c1e:** both were right, and one was said to be wrong. Repaired since; NOT RUN |
-| VT32 to VT36 | NOT RUN |
+| VT27 | **PASS** |
+| VT28 | NOT RUN |
+| VT29 | **PASS,** still joined at both ends. A shape too long for the flex: nothing kept |
+| VT30 | FAIL at 00aec5c1e, both pipes stayed Undefined. **PASS at fcd191995,** once and with a count of 3 |
+| VT31 | **FAIL at fcd191995:** both pipes were right, and one was said to be wrong. Repaired since; the repair is NOT RUN |
+| VT32, VT33 | **PASS** |
+| VT34 | **PASS.** 2 changed |
+| VT35 | **PASS.** Refused, the other named |
+| VT36 | **PASS** |
+| VT37 | NOT RUN |
