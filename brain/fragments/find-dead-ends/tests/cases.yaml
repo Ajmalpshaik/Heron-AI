@@ -20,7 +20,23 @@ positive:
       came back a dead end. The same run on a Revit 2020 model has no such
       category to be in, and its equipment sits in Mechanical Equipment
 
+  # VERSION 2 (row 5b-2931). NOT RUN.
+  - given: VERSION 2. An L of supply duct with two diffusers and three open ends, `stubLength` left out
+    expect: >
+      `deadEnds` 0, `stubs` 0, the elements with the open ends in
+      `openOnServedRuns`, `served` empty, `openEndCount` 3, and `findings` naming
+      each end with its place in millimetres and its level. Version 1 answered
+      nothing but `served`
+
+  - given: VERSION 2. Three loose pipes, open at both ends, joined to nothing
+    expect: "`openEndsFound` 3 and `openEndCount` 6, all three in `deadEnds`"
+
 negative:
+  - given: VERSION 2 (row 5b-2634). A motorised damper joined at both ends to its duct and not wired
+    expect: >
+      nothing counted open for it; `findings` says an unwired electrical connector
+      on 1 element, with its id
+
   - given: >
       A DUCT ENDING AT A FITTING, WHICH ENDS AT ANOTHER FITTING, WHICH ENDS AT
       NOTHING

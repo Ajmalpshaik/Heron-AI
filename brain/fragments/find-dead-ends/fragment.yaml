@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-SYS-030
 heron-step: 14
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,9 +9,18 @@ semantic-identity: "the runs that stop and serve nothing - the accidents, not th
 kind: action
 domain: revit.mep
 capability: FIND_DEAD_ENDS
-version: 1
+version: 2
 source: OFFICIAL
 risk: READ
+
+# VERSION 2 (2026-12-28, FRAGMENT-ISSUES rows 5b-2931 and 5b-2634) - AN OPEN END ON
+# A RUN THAT DOES SERVE SOMETHING WAS NEVER NAMED: version 1 put it in `served` as
+# soon as its chain reached one terminal anywhere. It is in `openOnServedRuns` now.
+# `openEndCount` counts ends beside `openEndsFound`, which counts elements;
+# `findings` says every count and names each open end with where it is; an unwired
+# electrical connector and an open side port are said and not counted; `stubLength`
+# may be left out. For a run that reaches nothing `deadEnds` and `stubs` answer as
+# before. NOT RUN in Revit.
 
 purpose: >
   Finds runs that end at nothing - a duct stopping in mid-air, a branch left
@@ -26,10 +35,11 @@ purpose: >
 
   | Class | Meaning |
   |---|---|
-  | `served` | the end sits at a terminal, fixture or equipment — fine |
-  | `capped` | a cap fitting closes it — fine |
-  | `stub` | very short and open — usually a deliberate future connection, reported quietly |
+  | `served` | the open connector is a terminal's, a fixture's or equipment's own — fine |
+  | `capped` | the open connector is a cap's own — fine |
+  | `stub` | very short and open, reaching nothing — usually a deliberate future connection, reported quietly |
   | `deadEnd` | a real run ending at nothing — **this is the finding** |
+  | `openOnServedRuns` | open, on a run that does serve something elsewhere — **named too: the run works and still leaks here** |
 
   **"SERVES NOTHING" IS DECIDED BY WALKING, NOT BY LOOKING AT THE LAST
   ELEMENT.** A branch can end at a fitting that ends at another fitting that
@@ -46,9 +56,13 @@ contract:
   needs:
     - name: elements
       type: IList<Element>
+    # Millimetres: a run up to this long that reaches nothing is a stub. Left out,
+    # 500 - and `findings` says the length used.
     - name: stubLength
       type: double
       source: request
+      optional: true
+      absent: 500
   provides:
     - name: deadEnds
       role: result
@@ -59,23 +73,44 @@ contract:
       # exists to separate.
       role: result
       type: IList<ElementId>
+    - name: openOnServedRuns
+      # VERSION 2. Elements with an open end whose run does reach a terminal, a
+      # fixture, equipment or a cap somewhere else. Open all the same.
+      role: result
+      type: IList<ElementId>
     - name: served
-      # Open ends sitting at a terminal, fixture or equipment - FINE, and
-      # classified so they never reach the finding. The evidence it looked
-      # (D-52).
+      # Terminals, fixtures and equipment whose OWN connector is open - FINE,
+      # and classified so they never reach the finding. The evidence it looked
+      # (D-52). Until version 2 it held every element of a run that reached one.
       role: accounting
       type: IList<ElementId>
     - name: capped
-      # Open ends closed by a cap fitting - FINE, and classified so they never
-      # reach the finding. The evidence it looked (D-52).
+      # Caps whose own connector is open - classified so they never reach the
+      # finding. The evidence it looked (D-52).
       role: accounting
       type: IList<ElementId>
     - name: openEndsFound
-      # How many open ends were classified at all. The size of the sweep -
-      # MOST OPEN ENDS ARE MEANT TO BE THERE, which is why the raw number is
-      # not the answer (D-52).
+      # How many ELEMENTS have an open end. The size of the sweep - MOST OPEN
+      # ENDS ARE MEANT TO BE THERE, which is why the raw number is not the
+      # answer (D-52). `openEndCount` is the number of ends.
       role: accounting
       type: int
+    - name: openEndCount
+      # VERSION 2. How many open ENDS: a loose pipe has two (D-52).
+      role: accounting
+      type: int
+    - name: findings
+      # VERSION 2. Every count in one sentence, then each open end on a run:
+      # what it is, where it stands (x, y, z in mm, and its level) and what the
+      # run reaches; then what was left out and why (D-52).
+      role: accounting
+      type: IList<string>
+
+proof-held: >
+  the proof below is version 1's and is kept as the record. Version 2 names the open
+  ends of a run that serves something, counts ends beside elements and leaves an
+  unwired electrical connector out, so its C# moved. It is DRAFT until those are run
+  in Revit - FRAGMENT-ISSUES rows 5b-2931 and 5b-2634, NEEDS-CHECKING Group VR (D-30).
 
 proof:
   date: '2026-10-18'
