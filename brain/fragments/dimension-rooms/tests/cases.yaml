@@ -22,7 +22,8 @@ positive:
       two dimensions per room and `created` counting them all. They are live
       dimensions - move a wall and the number follows
 
-  # VERSION 4 (row 5b-2930). NOT RUN.
+  # VERSION 4 (row 5b-2930). The first RUN on Revit 2024, "inside" (Group VR, VR1);
+  # the room separation line is NOT RUN.
   - given: VERSION 4. Two rooms side by side, a door in the MIDDLE of two of their walls, measureTo "inside", then "outside"
     expect: >
       four dimensions each time, `noReference` and `findings` empty. Version 3

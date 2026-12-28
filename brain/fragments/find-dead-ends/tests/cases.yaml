@@ -20,7 +20,8 @@ positive:
       came back a dead end. The same run on a Revit 2020 model has no such
       category to be in, and its equipment sits in Mechanical Equipment
 
-  # VERSION 2 (row 5b-2931). NOT RUN.
+  # VERSION 2 (row 5b-2931). RUN on Revit 2024: supply ducts with diffusers, and one
+  # loose pipe (Group VR, VR4 and VR5). The unwired damper is NOT RUN.
   - given: VERSION 2. An L of supply duct with two diffusers and three open ends, `stubLength` left out
     expect: >
       `deadEnds` 0, `stubs` 0, the elements with the open ends in
