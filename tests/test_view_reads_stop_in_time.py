@@ -489,7 +489,7 @@ def the_element(said):
           and got["findings"][-1].startswith("10 more element(s) are shown in a view and are not named here"),
           "thirty things: 20 lines and the rest counted - %r" % got["findings"][-1:])
     card = "\n" + io.open(SHOWING, encoding="utf-8").read()
-    at_top = [name for name in ("sheetsOf", "shows", "toAsk", "wanted", "notReadNames") if "\nvar %s " % name in card]
+    at_top = [name for name in ("started", "sheetsOf", "shows", "toAsk", "wanted", "notReadNames") if "\nvar %s " % name in card]
     check(not at_top, "none of the card's own working lists is printed in the reply - found %s" % at_top)
     got = said["showing, a note"]
     check(got["inViews"] == {"900": [1, 3], "901": [3, 400]} and got["onSheets"] == {"900": [201], "901": [201, 202]}

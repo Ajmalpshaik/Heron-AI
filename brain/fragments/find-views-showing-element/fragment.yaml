@@ -9,16 +9,19 @@ semantic-identity: "which views and sheets show this element"
 kind: action
 domain: revit.reporting
 capability: FIND_VIEWS_SHOWING_ELEMENT
-version: 4
+version: 5
 source: OFFICIAL
 risk: READ
+
+# VERSION 5 (2026-12-28, row 5b-2819) - the clock's own number, `started`, is out of
+# the reply too. Nothing else has moved. NOT RUN.
 
 # VERSION 4 (2026-12-28, FRAGMENT-ISSUES row 5b-2819) - THE VIEWS ARE SAID BY NAME.
 # Asked about one floor, version 3 gave 35 ids, three sheet ids and its own working
 # lists, 5,400 characters without a view's name (Revit 2024). `findings` has a line
 # for each element now: its sheets by number and name, its views by name and kind, a
 # long list cut and the rest counted. The working lists are out of the reply. What is
-# found has not moved. NOT RUN.
+# found has not moved. Seen right on Revit 2024 the same day.
 
 # VERSION 3 (2026-12-27, FRAGMENT-ISSUES row 5b-2524) - IT STOPS ITSELF IN TIME.
 # Asked for the first time it took 29.8 s on a Revit sample, most of it Revit

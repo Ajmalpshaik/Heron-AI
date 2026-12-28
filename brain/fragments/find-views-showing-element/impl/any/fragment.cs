@@ -55,8 +55,14 @@
 // viewports are read once and mapped view -> sheets, so the sheet answer costs
 // nothing extra.
 
-// The clock starts first, so the limit counts everything this read does.
-var started = Environment.TickCount;
+// The clock starts first, so the limit counts everything this read does. Milliseconds
+// since then, unchecked so TickCount's wrap cannot turn it negative. The braces keep
+// the clock's own number out of the reply.
+Func<long> elapsedMs;
+{
+    var started = Environment.TickCount;
+    elapsedMs = () => (long)unchecked((uint)(Environment.TickCount - started));
+}
 const int FewestSeconds = 5;
 const int MostSeconds = 3600;
 if (timeLimitSeconds < FewestSeconds || timeLimitSeconds > MostSeconds)
@@ -64,8 +70,6 @@ if (timeLimitSeconds < FewestSeconds || timeLimitSeconds > MostSeconds)
         + "NOTHING was read. Left out it is 35. More than about 40 is of use only when Heron's own wait, "
         + "revit.operationTimeoutSeconds in heron.config, was made longer than 60",
         timeLimitSeconds, FewestSeconds, MostSeconds));
-// Milliseconds since `started`, unchecked so TickCount's wrap cannot turn it negative.
-Func<long> elapsedMs = () => (long)unchecked((uint)(Environment.TickCount - started));
 
 var inViews = new Dictionary<ElementId, ICollection<ElementId>>();
 var onSheets = new Dictionary<ElementId, ICollection<ElementId>>();
