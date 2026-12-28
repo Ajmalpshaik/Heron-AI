@@ -225,8 +225,9 @@ def the_library():
 # SET_VIEW_SECTION_BOX was read on 2026-12-28 (row 5b-2744): `refusalReasons` is
 # filled for no view, a view that takes no box, or nothing to enclose, and each of
 # those ends before the box is set.
-SAY_NO_IN_PROBLEM = ["ADD_DATUM_LEADERS", "CREATE_FLOOR", "CREATE_PIPE_SEGMENT", "DIMENSION_ROOMS",
-                     "EXPORT_MODEL_TO_NWC", "FLIP_ELEMENTS", "HIDE_ELEMENTS", "OFFSET_PART_FACES",
+SAY_NO_IN_PROBLEM = ["ADD_DATUM_LEADERS", "CREATE_FLOOR", "CREATE_PIPE_SEGMENT",
+                     "DIMENSION_ELEMENT_FACES", "DIMENSION_ROOMS", "EXPORT_MODEL_TO_NWC",
+                     "FLIP_ELEMENTS", "GROUP_ELEMENTS", "HIDE_ELEMENTS", "OFFSET_PART_FACES",
                      "PLACE_HOSTED_FAMILY", "SET_ROUTING_PREFERENCE", "SET_VIEW_SECTION_BOX",
                      "SNAP_TO_GRID", "WRITE_FAMILY_SIZE_TABLE"]
 # The same, under the name `refusal`, read on 2026-12-28 (row 5b-2690).
@@ -296,6 +297,17 @@ def a_no_by_its_role():
     held.update(rowsBefore="9", rowsAfter="9", problem=NO)
     check(word(table, held) == "REFUSED",
           "a refused import into a family that has a table, 9 rows before and 9 after: REFUSED")
+
+    # Row 5b-2870: the reply still carries the yes/no the card leaves behind, listed or not.
+    group = [p for p in cards["GROUP_ELEMENTS"].provides() if p.get("name")]
+    one = {"groupId": "(null)", "grouped": "0", "groupName": "", "refused": "true",
+           "refusalReason": "Only one element was given.", "findings": "0 item(s)"}
+    made = {"groupId": "1 item(s) [id 9001]", "grouped": "3", "groupName": "Group 1", "refused": "false",
+            "refusalReason": "", "findings": "1 item(s) [Grouped 3 elements]"}
+    check(word(group, one) == "REFUSED", "one element handed to GROUP_ELEMENTS: REFUSED, not NOTHING CHANGED")
+    check(word(group, made) is None, "and a group it made: KEPT")
+    counted = {"events": 1, "unreadable": 0, "witnessed": True, "total": 1}
+    check(word(group, one, counted) is None, "and a refusal Revit could not take back whole: KEPT")
 
 
 def a_wrong_name_is_refused():

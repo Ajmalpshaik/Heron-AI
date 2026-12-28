@@ -1,5 +1,5 @@
 // NOT STANDALONE. Assumes `doc`, `view`, `between` and `radiusMm` are in scope;
-// leaves `created`, `measured`, `refused` and `findings`.
+// leaves `created`, `measured`, `notShown`, `refused` and `findings`.
 //
 // ASSUMES AN OPEN TRANSACTION (Golden Rule 16).
 //
@@ -18,6 +18,13 @@
 // angle between them that is under 180 degrees.
 //
 // READ BACK: the angle Revit measured is read off the dimension, in degrees.
+//
+// VERSION 3 (2026-12-28, row 5b-2700): AN ARM THIS VIEW DOES NOT SHOW is
+// refused before anything is drawn, and its id is in `notShown`. On Revit 2024,
+// in a plan whose crop left two walls and two grids out, version 2 drew the
+// angle between them, kept it and read it back, and nobody could see it. Where
+// the view cannot say, the angle is drawn and the answer says it could not be
+// told. The rule is CREATE_LINEAR_DIMENSION's.
 
 var created = ElementId.InvalidElementId;
 var measured = "";
@@ -37,6 +44,77 @@ Func<string, Type, Element> byId = (text, kind) =>
     return null;
 };
 
+// WHAT THIS VIEW SHOWS (version 3), asked once. 1 it is shown, 0 it is not, -1
+// it cannot be told. A stacked wall and a curtain wall are shown when a wall or
+// a panel of theirs is; a wall whose PARTS the view shows cannot be told. A
+// REFERENCE PLANE is hidden when it was hidden by hand or its category is off,
+// or when the view lists other planes and not this one; a view that lists no
+// plane at all is not read as hiding it.
+HashSet<ElementId> listedHere = null;
+var planesListed = false;
+var viewNotListed = false;
+Func<Element, int> seenInView = lookedFor =>
+{
+    if (listedHere == null)
+    {
+        listedHere = new HashSet<ElementId>();
+        try
+        {
+            foreach (var each in new FilteredElementCollector(doc, view.Id).WhereElementIsNotElementType())
+            {
+                listedHere.Add(each.Id);
+                if (each is ReferencePlane) planesListed = true;
+            }
+        }
+        catch (Exception) { viewNotListed = true; }
+    }
+    if (viewNotListed) return -1;
+    if (listedHere.Contains(lookedFor.Id)) return 1;
+    var piecesOfIt = new List<ElementId>();
+    var asWall = lookedFor as Wall;
+    if (asWall != null)
+    {
+        try { if (asWall.IsStackedWall) piecesOfIt.AddRange(asWall.GetStackedWallMemberIds()); } catch (Exception) { }
+        try
+        {
+            if (asWall.CurtainGrid != null)
+            {
+                piecesOfIt.AddRange(asWall.CurtainGrid.GetPanelIds());
+                piecesOfIt.AddRange(asWall.CurtainGrid.GetMullionIds());
+            }
+        }
+        catch (Exception) { }
+    }
+    if (piecesOfIt.Any(pieceId => listedHere.Contains(pieceId))) return 1;
+    try
+    {
+        if (PartUtils.HasAssociatedParts(doc, lookedFor.Id)
+            && PartUtils.GetAssociatedParts(doc, lookedFor.Id, true, true).Any(partId => listedHere.Contains(partId))) return -1;
+    }
+    catch (Exception) { }
+    if (lookedFor is ReferencePlane && !planesListed)
+    {
+        var planeHidden = false;
+        try
+        {
+            planeHidden = lookedFor.IsHidden(view)
+                || (lookedFor.Category != null && view.GetCategoryHidden(lookedFor.Category.Id));
+        }
+        catch (Exception) { planeHidden = false; }
+        if (!planeHidden) return -1;
+    }
+    return 0;
+};
+var notShown = new List<ElementId>();
+var notShownSaid = new List<string>();
+var shownNotTold = new List<string>();
+Action<Element, string> askTheView = (lookedAt, saidSo) =>
+{
+    var seen = seenInView(lookedAt);
+    if (seen < 0) shownNotTold.Add(saidSo);
+    else if (seen == 0 && !notShown.Contains(lookedAt.Id)) { notShown.Add(lookedAt.Id); notShownSaid.Add(saidSo); }
+};
+
 // ONE ARM: the reference Revit dimensions to, and the straight line it lies along.
 Func<string, Tuple<Reference, Line>> armOf = token =>
 {
@@ -51,6 +129,7 @@ Func<string, Tuple<Reference, Line>> armOf = token =>
         if (grid == null) { problems.Add("No grid is called \"" + rest + "\"."); return null; }
         var line = grid.Curve as Line;
         if (line == null) { problems.Add("Grid " + rest + " is an arc; an angle is measured between straight arms."); return null; }
+        askTheView(grid, "grid " + rest);
         return Tuple.Create(new Reference(grid), line);
     }
     if (word == "plane")
@@ -58,6 +137,7 @@ Func<string, Tuple<Reference, Line>> armOf = token =>
         var plane = new FilteredElementCollector(doc).OfClass(typeof(ReferencePlane)).Cast<ReferencePlane>()
             .FirstOrDefault(p => string.Equals(p.Name, rest, StringComparison.OrdinalIgnoreCase));
         if (plane == null) { problems.Add("No reference plane is called \"" + rest + "\"."); return null; }
+        askTheView(plane, "plane " + rest);
         return Tuple.Create(plane.GetReference(), Line.CreateBound(plane.BubbleEnd, plane.FreeEnd));
     }
     if (word == "line")
@@ -66,6 +146,7 @@ Func<string, Tuple<Reference, Line>> armOf = token =>
         var line = element == null ? null : element.GeometryCurve as Line;
         if (element == null) { problems.Add("No model or detail line has the id \"" + rest + "\"."); return null; }
         if (line == null || line.Reference == null) { problems.Add("Line " + rest + " is not a straight line Revit can dimension to."); return null; }
+        askTheView(element, "line " + rest);
         return Tuple.Create(line.Reference, line);
     }
     if (word == "wall")
@@ -84,6 +165,7 @@ Func<string, Tuple<Reference, Line>> armOf = token =>
         }
         var faces = HostObjectUtils.GetSideFaces(wall, side == "exterior" ? ShellLayerType.Exterior : ShellLayerType.Interior);
         if (faces == null || faces.Count == 0) { problems.Add("Wall " + parts[0] + " has no " + side + " face Revit can name."); return null; }
+        askTheView(wall, "wall " + parts[0]);
         return Tuple.Create(faces[0], line);
     }
     problems.Add("\"" + text + "\" is not an arm this can measure from. Say grid NAME, plane NAME, line ID or "
@@ -118,8 +200,13 @@ else
 {
     var tokens = (between ?? "").Split('|').Select(t => t.Trim()).Where(t => t.Length > 0).ToList();
     if (tokens.Count != 2)
-        problems.Add("An angle is measured between TWO arms and " + tokens.Count + " were given.");
+        problems.Add("An angle is measured between TWO arms and " + tokens.Count + (tokens.Count == 1 ? " was" : " were")
+            + " given. In between, a bar | parts the two - \"grid A | wall ID exterior\".");
     var arms = tokens.Count == 2 ? tokens.Select(armOf).ToList() : new List<Tuple<Reference, Line>>();
+    if (notShownSaid.Count > 0)
+        problems.Add(string.Format("Not shown in '{0}': {1} - on another floor, cut away or hidden. A dimension there "
+            + "would belong to that view and never be seen. Name the view that shows {2}.", view.Name,
+            string.Join(", ", notShownSaid), notShownSaid.Count == 1 ? "it" : "them"));
 
     if (problems.Count == 0)
     {
@@ -178,6 +265,11 @@ else
                     "Angular dimension drawn on '{0}' between {1} and {2}, apex at X {3:0.#}, Y {4:0.#} mm, arc radius "
                     + "{5:0.#} mm, reading {6} - read back.",
                     view.Name, tokens[0], tokens[1], apex.X * 304.8, apex.Y * 304.8, radiusMm, measured));
+                if (shownNotTold.Count > 0)
+                    findings.Add(string.Format("It could NOT BE TOLD whether '{0}' shows {1} - a reference plane in a view "
+                        + "that lists none, a wall shown as parts, or a view that would not list what it shows. Look at the "
+                        + "view: where the view does not show it, nobody sees the dimension either.", view.Name,
+                        string.Join(", ", shownNotTold)));
             }
         }
     }

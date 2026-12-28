@@ -82,6 +82,7 @@ namespace HeronStands.Stand
         public static readonly ElementId InvalidElementId = new ElementId(-1);
         private readonly long _value;
         public ElementId(long value) { _value = value; }
+        public ElementId(BuiltInParameter which) { _value = -1000 - (long)which; }
         public override string ToString() { return _value.ToString(System.Globalization.CultureInfo.InvariantCulture); }
         public override bool Equals(object other) { return other is ElementId && ((ElementId)other)._value == _value; }
         public override int GetHashCode() { return _value.GetHashCode(); }
@@ -109,9 +110,10 @@ namespace HeronStands.Stand
         public static Plane CreateByNormalAndOrigin(XYZ normal, XYZ origin) { return new Plane { Normal = normal, Origin = origin }; }
     }
 
-    public enum CategoryType { Model, Annotation }
-    public class Category { public ElementId Id; public string Name; public CategoryType CategoryType; public bool get_AllowsVisibilityControl(View view) { return true; } }
-    public enum BuiltInParameter { INSTANCE_ELEVATION_PARAM, RBS_CURVE_HEIGHT_PARAM, RBS_CURVE_DIAMETER_PARAM, RBS_PIPE_DIAMETER_PARAM, RBS_CABLETRAY_HEIGHT_PARAM }
+    public enum CategoryType { Invalid, Model, Annotation, Internal, AnalyticalModel }
+    public class Category { public ElementId Id; public string Name; public CategoryType CategoryType = CategoryType.Model; public Category Parent; public bool get_AllowsVisibilityControl(View view) { return true; } }
+    public enum BuiltInParameter { INSTANCE_ELEVATION_PARAM, RBS_CURVE_HEIGHT_PARAM, RBS_CURVE_DIAMETER_PARAM, RBS_PIPE_DIAMETER_PARAM, RBS_CABLETRAY_HEIGHT_PARAM,
+        VIS_GRAPHICS_MODEL, VIS_GRAPHICS_ANNOTATION, VIS_GRAPHICS_ANALYTICAL_MODEL }
     public enum StorageType { None, Integer, Double, String }
     public class Parameter
     {
@@ -184,6 +186,11 @@ namespace HeronStands.Stand
         public XYZ RightDirection = XYZ.BasisX, UpDirection = XYZ.BasisY, ViewDirection = XYZ.BasisZ;
         public ElementId ViewTemplateId = ElementId.InvalidElementId;
         public HashSet<string> Off = new HashSet<string>();
+        // As a template: the rows it lists, and those whose Include box is unticked. Null is one Revit would not read.
+        public List<ElementId> Rows = new List<ElementId>(), Unticked = new List<ElementId>();
+        public ICollection<ElementId> GetTemplateParameterIds() { return Read(Rows); }
+        public ICollection<ElementId> GetNonControlledTemplateParameterIds() { return Read(Unticked); }
+        static ICollection<ElementId> Read(List<ElementId> rows) { if (rows == null) throw new InvalidOperationException("not read"); return rows; }
         public bool CanCategoryBeHidden(ElementId id) { return true; }
         public bool GetCategoryHidden(ElementId id) { return Off.Contains(id.ToString()); }
         public void SetCategoryHidden(ElementId id, bool hide)
@@ -367,8 +374,14 @@ namespace HeronStands
             doc.Add(22, new TextNote { Category = notes, ViewSpecific = true, OwnerViewId = view, A = Mm(500, 0, 0), Pinned = true });
             doc.Add(23, new IndependentTag { Category = notes, ViewSpecific = true, OwnerViewId = view, A = Mm(900, 0, 0) });
             doc.Add(24, new Dimension { Category = notes, ViewSpecific = true, OwnerViewId = view, A = Mm(1200, 0, 0), Way = "desk" });
-            doc.Add(60, new View { Name = "Coordination" });
-            doc.Add(51, new View { Name = "Plan with a template", ViewTemplateId = new ElementId(60) });
+            // Templates: 60 holds both tabs, 61 leaves Annotation to the view, 62 cannot be read, 63 lists neither row.
+            Func<List<ElementId>> tabs = () => new List<ElementId> { new ElementId(BuiltInParameter.VIS_GRAPHICS_MODEL), new ElementId(BuiltInParameter.VIS_GRAPHICS_ANNOTATION) };
+            doc.Add(60, new View { Name = "Coordination", Rows = tabs() });
+            doc.Add(61, new View { Name = "Working", Rows = tabs(), Unticked = new List<ElementId> { new ElementId(BuiltInParameter.VIS_GRAPHICS_ANNOTATION) } });
+            doc.Add(62, new View { Name = "Odd", Rows = null, Unticked = null });
+            doc.Add(63, new View { Name = "Short" });
+            for (var n = 0; n < 4; n++)
+                doc.Add(51 + n, new View { Name = "Plan with a template", ViewTemplateId = new ElementId(60 + n) });
             return doc;
         }
 
@@ -391,7 +404,9 @@ namespace HeronStands
                             : card == "annotation" ? Cards.Annotation(doc, given, Mm(4000, 700, 0), way)
                             : card == "mirror" ? Cards.Mirror(doc, given, Mm(0, 0, 0), way == "nowhere" ? Mm(0, 0, 900) : Mm(0, 1000, 0), way == "copy")
                             : card == "number" ? Cards.Number(doc, given, way, "D-", 1, new List<string>(), 0)
-                            : Cards.Switch((View)given[0], new List<Category> { new Category { Id = new ElementId(-30), Name = "Duct Tags" } }, false);
+                            : Cards.Switch((View)given[0], new List<Category> { way == "sub" ? new Category { Id = new ElementId(700), Name = "Rise", Parent = new Category { Id = new ElementId(-31), Name = "Ducts" } }
+                                : way == "import" ? new Category { Id = new ElementId(701), Name = "plan.dwg" }
+                                : new Category { Id = new ElementId(-30), Name = "Duct Tags", CategoryType = CategoryType.Annotation } }, false);
                     }
                     catch (Exception failure) { said = new object[] { -1, "", "THREW " + failure.Message, "" }; }
                     Console.WriteLine(JsonSerializer.Serialize(new { count = said[0], left = said[1], words = said[2], no = said[3],
@@ -439,6 +454,14 @@ CASES = {
     "number, two of the name": (["number", "5,6", "Mark"], 1, "5", "two parameters called 'Mark'", "", True),
     "number, all": (["number", "1,6", "Mark"], 2, "", "", "", True),
     "switch off, a view with a template": (["switch", "51", ""], 0, "", "view template 'Coordination'", "", True),
+    # Row 5b-2871: the template is the reason only when it holds that tab, and Revit's own words come first.
+    "switch off, its template holds that tab": (["switch", "51", ""], 0, "", "the template holds V/G Overrides Annotation: switch it in the template", "", True),
+    "switch off, its template leaves that tab to the view": (["switch", "52", ""], 0, "",
+        "'Working', but the template leaves V/G Overrides Annotation to the view, so it is not the reason", "", True),
+    "switch off, a sub-category, on its parent's tab": (["switch", "52", "sub"], 0, "", "the template holds V/G Overrides Model", "", True),
+    "switch off, a template that cannot be read": (["switch", "53", ""], 0, "", "'Odd'; whether the template holds this setting was not read", "", True),
+    "switch off, a template with no such row": (["switch", "54", ""], 0, "", "'Short'; whether the template holds this setting was not read", "", True),
+    "switch off, an imported drawing": (["switch", "51", "import"], 0, "", "'Coordination'; whether the template holds this setting was not read", "", True),
     "switch off, a view with none": (["switch", "50", ""], 1, "", "", "", True),
 }
 RUN_WHOLE = ("align-elements", "offset-elements", "move-annotation", "mirror-elements", "renumber-sequential", "set-category-visibility")
@@ -498,7 +521,7 @@ WRITTEN = {
 
 
 def main():
-    print("An element counts where it stands (rows 5b-2459, 5b-2448, 5b-2449 and 5b-2509)")
+    print("An element counts where it stands (rows 5b-2459, 5b-2448, 5b-2449, 5b-2509 and 5b-2871)")
     for card in sorted(WRITTEN):
         missing = [words for words in WRITTEN[card] if words not in code(card)]
         check(not missing, "%s: reads back, and says why - missing %r" % (card, missing))

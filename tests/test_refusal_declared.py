@@ -66,7 +66,6 @@ TEXT = re.compile(r'\b(?:string\s+(refused|problem|refusal)\s*[=;]'
 NOT_CHECKED = {
     "open-family-for-editing": "`problem` also holds why a written .rfa would not open - a "
                                "file was made, so the call did part of its work",
-    "dimension-element-faces": "branch session/FIX15-20261228 changes its C# and declares it",
 }
 
 checks = []

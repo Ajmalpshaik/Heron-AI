@@ -1623,7 +1623,7 @@ purpose: |
        one: an elevation pictured whole is its whole view extent, and a
        small family is a few pixels in it (row 5b-2099); around crops a
        temporary copy to the forms, the elevation itself unchanged.
-     * Section views: CREATE_SECTION_VIEW (PROVEN) cuts a section through
+     * Section views: CREATE_SECTION_VIEW (DRAFT) cuts a section through
        elements, but its card does not say it was ever run in a family; on a
        scratch family try it, then revit_view_image of that section. Refused,
        no Heron tool yet makes a family section: the elevations and the 3D

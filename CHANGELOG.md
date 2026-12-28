@@ -21,6 +21,35 @@ DRAFT again until it is proved again; it still runs in a chat, saying DRAFT
 ([D-249](docs/decisions/D-249.md)). What was found and not repaired is in rows 5b-2328 to 5b-2352, each with
 its issue.
 
+### What uses a value is worked out again, and a refusal says what is known, 28 December 2026 (partly run on Revit 2024)
+
+The checks owed are [Group VM](docs/needs-checking/group-vm.md).
+
+- **Set Family Type Values** works out again every formula that uses what it wrote, and names each with what it gives. A size looked
+  up in a size table kept the old table's size. A text naming no table the family holds is refused (row 5b-2578).
+- **Group Elements** answers REFUSED for one element alone, where it said that nothing changed (row 5b-2870).
+- **Set Category Visibility** names the view template as the reason only when the template holds that setting (row 5b-2871).
+- **Tag Areas** and **Set Air Terminal Flow** say why an area got no tag or a terminal no flow (row 5b-2509).
+
+### Dimensions, stacked tags, title blocks and view tools say what they do, 28 December 2026 (partly run on Revit 2024)
+
+Each tool named here is DRAFT and says so when it runs. The checks owed are [Group VB](docs/needs-checking/group-vb.md).
+
+- **What the view does not show takes no dimension**, and is named: between walls, grids, planes, lines, faces and families, angles,
+  arcs, wall layers, runs, equipment and rooms. In a plan cropped away from the walls they were drawn there unseen.
+  When the tool for faces draws nothing at all, it now says REFUSED and why (#2519).
+- **Walls given to the run dimension tool** in a view that does not show them are told so, no longer that they are not parallel. In a view
+  that shows them they are dimensioned centre to centre, as before. Asked for in plain words, a dimension between two walls and one
+  across a room now reach the tools that draw them (#2520).
+- **Stacked tags that touch or overlap are named, with the smallest gap that clears them** (`STACK_TAGS`). The gap is measured from one
+  tag's head to the next, as it always was. Left out, it is now worked out from the tags (#2521).
+- **A title block of another family is changed in place**, the same element, no longer deleted and placed again. A value that the new
+  one has no parameter for is named (#2522).
+- **A new section is named in the answer**, with its id, its scale and what it cuts across, or the reason there is none (#2523).
+- **A visual preset sets silhouettes on a 3D view just made** (#2524).
+- **Copying display settings from one view to others copies all of them**, not the sun alone, and says which a view's own template keeps (#2525).
+- **The reinforcement read names each layer of bars once**, by the words for a wall or for a floor (#2526).
+
 ### Lists that say which ones, and reasons that are told, 28 December 2026 (partly run on Revit 2024)
 
 The checks owed are [Group VC](docs/needs-checking/group-vc.md).

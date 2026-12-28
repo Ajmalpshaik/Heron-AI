@@ -83,6 +83,22 @@
 //     turn, as the Family Types dialog does.
 // The type that was current before the call is made current again at the end,
 // so the family is left showing the type it showed.
+//
+// VERSION 10 (2026-12-28, row 5b-2578) - WHAT USES A VALUE WRITTEN HERE IS WORKED
+// OUT AGAIN, AND SAID. Seen on Revit 2024: a text put into every type as a formula,
+// and the formula cleared, left "size_lookup(Table Name, ...)" at the size of the OLD
+// table, with nothing in the reply. Entering that formula again works it out;
+// FamilyManager.Set, the other way of writing, does it by itself. So:
+//   - on the way with no type made current, every formula that uses a value written
+//     here, directly or through another parameter, is entered again as it was, and
+//     every type read until two readings agree. One Revit will not take again sends
+//     the types the other way, but a size lookup, which ends the call: Revit leaves
+//     the old size standing in it;
+//   - whichever way it was written, what was worked out again is told;
+//   - a text a size lookup takes its table's name from is refused before anything is
+//     written when the family holds no table of that name. Revit takes such a text,
+//     calls the formula invalid and leaves the old size standing.
+// With no formula using what is written, nothing here does or says anything.
 
 var findings = new List<string>();
 var typeUsed = "";
@@ -376,6 +392,194 @@ Func<string> typeList = () =>
 var planned = new List<Tuple<FamilyParameter, string, object>>();
 var problems = new List<string>();
 
+// ---- VERSION 10: WHAT USES A VALUE WRITTEN HERE ----------------------------
+//
+// The next five read a formula by the rules SET_FAMILY_FORMULA reads one by; a
+// change to a rule here is owed there. Each size_lookup in a formula, as the table it names - a parameter's
+// name, or a text in quotes - and the column it reads.
+Func<string, List<string[]>> lookups = text =>
+    System.Text.RegularExpressions.Regex.Matches(text ?? "", @"size_lookup\s*\(\s*(""[^""]*""|[^,;""]+?)\s*[,;]\s*""([^""]*)""",
+            System.Text.RegularExpressions.RegexOptions.IgnoreCase).Cast<System.Text.RegularExpressions.Match>()
+        .Select(m => new[] { m.Groups[1].Value, m.Groups[2].Value }).ToList();
+
+// What is inside quotes, letter by letter. A " straight after a digit, with no quote
+// open, is an INCH MARK - 1' 6" - and opens nothing.
+Func<string, bool[]> quotesIn = text =>
+{
+    var inside = new bool[text.Length];
+    var open = false;
+    for (var i = 0; i < text.Length; i++)
+    {
+        var mark = text[i] == '"' && (open || i == 0 || !char.IsDigit(text[i - 1]));
+        inside[i] = open || mark;
+        if (mark) open = !open;
+    }
+    return inside;
+};
+
+// WHICH OF `names` A FORMULA USES: written bare, whole, the longest that fits - "Neck
+// Width" is not "Width".
+Func<string, List<string>, List<string>> usedIn = (text, names) =>
+{
+    var inside = quotesIn(text);
+    var longest = names.Where(n => n.Length > 0).OrderByDescending(n => n.Length).ToList();
+    Func<int, bool> inWord = i => i >= 0 && i < text.Length && (char.IsLetterOrDigit(text[i]) || text[i] == '_');
+    var used = new List<string>();
+    for (var i = 0; i < text.Length; i++)
+    {
+        if (inside[i] || (inWord(i) && inWord(i - 1))) continue;
+        var name = longest.FirstOrDefault(n => string.CompareOrdinal(text, i, n, 0, n.Length) == 0
+            && !(inWord(i + n.Length - 1) && inWord(i + n.Length)));
+        if (name == null) continue;
+        if (!used.Contains(name)) used.Add(name);
+        i += name.Length - 1;
+    }
+    return used;
+};
+
+// { parameter, formula } rows, as the places they are worked out in: each after the
+// rows it uses, else as they stand.
+Func<List<string[]>, List<string>, List<int>> setOrder = (rows, names) =>
+{
+    var needs = rows.Select(r => usedIn(r[1], names).Where(n => n != r[0]).ToList()).ToList();
+    var left = Enumerable.Range(0, rows.Count).ToList();
+    var order = new List<int>();
+    while (left.Count > 0)
+    {
+        var free = left.Where(i => !left.Any(j => j != i && needs[i].Contains(rows[j][0]))).ToList();
+        var next = free.Count > 0 ? free[0] : left[0];
+        order.Add(next);
+        left.Remove(next);
+    }
+    return order;
+};
+
+// EVERY FORMULA THAT USES A PLANNED VALUE, or uses one that does, as { parameter,
+// formula }, in the order they are worked out in. Empty when nothing uses any.
+Func<List<string[]>> usersNow = () =>
+{
+    var every = doc.FamilyManager.Parameters.Cast<FamilyParameter>().Where(p => p != null && p.Definition != null).ToList();
+    var names = every.Select(p => p.Definition.Name ?? "").ToList();
+    var rows = every.Where(p => !string.IsNullOrEmpty(p.Formula)).Select(p => new[] { p.Definition.Name, p.Formula }).ToList();
+    var moved = new HashSet<string>(planned.Select(plan => plan.Item1.Definition.Name));
+    var late = new HashSet<string>();
+    for (var more = rows.Count > 0; more; )
+    {
+        more = false;
+        foreach (var row in rows)
+            if (!late.Contains(row[0]) && usedIn(row[1], names).Any(n => n != row[0] && moved.Contains(n)))
+            {
+                late.Add(row[0]);
+                moved.Add(row[0]);
+                more = true;
+            }
+    }
+    var again = rows.Where(r => late.Contains(r[0])).ToList();
+    return setOrder(again, names).Select(i => again[i]).ToList();
+};
+
+// What is wrong with looking `column` up in the size table `table`, in words - empty
+// when both are there, and when the family's tables cannot be read, because then
+// nothing is known.
+Func<string, string, string> tableTrouble = (table, column) =>
+{
+    try
+    {
+        var tables = FamilySizeTableManager.GetFamilySizeTableManager(doc, doc.OwnerFamily.Id);
+        var names = tables == null ? new List<string>() : tables.GetAllSizeTableNames().ToList();
+        var held = names.FirstOrDefault(n => string.Equals(n, table, StringComparison.OrdinalIgnoreCase));
+        if (held == null)
+            return "This family holds no size table called \"" + table + "\" - it holds "
+                + (names.Count == 0 ? "none" : string.Join(", ", names)) + ". WRITE_FAMILY_SIZE_TABLE imports one.";
+        var sizes = tables.GetSizeTable(held);
+        var columns = Enumerable.Range(0, sizes.NumberOfColumns).Select(i => sizes.GetColumnHeader(i).Name).ToList();
+        return columns.Any(c => string.Equals(c, column, StringComparison.OrdinalIgnoreCase)) ? ""
+            : "The size table \"" + held + "\" has no column \"" + column + "\" - it has "
+                + string.Join(", ", columns.Where(c => !string.IsNullOrEmpty(c))) + ".";
+    }
+    catch (Exception) { return ""; }
+};
+
+// The size tables the family holds, for a refusal that is Revit's own.
+Func<string> tablesHeld = () =>
+{
+    try
+    {
+        var tables = FamilySizeTableManager.GetFamilySizeTableManager(doc, doc.OwnerFamily.Id);
+        var names = tables == null ? new List<string>() : tables.GetAllSizeTableNames().ToList();
+        return "The size tables this family holds: " + (names.Count == 0 ? "none" : string.Join(", ", names)) + ". ";
+    }
+    catch (Exception) { return ""; }
+};
+
+// THE LOOKUPS OF `users` THAT FIND NO TABLE OR COLUMN in one type, by the lookup, in
+// words. Read before the write and after it: only one that is new is this call's.
+Func<List<string[]>, FamilyType, Dictionary<string, string>> lostLookups = (users, type) =>
+{
+    var lost = new Dictionary<string, string>();
+    if (type == null) return lost;
+    foreach (var user in users)
+        foreach (var lookup in lookups(user[1]))
+        {
+            if (lookup[0].StartsWith("\"")) continue;
+            var naming = doc.FamilyManager.get_Parameter(lookup[0]);
+            if (naming == null || naming.StorageType != StorageType.String) continue;
+            var trouble = tableTrouble(type.AsString(naming) ?? "", lookup[1]);
+            if (trouble.Length > 0)
+                lost[user[0] + "|" + lookup[0] + "|" + lookup[1]] = "\"" + user[0] + "\" looks its size up in the table \""
+                    + lookup[0] + "\" names, in type \"" + type.Name + "\". " + trouble;
+        }
+    return lost;
+};
+Action<IEnumerable<string>> refuseLost = words =>
+{
+    var said = words.Distinct().Take(5).ToList();
+    if (said.Count > 0)
+        throw new InvalidOperationException("A size lookup would find nothing with these values: " + string.Join(" ", said)
+            + " NOTHING from this call was kept.");
+};
+
+// A value as it is stored, to the last figure, to tell one reading from the next.
+Func<FamilyType, FamilyParameter, string> exactIn = (type, p) =>
+{
+    if (type == null || p == null || !type.HasValue(p)) return "";
+    if (p.StorageType == StorageType.Double)
+    {
+        var size = type.AsDouble(p);
+        return size.HasValue ? size.Value.ToString("G12", invariant) : "";
+    }
+    if (p.StorageType == StorageType.Integer)
+    {
+        var whole = type.AsInteger(p);
+        return whole.HasValue ? whole.Value.ToString(invariant) : "";
+    }
+    if (p.StorageType == StorageType.String) return type.AsString(p) ?? "";
+    var id = type.AsElementId(p);
+    return id == null ? "" : id.ToString();
+};
+
+// And how it is told: each formula worked out again, with what it gives in the types
+// written - once where they all read the same. Nothing when nothing uses them.
+Action<List<string[]>, List<FamilyType>> tellWorkedOut = (users, types) =>
+{
+    if (users.Count == 0 || types.Count == 0) return;
+    Func<string[], string> gives = user =>
+    {
+        var p = doc.FamilyManager.get_Parameter(user[0]);
+        var reads = types.Select(t =>
+        {
+            try { return shown(t, p, kindOf(p)); }
+            catch (Exception) { return exactIn(t, p); }
+        }).ToList();
+        if (reads.Distinct().Count() == 1) return reads[0];
+        return string.Join(", ", types.Take(10).Select((t, i) => reads[i] + " in \"" + t.Name + "\""))
+            + (types.Count > 10 ? " and more in " + (types.Count - 10) + " other type(s)" : "");
+    };
+    findings.Add("Also worked out again, because they use " + (planned.Count > 1 ? "one of these" : "it")
+        + ", with their formulas as they were: "
+        + string.Join("  ||  ", users.Select(user => "\"" + user[0] + "\" gives " + gives(user))) + ".");
+};
+
 if (!doc.IsFamilyDocument)
 {
     notAFamily = true;
@@ -640,6 +844,28 @@ else
         }
     }
 
+    // VERSION 10: A TEXT A SIZE LOOKUP TAKES ITS TABLE'S NAME FROM has to name one the
+    // family holds. A column is only held against it where the table named now has it.
+    var texts = planned.Where(plan => plan.Item2 == "text" && plan.Item3 is string).ToList();
+    var users = texts.Count > 0 ? usersNow() : new List<string[]>();
+    foreach (var plan in texts)
+    {
+        var name = plan.Item1.Definition.Name;
+        var asked = (string)plan.Item3;
+        var now = fm.CurrentType == null ? "" : fm.CurrentType.AsString(plan.Item1) ?? "";
+        foreach (var user in users)
+        {
+            var trouble = lookups(user[1]).Where(lookup => lookup[0] == name)
+                .Select(lookup => new[] { tableTrouble(asked, lookup[1]), tableTrouble(now, lookup[1]) })
+                .Where(t => t[0].Length > 0 && (t[0].StartsWith("This family holds no") || t[1].Length == 0))
+                .Select(t => t[0]).FirstOrDefault();
+            if (trouble == null) continue;
+            problems.Add("\"" + asked + "\" cannot go into \"" + name + "\": the formula of \"" + user[0]
+                + "\" looks its size up in the table this text names. " + trouble);
+            break;
+        }
+    }
+
     if (problems.Count > 0)
         refused = "Nothing was written. " + string.Join(" ", problems);
 }
@@ -731,8 +957,24 @@ if (refused == null && askedMany)
         else toWrite.Add(name);
     }
 
+    // VERSION 10: the formulas that use these values, and the size lookups among them
+    // that find nothing already.
+    var users = toWrite.Count > 0 ? usersNow() : new List<string[]>();
+    var lostBefore = toWrite.ToDictionary(name => name, name => lostLookups(users, typeNamed(name)));
+
     var everyType = manyTypes.Count == fm.Types.Cast<FamilyType>().Count(t => t != null);
-    var movesGeometry = planned.Any(plan => plan.Item2 != "text" && plan.Item2 != "material");
+    // VERSION 10: a text moves geometry too, where a formula works a size out from it.
+    var movesGeometry = users.Count > 0 || planned.Any(plan => plan.Item2 != "text" && plan.Item2 != "material");
+    Func<List<Dimension>> labelledNow = () => new FilteredElementCollector(doc).OfClass(typeof(Dimension))
+        .Cast<Dimension>()
+        .Where(d => { try { return d.FamilyLabel != null; } catch (Exception) { return false; } })
+        .ToList();
+    Func<Dimension, bool> agrees = d =>
+    {
+        var holds = fm.CurrentType == null ? null : fm.CurrentType.AsDouble(d.FamilyLabel);
+        var reads = d.Value;
+        return holds.HasValue && reads.HasValue && Math.Abs(holds.Value - reads.Value) < 0.01 / 304.8;
+    };
 
     // THE WAY WITH NO TYPE MADE CURRENT - text into EVERY type: a formula that
     // is the text itself, evaluated by Revit for every type at once, then the
@@ -757,29 +999,61 @@ if (refused == null && askedMany)
     if (formulaReady)
     {
         formulaTried = true;
+        var agreedBefore = users.Count == 0 ? new List<string>()
+            : labelledNow().Where(d => agrees(d)).Select(d => d.UniqueId).ToList();
         using (var trial = new SubTransaction(doc))
         {
             trial.Start();
             var took = false;
+            string[] entering = null;
+            var lookupSaid = "";
             try
             {
                 foreach (var plan in planned) fm.SetFormula(plan.Item1, "\"" + (string)plan.Item3 + "\"");
                 doc.Regenerate();
                 foreach (var plan in planned) fm.SetFormula(plan.Item1, null);
                 doc.Regenerate();
+                // VERSION 10: Revit has not worked out what uses the text. Each formula is
+                // entered again as it was, and every type read, until two readings agree.
+                List<string> last = null;
+                var agree = users.Count == 0;
+                for (var pass = 0; !agree && pass < users.Count + 2; pass++)
+                {
+                    foreach (var user in users)
+                    {
+                        entering = user;
+                        fm.SetFormula(fm.get_Parameter(user[0]), user[1]);
+                    }
+                    entering = null;
+                    doc.Regenerate();
+                    var reads = fm.Types.Cast<FamilyType>().Where(t => t != null)
+                        .SelectMany(t => users.Select(user => exactIn(t, fm.get_Parameter(user[0])))).ToList();
+                    agree = last != null && reads.SequenceEqual(last);
+                    last = reads;
+                }
                 // The parameter asked for by name again: one held since before the
                 // formula was cleared might still show it, and that is only a slower route.
                 took = planned.All(plan => { var p = fm.get_Parameter(plan.Item1.Definition); return p != null && !hasFormula(p); })
-                    && toWrite.All(name => planned.All(plan => holdsPlan(typeNamed(name), plan)));
+                    && toWrite.All(name => planned.All(plan => holdsPlan(typeNamed(name), plan)))
+                    && agree && users.All(user => (fm.get_Parameter(user[0]).Formula ?? "") == user[1])
+                    // A size worked out again that the planes could not follow in the current
+                    // type is looked at type by type, the other way.
+                    && (agreedBefore.Count == 0 || labelledNow().All(d => !agreedBefore.Contains(d.UniqueId) || agrees(d)));
             }
-            catch (Exception)
+            catch (Exception ex)
             {
                 // Revit refused the formula: the trial is rolled back whole and
                 // the types are made current in turn instead.
                 took = false;
+                if (entering != null && lookups(entering[1]).Count > 0) lookupSaid = ex.Message;
             }
             if (took) { trial.Commit(); route = "no type made current"; }
             else trial.RollBack();
+            // VERSION 10: a size lookup Revit would not take again holds the old size on the
+            // other way too, and there Revit says nothing of it.
+            if (lookupSaid.Length > 0)
+                throw new InvalidOperationException("Revit would not work out the size lookup of \"" + entering[0] + "\", "
+                    + entering[1] + ", with these values: " + lookupSaid.Split('\n')[0].Trim() + " " + tablesHeld() + "NOTHING from this call was kept.");
         }
     }
 
@@ -792,17 +1066,6 @@ if (refused == null && askedMany)
     if (route.Length == 0 && toWrite.Count > 0)
     {
         route = "each type made current in turn";
-        Func<List<Dimension>> labelledNow = () => new FilteredElementCollector(doc).OfClass(typeof(Dimension))
-            .Cast<Dimension>()
-            .Where(d => { try { return d.FamilyLabel != null; } catch (Exception) { return false; } })
-            .ToList();
-        Func<Dimension, bool> agrees = d =>
-        {
-            var holds = fm.CurrentType == null ? null : fm.CurrentType.AsDouble(d.FamilyLabel);
-            var reads = d.Value;
-            return holds.HasValue && reads.HasValue && Math.Abs(holds.Value - reads.Value) < 0.01 / 304.8;
-        };
-
         foreach (var name in toWrite)
         {
             var t = typeNamed(name);
@@ -889,6 +1152,8 @@ if (refused == null && askedMany)
     if (mismatchedMany.Count > 0)
         throw new InvalidOperationException("Not every type held what was asked for: "
             + string.Join("; ", mismatchedMany) + ". NOTHING from this call was kept.");
+    refuseLost(toWrite.SelectMany(name => lostLookups(users, typeNamed(name))
+        .Where(lost => !lostBefore[name].ContainsKey(lost.Key)).Select(lost => lost.Value)));
     if (broken.Count > 0)
         throw new InvalidOperationException("Revit could not move the family to these values: "
             + string.Join("; ", broken) + ". Its constraints cannot take them, so NOTHING from this call "
@@ -920,12 +1185,17 @@ if (refused == null && askedMany)
             + "writes a family type only while it is current. On Revit 2020 a switch can delete an automatic "
             + "sketch dimension, and anything deleted is counted once, in this call's one question. The family's "
             + "current type is \"" + typeUsed + "\", as it was before the call.");
+    var lookedAt = route == "no type made current" ? "in the current type, the one looked at." : "in every type written.";
     if (toWrite.Count > 0)
         findings.Add(drives == 0
-            ? "Nothing in the family is labelled with or associated to these parameters, so no geometry moved."
+            ? (users.Count == 0
+                ? "Nothing in the family is labelled with or associated to these parameters, so no geometry moved."
+                : "Nothing in the family is labelled with or associated to these parameters themselves. The formulas "
+                  + "that use them may move geometry, and every labelled dimension reads its parameter " + lookedAt)
             : "These parameters drive " + drives + " labelled dimension(s) or associated element parameter(s)"
-              + (movesGeometry ? ", and every labelled dimension reads its parameter in every type written."
+              + (movesGeometry ? ", and every labelled dimension reads its parameter " + lookedAt
                                : "; text and materials move no geometry."));
+    tellWorkedOut(users, toWrite.Select(name => typeNamed(name)).ToList());
 }
 
 if (refused == null && !deleteType && !askedMany)
@@ -960,6 +1230,11 @@ if (refused == null && !deleteType && !askedMany)
     // Those that disagree ALREADY are the family's own business and are left out;
     // a family with no type yet has nothing labelled to agree.
     var agreedIds = new HashSet<string>(labelledNow().Where(d => agrees(d)).Select(d => d.UniqueId));
+
+    // VERSION 10: the formulas that use these values, and the size lookups among them
+    // that find nothing already. A new type starts as the current one stands.
+    var users = usersNow();
+    var lostBefore = lostLookups(users, target ?? fm.CurrentType);
 
     try
     {
@@ -1061,6 +1336,7 @@ if (refused == null && !deleteType && !askedMany)
     if (mismatched.Count > 0)
         throw new InvalidOperationException("Not every value held what was asked for: "
             + string.Join("; ", mismatched) + ". NOTHING from this call was kept.");
+    refuseLost(lostLookups(users, current).Where(lost => !lostBefore.ContainsKey(lost.Key)).Select(lost => lost.Value));
 
     var broken = labelledNow()
         .Where(d => agreedIds.Contains(d.UniqueId))
@@ -1076,10 +1352,14 @@ if (refused == null && !deleteType && !askedMany)
 
     if (planned.Count > 0)
         findings.Add(drives == 0
-        ? "Nothing in the family is labelled with or associated to these parameters yet, so no "
-          + "geometry moved."
+        ? (users.Count == 0
+            ? "Nothing in the family is labelled with or associated to these parameters yet, so no "
+              + "geometry moved."
+            : "Nothing in the family is labelled with or associated to these parameters themselves. The formulas "
+              + "that use them may move geometry, and every labelled dimension reads its parameter after the write.")
         : "These parameters drive " + drives + " labelled dimension(s) or associated element "
           + "parameter(s), and every labelled dimension reads its parameter after the write.");
+    tellWorkedOut(users, new List<FamilyType> { current });
 }
 
 // THE FAMILY'S TYPES AS THEY STAND AFTER THE CALL, read back whatever it did.

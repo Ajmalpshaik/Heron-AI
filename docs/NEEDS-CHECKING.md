@@ -2139,6 +2139,10 @@ Step 6 is finished, and not before. At that point:
 
 **Its own file:** [`needs-checking/group-us.md`](needs-checking/group-us.md)
 
+## Group VB - dimensions, stacked tags, title blocks and view tools that do what they say, repaired on 2026-12-28 - PARTLY RUN ON REVIT 2024 (2026-12-28)
+
+**Its own file:** [`needs-checking/group-vb.md`](needs-checking/group-vb.md)
+
 ## Group UT - moves, turns and refusals that are read back and say why, repaired on 2026-12-28 - PARTLY RUN ON REVIT 2024 (2026-12-28)
 
 **Its own file:** [`needs-checking/group-ut.md`](needs-checking/group-ut.md)
@@ -2182,6 +2186,10 @@ Step 6 is finished, and not before. At that point:
 ## Group UW - a picture of a family's parts shows only those parts, and a pick inside a link is named - BUILT, NOT RUN IN REVIT (2026-12-28)
 
 **Its own file:** [`needs-checking/group-uw.md`](needs-checking/group-uw.md)
+
+## Group VM - what uses a value is worked out again, and a refusal says what is known - PARTLY RUN ON REVIT 2024 (2026-12-28)
+
+**Its own file:** [`needs-checking/group-vm.md`](needs-checking/group-vm.md)
 
 ## Group VK - a floor's outline that keeps its dimensions, hidden rooms, and answers that say why once, repaired on 2026-12-28 - PARTLY RUN ON REVIT 2024 (2026-12-28)
 

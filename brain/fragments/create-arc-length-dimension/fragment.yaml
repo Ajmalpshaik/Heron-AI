@@ -65,7 +65,10 @@ semantic-identity: "dimension the length along a curved wall, curved beam or arc
 kind: action
 domain: revit.annotation
 capability: CREATE_ARC_LENGTH_DIMENSION
-version: 1
+# VERSION 2 (2026-12-28, FRAGMENT-ISSUES row 5b-2700): a wall, beam or line this
+# view does not show is refused and is in `notShown` - a dimension there would
+# never be seen. NOT RUN in Revit.
+version: 2
 source: OFFICIAL
 risk: MODIFY
 
@@ -130,6 +133,10 @@ contract:
       # Never a thing it FOUND (D-52).
       role: accounting
       type: string
+    - name: notShown
+      # Version 2. The wall, beam or line, when this view does not show it (D-52).
+      role: accounting
+      type: IList<ElementId>
     - name: findings
       type: IList<string>
 

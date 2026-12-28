@@ -112,7 +112,7 @@ purpose: |
      -> SET_PARAMETER_VALUES_BY_ID (DRAFT) writes Design Cooling Load,
         Design Heating Load and Specified Supply Airflow on each calculated
         Space - refused whole if any Space changed since it was read.
-     -> SET_AIR_TERMINAL_FLOW (PROVEN) then splits each Space's flow across
+     -> SET_AIR_TERMINAL_FLOW (DRAFT) then splits each Space's flow across
         its diffusers.
      * The values Finalize writes are in the model's own display units - W
        or Btu/h, L/s or CFM - read from the take-off, and a unit Heron does

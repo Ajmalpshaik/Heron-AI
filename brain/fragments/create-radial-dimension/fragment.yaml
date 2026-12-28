@@ -9,7 +9,10 @@ semantic-identity: "dimension the radius or diameter of an arc grid or an arc li
 kind: action
 domain: revit.annotation
 capability: CREATE_RADIAL_DIMENSION
-version: 2
+# VERSION 3 (2026-12-28, FRAGMENT-ISSUES row 5b-2700): an arc grid or an arc line
+# this view does not show is refused and is in `notShown` - a dimension there
+# would never be seen. NOT RUN in Revit.
+version: 3
 source: OFFICIAL
 risk: MODIFY
 
@@ -74,6 +77,10 @@ contract:
       # Never a thing it FOUND (D-52).
       role: accounting
       type: string
+    - name: notShown
+      # Version 3. The arc, when this view does not show it (D-52).
+      role: accounting
+      type: IList<ElementId>
     - name: findings
       type: IList<string>
 

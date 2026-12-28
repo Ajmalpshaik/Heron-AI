@@ -238,7 +238,7 @@ purpose: |
        sunny exterior, 10 to 11 for a daylit interior, lower at night; white
        point 6500 for daylight, about 4000 under warm artificial light.
      ONE CALL FOR STEPS 3 AND 4, AND THE DISPLAY OF STEP 5:
-     -> APPLY_VISUAL_PRESET (PROVEN) sets a whole look - visual style,
+     -> APPLY_VISUAL_PRESET (DRAFT) sets a whole look - visual style,
         display intensities, edges, sun, render lighting, background,
         exposure, and the render quality and output for renderFor check
         (Draft, Screen) or issue (High, 300 DPI) - each read back, each

@@ -1,6 +1,6 @@
 // NOT STANDALONE. Assumes `doc`, `elements` and `csvPath` are in scope; leaves
 // `changed`, `alreadyThatFlow`, `notATerminal`, `noFlowParameter`, `refused`,
-// `builtInDisagrees`, `rowsUnmatched`, `badRows` and `findings` behind.
+// `refusedWhy`, `builtInDisagrees`, `rowsUnmatched`, `badRows` and `findings` behind.
 //
 // ASSUMES AN OPEN TRANSACTION (Golden Rule 16). One batch, one undo.
 //
@@ -27,6 +27,10 @@
 // `refused`, never counted. The built-in "Flow" is read too, and a terminal
 // where it still disagrees is named in `builtInDisagrees` - reported, not put
 // back, because the connector's own parameter did take the value.
+//
+// VERSION 2 (2026-12-28, row 5b-2509) - EACH REFUSED TERMINAL SAYS WHY, in
+// `refusedWhy`: the terminals with one reason on one line, in Revit's own words
+// where Revit refused. Version 1 gave the ids alone. What is written is unchanged.
 
 const double LitresPerCubicFoot = 28.316846592;
 const double Tolerance = 0.000001;
@@ -36,10 +40,22 @@ var alreadyThatFlow = new List<ElementId>();
 var notATerminal = new List<ElementId>();
 var noFlowParameter = new List<ElementId>();
 var refused = new List<ElementId>();
+var refusedWhy = new List<string>();
 var builtInDisagrees = new List<ElementId>();
 var rowsUnmatched = 0;
 var badRows = 0;
 var findings = new List<string>();
+
+// Grouped by the reason, so forty terminals refused for one thing are one line.
+var reasons = new Dictionary<string, List<ElementId>>();
+Action<ElementId, string> refuse = (id, said) =>
+{
+    refused.Add(id);
+    if (!reasons.ContainsKey(said)) reasons[said] = new List<ElementId>();
+    reasons[said].Add(id);
+};
+Func<double, string> litres = held => Math.Round(held * LitresPerCubicFoot, 2)
+    .ToString(System.Globalization.CultureInfo.InvariantCulture) + " L/s";
 
 // ---- the file: the element id first, the flow in L/s second -----------------
 //
@@ -188,7 +204,7 @@ foreach (var element in elements)
     }
     if (target.IsReadOnly)
     {
-        refused.Add(element.Id);
+        refuse(element.Id, "the parameter its connector takes the flow from, '" + target.Definition.Name + "', is read-only");
         continue;
     }
 
@@ -201,11 +217,16 @@ foreach (var element in elements)
     }
 
     bool accepted;
+    var words = "";
     try { accepted = target.Set(value); }
-    catch (Exception) { accepted = false; }
+    catch (Exception failure)
+    {
+        accepted = false;
+        words = (failure.Message ?? "").Split('\n')[0].Trim().TrimEnd('.');
+    }
     if (!accepted)
     {
-        refused.Add(element.Id);
+        refuse(element.Id, "Revit would not take " + litres(value) + (words.Length > 0 ? ": " + words : " and gave no reason"));
         continue;
     }
 
@@ -232,7 +253,8 @@ for (var i = 0; i < pendingElements.Count; i++)
     {
         pendingParameters[i].Set(pendingBefore[i]);
         putBack++;
-        refused.Add(pendingElements[i].Id);
+        refuse(pendingElements[i].Id, "Revit took " + litres(pendingWanted[i]) + " and it read back " + litres(landed)
+            + ", so it was put back to " + litres(pendingBefore[i]));
         continue;
     }
     changed++;
@@ -245,6 +267,14 @@ for (var i = 0; i < pendingElements.Count; i++)
     }
 }
 if (putBack > 0) doc.Regenerate();
+
+foreach (var reason in reasons.Take(10))
+    refusedWhy.Add(reason.Value.Count + " air terminal(s) not set - " + reason.Key + ": id "
+        + string.Join(", ", reason.Value.Take(10))
+        + (reason.Value.Count > 10 ? " and " + (reason.Value.Count - 10) + " more" : ""));
+if (reasons.Count > 10)
+    refusedWhy.Add("and " + reasons.Skip(10).Sum(r => r.Value.Count) + " more air terminal(s), for "
+        + (reasons.Count - 10) + " other reason(s)");
 
 findings.Insert(0, changed + " air terminal flow(s) set and read back through the connector's own "
     + "parameter"
