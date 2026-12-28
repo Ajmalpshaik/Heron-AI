@@ -9,9 +9,14 @@ semantic-identity: "make these two lines meet cleanly at a corner"
 kind: action
 domain: revit.geometry
 capability: TRIM_EXTEND_ELEMENTS
-version: 2
+version: 3
 source: OFFICIAL
 risk: MODIFY
+
+# VERSION 3 (2026-12-28, FRAGMENT-ISSUES row 5b-2881) - TWO WALLS HAVE NO MEP
+# CONNECTION. Seen on Revit 2024: two walls squared off, and two lines, were told
+# that any MEP connection is broken and that FIT_MEP_JOINTS makes an elbow. It is
+# said only for a duct, a pipe, a tray or a conduit. What moves has not changed.
 
 # VERSION 2 (2026-12-28, FRAGMENT-ISSUES row 5b-2643) - TWO RUNS AT TWO HEIGHTS ARE
 # REFUSED. Seen on Revit 2024: two ducts at 3000 and 3500 mm were moved to one place
