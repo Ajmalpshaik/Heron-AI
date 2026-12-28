@@ -394,8 +394,8 @@ var problems = new List<string>();
 
 // ---- VERSION 10: WHAT USES A VALUE WRITTEN HERE ----------------------------
 //
-// The next five read a formula the way SET_FAMILY_FORMULA does, and are the same
-// text there. Each size_lookup in a formula, as the table it names - a parameter's
+// The next five read a formula by the rules SET_FAMILY_FORMULA reads one by; a
+// change to a rule here is owed there. Each size_lookup in a formula, as the table it names - a parameter's
 // name, or a text in quotes - and the column it reads.
 Func<string, List<string[]>> lookups = text =>
     System.Text.RegularExpressions.Regex.Matches(text ?? "", @"size_lookup\s*\(\s*(""[^""]*""|[^,;""]+?)\s*[,;]\s*""([^""]*)""",
