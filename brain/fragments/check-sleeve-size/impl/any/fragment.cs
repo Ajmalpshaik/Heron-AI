@@ -41,6 +41,10 @@
 // and the row says "Width on its type". One with no size by any of the names is
 // told with the lengths it does have.
 //
+// VERSION 6 (2026-12-28, row 5b-2978): every name is asked of the placed sleeve before
+// any is asked of its type, so what stands in the model is never judged by a type's
+// Diameter that the family does not draw.
+//
 // READ ONLY. Opens no transaction and needs none. Sizes are internal FEET.
 //
 // THE SERVICE IS FOUND BY GEOMETRY, NOT BY A PARAMETER. A sleeve family almost
@@ -410,19 +414,20 @@ foreach (var sleeve in sleeves)
         continue;
     }
 
-    // The sleeve's own size, by whichever name its family used: for each name the
-    // placed one first, then its type (row 5b-2978).
+    // The sleeve's own size, by whichever name its family used: every name on the
+    // placed one first, and only then its type (row 5b-2978). Version 5 went name by
+    // name, so a type's Diameter came before the Width of the one that is placed.
     var sleeveSize = -1.0;
     var sizeNameUsed = "";
     var sizeNameShared = "";
     var sizeFrom = "";
     var sleeveType = doc.GetElement(sleeve.GetTypeId());
-    foreach (var name in SIZE_NAMES)
+    foreach (var source in new[] { sleeve, sleeveType })
     {
-        foreach (var source in new[] { sleeve, sleeveType })
+        if (source == null) continue;
+        var place = source == sleeve ? "" : " on its type";
+        foreach (var name in SIZE_NAMES)
         {
-            if (source == null) continue;
-            var place = source == sleeve ? "" : " on its type";
             if (nameIsShared(source, name)) { sizeNameShared = name + "'" + place; break; }
             var value = readNamed(source, name);
             if (value > 0) { sleeveSize = value; sizeNameUsed = name; sizeFrom = place; break; }

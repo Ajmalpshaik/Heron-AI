@@ -14,7 +14,16 @@ positive:
       copied 3, `ambiguous` empty, each reading its own number. Version 3 left all
       3 out: Revit gives a second Sheet Number that Properties does not show
 
+  # VERSION 5 (2026-12-28, row 5b-2654). NOT RUN (Group VY).
+  - given: version 5 - ducts, from "Width" to a shared Length parameter
+    expect: copied as in version 4. A duct size and a length share their units
+
 negative:
+  - given: version 5 - floors, from "Area" to a shared Length parameter
+    expect: >
+      refused, nothing written: "Area" is measured as area and the other as length.
+      Version 4 wrote the bare number and called it copied
+
   - given: version 3 - two walls, from "Length" to "Comments"
     expect: >
       refused in a sentence - "Length" holds a measured number, "Comments" holds

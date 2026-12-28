@@ -64,6 +64,10 @@
 //
 // MILLIMETRES IN, FEET INSIDE - divided by 304.8, once, here (D-20). No
 // ElementId is ever read as a number.
+//
+// VERSION 2 (2026-12-28, row 5b-3099) - a fitting family just loaded and never placed yet
+// is switched on before the first joint is re-made. The original's own fittings may be of
+// another family than the type's rules name, so the copies can be the first to use it.
 
 const double mmPerFoot = 304.8;
 var invariant = System.Globalization.CultureInfo.InvariantCulture;
@@ -75,6 +79,50 @@ var notRemade = new List<ElementId>();
 string refused = null;
 
 var problems = new List<string>();
+
+// A PART NEVER PLACED YET IS SWITCHED ON FIRST (row 5b-3099). The types of a family just
+// loaded are not active in Revit, and a fitting made of one is refused with "failed to
+// insert union" and no more. So every part the run types name - each group of the Routing
+// Preferences, and the fittings in the type itself - is made active before Revit is asked
+// for the first fitting. This block is the same, word for word, in each card that asks.
+var neverPlaced = new List<string>();
+Action<IEnumerable<ElementId>> switchPartsOn = kindIds =>
+{
+    var ruleParts = new List<FamilySymbol>();
+    foreach (var kindId in kindIds.Distinct().ToList())
+    {
+        var ruleType = doc.GetElement(kindId) as MEPCurveType;
+        if (ruleType == null) continue;
+        foreach (RoutingPreferenceRuleGroupType ruleGroup in Enum.GetValues(typeof(RoutingPreferenceRuleGroupType)))
+        {
+            // A cable tray or a conduit has no manager, and "Undefined" is no group.
+            try
+            {
+                var ruleManager = ruleType.RoutingPreferenceManager;
+                for (var ruleAt = 0; ruleManager != null && ruleAt < ruleManager.GetNumberOfRules(ruleGroup); ruleAt++)
+                    ruleParts.Add(doc.GetElement(ruleManager.GetRule(ruleGroup, ruleAt).MEPPartId) as FamilySymbol);
+            }
+            catch (Exception) { }
+        }
+        foreach (var ownPart in new Func<FamilySymbol>[] { () => ruleType.Elbow, () => ruleType.Tee, () => ruleType.Cross,
+            () => ruleType.Tap, () => ruleType.Union, () => ruleType.Transition, () => ruleType.MultiShapeTransition })
+        {
+            try { ruleParts.Add(ownPart()); } catch (Exception) { }
+        }
+    }
+    var madeActive = false;
+    foreach (var rulePart in ruleParts)
+    {
+        if (rulePart == null || rulePart.IsActive) continue;
+        var partSaid = "'" + rulePart.FamilyName + ": " + rulePart.Name + "'";
+        try { rulePart.Activate(); madeActive = true; partSaid += " (switched on first)"; }
+        catch (Exception failure) { partSaid += " (Revit would not switch it on - " + failure.Message.TrimEnd('.', ' ') + ")"; }
+        if (!neverPlaced.Contains(partSaid)) neverPlaced.Add(partSaid);
+    }
+    if (madeActive) doc.Regenerate();
+};
+Func<string> partsSaid = () => neverPlaced.Count == 0 ? ""
+    : " Never placed yet in this model: " + string.Join(", ", neverPlaced.ToArray()) + ".";
 
 // ONE PASS, LEFT EARLY ON A REFUSAL. A refusal BEFORE anything is drawn - a
 // duct, a branch, a value not given, a spacing too tight - is said in
@@ -593,6 +641,7 @@ do
 
     var elbows = 0;
     var inLine = 0;
+    if (n > 1 && problems.Count == 0) switchPartsOn(Enumerable.Range(0, n).Select(i => made[1, i].GetTypeId()));
     for (var k = 1; k <= count && problems.Count == 0; k++)
     {
         var pieceIds = new List<string>();
@@ -639,7 +688,7 @@ do
     if (problems.Count > 0)
         throw new InvalidOperationException(string.Format(
             "{0} problem(s) making the copies, so NOTHING was kept - one request is one change, whole or not "
-            + "at all (Article 8): {1}", problems.Count, string.Join(" | ", problems)));
+            + "at all (Article 8): {1}.{2}", problems.Count, string.Join(" | ", problems).TrimEnd('.'), partsSaid()));
 
     perCopy = string.Join(" || ", copyLines);
     summary = string.Format(
@@ -652,6 +701,7 @@ do
         Math.Round(startPoint.X * mmPerFoot).ToString(invariant), Math.Round(startPoint.Y * mmPerFoot).ToString(invariant),
         Math.Round(startPoint.Z * mmPerFoot).ToString(invariant))
         + (notRemade.Count > 0 ? " " + notRemade.Count.ToString(invariant) + " fitting(s) handed in join no two pieces of "
-            + "the run - a cap or an end fitting - and were not copied." : "");
+            + "the run - a cap or an end fitting - and were not copied." : "")
+        + partsSaid();
 }
 while (false);

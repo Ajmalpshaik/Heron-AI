@@ -30,6 +30,12 @@ negative:
       replacing one project's standards with another's is worse than doing
       nothing
 
+  # VERSION 4 (2026-12-28, row 5b-2993). NOT RUN (Group VY).
+  - given: a source style named "Thin Lines", and nameContains "<thin lines>"
+    expect: >
+      it is matched, and in `clashed` as "already here as '<Thin Lines>'"; no
+      second Thin Lines is made
+
   - given: the source project NOT open
     expect: >
       `refused` naming what IS open, and nothing attempted

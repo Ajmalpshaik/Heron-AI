@@ -18,6 +18,12 @@ positive:
       a structural plan for that level in the Project Browser, under
       Structural Plans, made from that type; refused (null)
 
+  # VERSION 5 (2026-12-28, row 5b-2708). NOT RUN (Group VY).
+  - given: version 5 - a level, planKind "floor" and no name
+    expect: >
+      `findings` names the plan as the Project Browser does, with its id, level,
+      scale and type. Version 4 gave the id alone
+
 negative:
   # VERSION 4 (2026-12-28, row 5b-2644). NOT RUN (Group UY).
   - given: version 4 - a floor plan named as another floor plan already is

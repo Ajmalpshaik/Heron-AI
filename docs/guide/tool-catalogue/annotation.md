@@ -113,7 +113,7 @@ Other ways to ask: *"put a spot coordinate on this point"* · *"show the north/e
 
 ### Arrange tags
 
-**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 4's and is kept as the record. Version 5 reads each tag back against its place and says why one is not there, so its C# moved. It is DRAFT until two tags on each other, and one of them pinned, are arranged in Revit - FRAGMENT-ISSUES row 5b-2459, issue #2391 (D-30).
+**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 4's and is kept as the record. Version 5 reads each tag back against its place and says why one is not there, so its C# moved. It is DRAFT until two tags on each other, and one of them pinned, are arranged in Revit - FRAGMENT-ISSUES row 5b-2459, issue #2391 (D-30). Version 6 tells tags on each other from tags too near (row 5b-3095, Group VY).
 
 **What it does:** the tags are sitting on top of each other, spread them out.
 
@@ -296,7 +296,7 @@ Other ways to ask: *"dimension these ducts"* · *"dimension the spacing"*
 
 ### Create linear dimension
 
-**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 5's and is kept as the record. Version 6 refuses a dimension between what the view does not show, so its C# moved. It is DRAFT until two walls inside and two walls outside a plan's crop are run in Revit - FRAGMENT-ISSUES row 5b-2700, NEEDS-CHECKING Group VB (D-30).
+**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 5's and is kept as the record. Version 6 refuses a dimension between what the view does not show, so its C# moved. It is DRAFT until two walls inside and two walls outside a plan's crop are run in Revit - FRAGMENT-ISSUES row 5b-2700, NEEDS-CHECKING Group VB (D-30). Version 7 says why an element has no face (rows 5b-3096 and 5b-3097, Group VY).
 
 **What it does:** dimension between these grids, levels, planes, lines or wall faces, on this view - for builders work too.
 

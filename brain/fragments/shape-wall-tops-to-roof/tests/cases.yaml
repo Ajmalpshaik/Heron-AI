@@ -71,6 +71,22 @@ negative:
       the card is not offered on that release at all - the lookup's release
       wall leaves it out, as it does ATTACH_WALLS on 2024
 
+  # VERSION 2 (2026-12-28, row 5b-3090). The words Revit gives were read on Revit 2024
+  # that day, "Can't keep elements joined."; what follows from them is NOT RUN (Group VY).
+  - given: one wall alone, joined to another at each end, that Revit will not take so
+    expect: >
+      THROWS and nothing is touched: Revit's words, the wall at its start and the one at
+      its end, and DISALLOW_JOIN with whichEnd=both. After that call this one shapes it
+  - given: a gable wall whose ridge stands midway between two stations, 5000 long
+    expect: '`report` gives one point at the ridge, at the roof''s own height there'
+  - given: >
+      the outside walls of a house with a main roof and a wing roof, in one call,
+      one of them a wing wall whose end runs under the main roof
+    expect: >
+      every wall Revit takes is in shapedIds; a wall it will not take is in
+      refused with Revit's own words and has no profile sketch afterwards. No
+      warning box, and the call is kept. Written down: the words Revit gave
+
 second_route:
   - >
     By hand on the same wall: Edit Profile, read the corner heights off the

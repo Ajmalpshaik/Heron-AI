@@ -289,7 +289,7 @@ Other ways to ask: *"what is the wall build up"* · *"what layers are in this wa
 
 ### Report curtain elements
 
-**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 3's and is kept as the record. Version 4 adds each grid line's id, pin and place under the count, so its C# moved. It is DRAFT until a straight curtain wall with a pinned line, a curved one and a curtain system are read in Revit - FRAGMENT-ISSUES row 5b-2723 (D-30).
+**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 3's and is kept as the record. Version 4 adds each grid line's id, pin and place under the count, and version 5 tells a joined cell from a panel (row 5b-3091), so its C# moved. It is DRAFT until a straight curtain wall with a pinned line, a curved one and a curtain system are read in Revit - FRAGMENT-ISSUES row 5b-2723 (D-30).
 
 **What it does:** the panels, mullions and grid lines a curtain wall or a curtain system is actually made of.
 

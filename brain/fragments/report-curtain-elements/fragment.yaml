@@ -34,7 +34,10 @@ capability: REPORT_CURTAIN_ELEMENTS
 # given: its id, whether it is pinned, and on a straight curtain wall how far in
 # mm it is from the wall's start or base, as MOVE_CURTAIN_GRID_LINE counts it.
 # That tool refuses a pinned line, and no tool gave the line's id. NOT RUN.
-version: 4
+#
+# VERSION 5 (2026-12-28, row 5b-3091) - A cell joined to its neighbour is no panel:
+# it is in `joinedCells`, by id in findings, and no longer in `panelCount`. NOT RUN.
+version: 5
 source: OFFICIAL
 risk: READ
 
@@ -119,6 +122,11 @@ contract:
       # nothing at all on the drawing.
       role: result
       type: int
+    - name: joinedCells
+      # VERSION 5. Leftovers of cells joined to a neighbour, so not panels and not
+      # in panelCount - each by id in findings.
+      role: accounting
+      type: int
     - name: notCurtain
       # Handed in but not curtain walls, so there was nothing here to act on.
       # A count of what it was GIVEN and could not use, never a thing it found
@@ -146,7 +154,8 @@ contract:
 
 proof-held: >
   the proof below is version 3's and is kept as the record. Version 4 adds each
-  grid line's id, pin and place under the count, so its C# moved. It is DRAFT
+  grid line's id, pin and place under the count, and version 5 tells a joined cell
+  from a panel (row 5b-3091), so its C# moved. It is DRAFT
   until a straight curtain wall with a pinned line, a curved one and a curtain
   system are read in Revit - FRAGMENT-ISSUES row 5b-2723 (D-30).
 
@@ -216,7 +225,8 @@ compatibility-note: >
   with `new ElementId(BuiltInCategory.OST_Doors)` and `OST_CurtainWallPanels`.
   Read with `tools/api-surface --members` on all eight releases on 2026-10-29:
   each is present with one signature 2020 to 2027. No units call is made:
-  internal units are feet on every release.
+  internal units are feet on every release. Version 5 reads
+  `CurtainGridLine.SkippedSegmentCurves`, in RevitAPI.xml of 2020, 2024 and 2027.
 
 # ROUTING - the same rows are in the fragments named here.
 #

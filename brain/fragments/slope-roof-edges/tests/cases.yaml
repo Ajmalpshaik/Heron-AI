@@ -113,6 +113,12 @@ positive:
       (tests/test_roof_edges_say_where.py runs it on a stand-in)
 
 negative:
+  # VERSION 4 (2026-12-28, row 5b-3093). NOT RUN (Group VY).
+  - given: a roof of 6000 x 6000, roofShape gable, no edgeNumbers
+    expect: >
+      refused, and the refusal gives roofShape=edges with edgeNumbers="1, 3" or
+      "2, 4" and says where each edge lies; that call then slopes the two named.
+      Version 3 sent the modeller to Edit Footprint
   - given: >
       the same arrangement and the SAME request - roofShape gable, pitchDegrees
       30 - on an L-shaped roof CREATE_ROOF makes with boundary "0,0,0;

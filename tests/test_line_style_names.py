@@ -22,9 +22,11 @@ REMAP_LINE_STYLES refused "Thin Lines", and printed "<Lines>" four times doing i
 HOW, AND WHAT IT CANNOT SAY
 ---------------------------
 REMAP_LINE_STYLES and CREATE_LINE_STYLE are compiled whole against a small stand-in
-and run. The three family cards are long, so the lines of each that look the name up
-are lifted out of its own file and run. What Revit itself does is NEEDS-CHECKING Group
-VU. Exits 3 when .NET is absent or cannot build here, which is NOT a pass.
+and run, and TRANSFER_LINE_STYLES_BETWEEN_DOCUMENTS with them. The three family cards,
+SET_OBJECT_STYLE, SET_GRAPHIC_DISPLAY_OPTIONS and APPLY_VISUAL_PRESET are long, so the
+lines of each that look the name up are lifted out of its own file and run. What Revit
+itself does is NEEDS-CHECKING Groups VU and VY. Exits 3 when .NET is absent or cannot
+build here, which is NOT a pass.
 """
 
 import importlib.util
@@ -52,6 +54,10 @@ using System.Linq;
 
 public enum BuiltInCategory { OST_Lines, OST_SketchLines, OST_CLines }
 public enum GraphicsStyleType { Projection, Cut }
+public enum CategoryType { Model, Annotation, Internal }
+public class CopyPasteOptions { } public class Transform { public static Transform Identity = new Transform(); }
+public static class ElementTransformUtils { public static ICollection<ElementId> CopyElements(Document from, ICollection<ElementId> ids, Document to, Transform t, CopyPasteOptions o) { return new List<ElementId>(); } }
+public class Application { public List<Document> Documents = new List<Document>(); }
 public class ElementId
 {
     public static readonly ElementId InvalidElementId = new ElementId(-1);
@@ -86,7 +92,7 @@ public class LinePatternElement : Element
 public class CategoryNameMap : IEnumerable { public List<Category> All = new List<Category>(); public IEnumerator GetEnumerator() { return All.GetEnumerator(); } }
 public class Category
 {
-    public string Name; public ElementId Id; public Category Parent; public bool CanAddSubcategory = true;
+    public string Name; public ElementId Id; public Category Parent; public bool CanAddSubcategory = true; public CategoryType CategoryType;
     public CategoryNameMap SubCategories = new CategoryNameMap();
     public GraphicsStyle Style; public Color LineColor = new Color(0, 0, 0); int? weight = 1; ElementId pattern = LinePatternElement.GetSolidPatternId();
     public GraphicsStyle GetGraphicsStyle(GraphicsStyleType t) { return Style; }
@@ -99,7 +105,7 @@ public class Category
 public class Categories : IEnumerable
 {
     public Document Doc;
-    public IEnumerator GetEnumerator() { return new List<Category> { Doc.Lines }.GetEnumerator(); }
+    public IEnumerator GetEnumerator() { return new List<Category> { Doc.Lines, Doc.Ducts }.GetEnumerator(); }
     public Category get_Item(BuiltInCategory b) { return b == BuiltInCategory.OST_Lines ? Doc.Lines : null; }
     public Category NewSubcategory(Category parent, string name) { return Doc.Style(name, true); }
 }
@@ -110,7 +116,8 @@ public class Document
     long next = 100;
     public List<Element> All = new List<Element>();
     public Category Lines = new Category { Name = "Lines", Id = new ElementId(1) };
-    public Settings Settings; public string Title = "Sample"; public bool IsFamilyDocument = false; public Family OwnerFamily = null;
+    public Category Ducts = new Category { Name = "Ducts", Id = new ElementId(2) };
+    public bool IsLinked = false; public Settings Settings; public string Title = "Sample"; public bool IsFamilyDocument = false; public Family OwnerFamily = null;
     public Document() { Settings = new Settings { Categories = new Categories { Doc = this } }; }
     public void Regenerate() { }
     public Element GetElement(ElementId id) { return All.FirstOrDefault(e => e.Id == id); }
@@ -156,6 +163,42 @@ public static class Program
             + ",\"names\":" + L(doc.Lines.SubCategories.All.Select(c => c.Name)) + "}";
     }
 
+    static string Transfer(Document doc, string nameContains)
+    {
+        // The other project has a Thin Lines of its own, and one more style.
+        var app = new Application(); var sourceDocumentTitle = "Other";
+        var other = new Document { Title = "Other" }; other.Style("Thin Lines", true); other.Style("Office Heavy", true);
+        app.Documents.Add(doc); app.Documents.Add(other);
+//%transfer%
+        return "{\"refused\":" + Q(refused) + ",\"created\":" + L(created) + ",\"clashed\":" + L(clashed) + ",\"names\":" + L(doc.Lines.SubCategories.All.Select(c => c.Name)) + "}";
+    }
+    static string Row(Document doc, string category)
+    {
+        foreach (var sub in new[] { "<Hidden>", "Insulation", "<Centre>", "Centre" }) doc.Ducts.SubCategories.All.Add(new Category { Name = sub, Id = new ElementId(50) });
+        string refused = null;
+//%row%
+        return "{\"refused\":" + Q(refused) + ",\"row\":" + Q(refused == null ? label : null) + "}";
+    }
+    static string Silhouettes(Document doc, string silhouettes)
+    {
+        string refused = null; bool? wantSilhouettes = null; ElementId wantSilhouetteStyle = null; string silhouetteStyleName = null;
+//%squash%
+        {
+//%silhouettes%
+        }
+        return "{\"refused\":" + Q(refused) + ",\"style\":" + Q(wantSilhouettes == true && wantSilhouetteStyle != null ? silhouetteStyleName : null) + "}";
+    }
+    static string Wide(Document doc, bool preset)
+    {
+        var lineStyles = doc.Lines; GraphicsStyle wideLines = null;
+//%squash%
+        if (preset)
+//%wide preset%
+        if (!preset)
+//%wide options%
+        return "{\"style\":" + Q(wideLines == null ? null : wideLines.GraphicsStyleCategory.Name) + "}";
+    }
+
     static string Found(Category wanted, List<string> problems) { return "{\"wanted\":" + Q(wanted == null ? null : wanted.Name) + ",\"problems\":" + L(problems) + "}"; }
     static string Symbolic(Category parent, string wantedName) { Category wanted = null; var problems = new List<string>();
 //%symbolic%
@@ -189,6 +232,8 @@ public static class Program
             var p = asked.Split('|');
             var doc = Model(p[3].Length == 0 ? new string[0] : p[3].Split(','));
             Console.WriteLine(p[0] == "remap" ? Remap(doc, p[1], p[2]) : p[0] == "create" ? Create(doc, p[1], p[2] == "update")
+                : p[0] == "transfer" ? Transfer(doc, p[1]) : p[0] == "row" ? Row(doc, p[1]) : p[0] == "silhouettes" ? Silhouettes(doc, p[1])
+                : p[0] == "wide" ? Wide(doc, p[1] == "preset")
                 : p[0] == "symbolic" ? Symbolic(doc.Lines, p[1]) : p[0] == "form" ? Form(doc.Lines, p[1])
                 : p[0] == "detail family" ? DetailInFamily(doc.Lines, p[1]) : DetailInProject(doc.Lines, p[1]));
         }
@@ -229,6 +274,16 @@ def program():
         "detail project": lifted(detail, ["var fits = lines == null", "if (lines != null)\n                foreach (Category sub"],
                                  '.Take(15))) + ".");'),
     }
+    options, preset, styles = code_of("set-graphic-display-options"), code_of("apply-visual-preset"), code_of("set-object-style")
+    wide = ["foreach (Category sub in lineStyles.SubCategories)"]
+    parts.update({
+        "transfer": code_of("transfer-line-styles-between-documents"),
+        "squash": lifted(options, ["Func<string, string> squash = text =>"], "Func<string, bool> isKeep").rsplit("Func<string, bool> isKeep", 1)[0],
+        "silhouettes": lifted(options, ["var key = squash(silhouettes);"], '.OrderBy(n => n)) + ". NOTHING WAS CHANGED.";'),
+        "wide options": lifted(options, wide, "sub.GetGraphicsStyle(GraphicsStyleType.Projection);"),
+        "wide preset": lifted(preset, wide, "sub.GetGraphicsStyle(GraphicsStyleType.Projection);"),
+        "row": lifted(styles, ["Func<string, string> plain = text =>"], '(row == parent ? parent.Name : parent.Name + " > " + row.Name);'),
+    })
     text = PROGRAM
     for name, code in parts.items():
         text = text.replace("//%" + name + "%", code)
@@ -237,6 +292,26 @@ def program():
 
 FAMILY_CARDS = ("symbolic", "form", "detail family", "detail project")
 SKETCH = "<Stair/Ramp Sketch: Riser>,<Stair/Ramp Sketch: Boundary>"
+WIDE = "Wide Lines,<Wide Lines>,wide lines"
+DISPLAY = [
+    ("transfer", "", "", ""),
+    ("transfer", "<THIN lines>", "", ""),
+    ("row", "Ducts > Hidden", "", ""),
+    ("row", "ducts > <hidden>", "", ""),
+    ("row", "Ducts > centre", "", ""),
+    ("row", "Ducts > <Centre>", "", ""),
+    ("row", "<Thin Lines>", "", ""),
+    ("row", "thin lines", "", ""),
+    ("row", "Ducts > Nothing", "", ""),
+    ("silhouettes", "Thin Lines", "", ""),
+    ("silhouettes", "Thin Lines", "", "Thin Lines"),
+    ("silhouettes", "thin lines", "", "Thin Lines"),
+    ("silhouettes", "medium-lines", "", ""),
+    ("silhouettes", "Thick Lines", "", ""),
+    ("wide", "preset", "", WIDE),
+    ("wide", "options", "", WIDE),
+    ("wide", "options", "", "wide lines"),
+]
 ASKED = [
     ("remap", "Thin Lines", "Office Fine", ""),
     ("remap", "<thin lines>", "OFFICE FINE", ""),
@@ -256,7 +331,7 @@ ASKED = [
     ("create", "thin lines", "update", "Thin Lines"),
     ("create", "Office Heavy", "", ""),
 ] + [(card, asked, "", more) for card in FAMILY_CARDS for asked, more in (
-    ("Thin Lines", ""), ("<THIN LINES>", ""), ("Thin Lines", "Thin Lines"), ("thin lines", "Thin Lines"), ("Office Heavy", ""))]
+    ("Thin Lines", ""), ("<THIN LINES>", ""), ("Thin Lines", "Thin Lines"), ("thin lines", "Thin Lines"), ("Office Heavy", ""))] + DISPLAY
 
 
 def run_all(tfm, work):
@@ -367,6 +442,24 @@ def main():
               "%s: a name that fits two is refused with both - %r" % (card, two["problems"]))
         check(new["wanted"] is None and bool(new["problems"]) == (card == "detail project"),
               "%s: a name nobody has is as before" % card)
+
+    print("4. The transfer, Object Styles, silhouettes and presets")
+    every, thin, hidden, bracketed, two, exact, style, bare, unknown, sil, own, both, loose, none, wide, wider, plain = [got[one] for one in DISPLAY]
+    check(every["created"] == ["Office Heavy"] and every["names"].count("Thin Lines") == 0
+          and every["clashed"] == ["Thin Lines (already here as '<Thin Lines>', left as it was)"],
+          "a style that is here with < > round it is not made again - %r" % every)
+    check(thin["created"] == [] and len(thin["clashed"]) == 1 and not thin["refused"], "and is found by either name - %r" % thin)
+    check(hidden["row"] == bracketed["row"] == "Ducts > <Hidden>", "a subcategory with or without its < > - %r" % [hidden, bracketed])
+    check(two["row"] == "Ducts > Centre" and exact["row"] == "Ducts > <Centre>", "the name as typed goes first - %r" % [two, exact])
+    check(all("is a line style" in (one["refused"] or "") and "CREATE_LINE_STYLE" in one["refused"] and '"<Thin Lines>"' in one["refused"]
+              for one in (style, bare)), "a line style typed on its own is told as one - %r" % [style, bare])
+    check('no subcategory named "Nothing"' in (unknown["refused"] or ""), "a name nobody has is as before - %r" % unknown)
+    check(sil["style"] == "<Thin Lines>" and own["style"] == "Thin Lines" and loose["style"] == "<Medium Lines>",
+          "silhouettes in the style of that name, the exact one first - %r" % [sil, own, loose])
+    check(both["style"] is None and '"<Thin Lines>", "Thin Lines"' in (both["refused"] or ""), "two that fit are both named - %r" % both)
+    check("is not on, off or a line style" in (none["refused"] or ""), "a name nobody has is as before - %r" % none)
+    check(wide["style"] == wider["style"] == "<Wide Lines>" and plain["style"] == "wide lines",
+          "a view with no silhouette style gets Revit's own Wide Lines first - %r" % [wide, wider, plain])
 
     if RUNNER.FAILURES:
         print("\n%d FAILED" % len(RUNNER.FAILURES))

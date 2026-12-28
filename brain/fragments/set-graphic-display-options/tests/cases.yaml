@@ -18,6 +18,14 @@ positive:
       changed 1 (the intensity) and a finding naming Cast Shadows as having no
       API member - never counted, never silent
 
+  # VERSION 4 (2026-12-28, row 5b-2993). NOT RUN (Group VY).
+  - given: silhouettes "thin lines"
+    expect: silhouettes on (<Thin Lines>) read back
+  - given: a line style "Thin Lines" made in the project; silhouettes "Thin Lines", then "thin lines"
+    expect: >
+      the first takes the project's own; the second is refused naming "<Thin Lines>"
+      and "Thin Lines". Version 3 refused both as "not on, off or a line style"
+
 negative:
   - given: a schedule named as the view, sunIntensity 80
     expect: >

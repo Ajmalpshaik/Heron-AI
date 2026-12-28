@@ -414,6 +414,9 @@ if (handed.Count == 0 && wantedTemplate.Length == 0)
         : "No view was handed in, so nothing was duplicated - and this project has NO LEGEND. Revit's API cannot "
           + "create the FIRST legend on any release: one has to be drawn by hand once (View, then Legends), and "
           + "every copy after that can come from here");
+    // VERSION 7 (row 5b-3094): asked to copy and handed nothing is a refusal.
+    refused = findings[findings.Count - 1] + ". Hand in views - FIND_VIEWS finds them by name or kind - or name "
+        + "a view template in templateName";
 }
 else if (wantedName.Length > 0 && newViewIds.Count == 0 && !nameTheTemplate && refused.Length == 0)
 {

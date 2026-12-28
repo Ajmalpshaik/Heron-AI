@@ -25,7 +25,10 @@ capability: DUPLICATE_VIEWS
 # handed in answered "1 not duplicated" and no more. What is not a view is named
 # with its category and id, a view Revit will not copy says why, and a call with
 # no view in it at all is refused. What is copied did not move.
-version: 6
+#
+# VERSION 7 (2026-12-28, row 5b-3094) - NOTHING HANDED IN IS REFUSED. With no view and
+# no template named the answer read NOTHING CHANGED, as if it had been done already.
+version: 7
 source: OFFICIAL
 risk: MODIFY
 
@@ -180,7 +183,8 @@ proof-held: >
   copy of one view template in the same job - DRAFT until the name is read in
   Revit after Keep, and a name already in use copies nothing - issue #2167.
   Version 6 says why each thing was not duplicated, and refuses a call that
-  holds no view (row 5b-2504) - owed NEEDS-CHECKING Group UR.
+  holds no view (row 5b-2504) - owed NEEDS-CHECKING Group UR. Version 7 refuses
+  a call with nothing handed in too (row 5b-3094) - Group VY.
 
 proof:
   date: '2026-11-02'

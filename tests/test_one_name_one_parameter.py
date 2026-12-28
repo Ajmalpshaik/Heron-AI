@@ -155,7 +155,10 @@ namespace HeronNames.Stand
     public enum BuiltInParameter { INVALID, RBS_DUCT_PRESSURE_DROP, VIEWER_SHEET_NUMBER, ALL_MODEL_MARK, ALL_MODEL_TYPE_MARK, ALL_MODEL_TYPE_NAME,
         SYMBOL_NAME_PARAM, ALL_MODEL_FAMILY_NAME, SYMBOL_FAMILY_NAME_PARAM, FAMILY_LEVEL_PARAM, SCHEDULE_LEVEL_PARAM, LEVEL_PARAM,
         INSTANCE_REFERENCE_LEVEL_PARAM, RBS_START_LEVEL_PARAM }
-    public class Definition { public string Name = ""; }
+    // Nothing here is measured, so no units are judged (COPY_PARAMETER_VALUE version 5).
+    public class ForgeTypeId { public string TypeId = ""; }
+    public static class UnitUtils { public static IList<ForgeTypeId> GetValidUnits(ForgeTypeId spec) { return new List<ForgeTypeId>(); } }
+    public class Definition { public string Name = ""; public ForgeTypeId GetDataType() { return new ForgeTypeId(); } }
     public class InternalDefinition : Definition { public BuiltInParameter BuiltInParameter; public bool VariesAcrossGroups; }
 
     // Tag says which of the element's parameters it is, whatever it holds by now.

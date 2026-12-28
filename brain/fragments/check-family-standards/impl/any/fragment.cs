@@ -661,6 +661,47 @@ if (doc.IsFamilyDocument)
             }
             catch (Exception) { notRead("Whether the two run connectors line up: their directions could not be read."); }
         }
+        // ---- VERSION 7 (row 5b-2632): an inline part with side ports - a trim, a drain.
+        // Of the pairs facing opposite ways the largest is the run, as
+        // PLACE_ACCESSORY_ON_RUN takes it; no such pair is said, not passed over.
+        else if (inlineAccessory && runConnectors.Count > 2)
+        {
+            Func<ConnectorElement, double> sizeOf = c =>
+            {
+                try { return c.Shape == ConnectorProfileType.Round ? c.Radius * 2 : Math.Max(c.Width, c.Height); }
+                catch (Exception) { return 0; }
+            };
+            try
+            {
+                var facing = new List<Tuple<ConnectorElement, ConnectorElement, double, double>>();
+                for (var i = 0; i < runConnectors.Count; i++)
+                    for (var j = i + 1; j < runConnectors.Count; j++)
+                    {
+                        var a = runConnectors[i];
+                        var b = runConnectors[j];
+                        if (a.Direction.DotProduct(b.Direction) < -0.9999)
+                            facing.Add(Tuple.Create(a, b, Math.Min(sizeOf(a), sizeOf(b)),
+                                (b.Origin - a.Origin).CrossProduct(a.Direction).GetLength()));
+                    }
+                var ports = runConnectors.Count + " " + domainWords(runConnectors[0]) + " connectors";
+                if (facing.Count == 0)
+                    notRead("Whether the run goes straight through: no two of the " + ports + " face opposite ways. Right for "
+                        + "an angle or a three-way part that ends its runs; wrong for one that must sit in a straight run.");
+                else
+                {
+                    var largest = facing.Max(p => p.Item3);
+                    var run = facing.Where(p => p.Item3 > largest - halfMillimetre).OrderBy(p => p.Item4).First();
+                    var two = "Of the " + ports + ", " + run.Item1.Id + " and " + run.Item2.Id
+                        + " are the largest two facing opposite ways, and they are ";
+                    if (run.Item4 > halfMillimetre)
+                        warn(two + mm(run.Item4) + " mm off one line - the run steps sideways through the family. Right for an "
+                            + "eccentric part; wrong for a straight-through valve.",
+                            "line the two port faces up on one reference plane.");
+                    else pass(two + "on one line; the others are read as side ports.");
+                }
+            }
+            catch (Exception) { notRead("Whether two of the run connectors line up: their directions could not be read."); }
+        }
 
         // ---- size: associated, instance, not a formula
         var checkedDrivers = new List<string>();

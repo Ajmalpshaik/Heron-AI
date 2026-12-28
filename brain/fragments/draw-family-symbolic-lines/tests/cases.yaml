@@ -14,6 +14,10 @@ positive:
     expect: the lines on Generic Models itself, shown at every level
 
 negative:
+  # VERSION 5 (2026-12-28, row 5b-2650). NOT RUN (Group VY).
+  - given: version 5 - shapes "0,0; 100,100; 100,0; 0,100"
+    expect: refused, nothing drawn - its sides cross. Version 4 said its corners lie on one line
+
   - given: workPlane "No Such Plane"
     expect: refused naming the planes and levels the family has, and nothing drawn
 

@@ -20,7 +20,9 @@ capability: DRAW_FAMILY_SYMBOLIC_LINES
 # The exact name wins; else capitals and Revit's own < > are left aside, so "Hidden
 # Lines" finds "<Hidden Lines>" and makes no second one; a name that fits two is
 # refused with both. NOT RUN in any Revit.
-version: 4
+# VERSION 5 (2026-12-28, row 5b-2650): a closed shape whose sides cross is told as
+# that, and not that its corners lie on one line. Refused as before. NOT RUN.
+version: 5
 source: OFFICIAL
 risk: MODIFY
 

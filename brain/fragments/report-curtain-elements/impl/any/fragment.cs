@@ -1,6 +1,6 @@
 // NOT STANDALONE. Assumes `doc`, `elements` and `toleranceMm` are in scope;
 // leaves `findings`, `curtainWallsFound`, `curtainSystemsFound`, `panelCount`,
-// `mullionCount`, `emptyCells`, `notCurtain`, `differentPanelSizes`,
+// `mullionCount`, `emptyCells`, `joinedCells`, `notCurtain`, `differentPanelSizes`,
 // `panelSizes` and `sizesNotRead` behind.
 //
 // READ ONLY. Opens no transaction and needs none.
@@ -102,6 +102,14 @@
 // there. Those two refuse a pinned line, and nothing gave its id. Which way a line
 // runs is read off its own curve. On a curved wall or a curtain system's face
 // there is no such distance, and the lines are given by id alone.
+//
+// VERSION 5 (2026-12-28, row 5b-3091) - TWO CELLS JOINED ARE ONE PANEL. When a
+// piece of a grid line is taken out, Revit keeps an element for the cell that was
+// joined to its neighbour and gives it no width and no height (Revit 2024: 16
+// told, 15 on the wall). It is now in `joinedCells`, by id, and not in
+// `panelCount`. INFERRED, for the reference names no such state: a curtain panel
+// with neither size, on a grid with at least as many pieces taken out as it has
+// such panels. Otherwise it is counted and named as not sized, as before.
 
 var findings = new List<string>();
 var curtainWallsFound = 0;
@@ -112,6 +120,7 @@ var systemGrids = 0;
 var panelCount = 0;
 var mullionCount = 0;
 var emptyCells = 0;
+var joinedCells = 0;
 var notCurtain = new List<string>();
 
 // VERSION 2 - what the sizes leave behind.
@@ -149,6 +158,19 @@ Func<Element, BuiltInParameter, double?> lengthOf = (cell, id) =>
     try { feet = value.AsDouble(); } catch (Exception) { return null; }
     if (double.IsNaN(feet) || double.IsInfinity(feet) || feet <= 0) return null;
     return feet * MillimetresPerFoot;
+};
+
+// VERSION 5 - how many pieces of this grid's lines are taken out, which is what
+// joins two cells into one.
+Func<CurtainGrid, int> segmentsTakenOut = grid =>
+{
+    var pieces = 0;
+    foreach (var id in grid.GetVGridLineIds().Concat(grid.GetUGridLineIds()))
+    {
+        try { pieces += ((CurtainGridLine)doc.GetElement(id)).SkippedSegmentCurves.Size; }
+        catch (Exception) { }
+    }
+    return pieces;
 };
 
 // What a cell is, when it is not a plain curtain panel - "" when it is one.
@@ -324,12 +346,29 @@ Action<string, string, ElementId, CurtainGrid, Curve> readGrid = (heading, owner
     var thisSized = new List<Tuple<double, double, string>>();
     var thisUnsized = 0;
     var panelsRead = true;
+    // VERSION 5 - the leftovers of joined cells on this grid.
+    var joined = new List<string>();
+    var takenOut = 0;
     try
     {
+        var cells = new List<Element>();
         foreach (var id in grid.GetPanelIds())
         {
             var cell = doc.GetElement(id);
-            if (cell == null) { thisEmpty++; continue; }
+            if (cell == null) thisEmpty++;
+            else cells.Add(cell);
+        }
+        var noSize = cells.Where(c => c is Panel
+            && !lengthOf(c, BuiltInParameter.CURTAIN_WALL_PANELS_WIDTH).HasValue
+            && !lengthOf(c, BuiltInParameter.CURTAIN_WALL_PANELS_HEIGHT).HasValue).ToList();
+        if (noSize.Count > 0) takenOut = segmentsTakenOut(grid);
+        // More of them than pieces taken out: some have no size for another
+        // reason, and which is not known. They stay counted, as before.
+        if (noSize.Count > takenOut) noSize.Clear();
+
+        foreach (var cell in cells)
+        {
+            if (noSize.Contains(cell)) { joined.Add(cell.Id.ToString()); continue; }
 
             var asWall = cell as Wall;
             if (asWall != null) wallPanels.Add(asWall.Name);
@@ -388,6 +427,12 @@ Action<string, string, ElementId, CurtainGrid, Curve> readGrid = (heading, owner
         findings.Add(string.Format("    {0} EMPTY cell(s) - a hole in the elevation where a panel "
             + "was deleted", thisEmpty));
     }
+
+    joinedCells += joined.Count;
+    if (joined.Count > 0)
+        findings.Add(string.Format("    {0} cell(s) joined to a neighbour, not counted as a panel - id {1}. "
+            + "Revit keeps an element there with no width and no height, and {2} piece(s) of this grid's "
+            + "lines are taken out", joined.Count, string.Join(", ", joined), takenOut));
 
     // Mullions, grouped by type - that is what gets ordered.
     try

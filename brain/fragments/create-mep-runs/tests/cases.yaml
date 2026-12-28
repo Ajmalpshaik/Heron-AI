@@ -121,6 +121,13 @@ positive:
       cable tray piece(s) have a width of 310 mm, which Revit keeps, but 'Cable
       Tray Settings > Size' has no 310 mm size - its nearest are 300 and 350 mm"
 
+  # VERSION 11 (row 5b-3099). NOT RUN.
+  - given: >
+      a round flex that ends on an open rectangular duct, joinEnds true, and a
+      rectangular-to-round transition family in the duct type's rule that was never placed
+    expect: >
+      joined through that transition, and `transitions` say it was never placed yet
+
 negative:
   # VERSION 8 (2026-12-28, row 5b-2449). FAILS on version 7, which drew the
   # conduit and counted it sized. NOT RUN.

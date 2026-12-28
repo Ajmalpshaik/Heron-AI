@@ -14,7 +14,9 @@ capability: CREATE_DRAFTING_VIEW
 # unique within its own type; version 1 refused a name a plan or a section had.
 # A name Revit refuses leaves no unnamed view behind. The proof below is version
 # 1's; the C# moved, so DRAFT until run.
-version: 2
+# VERSION 3 (2026-12-28, FRAGMENT-ISSUES row 5b-2708): the new view is told by its name,
+# id, scale and type in `findings`; the reply had its id alone. NOT RUN.
+version: 3
 source: OFFICIAL
 risk: MODIFY
 
@@ -47,6 +49,9 @@ contract:
       # "did this come back empty" (D-52).
       role: accounting
       type: string
+    - name: findings
+      # VERSION 3. The new view by its name, id, scale and type.
+      type: IList<string>
 
 proof-held: >
   the proof below is version 1's and is kept as the record. Version 2 compares the

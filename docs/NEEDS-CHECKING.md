@@ -2255,6 +2255,10 @@ Step 6 is finished, and not before. At that point:
 
 **Its own file:** [`needs-checking/group-vx.md`](needs-checking/group-vx.md)
 
+## Group VY - one wall that will not take its new top, a cell joined to its neighbour, a duct with no face, and names that are said, repaired on 2026-12-28 - PARTLY RUN ON REVIT 2024 (2026-12-28)
+
+**Its own file:** [`needs-checking/group-vy.md`](needs-checking/group-vy.md)
+
 ## Group WA - bars in the slab, arms that fall to the drain, dimensions on the side asked, and answers that name what they found, repaired on 2026-12-28 - PARTLY RUN ON REVIT 2024 (2026-12-28)
 
 **Its own file:** [`needs-checking/group-wa.md`](needs-checking/group-wa.md)

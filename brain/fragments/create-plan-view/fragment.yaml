@@ -19,7 +19,11 @@ capability: CREATE_PLAN_VIEW
 # Revit will not take puts the plan back. Read off the code, after CREATE_CALLOUT
 # was seen throwing "Name must be unique." on Revit 2024. Run there
 # the same day (Group UY).
-version: 4
+#
+# VERSION 5 (2026-12-28, FRAGMENT-ISSUES row 5b-2708): the new plan is told by its name,
+# id, level, scale and type in `findings`; the reply had its id alone. What is made is
+# unchanged. NOT RUN.
+version: 5
 source: OFFICIAL
 risk: MODIFY
 
@@ -80,6 +84,9 @@ contract:
       # "did this come back empty" (D-52).
       role: accounting
       type: string
+    - name: findings
+      # VERSION 5. The new plan by its name, id, level, scale and type.
+      type: IList<string>
 
 # VERSION 2 PROVEN 2026-12-08: NEEDS-CHECKING Group RV's RV3 (a structural
 # plan made) and RV4(b) (an unknown kind refused) ran 2026-12-04 night and

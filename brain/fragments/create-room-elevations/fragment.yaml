@@ -9,12 +9,16 @@ semantic-identity: "make interior elevations looking out from inside a room"
 kind: action
 domain: revit.views
 capability: CREATE_ROOM_ELEVATIONS
+# VERSION 5 (2026-12-28, FRAGMENT-ISSUES row 5b-2708): `note` names each view made,
+# with its id, and the scale; it said how many alone. What is made is unchanged.
+# NOT RUN.
+#
 # VERSION 4 (2026-12-26, FRAGMENT-ISSUES row 5b-2341, issue #2121): an elevation
 # marker with no view on it is no longer left behind. slotCount below 1 is
 # refused before anything is placed, and when Revit refuses every slot the
 # marker is taken back. The proof below is version 3's; the C# moved, so DRAFT
 # until run.
-version: 4
+version: 5
 source: OFFICIAL
 risk: MODIFY
 

@@ -44,6 +44,14 @@ positive:
       resize with its pipe. PASS on
       Work Plane-Based No and Part Type Valve Breaks Into
 
+  # VERSION 7 (2026-12-28, row 5b-2632). NOT RUN (Group VY).
+  - given: >
+      a Pipe Accessories family with a DN100 inlet and outlet on one line and a DN20
+      drain port at 90 degrees; then with the outlet moved 5 mm sideways
+    expect: >
+      PASS naming the two on one line and the other as a side port; then WARN, 5 mm
+      off one line. Version 6 printed no line about it at all
+
   - given: a connector whose System Classification is Domestic Cold Water on an inline accessory
     expect: a WARN, not a FAIL - some offices fix the system on purpose
 

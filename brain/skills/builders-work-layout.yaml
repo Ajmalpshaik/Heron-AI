@@ -214,6 +214,9 @@ purpose: |
        "grid 4 | face ID left | face ID right | face ID2 left | face ID2
        right" - with lineFrom and lineTo OUTSIDE the building, never across
        it.
+     * An opening whose family only cuts (made of a void) has no face: name
+       its own references instead - "grid 4 | family ID Left | family ID
+       Right". A wrong name is refused with the ones the family has.
      * An opening in a LINKED model: the link first, as LIST_LINKED_MODELS
        names it - "grid C | link MODEL face ID bottom | link MODEL face ID
        top" - or the placed link's id when the model is linked twice. ID is

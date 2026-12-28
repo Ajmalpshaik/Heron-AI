@@ -9,6 +9,10 @@ positive:
       the drafting view "Level 1" made - or, if Revit refuses the name, Revit's
       own words and NO new view in the browser. Version 1 refused it itself
 
+  # VERSION 3 (2026-12-28, row 5b-2708). NOT RUN (Group VY).
+  - given: version 3 - no name, scale 10
+    expect: '`findings` names the view as the Project Browser does, its id, 1:10 and its type'
+
 negative:
   - given: no scale given
     expect: >

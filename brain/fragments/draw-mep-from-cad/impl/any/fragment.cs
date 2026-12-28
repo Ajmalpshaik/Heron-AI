@@ -6,6 +6,9 @@
 // `runsWithoutSize`, `sizeConflicts`, `skipped`, `skippedWhy`, `layersRead`,
 // `runsFound`, `refused` and `findings` behind.
 //
+// VERSION 3 (2026-12-28, row 5b-3099) - a fitting family just loaded and never placed is
+// switched on before the first joint is fitted. NOT RUN in Revit.
+//
 // CAD LINES TO REAL DUCTS AND PIPES - docs/48 section 5 item 6, the owner's
 // design of 2026-11-09. The host looks at the drawing (revit_view_image) and
 // reads the size tags off the picture, because the Revit API cannot read DWG
@@ -113,6 +116,50 @@ var layersRead = new List<string>();
 var runsFound = "";
 var refused = "";
 var findings = new List<string>();
+
+// A PART NEVER PLACED YET IS SWITCHED ON FIRST (row 5b-3099). The types of a family just
+// loaded are not active in Revit, and a fitting made of one is refused with "failed to
+// insert union" and no more. So every part the run types name - each group of the Routing
+// Preferences, and the fittings in the type itself - is made active before Revit is asked
+// for the first fitting. This block is the same, word for word, in each card that asks.
+var neverPlaced = new List<string>();
+Action<IEnumerable<ElementId>> switchPartsOn = kindIds =>
+{
+    var ruleParts = new List<FamilySymbol>();
+    foreach (var kindId in kindIds.Distinct().ToList())
+    {
+        var ruleType = doc.GetElement(kindId) as MEPCurveType;
+        if (ruleType == null) continue;
+        foreach (RoutingPreferenceRuleGroupType ruleGroup in Enum.GetValues(typeof(RoutingPreferenceRuleGroupType)))
+        {
+            // A cable tray or a conduit has no manager, and "Undefined" is no group.
+            try
+            {
+                var ruleManager = ruleType.RoutingPreferenceManager;
+                for (var ruleAt = 0; ruleManager != null && ruleAt < ruleManager.GetNumberOfRules(ruleGroup); ruleAt++)
+                    ruleParts.Add(doc.GetElement(ruleManager.GetRule(ruleGroup, ruleAt).MEPPartId) as FamilySymbol);
+            }
+            catch (Exception) { }
+        }
+        foreach (var ownPart in new Func<FamilySymbol>[] { () => ruleType.Elbow, () => ruleType.Tee, () => ruleType.Cross,
+            () => ruleType.Tap, () => ruleType.Union, () => ruleType.Transition, () => ruleType.MultiShapeTransition })
+        {
+            try { ruleParts.Add(ownPart()); } catch (Exception) { }
+        }
+    }
+    var madeActive = false;
+    foreach (var rulePart in ruleParts)
+    {
+        if (rulePart == null || rulePart.IsActive) continue;
+        var partSaid = "'" + rulePart.FamilyName + ": " + rulePart.Name + "'";
+        try { rulePart.Activate(); madeActive = true; partSaid += " (switched on first)"; }
+        catch (Exception failure) { partSaid += " (Revit would not switch it on - " + failure.Message.TrimEnd('.', ' ') + ")"; }
+        if (!neverPlaced.Contains(partSaid)) neverPlaced.Add(partSaid);
+    }
+    if (madeActive) doc.Regenerate();
+};
+Func<string> partsSaid = () => neverPlaced.Count == 0 ? ""
+    : " Never placed yet in this model: " + string.Join(", ", neverPlaced.ToArray()) + ".";
 
 Func<string, bool> isNone = t => t == null || t.Trim().Length == 0
     || t.Trim().Equals("none", StringComparison.OrdinalIgnoreCase);
@@ -1544,6 +1591,7 @@ if (refused.Length == 0 && !previewOnly)
 
     // THE FITTINGS, one joint at a time, each in its own SubTransaction.
     int elbows = 0, tees = 0, crosses = 0, transitions = 0, unions = 0, taps = 0;
+    if (runsAt.Any(p => p.Value.Count > 1 || nodeTapMain.ContainsKey(p.Key))) switchPartsOn(new[] { runType.Id });
     foreach (var pair in runsAt.OrderBy(p => p.Key))
     {
         var node = pair.Key;
@@ -1714,7 +1762,7 @@ if (refused.Length == 0 && !previewOnly)
 
     if (failedJoins.Count > 0 && allOrNothing)
         throw new InvalidOperationException(failedJoins.Count + " joint(s) could not be fitted and allOrNothing is "
-            + "set, so NOTHING was kept: " + string.Join(" | ", failedJoins.Take(30).ToArray()));
+            + "set, so NOTHING was kept: " + string.Join(" | ", failedJoins.Take(30).ToArray()) + partsSaid());
 
     findings.Add(created.Count + " " + kind + "(s) drawn at " + num(middleElevationMm) + " mm above " + level.Name
         + " as " + runType.Name + " on " + systemType.Name + "; " + fittings.Count + " fitting(s) placed by the routing "
@@ -1723,6 +1771,6 @@ if (refused.Length == 0 && !previewOnly)
         + (failedJoins.Count > 0 ? "; " + failedJoins.Count + " joint(s) NOT fitted - the runs are NOT connected there, "
             + "listed in failedJoins" : "")
         + (runsWithoutSize.Count > 0 ? "; " + runsWithoutSize.Count + " run(s) took the default size, listed" : "")
-        + ". The CAD file is untouched. A failure Revit raises only when the call is kept still rolls the WHOLE call "
+        + "." + partsSaid() + " The CAD file is untouched. A failure Revit raises only when the call is kept still rolls the WHOLE call "
         + "back, one undo, nothing kept");
 }

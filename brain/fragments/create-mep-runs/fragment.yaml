@@ -71,7 +71,11 @@ capability: CREATE_MEP_RUNS
 # before anything is drawn - a flex past `maxLengthMm`, a size not listed - was thrown
 # and read ROLLED BACK. It is in `refusal` now and reads REFUSED. A run past
 # `maxLengthMm` was seen right on Revit 2024 the same day.
-version: 10
+#
+# VERSION 11 (2026-12-28, FRAGMENT-ISSUES row 5b-3099): the transition a flex end needs may
+# be of a family loaded and never placed yet. It is switched on before Revit is asked, in
+# the same step, so one that is not kept leaves it as it was. NOT RUN in Revit.
+version: 11
 source: OFFICIAL
 risk: MODIFY
 
@@ -302,7 +306,8 @@ proof-held: >
   conduit's and a pipe's size up before it is drawn, so its C# moved. It is DRAFT
   until a listed conduit, a conduit at 40 mm, a pipe size its segment lacks and a
   tray at 310 mm are run in Revit - FRAGMENT-ISSUES row 5b-2449, issue #2393
-  (D-30) - and until version 9's flex drawn twice is, row 5b-2816.
+  (D-30) - and until version 9's flex drawn twice is, row 5b-2816, and version 11's
+  transition of a family never placed, row 5b-3099, Group VY.
 
 proof:
   date: '2026-12-21'

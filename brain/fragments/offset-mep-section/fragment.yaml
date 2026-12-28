@@ -9,6 +9,8 @@ semantic-identity: "lift or drop a stretch of this duct or pipe to go over or un
 kind: action
 domain: revit.mep
 capability: OFFSET_MEP_SECTION
+# VERSION 5 (2026-12-28, row 5b-3099) - an elbow family loaded and never placed yet is
+# switched on before Revit is asked for the elbows. NOT RUN in Revit.
 # VERSION 4 (2026-12-28, row 5b-3054) - a run in a model group is refused with the
 # group's name and id. Version 3 refused it and named no group. NOT RUN in Revit.
 # VERSION 3 (2026-12-28, row 5b-2990) - THE WHOLE OFFSET. The four elbows, the
@@ -17,7 +19,7 @@ capability: OFFSET_MEP_SECTION
 # VERSION 2 (2026-12-28, row 5b-2459) - THE FIVE PIECES ARE READ BACK, OR NOTHING
 # STAYS. Version 1 reported the stretch moved from the call alone, and left the
 # first break in the run where Revit would not make the second.
-version: 4
+version: 5
 source: OFFICIAL
 risk: MODIFY
 
@@ -130,7 +132,8 @@ proof-held: >
   the proof below is version 1's and is kept as the record. Version 2 reads the
   five pieces back, and version 3 makes the elbows, the insulation, cable tray
   and conduit, so its C# moved. It is DRAFT until those are run in Revit, with an
-  offset too short refused - FRAGMENT-ISSUES row 5b-2990 (D-30).
+  offset too short refused - FRAGMENT-ISSUES row 5b-2990 (D-30). Version 5 switches
+  on an elbow family that was never placed: row 5b-3099, Group VY.
 
 proof:
   date: '2026-10-18'

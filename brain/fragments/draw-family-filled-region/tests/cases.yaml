@@ -38,6 +38,10 @@ positive:
     expect: drawn as before
 
 negative:
+  # VERSION 6 (2026-12-28, row 5b-2650). NOT RUN (Group VY).
+  - given: version 6 - shapes "0,0; 100,100; 100,0; 0,100"
+    expect: refused, nothing drawn - its sides cross. Version 5 said its corners lie on one line
+
   - given: shapes "path 0,0; 600,0" in the Detail Item family
     expect: refused as an open path - a region is closed loops only - and nothing drawn
 

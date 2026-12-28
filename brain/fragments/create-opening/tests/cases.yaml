@@ -49,6 +49,11 @@ positive:
     expect: the same 1200 x 800 opening at sill 900 as the first case, by the wall's own call
 
 negative:
+  # VERSION 9 (2026-12-28, row 5b-2650). NOT RUN (Group VY).
+  - given: version 9 - a boundary like a bow tie, "0,0; 1000,1000; 1000,0; 0,1000"
+    expect: >
+      refused, nothing cut: its sides cross. Version 8 said its corners lie on one line
+
   - given: no host
     expect: refused by name, nothing cut
 

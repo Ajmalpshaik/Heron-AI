@@ -52,6 +52,41 @@
 // RemoveProfileSketch, SketchId and SketchEditScope; none in 2020.2.90 or
 // 2021.1.100). From 2025 ATTACH_WALLS attaches the wall instead, and the
 // answer names it.
+//
+// VERSION 2 (2026-12-28, row 5b-3090) - ONE WALL REVIT WILL NOT TAKE DOES NOT
+// COST THE OTHERS. On Revit 2024 eight walls went in, Revit put up a warning box
+// at one of them, Heron declined it as it declines every box, and all eight were
+// lost. Two things are different now:
+//
+//   WHAT REVIT SAYS WHEN THE EDIT MODE CLOSES IS HEARD HERE. A transaction can be
+//   told to clear its errors when it is rolled back; SketchEditScope.Commit takes
+//   a preprocessor and no such option, and the reference says a rollback asked
+//   for without it "may be delivered to the user even though the transaction will
+//   be rolled back" - the box. So while the edit mode is open this listens to the
+//   application's own FailuresProcessing event, which comes after the
+//   preprocessor, and sets that option there. Warnings are dismissed as they are
+//   everywhere else, and an error rolls that one wall back. Revit's words go into
+//   that wall's line. The event's own type is in a namespace a fragment is not
+//   given, so it is reached by name.
+//
+//   WHAT REVIT SAID (Revit 2024, 2026-12-28): "Can't keep elements joined.", of one
+//   wall joined to other walls at both its ends; the geometry of none was joined.
+//   With DISALLOW_JOIN on both ends it took its new top; allowing the join again
+//   was rolled back for the same reason. So those words are answered with the
+//   walls at each end, that call, and that the corner stays open.
+//
+//   NOT ONE WALL SHAPED, AND A SKETCH MADE AND REMOVED ON THE WAY, is THROWN, so
+//   Heron takes the whole call back: Revit counts those as changes, and the answer
+//   read KEPT. A wall refused before anything was written is in `refused` as before.
+//
+//   A RIDGE MIDWAY BETWEEN TWO STATIONS IS DRAWN AS ONE. Both stations beside it
+//   were kept, with a flat piece between them 14 mm under the ridge.
+//
+//   EVERY EDGE OF THE OUTLINE IS DRAWN. Version 1 left out an edge of 1 mm or
+//   less, which leaves the outline open. No roof was found that gives one: worked
+//   out for 180,000 made-up roofs with steps, ridges and two roofs over one end,
+//   every outline was closed and had no two corners within 1 mm. So the outline is
+//   not known to be what Revit refused, and Revit refuses such an edge by itself.
 
 const double MillimetresPerFoot = 304.8;
 
@@ -61,6 +96,8 @@ var noRoof = new List<ElementId>();
 var refused = "";
 var report = "";
 var findings = new List<string>();
+// A profile sketch was made on a wall and removed again.
+var writtenAndTakenBack = false;
 
 var invariant = System.Globalization.CultureInfo.InvariantCulture;
 Func<double, string> mm = feet => Math.Round(feet * MillimetresPerFoot).ToString(invariant);
@@ -87,6 +124,45 @@ Func<string> revitSaid = () =>
     return text != null && text.StartsWith("Revit would not let it through", StringComparison.Ordinal)
         ? " - " + text : "";
 };
+
+// VERSION 2: REVIT'S FAILURES WHILE THE EDIT MODE CLOSES. `stopped` holds what
+// Revit would not let through, `warned` what it only warned of, for this wall.
+var stopped = new List<string>();
+var warned = new List<string>();
+Action<object, object> onFailures = (sender, args) =>
+{
+    try
+    {
+        var accessor = args.GetType().GetMethod("GetFailuresAccessor").Invoke(args, null) as FailuresAccessor;
+        if (accessor == null) return;
+        var stops = false;
+        foreach (var message in accessor.GetFailureMessages())
+        {
+            var text = "";
+            try { text = (message.GetDescriptionText() ?? "").Trim(); } catch (Exception) { }
+            if (text.Length == 0) text = "Revit gave no words for it";
+            var into = warned;
+            if (message.GetSeverity() == FailureSeverity.Warning) accessor.DeleteWarning(message);
+            else { stops = true; into = stopped; }
+            if (!into.Contains(text)) into.Add(text);
+        }
+        if (!stops) return;
+        var options = accessor.GetFailureHandlingOptions();
+        options.SetClearAfterRollback(true);
+        accessor.SetFailureHandlingOptions(options);
+        args.GetType().GetMethod("SetProcessingResult")
+            .Invoke(args, new object[] { FailureProcessingResult.ProceedWithRollBack });
+    }
+    catch (Exception) { }     // left to the add-in's own failure rule
+};
+var failuresProcessing = doc.Application.GetType().GetEvent("FailuresProcessing");
+Delegate heard = null;
+try
+{
+    if (failuresProcessing != null)
+        heard = Delegate.CreateDelegate(failuresProcessing.EventHandlerType, onFailures.Target, onFailures.Method);
+}
+catch (Exception) { heard = null; }
 
 Func<Element, string> labelOf = element =>
 {
@@ -373,6 +449,28 @@ else
             for (var j = 0; j < kept.Count; j++)
             {
                 var k = kept[j];
+                // VERSION 2: BOTH STATIONS BESIDE A RIDGE ARE KEPT when it is midway
+                // between them. The line up to this one and the line on from the next
+                // meet between the two: that point stands for both.
+                if (j > 0 && j + 2 < kept.Count && kept[j + 1] == k + 1)
+                {
+                    var before = stations[kept[j - 1] + 1 < k ? kept[j - 1] + 1 : kept[j - 1]];
+                    var here = stations[k];
+                    var next = stations[k + 1];
+                    var beyond = stations[kept[j + 2] - 1 > k + 1 ? kept[j + 2] - 1 : kept[j + 2]];
+                    var slopeUpTo = (here[1] - before[1]) / (here[0] - before[0]);
+                    var slopeOn = (beyond[1] - next[1]) / (beyond[0] - next[0]);
+                    if (Math.Abs(slopeUpTo - slopeOn) > 1e-9)
+                    {
+                        var u = (next[1] - here[1] + slopeUpTo * here[0] - slopeOn * next[0]) / (slopeUpTo - slopeOn);
+                        if (u > here[0] && u < next[0])
+                        {
+                            points.Add(new[] { u, here[1] + slopeUpTo * (u - here[0]) });
+                            j++;
+                            continue;
+                        }
+                    }
+                }
                 if (j == 0 || j == kept.Count - 1 || k - 1 < 0 || k + 1 >= stations.Count)
                 {
                     points.Add(stations[k]);
@@ -417,6 +515,9 @@ else
         // ---- 4. THE PROFILE ---------------------------------------------
         string failed = null;
         var sketchMade = false;
+        // A model Revit could not work out again is neither read nor changed after:
+        // the whole call stops.
+        string notWorkedOut = null;
         ElementId sketchId = ElementId.InvalidElementId;
 
         using (var make = new Transaction(doc, "Heron: give the wall a profile sketch"))
@@ -426,12 +527,16 @@ else
             try
             {
                 wall.CreateProfileSketch();
-                doc.Regenerate();
+                try { doc.Regenerate(); }
+                catch (Exception e) { notWorkedOut = e.Message; }
             }
             catch (Exception notMade)
             {
                 failed = "Revit would not give it a profile sketch - " + notMade.Message;
             }
+            if (notWorkedOut != null)
+                throw new InvalidOperationException(label + ": Revit could not work the model out again with a "
+                    + "profile sketch on it - " + notWorkedOut);
             if (failed != null) make.RollBack();
             else if (make.Commit() != TransactionStatus.Committed)
                 failed = "Revit would not keep a profile sketch on it" + revitSaid();
@@ -505,68 +610,85 @@ else
             }
         }
 
+        stopped.Clear();
+        warned.Clear();
         if (failed == null)
         {
-            using (var scope = new SketchEditScope(doc, "Heron: shape the wall top to the roof"))
+            // VERSION 2: Revit's failures are heard while the edit mode is open,
+            // and no longer.
+            var listening = false;
+            try { if (heard != null) { failuresProcessing.AddEventHandler(doc.Application, heard); listening = true; } }
+            catch (Exception) { }
+            try
             {
-                if (!scope.IsPermitted)
+                using (var scope = new SketchEditScope(doc, "Heron: shape the wall top to the roof"))
                 {
-                    failed = "Revit will not open the wall's profile for editing at this moment - another "
-                        + "edit mode is active, or a transaction is open around this fragment (D-112)";
-                }
-                else
-                {
-                    try
+                    if (!scope.IsPermitted)
                     {
-                        scope.Start(sketchId);
-                        using (var draw = new Transaction(doc, "Heron: draw the wall profile"))
+                        failed = "Revit will not open the wall's profile for editing at this moment - another "
+                            + "edit mode is active, or a transaction is open around this fragment (D-112)";
+                    }
+                    else
+                    {
+                        try
                         {
-                            draw.Start();
-                            discipline(draw);
-                            try
+                            scope.Start(sketchId);
+                            using (var draw = new Transaction(doc, "Heron: draw the wall profile"))
                             {
-                                var editing = (Sketch)doc.GetElement(sketchId);
-                                var lines = editing.GetAllElements()
-                                    .Where(id => doc.GetElement(id) is CurveElement).ToList();
-                                doc.Delete(lines);
+                                draw.Start();
+                                discipline(draw);
+                                try
+                                {
+                                    var editing = (Sketch)doc.GetElement(sketchId);
+                                    var lines = editing.GetAllElements()
+                                        .Where(id => doc.GetElement(id) is CurveElement).ToList();
+                                    doc.Delete(lines);
 
-                                // The bottom, the far end up, the top back
-                                // through the roof's points, the near end down.
-                                var outline = new List<XYZ>();
-                                outline.Add(pointAt(uLow, zBottom));
-                                outline.Add(pointAt(uHigh, zBottom));
-                                for (var k = top.Count - 1; k >= 0; k--)
-                                {
-                                    var u = k == top.Count - 1 ? uHigh : k == 0 ? uLow : top[k][0];
-                                    outline.Add(pointAt(u, top[k][1]));
+                                    // The bottom, the far end up, the top back
+                                    // through the roof's points, the near end down.
+                                    var outline = new List<XYZ>();
+                                    outline.Add(pointAt(uLow, zBottom));
+                                    outline.Add(pointAt(uHigh, zBottom));
+                                    for (var k = top.Count - 1; k >= 0; k--)
+                                    {
+                                        var u = k == top.Count - 1 ? uHigh : k == 0 ? uLow : top[k][0];
+                                        outline.Add(pointAt(u, top[k][1]));
+                                    }
+                                    // Every edge is drawn: one left out leaves the outline open.
+                                    for (var k = 0; k < outline.Count; k++)
+                                        doc.Create.NewModelCurve(Line.CreateBound(outline[k],
+                                            outline[(k + 1) % outline.Count]), editing.SketchPlane);
                                 }
-                                for (var k = 0; k < outline.Count; k++)
+                                catch (Exception notDrawn)
                                 {
-                                    var from = outline[k];
-                                    var to = outline[(k + 1) % outline.Count];
-                                    if (from.DistanceTo(to) <= oneMillimetre) continue;
-                                    doc.Create.NewModelCurve(Line.CreateBound(from, to), editing.SketchPlane);
+                                    failed = "Revit refused the new profile - " + notDrawn.Message;
                                 }
+                                if (failed != null) draw.RollBack();
+                                else if (draw.Commit() != TransactionStatus.Committed)
+                                    failed = "Revit would not keep the new profile"
+                                        + (stopped.Count > 0 ? "" : revitSaid());
                             }
-                            catch (Exception notDrawn)
-                            {
-                                failed = "Revit refused the new profile - " + notDrawn.Message;
-                            }
-                            if (failed != null) draw.RollBack();
-                            else if (draw.Commit() != TransactionStatus.Committed)
-                                failed = "Revit would not keep the new profile" + revitSaid();
+
+                            if (failed == null) scope.Commit(editScopeFailures);
                         }
-
-                        if (failed == null) scope.Commit(editScopeFailures);
+                        catch (Exception notEdited)
+                        {
+                            if (failed == null) failed = "Revit would not finish the profile - " + notEdited.Message
+                                + (stopped.Count > 0 ? "" : revitSaid());
+                        }
+                        if (scope.IsActive) scope.Cancel();
                     }
-                    catch (Exception notEdited)
-                    {
-                        if (failed == null) failed = "Revit would not finish the profile - " + notEdited.Message
-                            + revitSaid();
-                    }
-                    if (scope.IsActive) scope.Cancel();
                 }
             }
+            finally
+            {
+                if (listening) failuresProcessing.RemoveEventHandler(doc.Application, heard);
+            }
+
+            // Revit rolls the edit mode back and Commit says nothing of it.
+            if (stopped.Count > 0)
+                failed = (failed ?? "Revit would not keep the new profile") + " - Revit says: \""
+                    + string.Join("\", \"", stopped) + "\"";
         }
 
         // ---- 5. READ BACK -----------------------------------------------
@@ -622,7 +744,34 @@ else
                             + "; Discard the change";
                 }
             }
-            refuse(label + ": " + failed + ". Nothing on it was kept");
+            if (sketchMade) writtenAndTakenBack = true;
+            // THE CURE SEEN ON REVIT 2024 for a wall whose corner holds it.
+            var cure = "";
+            if (stopped.Any(text => text.IndexOf("join", StringComparison.OrdinalIgnoreCase) >= 0))
+            {
+                var ends = new List<string>();
+                var which = new List<string>();
+                for (var e = 0; e < 2; e++)
+                {
+                    var met = new List<string>();
+                    try
+                    {
+                        foreach (Element other in located.get_ElementsAtJoin(e))
+                            if (other != null && !other.Id.Equals(wall.Id)) met.Add(labelOf(other));
+                    }
+                    catch (Exception) { continue; }
+                    if (met.Count == 0) continue;
+                    which.Add(e == 0 ? "start" : "end");
+                    ends.Add("at its " + (e == 0 ? "start" : "end") + " to " + string.Join(" and ", met));
+                }
+                cure = ends.Count == 0
+                    ? ". Revit names nothing joined to it at its ends"
+                    : string.Format(". It is joined {0}. To shape it, take that join off first: DISALLOW_JOIN on wall {1} "
+                        + "alone, whichEnd={2}, allowJoin=false, then ask for this again on that wall. The corner stays "
+                        + "open afterwards: Revit 2024 did not take such a join back with the new top", string.Join(", and ", ends), wall.Id,
+                        which.Count == 2 ? "both" : which[0]);
+            }
+            refuse(label + ": " + failed.TrimEnd('.') + ". Nothing on it was kept" + cure);
             continue;
         }
 
@@ -640,9 +789,16 @@ else
             + "highest {4} mm, where its top was {5} mm. Read back from the profile Revit holds",
             label,
             string.Join(", ", roofsUsed.Select(id => "roof " + id).ToArray()),
-            top.Count, string.Join("; ", described), mm(highest), mm(zWasTop)));
+            top.Count, string.Join("; ", described), mm(highest), mm(zWasTop))
+            + (warned.Count == 0 ? "" : ". Revit warned: \"" + string.Join("\", \"", warned) + "\""));
     }
 }
+
+// VERSION 2: a sketch made and removed is a change by Revit's count, so with
+// nothing to show for it the whole call is taken back.
+if (shaped == 0 && writtenAndTakenBack)
+    throw new InvalidOperationException("Not one wall was shaped, so all of it is taken back and the model is as it was. "
+        + refused);
 
 if (shaped > 0)
 {

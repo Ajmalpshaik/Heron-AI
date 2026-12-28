@@ -24,6 +24,13 @@ positive:
       two copies standing straight over the original, 200 and 400 mm higher,
       the same plan shape exactly, with their elbows made
 
+  # VERSION 2 (row 5b-3099). NOT RUN.
+  - given: >
+      the L-shaped pipe run, and then its type's Elbows rule set to an elbow family that
+      was loaded and never placed
+    expect: >
+      the copies' elbows are of that family, and `summary` says it was never placed yet
+
 negative:
   - given: >
       a run of DUCT - two ducts and an elbow - with count 3, spacingMm 150,

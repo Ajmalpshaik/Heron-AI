@@ -9,6 +9,12 @@ semantic-identity: "audit the family library against the office standard and its
 kind: filter
 domain: revit.qa
 capability: CHECK_FAMILY_STANDARDS
+# VERSION 7 (2026-12-28, row 5b-2632) - A VALVE WITH A TRIM OR DRAIN PORT GETS ITS
+# LINE. Whether the two run ends face opposite ways on one line was asked only of a
+# family with exactly two; with more it was passed over in silence. The largest two
+# facing opposite ways are the run now, the others side ports, and a part with no
+# such two is told under what was not read. Every other verdict is unchanged. NOT RUN.
+#
 # VERSION 6 (2026-12-21, issue #1991) - FIVE WRONG VERDICTS IN THE FAMILY
 # EDITOR, all seen building fire-fighting families on Revit 2024:
 #   5b-2233  a Tee, Wye, Cross, Lateral Tee or Lateral Cross with a connector
@@ -35,7 +41,7 @@ capability: CHECK_FAMILY_STANDARDS
 # NEEDS-CHECKING Group QZ is run (D-30); version 4's proof is kept below as the
 # record. Said here and at the input, not in `purpose`, for the reason the
 # comment above `contract` gives.
-version: 6
+version: 7
 source: OFFICIAL
 risk: READ
 

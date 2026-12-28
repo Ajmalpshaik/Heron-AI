@@ -100,7 +100,7 @@ namespace HeronReason.Stand
     public class Curve { public XYZ A, B; public XYZ GetEndPoint(int which) { return which == 0 ? A : B; } }
     public class Line : Curve { public XYZ Direction { get { return (B - A).Normalize(); } } }
     public class Arc : Curve { }
-    public class CurveArray : List<Curve> { }
+    public class CurveArray : List<Curve> { public int Size { get { return Count; } } }
     public class CurveArrArray : List<CurveArray> { }
     public class Location { }
     public class LocationCurve : Location { public Curve Curve; }
@@ -155,7 +155,7 @@ namespace HeronReason.Stand
     public class ElementType : Element { public string FamilyName = "Curtain Wall"; }
     public class WallType : ElementType { }
     public class Mullion : Element { public Curve LocationCurve; }
-    public class CurtainGridLine : Element { public Curve FullCurve; }
+    public class Panel : Element { } public class CurtainGridLine : Element { public Curve FullCurve; public CurveArray SkippedSegmentCurves = new CurveArray(); }
     public class CurtainCell { public CurveArrArray CurveLoops; }
     public class CurtainGrid
     {
@@ -199,7 +199,7 @@ namespace HeronReason.Stand
 
     public class View : Element
     {
-        public bool IsTemplate, NoOverrides, NoTemporary; public string TemplateWords, NameWords; public bool TemplateDeaf; public ViewType ViewType = ViewType.FloorPlan;
+        public int Scale = 100; public bool IsTemplate, NoOverrides, NoTemporary; public string TemplateWords, NameWords; public bool TemplateDeaf; public ViewType ViewType = ViewType.FloorPlan;
         private ElementId _template = ElementId.InvalidElementId; private string _name = "";
         public HashSet<string> Coloured = new HashSet<string>(), ForNow = new HashSet<string>();
         public bool IsInTemporaryViewMode(TemporaryViewMode mode) { return ForNow.Count > 0; }
@@ -446,6 +446,7 @@ namespace HeronReason
             doc.Add(23, new View { TemplateDeaf = true }).Name = "Deaf plan";
             doc.Add(24, new ViewSheet { ViewType = ViewType.DrawingSheet }).Name = "Sheet";
             doc.Add(26, new View { ViewType = ViewType.ThreeD }).Name = "Services 3D";
+            doc.Add(27, new View3D { ViewType = ViewType.ThreeD }).Name = "Clash 3D";
             doc.Add(25, new Element { OwnerViewId = new ElementId(24), Name = "Title block" });
             Curtain(doc, 100, new Line { A = Mm(0, 0, 0), B = Mm(9000, 0, 0) });
             Curtain(doc, 200, new Arc { A = Mm(0, 0, 0), B = Mm(9000, 0, 0) });
@@ -504,7 +505,9 @@ CASES = {
     "template, on a plan": (["template", "20", ""], 1, "", [], [], ""),
     "3D view, a new name": (["3d", "", "300|Coordination 3D"], 1, "named", [], [], ""),
     "3D view, a name that only a plan has": (["3d", "", "300|Plan"], 1, "named", [], [], ""),
-    "3D view, a name in use": (["3d", "", "300|Services 3D"], 1, "",
+    "3D view, a name another 3D view has (row 5b-2652)": (["3d", "", "300|Clash 3D"], 0, "",
+        ["no 3D view was made - the name 'Clash 3D' is taken: the 3D view 'Clash 3D' with id 27 has it"], ["was made and is called"], ""),
+    "3D view, a name Revit will not take": (["3d", "", "300|Services 3D"], 1, "",
         ["the 3D view was made and is called '3D View 1', not 'Services 3D' - Revit refused it: Name must be unique"], ["Parameter name"], ""),
     "3D view, of a type that is not one": (["3d", "", "20|Coordination 3D"], 0, "",
         ["no 3D view was made - Revit refused it: The ElementId viewFamilyTypeId is not a three-dimensional view family type"], [], ""),

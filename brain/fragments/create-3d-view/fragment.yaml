@@ -17,7 +17,12 @@ capability: CREATE_3D_VIEW
 # the yes/no `refused` was asked first and holds no reason. `refusalReason`, text,
 # takes its place here; the yes/no is still printed. What is made is unchanged.
 # Seen right on Revit 2024 the same day.
-version: 3
+#
+# VERSION 4 (2026-12-28, rows 5b-2652 and 5b-2708) - a name another 3D view has is
+# refused naming that view, before one is made: version 3 made the view under Revit's
+# own name. And a view that is made is told by its name, id and scale in `findings`;
+# the reply had its id alone. NOT RUN.
+version: 4
 source: OFFICIAL
 risk: MODIFY
 
@@ -70,6 +75,9 @@ contract:
       # VERSION 2. Why no view was made - or, beside a view that was, why it does
       # not have the name asked for, and the name it has.
       role: refusal
+      type: IList<string>
+    - name: findings
+      # VERSION 4. The new view by its name, id and scale. Empty when none was made.
       type: IList<string>
 
 proof-held: >

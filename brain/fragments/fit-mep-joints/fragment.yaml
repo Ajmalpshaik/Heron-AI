@@ -9,9 +9,18 @@ semantic-identity: "put the fitting every joint in these runs calls for, all in 
 kind: action
 domain: revit.mep
 capability: FIT_MEP_JOINTS
-version: 7
+version: 8
 source: OFFICIAL
 risk: MODIFY
+
+# VERSION 8 (2026-12-28) - A CROOKED PIECE AND A STUB ARE SAID. Row 5b-3098. On
+# Revit 2024 an arm standing 15 mm beside the main's middle line was joined through a
+# 27 mm piece whose ends are out of line, and the reply said only that a fitting was
+# put between. And a tee rolled back over a 15 mm stub of main did not name the
+# toleranceMm that makes it an elbow. Those two are words only.
+# And row 5b-3099: a family just loaded and never placed is not active in Revit, which
+# refuses every fitting of it with "failed to insert union". Every part the run types name
+# is switched on before the first fitting, and a call that fits nothing switches on none.
 
 # VERSION 7 (2026-12-28) - A RULE SET TO NONE IS NOT A FAMILY THAT IS GONE, and
 # back to DRAFT. FRAGMENT-ISSUES row 5b-2328, issue #2116. A failed joint names
@@ -241,7 +250,8 @@ proof-held: >
   joint is made by the same lines as before. It is DRAFT until NEEDS-CHECKING
   Group VS is run in Revit - FRAGMENT-ISSUES rows 5b-2950, 5b-2959 to 5b-2961
   and 5b-2964 (D-30). Version 7 changed the words of a failed joint alone: row
-  5b-2328, Group VA.
+  5b-2328, Group VA. Version 8 switches on a fitting family that was never placed
+  before the first joint, so its C# moved again: rows 5b-3098 and 5b-3099, Group VY.
 
 proof:
   date: '2026-12-21'
@@ -366,8 +376,9 @@ compatibility-note: >
 #   "pipe these sprinklers to the main" -> CONNECT_AIR_TERMINALS first - it
 #                                      draws the risers and arms; this then
 #                                      fits its `runs` (2026-10-14)
-#   "jump this pipe over the beam"  -> OFFSET_MEP_SECTION first; this then fits
-#                                      its five `runs` (2026-10-14)
+#   "jump this pipe over the beam"  -> OFFSET_MEP_SECTION alone: it makes its own
+#                                      four elbows since its version 3. Only what
+#                                      makeElbows=false left open is fitted here
 
 utterances:
   - fit all the joints

@@ -35,6 +35,13 @@ Revit itself - whether NewTeeFitting takes the two halves BreakCurve left, how
 much of each a real tee family uses, and what insulation and tags do at a cut.
 That is owed: NEEDS-CHECKING Group VS.
 
+Row 5b-3099: a family just loaded and never placed is a part Revit has not switched on,
+and it refuses every fitting of one with "failed to insert union". The stand-in refuses
+as Revit does, and a step taken back puts the part back to sleep. FIT_MEP_JOINTS is run on
+it; so is the end of SET_ROUTING_PREFERENCE, the part of it that looks at the new part. The
+other cards that ask for a fitting hold the same block word for word, and WHERE they call
+it is read as text (OFFSET_MEP_SECTION is run in test_offset_is_whole.py). Group VY.
+
 The arms of CONNECT_AIR_TERMINALS on a drain are read as text here: the card
 needs far more of Revit than a stand-in can honestly give.
 """
@@ -43,6 +50,7 @@ import importlib.util
 import io
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -83,7 +91,7 @@ namespace HeronTees.Stand
     public enum ConnectorProfileType { Round, Rectangular, Oval, Invalid }
     public enum Domain { DomainPiping, DomainHvac, DomainElectrical }
     public enum StructuralType { NonStructural }
-    public enum RoutingPreferenceRuleGroupType { Elbows, Junctions, Crosses, Transitions, Unions, TransitionsRectangularToRound, TransitionsRectangularToOval, TransitionsOvalToRound }
+    public enum RoutingPreferenceRuleGroupType { Undefined = -1, Segments, Caps, Elbows, Junctions, Crosses, Transitions, Unions, TransitionsRectangularToRound, TransitionsRectangularToOval, TransitionsOvalToRound }
     public enum ElectricalSystemType { UndefinedSystemType, PowerCircuit, Data, FireAlarm, Security, Telephone, NurseCall, Controls, Communication }
     public enum MEPSystemClassification { SupplyAir, Sanitary }
     public enum TransactionStatus { Started, Committed, RolledBack }
@@ -164,7 +172,11 @@ namespace HeronTees.Stand
     }
     public class ElementType : Element { public string FamilyName = ""; }
     public class Family : Element { }
-    public class FamilySymbol : ElementType { public Family Family; public bool IsActive = true; public void Activate() { IsActive = true; } }
+    public class FamilySymbol : ElementType
+    {
+        public Family Family; public bool IsActive = true, Stuck;
+        public void Activate() { if (Stuck) throw new InvalidOperationException("The symbol cannot be activated."); IsActive = true; }
+    }
     public class Level : Element { }
     public class IndependentTag : Element { }
 
@@ -209,13 +221,17 @@ namespace HeronTees.Stand
     public class RoutingPreferenceManager
     {
         public Dictionary<RoutingPreferenceRuleGroupType, List<ElementId>> Rules = new Dictionary<RoutingPreferenceRuleGroupType, List<ElementId>>();
-        public int GetNumberOfRules(RoutingPreferenceRuleGroupType g) { return Rules.ContainsKey(g) ? Rules[g].Count : 0; }
+        public int GetNumberOfRules(RoutingPreferenceRuleGroupType g)
+        {
+            if (g == RoutingPreferenceRuleGroupType.Undefined) throw new ArgumentException("Not a group.");
+            return Rules.ContainsKey(g) ? Rules[g].Count : 0;
+        }
         public RoutingPreferenceRule GetRule(RoutingPreferenceRuleGroupType g, int n) { return new RoutingPreferenceRule { MEPPartId = Rules[g][n] }; }
     }
     public class MEPCurveType : ElementType
     {
         public RoutingPreferenceManager RoutingPreferenceManager = new RoutingPreferenceManager();
-        public FamilySymbol Tee, Cross, Elbow, Union, Transition, Tap;
+        public FamilySymbol Tee, Cross, Elbow, Union, Transition, Tap, MultiShapeTransition;
     }
     // Neither has Routing Preferences in Revit, and neither has a tap.
     public class CableTrayType : MEPCurveType { public bool IsWithFitting = true; public CableTrayType() { RoutingPreferenceManager = null; } }
@@ -328,11 +344,22 @@ namespace HeronTees.Stand
     }
     public class SubTransaction : IDisposable
     {
-        private bool _started, _ended;
-        public SubTransaction(Document doc) { }
-        public TransactionStatus Start() { _started = true; return TransactionStatus.Started; }
+        private bool _started, _ended; private readonly Document _doc; private List<FamilySymbol> _asleep; private HashSet<string> _there;
+        public SubTransaction(Document doc) { _doc = doc; }
+        public TransactionStatus Start()
+        {
+            _started = true; _there = new HashSet<string>(_doc.Model.Keys);
+            _asleep = _doc.Model.Values.OfType<FamilySymbol>().Where(s => !s.IsActive).ToList();
+            return TransactionStatus.Started;
+        }
         public TransactionStatus Commit() { _ended = true; return TransactionStatus.Committed; }
-        public TransactionStatus RollBack() { _ended = true; return TransactionStatus.RolledBack; }
+        public TransactionStatus RollBack()
+        {
+            _ended = true;
+            foreach (var s in _asleep) s.IsActive = false;
+            foreach (var made in _doc.Model.Keys.Where(k => !_there.Contains(k)).ToList()) _doc.Model.Remove(made);
+            return TransactionStatus.RolledBack;
+        }
         public bool HasStarted() { return _started; }
         public bool HasEnded() { return _ended; }
         public void Dispose() { }
@@ -353,7 +380,9 @@ namespace HeronTees.Stand
                 var run = (Line)((LocationCurve)end.Owner.Location).Curve;
                 if (run.Length < 2 * Takes) throw new InvalidOperationException("There is not enough room for the " + kind + ".");
             }
+            var met = ends[0].Origin;
             var symbol = Of.Model.Values.OfType<FamilySymbol>().First(s => s.Name == kind);
+            if (!symbol.IsActive) throw new InvalidOperationException("failed to insert " + kind + ".");
             var made = Of.Add(Of.Next(), new FamilyInstance { Symbol = symbol, TypeId = symbol.Id, Category = new Category { Id = new ElementId(BuiltInCategory.OST_PipeFitting) } });
             foreach (var end in ends)
             {
@@ -367,7 +396,8 @@ namespace HeronTees.Stand
                 {
                     var small = Of.Add(Of.Next(), new FamilyInstance { Symbol = symbol, Category = made.Category });
                     var outer = new Connector { Owner = small, At = back, Way = face.Way };
-                    var inner = new Connector { Owner = small, At = back, Way = end.CoordinateSystem.BasisZ };
+                    // On the main's own line, so a branch beside it gets a crooked piece.
+                    var inner = new Connector { Owner = small, At = back + (met - end.Origin), Way = end.CoordinateSystem.BasisZ };
                     small.MEPModel.ConnectorManager.All.Add(outer);
                     small.MEPModel.ConnectorManager.All.Add(inner);
                     outer.ConnectTo(end);
@@ -400,6 +430,7 @@ namespace HeronTees.Stand
         }
         public FamilyInstance NewFamilyInstance(XYZ at, FamilySymbol symbol, StructuralType s)
         {
+            if (!symbol.IsActive) throw new InvalidOperationException("The symbol is not active.");
             var made = Of.Add(Of.Next(), new FamilyInstance { Symbol = symbol });
             for (var n = 0; n < 3; n++) made.MEPModel.ConnectorManager.All.Add(new Connector { Owner = made, At = at, Way = new XYZ(1, 0, 0) });
             return made;
@@ -462,6 +493,17 @@ namespace HeronTees
 //%fit-mep-joints%
 #line default
             return new { fitted, tees, taps, elbows, unions, crosses, gaps, made = created.Count, pieces = //%has:fit-mep-joints:newPieces%, findings = //%has:fit-mep-joints:findings%, refused, summary };
+        }
+        // The end of SET_ROUTING_PREFERENCE, once a rule points at `wantedPart`.
+        public static object Rule(Document doc, Element wantedPart)
+        {
+            int rulesChanged = 1; bool removes = false, moves = false, setsJunction = false; var wantedMode = "part";
+            var wantedGroup = RoutingPreferenceRuleGroupType.Unions; var wantedGroupName = "Unions";
+            var changedDomains = new HashSet<Domain> { Domain.DomainPiping };
+            var findings = new List<string> { "1 rule(s) changed" };
+            Func<ElementType, string> partLabel = part => part.FamilyName + ": " + part.Name;
+//%set-routing-preference%
+            return new { findings, left = doc.Model.Values.OfType<FamilyInstance>().Count(), active = ((FamilySymbol)wantedPart).IsActive };
         }
         public static object Split(Document doc, IList<Element> elements, double distanceMm)
         {
@@ -585,7 +627,15 @@ namespace HeronTees
                     if (text.StartsWith("under")) runs.Add(Branch(doc, 102, 2000, text == "under" ? 0 : 100, text == "under, touching" ? 30 : 80, 1));
                     if (text == "side") runs.Add(Branch(doc, 102, 2000, 50, 0, 1));
                     if (text == "misses") runs.Add(Branch(doc, 102, 2000, 45, 20, 1));
-                    if (text == "near") runs.Add(Branch(doc, 102, 60, 0, 0, 1));
+                    if (text.StartsWith("near")) runs.Add(Branch(doc, 102, 60, 0, 0, 1));
+                    if (text == "near, wider") return Cards.Fit(doc, runs, 62);
+                    if (text.StartsWith("beside"))
+                    {
+                        var branch = Branch(doc, 102, 2000, 0, text == "beside" ? 15 : 0, 1);
+                        foreach (var c in branch.ConnectorManager.All) c.Radius = 25 / 304.8;
+                        runs.Add(branch);
+                        return Cards.Fit(doc, runs, 20);
+                    }
                     if (text == "joined")
                     {
                         var next = doc.Run(new ElementId(109L), Mm(4000, 0, -40), Mm(9000, 0, -90), new ElementId(1L));
@@ -598,6 +648,20 @@ namespace HeronTees
                 }
                 case "meet":
                     return Meet(doc, text.Split(' ')[0], long.Parse(text.Split(' ')[1]), text.EndsWith("group"));
+                case "asleep":
+                {
+                    // One part of the run types was never placed: the union 53, or the tee 50.
+                    var part = (FamilySymbol)doc.GetElement(new ElementId(text.StartsWith("te") || text == "tray" ? 50L : 53L));
+                    part.IsActive = false; part.Stuck = text.EndsWith("stuck");
+                    if (text.StartsWith("rule")) return new { said = Cards.Rule(doc, part), active = part.IsActive };
+                    if (text == "tray") return new { said = Meet(doc, "one", 4, false), active = part.IsActive };
+                    if (text == "tee") return new { said = Meet(doc, "one", 1, false), active = part.IsActive };
+                    ((MEPCurveType)doc.GetElement(new ElementId(1L))).RoutingPreferenceManager.Rules[RoutingPreferenceRuleGroupType.Unions] = new List<ElementId> { part.Id };
+                    var from = text == "apart" ? 4040 : 4000;
+                    runs.Add(doc.Run(new ElementId(100L), Mm(0, 0, 0), Mm(4000, 0, 0), new ElementId(1L)));
+                    runs.Add(doc.Run(new ElementId(101L), Mm(from, 0, 0), Mm(9000, 0, 0), new ElementId(1L)));
+                    return new { said = Cards.Fit(doc, runs, 5), active = part.IsActive };
+                }
                 case "gap":
                 {
                     if (text == "chain")
@@ -673,7 +737,8 @@ CASES = {
     "carried, refused": ("fit", "carried, refused"), "carried, reducer": ("fit", "carried, reducer"),
     "carried, both": ("fit", "carried, both"), "under": ("fit", "under"),
     "under, short": ("fit", "under, short"), "under, touching": ("fit", "under, touching"),
-    "side": ("fit", "side"), "misses": ("fit", "misses"), "near": ("fit", "near"), "elbow": ("fit", "elbow"),
+    "side": ("fit", "side"), "misses": ("fit", "misses"), "near": ("fit", "near"), "near, wider": ("fit", "near, wider"),
+    "beside": ("fit", "beside"), "beside, in line": ("fit", "beside, in line"), "elbow": ("fit", "elbow"),
     "opposite, takeoff": ("meet", "both 2"), "opposite, cross": ("meet", "both 3"), "opposite, no cross": ("meet", "both 1"),
     "one side": ("meet", "one 3"), "corner, takeoff": ("meet", "above 2"), "corner, cross": ("meet", "above 3"),
     "along": ("meet", "along 3"), "tray": ("meet", "one 4"), "trays": ("meet", "both 4"), "conduit": ("meet", "one 5"),
@@ -683,6 +748,9 @@ CASES = {
     "split conduit in a group": ("split", "5 group"), "split pipe in a group": ("split", "1 group"),
     "tee in a group": ("meet", "one 1 group"), "tray tee in a group": ("meet", "one 4 group"), "cross in a group": ("meet", "both 3 group"),
     "tap in a group": ("meet", "one 2 group"),
+    "asleep, union": ("asleep", "union"), "asleep, tee": ("asleep", "tee"), "asleep, tray": ("asleep", "tray"),
+    "asleep, stuck": ("asleep", "union stuck"), "asleep, apart": ("asleep", "apart"),
+    "asleep, rule": ("asleep", "rule"), "asleep, rule stuck": ("asleep", "rule stuck"),
     "judged": ("measure", "1"), "not judged": ("measure", "-1"),
     "1%": ("slope", "1%"), "1:100": ("slope", "1:100"), "1 in 100": ("slope", "1 in 100"), "100": ("slope", "100"),
     "=100": ("slope", "=100"), "=0.01": ("slope", "=0.01"), "0.01": ("slope", "0.01"), "steep": ("slope", "steep"),
@@ -690,8 +758,42 @@ CASES = {
 }
 
 
+def new_part():
+    """SET_ROUTING_PREFERENCE once a rule is changed: from there to what it says of the type."""
+    code = raw("set-routing-preference")
+    start = code.index("if (rulesChanged > 0 && !removes && !moves && !setsJunction && wantedMode")
+    return code[start:code.index('    findings.Add("Editing a type changes', start)].rsplit("if (rulesChanged > 0)", 1)[0]
+
+
+# Every card that asks Revit for a fitting and is not retired. OFFSET_MEP_SECTION is run in its own suite.
+ASKS = re.compile(r"doc\.Create\.New\w*Fitting\(")
+
+
+def the_same_block():
+    """Each card that asks for a fitting switches the parts on first, by one block."""
+    shelf = os.path.join(ROOT, "brain", "fragments")
+    blocks = {}
+    for card in sorted(os.listdir(shelf)):
+        path = os.path.join(shelf, card, "impl", "any", "fragment.cs")
+        if not os.path.isfile(path) or not ASKS.search(raw(card)):
+            continue
+        with io.open(os.path.join(shelf, card, "fragment.yaml"), encoding="utf-8") as fh:
+            if re.search(r"^heron-status: (DEPRECATED|ARCHIVED)", fh.read(), re.M):
+                continue
+        code = raw(card)
+        start, end = code.find("// A PART NEVER PLACED YET IS SWITCHED ON FIRST"), code.find("Func<string> partsSaid")
+        blocks[card] = code[start:end] if 0 <= start < end else ""
+        rest = code[end:] if blocks[card] else ""
+        called = [m.start() for m in re.finditer(r"switchPartsOn\(|readyParts\(\)", rest)]
+        asked = ASKS.search(rest)
+        check(bool(called) and asked is not None and called[0] < asked.start() and rest.count("partsSaid()") > 1,
+              "%s switches the parts on before it asks for a fitting, and says which" % card)
+    check(len(blocks) >= 5 and len(set(blocks.values())) == 1 and "" not in blocks.values(),
+          "the block is one, word for word, in all of them - %s" % ", ".join(blocks))
+
+
 def build_and_run(tfm, work):
-    text = STAND_INS + HARNESS
+    text = (STAND_INS + HARNESS).replace("//%set-routing-preference%", new_part())
     for card in CARDS:
         code = raw(card)
         # A version before an answer is run too, so that it can be seen to FAIL.
@@ -769,6 +871,15 @@ def look(a):
           "a branch that passes the main is refused with the distance - %r" % a["misses"])
     check(has(a["near"], "NOTHING was kept", "There is not enough room for the tee"),
           "no room for a tee is Revit's own refusal, named - %r" % a["near"])
+    # Row 5b-3098: what cures it, and a crooked piece.
+    check(has(a["near"], "The 60 mm is a stub, shorter than the main is wide: toleranceMm=62 "),
+          "the toleranceMm that makes a stub an elbow is named - %r" % a["near"])
+    check(a["near, wider"].get("elbows") == 1 and a["near, wider"].get("tees") == 0, "and with that one an elbow is made - %r" % a["near, wider"])
+    check(a["beside"].get("tees") == 1 and has(a["beside"], "Revit put a fitting between", "are 15 mm out of line",
+                                               "a crooked piece, because branch 102 passes 15 mm from the middle line of the main"),
+          "a piece whose ends are out of line is said with its millimetres - %r" % a["beside"])
+    check(a["beside, in line"].get("tees") == 1 and "out of line" not in json.dumps(a["beside, in line"]),
+          "and a straight one is not - %r" % a["beside, in line"])
     check(a["elbow"].get("elbows") == 1 and a["elbow"].get("fitted") == 1 and not a["elbow"]["findings"],
           "two open ends that meet still get an elbow, and nothing new is said - %r" % a["elbow"])
 
@@ -830,6 +941,25 @@ def look(a):
     check(a["gap chain"]["gaps"] == [] and a["gap chain"].get("elbows") == 1,
           "the two far ends of one joined chain are no gap - %r" % a["gap chain"])
 
+    # 5b-3099: a part never placed yet
+    said = a["asleep, union"]["said"] if "said" in a["asleep, union"] else a["asleep, union"]
+    check(said.get("unions") == 1 and has(said, "Never placed yet in this model: 'M_union: union' (switched on first)."),
+          "a union of a family never placed is fitted, and it is said - %r" % said)
+    for name in ("asleep, tee", "asleep, tray"):
+        said = a[name].get("said", {}).get("said") or a[name]
+        check(said.get("tees") == 1 and has(said, "'M_tee: tee' (switched on first)"),
+              "%s: so is a tee, after the tap was refused and taken back - %r" % (name, said))
+    check(has(a["asleep, stuck"], "NOTHING was kept", "failed to insert union",
+              "Never placed yet in this model: 'M_union: union' (Revit would not switch it on - The symbol cannot be activated)."),
+          "a part Revit will not switch on is named, with why - %r" % a["asleep, stuck"])
+    check(a["asleep, apart"].get("active") is False and a["asleep, apart"]["said"].get("fitted") == 0,
+          "a call that fits nothing switches nothing on - %r" % a["asleep, apart"])
+    said = a["asleep, rule"]["said"]
+    check(a["asleep, rule"]["active"] and said["left"] == 0 and has(said, "'M_union: union' was never placed yet in this model, so it was switched on"),
+          "a part put in a rule stays switched on, and no trial copy is left - %r" % a["asleep, rule"])
+    check(has(a["asleep, rule stuck"]["said"], "WARNING: 'M_union: union' was never placed yet", "The symbol cannot be activated"),
+          "and one Revit will not switch on is warned about - %r" % a["asleep, rule stuck"])
+
     # 5b-2951: the split
     check(has(met("split"), "Pipe 100 (5000 mm long) was split at 2000 mm from its start",
               "100 is the part at the far end, 3000 mm long", "the new 900 is the part at the start, 2000 mm long",
@@ -862,7 +992,7 @@ def look(a):
 
 
 def main():
-    print("Tees on a main, falls and circuits (rows 5b-2950, 2951, 2953 to 2956, 2958 to 2961, 2964)")
+    print("Tees on a main, falls and circuits (rows 5b-2950, 2951, 2953 to 2956, 2958 to 2961, 2964, 3099)")
     # 5b-2956, as text (see HOW IT RUNS)
     arms = raw("connect-air-terminals")
     check("levelOnDrain" in arms and "SET_MEP_SLOPE" in arms and "Sanitary" in arms and "Vent" in arms,
@@ -872,6 +1002,7 @@ def main():
         given = fh.read().split("provides:", 1)[1].split("proof-held:", 1)[0]
     check("elements = runs;" in arms and "- name: elements" in given,
           "CONNECT_AIR_TERMINALS leaves its runs in `elements`, the name FIT_MEP_JOINTS takes them by")
+    the_same_block()
     tfm = RUNNER._tfm()
     if tfm is None:
         print("  NOT RUN - no framework here that an installed SDK can build AND a runtime can run.")

@@ -195,8 +195,9 @@ def the_chain():
 
 
 #: Live tools that read their elements under a name of their own and do not say
-#: `binds: elements`. Each is refused after a find, with the way round it.
-OWN_NAME = {"check-sleeve-size": "row 5b-2433: its proof covers the contract"}
+#: `binds: elements`. Each is refused after a find, with the way round it. None is
+#: left: CHECK_SLEEVE_SIZE, the last, says it since its version 6.
+OWN_NAME = {}
 
 #: Pairs whose name fits and whose type does not.
 WRONG_TYPE = {("dimension-rooms", "group-and-count"),
@@ -228,7 +229,8 @@ def the_library():
           "after a tool that finds elements, only the ones named here are refused (%s)"
           % sorted(refused_after_a_find ^ set(OWN_NAME)))
 
-    for slug, need in (("audit-mep-openings", "openings"), ("check-ceiling-coordination", "devices"),
+    for slug, need in (("audit-mep-openings", "openings"), ("check-sleeve-size", "sleeves"),
+                       ("check-ceiling-coordination", "devices"),
                        ("check-equipment-clearance", "equipment"),
                        ("check-fixture-connectivity", "fixtures"),
                        ("check-valve-accessibility", "accessories"),
@@ -283,10 +285,12 @@ def the_doors():
 
         for door, capability in (("revit_read", "CHECK_SLEEVE_SIZE"),):
             said, asked = call(door, capability, "filter-elements-by-id")
-            check(DOORS.stated(said) == "REFUSED" and not asked and "SET_SELECTION" in said,
-                  "%s: %s after filter-elements-by-id is REFUSED and nothing is sent"
+            check(asked > 0, "%s: %s after filter-elements-by-id is sent (row 5b-2464)" % (door, capability))
+            said, asked = call(door, capability, "list-worksets")
+            check(DOORS.stated(said) == "REFUSED" and not asked,
+                  "%s: %s after a tool that left no elements is REFUSED and nothing is sent"
                   % (door, capability))
-            said, asked = call(door, capability, "FILTER_ELEMENTS_BY_ID")
+            said, asked = call(door, capability, "LIST_WORKSETS")
             check(DOORS.stated(said) == "REFUSED" and not asked,
                   "%s: and when the step is named by its capability" % door)
             said, asked = call(door, capability)
@@ -312,10 +316,10 @@ def the_doors():
         check(asked > 0, "revit_show: after a find it is sent")
 
         # WHAT THE DOOR ITSELF REMEMBERS.
-        said, _ = call("revit_read", "FILTER_ELEMENTS_BY_ID", values="elementIds=101")
-        said, asked = call("revit_read", "CHECK_SLEEVE_SIZE", "filter-elements-by-id", keep=True)
+        said, _ = call("revit_read", "LIST_WORKSETS")
+        said, asked = call("revit_read", "CHECK_SLEEVE_SIZE", "list-worksets", keep=True)
         check(DOORS.stated(said) == "REFUSED" and not asked and hasattr(module, "_CHAIN") and
-              module._CHAIN.steps("filter-elements-by-id") == ["filter-elements-by-id"],
+              module._CHAIN.steps("list-worksets") == ["list-worksets"],
               "a run through the door is remembered, and one that was refused is not")
         guard.stop()
         check(not guard.touched(), "no Revit on this PC was reached")

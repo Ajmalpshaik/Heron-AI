@@ -113,7 +113,7 @@ purpose: |
     -> SET_MULLION_JOIN (PROVEN).
   - A curtain wall drawn inside a basic wall that must cut it - Automatically
     Embed on its type, every wall of the type.
-    -> SET_CURTAIN_WALL_EMBED (PROVEN).
+    -> SET_CURTAIN_WALL_EMBED (DRAFT).
   A line a type laid out arrives pinned; the first two refuse it by name.
   Step 6 is run after these too.
 

@@ -72,7 +72,18 @@ namespace HeronEveryday.Stand
     public enum StorageType { None, Integer, Double, String, ElementId }
     public enum BuiltInParameter { INVALID, ALL_MODEL_TYPE_NAME, SYMBOL_NAME_PARAM, ALL_MODEL_FAMILY_NAME, SYMBOL_FAMILY_NAME_PARAM,
         INSTANCE_ELEVATION_PARAM, INSTANCE_FREE_HOST_OFFSET_PARAM, RBS_START_LEVEL_PARAM }
-    public class Definition { public string Name = ""; }
+    public class ForgeTypeId { public string TypeId = ""; }
+    // The units a number may be shown in: a length and a duct size share mm, an area does not.
+    public static class UnitUtils
+    {
+        public static IList<ForgeTypeId> GetValidUnits(ForgeTypeId spec)
+        {
+            if (spec == null) throw new ArgumentException("not a measurable spec");
+            return new[] { spec.TypeId.Contains(":area-") ? "squareMeters" : "millimeters", "general" }
+                .Take(spec.TypeId.Contains(":number-") ? 2 : 1).Select(u => new ForgeTypeId { TypeId = u }).ToList();
+        }
+    }
+    public class Definition { public string Name = ""; public ForgeTypeId Measure; public ForgeTypeId GetDataType() { return Measure; } }
     public class InternalDefinition : Definition { public BuiltInParameter BuiltInParameter; }
 
     public class BindingMap { public bool Contains(Definition one) { return false; } }
@@ -350,7 +361,9 @@ namespace HeronEveryday
                 var wall = doc.Add(new Element(), n);
                 wall.Type = type.Id;
                 wall.With("Length", StorageType.Double, 5.0).IsReadOnly = true;
-                wall.With("Base Offset", StorageType.Double, 1.0);
+                wall.With("Base Offset", StorageType.Double, 1.0).Definition.Measure = new ForgeTypeId { TypeId = "autodesk.spec.aec:length-2.0.0" };
+                wall.With("Area", StorageType.Double, 129.0).Definition.Measure = new ForgeTypeId { TypeId = "autodesk.spec.aec:area-2.0.0" };
+                wall.With("Width", StorageType.Double, 2.0).Definition.Measure = new ForgeTypeId { TypeId = "autodesk.spec.aec.hvac:ductSize-2.0.0" };
                 wall.With("Top Offset", StorageType.Double, 0.0);
                 wall.With("Snapping", StorageType.Double, 7.0).Snaps = 9.0;
                 wall.With("Comments", StorageType.String, "old");
@@ -435,7 +448,7 @@ CASES = [levels([10800, 14400], ["Heron A"]), levels([3600, 14400], ["Heron A", 
          levels([3600, 18.5], ["Heron A", "Low"]), levels([10800], ["No {such"]), levels([10800], ["Heron A", "Heron B"]),
          copy("Length", "Comments"), copy("Type Name", "Comments"), copy("Type Mark", "Mark"), copy("Base Offset", "Length"),
          copy("Mark", "Comments"), copy("Comments", "Description"), copy("Top Offset", "Snapping"), copy("Nothing", "Comments"),
-         copy("Base Offset", "Top Offset"),
+         copy("Base Offset", "Top Offset"), copy("Area", "Base Offset"), copy("Width", "Base Offset"),
          along("desk"), along("diffuser"), along("lifted"), along("column"), along("desk", True), along("lifted", True),
          along("diffuser", level="own"), along("lifted", level="below"), along("column", level="own"),
          along("beside", level="own"), along("stuck", level="own"), along("refusing", level="own"),
@@ -495,7 +508,7 @@ def main():
         return "%s %s" % (answer.get("refused") or "", " ".join(answer.get("findings") or []))
 
     one_name, own_reasons, metres, no_name, spare, \
-        kinds, by_type, mark, locked, empty, on_type, snapped, missing, good, \
+        kinds, by_type, mark, locked, empty, on_type, snapped, missing, good, area, size, \
         desk, diffuser, lifted, column, desk_up, lifted_up, \
         own, below, rises, beside, stuck, refusing, up_own, floor, slope_own, slope_below, slope_lifted = said
     print("\n1. Levels")
@@ -526,6 +539,10 @@ def main():
           "a value stored otherwise is put back")
     check("neither has its type" in (missing.get("refused") or ""), "a source nobody has is said")
     check(good.get("copied") == 2 and good["held"] == ["1", "1"] and not good.get("refused"), "one number into another is copied")
+    check(area.get("copied") == 0 and area.get("typeMismatch") is True and area["held"] == ["1", "1"]
+          and "is measured as area" in (area.get("refused") or "") and "as length" in area["refused"],
+          "an area is not copied into a length (row 5b-2654)")
+    check(size.get("copied") == 2 and size["held"] == ["2", "2"] and not size.get("refused"), "a duct size into a length still is")
 
     print("\n3. Pieces along a run (row 5b-2641)")
     check(desk.get("placed") == 5 and "do not stand on the run in plan" not in told(desk)

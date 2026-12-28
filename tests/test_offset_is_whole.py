@@ -243,7 +243,13 @@ namespace HeronOffset
     public class DuctLining : InsulationLiningBase
     { public static DuctLining Create(Document doc, ElementId host, ElementId type, double thick) { return doc.Add(new DuctLining { HostElementId = host, TypeId = type, Thickness = thick }); } }
 
-    public class FamilySymbol : Element { public string FamilyName = "Radius Elbow"; }
+    public class FamilySymbol : Element
+    {
+        public string FamilyName = "Radius Elbow";
+        // Never placed yet: Revit refuses an elbow of it until it is switched on.
+        public bool IsActive { get { return !Values.ContainsKey("asleep"); } }
+        public void Activate() { if (Values.ContainsKey("stuck")) throw new Exception("The symbol cannot be activated."); Values.Remove("asleep"); }
+    }
     public enum RoutingPreferenceRuleGroupType { Elbows }
     public class RoutingPreferenceRule { public ElementId MEPPartId; }
     public class RoutingPreferenceManager
@@ -256,6 +262,7 @@ namespace HeronOffset
     {
         public RoutingPreferenceManager RoutingPreferenceManager = new RoutingPreferenceManager();
         public FamilySymbol Elbow { get { return (FamilySymbol)Document.GetElement(new ElementId(3)); } }
+        public FamilySymbol Tee, Cross, Tap, Union, Transition, MultiShapeTransition;
     }
     public class MEPModel { public ConnectorManager ConnectorManager; }
     public class FamilyInstance : Element
@@ -270,6 +277,7 @@ namespace HeronOffset
         public Document Doc;
         public FamilyInstance NewElbowFitting(Connector one, Connector two)
         {
+            if (!((FamilySymbol)Doc.GetElement(new ElementId(3))).IsActive) throw new Exception("failed to insert elbow.");
             Doc.Asked++;
             if (Doc.ElbowFails == Doc.Asked) throw new Exception("failed to insert elbow.");
             if (one.Origin.DistanceTo(two.Origin) > 0.001) throw new Exception("the connectors are not close enough together");
@@ -383,6 +391,8 @@ namespace HeronOffset
                 if (c.state == "borrowed") { doc.IsWorkshared = true; doc.Held = run.Id.V; }
                 if (c.state == "neighbour") { doc.IsWorkshared = true; doc.Held = 12; }
                 if (c.state == "no rule") type.RoutingPreferenceManager.Rules = 0;
+                if (c.state.StartsWith("asleep")) doc.GetElement(new ElementId(3)).Values["asleep"] = "yes";
+                if (c.state == "asleep, stuck") doc.GetElement(new ElementId(3)).Values["stuck"] = "yes";
                 if (c.state == "no elbow") doc.ElbowFails = 1;
                 if (c.state == "third fails") doc.ElbowFails = 5;
                 var was = doc.Said();
@@ -435,6 +445,8 @@ WORKS = [
      [(0, 0, 3000), (3000, 0, 3000), (3500, -500, 3000), (5500, -500, 3000), (6000, 0, 3000), (10000, 0, 3000)]),
     ("a conduit down, 45", asked(kind="conduit", offset=-500, angle=45),
      [(0, 0, 3000), (3000, 0, 3000), (3500, 0, 2500), (5500, 0, 2500), (6000, 0, 3000), (10000, 0, 3000)]),
+    ("an elbow never placed yet", asked(state="asleep"), [(0, 0, 3000), (3000, 0, 3000), (3000, 0, 3500), (6000, 0, 3500), (6000, 0, 3000), (10000, 0, 3000)]),
+    ("a tray's elbow never placed yet", asked(kind="tray", state="asleep"), None),
     ("the shortest offset it named", asked(offset=303), [(0, 0, 3000), (3000, 0, 3000), (3000, 0, 3303), (6000, 0, 3303), (6000, 0, 3000), (10000, 0, 3000)]),
 ]
 # What is asked, and words of the refusal. Nothing may have changed.
@@ -446,6 +458,8 @@ REFUSED = [
     ("a corner too near the end", asked(end=9900), "end at 9847 mm or less"),
     ("no Elbows rule", asked(state="no rule"), "has NO Elbows rule in its Routing Preferences"),
     ("no elbow at this angle", asked(state="no elbow"), "on a trial with room to spare - failed to insert elbow."),
+    ("an elbow Revit will not switch on", asked(state="asleep, stuck"),
+     "Never placed yet in this model: 'Radius Elbow: 1.5 W' (Revit would not switch it on - The symbol cannot be activated). Nothing was changed."),
     ("the third elbow fails", asked(state="third fails"), "Revit would not build the elbow between"),
     ("past the end", asked(end=12000), "does not fall inside the run, which is 10000 mm long"),
     ("something joined in the stretch", asked(state="tapped"), "torn off when it moves"),
@@ -530,6 +544,9 @@ def main():
         said = " ".join(got["findings"])
         check("Its five pieces: " in said and "Its four elbows: " in said and "'Radius Elbow: 1.5 W'" in said
               and "FIT_MEP_JOINTS" not in said, "%s: the reply names all nine and sends nobody on" % label)
+    for label in ("an elbow never placed yet", "a tray's elbow never placed yet"):
+        got = answers[[case[0] for case in WORKS].index(label)]
+        check("Never placed yet in this model: 'Radius Elbow: 1.5 W' (switched on first)." in " ".join(got["findings"]), "%s: and it is said (row 5b-3099)" % label)
     by = dict((case[0], got) for case, got in zip(WORKS + REFUSED + [OPEN], answers))
     check(by["a flat duct up, 90"]["across"][1] == [0, 1, 0], "an upright leg's width lies as the flat duct's does")
     check(by["a duct on edge down, 90"]["across"][1] == [1, 0, 0], "and on a duct on edge, along the run")

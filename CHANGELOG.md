@@ -46,6 +46,33 @@ The checks owed are [Group WA](docs/needs-checking/group-wa.md). Each tool named
 - **Select Types** lists text, dimension and filled region types. **Edit Text Values** says when no note holds the words. **Create Section
   View** can cut along a run (rows 5b-3146 to 5b-3148).
 
+### One wall that will not take its top, a duct with no face, and names that are said, 28 December 2026 (partly run on Revit 2024)
+
+What ran on Revit 2024, and what is owed, is in [Group VY](docs/needs-checking/group-vy.md). Each tool named here is DRAFT and says so when it runs.
+
+- **Shape Wall Tops To Roof** keeps the walls Revit takes when it will not take one of them, and names that one with Revit's words. A wall held by
+  its corners is told which walls hold it and how to let go. A ridge is drawn as one point (row 5b-3090).
+- **Report Curtain Elements** no longer counts a cell joined to its neighbour as a panel (row 5b-3091).
+- **Set Curtain Wall Embed** no longer says *no wall now* of an opening Revit has still to make, and says that turning it off closes no opening
+  (row 5b-3092).
+- **Slope Roof Edges** gives the two calls that make a gable on a square roof (row 5b-3093).
+- **Duplicate Views** refuses a copy of no view (row 5b-3094). **Arrange Tags** tells tags on each other from tags that are only near, and says how many
+  moved (row 5b-3095).
+- **Create Linear Dimension** says why there is no face: a duct or pipe drawn as one line at this detail level, or a family with no solid (rows 5b-3096,
+  5b-3097).
+- **Fit MEP Joints** says in millimetres when a branch stands beside its main, and which *toleranceMm* cures a short stub (row 5b-3098).
+- A **fitting family just loaded** can be used at once. Revit refuses a fitting of a family that was never placed, with no reason, so **Fit MEP Joints**,
+  **Offset MEP Section**, **Draw MEP From CAD**, **Create Parallel Runs**, **Create MEP Runs** and **Set Routing Preference** switch it on first and say so (row 5b-3099).
+- **Check Sleeve Size** reads the placed sleeve before its type, and takes the sleeves a find left (rows 5b-2978, 5b-2464).
+- **Set Object Style**, **Transfer Line Styles Between Documents**, **Set Graphic Display Options** and **Apply Visual Preset** know a line style by the name
+  the modeller sees (row 5b-2993).
+- **Create Plan View**, **Create Drafting View**, **Create 3D View** and **Create Room Elevations** say the name of the view they made (row 5b-2708). A
+  3D view name that is taken is refused before one is made (row 5b-2652).
+- **Copy Parameter Value** does not copy an area into a length (row 5b-2654). **Check Family Standards** checks the two ends of a valve that has side
+  ports (row 5b-2632).
+- **Create Opening**, **Create Family Forms**, **Draw Family Detail Lines**, **Draw Family Filled Region** and **Draw Family Symbolic Lines** say that a shape's sides
+  cross; they said its corners lie on one line (row 5b-2650).
+
 ### A zone needs a space, a slab level is not a storey, and a filter for a name to come, 28 December 2026 (partly run on Revit 2024)
 
 The checks owed are [Group VX](docs/needs-checking/group-vx.md). Each tool named here is DRAFT and says so when it runs.

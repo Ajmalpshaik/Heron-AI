@@ -49,7 +49,7 @@
 // above looks only in the host, so none of them could be named. One word
 // more, in front of any other; every word above reads as it did:
 //   link 6347789 face 6667244 left        the placed link's id as Revit
-//   link 4355-BNVD-3D-21P60-ST001I family 6667244 CenterLeftRight
+//   link Structure family 6667244 CenterLeftRight
 //                                         shows it, its unique id, or the
 //                                         linked model's name with or
 //                                         without ".rvt" ("quotes" round a
@@ -129,6 +129,12 @@
 // string, by the rule above, and its id is in `notShown`. Where the view
 // cannot say - an element of a link, a reference plane in a view that lists
 // none - the string is drawn and the answer says it could not be told.
+//
+// VERSION 7 (2026-12-28, rows 5b-3096 and 5b-3097) - WHY THERE IS NO FACE. "has no
+// flat face toward the left" was true and no help in two cases seen on Revit 2024: a
+// duct in a Coarse plan, which Revit draws as one line, and an opening whose family
+// only cuts and has no solid. The first now names the detail level to set, the second
+// the family's own references. What is drawn, and when, is version 6's.
 
 var created = ElementId.InvalidElementId;
 var measured = "";
@@ -430,6 +436,37 @@ referenceOf = token =>
         lastPoint = located == null || located.Curve == null ? null : hostPoint(located.Curve.GetEndPoint(0));
         return faces[0];
     }
+    // EVERY REFERENCE A FAMILY INSTANCE PUBLISHES, with its kind and its name -
+    // asked of every kind, so a refusal can list them all.
+    Func<FamilyInstance, List<Tuple<FamilyInstanceReferenceType, string, Reference>>> publishedBy = of =>
+    {
+        var all = new List<Tuple<FamilyInstanceReferenceType, string, Reference>>();
+        foreach (FamilyInstanceReferenceType kind in Enum.GetValues(typeof(FamilyInstanceReferenceType)))
+        {
+            if (kind == FamilyInstanceReferenceType.NotAReference) continue;
+            IList<Reference> found = null;
+            try { found = of.GetReferences(kind); } catch (Exception) { found = null; }
+            if (found == null) continue;
+            foreach (var r in found)
+            {
+                string name = null;
+                try { name = of.GetReferenceName(r); } catch (Exception) { name = null; }
+                all.Add(Tuple.Create(kind, name ?? "", r));
+            }
+        }
+        return all;
+    };
+    Func<FamilyInstanceReferenceType, bool> named = k =>
+        k == FamilyInstanceReferenceType.StrongReference || k == FamilyInstanceReferenceType.WeakReference;
+    Func<List<Tuple<FamilyInstanceReferenceType, string, Reference>>, string> itPublishes = published =>
+    {
+        var offered = published.Select(p => named(p.Item1)
+                ? (p.Item1 == FamilyInstanceReferenceType.StrongReference ? "strong " : "weak ")
+                    + (p.Item2.Length == 0 ? "(no name)" : "\"" + p.Item2 + "\"")
+                : p.Item1.ToString())
+            .Distinct().ToList();
+        return offered.Count == 0 ? "It publishes none." : "It publishes " + string.Join(", ", offered) + ".";
+    };
     if (word == "family")
     {
         // `family ID WHICH` - WHICH may be a plane name with spaces in it.
@@ -440,29 +477,12 @@ referenceOf = token =>
         if (instance == null) { problems.Add("No family instance has the id \"" + idText + "\"" + inLink + "." + elsewhere(idText)); return null; }
         if (!viewShows(instance, "family " + idText)) return null;
 
-        // EVERY REFERENCE IT PUBLISHES, with its kind and its name - asked of
-        // every kind, so a refusal can list them all.
-        var published = new List<Tuple<FamilyInstanceReferenceType, string, Reference>>();
-        foreach (FamilyInstanceReferenceType kind in Enum.GetValues(typeof(FamilyInstanceReferenceType)))
-        {
-            if (kind == FamilyInstanceReferenceType.NotAReference) continue;
-            IList<Reference> found = null;
-            try { found = instance.GetReferences(kind); } catch (Exception) { found = null; }
-            if (found == null) continue;
-            foreach (var r in found)
-            {
-                string name = null;
-                try { name = instance.GetReferenceName(r); } catch (Exception) { name = null; }
-                published.Add(Tuple.Create(kind, name ?? "", r));
-            }
-        }
+        var published = publishedBy(instance);
 
         // "Center (Left/Right)" as the Is Reference list writes it, "centre"
         // as it is said here, and CenterLeftRight all read alike.
         Func<string, string> squash = s => new string((s ?? "").ToLowerInvariant().Replace("centre", "center")
             .Where(char.IsLetterOrDigit).ToArray());
-        Func<FamilyInstanceReferenceType, bool> named = k =>
-            k == FamilyInstanceReferenceType.StrongReference || k == FamilyInstanceReferenceType.WeakReference;
         var wanted = squash(which);
         var hit = wanted.Length == 0 ? null
             : published.FirstOrDefault(p => !named(p.Item1) && squash(p.Item1.ToString()) == wanted);
@@ -476,18 +496,13 @@ referenceOf = token =>
 
         if (picked == null)
         {
-            var offered = published.Select(p => named(p.Item1)
-                    ? (p.Item1 == FamilyInstanceReferenceType.StrongReference ? "strong " : "weak ")
-                        + (p.Item2.Length == 0 ? "(no name)" : "\"" + p.Item2 + "\"")
-                    : p.Item1.ToString())
-                .Distinct().ToList();
             var symbol = instance.Symbol;
             var called = symbol == null ? "" : " (" + symbol.FamilyName + ": " + symbol.Name + ")";
             problems.Add((which.Length == 0
                     ? "Say which reference of family instance " + idText + inLink + called + " - \"" + linkWords + "family "
                         + idText + " Left\". "
                     : "Family instance " + idText + inLink + called + " has no reference called \"" + which + "\". ")
-                + (offered.Count == 0 ? "It publishes none." : "It publishes " + string.Join(", ", offered) + ".")
+                + itPublishes(published)
                 + " \"" + linkWords + "face " + idText + " left|right|top|bottom\" reaches its solid faces whatever it publishes.");
             return null;
         }
@@ -559,6 +574,7 @@ referenceOf = token =>
         // sits in THIS model, against this view's left and right.
         Reference best = null;
         double bestDot = 0, bestAt = 0;
+        var anySolid = false;
         XYZ bestNormal = null, bestPoint = null;
         Action<GeometryElement, Transform> walk = null;
         walk = (geometry, placed) =>
@@ -570,6 +586,7 @@ referenceOf = token =>
                 if (nested != null) { walk(nested.GetSymbolGeometry(), placed.Multiply(nested.Transform)); continue; }
                 var solid = item as Solid;
                 if (solid == null || solid.Faces.Size == 0) continue;
+                anySolid = true;
                 foreach (Face face in solid.Faces)
                 {
                     var planar = face as PlanarFace;
@@ -590,7 +607,24 @@ referenceOf = token =>
         catch (Exception ex) { problems.Add("Element " + idText + inLink + "'s geometry could not be read: " + ex.Message); return null; }
         if (best == null)
         {
-            problems.Add("Element " + idText + inLink + " has no flat face toward the " + side + " in '" + view.Name + "'.");
+            // VERSION 7 (rows 5b-3096 and 5b-3097): why there is none, where it is known.
+            var who = "Element " + idText + inLink;
+            var level = view.DetailLevel;
+            var isDuct = element.Category != null && element.Category.Id == new ElementId(BuiltInCategory.OST_DuctCurves);
+            var isPipe = element.Category != null && element.Category.Id == new ElementId(BuiltInCategory.OST_PipeCurves);
+            var asInstance = element as FamilyInstance;
+            if (!anySolid && ((isDuct && level == ViewDetailLevel.Coarse)
+                || (isPipe && (level == ViewDetailLevel.Coarse || level == ViewDetailLevel.Medium))))
+                problems.Add(who + " is a " + (isDuct ? "duct" : "pipe") + ", and '" + view.Name + "' is at " + level
+                    + " detail, where Revit draws it as one line, and a line has no face. Set the view's detail level to "
+                    + (isDuct ? "Medium or Fine" : "Fine") + " and ask again (a view template may hold it)"
+                    + ". One that is round has flat faces only at its two ends.");
+            else if (!anySolid && asInstance != null)
+                problems.Add(who + " has no solid at all in '" + view.Name + "', so it has no face - a family made only "
+                    + "of a void or of lines is like that. Use one of its own references, as \"" + linkWords + "family " + idText
+                    + " Left\". " + itPublishes(publishedBy(asInstance)));
+            else
+                problems.Add(who + " has no flat face toward the " + side + " in '" + view.Name + "'.");
             return null;
         }
         var off = Math.Acos(Math.Min(1.0, bestDot)) * 180.0 / Math.PI;
@@ -899,7 +933,8 @@ else
 
     if (problems.Count > 0)
     {
-        refused = "Nothing was drawn. " + string.Join(" ", problems);
+        // Two faces of one element can have one reason between them: said once.
+        refused = "Nothing was drawn. " + string.Join(" ", problems.Distinct());
     }
     else
     {

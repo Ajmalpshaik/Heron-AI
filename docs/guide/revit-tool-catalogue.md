@@ -6,7 +6,7 @@
 
 **Every tool Heron has for Revit, by job** - what each one does, how you reach it, what it needs, what you get, and on which Revit releases it is built and proved. It is written by a script from Heron's own tool cards, so no count or status on these pages is typed by a person.
 
-Heron holds **655 live tools**: **223 are proved**, and 432 are not proved yet but run in a chat as a proved one does - a status is a label (D-249). 138 retired tools are left out - each one's card names the tool that replaced it.
+Heron holds **655 live tools**: **219 are proved**, and 436 are not proved yet but run in a chat as a proved one does - a status is a label (D-249). 138 retired tools are left out - each one's card names the tool that replaced it.
 
 ## How you reach a tool
 
@@ -65,9 +65,9 @@ Heron starts with every switch off, so it only reads until you turn **Changes** 
 | [Finding and selecting](tool-catalogue/selection.md) | 26 | 13 | 13 | 0 |
 | [Geometry and placement](tool-catalogue/geometry.md) | 36 | 6 | 30 | 0 |
 | [Levels and grids](tool-catalogue/datums.md) | 10 | 4 | 6 | 0 |
-| [MEP - ducts, pipes, systems and equipment](tool-catalogue/mep.md) | 90 | 22 | 68 | 0 |
+| [MEP - ducts, pipes, systems and equipment](tool-catalogue/mep.md) | 90 | 21 | 69 | 0 |
 | [Model checks](tool-catalogue/model-checks.md) | 30 | 8 | 22 | 0 |
-| [Model elements and types](tool-catalogue/elements.md) | 130 | 51 | 79 | 0 |
+| [Model elements and types](tool-catalogue/elements.md) | 130 | 49 | 81 | 0 |
 | [Parameters](tool-catalogue/parameters.md) | 19 | 4 | 15 | 0 |
 | [Phases](tool-catalogue/phases.md) | 3 | 1 | 2 | 0 |
 | [Reports](tool-catalogue/reports.md) | 11 | 5 | 6 | 0 |
@@ -75,7 +75,7 @@ Heron starts with every switch off, so it only reads until you turn **Changes** 
 | [Schedules](tool-catalogue/schedules.md) | 12 | 8 | 4 | 0 |
 | [Sheets and title blocks](tool-catalogue/sheets.md) | 30 | 20 | 10 | 0 |
 | [The project and its settings](tool-catalogue/project.md) | 46 | 16 | 30 | 0 |
-| [Views and visibility](tool-catalogue/views.md) | 95 | 27 | 68 | 0 |
+| [Views and visibility](tool-catalogue/views.md) | 95 | 26 | 69 | 0 |
 
 ## Keeping this page true
 

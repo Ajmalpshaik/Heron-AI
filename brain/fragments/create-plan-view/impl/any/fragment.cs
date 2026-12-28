@@ -1,5 +1,5 @@
 // NOT STANDALONE. Assumes `doc`, `levelId`, `planKind` and `viewName` are in
-// scope; leaves `created` and `refused` behind.
+// scope; leaves `created`, `refused` and `findings` behind.
 //
 // ASSUMES AN OPEN TRANSACTION (Golden Rule 16) and does not open one.
 //
@@ -38,6 +38,7 @@
 
 ElementId created = null;
 string refused = null;
+var findings = new List<string>();
 
 var kind = (planKind ?? "").Trim().ToLowerInvariant();
 
@@ -121,6 +122,10 @@ else
                 if (name.Length > 0) view.Name = name;
                 making.Commit();
                 created = view.Id;
+                // VERSION 5 (row 5b-2708): the new plan by its name; `created` is an id alone.
+                findings.Add(string.Format("{0} '{1}' made, id {2}, of the level '{3}', scale 1:{4}, type '{5}'",
+                    wantStructural ? "Structural plan" : wantCeiling ? "Ceiling plan" : "Floor plan", view.Name, view.Id,
+                    doc.GetElement(levelId).Name, view.Scale, planType.Name));
             }
         }
         catch (Exception ex)

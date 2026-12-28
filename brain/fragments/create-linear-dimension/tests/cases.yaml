@@ -71,6 +71,15 @@ positive:
     expect: the same dimension as by its id
 
 negative:
+  # VERSION 7 (2026-12-28, rows 5b-3096 and 5b-3097). NOT RUN (Group VY).
+  - given: a plan at Coarse, "face ID left | face ID right" on a rectangular duct
+    expect: >
+      refused, nothing drawn: the view draws a duct as one line at Coarse, and Medium
+      or Fine has the faces. At Medium the same call draws the width
+  - given: '"face ID left" on an opening whose family is a void alone'
+    expect: >
+      refused: no solid at all, and the references it does publish, as "family ID Left".
+      That word then draws
   # VERSION 6 (row 5b-2700). NOT RUN.
   - given: >
       "wall A exterior | wall B exterior" for two parallel walls that the floor

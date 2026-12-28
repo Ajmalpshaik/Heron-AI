@@ -94,7 +94,9 @@ LOOPS = [
     ("two points in the same place", "0,0; arc 0,0 10,0; 10,10; 0,10", False, "vertex tolerance"),
     ("a circle of radius 0.2 mm", "circle 0,0 0.2", False, "shorter than Revit's shortest curve"),
     ("a straight side 0.5 mm long", "0,0; 0.5,0; 0.5,10; 0,10", False, "shorter than Revit's shortest line"),
-    ("a flat loop", "0,0; 10,0; 20,0", False, "encloses no area"),
+    ("a flat loop", "0,0; 10,0; 20,0", False, "encloses no area - its corners lie on one line."),
+    ("a bow tie (row 5b-2650)", "0,0; 10,10; 10,0; 0,10", False, "encloses no area - its sides cross"),
+    ("a side out and back (row 5b-2650)", "0,0; 10,0; 10,5; 10,0; 0,0; 0,5", False, "sides cross or run back"),
 ]
 
 # (name, segment {1, x0, y0, xm, ym, x1, y1}, expected length)

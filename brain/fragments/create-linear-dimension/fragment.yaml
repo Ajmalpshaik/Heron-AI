@@ -114,7 +114,11 @@ capability: CREATE_LINEAR_DIMENSION
 # not shown is now in `notShown`, named in `refused`, and nothing is drawn; what
 # cannot be told (inside a link before Revit 2024) is drawn and said. The check
 # of a grid or a level is version 5's, unchanged. NOT RUN in Revit.
-version: 6
+#
+# VERSION 7 (2026-12-28, rows 5b-3096 and 5b-3097) - WHY THERE IS NO FACE. A duct or a
+# pipe drawn as one line names the detail level that has faces; a family with no solid
+# at all, an opening that only cuts, names its own references. Words only.
+version: 7
 source: OFFICIAL
 risk: MODIFY
 
@@ -214,7 +218,8 @@ proof-held: >
   the proof below is version 5's and is kept as the record. Version 6 refuses a
   dimension between what the view does not show, so its C# moved. It is DRAFT until
   two walls inside and two walls outside a plan's crop are run in Revit -
-  FRAGMENT-ISSUES row 5b-2700, NEEDS-CHECKING Group VB (D-30).
+  FRAGMENT-ISSUES row 5b-2700, NEEDS-CHECKING Group VB (D-30). Version 7 says why
+  an element has no face (rows 5b-3096 and 5b-3097, Group VY).
 
 # WRITTEN ABOVE AN EARLIER PROOF, since replaced by the `proof:` block below -
 # read that block's own date and fingerprint, not this comment, for what ran.

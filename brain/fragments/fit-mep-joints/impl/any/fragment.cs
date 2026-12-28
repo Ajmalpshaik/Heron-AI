@@ -3,6 +3,11 @@
 // `notMepCurve`, `noOpenEnd`, `gaps`, `refused`, `tapNotes`, `newPieces` and
 // `findings` behind.
 //
+// VERSION 8 (2026-12-28, rows 5b-3098 and 5b-3099): a piece Revit put between that is
+// crooked is said with its millimetres, and a tee that failed on a stub of the main names
+// the toleranceMm that makes it an elbow. And a part of the run types that was never
+// placed yet is switched on before the first fitting: Revit refuses a fitting of one.
+//
 // VERSION 7 (2026-12-28, row 5b-2328): the words of a failed joint tell a
 // Routing Preferences rule set to None from one whose family is gone. Version 6
 // called both "a part not loaded". Nothing else moved.
@@ -359,6 +364,59 @@ Func<Connector, Connector, bool> sameSizeAs = (a, b) =>
     if (a.Shape != b.Shape) return false;
     if (a.Shape == ConnectorProfileType.Round) return Math.Abs(a.Radius - b.Radius) < 1e-6;
     return Math.Abs(a.Width - b.Width) < 1e-6 && Math.Abs(a.Height - b.Height) < 1e-6;
+};
+
+// A PART NEVER PLACED YET IS SWITCHED ON FIRST (row 5b-3099). The types of a family just
+// loaded are not active in Revit, and a fitting made of one is refused with "failed to
+// insert union" and no more. So every part the run types name - each group of the Routing
+// Preferences, and the fittings in the type itself - is made active before Revit is asked
+// for the first fitting. This block is the same, word for word, in each card that asks.
+var neverPlaced = new List<string>();
+Action<IEnumerable<ElementId>> switchPartsOn = kindIds =>
+{
+    var ruleParts = new List<FamilySymbol>();
+    foreach (var kindId in kindIds.Distinct().ToList())
+    {
+        var ruleType = doc.GetElement(kindId) as MEPCurveType;
+        if (ruleType == null) continue;
+        foreach (RoutingPreferenceRuleGroupType ruleGroup in Enum.GetValues(typeof(RoutingPreferenceRuleGroupType)))
+        {
+            // A cable tray or a conduit has no manager, and "Undefined" is no group.
+            try
+            {
+                var ruleManager = ruleType.RoutingPreferenceManager;
+                for (var ruleAt = 0; ruleManager != null && ruleAt < ruleManager.GetNumberOfRules(ruleGroup); ruleAt++)
+                    ruleParts.Add(doc.GetElement(ruleManager.GetRule(ruleGroup, ruleAt).MEPPartId) as FamilySymbol);
+            }
+            catch (Exception) { }
+        }
+        foreach (var ownPart in new Func<FamilySymbol>[] { () => ruleType.Elbow, () => ruleType.Tee, () => ruleType.Cross,
+            () => ruleType.Tap, () => ruleType.Union, () => ruleType.Transition, () => ruleType.MultiShapeTransition })
+        {
+            try { ruleParts.Add(ownPart()); } catch (Exception) { }
+        }
+    }
+    var madeActive = false;
+    foreach (var rulePart in ruleParts)
+    {
+        if (rulePart == null || rulePart.IsActive) continue;
+        var partSaid = "'" + rulePart.FamilyName + ": " + rulePart.Name + "'";
+        try { rulePart.Activate(); madeActive = true; partSaid += " (switched on first)"; }
+        catch (Exception failure) { partSaid += " (Revit would not switch it on - " + failure.Message.TrimEnd('.', ' ') + ")"; }
+        if (!neverPlaced.Contains(partSaid)) neverPlaced.Add(partSaid);
+    }
+    if (madeActive) doc.Regenerate();
+};
+Func<string> partsSaid = () => neverPlaced.Count == 0 ? ""
+    : " Never placed yet in this model: " + string.Join(", ", neverPlaced.ToArray()) + ".";
+
+// Asked before each fitting, done once: a call that fits nothing switches nothing on.
+var partsReady = false;
+Action readyParts = () =>
+{
+    if (partsReady) return;
+    partsReady = true;
+    switchPartsOn(runs.Select(run => run.GetTypeId()));
 };
 
 // VERSION 4 (row 5b-2271): A FAILED FITTING NAMES THE RULE'S PART. "Revit
@@ -801,6 +859,7 @@ foreach (var joint in joints)
 
             // The duct's end FIRST: a transition sits on the side of the
             // connector passed first, and a unit cannot make room for it.
+            readyParts();
             try { onto = doc.Create.NewTransitionFitting(joint[0], outlet); }
             catch (Exception failure)
             {
@@ -857,6 +916,7 @@ foreach (var joint in joints)
         // VERSION 6: where the main's type has a tee and no takeoff, the tap is
         // tried in a step of its own, taken back when Revit refuses it.
         var mayTee = teeAndNoTakeoff(target);
+        readyParts();   // outside the step that may be taken back
         SubTransaction tapTried = null;
         if (mayTee) { tapTried = new SubTransaction(doc); tapTried.Start(); }
 
@@ -1012,6 +1072,7 @@ foreach (var joint in joints)
     Connector handed = joint[0];
     Connector handedTo = joint.Count > 1 ? joint[1] : null;
 
+    readyParts();
     try
     {
         if (joint.Count == 2)
@@ -1276,6 +1337,7 @@ Func<ElementId, string, string> whyNoTap = (mainId, revitSaid) =>
 var crossesCut = 0;
 var inACross = new HashSet<int>();
 
+if (teesWanted.Count > 0) readyParts();
 for (var w = 0; w < teesWanted.Count; w++)
 {
     if (inACross.Contains(w)) continue;
@@ -1452,6 +1514,8 @@ for (var w = 0; w < teesWanted.Count; w++)
         runs.Add(two);
     }
 
+    var drawnAt = branchEnd.Origin;
+
     // A branch is carried along its own middle line to the point where the two
     // cross; the fitting trims it back to its own size. Its other end stays.
     foreach (var pair in new[] { Tuple.Create(branchEnd, onBranch), Tuple.Create(mate, onMate) })
@@ -1480,6 +1544,17 @@ for (var w = 0; w < teesWanted.Count; w++)
     FamilyInstance tee = null;
     var roomSaid = string.Format("The straight lengths either side are {0} mm and {1} mm, and a {2} takes some of each",
         asMm(farWas[0].DistanceTo(cut)), asMm(farWas[1].DistanceTo(cut)), kindWanted);
+    // VERSION 8 (row 5b-3098): A STUB IS NOT A STRAIGHT LENGTH. What is left of the
+    // main past the branch is open and shorter than the main is wide, so no tee has
+    // room there. A toleranceMm just over it makes that end and the branch's ONE
+    // corner, which is an elbow. One branch on one main that is cut: nothing else.
+    var stubSide = farWas[0].DistanceTo(cut) <= farWas[1].DistanceTo(cut) ? 0 : 1;
+    var stub = farWas[stubSide].DistanceTo(cut);
+    if (!onJoint && mateId == null && !farJoined[stubSide]
+        && stub < (endOne.Shape == ConnectorProfileType.Round ? endOne.Radius * 2 : endOne.Width))
+        roomSaid += string.Format(". The {0} mm is a stub, shorter than the main is wide: toleranceMm={1} takes the main's end and the "
+            + "branch's as one corner and makes an elbow there. It counts for every joint of the call, so ask it for these two runs",
+            asMm(stub), Math.Ceiling(Math.Max(stub, farWas[stubSide].DistanceTo(drawnAt)) * mmPerFoot) + 1);
     try
     {
         foreach (var other in joinedTo(endOne))
@@ -1596,12 +1671,33 @@ for (var w = 0; w < teesWanted.Count; w++)
     if (fall > 0 && Math.Abs(along.Z) > 1e-6)
         carried.Add(string.Format(invariantCulture, "both keep its fall, {0:0.##} %", Math.Abs(along.Z) / fall * 100.0));
 
+    // VERSION 8 (row 5b-3098): WHAT REVIT PUT BETWEEN MAY BE CROOKED - its two ends
+    // side by side and not in one line. That is measured on the piece's own ends.
+    var crooked = new List<string>();
+    foreach (var id in between.Distinct())
+    {
+        var model = ((FamilyInstance)doc.GetElement(id)).MEPModel;
+        var faces = model == null || model.ConnectorManager == null ? new List<Connector>()
+            : model.ConnectorManager.Connectors.Cast<Connector>().Where(c => c != null && c.IsConnected).ToList();
+        if (faces.Count != 2) continue;
+        var step = faces[1].Origin - faces[0].Origin;
+        var through = faces[0].CoordinateSystem.BasisZ;
+        var aside = (step - through * step.DotProduct(through)).GetLength();
+        if (Math.Abs(through.DotProduct(faces[1].CoordinateSystem.BasisZ)) > 0.999 && aside > 0.5 / mmPerFoot)
+            crooked.Add(string.Format("the two ends of {0} are {1} mm out of line", id, asMm(aside)));
+    }
+    if (crooked.Count > 0 && missedBy > 0.5 / mmPerFoot)
+        crooked.Add(string.Format("a crooked piece, because branch {0} passes {1} mm from the middle line of the main. Undo, move the "
+            + "branch onto that line and ask again",
+            want.Item1, asMm(missedBy)));
+
     teeNotes.Add(string.Format("{0}: {1} ({2}) joins branch {3} to {4}{5}{6}",
         teeAt, tee.Symbol == null ? "a " + kindWanted : "'" + tee.Symbol.FamilyName + ": " + tee.Symbol.Name + "'", tee.Id, allBranches,
         onJoint ? string.Format("runs {0} and {1}, which were joined straight to each other", one.Id, two.Id)
                 : string.Format("main {0}, cut there - {1} is the new piece", one.Id, two.Id),
         carried.Count > 0 ? "; " + string.Join("; ", carried.ToArray()) : "",
-        between.Count > 0 ? "; Revit put a fitting between, id " + string.Join(", ", between.Select(id => id.ToString()).ToArray()) : ""));
+        between.Count > 0 ? "; Revit put a fitting between, id " + string.Join(", ", between.Select(id => id.ToString()).ToArray())
+            + (crooked.Count > 0 ? " - " + string.Join("; ", crooked.ToArray()) : "") : ""));
 
     created.Add(tee.Id);
     fitted++;
@@ -1616,8 +1712,9 @@ if (failures.Count > 0)
     throw new InvalidOperationException(string.Format(
         "{0} of {1} joint(s) could not be fitted, so NOTHING was kept - one request is one "
         + "change, whole or not at all (Article 8). {2}",
-        failures.Count, jointCount, string.Join(" | ", failures)));
+        failures.Count, jointCount, string.Join(" | ", failures)) + partsSaid());
 }
+if (neverPlaced.Count > 0) findings.Add(partsSaid().Trim());
 
 // VERSION 6: how many taps, how many tees and why a tee, and what each main
 // that was cut is now, piece by piece from its start.

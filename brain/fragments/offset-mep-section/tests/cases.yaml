@@ -29,6 +29,12 @@ positive:
   - given: the same pipe with makeElbows false
     expect: five pieces, `elbows` empty, four open corners, and the reply saying so
 
+  # VERSION 5 (row 5b-3099). NOT RUN.
+  - given: a duct whose type names an elbow family that was loaded and never placed
+    expect: >
+      four elbows of that family, and the reply says it was never placed yet. A stretch too
+      short for them is still refused, and leaves the family as it was
+
 negative:
   # THE CASE THAT MATTERS: Revit takes an elbow on a leg too short for it and
   # refuses the whole job at the very end, without saying why.

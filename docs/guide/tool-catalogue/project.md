@@ -1111,7 +1111,7 @@ Other ways to ask: *"turn on room bounding for the linked model"* · *"the space
 
 ### Set object style
 
-**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 1's and is kept as the record. Version 2 moved the C#, so it is DRAFT until NEEDS-CHECKING Group UY is run in Revit (D-30) - row 5b-2645.
+**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 1's and is kept as the record. Version 2 moved the C#, so it is DRAFT until NEEDS-CHECKING Group UY is run in Revit (D-30) - row 5b-2645. Version 3 finds a name with or without its < >: row 5b-2993, Group VY.
 
 **What it does:** change a category's or subcategory's own Object Styles - its projection and cut line weight, line colour, line pattern and material, for the whole model.
 

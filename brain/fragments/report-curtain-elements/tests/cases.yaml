@@ -170,6 +170,13 @@ negative:
       tolerance of -1 mm is not a size - give 0 mm or more; no panel was sized",
       and every version 1 line - panels, mullions, grid - still there
 
+  - given: >
+      VERSION 5 (row 5b-3091). A curtain wall of sixteen cells with one piece of a
+      grid line taken out, so two cells are joined. NOT RUN
+    expect: >
+      15 panel cells, joinedCells 1, and "1 cell(s) joined to a neighbour, not
+      counted as a panel" with its id; sizesNotRead empty
+
 second_route:
   - >
     Select the curtain wall in Revit and use Tab to cycle panels and mullions, or
