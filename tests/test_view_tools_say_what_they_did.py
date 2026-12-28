@@ -92,7 +92,7 @@ def entry(slug, side, name):
 # only on a proof that fits the code; until then DRAFT, with the reason held.
 MOVED = {
     "duplicate-views": 5, "report-category-overrides": 10,
-    "report-view-filters": 10, "highlight-vs-rest": 2,
+    "report-view-filters": 11, "highlight-vs-rest": 2,
     "reset-view-graphics": 2, "set-category-visibility": 2,
     "set-view-workset-visibility": 3, "set-crop-box-settings": 2,
     "list-revision-clouds": 2, "find-overlapping-lines": 2,
@@ -139,6 +139,8 @@ def main():
     check(in_order(cs, "sothedrawingintheviewlooksturned", 'by<0?"clockwise":"anti-clockwise"',
                    'by<0?"anti-clockwise":"clockwise"', "step.Commit();"),
           "the answer says the drawing looks turned the other way than the crop (#2191)")
+    check(in_order(cs, "if(drawnIn.Length>0)", "Itisacalloutin'{0}',anditsboxthereturnswithit", "wasNOTREAD")
+          and "mayhaveturned" not in cs, "a callout's box turns with it, and it is said that the box was not read (5b-2813)")
     angle = HF.need_notes(card_path("rotate-view-crop")).get("angle", "")
     check("30 turns the crop anti-clockwise and the drawing looks turned clockwise" in angle
           and "-30 turns the crop clockwise and the drawing looks turned anti-clockwise" in angle,
@@ -230,6 +232,11 @@ def main():
     check(in_order(cs, "if(parts.Length==1||namesSomething(piece)){asked.Add(piece);continue;}", "if(asked.Count>0)",
                    "if(!anyViewFound)", "refused=", "findings.Clear();", "unusedFilters.Clear();"),
           "a name with a comma is tried whole first, and none found leaves only the refusal")
+
+    check(in_order(cs, 'if(asked.Contains("*")&&detailWord!="brief")', "detail=briefleavesoutthecount",
+                   "answersinaboutasecond", "if(uncountedForTime.Count>0)")
+          and cs.count("answersinaboutasecond") == 1,
+          "every view, not in brief, says once what the quick way is (5b-2815)")
 
     print("REPORT_VIEW_FILTERS - a filter that hides is not empty (#2160)")
     cs = code("report-view-filters")

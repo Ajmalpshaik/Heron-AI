@@ -243,6 +243,11 @@ negative:
       read "catches not counted, time", and the first finding says how many. NOT
       RUN
 
+  - given: VERSION 11 (row 5b-2815). viewName "*" and no detail, then the same with detail brief
+    expect: >
+      the first says once "detail=brief leaves out the count ... answers in about a
+      second"; the second does not say it. NOT RUN
+
 second_route:
   - Revit's own Manage then Filters for the list, and one view's Visibility/Graphics for the usage
   - and that view's Filters tab, top to bottom, for the priority order and each tick

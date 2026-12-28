@@ -162,7 +162,7 @@ purpose: |
 
   STAGE 2 - THE SPACES
   4. THE SPACES - ONE CALL, ONE UNDO, EVERY LEVEL.
-     -> SYNC_SPACES_WITH_LINKED_ROOMS (PROVEN) with linkName the link, phaseName
+     -> SYNC_SPACES_WITH_LINKED_ROOMS (DRAFT) with linkName the link, phaseName
         the phase - EMPTY for the model's last phase - and updateNames=false.
      * With one link loaded an empty linkName takes it; with several, an
        empty one is refused and names them. A LINK PLACED TWICE IS TWO

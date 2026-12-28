@@ -26,9 +26,20 @@ capability: PLACE_HOSTED_FAMILY
 # run, statement for statement. Version 4 was PROVEN (the proof block below,
 # kept as the record of what it proved); its C# moved, so it is DRAFT until
 # NEEDS-CHECKING Group OU is run (D-30).
-version: 7
+version: 9
 source: OFFICIAL
 risk: MODIFY
+
+# VERSION 9 (2026-12-28, FRAGMENT-ISSUES row 5b-2814) - A WINDOW IS NOT COUNTED AS
+# SWINGING. A window with no room at its toRoomAt was counted as "swinging into the
+# wrong room", and which room it had was not said. The summary of a window speaks of
+# its To Room alone, and one line names each window whose To Room is not as asked.
+# What is placed has not moved. NOT RUN in Revit.
+
+# VERSION 8 (2026-12-28, FRAGMENT-ISSUES row 5b-2571) - A REFUSAL READS REFUSED. A
+# rotation that is no number, or a point far from any wall, placed nothing and read
+# NOTHING CHANGED. The reason is in `problem` whenever nothing was placed and nothing
+# was there already. What is placed has not moved. NOT RUN in Revit.
 
 # VERSION 7 (2026-12-27, row 5b-2486) - The type is activated only when a point is
 # found that takes one, so a call that places nothing changes nothing. NOT RUN in
@@ -429,6 +440,11 @@ contract:
       # lines cut at 60 characters, and the read-back is the evidence. A
       # reading, never a thing it did.
       role: accounting
+      type: string
+    - name: problem
+      # VERSION 8. Why nothing was placed; null when something was, or was there
+      # already (row 5b-2408).
+      role: refusal
       type: string
     - name: findings
       type: IList<string>

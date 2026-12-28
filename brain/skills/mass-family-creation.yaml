@@ -93,11 +93,11 @@ purpose: |
      origin is where the block is placed in the project.
      -> no Heron tool: asked for, once. A size is the modeller's only once
         they say yes (D-33).
-  4. CREATE_CONCEPTUAL_FORM (PROVEN) makes the forms
+  4. CREATE_CONCEPTUAL_FORM (DRAFT) makes the forms
      through revit_change. (Until 2026-12-18 this line called it not
      proved and offered Create Form by hand - stale.)
   5. A family with no file is saved before the first write: family-creation
-     Stage 0 item 5 (SAVE_DOCUMENT, PROVEN, Publish, saveAsPath the path the
+     Stage 0 item 5 (SAVE_DOCUMENT, DRAFT, Publish, saveAsPath the path the
      modeller types).
   GATE: the modeller confirms the table.
 
@@ -120,7 +120,7 @@ purpose: |
   Tell the modeller what is now in Revit after each outline.
 
   STAGE 2 - THE FORMS
-  -> CREATE_CONCEPTUAL_FORM (PROVEN - Stage 0 item 4), on the
+  -> CREATE_CONCEPTUAL_FORM (DRAFT - Stage 0 item 4), on the
      outline's curve ids, one block at a time, the modeller told after each:
   A. A BLOCK: one profile and depthMm the block's height - an extrusion
      straight up.
@@ -161,15 +161,15 @@ purpose: |
 
   STAGE 6 - INTO THE PROJECT
   1. Save it first - a load reads the file.
-     -> SAVE_DOCUMENT (PROVEN, Publish), as family-creation Stage
+     -> SAVE_DOCUMENT (DRAFT, Publish), as family-creation Stage
         13's SAVE RULE says - its proof saved another open document, not the
         family in front, so its file's time is checked on disk BEFORE the
         load, as Stage 7 says; the modeller's Ctrl+S only where it is refused.
   2. Load it.
      -> ACTIVATE_DOCUMENT (DRAFT) to the project and revit_use_this_model;
-        then LOAD_FAMILY (PROVEN) with the .rfa's path.
+        then LOAD_FAMILY (DRAFT) with the .rfa's path.
   3. Place it.
-     -> PLACE_FAMILY_INSTANCES (PROVEN) on the ground level at the insertion
+     -> PLACE_FAMILY_INSTANCES (DRAFT) on the ground level at the insertion
         point; then revit_view_image with elements= the placed mass.
   4. A family changed after it was placed is loaded again with LOAD_FAMILY
      reload=true, on the modeller's yes, and every instance follows.
@@ -182,7 +182,7 @@ purpose: |
   file tools too.
 
   A FACADE PANELISED ON THE MASS, when asked.
-  -> DIVIDE_FAMILY_SURFACE (PROVEN) divides a face of the form by
+  -> DIVIDE_FAMILY_SURFACE (DRAFT) divides a face of the form by
      number or distance, and a pattern-based panel built by
      PATTERN-BASED-FAMILY-CREATION fills it.
 

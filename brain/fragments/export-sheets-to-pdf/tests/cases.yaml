@@ -15,6 +15,11 @@ positive:
     expect: one file, "Tender set.pdf" - not "Tender set.pdf.pdf" and not a miss
 
 negative:
+  - given: >
+      version 3 (row 5b-2744, NOT RUN - Group VH) - one wall and no sheet, a
+      folder and a file name
+    expect: >
+      REFUSED, `refused` saying no element handed in is a sheet; exported empty
   # VERSION 2 (2026-12-21) - NOT RUN IN REVIT.
   - given: >
       a "Tender set.pdf" left in the folder from the last issue, OPEN in a PDF

@@ -231,7 +231,7 @@ purpose: |
   family-creation Stage 8 holds. A host adds:
   1. Keep a nested symbol readable in plan on a wall.
      -> SET_FAMILY_SETTINGS (PROVEN), Maintain Annotation Orientation.
-     -> PLACE_FAMILY_INSTANCES (PROVEN),
+     -> PLACE_FAMILY_INSTANCES (DRAFT),
         LOCK_NESTED_FAMILY_TO_PLANES (DRAFT), LINK_FAMILY_PARAMETER (DRAFT);
         ADD_FAMILY_TYPE_PARAMETER (PROVEN) where the types choose the nested
         part's type, through revit_change - never a by-hand step as the plan
@@ -267,7 +267,7 @@ purpose: |
   STAGE 12 - PROJECT TESTING
   family-creation Stage 12 holds. A hosted family lives with its HOST, so:
   1. Load it into a scratch test project.
-     -> LOAD_FAMILY (PROVEN), with the saved .rfa's path.
+     -> LOAD_FAMILY (DRAFT), with the saved .rfa's path.
   2. Place it on TWO hosts of DIFFERENT THICKNESS - two walls, or two
      ceilings.
      -> PLACE_HOSTED_FAMILY (DRAFT) into a wall, floor, ceiling or roof;
@@ -282,7 +282,7 @@ purpose: |
 
   STAGE 13 - FINAL SAVE AND DELIVERY
   family-creation Stage 13 holds, its SAVE RULE above all: saved by
-  SAVE_DOCUMENT (PROVEN, Publish), its file time checked, never called saved
+  SAVE_DOCUMENT (DRAFT, Publish), its file time checked, never called saved
   without it. A type catalogue where the family has many types:
   REPORT_FAMILY_TYPE_CATALOG (DRAFT).
 

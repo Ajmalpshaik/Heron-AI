@@ -1,7 +1,12 @@
 // NOT STANDALONE. Assumes `doc` (version 4), `elements`, `parameterName`,
 // `prefix`, `startAt`, `existingValues` and `width` (version 3) are in scope;
 // leaves `renumbered`, `refused`, `ambiguous`, `collisions`, `widthRefused`
-// (version 3) and `heldElsewhere` (version 4) behind.
+// (version 3), `heldElsewhere` (version 4) and `findings` (version 5) behind.
+//
+// VERSION 5 (2026-12-28, row 5b-2509, issue #2424) - EACH ONE NOT NUMBERED SAYS
+// WHY, in `findings`: no parameter by that name, read-only, not a text one, two
+// by the same name, or the value Revit kept instead. Version 4 gave the ids alone,
+// and used a number up on a parameter that holds no text.
 //
 // VERSION 4 (2026-12-22) - A NUMBER ANOTHER ELEMENT ALREADY HOLDS IS SAID.
 // Version 3 could write one in silence, two ways. With `existingValues` empty
@@ -57,6 +62,9 @@ var refused = new List<ElementId>();
 var ambiguous = new List<ElementId>();
 var collisions = new List<string>();
 var heldElsewhere = new List<string>();
+var findings = new List<string>();
+var why = new List<string>();
+Action<Element, string> refuse = (one, said) => { refused.Add(one.Id); why.Add("id " + one.Id + " - " + said); };
 
 // VERSION 4 - how many times each number is listed, not only that it is.
 var taken = new Dictionary<string, int>();
@@ -97,6 +105,7 @@ foreach (var element in (widthRefused == null ? elements : new List<Element>()))
     if (element.GetParameters(parameterName).Count > 1)
     {
         ambiguous.Add(element.Id);
+        why.Add("id " + element.Id + " - it has two parameters called '" + parameterName + "', and which one a number would reach is chance");
         continue;
     }
 
@@ -106,7 +115,13 @@ foreach (var element in (widthRefused == null ? elements : new List<Element>()))
         // Named, never skipped. A read-only or missing parameter is the
         // commonest reason a renumber "did nothing", and it is invisible
         // unless it is reported.
-        refused.Add(element.Id);
+        refuse(element, parameter == null ? "it has no parameter called '" + parameterName + "'"
+            : "its '" + parameterName + "' is read-only");
+        continue;
+    }
+    if (parameter.StorageType != StorageType.String)
+    {
+        refuse(element, "its '" + parameterName + "' does not hold text, so it cannot take a number with a prefix");
         continue;
     }
 
@@ -146,7 +161,7 @@ if (collisions.Count == 0)
         var parameter = entry.Key.LookupParameter(parameterName);
         if (parameter == null || parameter.IsReadOnly)
         {
-            refused.Add(entry.Key.Id);
+            refuse(entry.Key, "its '" + parameterName + "' went read-only while the others were numbered");
             continue;
         }
 
@@ -159,7 +174,7 @@ if (collisions.Count == 0)
         // true still has to be caught by looking.
         var stored = parameter.AsString();
         if (stored == entry.Value) { renumbered++; written[entry.Value] = entry.Key.Id; }
-        else refused.Add(entry.Key.Id);
+        else refuse(entry.Key, "Revit was given '" + entry.Value + "' and it reads '" + stored + "'");
     }
 
     // VERSION 4 - WHO ELSE HOLDS ONE OF THESE NUMBERS. Read after the writing,
@@ -204,3 +219,6 @@ if (collisions.Count == 0)
             ids.Count > named ? " and " + (ids.Count - named) + " more" : ""));
     }
 }
+if (why.Count > 0)
+    findings.Add((refused.Count + ambiguous.Count) + " NOT numbered: " + string.Join("; ", why.Take(10))
+        + (why.Count > 10 ? "; and " + (why.Count - 10) + " more" : ""));

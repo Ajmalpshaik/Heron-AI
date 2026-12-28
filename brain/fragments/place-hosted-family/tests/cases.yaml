@@ -178,6 +178,12 @@ positive:
 
 negative:
   - given: >
+      VERSION 8 (row 5b-2571) - a loaded door type and one point far from any wall;
+      then a point on a wall with rotation "abc"
+    expect: >
+      placed 0 both times, the reason in `problem`, and the outcome line REFUSED.
+      Version 7 read NOTHING CHANGED. NOT RUN (Group UU)
+  - given: >
       VERSION 7 (row 5b-2486) - a loaded door type never used in the project, and one
       point with no wall within reach
     expect: >
@@ -339,6 +345,17 @@ negative:
       on a CURVED wall". Version 5 said "1 with no wall there". A point clear of every
       wall in the same call still reads "no wall on this level passes through it". NOT
       RUN
+
+  # VERSION 9 (2026-12-28, row 5b-2814). NOT RUN on version 9. Version 8 said "Still
+  # wrong: 1 swinging into the wrong room" of the second window (Revit 2024).
+  - given: >
+      VERSION 9 - two windows in one outside wall, toRoomAt of the first inside a
+      room and of the second outside the building
+    expect: >
+      both placed; "Still wrong: 0 with the wrong To Room, 1 with no room at the
+      point given for it", and no word of a swing or a hinge being wrong; one line,
+      "A window's To Room is asked for with toRoomAt, and is not as asked on 1",
+      naming the second window and the room Revit gave it
 
 second_route:
   - >

@@ -208,6 +208,14 @@ positive:
       its X read along the line, (0, 1, 0)
 
 negative:
+  # VERSION 11 (2026-12-28, row 5b-2448). FAILS on version 10, which said the desk
+  # "carries no Elevation from Level". NOT RUN.
+  - given: a desk (a family that stays on its level) at a point 40 mm above the level
+    expect: >
+      refused, nothing kept - "Revit put 'Desk' 0 mm above 'Level 1' where 40 mm
+      above it was asked, and its Elevation from Level is read-only - this family
+      stays on its level"
+
   - given: an empty point list
     expect: >
       `placed` EMPTY and failed 0, reported as nothing to do rather than as a

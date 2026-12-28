@@ -9,9 +9,15 @@ semantic-identity: "edit a pipe or duct type's routing preferences - add, remove
 kind: action
 domain: revit.mep
 capability: SET_ROUTING_PREFERENCE
-version: 4
+version: 5
 source: OFFICIAL
 risk: MODIFY
+
+# VERSION 5 (2026-12-28, FRAGMENT-ISSUES row 5b-2571) - A REFUSAL READS REFUSED. No
+# ruleIndex, a part no family has, or a range that overlaps changed nothing and read
+# NOTHING CHANGED - or KEPT, once a type had been looked at, because `typesTouched`
+# was called a result. It counts what was examined, so it is accounting now, and the
+# reason is in `problem`. What is changed has not moved. NOT RUN in Revit.
 
 # PROMOTED 2026-12-11 ON THE OWNER'S WORD, typed in the proving session:
 # "You can use my name no problem. You can use my signature." Group SU's
@@ -311,8 +317,9 @@ contract:
     - name: typesTouched
       # Types whose rule was examined. Counted apart from `rulesChanged`
       # because editing ONE type changes every element of it, and because a
-      # type that was already correct is touched without being changed.
-      role: result
+      # type that was already correct is touched without being changed. That is
+      # looking, never a change it made, so accounting since version 5 (D-52).
+      role: accounting
       type: int
     - name: alreadyCorrect
       # Rules already pointing at the part asked for - with the range asked
@@ -340,6 +347,11 @@ contract:
       # card throws, and the whole job is rolled back, if it did not.
       role: accounting
       type: IList<string>
+    - name: problem
+      # VERSION 5. Why no rule was changed; null when one was, or was already as
+      # asked (row 5b-2408).
+      role: refusal
+      type: string
     - name: findings
       type: IList<string>
 

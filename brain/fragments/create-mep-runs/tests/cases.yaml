@@ -114,7 +114,22 @@ positive:
       joined 2, endsOpen empty, the transition on the LAST point, both flex
       ends line up - measured the same
 
+  # VERSION 8 (2026-12-28, row 5b-2449). NOT RUN.
+  - given: a cable tray run sized 310x100 where Cable Tray Settings > Size lists 300 and 350
+    expect: >
+      drawn at 310, sized counted - Revit keeps it - and `summary` ends "SIZES: 1
+      cable tray piece(s) have a width of 310 mm, which Revit keeps, but 'Cable
+      Tray Settings > Size' has no 310 mm size - its nearest are 300 and 350 mm"
+
 negative:
+  # VERSION 8 (2026-12-28, row 5b-2449). FAILS on version 7, which drew the
+  # conduit and counted it sized. NOT RUN.
+  - given: a conduit run sized d40 on a Rigid Metal Conduit type, whose standard has 35 and 41
+    expect: >
+      refused before anything is drawn - "run 1: the conduit standard 'RMC' has no
+      40 mm size - its nearest are 35 and 41 mm. Ask for a size it lists, or add
+      this one to it first"
+
   - given: one run of twenty with a point written 3075;-2100 instead of x,y,z
     expect: >
       THROWS before a single duct exists, naming the run and the point - a
@@ -131,9 +146,10 @@ negative:
   # VERSION 2 (2026-11-01), from CREATE_PIPE.
   - given: a pipe run sized d77 on a pipe type whose segment has 65 and 80 mm only
     expect: >
-      THROWS and nothing is kept, naming the segment, 77 asked and the size
-      Revit made - CREATE_PIPE's "77 asked, 80 delivered", caught where the
-      pipe is made
+      THROWS and nothing is kept, naming the segment, 77 asked and the sizes it
+      has either side, 65 and 80 - CREATE_PIPE's "77 asked, 80 delivered".
+      Version 8 refuses it before a pipe is drawn; version 7 drew it and read
+      the snap back
 
   - given: a pipe type with a DUCT system type, or a duct type with a piping system
     expect: refused by name before any pipe or duct exists - the two must go together
@@ -260,6 +276,18 @@ negative:
       joined 0, `transitions` empty, the first point left open as "976103 is
       200x200 and this is d200 - a size or shape change is a fitting, not a
       joint" - version 7 touches flex duct only
+
+  # VERSION 9 (2026-12-28, row 5b-2816). NOT RUN on version 9. Version 8 drew the
+  # second flex folded, 5028 mm to Revit, and said it lined up within the limit.
+  - given: >
+      VERSION 9 - runKind "flex duct", d200, maxLengthMm 5000, three points
+      4236 mm along: sent once on empty ground, then the SAME call again
+    expect: >
+      the first: Revit's Length within a tenth of 4236 mm, nothing said of a fold.
+      The second: drawn, its ends aimed from its own first and last segments, "not
+      from <id>, which its other end lies on too". If Revit's Length is still more
+      than a tenth from 4236 mm, "THE FLEX IS FOLDED", and OVER the limit where it
+      is past 5000 mm
 
 second_route:
   - CREATE_DUCT once per run followed by SET_MEP_SIZE per size, over the same points - the ducts are the same, segment for segment. CREATE_DUCT is DEPRECATED since 2026-11-01 and offered by nothing, so this route is Revit's own Duct tool over the same points

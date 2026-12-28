@@ -197,3 +197,8 @@ if (untouched.Count > 0)
     findings.Add(untouched.Count + " connection(s) were left alone: "
         + string.Join("; ", untouched.ToArray()));
 }
+
+// Why no joint was broken, in words (version 3, row 5b-2744) - only when none of
+// the elements was free already.
+var refused = disconnected == 0 && !nothingToDisconnect.Any(n => n.EndsWith("it is joined to nothing"))
+    ? string.Join(" ", findings) : "";

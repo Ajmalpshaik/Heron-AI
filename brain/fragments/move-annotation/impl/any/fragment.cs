@@ -1,5 +1,5 @@
 // NOT STANDALONE. Assumes `doc`, `elements`, `target` and `arrange` are in
-// scope; leaves `moved`, `notMovable`, `modelElements` and `findings`.
+// scope; leaves `moved`, `notMovable`, `modelElements`, `refused` and `findings`.
 //
 // VERSION 4 (2026-12-03) - A MODEL ELEMENT IS REFUSED, NAMING MOVE_ELEMENTS
 // (row 5b-2026, the owner's answer on issue #917). On Revit 2024, 2026-11-24,
@@ -59,7 +59,7 @@ var known = new[] { "align left", "align right", "align top", "align bottom", "a
 Func<Element, XYZ> placeOf = element =>
 {
     var tag = element as IndependentTag;
-    if (tag != null) return tag.TagHeadPosition;
+    if (tag != null) { try { return tag.TagHeadPosition; } catch (Exception) { return null; } }
     var dimension = element as Dimension;
     if (dimension != null) { try { return dimension.Origin; } catch { return null; } }
     // VERSION 3: A TEXT NOTE BY ITS OWN POSITION. A text note has no tag head
@@ -73,21 +73,75 @@ Func<Element, XYZ> placeOf = element =>
 };
 var byHead = 0;
 var byLocation = 0;
+
+// VERSION 5 (2026-12-28, row 5b-2459) - COUNTED WHERE IT STANDS. Version 4 counted
+// a tag or a note as moved when Revit took the call. Now each is read after one
+// regeneration and is in `moved` only within 1 mm of where it was sent; the others
+// are in `notMovable`, and `findings` says why, each by its id. Where nothing left
+// its place the step is rolled back.
+var sent = new List<Tuple<Element, XYZ, XYZ>>();
+var refusedBecause = new Dictionary<ElementId, string>();
+var why = new List<string>();
+// Why nothing at all was moved, so the answer reads as a refusal; null otherwise.
+string refused = null;
+var keptAny = false;
+Action<Element> noPlace = element =>
+{
+    notMovable.Add(element.Id);
+    why.Add("id " + element.Id + " has no position of its own to move");
+};
 Action<Element, XYZ> putAt = (element, to) =>
 {
-    var tag = element as IndependentTag;
-    if (tag != null)
-    {
-        try { tag.TagHeadPosition = to; moved.Add(element.Id); byHead++; }
-        catch { notMovable.Add(element.Id); }
-        return;
-    }
     var from = placeOf(element);
-    if (from == null) { notMovable.Add(element.Id); return; }
-    var shift = to - from;
-    if (shift.IsZeroLength()) { moved.Add(element.Id); byLocation++; return; }
-    try { ElementTransformUtils.MoveElement(doc, element.Id, shift); moved.Add(element.Id); byLocation++; }
-    catch { notMovable.Add(element.Id); }
+    if (from == null) { noPlace(element); return; }
+    sent.Add(Tuple.Create(element, from, to));
+    // Revit refuses a pinned one only at the end, and takes every other move back
+    // with it - so it is never tried.
+    var pinned = false;
+    try { pinned = element.Pinned; } catch (Exception) { }
+    if (pinned) { refusedBecause[element.Id] = "it is pinned, so it was not tried"; return; }
+    var tag = element as IndependentTag;
+    try
+    {
+        if (tag != null) tag.TagHeadPosition = to;
+        else if (!(to - from).IsZeroLength()) ElementTransformUtils.MoveElement(doc, element.Id, to - from);
+    }
+    catch (Exception failure)
+    {
+        refusedBecause[element.Id] = "Revit refused it - " + string.Join(" ", (failure.Message ?? "").Split(
+            new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries).Take(1).ToArray()).Trim().TrimEnd('.');
+    }
+};
+// Read back, sorted into `moved` and `notMovable`, and kept or put back. `gapOf`
+// says how far a place is from the one asked for.
+Action<SubTransaction, Func<Element, XYZ, XYZ, double>> settle = (attempt, gapOf) =>
+{
+    doc.Regenerate();
+    var shiftedAny = false;
+    foreach (var one in sent)
+    {
+        var element = one.Item1;
+        var now = placeOf(element);
+        if (now == null || now.DistanceTo(one.Item2) > 1e-6) shiftedAny = true;
+        var gap = now == null ? double.MaxValue : gapOf(element, now, one.Item3);
+        if (gap < 1.0 / 304.8)
+        {
+            moved.Add(element.Id);
+            if (element is IndependentTag) byHead++; else byLocation++;
+            continue;
+        }
+        notMovable.Add(element.Id);
+        string said;
+        if (!refusedBecause.TryGetValue(element.Id, out said))
+            said = element is Dimension ? "a dimension moves only square to its own line" : "";
+        why.Add("id " + element.Id + (now == null ? " could not be read back"
+            : (now.DistanceTo(one.Item2) <= 1e-6 ? " did not move" : " went only part of the way") + ", "
+                + Math.Round(gap * 304.8, 1).ToString("0.#", System.Globalization.CultureInfo.InvariantCulture)
+                + " mm short of its place") + (said == "" ? "" : ": " + said));
+    }
+    if (shiftedAny) { attempt.Commit(); keptAny = true; }
+    else attempt.RollBack();
+    if (!shiftedAny && notMovable.Count > 0) why.Add("nothing moved, so nothing was kept");
 };
 
 if (elements == null || elements.Count == 0)
@@ -114,11 +168,24 @@ else if (!arranging && target == null)
 }
 else if (!arranging)
 {
-    foreach (var element in elements)
-        if (element != null) putAt(element, target);
+    using (var attempt = new SubTransaction(doc))
+    {
+        attempt.Start();
+        foreach (var element in elements)
+            if (element != null) putAt(element, target);
+        // ON THE DRAWING: an annotation lies in its own view's plane, so how far the
+        // point lies in front of or behind that plane is not a miss.
+        settle(attempt, (element, now, to) =>
+        {
+            var apart = to - now;
+            var on = doc.GetElement(element.OwnerViewId) as View;
+            return on == null ? apart.GetLength()
+                : (apart - on.ViewDirection * apart.DotProduct(on.ViewDirection)).GetLength();
+        });
+    }
     findings.Add(string.Format(
-        "{0} moved - {1} by its tag head, {2} by its location point or text position - and {3} "
-        + "had neither. What each tag POINTS AT is unchanged",
+        "{0} moved, read back at the point - {1} by its tag head, {2} by its location point or text position - and {3} "
+        + "not. What each tag POINTS AT is unchanged",
         moved.Count, byHead, byLocation, notMovable.Count));
 }
 else
@@ -129,7 +196,7 @@ else
     {
         if (element == null) continue;
         var at = placeOf(element);
-        if (at == null) notMovable.Add(element.Id); else placed.Add(Tuple.Create(element, at));
+        if (at == null) noPlace(element); else placed.Add(Tuple.Create(element, at));
     }
     View owner = placed.Count > 0 ? doc.GetElement(placed[0].Item1.OwnerViewId) as View : null;
     var across = owner != null ? owner.RightDirection : XYZ.BasisX;
@@ -137,41 +204,32 @@ else
     var vertical = how == "align top" || how == "align bottom" || how == "align middle" || how == "spread down";
     var axis = vertical ? up : across;
     if (placed.Count < 2) findings.Add("Lining up or spreading out needs two annotations or more with a position. NOTHING WAS MOVED");
-    else
+    else using (var attempt = new SubTransaction(doc))
     {
+        attempt.Start();
         var along = placed.Select(p => p.Item2.DotProduct(axis)).ToList();
-        var meant = new Dictionary<ElementId, double>();
         if (how.StartsWith("spread"))
         {
             var order = placed.OrderBy(p => p.Item2.DotProduct(axis)).ToList();
             var first = along.Min();
             var step = (along.Max() - first) / (order.Count - 1);
             for (var i = 0; i < order.Count; i++)
-            {
-                meant[order[i].Item1.Id] = first + step * i;
                 putAt(order[i].Item1, order[i].Item2 + axis * (first + step * i - order[i].Item2.DotProduct(axis)));
-            }
         }
         else
         {
             var line = how == "align left" || how == "align bottom" ? along.Min()
                 : how == "align right" || how == "align top" ? along.Max() : along.Average();
-            foreach (var p in placed)
-            {
-                meant[p.Item1.Id] = line;
-                putAt(p.Item1, p.Item2 + axis * (line - p.Item2.DotProduct(axis)));
-            }
+            foreach (var p in placed) putAt(p.Item1, p.Item2 + axis * (line - p.Item2.DotProduct(axis)));
         }
-        doc.Regenerate();
         // READ BACK: each one's place along the axis, against where it was sent.
-        var off = placed.Where(p => moved.Contains(p.Item1.Id)).Count(p =>
-        {
-            var now = placeOf(p.Item1);
-            return now == null || Math.Abs(now.DotProduct(axis) - meant[p.Item1.Id]) > 1.0 / 304.8;
-        });
-        if (off > 0) findings.Add(off + " annotation(s) read back more than 1 mm from where they were sent - a dimension's text can sit away from its line");
-        findings.Add(string.Format("{0} {1} - {2} by its tag head, {3} by its location or dimension line - and {4} "
-            + "had no position to move. What each tag POINTS AT is unchanged", moved.Count,
+        settle(attempt, (element, now, to) => Math.Abs((to - now).DotProduct(axis)));
+        findings.Add(string.Format("{0} {1}, read back - {2} by its tag head, {3} by its location or dimension line - and {4} "
+            + "not. What each tag POINTS AT is unchanged", moved.Count,
             how.StartsWith("spread") ? "spread evenly (" + how + ")" : "lined up (" + how + ")", byHead, byLocation, notMovable.Count));
     }
 }
+if (why.Count > 0)
+    findings.Add("NOT where it was sent: " + string.Join("; ", why.Take(10)) + (why.Count > 10 ? "; and " + (why.Count - 10) + " more" : ""));
+if (elements != null && elements.Count > 0 && moved.Count == 0 && !keptAny && findings.Count > 0)
+    refused = findings[findings.Count - 1] + ".";

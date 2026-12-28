@@ -94,6 +94,71 @@ namespace Heron.Picture.TestHost
                   "one another type names is not, and neither is one that is placed");
         }
 
+        /// <summary>What a family's picture may say it left out - row 5b-2610.</summary>
+        private static void OnlyWhatIsGone()
+        {
+            List<string> gone, still, unlisted;
+            HeronPicture.Judge(new[] { "1", "2", "3" }, new[] { "1", "2", "9" }, new[] { "2", "9" },
+                               out gone, out still, out unlisted);
+            Check(string.Join(",", gone) == "1", "listed before and not now: gone");
+            Check(string.Join(",", still) == "2", "listed now: still drawn");
+            Check(string.Join(",", unlisted) == "3", "never listed: its absence says nothing");
+
+            // AS SEEN ON REVIT 2024: the hide threw nothing and hid nothing.
+            var reaching = new Dictionary<string, string>
+            {
+                { "2916", "2916 (form)" }, { "3814", "3814 (Pipe Fittings)" },
+            };
+            var connectors = new[] { "3801", "3802" };
+            var before = new[] { "2916", "3814", "3801", "3802", "77" };
+            var notes = new List<string>();
+            var said = HeronPicture.Settled(reaching, connectors, before, before, notes);
+            var text = string.Join(" ", notes.ToArray());
+            Check(said == null, "a hide that did nothing is never said to have hidden anything - got " + said);
+            Check(notes.Count == 1 && text.Contains("Not asked for and still drawn")
+                  && text.Contains("2916 (form); 3814 (Pipe Fittings); 3801 (connector); 3802 (connector)"),
+                  "and each part still drawn is named, a connector too - got " + text);
+
+            notes.Clear();
+            said = HeronPicture.Settled(reaching, connectors, before, new[] { "77" }, notes);
+            text = string.Join(" ", notes.ToArray());
+            Check(said == "2916 (form); 3814 (Pipe Fittings)", "what is truly gone is named - got " + said);
+            Check(text == "Connectors not asked for are not drawn: 3801, 3802.",
+                  "and a connector left out is said - got " + text);
+
+            notes.Clear();
+            said = HeronPicture.Settled(reaching, connectors, before, new[] { "77", "3814", "3802" }, notes);
+            text = string.Join(" ", notes.ToArray());
+            Check(said == "2916 (form)" && text.Contains("still drawn")
+                  && text.Contains("3814 (Pipe Fittings); 3802 (connector).")
+                  && text.Contains("not drawn: 3801."), "a part of them each way is told each way - got " + text);
+
+            notes.Clear();
+            said = HeronPicture.Settled(new Dictionary<string, string>(), connectors, new[] { "77" },
+                                        new[] { "77" }, notes);
+            text = string.Join(" ", notes.ToArray());
+            Check(said == null && text.Contains("cannot tell whether") && text.Contains("3801, 3802")
+                  && !text.Contains("not drawn"), "one Revit never listed is not said to be gone - got " + text);
+
+            notes.Clear();
+            said = HeronPicture.Settled(new Dictionary<string, string>(), new string[0], before, before, notes);
+            Check(said == null && notes.Count == 0, "a family with nothing to hide says nothing");
+
+            var many = new List<string>();
+            for (var i = 1; i <= 15; i++) many.Add(i.ToString());
+            Check(HeronPicture.ConnectorWords(many, new List<string>())[0].EndsWith("11, 12 and 3 more."),
+                  "a long list says how many more");
+
+            var region = new HeronRegionNotes(false);
+            region.Also.Add("Connectors not asked for are not drawn: 3801.");
+            Check(string.Join(" ", region.Sentences().ToArray()).Contains("not drawn: 3801")
+                  && region.PlacesUnsure() == null,
+                  "a region says it too, and it makes no place on the picture unsure");
+            region.Still.Put("Connectors", "3802");
+            Check(string.Join(" ", region.Sentences().ToArray()).Contains("would not hide them: Connectors 3802.")
+                  && region.PlacesUnsure() != null, "one still drawn is named there and does");
+        }
+
         // Issues #2169 and #2209: what a region's picture does with a line that
         // runs past the crop, and what it says of it.
         private static void KeptToTheCrop()
@@ -549,6 +614,7 @@ namespace Heron.Picture.TestHost
 
             Reads();
             KeptToTheCrop();
+            OnlyWhatIsGone();
             WhatARegionSays();
 
             Console.WriteLine();

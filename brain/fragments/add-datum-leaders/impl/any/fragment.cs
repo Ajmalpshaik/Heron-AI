@@ -19,6 +19,9 @@
 // Reference planes carry no leaders in any release and are named, not tried.
 // Revit offers no call to remove a leader; that is done by hand.
 
+// VERSION 3 (row 5b-2571): with no elbow added, none there already, and every
+// element turned away, those lines are the refusal too.
+
 var added = 0;
 var addedOn = new List<ElementId>();
 var alreadyHad = 0;
@@ -91,7 +94,17 @@ if (refusal == null)
             }
             catch (Exception ex)
             {
-                lines.Add(label + ": Revit refused the elbow - " + ex.Message);
+                // VERSION 4 (row 5b-2832): an end can HAVE a bubble and not show it here;
+                // why it did not on Revit 2024 was not seen. Revit refuses, in a programmer's words.
+                bool shown = true;
+                try { shown = datum.IsBubbleVisibleInView(end, view); } catch { }
+                if (!shown)
+                {
+                    noBubble++;
+                    lines.Add(label + ": its " + (end == DatumEnds.End0 ? "start" : "end") + " shows no bubble in \""
+                        + view.Name + "\", so that end takes no elbow.");
+                }
+                else lines.Add(label + ": Revit refused the elbow - " + ex.Message);
             }
         }
         // VERSION 2 (row 5b-2341): with no bubble at either end it was left out
@@ -121,4 +134,7 @@ if (refusal == null)
 
 if (refusal != null) lines.Add(refusal);
 var report = string.Join(" | ", lines);
+// An elbow Revit took and did not read back is not a refusal, so none was tried.
+if (refusal == null && added == 0 && alreadyHad == 0 && tried.Count == 0 && lines.Count > 0)
+    refusal = "No elbow could be added. " + report;
 findings.AddRange(lines);

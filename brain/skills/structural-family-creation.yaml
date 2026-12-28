@@ -206,7 +206,7 @@ purpose: |
   (DRAFT).
 
   STAGE 8 - NESTED FAMILIES
-  family-creation Stage 8, unchanged: PLACE_FAMILY_INSTANCES (PROVEN),
+  family-creation Stage 8, unchanged: PLACE_FAMILY_INSTANCES (DRAFT),
   LOCK_NESTED_FAMILY_TO_PLANES (DRAFT), ADD_FAMILY_TYPE_PARAMETER (PROVEN)
   through revit_change (never a by-hand step as the plan - family-creation, the
   owner's standing rules).
@@ -234,14 +234,14 @@ purpose: |
   STAGE 12 - PROJECT TESTING
   family-creation Stage 12 holds.
   1. Load it into a scratch test project.
-     -> LOAD_FAMILY (PROVEN), with the saved .rfa's path.
+     -> LOAD_FAMILY (DRAFT), with the saved .rfa's path.
   2. A beam placed between two supports must stretch with them and read its
      Cut Length.
      -> PLACE_LINE_BASED_FAMILY (DRAFT), its structural type - beam or brace
         - asked for and never assumed; Cut Length read with
         REPORT_PARAMETER_INVENTORY as family-creation Stage 12 item 7.
   3. A column placed between two levels must follow both.
-     -> PLACE_FAMILY_INSTANCES (PROVEN), structuralType column, on its base
+     -> PLACE_FAMILY_INSTANCES (DRAFT), structuralType column, on its base
         level with `topLevelName` its top level; or the modeller places it by
         hand.
      -> moving a level and watching the column follow: no Heron tool yet -
@@ -249,7 +249,7 @@ purpose: |
 
   STAGE 13 - FINAL SAVE AND DELIVERY
   family-creation Stage 13 holds, its SAVE RULE above all: SAVE_DOCUMENT
-  (PROVEN, Publish), then the file's time checked. A steel range in one
+  (DRAFT, Publish), then the file's time checked. A steel range in one
   family: REPORT_FAMILY_TYPE_CATALOG (DRAFT).
 
 

@@ -520,7 +520,13 @@ def main():
               "file of its own")
         if said is not None and len(names) > 1:
             cut = int(said.group(1))
-            new = cut + 900
+            # ABOVE EVERY REAL ROW, never a fixed step past the cut-over: the
+            # register grew to it, and `Row-5b-2486.md` planted beside the real
+            # row-5b-2486.md is that same file on a disk that ignores capitals,
+            # so the plant wrote over the row (row 5b-2531).
+            new = 1 + max([cut] + [int(real.group(1)) for real in (
+                re.match(r"row-5b-([0-9]+)\.md$", name, re.I)
+                for name in os.listdir(rows_dir)) if real])
 
             def own(number, holds=None):
                 return ("# Fragment issues - row 5b-%d\n\n"

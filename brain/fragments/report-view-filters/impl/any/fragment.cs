@@ -1016,6 +1016,11 @@ if (asked.Count > 0)
         }
     }
 
+    // VERSION 11 (row 5b-2815): every view, not in brief, is the slow way to ask, and
+    // the quick way is said once.
+    if (asked.Contains("*") && detailWord != "brief")
+        readNotes.Add("Every view was read. detail=brief leaves out the count of what each filter catches in each view, "
+            + "which is what takes the time, and answers in about a second.");
     if (uncountedForTime.Count > 0)
         readNotes.Add(string.Format("What each filter catches was not counted, or not all of it, on {0} view(s) - counting "
             + "stopped after {1} seconds: {2}{3}. Name one of them to have it counted. Everything else was read.",

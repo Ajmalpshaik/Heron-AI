@@ -109,6 +109,15 @@ negative:
       the ones it has. With the header put right and imported again, the first
       formula goes in
 
+  # VERSION 8 (2026-12-28, row 5b-2575). NOT RUN IN REVIT.
+  - given: >
+      two types, LA 100 and 200, LD 10 typed, LE holding "LD + 1 mm"; parameterName
+      "LD", formula "LA / 4"; then the same on a parameter no formula uses
+    expect: >
+      LD 25 and 50, LE 26 and 51, read by REPORT_FAMILY_PARAMETERS straight after, and
+      findings naming LE as worked out again. The second says nothing of that. LE at
+      11 is the failure
+
   # VERSION 4: the set path's negative - the count stays 0.
   - given: parameterName "Heron No Such Parameter 1124", formula "Height / 5"
     expect: >

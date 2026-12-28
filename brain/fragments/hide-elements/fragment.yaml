@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-VIE-013
 heron-step: 14
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,7 +9,10 @@ semantic-identity: "hide these elements in this view, temporarily or for good"
 kind: action
 domain: revit.views
 capability: HIDE_ELEMENTS
-version: 1
+# VERSION 2 (2026-12-28, row 5b-2509) - an element left visible says why, in the new
+# `refusedWhy`, and `problem` says it where nothing was hidden, the view that took
+# no temporary hide by name. What is hidden is unchanged. NOT RUN.
+version: 2
 source: OFFICIAL
 risk: MODIFY
 
@@ -58,7 +61,7 @@ contract:
     - name: cannotHide
       # Elements this view will not hide. Given and unusable, never a thing it
       # hid (D-52).
-      role: accounting
+      role: refusal
       type: IList<ElementId>
     - name: viewRefused
       # The view declined the change - a template owns the slot, or the view
@@ -66,6 +69,21 @@ contract:
       # change it made (D-52).
       role: accounting
       type: bool
+    - name: refusedWhy
+      # VERSION 2. One line for each reason, with the ids in `cannotHide` it is for.
+      role: refusal
+      type: IList<string>
+    - name: problem
+      # VERSION 2. Why NOTHING was hidden, in plain words. Empty when anything was,
+      # and when nothing was handed in.
+      role: refusal
+      type: string
+
+proof-held: >
+  the proof below is version 1's and is kept as the record. Version 2 says why an
+  element or the view was refused, so the C# moved. It is DRAFT until elements are
+  hidden, and one the view will not hide is named with the reason, in Revit -
+  FRAGMENT-ISSUES row 5b-2509, issue #2424 (D-30).
 
 proof:
   date: '2026-09-19'

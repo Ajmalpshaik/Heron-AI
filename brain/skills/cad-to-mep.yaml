@@ -127,7 +127,7 @@ purpose: |
 
   STAGE 2 - PREVIEW AND THE TAGS
   4. PREVIEW - NOTHING DRAWN.
-     -> DRAW_MEP_FROM_CAD (PROVEN) with previewOnly true, through
+     -> DRAW_MEP_FROM_CAD (DRAFT) with previewOnly true, through
         revit_change - nothing is created.
      * Its runsFound gives the span of the linework read (internal
        coordinates, mm) and every run it would draw - its two ends, length,
@@ -175,7 +175,7 @@ purpose: |
 
   STAGE 3 - DRAW
   6. DRAW. The same values without previewOnly - one call, one undo.
-     -> DRAW_MEP_FROM_CAD (PROVEN), through revit_change, whatever its status
+     -> DRAW_MEP_FROM_CAD (DRAFT), through revit_change, whatever its status
         (D-249).
      * Then say what came back in Revit words: how many ducts or pipes and
        fittings, the joints NOT fitted (failedJoins - the runs are not

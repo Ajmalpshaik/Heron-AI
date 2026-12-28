@@ -374,6 +374,15 @@ if (noteWording != null && noteWording.Length > 20000)
 // to tabulate) - then the blank and the absent ones by id, all of them. A
 // value is cut at 60 characters, as a list item is - a text note's wording is
 // whole in `noteWording`.
+//
+// VERSION 9 (2026-12-28, row 5b-2834) - PAST 50 VALUES IT COUNTS THEM. On 3,056
+// pipe fittings of Revit 2024 one answer held every value twice, 69,070 characters
+// here and 41,517 in `values`, and "instance" 3,056 times in `resolvedFrom`. Now
+// this line says each different value with how many hold it, the 20 most common,
+// and `values` alone says which element holds which. Where every value came from
+// the same place, that is said once and `resolvedFrom` is left empty. The blank,
+// absent and ambiguous ids are still all here: nothing else prints them all. Up to
+// 50 values the answer is version 8's, word for word.
 var findings = "";
 {
     var asked = (parameterName ?? "").Trim();
@@ -382,14 +391,31 @@ var findings = "";
         string.Join(", ", list.Select(id => id.ToString()));
 
     var said = new List<string>();
-    foreach (var pair in values)
+    var line = "\"" + asked + "\": " + values.Count + " of " + elements.Count + " carry a value, "
+        + blank.Count + " blank, " + absent.Count + " absent.";
+    if (values.Count > 50)
+    {
+        // VERSION 9 (row 5b-2834) - see the header.
+        var sources = resolvedFrom.Values.Distinct().ToList();
+        var same = values.GroupBy(pair => pair.Value).OrderByDescending(one => one.Count()).ToList();
+        var most = same.Take(20).Select(one => "\"" + cut(one.Key) + "\" on " + one.Count()).ToList();
+        line += same.Count == 1
+            ? " All " + values.Count + " hold \"" + cut(same[0].Key) + "\"."
+            : " They hold " + same.Count + " different values" + (most.Count < same.Count
+                ? ", the " + most.Count + " most common: " : ": ") + string.Join("; ", most) + ".";
+        line += " Which element holds which is in `values`, as far as this reply prints it.";
+        if (sources.Count == 1)
+        {
+            line += " Every one was read from the " + sources[0] + ", so `resolvedFrom` is left empty.";
+            resolvedFrom.Clear();
+        }
+    }
+    else foreach (var pair in values)
     {
         string from;
         said.Add(pair.Key + ": " + cut(pair.Value)
             + (resolvedFrom.TryGetValue(pair.Key, out from) ? " (" + from + ")" : ""));
     }
-    var line = "\"" + asked + "\": " + values.Count + " of " + elements.Count + " carry a value, "
-        + blank.Count + " blank, " + absent.Count + " absent.";
     if (said.Count > 0)
         line += " " + string.Join("; ", said) + ".";
     if (blank.Count > 0) line += " Blank: " + ids(blank) + ".";

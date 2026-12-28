@@ -124,7 +124,7 @@ purpose: |
         actual airflow - and for each figure whether Revit calculated it or
         somebody typed it in, which is the difference between a design
         figure and a guess.
-     -> FILTER_ELEMENTS_BY_ID (PROVEN) and READ_ELEMENT_PARAMETERS (PROVEN)
+     -> FILTER_ELEMENTS_BY_ID (PROVEN) and READ_ELEMENT_PARAMETERS (DRAFT)
         on the diffusers, for each one's flow as written.
      * A Space whose figures do not read back as written is said before
        anybody sizes a duct from it.

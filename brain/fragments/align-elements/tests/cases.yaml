@@ -25,6 +25,13 @@ positive:
     expect: centrelines level, the one case where half-height does not matter
 
 negative:
+  # VERSION 3 (2026-12-28, row 5b-2459). FAILS on version 2, which gave the id and
+  # no reason, and counted one that went part of the way. NOT RUN.
+  - given: a desk that stays on its level, lined up in Z with a reference 40 mm higher
+    expect: >
+      `aligned` 0, its id in `blocked`, `findings` says it did not move, 40 mm off
+      the line, because its Elevation from Level is read-only - and nothing kept
+
   # VERSION 2, from ALIGN_MEP_ELEVATION.
   - given: an element carrying none of the four size parameters, edge "bottom"
     expect: its id in `noSize` and NOT MOVED - never treated as zero-height

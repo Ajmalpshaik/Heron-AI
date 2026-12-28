@@ -46,6 +46,10 @@ positive:
     expect: one arrow at a point they share, and a finding that it stands for both
 
 negative:
+  # VERSION 8 (2026-12-28, row 5b-2459). FAILS on version 7, which counted an arrow
+  # when Revit took the turn. NOT RUN.
+  - given: an arrow that Revit takes the turn of and leaves lying along the sheet
+    expect: "deleted again, not in `placed`, and `notPlaced` says it read back pointing another way than the flow"
   # VERSION 7 (2026-12-27, row 5b-2490). NOT RUN.
   - given: ducts of one level only, and the plan of another
     expect: "`refused` naming the view, placed 0, and 0 modified"
@@ -107,7 +111,17 @@ negative:
 
   - given: a spacing of zero
     expect: >
-      `refused`, not an endless loop
+      `refused`, not an endless loop. No word of how the family is drawn: nothing
+      was placed
+
+  # VERSION 9 (2026-12-28, row 5b-2812). NOT RUN on version 9. Version 8 said nothing
+  # (Revit 2024).
+  - given: >
+      VERSION 9 - a duct with flow, and an arrow family drawn pointing UP
+    expect: >
+      the arrows lie across the duct, and one finding says the family has to be drawn
+      pointing RIGHT and to look at one arrow. The same finding, once, with a family
+      drawn pointing right
 
 second_route:
   - >

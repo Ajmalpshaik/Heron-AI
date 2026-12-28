@@ -360,6 +360,12 @@ negative:
     expect: >
       VERSION 11, NOT RUN: the duct in `noLocationPoint` with the same words as
       before and `textNotMoved` empty - only text changed
+  - given: an element Revit raises an error on when it is moved
+    expect: >
+      VERSION 14 (row 5b-2811), NOT RUN: read back like the rest. Where it stayed
+      it is in `blocked` and a finding "Revit would not move 1, read back where it
+      was" gives its id and Revit's words; where it moved all the same it is
+      counted, and a finding says so
 
 second_route:
   - a tape measure in Revit on ONE element, which is the only check that catches feet-for-millimetres

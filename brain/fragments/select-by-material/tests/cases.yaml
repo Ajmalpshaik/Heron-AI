@@ -1,4 +1,12 @@
 positive:
+  # VERSION 6 (2026-12-28, row 5b-2645). NOT RUN (Group UY).
+  - given: >
+      version 6 - a project holding two materials both named "Glass", one element
+      made of each, asked for "Glass"
+    expect: >
+      both elements, and a finding naming the two materials with their ids. Version
+      5 found the elements of the first alone
+
   - given: >
       a model with 40 walls of a type whose core is "Concrete, Cast-in-Place",
       asked for that name over the walls category

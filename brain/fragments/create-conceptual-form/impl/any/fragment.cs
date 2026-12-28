@@ -61,10 +61,21 @@ Func<string, List<CurveElement>> curvesOf = text =>
     var found = new List<CurveElement>();
     foreach (var token in text.Split(new[] { ',', ' ', '\t', ';' }, StringSplitOptions.RemoveEmptyEntries))
     {
-        var curve = doc.GetElement(token) as CurveElement;
+        // BY EITHER ID (version 4, row 5b-2793): a line's UniqueId, or the plain
+        // number Revit shows and Heron's run record prints, compared with what
+        // each element's id prints - so no id is built from a number.
+        Element named = null;
+        try { named = doc.GetElement(token); } catch (Exception) { }
+        if (named == null)
+            named = new FilteredElementCollector(doc).WhereElementIsNotElementType().FirstOrDefault(e => e.Id.ToString() == token);
+        var curve = named as CurveElement;
         if (curve == null || curve.GeometryCurve == null || curve.GeometryCurve.Reference == null)
         {
-            problems.Add("\"" + token + "\" is not the id of a line in this family that a form can be built on.");
+            problems.Add(named == null
+                ? "\"" + token + "\" is not the id of anything in this family - a line is named by its element number or its "
+                    + "unique id."
+                : "\"" + token + "\" is " + (named.Category == null ? "an element" : named.Category.Name) + " " + named.Id
+                    + ", not a line that a form can be built on.");
             continue;
         }
         found.Add(curve);

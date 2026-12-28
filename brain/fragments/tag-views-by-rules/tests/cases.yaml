@@ -160,6 +160,13 @@ negative:
       "of another phase than the view's "New Construction" left alone"; none
       of them in notTagged
 
+  - given: >
+      VERSION 2 (row 5b-2579). rules "Rooms" on a plan where one of two rooms is
+      hidden with Hide in View > Elements
+    expect: >
+      tagged 1; the hidden room in notTagged, notTaggedWhy saying it is hidden in
+      the view
+
   - given: rules "Rooms", in a section view
     expect: >
       perView for the section saying Rooms are not tagged there - a room tag

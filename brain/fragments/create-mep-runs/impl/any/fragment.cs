@@ -1,8 +1,8 @@
 // NOT STANDALONE. Assumes `doc`, `systemType`, `ductType`, `level`, `runs`,
 // `maxLengthMm`, `runKind` and `joinEnds` are in scope; leaves `elements`,
 // `runsDrawn`, `segments`, `sized`, `lengthMm`, `joined`, `joints`,
-// `endsOpen`, `systemsRemoved`, `flexEnds`, `transitions` and `summary`
-// behind.
+// `endsOpen`, `systemsRemoved`, `flexEnds`, `flexLengths`, `transitions` and
+// `summary` behind.
 //
 // ASSUMES AN OPEN TRANSACTION (Golden Rule 16) and does not open one.
 //
@@ -16,7 +16,8 @@
 // before Revit is asked. A pipe run's size is a diameter, d50, set through the
 // pipe's own diameter parameter and read back as a duct's is: Revit snaps a
 // pipe size to its segment's sizes and reports success (77 asked, 80 made),
-// so a snap fails the whole job, named. Any other type is refused by name.
+// so a snap fails the whole job, named - and since version 8 a size its segment
+// does not list is refused before it is drawn. Any other type is refused by name.
 //
 // CABLE TRAY, CONDUIT, FLEX DUCT AND FLEX PIPE (version 3, 2026-11-01).
 // CREATE_ELECTRICAL_RUN, which drew cable tray or conduit between consecutive
@@ -350,6 +351,146 @@ for (var r = 0; r < runTexts.Length; r++)
 
 if (runLabel.Count == 0) problems.Add("no runs were given - write them as size: x,y,z; x,y,z | size: ...");
 
+// VERSION 8 (2026-12-28, row 5b-2449) - A SIZE IS LOOKED UP BEFORE IT IS DRAWN.
+// Revit 2024 keeps 40 mm on a conduit whose standard has 35 and 41 but no 40, so
+// the read-back after the write agreed and the run was counted as sized. As
+// SET_MEP_SIZE does: a conduit's size is looked up in its standard, a pipe's in
+// the segments its type's routing rules name. In none of them - refused, with the
+// nearest named, before anything is drawn. In one - the LISTED size is drawn, never
+// the number typed (9.5 is the 9.525 it lists), and the summary says so. A pipe
+// Revit then leaves on a segment without the size fails the job, named. A list
+// that cannot be read is not "not listed": the run is drawn, and the summary says
+// it was not checked.
+//
+// A CABLE TRAY IS NOT REFUSED: Cable Tray Settings > Size is one list for every
+// tray, to pick from, and Revit keeps a size it lacks. That is said at the end.
+// ---- RUN ALONE: begin
+Func<double, string> sizeText = feet => Math.Round(feet * 304.8, 3)
+    .ToString("0.###", System.Globalization.CultureInfo.InvariantCulture);
+// The size the list holds for the one asked - the nearest within 0.05 mm - or zero.
+Func<List<double>, double, double> listedSize = (sizes, asked) =>
+    sizes.Where(size => Math.Abs(size - asked) * 304.8 < 0.05)
+        .OrderBy(size => Math.Abs(size - asked)).FirstOrDefault();
+// "'EMT' has no 40 mm size - its nearest are 35 and 41 mm". Smallest first.
+Func<string, List<double>, double, string> hasNoSize = (name, sizes, asked) =>
+{
+    var near = new List<string>();
+    if (sizes.Any(size => size < asked)) near.Add(sizeText(sizes.Last(size => size < asked)));
+    if (sizes.Any(size => size > asked)) near.Add(sizeText(sizes.First(size => size > asked)));
+    return "'" + name + "' has no " + sizeText(asked) + " mm size - its nearest "
+        + (near.Count == 1 ? "is " : "are ") + string.Join(" and ", near) + " mm";
+};
+// One sentence on the trays drawn at a size the project does not list, or none.
+// `sizes` null - the list was not read.
+Func<List<double>, double, string, List<string>, string> traySays = (sizes, asked, name, trays) =>
+{
+    if (trays.Count == 0 || (sizes != null && listedSize(sizes, asked) > 0)) return "";
+    var who = string.Join(", ", trays.Take(10)) + (trays.Count > 10 ? " and " + (trays.Count - 10) + " more" : "");
+    return sizes == null
+        ? "Whether " + sizeText(asked) + " mm is one of the project's cable tray sizes could not be read, so the " + name
+            + " of " + trays.Count + " cable tray piece(s) was not checked against them: " + who
+        : trays.Count + " cable tray piece(s) have a " + name + " of " + sizeText(asked) + " mm, which Revit keeps, but "
+            + hasNoSize("Cable Tray Settings > Size", sizes, asked) + ": " + who;
+};
+// VERSION 9: what is said of one flex - Revit's Length (NaN, not read), the length along
+// its points and the limit, all in mm - and of the limit, from every one of those lines.
+Func<double, double, double, string> flexLengthSaid = (own, along, limit) => (double.IsNaN(own)
+        ? "Revit's Length was NOT READ, " : "Revit's Length " + Math.Round(own) + " mm, ")
+    + Math.Round(along) + " mm along its points"
+    + (Math.Abs(own - along) > 0.1 * along ? " - THE FLEX IS FOLDED or does not follow its points, look at it" : "")
+    + (limit > 0 && own > limit + 1.0 ? " - OVER the " + Math.Round(limit) + " mm limit" : "");
+Func<List<string>, double, string> flexLimitSaid = (lines, limit) =>
+{
+    var over = lines.Count(line => line.Contains(" - OVER the "));
+    var unread = lines.Count(line => line.Contains("NOT READ"));
+    return (over > 0 ? over + " run(s) are OVER the " : unread > 0 ? unread + " run(s) could not be checked against the "
+        : "every run is within the ") + Math.Round(limit) + " mm limit by Revit's own Length";
+};
+// ---- RUN ALONE: end
+
+// What the summary says about the sizes, one sentence each.
+var sizeNotes = new List<string>();
+// The lists a diameter is looked up in: a name and its sizes, smallest first.
+var sizeLists = new List<KeyValuePair<string, List<double>>>();
+Func<PipeSegment, List<double>> segmentSizes = segment =>
+{
+    try
+    {
+        var sizes = new List<double>();
+        foreach (MEPSize size in segment.GetSizes()) sizes.Add(size.NominalDiameter);
+        sizes.Sort();
+        return sizes.Count == 0 ? null : sizes;
+    }
+    catch (Exception) { return null; }
+};
+if ((isConduit || isPipe) && runDiameter.Any(d => d > 0))
+{
+    var notRead = false;
+    var listKind = isConduit ? "conduit standard" : "pipe segment";
+    try
+    {
+        if (isConduit)
+        {
+            var holds = ductType.get_Parameter(BuiltInParameter.CONDUIT_STANDARD_TYPE_PARAM);
+            var standard = holds == null ? "" : (holds.AsValueString() ?? "");
+            foreach (var pair in ConduitSizeSettings.GetConduitSizeSettings(doc))
+            {
+                if (standard.Length == 0 || pair.Value == null
+                    || !string.Equals(pair.Key ?? "", standard, StringComparison.OrdinalIgnoreCase)) continue;
+                var sizes = new List<double>();
+                foreach (ConduitSize size in pair.Value) sizes.Add(size.NominalDiameter);
+                sizes.Sort();
+                if (sizes.Count > 0) sizeLists.Add(new KeyValuePair<string, List<double>>(standard, sizes));
+                break;
+            }
+        }
+        else
+        {
+            var manager = ((PipeType)ductType).RoutingPreferenceManager;
+            var rules = manager == null ? 0 : manager.GetNumberOfRules(RoutingPreferenceRuleGroupType.Segments);
+            for (var i = 0; i < rules; i++)
+            {
+                var rule = manager.GetRule(RoutingPreferenceRuleGroupType.Segments, i);
+                var segment = rule == null ? null : doc.GetElement(rule.MEPPartId) as PipeSegment;
+                if (segment == null || sizeLists.Any(have => have.Key == segment.Name)) continue;
+                var sizes = segmentSizes(segment);
+                if (sizes == null) notRead = true;
+                else sizeLists.Add(new KeyValuePair<string, List<double>>(segment.Name, sizes));
+            }
+        }
+    }
+    catch (Exception) { notRead = true; }
+
+    for (var r = 0; r < runDiameter.Count; r++)
+    {
+        var asked = runDiameter[r];
+        if (!(asked > 0)) continue;
+        var holder = sizeLists.FirstOrDefault(list => listedSize(list.Value, asked) > 0);
+        if (holder.Value != null)
+        {
+            var own = listedSize(holder.Value, asked);
+            if (sizeText(own) != sizeText(asked))
+            {
+                var said = sizeText(asked) + " mm is the " + sizeText(own) + " mm of '" + holder.Key + "', so that is the size drawn";
+                if (!sizeNotes.Contains(said)) sizeNotes.Add(said);
+            }
+            runDiameter[r] = own;
+        }
+        else if (sizeLists.Count == 0 || notRead)
+        {
+            sizeNotes.Add(runLabel[r] + " was drawn without its " + sizeText(asked) + " mm being checked, because the "
+                + listKind + "'s size list could not be read");
+        }
+        else
+        {
+            problems.Add(runLabel[r] + ": the " + listKind + " " + hasNoSize(sizeLists[0].Key, sizeLists[0].Value, asked)
+                + (sizeLists.Count == 1 ? "" : ". Nor has " + string.Join(", nor ",
+                    sizeLists.Skip(1).Select(list => "'" + list.Key + "'")) + ", the other segments of '" + typeName + "'")
+                + ". Ask for a size it lists, or add this one to it first");
+        }
+    }
+}
+
 if (problems.Count > 0)
 {
     throw new InvalidOperationException(string.Format(
@@ -373,6 +514,7 @@ var pendingLabel = new List<string>();
 
 // VERSION 6: which way each flex end points, and where that came from.
 var flexEnds = new List<string>();
+var flexLengths = new List<string>();
 var flexAimed = new List<object[]>();
 
 // VERSION 6: the open end connector of something already in the model that a
@@ -415,6 +557,26 @@ Func<XYZ, Connector> openEndAt = at =>
         catch { }
     }
     return found;
+};
+
+// VERSION 9: does this point lie on that element - at one of its connectors, joined or
+// not, or on its line - within the same 2 mm? Not told is no.
+Func<Element, XYZ, bool> liesOn = (owner, at) =>
+{
+    var reachFt = 2.0 / mmPerFoot;
+    try
+    {
+        var asCurve = owner as MEPCurve;
+        var asInstance = owner as FamilyInstance;
+        var manager = asCurve != null ? asCurve.ConnectorManager
+            : asInstance != null && asInstance.MEPModel != null ? asInstance.MEPModel.ConnectorManager : null;
+        if (manager != null)
+            foreach (Connector c in manager.Connectors)
+                if (c.ConnectorType == ConnectorType.End && c.Origin.DistanceTo(at) <= reachFt) return true;
+        var line = owner.Location as LocationCurve;
+        return line != null && line.Curve != null && line.Curve.Distance(at) <= reachFt;
+    }
+    catch { return false; }
 };
 
 Func<XYZ, string> facingText = v => "("
@@ -460,14 +622,21 @@ for (var r = 0; r < runPoints.Count; r++)
         var startFrom = "its first segment";
         var endFrom = "its last segment";
 
+        // VERSION 9 (row 5b-2816): never at an element the run's OTHER end lies on too.
+        // The same run asked for twice lay on the first flex at both ends, was aimed back
+        // out of it at each, and folded on itself.
         var startMeets = openEndAt(points[0]);
-        if (startMeets != null)
+        var endMeets = openEndAt(points[points.Count - 1]);
+        if (startMeets != null && liesOn(startMeets.Owner, points[points.Count - 1]))
+            startFrom += " - not from " + startMeets.Owner.Id + ", which its other end lies on too";
+        else if (startMeets != null)
         {
             startAim = startMeets.CoordinateSystem.BasisZ.Normalize();
             startFrom = "the open end of " + startMeets.Owner.Id + " it starts on";
         }
-        var endMeets = openEndAt(points[points.Count - 1]);
-        if (endMeets != null)
+        if (endMeets != null && liesOn(endMeets.Owner, points[0]))
+            endFrom += " - not from " + endMeets.Owner.Id + ", which its other end lies on too";
+        else if (endMeets != null)
         {
             endAim = endMeets.CoordinateSystem.BasisZ.Normalize().Negate();
             endFrom = "the open end of " + endMeets.Owner.Id + " it lands on";
@@ -491,7 +660,8 @@ for (var r = 0; r < runPoints.Count; r++)
         {
             made.Add(new KeyValuePair<string, MEPCurve>(label, flex));
             flexAimed.Add(new object[] { label, flex, points[0], points[points.Count - 1],
-                startAim, endAim, startFrom, endFrom });
+                startAim, endAim, startFrom, endFrom,
+                Enumerable.Range(1, points.Count - 1).Sum(i => points[i].DistanceTo(points[i - 1])) * mmPerFoot });
         }
     }
     else
@@ -599,7 +769,48 @@ if (pending.Count > 0)
         }
     }
 
+    // VERSION 8: the segment each pipe HAS, not only the ones its type names -
+    // Revit may leave it on another. One without the size gives it no wall.
+    if (isPipe)
+    {
+        var sizesById = new Dictionary<ElementId, List<double>>();
+        for (var i = 0; i < pending.Count; i++)
+        {
+            var pipe = pending[i] as Pipe;
+            PipeSegment has = null;
+            try { has = pipe == null ? null : pipe.PipeSegment; } catch (Exception) { }
+            if (has == null || snappedIds.Contains(pipe.Id)) continue;
+            List<double> sizes;
+            if (!sizesById.TryGetValue(has.Id, out sizes)) sizesById[has.Id] = sizes = segmentSizes(has);
+            if (sizes == null || listedSize(sizes, pendingAsked[i]) > 0) continue;
+            snappedIds.Add(pipe.Id);
+            problems.Add(pendingLabel[i] + ": Revit left it on a pipe segment without that size - "
+                + hasNoSize(has.Name, sizes, pendingAsked[i]));
+        }
+    }
+
     foreach (var id in sizedIds) if (!snappedIds.Contains(id)) sized++;
+
+    // VERSION 8: a tray size the project does not list is kept by Revit, and said.
+    if (isTray)
+    {
+        List<double> traySizes = null;
+        try
+        {
+            traySizes = new List<double>();
+            foreach (MEPSize size in CableTraySizes.GetCableTraySizes(doc)) traySizes.Add(size.NominalDiameter);
+            traySizes.Sort();
+            if (traySizes.Count == 0) traySizes = null;
+        }
+        catch (Exception) { traySizes = null; }
+        foreach (var same in Enumerable.Range(0, pending.Count)
+            .GroupBy(i => (pendingParam[i] == widthParam ? "width" : "height") + "|" + sizeText(pendingAsked[i])))
+        {
+            var says = traySays(traySizes, pendingAsked[same.First()], same.Key.Split('|')[0],
+                same.Select(i => pendingLabel[i]).ToList());
+            if (says != "") sizeNotes.Add(says);
+        }
+    }
 }
 
 if (problems.Count > 0)
@@ -1044,9 +1255,31 @@ if (flexAimed.Count > 0)
     }
 }
 
+// VERSION 9 (row 5b-2816) - EACH FLEX'S OWN LENGTH, READ FROM REVIT beside the length
+// along the points. The limit was judged on the points before anything was made; what
+// was made is judged on what Revit says. A flex more than a tenth from its points has
+// folded back on itself or was drawn short, and it is said, never refused.
+foreach (var aimed in flexAimed)
+{
+    var alongMm = (double)aimed[8];
+    var ownMm = double.NaN;
+    try
+    {
+        var own = ((MEPCurve)aimed[1]).get_Parameter(BuiltInParameter.CURVE_ELEM_LENGTH);
+        if (own != null && own.StorageType == StorageType.Double) ownMm = own.AsDouble() * mmPerFoot;
+    }
+    catch { }
+    flexLengths.Add((string)aimed[0] + " (" + ((MEPCurve)aimed[1]).Id + ") " + flexLengthSaid(ownMm, alongMm, maxLengthMm));
+}
+Func<string, int> flexesSaying = words => flexLengths.Count(line => line.Contains(words));
+Func<string> limitSaid = () => isFlex && maxLengthMm > 0 ? "; " + flexLimitSaid(flexLengths, maxLengthMm) : "";
+
 summary = string.Format(
     "{0} run(s) drawn as {1} {3} piece(s), {4} mm along the points given; {2} sized as asked. ",
     runsDrawn, segments, sized, drawn, Math.Round(lengthMm).ToString(invariant))
+    + (flexesSaying("IS FOLDED") > 0 ? "LOOK AT " + flexesSaying("IS FOLDED") + " FLEX(ES) BEFORE USING THEM: Revit's own "
+        + "Length is more than a tenth from the length along the points. " : "")
+    + (flexLengths.Count > 0 ? "Lengths: " + string.Join("; ", flexLengths) + ". " : "")
     + (joinEnds
         ? joined + " run end(s) joined to an open connector they land on"
           + (joints.Count > 0 ? ": " + string.Join("; ", joints) : "")
@@ -1069,5 +1302,6 @@ summary = string.Format(
               ? "Both ends of each flex were joined here; TRACE_CONNECTIVITY proves it"
               : "CONNECT_OPEN_ENDS joins a flex end left open to its " + (isFlexDuct ? "diffuser or branch" : "sprinkler or tee")
                 + ", and TRACE_CONNECTIVITY proves it")
-          + (maxLengthMm > 0 ? "; every run is within the " + Math.Round(maxLengthMm).ToString(invariant) + " mm limit" : "")
-        : "FIT_MEP_JOINTS puts the fittings in and can take these " + drawn + " pieces straight from here");
+          + limitSaid()
+        : "FIT_MEP_JOINTS puts the fittings in and can take these " + drawn + " pieces straight from here")
+    + (sizeNotes.Count > 0 ? ". SIZES: " + string.Join("; ", sizeNotes) : "");

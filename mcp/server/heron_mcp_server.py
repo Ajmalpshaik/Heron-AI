@@ -174,7 +174,7 @@ from heron_server_core import (                             # noqa: E402
 # and the line a reply carries the word on, are the core's.
 from heron_server_core import (                             # noqa: E402
     ANSWERED, _change_outcome, _failure_outcome, KEPT, kept_nothing,
-    NOT_ANSWERED, NOTHING_CHANGED, read_refusal, shown_refusal,
+    NOT_ANSWERED, NOTHING_CHANGED, _nothing_to_keep, read_refusal, shown_refusal,
     NOT_RUN, _outcome, REFUSED, ROLLED_BACK, ROLLED_BACK_AS_ASKED, _sent,
     STILL_RUNNING, UNKNOWN, word_said)
 # HELPERS THAT LIVE IN FILES OF THEIR OWN, AND HOLD NO TOOL (2026-11-24): what
@@ -1345,6 +1345,24 @@ def _chain_ran(folder, expect_from, failure):
         _CHAIN.ran(folder, bool((expect_from or "").strip()), failure is None)
 
 
+def _elsewhere(capability, release):
+    """
+    What does this capability's job on Revit `release`, in its card's own words -
+    `other-releases:`, bridge.fragment_elsewhere - or None (row 5b-2721). Said
+    only when every tool it names is a card in use that has that release.
+    """
+    here = str(release or "").strip()
+    for card in _cards_providing(capability) or []:
+        said = bridge.fragment_elsewhere(os.path.join(card["folder"], "fragment.yaml"))
+        names = bridge.TOOL_NAME.findall(said or "")
+        if here and names and all(
+                any(other["status"] not in ("DEPRECATED", "ARCHIVED") and here in (
+                        bridge.fragment_releases(os.path.join(other["folder"], "fragment.yaml")) or [])
+                    for other in _cards_providing(name) or []) for name in names):
+            return said
+    return None
+
+
 def _release_refusal(revit_version, capability, step=False):
     """
     What the user is told when no card for this capability is declared for the
@@ -1373,12 +1391,7 @@ def _release_refusal(revit_version, capability, step=False):
     name = str(capability).strip().upper()
     years = [year for releases in declared for year in releases]
     newest = bridge.newest_release(os.path.join(_repo_root(), "brain", "fragments"))
-    if not bridge.release_wall(name, years, here, newest):
-        return None         # newer than every card: sent, and no other tool is looked for
-    instead = None
-    for card in cards:
-        instead = instead or brain.done_here_by(card["id"], here)
-    return bridge.release_wall(name, years, here, newest, instead, step=step)
+    return bridge.release_wall(name, years, here, newest, _elsewhere(name, here), step=step)
 
 
 def _expected_step(expect_from):
@@ -2790,7 +2803,7 @@ def revit_change(capability: str = "", values: str = "",
         lines.append("")
         lines.append(can_undo)
 
-    _outcome(ended)
+    _outcome(ended, says=_nothing_to_keep(reply))
     # The activity list's label follows: a card's own refusal is "refused".
     return _ended("refused" if ended == REFUSED else "ok", "\n".join(lines))
 
@@ -6221,6 +6234,11 @@ def _here(waiting):
             % ("s" if len(waiting) > 1 else "", ", ".join(waiting)))
 
 
+# How many capabilities that are not PROVEN a method's summary names; the rest
+# are counted there, and named by the stage that uses them.
+_UNPROVEN_NAMED = 3
+
+
 def _method_by_stage(found, revit):
     """
     A method that declares stages (heron_skill.Skill.parts), served a piece
@@ -6302,19 +6320,26 @@ def _method_by_stage(found, revit):
         key = ("not provided%s" % (" on Revit %s" % revit if revit else "")
                if u["missing"] else u["status"] or "-")
         tally[key] = tally.get(key, 0) + 1
-    # THE ONES NOT PROVEN ARE NAMED HERE, not only counted: the method's own
-    # words send a reader to "the list of uses" for which step is DRAFT, and
-    # in the summary this line is that list until the stage is asked for.
-    short = ["%s (%s)" % (u["capability"], u["missing"] or u["status"] or "-")
-             for u in found["uses"]
-             if u["missing"] or u["status"] not in ("PROVEN", "PRODUCTION")]
+    # THE ONES NOT PROVEN ARE COUNTED HERE AND A FEW ARE NAMED, one this Revit
+    # is not given first. All of them were named until 2026-12-28 (#2053): each
+    # card that went back to DRAFT made the summary longer, and it passed the
+    # size a reply is held to. Each stage's answer still prints every
+    # capability it names with its status, so none is hidden.
+    unproven = sorted((u for u in found["uses"]
+                       if u["missing"] or u["status"] not in ("PROVEN", "PRODUCTION")),
+                      key=lambda u: not u["missing"])
+    short = ", ".join("%s (%s)" % (u["capability"], u["missing"] or u["status"] or "-")
+                      for u in unproven[:_UNPROVEN_NAMED])
+    if len(unproven) > _UNPROVEN_NAMED:
+        short += " and %d more" % (len(unproven) - _UNPROVEN_NAMED)
     lines.append("It uses %d capabilities in all - %s.%s Each stage's answer "
                  "lists the ones it names with its status, and the door each "
                  "runs through."
                  % (len(found["uses"]),
                     ", ".join("%d %s" % (n, k) for k, n in
                               sorted(tally.items(), key=lambda kv: (-kv[1], kv[0]))),
-                    " Not PROVEN: %s." % ", ".join(short) if short else ""))
+                    " Not PROVEN: %d - %s." % (len(unproven), short)
+                    if unproven else ""))
     lines.append("")
     lines.append("Each step's values: heron_resolve <capability>, or call it "
                  "with request= and the hand-back says what to type.")
@@ -6381,6 +6406,13 @@ def _other_release_lines(found, indent="  "):
     # asked. It still decides nothing (D-01): "attach the porch posts to the
     # roof" names ATTACH_WALLS here too, and ATTACH_COLUMNS IS that job.
     release = found.get("revit")
+    elsewhere = _elsewhere(other["capability"], release)
+    if elsewhere:
+        return [indent + "NOT ON REVIT %s. %s matches these words best, but it is declared for "
+                "Revit %s, so it is not offered on Revit %s. On Revit %s, %s. Offer the user "
+                "the one of these that does what they asked."
+                % (release, other["capability"], ", ".join(other["revit"]) or "no release",
+                   release, release, elsewhere)]
     return [indent + "NOT ON REVIT %s. %s matches these words best, but it is "
             "declared for Revit %s, so it is not offered on Revit %s. Unless "
             "the tool offered here does exactly what the user asked, tell "

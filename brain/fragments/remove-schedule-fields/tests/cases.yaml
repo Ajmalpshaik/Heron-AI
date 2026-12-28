@@ -68,3 +68,27 @@ negative_version_2:
       removed 0, rulesRemoved 0, refusedInUse giving Revit's words and the
       rules left with it, and the filter STILL on the Filter tab. Version 1
       took the filter away and answered refused
+
+# VERSION 5 (row 5b-2831). NOT RUN in Revit.
+negative_version_5:
+  - given: a column two filter rules and one sorting rule use, removeDependentRules left out
+    expect: >
+      removed 0, and refusedInUse saying it is still used by "2 filter rules and a
+      sort/group rule". With removeDependentRules yes: removed 1, rulesRemoved 3
+
+# VERSION 4 (row 5b-2577). The first seen on Revit 2024, 2026-12-28 (Group UU,
+# UU26); the second NOT RUN.
+negative_version_4:
+  - given: one schedule and hideOnly, the column hidden already
+    expect: >
+      hidden 0, the column in alreadyHidden, `refused` empty, and the outcome line
+      NOTHING CHANGED. Version 3 read KEPT with hidden 1
+  - given: the same with a second column that is shown
+    expect: hidden 1, KEPT, and the first alone in alreadyHidden
+
+# VERSION 3 (row 5b-2571). Seen on Revit 2024, 2026-12-28 (Group UU, UU6).
+negative_version_3:
+  - given: one schedule, and one column name it has not got
+    expect: >
+      removed 0, hidden 0, the name in notPresent and in `refused`, and the
+      outcome line REFUSED. Version 2 read NOTHING CHANGED

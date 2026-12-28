@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-DIM-031
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -76,7 +76,18 @@ semantic-identity: "draw a spot coordinate annotation on each of these in this v
 kind: action
 domain: revit.annotation
 capability: ADD_SPOT_COORDINATES
-version: 1
+# VERSION 2 (2026-12-28, FRAGMENT-ISSUES row 5b-2544) - WHAT THE VIEW DOES NOT
+# SHOW TAKES NO SPOT, and back to DRAFT. A spot on an element of another floor, cut
+# away or hidden belongs to the view and is never seen; a floor the plan does not
+# show is not used under a grid intersection either. Such an element is in
+# `notShown` and said; none shown is refused. NOT RUN in Revit.
+#
+# VERSION 3 (2026-12-28, row 5b-2796) - A FAMILY INSTANCE NOTHING CUTS IS READ
+# FROM THE FAMILY'S OWN GEOMETRY. The faces came from the copy
+# GetInstanceGeometry makes, the same code ADD_BEAM_ANNOTATIONS had, where
+# Revit 2024 refused a beam standing alone: "Spot Dimension does not lie on its
+# reference". Not seen in this card; NOT RUN in Revit (NEEDS-CHECKING VJ9).
+version: 3
 source: OFFICIAL
 risk: MODIFY
 
@@ -134,6 +145,10 @@ contract:
       # one at that point (D-52).
       role: accounting
       type: IList<ElementId>
+    - name: notShown
+      # Version 2. Elements this view does not show, so given no spot (D-52).
+      role: accounting
+      type: IList<ElementId>
     - name: typesLoaded
       # The spot coordinate types the model has - what to name.
       role: accounting
@@ -149,6 +164,12 @@ contract:
       type: string
     - name: findings
       type: IList<string>
+
+proof-held: >
+  the proof below is version 1's and is kept as the record. Version 2 leaves out
+  what the view does not show, so its C# moved. It is DRAFT until floors of two
+  levels, and a grid intersection over one of them, are run in one plan in Revit -
+  FRAGMENT-ISSUES row 5b-2544, issue #2451, NEEDS-CHECKING Group UU (D-30).
 
 proof:
   date: '2026-11-13'
@@ -229,7 +250,8 @@ compatibility-note: >
   DimensionStyleType.SpotCoordinate, BuiltInCategory.OST_SpotCoordinates,
   View3D.IsLocked and IsPerspective, View.ViewDirection, RightDirection and
   UpDirection, Grid.Curve, Face.Project, Face.IsInside(UV), Face.EdgeLoops,
-  Edge.AsCurve, PlanarFace.FaceNormal and IntersectionResult.UVPoint and
+  Edge.AsCurve, PlanarFace.FaceNormal, GeometryInstance.GetSymbolGeometry and
+  Transform (version 3) and IntersectionResult.UVPoint and
   XYZPoint are present with these signatures 2020 through 2027 -
   tools/api-surface --members on 2026-11-01. Only the ViewType values present
   in all eight releases are named. Millimetres become feet by dividing by 304.8

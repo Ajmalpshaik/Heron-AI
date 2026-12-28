@@ -1630,7 +1630,11 @@ def nothing_taken_back_is_handed_on(stage, picked):
     unchanged = dict(KEPT, applied=False, rolledBack=True, verdictKind="unchanged",
                      verdictShort=None, verdict="CHECKED, NOTHING WRITTEN.")
     stage.fresh(unchanged, MODEL)
-    call("revit_change", unchanged, capability=change)
+    said = call("revit_change", unchanged, capability=change)
+    check("outcome: ROLLED BACK - Revit counted no change, so there was nothing to keep" in said
+          and "what stopped it" not in said,
+          "a keep Revit counted nothing in says there was nothing to keep, not that something "
+          "stopped it (row 5b-2833) - found %r" % said[-200:])
     call("revit_change", dict(KEPT), capability=change, expect_from=folder)
     check(handed_on(folder),
           "a keep Revit counted nothing in (D-160) is not taken back - it hands on")

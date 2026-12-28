@@ -1,6 +1,6 @@
 // NOT STANDALONE. Assumes `doc`, `elements`, `wallType`, `faces` and
 // `locationLine` are in scope; leaves `created`, `createdIds`, `skipped`,
-// `report` and `findings` behind.
+// `report`, `refused` and `findings` behind.
 //
 // ASSUMES AN OPEN TRANSACTION (Golden Rule 16). One call is one undo entry.
 //
@@ -27,8 +27,13 @@
 // normals into the model's directions and touches nothing else. Solids the
 // mass returns directly, not inside an instance, are used as they come.
 //
-// A MASS ALREADY CARRYING WALLS BY FACE is skipped by name rather than given
-// a second skin on top.
+// A FACE ALREADY CARRYING A WALL BY FACE, of any type, is skipped and the wall
+// named, rather than given a second skin on top (version 2, row 5b-2743). It
+// is read from where the walls STAND: version 1 asked GetJoinedElementIds, and
+// on Revit 2024 that named none of them, so a second run doubled the walls. A
+// wall is a wall by face when Revit's class says so - which its help keeps for
+// faces that are not vertical - or its own "Related to Mass" does. Bare faces
+// of the same mass still get their walls, and a wall drawn by hand is not one.
 //
 // READ BACK: every wall made is read again - its type and its area; one
 // that does not read back fails the call and nothing is kept.
@@ -36,6 +41,7 @@
 var created = 0;
 var createdIds = new List<ElementId>();
 var skipped = 0;
+var refused = "";
 var lines = new List<string>();
 var findings = new List<string>();
 var problems = new List<string>();
@@ -113,9 +119,9 @@ Func<Face, Transform, XYZ> normalOf = (f, t) =>
     }
     return t == null ? n : t.OfVector(n);
 };
-Func<FamilyInstance, List<Tuple<Reference, XYZ>>> facesOf = mass =>
+Func<FamilyInstance, List<Tuple<Reference, XYZ, Face, Transform>>> facesOf = mass =>
 {
-    var found = new List<Tuple<Reference, XYZ>>();
+    var found = new List<Tuple<Reference, XYZ, Face, Transform>>();
     Action<GeometryElement, Transform> take = (g, t) =>
     {
         if (g == null) return;
@@ -124,7 +130,7 @@ Func<FamilyInstance, List<Tuple<Reference, XYZ>>> facesOf = mass =>
             var solid = obj as Solid;
             if (solid == null || solid.Volume <= 1e-9) continue;
             foreach (Face face in solid.Faces)
-                if (face.Reference != null) found.Add(Tuple.Create(face.Reference, normalOf(face, t)));
+                if (face.Reference != null) found.Add(Tuple.Create(face.Reference, normalOf(face, t), face, t));
         }
     };
     var top = mass.get_Geometry(options);
@@ -138,27 +144,140 @@ Func<FamilyInstance, List<Tuple<Reference, XYZ>>> facesOf = mass =>
     return found;
 };
 
+// ---- the walls by face standing already, read once, before anything is made ----
+const double Millimetre = 1.0 / 304.8;
+Func<Element, bool> isByFace = w =>
+{
+    if (w is FaceWall) return true;
+    try
+    {
+        var related = w.get_Parameter(BuiltInParameter.RELATED_TO_MASS);
+        return related != null && related.AsInteger() == 1;
+    }
+    catch (Exception) { return false; }
+};
+Func<BoundingBoxXYZ, BoundingBoxXYZ, bool> overlaps = (a, b) => a != null && b != null
+    && a.Min.X <= b.Max.X + Millimetre && b.Min.X <= a.Max.X + Millimetre
+    && a.Min.Y <= b.Max.Y + Millimetre && b.Min.Y <= a.Max.Y + Millimetre
+    && a.Min.Z <= b.Max.Z + Millimetre && b.Min.Z <= a.Max.Z + Millimetre;
+var standing = problems.Count > 0 ? new List<Element>()
+    : new FilteredElementCollector(doc).OfCategory(BuiltInCategory.OST_Walls).WhereElementIsNotElementType()
+        .Cast<Element>().Where(w => isByFace(w)).ToList();
+
+// A wall's two skins: its large faces. Its ends and its top are left out - the
+// end of the wall next door lies on this mass face too, and is not a wall on it.
+Func<Element, List<Face>> skinsOf = w =>
+{
+    var all = new List<Face>();
+    try
+    {
+        var shape = w.get_Geometry(new Options { DetailLevel = ViewDetailLevel.Fine });
+        if (shape != null)
+            foreach (var obj in shape)
+            {
+                var solid = obj as Solid;
+                if (solid != null && solid.Volume > 1e-9) foreach (Face face in solid.Faces) all.Add(face);
+            }
+    }
+    catch (Exception) { all.Clear(); }
+    if (all.Count == 0) return all;
+    var largest = all.Max(f => f.Area);
+    return all.Where(f => f.Area >= largest / 2).ToList();
+};
+// Points spread over a face, in the model's own coordinates.
+Func<Face, Transform, List<XYZ>> pointsOn = (face, placed) =>
+{
+    var points = new List<XYZ>();
+    try
+    {
+        var box = face.GetBoundingBox();
+        for (var i = 0; i < 9; i++)
+            for (var j = 0; j < 9; j++)
+            {
+                var uv = new UV(box.Min.U + (box.Max.U - box.Min.U) * (i + 0.5) / 9, box.Min.V + (box.Max.V - box.Min.V) * (j + 0.5) / 9);
+                if (!face.IsInside(uv)) continue;
+                var point = face.Evaluate(uv);
+                points.Add(placed == null ? point : placed.OfPoint(point));
+            }
+    }
+    catch (Exception) { points.Clear(); }
+    return points;
+};
+// A wall is on a mass face when half of that face or more has the wall's skin on
+// it to 5 mm, or lies inside the wall's thickness - a wall placed by its centre
+// line. A door cut through the wall does not hide it.
+Func<List<XYZ>, List<Face>, double, bool> carries = (points, skins, width) =>
+{
+    if (points.Count == 0 || skins.Count == 0) return false;
+    var on = 0;
+    foreach (var point in points)
+    {
+        var away = new List<double>();
+        foreach (var skin in skins)
+        {
+            try { var hit = skin.Project(point); if (hit != null) away.Add(hit.Distance); } catch (Exception) { }
+        }
+        away.Sort();
+        if (away.Count > 0 && away[0] <= 5 * Millimetre) on++;
+        else if (away.Count > 1 && width > 0 && away[0] + away[1] <= width + 10 * Millimetre) on++;
+    }
+    return on * 2 >= points.Count;
+};
+Func<Element, double> widthOf = w =>
+{
+    try { var own = doc.GetElement(w.GetTypeId()) as WallType; return own == null ? 0 : own.Width; } catch (Exception) { return 0; }
+};
+Func<Element, string> typeOf = w =>
+{
+    try { var own = doc.GetElement(w.GetTypeId()); return own == null ? "" : " \"" + own.Name + "\""; } catch (Exception) { return ""; }
+};
+
+// A mass that carries walls of the type asked on every face is as asked already:
+// nothing to do, which is no refusal.
+var soAlready = false;
 if (problems.Count == 0)
 {
+    var step = new SubTransaction(doc);
+    step.Start();
+    try
+    {
     foreach (var mass in massList)
     {
-        // What is on it already.
-        var already = 0;
-        try
+        var candidates = facesOf(mass).Where(c => faceWanted(c.Item2)).ToList();
+
+        // What is on it already, face by face.
+        var outline = mass.get_BoundingBox(null);
+        var near = standing.Where(w => overlaps(outline, w.get_BoundingBox(null)))
+            .Select(w => Tuple.Create(w, skinsOf(w), widthOf(w))).ToList();
+        var unread = near.Where(w => w.Item2.Count == 0).Select(w => w.Item1.Id.ToString()).ToList();
+        var carrying = new List<string>();
+        var otherType = false;
+        var bare = new List<Tuple<Reference, XYZ, Face, Transform>>();
+        foreach (var c in candidates)
         {
-            foreach (var id in MassInstanceUtils.GetJoinedElementIds(doc, mass.Id))
-                if (doc.GetElement(id) is FaceWall) already++;
+            var points = near.Count == 0 ? new List<XYZ>() : pointsOn(c.Item3, c.Item4);
+            var wallThere = near.FirstOrDefault(w => carries(points, w.Item2, w.Item3));
+            if (wallThere == null) bare.Add(c);
+            else
+            {
+                carrying.Add("wall " + wallThere.Item1.Id + typeOf(wallThere.Item1));
+                if (wallThere.Item1.GetTypeId() != type.Id) otherType = true;
+            }
         }
-        catch (Exception) { }
-        if (already > 0)
+        var carriedNote = carrying.Count == 0 ? "" : carrying.Count + " face(s) already carry a wall by face - "
+            + string.Join(", ", carrying.Distinct().Take(20)) + (carrying.Distinct().Count() > 20 ? " and more" : "");
+        if (unread.Count > 0)
+            lines.Add("mass " + mass.Id + ": which face wall(s) by face " + string.Join(", ", unread.Take(20))
+                + " stand on could not be read - check that no face now has two.");
+        if (carrying.Count > 0 && bare.Count == 0)
         {
             skipped++;
-            lines.Add("mass " + mass.Id + ": skipped - it already carries " + already
-                + " wall(s) by face. Remove them first, or use Update to Face after changing the mass.");
+            if (!otherType) soAlready = true;
+            lines.Add("mass " + mass.Id + ": skipped - " + carriedNote
+                + ". Delete them first, or use Update to Face after changing the mass.");
             continue;
         }
-
-        var candidates = facesOf(mass).Where(c => faceWanted(c.Item2)).ToList();
+        candidates = bare;
         var valid = candidates.Where(c => FaceWall.IsValidFaceReferenceForFaceWall(doc, c.Item1)).ToList();
         var made = 0;
         foreach (var c in valid)
@@ -170,16 +289,17 @@ if (problems.Count == 0)
             }
             catch (Exception ex) { problems.Add("mass " + mass.Id + ": Revit refused a wall on a face it had accepted - " + ex.Message); }
         }
-        var refused = candidates.Count - valid.Count;
+        var notTaken = candidates.Count - valid.Count;
         if (made == 0)
         {
             skipped++;
             lines.Add("mass " + mass.Id + ": nothing made - " + candidates.Count + " face(s) facing " + kind
-                + ", none that Revit's own check takes for a wall.");
+                + ", none that Revit's own check takes for a wall" + (carriedNote == "" ? "" : "; " + carriedNote) + ".");
         }
         else
             lines.Add("mass " + mass.Id + ": " + made + " wall(s) by face, " + type.Name + ", location line " + line
-                + (refused > 0 ? "; " + refused + " face(s) Revit's own check refused for a wall" : "") + ".");
+                + (notTaken > 0 ? "; " + notTaken + " face(s) Revit's own check refused for a wall" : "")
+                + (carriedNote == "" ? "" : "; " + carriedNote + ", left as they are") + ".");
     }
 
     // Read back, all or nothing.
@@ -192,10 +312,13 @@ if (problems.Count == 0)
         if (element.GetTypeId() != type.Id) problems.Add("wall " + id + " reads another type.");
         else if (area == null || area.AsDouble() <= 0) problems.Add("wall " + id + " has no area.");
     }
-    if (problems.Count > 0)
+    if (problems.Count > 0 || createdIds.Count == 0) { step.RollBack(); createdIds.Clear(); }
+    else step.Commit();
+    }
+    catch (Exception)
     {
-        foreach (var id in createdIds) { try { if (doc.GetElement(id) != null) doc.Delete(id); } catch (Exception) { } }
-        createdIds.Clear();
+        if (step.HasStarted() && !step.HasEnded()) step.RollBack();
+        throw;
     }
     created = createdIds.Count;
 }
@@ -203,7 +326,14 @@ if (problems.Count == 0)
 var report = string.Join(" | ", lines);
 if (problems.Count > 0)
 {
+    refused = "NOTHING WAS MADE: " + string.Join(" ", problems.Take(5)) + (problems.Count > 5 ? " And " + (problems.Count - 5) + " more." : "");
     findings.Add("NOTHING WAS MADE: " + string.Join(" ", problems));
+    findings.AddRange(lines);
+}
+else if (created == 0)
+{
+    if (!soAlready) refused = "NOTHING WAS MADE: " + string.Join(" ", lines.Take(5)) + (lines.Count > 5 ? " And " + (lines.Count - 5) + " more." : "");
+    findings.Add("NOTHING WAS MADE.");
     findings.AddRange(lines);
 }
 else

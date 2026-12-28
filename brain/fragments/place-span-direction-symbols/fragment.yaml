@@ -58,7 +58,10 @@ capability: PLACE_SPAN_DIRECTION_SYMBOLS
 # VERSION 2 (2026-12-27, row 5b-2486): the symbol type is activated only when a
 # floor is found that takes one, so a call that places none changes nothing.
 # NOT RUN in Revit.
-version: 2
+# VERSION 3 (2026-12-28, row 5b-2544): a floor of the plan's level that the plan
+# does not show, cut away or hidden, takes no symbol. It is in `notShown` and said;
+# none shown is refused. NOT RUN in Revit.
+version: 3
 source: OFFICIAL
 risk: MODIFY
 
@@ -117,6 +120,11 @@ contract:
     - name: notPlaced
       # Floors Revit would not give a symbol, or whose symbol read back wrong
       # (that symbol removed again), and floors of another model (D-52).
+      role: accounting
+      type: IList<ElementId>
+    - name: notShown
+      # Version 3. Floors of this level the plan does not show, so given no
+      # symbol (D-52).
       role: accounting
       type: IList<ElementId>
     - name: typesLoaded

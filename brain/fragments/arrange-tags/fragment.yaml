@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-DIM-031
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,10 +9,16 @@ semantic-identity: "the tags are sitting on top of each other, spread them out"
 kind: action
 domain: revit.annotation
 capability: ARRANGE_TAGS
-version: 4
+version: 5
 source: OFFICIAL
 risk: MODIFY
 
+# VERSION 5 (2026-12-28, rows 5b-2459 and 5b-2509) - COUNTED WHERE IT STANDS, AND
+# THE REASON SAID. Version 4 counted a tag that had moved at all, and gave only the
+# ids of those Revit refused. A tag is now counted only within 1 mm of its new
+# place, read after a regeneration; the new `findings` says why each of the others
+# is not there. Nothing moved, nothing kept.
+#
 # VERSION 4 (2026-11-20) - EACH TAG SPACED BY ITS OWN SIZE. FRAGMENT-ISSUES
 # row 5b-1652 (NR1 and NR3, Revit 2020): every tag handed in took ONE size,
 # the median - duct tags and diffuser tags in one call were all spaced as duct
@@ -163,9 +169,9 @@ contract:
       role: accounting
       type: IList<ElementId>
     - name: refused
-      # Why it declined, in the user's words - the evidence it looked and
-      # said no. Never a thing it FOUND, so it must not count toward
-      # "did this come back empty" (D-52).
+      # Tags that are not where they were to go: pinned, refused by Revit, or
+      # read back somewhere else. `findings` says which, by id. Never a thing it
+      # FOUND (D-52).
       role: accounting
       type: IList<ElementId>
     - name: keptInPlace
@@ -174,6 +180,17 @@ contract:
       # thing it moved (D-52).
       role: accounting
       type: IList<ElementId>
+    # Version 5: why each tag in `refused` is not where it was to go, and any
+    # leader whose end could not be put back.
+    - name: findings
+      role: accounting
+      type: IList<string>
+
+proof-held: >
+  the proof below is version 4's and is kept as the record. Version 5 reads each
+  tag back against its place and says why one is not there, so its C# moved. It is
+  DRAFT until two tags on each other, and one of them pinned, are arranged in
+  Revit - FRAGMENT-ISSUES row 5b-2459, issue #2391 (D-30).
 
 proof:
   date: '2026-11-26'

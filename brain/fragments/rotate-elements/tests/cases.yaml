@@ -62,8 +62,8 @@ negative:
 
   - given: a curve-based element with no pivot given
     expect: >
-      its id in `unverified` - there is no location point to turn it about, and
-      this fragment will not invent one
+      its id in `refused` since VERSION 5, in `unverified` before - there is no
+      location point to turn it about, and this fragment will not invent one
 
   # VERSION 2 (2026-11-01) - ROTATE_ELEMENTS_ABOUT_AXIS merged in. Each FAILS
   # on version 1. NOT RUN.
@@ -96,6 +96,27 @@ negative:
     expect: >
       refused - "The angle is zero, or a whole turn" - rotated 0, nothing
       attempted, and no `normalised` line in the reply (version 3 printed one)
+
+  # VERSION 5 (2026-12-28, row 5b-2509). FAILS on version 4, which said "pinned"
+  # for every refusal and named no reason beside an id. NOT RUN.
+  - given: VERSION 5 - two free desks and one pinned desk, 90 degrees, no pivot
+    expect: >
+      rotated 2; the pinned one as it was, in `refused`, and `findings` naming its
+      id with "it is pinned". The pinned one alone - rotated 0 and nothing changed
+
+  # VERSION 6 (2026-12-28, row 5b-2811). NOT RUN; no element is known to do this.
+  - given: VERSION 6 - an element Revit raises an error on and turns all the same
+    expect: >
+      it is counted in `rotated`, and `findings` says Revit raised an error and
+      turned it all the same. One that raises an error and stays is in `refused`
+      with Revit's words, as in version 5
+
+  # VERSION 7 (2026-12-28, row 5b-2811). FAILS on version 6, which said "it is
+  # pinned" of it (Revit 2024). Version 7 seen right there.
+  - given: VERSION 7 - a free wall and a wall in a model group, 30 degrees, a pivot
+    expect: >
+      rotated 1; the grouped one as it was, in `refused`, and `findings` saying it is
+      IN A GROUP, with the group's id. The word "pinned" of it is the defect
 
 second_route:
   - the element's own Rotation in Revit's properties palette, read after

@@ -1,6 +1,6 @@
 // NOT STANDALONE. Assumes `doc`, `elements`, `fieldNames`, `hideOnly` and
 // `removeDependentRules` are in scope; leaves `removed`, `hidden`,
-// `notPresent`, `refusedInUse`, `rulesRemoved`, `presentFields` and `refused`
+// `alreadyHidden`, `notPresent`, `refusedInUse`, `rulesRemoved`, `presentFields` and `refused`
 // behind.
 //
 // `refusedInUse` AND `refused` ARE DIFFERENT SENTENCES. The first is a finding
@@ -64,6 +64,7 @@ Func<Element, ViewSchedule> scheduleBehind = candidate =>
 
 var removed = 0;
 var hidden = 0;
+var alreadyHidden = new List<string>();
 var notPresent = new List<string>();
 var refusedInUse = new List<string>();
 var rulesRemoved = 0;
@@ -105,6 +106,7 @@ foreach (var element in elements)
     try { definition = schedule.Definition; }
     catch (Exception) { continue; }
 
+    var hidHere = new List<ScheduleFieldId>();
     foreach (var wanted in fieldNames)
     {
         if (string.IsNullOrEmpty(wanted)) continue;
@@ -135,6 +137,15 @@ foreach (var element in elements)
         {
             try
             {
+                // VERSION 4 (row 5b-2577): asked before it is set. One hidden before this
+                // call is named, not counted; one this call hid, named twice, is passed over.
+                if (found.IsHidden)
+                {
+                    if (!hidHere.Any(id => id == foundId))
+                        alreadyHidden.Add(string.Format("'{0}' on '{1}'", wanted, schedule.Name));
+                    continue;
+                }
+                hidHere.Add(foundId);
                 found.IsHidden = true;
                 // Read back: assigning does not always take.
                 var after = definition.GetField(foundId);
@@ -152,14 +163,12 @@ foreach (var element in elements)
 
         // Which rules point at this field. Both lists are walked BACKWARDS
         // because removing by index renumbers everything after it.
-        var usedBy = new List<string>();
         var filterRules = new List<int>();
         var sortRules = new List<int>();
         var filters = definition.GetFilters();
         for (var i = filters.Count - 1; i >= 0; i--)
         {
             if (filters[i].FieldId != foundId) continue;
-            usedBy.Add("a filter rule");
             filterRules.Add(i);
         }
 
@@ -167,9 +176,14 @@ foreach (var element in elements)
         for (var i = sorts.Count - 1; i >= 0; i--)
         {
             if (sorts[i].FieldId != foundId) continue;
-            usedBy.Add("a sort/group rule");
             sortRules.Add(i);
         }
+
+        // VERSION 5 (row 5b-2831): each kind once, with how many. Two filter rules on one
+        // column read "a filter rule and a filter rule".
+        var usedBy = new List<string>();
+        if (filterRules.Count > 0) usedBy.Add(filterRules.Count == 1 ? "a filter rule" : filterRules.Count + " filter rules");
+        if (sortRules.Count > 0) usedBy.Add(sortRules.Count == 1 ? "a sort/group rule" : sortRules.Count + " sort/group rules");
 
         if (usedBy.Count > 0 && !removeDependentRules)
         {
@@ -212,7 +226,7 @@ foreach (var element in elements)
         if (whyNot == null)
         {
             removed++;
-            rulesRemoved += usedBy.Count;
+            rulesRemoved += filterRules.Count + sortRules.Count;
         }
         else
         {
@@ -244,4 +258,15 @@ if (refused == null && handed > 0 && schedulesSeen == 0)
         + "the schedule behind it. Click the schedule on the sheet, or select the "
         + "category 'Schedule Graphics'",
         handed);
+}
+
+// VERSION 3 (row 5b-2571): a column no schedule has, or one still in use, gave its
+// reason in a list, and with nothing taken out or hidden that is the whole answer.
+if (refused == null && removed == 0 && hidden == 0 && notPresent.Count + refusedInUse.Count > 0)
+{
+    refused = "NOTHING WAS CHANGED. "
+        + (notPresent.Count == 0 ? "" : "No such column: " + string.Join("; ", notPresent) + ". "
+            + "`presentFields` lists the ones there are. ")
+        + (alreadyHidden.Count == 0 ? "" : "Hidden already: " + string.Join("; ", alreadyHidden) + ". ")
+        + string.Join(" ", refusedInUse);
 }

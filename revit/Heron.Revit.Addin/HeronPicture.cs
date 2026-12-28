@@ -39,7 +39,8 @@ namespace Heron.Revit.Addin
     ///   the section box is hidden in the temporary view and named - the
     ///   move already made for connectors (row 5b-1327), whose symbols drew
     ///   past the box and the picture was fitted to them. What lies wholly
-    ///   inside the box stays as context.
+    ///   inside the box stays as context. `Judge` says which of them are truly
+    ///   gone, from what the view lists before and after (row 5b-2610).
     ///
     ///   A PICTURE FOLLOWS THE PINNED MODEL, NEVER THE WINDOW IN FRONT
     ///   (Constitution 12b, issue session-20261220 S3). Revit exports an
@@ -380,6 +381,81 @@ namespace Heron.Revit.Addin
                 if (high[axis] > boxHigh[axis] + tolerance) return true;
             }
             return false;
+        }
+
+        // ------------------------------------------------- row 5b-2610
+
+        /// <summary>
+        /// Which of IDS a hide took out of a view, from the ids the view listed
+        /// BEFORE it and lists NOW. STILL: listed now. GONE: listed before, and
+        /// not now. UNLISTED: never listed, so its absence says nothing - the box
+        /// may have left it out, and a symbol may be drawn past the box.
+        ///
+        /// WHY. In a family on Revit 2024 the hide threw nothing and hid nothing,
+        /// and the reply named three elements as hidden that were in the picture.
+        /// A call that came back is not a thing done.
+        /// </summary>
+        internal static void Judge(IEnumerable<string> ids, ICollection<string> before,
+                                   ICollection<string> now, out List<string> gone,
+                                   out List<string> still, out List<string> unlisted)
+        {
+            gone = new List<string>();
+            still = new List<string>();
+            unlisted = new List<string>();
+            foreach (var id in ids)
+                (now.Contains(id) ? still : before.Contains(id) ? gone : unlisted).Add(id);
+        }
+
+        /// <summary>
+        /// What a family's elements picture says of what was not asked for:
+        /// REACHING, by id the words for each that reached out of the box, and
+        /// CONNECTORS, ids. The answer is the words of those truly gone, or null;
+        /// everything else goes into NOTES as whole sentences.
+        /// </summary>
+        internal static string Settled(IDictionary<string, string> reaching, IList<string> connectors,
+                                       ICollection<string> before, ICollection<string> now,
+                                       List<string> notes)
+        {
+            List<string> gone, still, unlisted, notDrawn, drawn, unknown;
+            Judge(reaching.Keys, before, now, out gone, out still, out unlisted);
+            Judge(connectors, before, now, out notDrawn, out drawn, out unknown);
+
+            var left = new List<string>();
+            foreach (var id in still) left.Add(reaching[id]);
+            foreach (var id in unlisted) left.Add(reaching[id]);
+            foreach (var id in drawn) left.Add(id + " (connector)");
+            if (left.Count > 0)
+                notes.Add("Not asked for and still drawn, as Revit would not hide them, so the picture "
+                          + "may show more than was asked for: " + string.Join("; ", left.ToArray()) + ".");
+            notes.AddRange(ConnectorWords(notDrawn, unknown));
+
+            if (gone.Count == 0) return null;
+            var named = new List<string>();
+            foreach (var id in gone) named.Add(reaching[id]);
+            return string.Join("; ", named.ToArray());
+        }
+
+        /// <summary>
+        /// The sentences for a family's connectors that were hidden, and for the
+        /// ones Revit listed neither before the hide nor after it.
+        /// </summary>
+        internal static List<string> ConnectorWords(List<string> notDrawn, List<string> unlisted)
+        {
+            var said = new List<string>();
+            if (notDrawn.Count > 0)
+                said.Add("Connectors not asked for are not drawn: " + Some(notDrawn) + ".");
+            if (unlisted.Count > 0)
+                said.Add("Revit does not list these connectors in the view, so Heron cannot tell whether "
+                         + "one is still drawn: " + Some(unlisted) + ".");
+            return said;
+        }
+
+        /// <summary>Up to twelve of IDS, and how many more there are.</summary>
+        private static string Some(List<string> ids)
+        {
+            return ids.Count <= 12
+                ? string.Join(", ", ids.ToArray())
+                : string.Join(", ", ids.GetRange(0, 12).ToArray()) + " and " + (ids.Count - 12) + " more";
         }
 
         /// <summary>

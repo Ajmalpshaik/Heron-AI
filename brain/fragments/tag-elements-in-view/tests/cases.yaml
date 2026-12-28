@@ -94,7 +94,7 @@ positive:
   - given: VERSION 9. NOT RUN. three untagged ducts, tagged with version 8, undone, and tagged with version 9
     expect: the same tag type and the same head points both times, and typeCorrections the same
 
-  - given: VERSION 9. NOT RUN. ducts tagged, Duct Tags then turned off in the view, the same call again
+  - given: VERSION 9. RAN on Revit 2024, 2026-12-27 (Group UR). ducts tagged, Duct Tags then turned off in the view, the same call again
     expect: tagged 0 and every duct in `skipped`. Version 8 put a second tag on each
 
   # VERSION 10 (row 5b-2542) - NEEDS-CHECKING Group UR, UR18.
@@ -233,6 +233,16 @@ negative:
 
   - given: VERSION 7. Level 2's rooms handed to the Level 1 plan
     expect: all in otherLevel, nothing placed
+
+  - given: >
+      VERSION 11 (row 5b-2579). Two rooms on a plan, one hidden in it with Hide in
+      View > Elements, both handed in; then the hidden one alone
+    expect: >
+      first tagged 1, the hidden room in notShown and counted as hidden in the
+      findings; then refused, saying none of them is shown there
+
+  - given: VERSION 11. The same plan with the Rooms category turned off instead
+    expect: both rooms tagged, as before
 
   - given: VERSION 7. A room in the schedule and in no plan, and a room with no area
     expect: the first in unplaced, the second in notEnclosed, nothing placed on either

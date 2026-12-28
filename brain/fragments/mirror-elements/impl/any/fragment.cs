@@ -1,6 +1,6 @@
 // NOT STANDALONE. Assumes `doc`, `elements`, `planeFrom`, `planeTo` and
 // `asCopy` are in scope; leaves `copies`, `mirrored`, `degenerate`,
-// `notMirrored`, `notChecked` and `findings` behind.
+// `notMirrored`, `notChecked`, `refused` and `findings` behind.
 //
 // ASSUMES AN OPEN TRANSACTION (Golden Rule 16). Points are internal FEET.
 //
@@ -31,7 +31,14 @@
 //
 // VERSION 3 (row 5b-2375, issue #2267) - `degenerate` IS SAID IN WORDS TOO.
 // Version 2 answered two equal points with "degenerate true" and nothing else.
+//
+// VERSION 4 (2026-12-28, row 5b-2509, issue #2424) - EACH ONE NOT MIRRORED SAYS
+// WHY: how far it stands from the reflected place, or that it has no point or line
+// to read. A PINNED element is not tried in place - Revit takes the call and then
+// refuses it at the end with every other one - and is named. Nothing mirrored at
+// all is a refusal, in `refused`.
 
+string refused = null;
 var copies = new List<ElementId>();
 var mirrored = 0;
 var degenerate = false;
@@ -99,23 +106,46 @@ else
             };
             Func<XYZ, XYZ> reflected = p => p - 2 * normal.DotProduct(p - planeFrom) * normal;
 
-            var before = new Dictionary<ElementId, List<XYZ>>();
-            foreach (var id in ids) before[id] = standsAt(id);
-
-            ElementTransformUtils.MirrorElements(doc, ids, plane, false);
-            doc.Regenerate();
-
-            const double SamePlace = 1.0 / 304.8;        // one millimetre, in feet
-            foreach (var id in ids)
+            var why = new List<string>();
+            foreach (var id in ids.Where(each => doc.GetElement(each).Pinned).ToList())
             {
-                var was = before[id];
-                var now = standsAt(id);
-                if (was.Count == 0 || now.Count != was.Count) { notChecked.Add(id); continue; }
-                // A line's two ends may come back in either order.
-                var asExpected = was.All(p => now.Any(q => q.DistanceTo(reflected(p)) < SamePlace));
-                if (asExpected) mirrored++;
-                else notMirrored.Add(id);
+                ids.Remove(id);
+                notMirrored.Add(id);
+                why.Add("id " + id + " - it is pinned, so it was not tried");
             }
+
+            if (ids.Count > 0)
+            {
+                var before = new Dictionary<ElementId, List<XYZ>>();
+                foreach (var id in ids) before[id] = standsAt(id);
+
+                ElementTransformUtils.MirrorElements(doc, ids, plane, false);
+                doc.Regenerate();
+
+                const double SamePlace = 1.0 / 304.8;        // one millimetre, in feet
+                foreach (var id in ids)
+                {
+                    var was = before[id];
+                    var now = standsAt(id);
+                    if (was.Count == 0 || now.Count != was.Count)
+                    {
+                        notChecked.Add(id);
+                        why.Add("id " + id + " - not checked: it has no point or line of its own to read");
+                        continue;
+                    }
+                    // A line's two ends may come back in either order.
+                    var off = was.Max(p => now.Min(q => q.DistanceTo(reflected(p))));
+                    if (off < SamePlace) { mirrored++; continue; }
+                    notMirrored.Add(id);
+                    why.Add("id " + id + " - it stands " + Math.Round(off * 304.8).ToString("0")
+                        + " mm from the reflected place - what it is joined to or hosted on can hold it");
+                }
+            }
+            if (why.Count > 0)
+                findings.Add("NOT read back as mirrored: " + string.Join("; ", why.Take(10))
+                    + (why.Count > 10 ? "; and " + (why.Count - 10) + " more" : ""));
+            if (ids.Count == 0) refused = "NOTHING WAS MIRRORED. " + string.Join("; ", why.Take(10)) + ".";
         }
     }
 }
+if (degenerate) refused = findings[0];

@@ -13,7 +13,9 @@ capability: REMOVE_TAGS
 # knew only the other kind (IndependentTag) and answered "Not a tag, left alone"
 # for a room tag. Found reading the code, NOT RUN in Revit; the proof below is
 # version 1's.
-version: 2
+# VERSION 3 (2026-12-28, row 5b-2744): when no tag was removed, `refused` says why
+# and the call reads REFUSED. NOT RUN IN REVIT (Group VH).
+version: 3
 source: OFFICIAL
 risk: MODIFY
 
@@ -50,6 +52,10 @@ contract:
     - name: removed
       role: result
       type: int
+    - name: refused
+      # Why no tag was removed, in words. Empty when one was.
+      role: refusal
+      type: string
     - name: findings
       type: IList<string>
 

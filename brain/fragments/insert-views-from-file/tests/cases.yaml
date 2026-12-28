@@ -72,6 +72,17 @@ negative:
       is a drafting view or legend in ... NOTHING WAS COPIED."; no new view in
       the Project Browser; Heron MO Source not left open
 
+  # VERSION 4 (2026-12-28, row 5b-2532). Each FAILS on version 3. NOT RUN.
+  - given: VERSION 4 - Heron MO Insert, the same file, viewNames "No Such View"
+    expect: >
+      nothing copied, and `refused` ending with the drafting views and legends
+      the file has, by name - the first ten, and how many more. Version 3 said
+      only that there is no view of that name
+  - given: VERSION 4 - a file whose drafting view holds three lines, one hidden there (Hide in View > Elements)
+    expect: >
+      the view here with the two lines that show, and `findings` saying 1
+      element is hidden there and was NOT copied
+
   - given: Heron MO Insert, the same file, viewNames "MO Detail; MO Legend", into "MO Target"
     expect: refused "Insert 2D Elements takes the elements of ONE view - 2 were named. NOTHING WAS COPIED."
 

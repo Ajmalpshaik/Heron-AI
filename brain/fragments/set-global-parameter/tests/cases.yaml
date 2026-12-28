@@ -3,10 +3,24 @@ positive:
       a project global "Corridor Width" holding 1500 mm, a DoubleParameterValue
       of 1800/304.8 handed in
     expect: >
-      changed is true, before and after both reported, and every dimension
-      labelled by it has re-driven. The findings say outright that everything
-      labelled by it has moved - which is the consequence somebody needs told,
-      not a detail
+      changed is true, before and after both reported as Revit shows them, 1500
+      and 1800 with the project's unit, and every dimension labelled by it has
+      re-driven. `drives` and the finding give the count of those dimensions -
+      the consequence somebody needs told, not a detail
+
+  # VERSION 2 (2026-12-28, row 5b-2722). FAILS on version 1, which answered
+  # "changed from 0 (internal units) to 4.9212598425196852 (internal units).
+  # EVERYTHING LABELLED BY IT HAS MOVED". NOT RUN.
+  - given: VERSION 2 - a length global at 0 that labels nothing, 1500 mm typed
+    expect: >
+      changed from 0 to 1500 with the unit the project shows; "0 dimension(s)
+      labelled by it, 0 element(s) with a parameter tied to it, 0 other
+      global(s) whose formula reads it, so nothing in the model moved"
+
+  - given: VERSION 2 - a Number global, an Integer one, a Yes/No one and a Text one
+    expect: >
+      2.5, 7, Yes and "text" as they are - no unit, and a Yes/No never 1 or 0.
+      NOT RUN
 
   - given: a string global and a StringParameterValue
     expect: >

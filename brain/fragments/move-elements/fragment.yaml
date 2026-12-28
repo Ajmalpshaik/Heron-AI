@@ -9,10 +9,16 @@ semantic-identity: "move these elements up, down or sideways by a distance, or t
 kind: action
 domain: revit.geometry
 capability: MOVE_ELEMENTS
-version: 13
+version: 14
 source: OFFICIAL
 risk: MODIFY
 
+# VERSION 14 (2026-12-28) - FRAGMENT-ISSUES row 5b-2811: AN ERROR FROM REVIT IS NOT
+# PROOF THAT IT DID NOT MOVE. Revit 2024 raises one from another call and moves
+# the thing all the same (row 5b-2185); version 13 called every one that raised an
+# error `blocked`, unread. It is read back like the rest now, and `findings` gives
+# Revit's words with the id, moved or not. Read in the code, NOT RUN in Revit.
+#
 # VERSION 13 (2026-12-27) - FRAGMENT-ISSUES row 5b-2445: NOTHING MOVED, NOTHING
 # KEPT. On Revit 2024 a desk that cannot leave its level, asked up 40 mm, answered
 # "0 moved the whole offset ... 1 did not move" under an outcome of KEPT, because
