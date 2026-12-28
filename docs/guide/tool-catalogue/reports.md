@@ -144,7 +144,7 @@ Other ways to ask: *"where is this used"* · *"which sheets show this"*
 
 ### Group and count
 
-**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 2's and is kept as the record. Version 3 added the totals in words with their unit; nothing version 2 gave has changed, but the C# has. It is DRAFT until it is run again in Revit on version 3 - FRAGMENT-ISSUES row 5b-3016 (D-30).
+**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 2's and is kept as the record. Version 3 added the totals in words with their unit; nothing version 2 gave has changed, but the C# has. It is DRAFT until it is proved again on version 3 - FRAGMENT-ISSUES row 5b-3016 (D-30).
 
 **What it does:** how many of each family, type, size or value there are - a schedule-style count table.
 

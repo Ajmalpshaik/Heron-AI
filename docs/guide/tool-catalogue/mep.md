@@ -1424,7 +1424,7 @@ Other ways to ask: *"check the duct velocity"* · *"is the duct too small for th
 
 ### Measure run quantities
 
-**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 2's and is kept as the record. Version 3 added the totals for each group and what kind of number `quantities` holds; nothing version 2 gave has changed, but the C# has. It is DRAFT until it is run again in Revit on version 3 - FRAGMENT-ISSUES row 5b-3015 (D-30).
+**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 2's and is kept as the record. Version 3 added the totals for each group and what kind of number `quantities` holds; nothing version 2 gave has changed, but the C# has. It is DRAFT until it is proved again on version 3 - FRAGMENT-ISSUES row 5b-3015 (D-30).
 
 **What it does:** how long each of these is and the total length - ducts, pipes, walls, beams - and how much metal is in a duct or pipe.
 
