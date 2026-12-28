@@ -139,8 +139,11 @@ contract:
   provides:
     - name: datesFound
       # Distinct dates typed on sheets - before onlyDates narrows them. A thing
-      # it FOUND, so a result (D-52).
+      # it FOUND, so a result (D-52). `state` (row 5b-2746, words only): the
+      # sheets hold these dates whether or not a revision was made of them, and
+      # a refusal beside them read KEPT.
       role: result
+      state: true
       type: int
     - name: revisionsCreated
       role: result
