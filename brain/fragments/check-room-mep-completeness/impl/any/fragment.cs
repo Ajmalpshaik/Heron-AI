@@ -201,10 +201,13 @@ Action<ElementId, string> standsAbove = null;
 Func<List<string>> abovesFound = null;
 {
     var tops = new Dictionary<ElementId, string>();
-    standsAbove = (id, words) => { if (!tops.ContainsKey(id)) tops[id] = words; };
+    // No words: under the room's floor. Told once, above a storey before under a floor.
+    standsAbove = (id, words) => { if (!tops.ContainsKey(id) || tops[id].Length == 0) tops[id] = words; };
     abovesFound = () => tops.Where(each => !countedInRoom.Contains(each.Key)).GroupBy(each => each.Value)
-        .Select(each => each.Count() + " device(s) stand over a room and ABOVE its storey, and are counted in none of the "
-            + "rooms checked for their height alone. " + each.Key).ToList();
+        .Select(each => each.Key.Length == 0
+            ? each.Count() + " device(s) are in plan only of a room, below the room's floor, and are counted in none of the rooms checked"
+            : each.Count() + " device(s) stand over a room and ABOVE its storey, and are counted in none of the "
+                + "rooms checked for their height alone. " + each.Key).ToList();
 }
 Func<Room, XYZ, int> holds = (forRoom, at) =>
 {
@@ -212,17 +215,18 @@ Func<Room, XYZ, int> holds = (forRoom, at) =>
     var shape = shapeOf(forRoom);
     if (!shape.Item3) return 0;
     var above = at.Z - shape.Item2;
-    if (above < -tolerance) return 0;
-    // VERSION 5: over the room and at or above the top of its storey is -1, not counted as
-    // before. Asked only inside the room's box in plan, so a tall building costs no more.
+    // VERSION 5: in plan of the room and at or above the top of its storey is -1, below its
+    // floor -2, neither counted, as before. Asked only inside the room's box in plan, so a
+    // tall building costs no more.
+    var tooLow = above < -tolerance;
     var tooHigh = shape.Item4 >= 0 && above >= shape.Item4 - tolerance;
-    if (tooHigh && (shape.Item1 == null || at.X < shape.Item1.Min.X - tolerance || at.X > shape.Item1.Max.X + tolerance
+    if ((tooHigh || tooLow) && (shape.Item1 == null || at.X < shape.Item1.Min.X - tolerance || at.X > shape.Item1.Max.X + tolerance
         || at.Y < shape.Item1.Min.Y - tolerance || at.Y > shape.Item1.Max.Y + tolerance)) return 0;
     try
     {
         if (shape.Item1 != null
-            && forRoom.IsPointInRoom(new XYZ(at.X, at.Y, (shape.Item1.Min.Z + shape.Item1.Max.Z) / 2.0))) return tooHigh ? -1 : 2;
-        if (forRoom.IsPointInRoom(new XYZ(at.X, at.Y, shape.Item2))) return tooHigh ? -1 : 2;
+            && forRoom.IsPointInRoom(new XYZ(at.X, at.Y, (shape.Item1.Min.Z + shape.Item1.Max.Z) / 2.0))) return tooLow ? -2 : tooHigh ? -1 : 2;
+        if (forRoom.IsPointInRoom(new XYZ(at.X, at.Y, shape.Item2))) return tooLow ? -2 : tooHigh ? -1 : 2;
     }
     catch (Exception) { }
     return 0;
@@ -304,7 +308,7 @@ else
                 var held = holds(room, point);
                 if (held > 0) { count++; countedInRoom.Add(device.Id); }
                 if (held == 2) countedFromVoid.Add(device.Id);
-                if (held == -1) standsAbove(device.Id, shapeOf(room).Item5);
+                if (held < 0) standsAbove(device.Id, held == -1 ? shapeOf(room).Item5 : "");
             }
 
             holding.Add(string.Format("{0} ({1} of {2})", category, count, minimum));
@@ -444,7 +448,7 @@ for (var i = 0; i < linkDocs.Count && ruleCount > 0; i++)
                 {
                     // VERSION 3: the volume, then the ceiling void, in the link.
                     var held = holds(room, local);
-                    if (held == -1) standsAbove(localIds[d], shapeOf(room).Item5);
+                    if (held < 0) standsAbove(localIds[d], held == -1 ? shapeOf(room).Item5 : "");
                     if (held <= 0) continue;
                     count++;
                     countedInRoom.Add(localIds[d]);

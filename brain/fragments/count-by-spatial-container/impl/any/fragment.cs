@@ -760,8 +760,8 @@ else
 }
 
 if (otherStoreyOnly > 0)
-    findings.Add(string.Format("{0} element(s) were in plan only of a {1} on ANOTHER STOREY - below its "
-        + "floor - and are counted in none: a {1} is taken only for an element inside it or on its "
+    findings.Add(string.Format("{0} element(s) were in plan only of a {1}, below the {1}'s floor, "
+        + "and are counted in none: a {1} is taken only for an element inside it or on its "
         + "own storey (version 3, row 5b-1858)", otherStoreyOnly, kind == "room" ? "room" : "space"));
 // VERSION 10: which level each storey was taken to end at, where that left one out, and
 // where a nearer level was passed by. Four of each, and how many more.

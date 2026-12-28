@@ -80,9 +80,11 @@
 // now, `findings` names it and the ones passed by, and `aboveStorey` names what stands
 // over the room and above that top. A model without such a level answers as before.
 // AND ONE PLACE FOR ONE ELEMENT IN THE THREE ROOM CARDS (row 5b-3085): an element with
-// no point and no line is in the room when the middle of its extent is, as
-// COUNT_BY_SPATIAL_CONTAINER counts it, and `findings` says how many. One whose middle
-// is not is in `noPoint`, where every one of them was.
+// no point and no line is where the middle of its extent is, in the room or outside, as
+// COUNT_BY_SPATIAL_CONTAINER counts it, and `findings` says how many. All of them were
+// in `noPoint`; only one with no extent either is there now. The room's own floor slab
+// hangs under its level, so it is outside, and what is in plan of the room and below
+// its floor is counted in `findings`.
 
 var inside = new List<Element>();
 var outside = new List<ElementId>();
@@ -238,7 +240,29 @@ Func<Element, Tuple<XYZ, bool>> standsAt = element =>
     try { extent = element.get_BoundingBox(null); } catch (Exception) { extent = null; }
     return Tuple.Create(extent == null ? null : (extent.Min + extent.Max) * 0.5, extent != null);
 };
-var inByExtent = 0;
+// How many were judged by the middle of their extent, and how many lie under the room's
+// floor - counted in a block of their own, for a counter at the top of the script is printed.
+Action<bool> byExtent = null;
+Action underFloor = null;
+Func<List<string>> judgedSo = null;
+{
+    var under = 0;
+    var extentIn = 0;
+    var extentOut = 0;
+    byExtent = isIn => { if (isIn) extentIn++; else extentOut++; };
+    underFloor = () => under++;
+    judgedSo = () =>
+    {
+        var lines = new List<string>();
+        if (under > 0)
+            lines.Add(string.Format("{0} element(s) are in plan only of this room, below the room's floor: they are in "
+                + "`outside`.", under));
+        if (extentIn + extentOut > 0)
+            lines.Add(string.Format("{0} element(s) have no point and no line of their own - a floor, a ceiling - and are "
+                + "judged by the middle of their extent: {1} in the room, {2} outside.", extentIn + extentOut, extentIn, extentOut));
+        return lines;
+    };
+}
 
 var doorsCategory = new ElementId(BuiltInCategory.OST_Doors);
 var windowsCategory = new ElementId(BuiltInCategory.OST_Windows);
@@ -347,7 +371,11 @@ foreach (var element in elements)
         // VERSION 7: one over the room and too high for its storey is outside as before,
         // and is named as that in `aboveStorey`.
         var tooHigh = storeyTop >= 0 && above >= storeyTop - tolerance;
-        if (above >= -tolerance)
+        // And one under its floor, as the room's own floor slab is, is outside and counted -
+        // asked only inside the room's box in plan, for a set may be a whole building.
+        var tooLow = above < -tolerance;
+        if (!tooLow || roomBox != null && point.X >= roomBox.Min.X - tolerance && point.X <= roomBox.Max.X + tolerance
+            && point.Y >= roomBox.Min.Y - tolerance && point.Y <= roomBox.Max.Y + tolerance)
         {
             var inPlan = false;
             try
@@ -363,8 +391,9 @@ foreach (var element in elements)
                     inPlan = asRoom != null ? asRoom.IsPointInRoom(atFloor) : asSpace.IsPointInSpace(atFloor);
                 }
             }
-            catch (Exception) { if (tooHigh) inPlan = false; else { noPoint.Add(element.Id); continue; } }
-            if (inPlan && tooHigh) { if (!stands.Item2) aboveStorey.Add(element.Id); }
+            catch (Exception) { if (tooHigh || tooLow) inPlan = false; else { noPoint.Add(element.Id); continue; } }
+            if (inPlan && tooLow) underFloor();
+            else if (inPlan && tooHigh) aboveStorey.Add(element.Id);
             else if (inPlan)
             {
                 within = true;
@@ -373,10 +402,10 @@ foreach (var element in elements)
         }
     }
 
-    // One with an extent alone - a floor, a ceiling - is in the room when its middle is.
-    // When it is not, some of it may be: not known, as before, and never `outside`.
-    if (within) { inside.Add(element); if (stands.Item2) inByExtent++; }
-    else if (stands.Item2) noPoint.Add(element.Id);
+    // One with an extent alone - a floor, a ceiling - is where its middle is, in or out, as
+    // in the other two room cards, and `findings` says how many were judged that way.
+    if (stands.Item2) byExtent(within);
+    if (within) inside.Add(element);
     else outside.Add(element.Id);
     if (byPointBecause != null)
         doorsAndWindows.Add(openingLabel + ": judged by its point, " + (within ? "inside" : "outside") + " - "
@@ -393,8 +422,6 @@ if (storeyWords(inCeilingVoid.Count + aboveStorey.Count > 0).Length > 0)
 if (aboveStorey.Count > 0)
     findings.Add(string.Format("{0} element(s) stand over this room and ABOVE its storey: they are in `outside` for "
         + "their height alone, and named in `aboveStorey`.", aboveStorey.Count));
-if (inByExtent > 0)
-    findings.Add(string.Format("{0} element(s) have no point and no line of their own - a floor, a ceiling - and are "
-        + "in the room because the middle of their extent is.", inByExtent));
+findings.AddRange(judgedSo());
 
 elements = inside;

@@ -370,6 +370,8 @@ namespace HeronNo
             doc.Add(75, new Element { Category = ducts });
             doc.Add(76, new Element { Category = ducts, Box = new BoundingBoxXYZ { Min = new XYZ(50, 50, 0), Max = new XYZ(60, 60, 9) } });
             doc.Add(77, new MEPCurve { Category = ducts, Location = new LocationCurve { Curve = run(2, 5, 8, 5, 1500) }, Box = new BoundingBoxXYZ { Min = new XYZ(2, 5, 1), Max = new XYZ(90, 90, 9) } });
+            // 78 is the room's own floor slab: it hangs under the level, so its middle is below the room's floor.
+            doc.Add(78, new Element { Category = ducts, Box = new BoundingBoxXYZ { Min = new XYZ(0, 0, -100 * Mm), Max = new XYZ(10, 10, 0) } });
             doc.Add(31, new MEPCurve { Category = ducts, Location = Along(0, 0, 8, 0) });
             doc.Add(32, new MEPCurve { Category = ducts, Location = Along(10, 2, 10, 9) });
             doc.Add(33, new Element { Category = new Category { Name = "Lines" }, Location = Along(0, 0, 8, 0) });
@@ -483,7 +485,7 @@ CASES = {
     # Row 5b-3056: the level 19 mm up is lower than half of the room's 3400, so First, 5000 mm up, is the storey
     # above and the device at 3600 is the room's. Until then that level ended the storey at 3400.
     "counting devices by room": (["count", "21", "22", "23", "24"], ANSWERED,
-        ["2 landed in one, 2 did not", "1 element(s) were in plan only of a room on ANOTHER STOREY - below its floor - ", TAKEN + ". " + PASSED,
+        ["2 landed in one, 2 did not", "1 element(s) were in plan only of a room, below the room's floor, ", TAKEN + ". " + PASSED,
          "1 element(s) stand over a room and ABOVE its storey"], []),
     "a room asked for one device, four handed in": (["complete", "1", "21", "22", "23", "24"], ANSWERED,
         ["Meeting 20  - has: Air Terminals (2 of 1)", "4 handed in, whether in a room or not", TAKEN + ". " + PASSED,
@@ -492,7 +494,7 @@ CASES = {
     "one device over the ceiling, no level just above the room's own": (["room-plain", "21"], ANSWERED, [TAKEN], [PASSED]),
     # The same three cards where no level is passed by: the numbers version 6, 9 and 4 gave.
     "counting by room, no level just above the room's own": (["count-plain", "21", "22", "23", "24"], ANSWERED,
-        ["2 landed in one, 2 did not", "1 element(s) were in plan only of a room on ANOTHER STOREY - below its floor - "], [PASSED]),
+        ["2 landed in one, 2 did not", "1 element(s) were in plan only of a room, below the room's floor, "], [PASSED]),
     "a room asked for one, no level just above the room's own": (["complete-plain", "1", "21", "22", "23", "24"], ANSWERED,
         ["Meeting 20  - has: Air Terminals (2 of 1)"], [PASSED]),
     # Row 5b-3085: one place for one element in the three room cards. Until then the completeness card passed over
@@ -504,8 +506,15 @@ CASES = {
         ["Meeting 20  - has: Ducts (5 of 5)", "1 device(s) have no point, no line and no extent", "counted in none: id 75", "'noPoint': ['75']"], []),
     "the same ducts counted by room": (["count", "71", "72", "73", "74", "75", "76", "77"], ANSWERED, ["5 landed in one, 2 did not"], []),
     "the same ducts in the room": (["room-plain", "71", "72", "73", "74", "75", "76", "77"], ANSWERED,
-        ["'outside': [], 'noPoint': ['75', '76']", "1 element(s) have no point and no line of their own"], []),
-    "a room with nothing over it, no level just above": (["room-plain", "23"], ANSWERED, ["'findings': []"], []),
+        ["'outside': ['76'], 'noPoint': ['75']", "2 element(s) have no point and no line of their own - a floor, a ceiling - and are judged by the middle of their extent: 1 in the room, 1 outside"],
+        ["below the room's floor"]),
+    # The room's own floor slab: told in the same words by the three cards, seen told three ways on Revit 2024.
+    "the room's floor slab, in the room or not": (["room-plain", "78"], ANSWERED, ["'elements': [], 'outside': ['78'], 'noPoint': []",
+        "1 element(s) are in plan only of this room, below the room's floor: they are in `outside`", "0 in the room, 1 outside"], []),
+    "the room's floor slab, counted by room": (["count-plain", "78"], ANSWERED, ["1 element(s) were in plan only of a room, below the room's floor, and are counted in none"], ["STOREY"]),
+    "the room's floor slab, a room asked for one": (["complete-plain", "1 Ducts", "78"], ANSWERED,
+        ["short of: Ducts (0 of 1)", "1 device(s) are in plan only of a room, below the room's floor, and are counted in none of the rooms checked"], ["ABOVE its storey"]),
+    "a room with nothing over it, no level just above": (["room-plain", "23"], ANSWERED, ["'findings': [\"1 element(s) are in plan only of this room, below the room's floor: they are in `outside`.\"]"], []),
     "three devices over the ceiling, no level just above": (["room-plain", "21", "22", "24"], ANSWERED, [], [PASSED]),
     "a device over the ceiling, within the room's own height": (["room", "21"], ANSWERED, [TAKEN, PASSED], []),
     "a device over the room's own height, under the storey above": (["room", "22"], ANSWERED, [], []),

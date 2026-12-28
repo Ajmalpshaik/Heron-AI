@@ -183,7 +183,7 @@ negative:
       terminal 300 mm below its floor
     expect: >
       counted in no room, as on the storeys above, and findings says it is in plan only
-      of a room on ANOTHER STOREY - below its floor. One above the storey is told in
+      of a room, below the room's floor. One above the storey is told in
       the ABOVE its storey line alone (version 10)
 
 second_route:
