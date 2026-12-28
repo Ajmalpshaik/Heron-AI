@@ -200,7 +200,7 @@ Other ways to ask: *"add a building pad at Level 0 inside these corners"* · *"a
 
 ### Distribute along run
 
-**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 1's and is kept as the record. Version 2 moved the C#, so it is DRAFT until NEEDS-CHECKING Group UY is run in Revit (D-30) - rows 5b-2640 and 5b-2641.
+**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 1's and is kept as the record. Versions 2 and 3 moved the C#, so it is DRAFT until NEEDS-CHECKING Group UY is run in Revit (D-30) - rows 5b-2640 and 5b-2641.
 
 **What it does:** put one of these every so many metres along that run.
 

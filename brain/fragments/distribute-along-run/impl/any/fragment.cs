@@ -18,6 +18,10 @@
 //   - A FAILURE HALF WAY LEAVES NOTHING. The answer said the transaction undid
 //     the ones already made, and the call was kept with them.
 //
+// VERSION 3 (2026-12-28, row 5b-2641, run on Revit 2024): WHERE A PIECE STANDS IS ITS
+// LOCATION POINT. Version 2 read its transform's origin, and told desks that stood
+// exactly on the run as beside it.
+//
 // THE SPACING IS NOT STRETCHED TO FIT. A 7.3 m run at 2 m centres takes four
 // and leaves 1.3 m over. Quietly using 1.825 m to come out even is a DIFFERENT
 // instruction, and it is how a support ends up somewhere the drawing says it is
@@ -106,11 +110,31 @@ else
             doc.Regenerate();
 
             // ---- THE HEIGHT, WHERE REVIT DID NOT PUT IT ALREADY ------------------
-            Func<FamilyInstance, XYZ> standsAt = instance => instance.GetTransform().Origin;
+            // WHERE ONE STANDS IS ITS LOCATION POINT, never its transform's origin
+            // (version 3): a family whose origin planes were moved has the two
+            // apart, and desks exactly on the run were told as beside it. The
+            // transform is read only where there is no location point - and for a
+            // height the location point did not follow when it was written.
+            Func<FamilyInstance, XYZ> bodyOf = instance => instance.GetTransform().Origin;
+            Func<FamilyInstance, XYZ> pointOf = instance =>
+            {
+                var at = instance.Location as LocationPoint;
+                return at == null ? bodyOf(instance) : at.Point;
+            };
+            var firstPoint = made.Select(instance => pointOf(instance)).ToList();
+            var firstBody = made.Select(instance => bodyOf(instance)).ToList();
+            Func<int, XYZ> standsAt = i =>
+            {
+                var point = pointOf(made[i]);
+                var body = bodyOf(made[i]);
+                foreach (var z in new[] { point.Z, firstPoint[i].Z + body.Z - firstBody[i].Z, body.Z })
+                    if (Math.Abs(z - askedAt[i].Z) * MillimetresPerFoot <= CloseMm) return new XYZ(point.X, point.Y, z);
+                return point;
+            };
             var written = false;
             for (var i = 0; i < made.Count; i++)
             {
-                var climb = askedAt[i].Z - standsAt(made[i]).Z;
+                var climb = askedAt[i].Z - standsAt(i).Z;
                 if (Math.Abs(climb) * MillimetresPerFoot <= CloseMm) continue;
                 foreach (var id in new[] { BuiltInParameter.INSTANCE_ELEVATION_PARAM,
                                            BuiltInParameter.INSTANCE_FREE_HOST_OFFSET_PARAM })
@@ -127,7 +151,7 @@ else
             if (written) doc.Regenerate();
 
             // ---- READ BACK WHERE EACH ONE STANDS ---------------------------------
-            var stands = made.Select(instance => standsAt(instance)).ToList();
+            var stands = Enumerable.Range(0, made.Count).Select(i => standsAt(i)).ToList();
             Func<double, string> mm = feet => (feet * MillimetresPerFoot).ToString("0.#",
                 System.Globalization.CultureInfo.InvariantCulture);
             Func<IEnumerable<XYZ>, string> heights = points =>
