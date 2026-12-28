@@ -21,6 +21,15 @@ DRAFT again until it is proved again; it still runs in a chat, saying DRAFT
 ([D-249](docs/decisions/D-249.md)). What was found and not repaired is in rows 5b-2328 to 5b-2352, each with
 its issue.
 
+### A tool that refuses says *REFUSED*, 28 December 2026 (partly run on Revit 2024)
+
+The checks owed are [Group UZ](docs/needs-checking/group-uz.md).
+
+- **A refusal reads *REFUSED*, not *NOTHING CHANGED***, in the tools whose reason was in a text their card did not declare - stairs,
+  attach, railing, fabrication, import, export, parts, document and schedule tools and more (#2512).
+- **Said in words where nothing was, or only a list, before:** a wall given to *Set Datum Bubbles*, *Maximize Datum Extents*,
+  *Ungroup Elements* or *Edit Slab Shape*; a CAD file that is not there; rebar where every host was passed over (#2512).
+
 ### Everyday tools say what they really did, 28 December 2026 (partly run on Revit 2024)
 
 The checks owed are [Group UY](docs/needs-checking/group-uy.md).

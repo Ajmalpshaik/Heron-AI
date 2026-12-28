@@ -69,8 +69,9 @@ contract:
       type: bool
     - name: problem
       # The sentence saying what stopped it. The evidence it looked and could
-      # not (D-52).
-      role: accounting
+      # not (D-52). Filled only where no file was written, so it is the card's
+      # own no (row 5b-2690).
+      role: refusal
       type: string
     - name: overwrote
       # Version 2. That an NWC of that name was there and was replaced. A

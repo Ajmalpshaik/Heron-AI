@@ -9,7 +9,9 @@ semantic-identity: "put main bars and ties in these concrete columns"
 kind: action
 domain: revit.elements
 capability: PLACE_COLUMN_REBAR
-version: 1
+# VERSION 2 (2026-12-28, row 5b-2695) - nothing placed because every host was
+# passed over reads REFUSED, the reasons in `refused`. NOT RUN IN REVIT.
+version: 2
 source: OFFICIAL
 risk: MODIFY
 
@@ -123,8 +125,8 @@ contract:
       role: accounting
       type: string
     - name: refused
-      # Why nothing was placed at all, in plain words. Empty when it ran.
-      role: accounting
+      # Why nothing was placed at all, in plain words. Empty when anything was.
+      role: refusal
       type: string
     - name: findings
       type: IList<string>

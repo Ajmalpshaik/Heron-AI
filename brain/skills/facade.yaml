@@ -252,7 +252,7 @@ purpose: |
   3. The parts divided along the grids, levels or reference planes that mark
      the joints - reference planes drawn first where the joints are not on a
      grid or a level.
-     -> DIVIDE_PARTS (PROVEN), through revit_change; or the modeller uses
+     -> DIVIDE_PARTS (DRAFT), through revit_change; or the modeller uses
         Revit's own Divide Parts.
   4. A panel's face thickened or pushed by a distance.
      -> OFFSET_PART_FACES (DRAFT).

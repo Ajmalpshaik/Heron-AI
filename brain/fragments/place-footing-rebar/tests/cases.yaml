@@ -17,6 +17,10 @@ negative:
   - given: a foundation slab (a floor), the same values
     expect: >
       placed 0, skipped naming PLACE_AREA_REINFORCEMENT
+  # VERSION 2 (2026-12-28, row 5b-2695). NOT RUN IN REVIT.
+  - given: any negative above where every host handed in is passed over
+    expect: >
+      the outcome line reads REFUSED and `refused` carries each reason
 
 second_route:
   - a section through the footing at Detail Level Fine, and each set's Quantity and Bar Spacing in Properties
