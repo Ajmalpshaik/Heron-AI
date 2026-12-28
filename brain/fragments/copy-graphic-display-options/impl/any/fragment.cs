@@ -195,6 +195,12 @@ if (refused == null)
     }
     var wasFree = template.GetNonControlledTemplateParameterIds().ToList();
     var carried = partsOf(template);
+    // A PROJECT TEMPLATE KEEPS A VALUE FOR A SETTING IT DOES NOT TICK. The whole
+    // dialog of the source is what is copied, so that one goes too - and is said.
+    var notTicked = carried.Except(heldBy(template)).ToList();
+    if (!madeTemplate && notTicked.Count > 0)
+        findings.Add("Not ticked in the view template '" + template.Name + "', and copied with the rest as it holds them: "
+            + string.Join(", ", notTicked));
     template.SetNonControlledTemplateParameterIds(template.GetTemplateParameterIds()
         .Where(id => !displayParts.ContainsKey(id)).ToList());
 

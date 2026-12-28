@@ -30,7 +30,9 @@ positive:
     expect: >
       both copied; sunCopied 0 with a finding that a template has no Sun
       Setting of its own; the template's own Include ticks read the same
-      afterwards as before (View Templates dialog)
+      afterwards as before (View Templates dialog). VERSION 2: a display setting
+      that template leaves unticked is copied with the rest and named as not
+      ticked
   - given: sourceView 'Level 1', targetViews 'Level 1 - Colour 2', sunSettings keep
     expect: >
       the dialog copied, sunCopied 0 and the target's Sun Settings as they
