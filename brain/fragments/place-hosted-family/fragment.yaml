@@ -102,10 +102,11 @@ purpose: >
   turned - in `hostedIn` and, whole, in `readBack`. `rotation` turns it in
   plan, in degrees; blank leaves it as Revit places it. No offset and no
   sill: the host's face decides its height. `toRoomAt` and `hingeAt` are a
-  door's and a window's and are not read for a roof, floor or ceiling. A window
-  keeps facing its wall's exterior and no hinge is read for it (rows 5b-325,
-  5b-293). What is not asked may be left out, and the reply says what Revit gave:
-  the sill, the To Room and From Room, the way a door opens and its hinge side.
+  door's and a window's and are not read for a roof, floor or ceiling - to place a
+  skylight in the roof, its point and the level are enough. A window keeps facing
+  its wall's exterior and no hinge is read for it (rows 5b-325, 5b-293). What is
+  not asked may be left out, and the reply says what Revit gave: the sill, the To
+  Room and From Room, the way a door opens and its hinge side.
 
   **VERSION 3 SETS THE SILL, AND READS IT EITHER WAY.** `sillHeight` is in
   millimetres above the level, or blank. BLANK IS VERSION 2 EXACTLY: the sill
@@ -463,8 +464,8 @@ proof-held: >
   the wall at a point is curved, version 7 activates the type later, and version 10
   takes a call with the points alone, so its C# moved. It is DRAFT until the last is
   run - row 5b-2933, NEEDS-CHECKING Group VR - and until a type never used before is
-  placed once and refused once - row 5b-2486 - and until a door in a straight wall and one asked for in a curved wall are run in Revit - issue
-  #2172 (D-30).
+  placed once and refused once - row 5b-2486 - and until a door in a straight wall
+  and one asked for in a curved wall are run in Revit - issue #2172 (D-30).
 
 proof:
   date: '2026-11-26'
