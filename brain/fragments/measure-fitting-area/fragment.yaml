@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-SYS-030
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,7 +9,11 @@ semantic-identity: "how much metal is in the bends and tees"
 kind: action
 domain: revit.mep
 capability: MEASURE_FITTING_AREA
-version: 1
+# VERSION 2 (2026-12-28, row 5b-2887), back to DRAFT: a plain duct handed in came back
+# with an area as if it were a fitting (Revit 2024). A duct, a pipe, a flex, a tray or
+# a conduit is named in `notAFitting` and is in no number. A fitting is measured as
+# before. NOT RUN.
+version: 2
 source: OFFICIAL
 risk: READ
 
@@ -90,6 +94,19 @@ contract:
       # evidence it looked, never a thing it found (D-52).
       role: accounting
       type: IList<ElementId>
+    - name: notAFitting
+      # VERSION 2. Ducts, pipes, flexes, trays and conduits handed in: runs, so
+      # in none of the numbers above. What it was GIVEN and could not use (D-52).
+      role: accounting
+      type: IList<ElementId>
+    - name: findings
+      # VERSION 2. The runs left out, by id, and the tool that measures ducts.
+      type: IList<string>
+
+proof-held: >
+  the proof below is version 1's and is kept as the record. Version 2 leaves a run
+  out and names it, so its C# moved. It is DRAFT until a fitting and a duct handed
+  in together are read in Revit - FRAGMENT-ISSUES row 5b-2887 (D-30).
 
 proof:
   date: '2026-09-07'
