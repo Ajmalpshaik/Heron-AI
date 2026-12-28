@@ -144,6 +144,10 @@ positive:
       call took written down beside the measurement of #1051 A3
 
 negative:
+  # VERSION 9 (2026-12-28, row 5b-2650). NOT RUN (Group VY).
+  - given: version 9 - an extrusion with the profile "0,0; 100,100; 100,0; 0,100"
+    expect: refused, nothing built - its sides cross. Version 8 said its corners lie on one line
+
   - given: >
       the ten rows with row 7's workPlane "Ref Lvl", a name the family does
       not have

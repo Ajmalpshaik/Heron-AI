@@ -13,9 +13,12 @@ semantic-identity: "build extrusions, revolves, blends, sweeps and swept blends 
 kind: action
 domain: revit.families
 capability: CREATE_FAMILY_FORMS
-version: 8
+version: 9
 source: OFFICIAL
 risk: MODIFY
+
+# VERSION 9 (2026-12-28, row 5b-2650) - A SHAPE WHOSE SIDES CROSS IS TOLD AS THAT,
+# still DRAFT. It was told that its corners lie on one line. Refused as before. NOT RUN.
 
 # VERSION 8 (2026-12-26) - A LAST CORNER TAKEN TO THE FIRST IS SAID, still DRAFT
 # (FRAGMENT-ISSUES row 5b-2360, issue #2250). In a profile and in a path, a last

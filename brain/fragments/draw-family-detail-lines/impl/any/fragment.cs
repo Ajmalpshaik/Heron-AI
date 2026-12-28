@@ -359,7 +359,12 @@ Func<string, string, List<double[]>> loopOf = (text, where) =>
             span = Math.Max(span, Math.Sqrt((q[0] - p[0]) * (q[0] - p[0]) + (q[1] - p[1]) * (q[1] - p[1])));
     if (Math.Abs(area) / 2 < Math.Min(vertex * span, shortest * shortest))
     {
-        problems.Add(where + " encloses no area - its corners lie on one line." + closed);
+        // VERSION 7 (row 5b-2650): halves that cancel are not corners on one line.
+        var onOneLine = ring.All(cornerA => ring.All(cornerB => Math.Abs((cornerA[0] - ring[0][0]) * (cornerB[1] - ring[0][1])
+            - (cornerA[1] - ring[0][1]) * (cornerB[0] - ring[0][0])) / 2 < Math.Min(vertex * span, shortest * shortest)));
+        problems.Add(where + " encloses no area - " + (onOneLine ? "its corners lie on one line."
+            : "its sides cross or run back over each other, so one half cancels the other. Give the corners in order "
+                + "round the shape.") + closed);
         return null;
     }
     if (closed.Length > 0) movedEnds.Add(where + ":" + closed);

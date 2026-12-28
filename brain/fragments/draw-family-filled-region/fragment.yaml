@@ -51,7 +51,10 @@ capability: DRAW_FAMILY_FILLED_REGION
 # TAKEN TO THE FIRST IS SAID, still DRAFT. A last corner nearer the first than
 # Revit's shortest curve was moved onto it without a word. The same region is
 # drawn; `findings`, and any refusal, now say where it was written and how far.
-version: 5
+#
+# VERSION 6 (2026-12-28, row 5b-2650): a loop whose sides cross is told as that, and
+# not that its corners lie on one line. Refused as before. NOT RUN.
+version: 6
 source: OFFICIAL
 risk: MODIFY
 

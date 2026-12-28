@@ -58,6 +58,10 @@ positive:
       plan's element id, each drawing in the floor plan
 
 negative:
+  # VERSION 7 (2026-12-28, row 5b-2650). NOT RUN (Group VY).
+  - given: version 7 - shapes "0,0; 100,100; 100,0; 0,100"
+    expect: refused, nothing drawn - its sides cross. Version 6 said its corners lie on one line
+
   - given: shapes "path 0,0; 100,0" in the Profile family
     expect: refused - every line in a profile family is part of the profile - nothing drawn
 

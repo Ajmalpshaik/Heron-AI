@@ -36,7 +36,9 @@ capability: CREATE_OPENING
 # on the first is left out, and one nearer than Revit's shortest line is left out and
 # said. Version 7 refused both on a floor (Revit 2024). Two points in one place in
 # the middle are still refused, now by number. NOT RUN.
-version: 8
+# VERSION 9 (2026-12-28, row 5b-2650): a shape whose sides cross, as a bow tie, is told
+# as that; it was told that its corners lie on one line. Refused as before. NOT RUN.
+version: 9
 source: OFFICIAL
 risk: MODIFY
 
