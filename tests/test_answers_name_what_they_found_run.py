@@ -54,6 +54,7 @@ namespace HeronNames.Stand
     public enum BuiltInParameter { ROOM_HEIGHT }
     public enum StorageType { Double }
     public enum ConnectorType { End, Curve, Logical }
+    public enum ConnectorProfileType { Invalid, Round, Rectangular, Oval }
     public enum SpatialElementBoundaryLocation { Finish }
     public enum FabricLocation { TopOrExternal, BottomOrInternal }
     public enum FamilyPlacementType { OneLevelBased, OneLevelBasedHosted, TwoLevelsBased, WorkPlaneBased, CurveBased, CurveBasedDetail, CurveDrivenStructural, ViewBased, Adaptive, Invalid }
@@ -93,8 +94,17 @@ namespace HeronNames.Stand
         public bool IsValidType(ElementId one) { return true; }
         public ICollection<ElementId> GetValidTypes() { return new List<ElementId>(); }
         public Parameter get_Parameter(BuiltInParameter one) { return null; }
-        // A duct given another type: Revit puts a transition at each joined end when it draws up again.
-        public virtual ElementId ChangeTypeId(ElementId to) { Type = to; if (this is MEPCurve) Document.Waiting += 2; return ElementId.InvalidElementId; }
+        // A duct given another type: Revit puts a transition at each joined end when it draws up again -
+        // or, for a round one, only when the change is kept, which this run never sees.
+        public virtual ElementId ChangeTypeId(ElementId to)
+        {
+            Type = to;
+            var duct = this as MEPCurve;
+            if (duct != null && Document.GetElement(to).Name == "New") Document.Waiting += 2;
+            if (duct != null && Document.GetElement(to).Name == "Round")
+                foreach (var end in duct.ConnectorManager.Connectors) { end.Shape = ConnectorProfileType.Round; end.Radius = 125 / 304.8; }
+            return ElementId.InvalidElementId;
+        }
     }
     public class ElementType : Element { public string FamilyName = ""; }
     public class Family : Element { public FamilyPlacementType FamilyPlacementType; }
@@ -102,7 +112,8 @@ namespace HeronNames.Stand
     public class View : Element { public bool IsTemplate; }
     public class ViewSheet : View { public string SheetNumber; }
     public class ConnectorSet : List<Connector> { }
-    public class Connector { public Element Owner; public XYZ Origin; public ConnectorType ConnectorType; public ConnectorSet AllRefs = new ConnectorSet(); }
+    public class Connector { public Element Owner; public XYZ Origin; public ConnectorType ConnectorType; public ConnectorSet AllRefs = new ConnectorSet();
+        public ConnectorProfileType Shape = ConnectorProfileType.Rectangular; public double Width = 300 / 304.8, Height = 200 / 304.8, Radius; }
     public class ConnectorManager { public ConnectorSet Connectors = new ConnectorSet(); }
     public class MEPModel { public ConnectorManager ConnectorManager = new ConnectorManager(); }
     public class MEPCurve : Element { public ConnectorManager ConnectorManager = new ConnectorManager(); }
@@ -294,10 +305,19 @@ namespace HeronNames
         private static object SwapOne(string kind)
         {
             var doc = new Document();
-            var old = doc.Add(new ElementType { Name = "Old" }, 40); var wanted = doc.Add(new ElementType { Name = "New" }, 41);
-            var one = kind == "duct" ? (Element)Duct(doc, 42, 0, 2000) : doc.Add(new Wall(), 42);
+            var old = doc.Add(new ElementType { Name = "Old" }, 40); var wanted = doc.Add(new ElementType { Name = kind == "duct" || kind == "wall" ? "New" : kind == "same" ? "Taps" : "Round" }, 41);
+            var one = kind != "wall" ? (Element)Duct(doc, 42, 0, 2000) : doc.Add(new Wall(), 42);
             one.Type = old.Id;
             doc.Add(new FamilyInstance { Name = "Elbow", Category = new Category { Name = "Duct Fittings" } }, 43);
+            if (kind == "round" || kind == "same" || kind == "round, one already other")
+                foreach (var at in new[] { 0, 1 })
+                {
+                    var fitting = doc.Add(new FamilyInstance { Name = "Elbow", Category = new Category { Name = "Duct Fittings" } }, 44 + at);
+                    var end = ((MEPCurve)one).ConnectorManager.Connectors[at];
+                    fitting.MEPModel.ConnectorManager.Connectors.Add(new Connector { Owner = fitting, Origin = end.Origin });
+                    if (at == 1 && kind != "round" && kind != "same") fitting.MEPModel.ConnectorManager.Connectors[0].Width = 400 / F;
+                    Join(end, fitting.MEPModel.ConnectorManager.Connectors[0]);
+                }
             return Swap.Run(doc, new UIDocument(), new List<Element> { one }, wanted.Id, "none");
         }
 
@@ -318,7 +338,7 @@ namespace HeronNames
 CASES = [["trace", "touching"], ["trace", "joined"], ["trace", "from"], ["trace", "nothing"],
          ["shape", "column"], ["shape", "curved"], ["shape", "open"], ["say", ""],
          ["mesh", "good"], ["mesh", "has"], ["mesh", "mixed"], ["mesh", "none"], ["mesh", "thin"], ["mesh", "good, no type"],
-         ["swap", "duct"], ["swap", "wall"]]
+         ["swap", "duct"], ["swap", "wall"], ["swap", "round"], ["swap", "round, one already other"], ["swap", "same"], ["swap", "free"]]
 
 
 def body(bench):
@@ -327,7 +347,7 @@ def body(bench):
     if not check(said is not None, "the cards' C# builds and answers every case (%s)" % bench.tfm):
         return
     touching, joined, walk, nothing, column, curved, open_room, say, \
-        good, has, mixed, none, thin, made, duct, wall = said
+        good, has, mixed, none, thin, made, duct, wall, round_duct, one_other, same, free = said
 
     def told(answer):
         return " ".join(answer.get("findings") or [])
@@ -370,6 +390,12 @@ def body(bench):
           "the two transitions are named", told(duct))
     check(" 43" not in told(duct) and "(43" not in told(duct), "and a fitting that was there is not")
     check("Revit itself" not in told(wall) and "Only the TYPE changed" in told(wall), "where nothing came with it, the sentence is as before", told(wall))
+    check("At 2 joined end(s)" in told(round_duct) and "42 (round 250) to 44 (Rectangular 200x300); 42 (round 250) to 45" in told(round_duct)
+          and "when the change is kept" in told(round_duct) and "On the elements you gave, only the TYPE changed, and their size with it" in told(round_duct),
+          "a transition that comes only when the change is kept is said beforehand, with the ids", told(round_duct))
+    check("At 1 joined end(s)" in told(one_other) and "to 45" not in told(one_other), "an end that fitted badly before is not this change's doing", told(one_other))
+    for what, got in (("the same shape and size", same), ("a duct joined to nothing", free)):
+        check("joined end(s)" not in told(got) and "Revit itself" not in told(got), what + ": no word of a transition", told(got))
 
 
 if __name__ == "__main__":

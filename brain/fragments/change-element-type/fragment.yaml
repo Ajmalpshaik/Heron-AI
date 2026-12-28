@@ -16,7 +16,10 @@ risk: MODIFY
 # VERSION 5 (2026-12-28, row 5b-3143) - WHAT REVIT DID BESIDE IT IS NAMED. A duct
 # given another type got two transitions, and the answer said "Only the TYPE changed".
 # The family instances of the model are read before and after, and what came or went
-# is said by category and id. What is changed and refused is version 4's.
+# is said by category and id. Revit puts such a transition in when the change is KEPT,
+# after that read (tried on Revit 2024 the same day), so every joined end whose shape or
+# size no longer fits what it is joined to is named beforehand, with the two ids.
+# What is changed and refused is version 4's.
 
 # VERSION 4 (2026-12-26) - When Revit replaces an element to change its type,
 # the new element is read and its id named; version 3 read the old one, which
