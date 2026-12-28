@@ -276,7 +276,7 @@ namespace HeronMoves
 #line 1 "move-to-ray-hit/fragment.cs"
 //%ray%
 #line default
-            return new object[] { snapped, //%rayleft%, string.Join(" // ", findings) };
+            return new object[] { snapped, //%rayleft%, string.Join(" // ", findings.Concat(new[] { "REFUSED: " + //%rayno% }.Where(said => said != "REFUSED: "))) };
         }
 
         public static object[] Snap(Document doc, IList<Element> elements, XYZ anchor, double spacingX, double spacingY)
@@ -312,14 +312,16 @@ namespace HeronMoves
     public static class Program
     {
         // 1 a desk that cannot leave its level, 2 and 5 free ones, 3 goes half way, 4 pinned, 6 refused with a reason, 7 a run,
-        // 8 raises an error and goes all the same.
+        // 8 raises an error and goes all the same, 9 is in group 77 and reads as pinned, as Revit 2024 says it,
+        // 10 stands above the ceiling.
         static Document Made()
         {
             var doc = new Document();
-            var ways = new[] { "desk", "free", "half", "free", "free", "throws", "free", "lies" };
-            for (var n = 1; n <= 8; n++)
-                doc.Model[n.ToString()] = new Element { Doc = doc, Id = new ElementId(n), Way = ways[n - 1], Pinned = n == 4, Runs = n == 7,
-                    Category = new Category { Name = "Furniture" }, Stands = new XYZ(n * 1000 / 304.8, 0, 0) };
+            var ways = new[] { "desk", "free", "half", "free", "free", "throws", "free", "lies", "free", "free" };
+            for (var n = 1; n <= 10; n++)
+                doc.Model[n.ToString()] = new Element { Doc = doc, Id = new ElementId(n), Way = ways[n - 1], Pinned = n == 4 || n == 9, Runs = n == 7,
+                    GroupId = n == 9 ? new ElementId(77) : ElementId.InvalidElementId,
+                    Category = new Category { Name = "Furniture" }, Stands = new XYZ(n * 1000 / 304.8, 0, n == 10 ? 3000 / 304.8 : 0) };
             doc.Model["500"] = new Element { Doc = doc, Id = new ElementId(500), Stands = XYZ.Zero, Category = new Category { Name = "Ceilings" } };
             return doc;
         }
@@ -376,9 +378,10 @@ CASES = {
     "ray up, one Revit refuses": (["ray", "6", [0, 0, 1], ""], 0, "6", "Revit refused it - This one will not move", True),
     # Row 5b-2818: a ray that meets nothing is said.
     "ray down, nothing there": (["ray", "5", [0, 0, -1], ""], 0, "",
-                                "1 element(s) met no surface in the view 'Working 3D' within 4000 mm along 0, 0, -1", None),
+                                "REFUSED: 1 element(s) met no surface in the view 'Working 3D' within 4000 mm along 0, 0, -1", None),
     "ray down, two and nothing there": (["ray", "2,5", [0, 0, -1], ""], 0, "", "where they stand: 2, 5. A ray meets only what that "
                                         "view shows: a category hidden in it, or anything outside its section box, is not met", None),
+    "ray up, one above the ceiling and a free one": (["ray", "10,5", [0, 0, 1], ""], 1, "", "1 element(s) met no surface", False),
     # Row 5b-2811: an error from Revit is not proof that nothing moved.
     "up 40, an error and it moved": (["move", "8", [0, 0, 40], "none"], 1, "",
                                      "Revit raised an error on 1 and moved it all the same, read back - id 8: Internal error", False),
@@ -388,6 +391,9 @@ CASES = {
     "turn 90, a free one": (["turn", "2", [90, 0, 0], ""], 1, "", "1 turned, 0 accepted the call", False),
     "turn 90, an error and it turned": (["turn", "8", [90, 0, 0], ""], 1, "",
                                         "Revit raised an error on 1 and turned it all the same, read back: id 8: Internal error", False),
+    "turn 90, one in a group and a free one": (["turn", "9,2", [90, 0, 0], ""], 1, "9", "1 element(s) are IN A GROUP and were not "
+                                               "turned (id 9; the group: id 77)", False),
+    "turn 90, a pinned one": (["turn", "4", [90, 0, 0], ""], 0, "4", "id 4 - it is pinned, so it was not tried", None),
     "turn 90, one Revit refuses": (["turn", "6", [90, 0, 0], ""], 0, "6", "Revit would not turn it: This one will not turn", None),
     "grid, a free one": (["snap", "2", [0, 0, 0], ""], 1, "", "", False),
     "grid, a desk alone": (["snap", "1", [0, 0, 0], ""], 0, "1", "", True),
@@ -399,7 +405,8 @@ def build_and_run(tfm, work):
     text = STAND_INS + HARNESS
     held = "Ids(notMoved)" if "notMoved" in code("move-to-ray-hit") else '""'
     camera = re.search(r"Func<Exception, string> saidBy = .*?;\n", raw("frame-elements-in-camera"), re.S)
-    for key, value in (("//%move%", raw("move-elements")), ("//%rayleft%", held), ("//%ray%", raw("move-to-ray-hit")),
+    for key, value in (("//%move%", raw("move-elements")), ("//%rayleft%", held),
+                       ("//%rayno%", "refused" if "var refused = " in code("move-to-ray-hit") else '""'), ("//%ray%", raw("move-to-ray-hit")),
                        ("//%turn%", raw("rotate-elements")),
                        ("//%snap%", raw("snap-to-grid")),
                        ("//%fit%", alone("check-surface-fit") or "Func<double[], double[], double[], double[], double> wayOut = "
@@ -509,6 +516,8 @@ def main():
     for (label, (_, count, left, words, whole)), got in zip(CASES.items(), said):
         check(got["count"] == count and got["left"] == left and words in got["words"],
               "%s: %d moved%s - %r" % (label, count, ", not %s" % left if left else "", got["words"]))
+        if "REFUSED: " in got["words"]:
+            check(words.startswith("REFUSED: ") or label == "ray down, two and nothing there", "    a refusal, because nothing at all was done")
         # None: nothing was tried that moved, so there is no step to put back.
         check(got["same"] == (whole is not False or label == "to a point it stands at already") and got["putBack"] == int(whole is True),
               "    %s" % ("nothing moved, so the model is as it was" if whole is not False

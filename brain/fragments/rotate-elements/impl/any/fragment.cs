@@ -229,6 +229,7 @@ else
     var attempted = new List<Element>();
     var raised = new Dictionary<ElementId, string>();   // VERSION 6: what Revit said, by id
     var turnedAllTheSame = new List<string>();
+    var heldInGroup = new List<Element>();
     foreach (var element in elements)
     {
         if (element == null) continue;
@@ -261,6 +262,14 @@ else
         // VERSION 5: a pinned element is not tried, and is named as pinned.
         if (element.Pinned)
         {
+            // VERSION 7 (row 5b-2811): Revit 2024 reads Pinned as true on a member of a
+            // group too. The group is asked first, as MOVE_ELEMENTS does.
+            if (element.GroupId != null && !element.GroupId.Equals(ElementId.InvalidElementId))
+            {
+                refused.Add(element.Id);
+                heldInGroup.Add(element);
+                continue;
+            }
             refused.Add(element.Id);
             why.Add("id " + element.Id + " - it is pinned, so it was not tried");
             continue;
@@ -320,6 +329,15 @@ else
         findings.Add("Revit raised an error on " + turnedAllTheSame.Count + " and turned it all the same, read back: "
             + string.Join("; ", turnedAllTheSame.Take(10))
             + (turnedAllTheSame.Count > 10 ? "; and " + (turnedAllTheSame.Count - 10) + " more" : ""));
+    if (heldInGroup.Count > 0)
+    {
+        var holders = heldInGroup.Select(one => one.GroupId.ToString()).Distinct().ToList();
+        findings.Add(string.Format("{0} element(s) are IN A GROUP and were not turned (id {1}{2}; the group: id {3}{4}) - "
+            + "Revit does not turn a member of a group on its own. Turn the whole group, turn them in Edit Group, or "
+            + "ungroup them (UNGROUP_ELEMENTS) and turn them again", heldInGroup.Count,
+            string.Join(", ", heldInGroup.Take(10).Select(one => one.Id.ToString())), heldInGroup.Count > 10 ? ", ..." : "",
+            string.Join(", ", holders.Take(5)), holders.Count > 5 ? ", ..." : ""));
+    }
     if (why.Count > 0)
         findings.Add((why.Any(one => one.Contains(" - NOT READ: ")) ? "NOT turned, or not read: " : "NOT turned: ") + string.Join("; ", why.Take(10))
             + (why.Count > 10 ? "; and " + (why.Count - 10) + " more" : ""));

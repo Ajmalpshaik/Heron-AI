@@ -111,6 +111,13 @@ negative:
       turned it all the same. One that raises an error and stays is in `refused`
       with Revit's words, as in version 5
 
+  # VERSION 7 (2026-12-28, row 5b-2811). FAILS on version 6, which said "it is
+  # pinned" of it (Revit 2024). NOT RUN on version 7.
+  - given: VERSION 7 - a free wall and a wall in a model group, 30 degrees, a pivot
+    expect: >
+      rotated 1; the grouped one as it was, in `refused`, and `findings` saying it is
+      IN A GROUP, with the group's id. The word "pinned" of it is the defect
+
 second_route:
   - the element's own Rotation in Revit's properties palette, read after
   - one Ctrl+Z puts the whole rotation back in a single step (Golden Rule 16)

@@ -9,15 +9,19 @@ semantic-identity: "move each element until it meets whatever is in the directio
 kind: action
 domain: revit.geometry
 capability: MOVE_TO_RAY_HIT
-version: 4
+version: 5
 source: OFFICIAL
 risk: MODIFY
+
+# VERSION 5 (2026-12-28, row 5b-2818) - NOTHING MET IS A REFUSAL. When no ray met a
+# surface and nothing stood on one already, version 4's sentence is in `refused`, so
+# the answer reads REFUSED and not NOTHING CHANGED. What moves has not changed. NOT RUN.
 
 # VERSION 4 (2026-12-28, row 5b-2818) - A RAY THAT MET NOTHING IS SAID. With the
 # ceilings hidden in the view given, version 3 answered noHit 1 and not a word why
 # (Revit 2024). `findings` says how many met no surface, in which view, how far and
 # which way, and that a hidden category or a section box is not met. What moves has
-# not changed. NOT RUN.
+# not changed. Seen right on Revit 2024 the same day.
 
 # VERSION 3 (2026-12-27, row 5b-2453) - `snapped` IS WHAT STANDS WHERE IT WAS
 # SENT. A desk that cannot leave its level was sent up to a ceiling on Revit 2024:
@@ -91,6 +95,11 @@ contract:
       # in `snapped` (D-52).
       role: accounting
       type: IList<ElementId>
+    - name: refused
+      # VERSION 5. No ray met a surface and nothing stood on one already: how many,
+      # in which view, and what a ray cannot see. Empty otherwise.
+      role: accounting
+      type: string
     - name: findings
       # The elements on a surface with only one face, where reached and leaving
       # look the same (version 2). VERSION 3: each one in `notMoved`, with where

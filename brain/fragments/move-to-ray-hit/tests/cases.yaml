@@ -91,13 +91,14 @@ negative:
   - given: a duct or pipe (curve-based) in the list
     expect: its id in `notPointBased`, and no attempt made
 
-  # VERSION 4 (2026-12-28, row 5b-2818). NOT RUN on version 4. Version 3 left
-  # `findings` empty (Revit 2024).
-  - given: VERSION 4 - a terminal under a ceiling, direction up, in a 3D view with Ceilings hidden
+  # VERSION 5 (2026-12-28, row 5b-2818). NOT RUN on version 5. Version 3 left
+  # `findings` empty; version 4 said it, and the answer read NOTHING CHANGED.
+  - given: VERSION 5 - a terminal under a ceiling, direction up, in a 3D view with Ceilings hidden
     expect: >
-      nothing moved, its id in `noHit`, and one finding: "1 element(s) met no
+      nothing moved, its id in `noHit`, and `refused`: "1 element(s) met no
       surface in the view '...' within 3000 mm along 0, 0, 1", and that a category
-      hidden there, or anything outside the section box, is not met
+      hidden there, or anything outside the section box, is not met. Beside one that
+      moved, the same words are in `findings` and `refused` is empty
 
 second_route:
   - a section through the room, measured by eye against the ceiling underside
