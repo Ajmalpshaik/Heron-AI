@@ -204,8 +204,8 @@ def selector(code):
     check(shared is not None and "calledOn(element).Count" in shared and "calledOn(type).Count" in shared,
           "the shared-name guard counts through the same lookup the value is read by")
     look = body_of(code, "Func<Element, Parameter> lookUp = owner =>")
-    check(look is not None and "if (!qualified) return owner.LookupParameter(wantName);" in look,
-          "a name as typed is still Revit's own LookupParameter - version 4 unchanged")
+    check(look is not None and "calledOn(owner)" in look and "LookupParameter" not in look,
+          "a name as typed is read through the one lookup the guard counts by (row 5b-3030)")
     check(code.count("lookUp(element)") >= 2 and code.count("lookUp(type)") >= 2
           and "element.LookupParameter(wantName)" not in code,
           "the text and the number are both read through it, on the element and on its type")

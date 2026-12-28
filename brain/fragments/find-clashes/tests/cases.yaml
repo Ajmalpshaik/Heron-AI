@@ -88,6 +88,12 @@ positive:
     expect: >
       the same two in `elements`, and searchRefused and hostSearchRefused EMPTY
 
+  # VERSION 6 (2026-12-28, row 5b-3030). FAILS on version 5. NOT RUN.
+  - given: (version 6) ducts passing through ducts, compareParameter Middle Elevation
+    expect: >
+      each pair compared by the height Properties shows, and nothing said NOT READ.
+      Version 5 read it on no duct
+
 negative:
   # VERSION 5 (2026-12-26, row 5b-2342). NOT RUN in Revit.
   - given: >

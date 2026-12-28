@@ -17,7 +17,7 @@ flat ([row 5b-2954](../fragment-issues/row-5b-2954.md)), 0.01 read as 1 in 0.01 
 table turned down whole that read as nothing changed ([row 5b-2963](../fragment-issues/row-5b-2963.md)). The run itself found one copy of a group cut and the others not ([row 5b-2964](../fragment-issues/row-5b-2964.md)). Repaired by a session with no Revit.
 
 **What was checked without Revit:** the C# compiles for Revit 2020 to 2027, and the cards run whole against a stand-in in
-`tests/test_tees_falls_and_circuits.py`, `tests/test_names_and_numbers_held.py` and `tests/test_one_name_one_parameter.py`. All three fail on the code before. **Nothing here is a proof.** Whether Revit
+`tests/test_tees_falls_and_circuits.py`, `tests/test_names_and_numbers_held.py` and `tests/test_one_name_written_once.py`. All three fail on the code before. **Nothing here is a proof.** Whether Revit
 builds the tee on two ends that were cut a moment ago, keeps the slope and the insulation on both pieces, and moves a cable tray's far fitting to the copy is
 what only Revit can say.
 

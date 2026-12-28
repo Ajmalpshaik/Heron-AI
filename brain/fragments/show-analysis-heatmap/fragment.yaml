@@ -35,7 +35,12 @@ capability: SHOW_ANALYSIS_HEATMAP
 # it - its template holds the setting, or it could not be made - `refused` says
 # the values are stored and nothing shows. Version 1 said only how many were
 # painted. Not tested in Revit, any version.
-version: 3
+# VERSION 4 (2026-12-28, row 5b-3030): ONE NAME IN PROPERTIES IS ONE PARAMETER. No
+# air terminal was painted by Flow: Revit gives a second one that Properties does
+# not show. A name Properties really shows twice is still left out, and the reason
+# says how one alone is named. On Revit 2024 the same day Flow was read and nothing
+# was left out for its name; a map was not painted with it yet (Group VW).
+version: 4
 source: OFFICIAL
 risk: MODIFY
 # One line, read by the server before it sends a dry run (heron_tools.dry_run_refusal).

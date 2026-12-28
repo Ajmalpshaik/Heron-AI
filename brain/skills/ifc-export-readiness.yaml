@@ -85,7 +85,7 @@ purpose: |
   4. The IFC identity parameter (Revit's own "IfcGUID"), ONLY when the model
      has it. Copy and paste carries a stored value with it, and two objects
      with one identity overwrite each other in whatever reads the file.
-     -> FIND_DUPLICATE_VALUES (PROVEN) on that parameter.
+     -> FIND_DUPLICATE_VALUES (DRAFT) on that parameter.
   5. Revit's "Export to IFC As" and "Export to IFC" parameters, per
      category, ONLY when the model has them - for Generic Models and
      anything else whose IFC class is blank (a proxy), and for elements set

@@ -137,13 +137,14 @@ purpose: |
      -> RENUMBER_SEQUENTIAL (DRAFT)
         through revit_change with parameterName=Number, the prefix, startAt
         and width, expect_from="order-elements-by-position".
-     * existingValues is an INPUT the card does not read for itself: the
-       room numbers already taken in the scope the modeller means - this
-       level, the whole building. A clash with one of those stops the whole
-       batch before anything is written; left empty, the numbers are
-       written and `heldElsewhere` names each one a room outside the batch
-       already had. FIND_DUPLICATE_VALUES in Stage 4 is the whole-model
-       check.
+     * existingValues left out: the card reads the numbers the model's other
+       rooms have. A clash with one stops the whole batch before anything is
+       written, and `refused` names the number, the room that has it and the
+       first startAt that is free all the way. Where numbers repeat on
+       purpose, building by building, give the numbers taken in the scope the
+       modeller means, or `none`: only those stop it, and `heldElsewhere`
+       names each number written that a room outside the batch already had.
+       FIND_DUPLICATE_VALUES in Stage 4 is the whole-model check.
   3. WHERE THE MODELLER WOULD RATHER TYPE THE NUMBERS THEMSELVES:
 
      -> revit_edit_table with parameters "Number, Name", expect_from naming a
@@ -168,7 +169,7 @@ purpose: |
      * A number that matches no room, or several, is refused for that row
        alone and named.
   2. Two rooms with one number survive every look at the plan, so check.
-     -> FIND_DUPLICATE_VALUES (PROVEN) on Number, expect_from
+     -> FIND_DUPLICATE_VALUES (DRAFT) on Number, expect_from
         naming a filter of the rooms.
   Report: the names written, every row refused, every number used twice.
 

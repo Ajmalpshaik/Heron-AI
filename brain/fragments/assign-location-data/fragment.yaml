@@ -75,7 +75,11 @@ capability: ASSIGN_LOCATION_DATA
 # cut its box, and devices above that ceiling were not written although the room's
 # own height reached past them. The top of the storey is now never lower than the
 # room's or space's Unbounded Height. What is above that is left alone, as before.
-version: 6
+# VERSION 7 (2026-12-28, row 5b-3030) - ONE NAME IN PROPERTIES IS ONE PARAMETER.
+# Where Revit gives one parameter back twice, version 6 left it unfilled as two. A
+# name Properties really shows twice still is, and `refused` says how one alone is
+# named. NOT RUN.
+version: 7
 source: OFFICIAL
 risk: MODIFY
 
@@ -208,7 +212,8 @@ proof-held: >
   the proof below is version 4's and is kept as the record. Version 5 says which
   elements, rooms and links it could not ask, so its C# moved. It is DRAFT until
   version 4's cases are run again in Revit on version 5 - FRAGMENT-ISSUES row
-  5b-2342, issue #2122 (D-30).
+  5b-2342, issue #2122 (D-30). Version 7 (row 5b-3030) is owed NEEDS-CHECKING
+  Group VW as well.
 
 proof:
   date: '2026-11-26'

@@ -58,10 +58,14 @@ namespace HeronExports.Stand
         public static bool operator !=(ElementId a, ElementId b) { return !(a == b); }
     }
     public enum StorageType { None, Integer, Double, String, ElementId }
-    public enum BuiltInParameter { FAMILY_LEVEL_PARAM, SCHEDULE_LEVEL_PARAM, LEVEL_PARAM, INSTANCE_REFERENCE_LEVEL_PARAM, RBS_START_LEVEL_PARAM }
+    public enum BuiltInParameter { INVALID, FAMILY_LEVEL_PARAM, SCHEDULE_LEVEL_PARAM, LEVEL_PARAM, INSTANCE_REFERENCE_LEVEL_PARAM, RBS_START_LEVEL_PARAM }
     public class Definition { public string Name; }
+    public class InternalDefinition : Definition { public BuiltInParameter BuiltInParameter; }
+    public class BindingMap { public bool Contains(Definition one) { return false; } }
     public class Parameter
     {
+        // What a card asks to tell two parameters of one name apart (row 5b-3030).
+        private static long _made; public ElementId Id = new ElementId(++_made); public bool IsShared; public Guid GUID; public Element Element;
         public Definition Definition;
         public StorageType StorageType { get { return StorageType.String; } }
         public string Held;
@@ -73,6 +77,7 @@ namespace HeronExports.Stand
     }
     public class Element
     {
+        public Document Document;
         public ElementId Id;
         public string Name = "";
         public List<Parameter> All = new List<Parameter>();
@@ -81,7 +86,10 @@ namespace HeronExports.Stand
         public IList<Parameter> GetParameters(string name) { return All.Where(p => p.Definition.Name == name).ToList(); }
         public Parameter LookupParameter(string name) { return All.FirstOrDefault(p => p.Definition.Name == name); }
         public Parameter get_Parameter(BuiltInParameter which) { return null; }
-        public Element With(string name, string held) { All.Add(new Parameter { Definition = new Definition { Name = name }, Held = held }); return this; }
+        public IList<Parameter> GetOrderedParameters() { return All; }
+        public Parameter get_Parameter(Guid guid) { return null; }
+        public System.Collections.IEnumerable Parameters { get { return All; } }
+        public Element With(string name, string held) { All.Add(new Parameter { Element = this, Definition = new InternalDefinition { Name = name }, Held = held }); return this; }
     }
     public class Level : Element { }
     public class View : Element { public bool IsTemplate; public bool CanBePrinted = true; }
@@ -114,6 +122,7 @@ namespace HeronExports.Stand
         public List<Element> Model = new List<Element>();
         // What the export does: "" writes, "nothing" says yes and writes nothing, "half" writes one and throws, "throws".
         public string Does = "";
+        public BindingMap ParameterBindings = new BindingMap();
         public Element GetElement(ElementId id) { return Model.FirstOrDefault(e => e.Id == id); }
 
         private void Write(string path) { File.WriteAllText(path, "new " + Guid.NewGuid()); }

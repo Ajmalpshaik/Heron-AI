@@ -44,7 +44,7 @@ namespace HeronSaid.Stand
     using System.Linq;
 
     public enum BuiltInCategory { OST_DuctSystem, OST_PipingSystem, OST_Rooms, OST_VolumeOfInterest }
-    public enum BuiltInParameter { ROOM_NAME, VIEWER_VOLUME_OF_INTEREST_CROP, DATUM_VOLUME_OF_INTEREST }
+    public enum BuiltInParameter { INVALID, ROOM_NAME, VIEWER_VOLUME_OF_INTEREST_CROP, DATUM_VOLUME_OF_INTEREST }
     public enum ViewType { FloorPlan, ProjectBrowser, SystemBrowser, Internal, Undefined }
     public enum WorksetKind { UserWorkset }
     public class ElementId
@@ -60,20 +60,28 @@ namespace HeronSaid.Stand
         public static bool operator !=(ElementId a, ElementId b) { return !(a == b); }
     }
     public class Category { public ElementId Id; public string Name; }
+    public class Definition { public string Name = ""; }
+    public class InternalDefinition : Definition { public BuiltInParameter BuiltInParameter; }
+    public class BindingMap { public bool Contains(Definition one) { return false; } }
     public class Parameter
     {
+        // What a card asks to tell two parameters of one name apart (row 5b-3030).
+        private static long _made; public ElementId Id = new ElementId(++_made); public bool IsShared; public Guid GUID; public Element Element; public Definition Definition = new InternalDefinition();
         public bool IsReadOnly = false, HasValue = true; public ElementId Held;
         public string AsString() { return ""; } public string AsValueString() { return ""; }
         public bool Set(ElementId id) { Held = id; return true; }
     }
     public class Element
     {
-        public ElementId Id; public string Name = ""; public bool IsValidObject = true; public Category Category; public BuiltInCategory? Kind;
+        public Document Document; public ElementId Id; public string Name = ""; public bool IsValidObject = true; public Category Category; public BuiltInCategory? Kind;
         public Parameter Box = new Parameter();
         public Parameter get_Parameter(BuiltInParameter which) { return Box; }
         public ElementId GetTypeId() { return ElementId.InvalidElementId; }
         public IList<Parameter> GetParameters(string name) { return new List<Parameter>(); }
         public Parameter LookupParameter(string name) { return null; }
+        public IList<Parameter> GetOrderedParameters() { return new List<Parameter>(); }
+        public Parameter get_Parameter(Guid guid) { return null; }
+        public IEnumerable Parameters { get { return new List<Parameter>(); } }
     }
     public class ElementType : Element { public string FamilyName = ""; }
     public class View : Element { public bool IsTemplate; public ViewType ViewType = ViewType.FloorPlan; }
@@ -93,7 +101,7 @@ namespace HeronSaid.Stand
     {
         public List<Element> Model = new List<Element>();
         public string Title = "Test"; public bool IsWorkshared = false, IsFamilyDocument = true;
-        public PreviewSettings Preview = new PreviewSettings();
+        public PreviewSettings Preview = new PreviewSettings(); public BindingMap ParameterBindings = new BindingMap();
         public PreviewSettings GetDocumentPreviewSettings() { return Preview; }
         public Element GetElement(ElementId id) { return Model.FirstOrDefault(e => e.Id == id); }
     }

@@ -86,7 +86,30 @@ negative:
   - given: VERSION 5 - 3 doors, parameterName "Zz No Such"
     expect: >
       renumbered 0, all 3 in `refused`, and `findings` saying each has no
-      parameter called 'Zz No Such'
+      parameter called 'Zz No Such'. Since version 7 the 3 are in `notNumbered`,
+      and `refused` is a sentence that says the same
+
+  # VERSION 7 (2026-12-28, row 5b-3031). Each FAILS on version 6. NOT RUN.
+  - given: >
+      VERSION 7 - 5 rooms, parameterName Number, prefix "G-", startAt 1, width 2,
+      existingValues left out, and another room already G-02
+    expect: >
+      REFUSED, nothing written, collisions G-02, and `refused` naming G-02, the id
+      and name of the room that has it, NOTHING WAS RENUMBERED, and the first
+      startAt from which all 5 are free - 3 where nothing else is taken
+
+  - given: >
+      VERSION 7 - the same with existingValues "G-02", then with existingValues
+      none
+    expect: >
+      the first REFUSED with the same sentence; the second numbers the 5, and
+      heldElsewhere names the room that had G-02 already, as version 4 did
+
+  # VERSION 7 (2026-12-28, row 5b-3030). FAILS on version 6. NOT RUN.
+  - given: >
+      VERSION 7 - 3 sheets, parameterName Sheet Number, prefix "T-", startAt 901.
+      Revit gives each sheet's Sheet Number twice, and Properties shows it once
+    expect: T-901 to T-903 written, `ambiguous` empty
 
 second_route:
   - A Revit schedule of the category showing the parameter, sorted - duplicates and gaps both show at a glance

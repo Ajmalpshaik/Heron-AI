@@ -64,6 +64,12 @@ positive:
       only * is a wildcard here and ^, \ and + were read as plain text. With
       "level=L*" the same levels pass and no such line is there
 
+  # VERSION 4 (2026-12-28, row 5b-3030). FAILS on version 3. NOT RUN.
+  - given: requiredParameters "Middle Elevation" on Ducts
+    expect: >
+      every duct counted as filled. Version 3 counted every one NOT READ, as
+      carrying the name twice
+
 negative:
   - given: a rule set naming no pattern for sheets and no suspect names
     expect: >

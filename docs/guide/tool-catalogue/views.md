@@ -347,7 +347,7 @@ Other ways to ask: *"close the views I am finished with"* · *"tidy up my open t
 
 ### Color by parameter
 
-**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 2's and is kept as the record. Version 3 says why an element was left uncoloured, so the C# moved. It is DRAFT until ducts are coloured, and a view that takes no colour is named with that reason, in Revit - FRAGMENT-ISSUES row 5b-2509, issue #2424 (D-30).
+**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 2's and is kept as the record. Version 3 says why an element was left uncoloured, so the C# moved. It is DRAFT until ducts are coloured, and a view that takes no colour is named with that reason, in Revit - FRAGMENT-ISSUES row 5b-2509, issue #2424 (D-30). Version 4 (row 5b-3030) is owed NEEDS-CHECKING Group VW as well.
 
 **What it does:** give every system its own colour in this view.
 
