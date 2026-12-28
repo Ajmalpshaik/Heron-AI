@@ -368,7 +368,7 @@ purpose: |
 
   STAGES 8 AND 9 - NESTED FAMILIES, MATERIALS AND GRAPHICS
   family-creation Stages 8 and 9, unchanged - a fitting rarely nests:
-  PLACE_FAMILY_INSTANCES (PROVEN), LOCK_NESTED_FAMILY_TO_PLANES
+  PLACE_FAMILY_INSTANCES (DRAFT), LOCK_NESTED_FAMILY_TO_PLANES
   (DRAFT), ADD_FAMILY_TYPE_PARAMETER (PROVEN) through revit_change (never a
   by-hand step as the plan - family-creation, the owner's standing rules);
   SET_FAMILY_FORM_VISIBILITY (DRAFT), DRAW_FAMILY_SYMBOLIC_LINES (DRAFT),
@@ -431,7 +431,7 @@ purpose: |
        two loaded families have a type of that name (version 2, rows 5b-1120
        and 5b-1549).
   3. A run drawn through it, at three sizes and the angles above.
-     -> CREATE_MEP_RUNS (PROVEN) draws the straight pieces of each run, at its
+     -> CREATE_MEP_RUNS (DRAFT) draws the straight pieces of each run, at its
         size, meeting where the fitting belongs - it connects nothing; then
         FIT_MEP_JOINTS (PROVEN) fits the joints, and the type's routing
         preference picks the fitting, so a joint fitted with another family,

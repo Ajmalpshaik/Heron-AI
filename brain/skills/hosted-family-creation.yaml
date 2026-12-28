@@ -231,7 +231,7 @@ purpose: |
   family-creation Stage 8 holds. A host adds:
   1. Keep a nested symbol readable in plan on a wall.
      -> SET_FAMILY_SETTINGS (PROVEN), Maintain Annotation Orientation.
-     -> PLACE_FAMILY_INSTANCES (PROVEN),
+     -> PLACE_FAMILY_INSTANCES (DRAFT),
         LOCK_NESTED_FAMILY_TO_PLANES (DRAFT), LINK_FAMILY_PARAMETER (DRAFT);
         ADD_FAMILY_TYPE_PARAMETER (PROVEN) where the types choose the nested
         part's type, through revit_change - never a by-hand step as the plan

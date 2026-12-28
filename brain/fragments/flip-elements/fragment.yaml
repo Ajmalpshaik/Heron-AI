@@ -26,9 +26,14 @@ capability: FLIP_ELEMENTS
 # and its line says so. FlipFromToRoom is not bound to a phase. Version 3 was
 # PROVEN (the proof block below, kept as the record); its C# moved, so it is
 # DRAFT until the NEEDS-CHECKING run of this version (D-30).
-version: 5
+version: 6
 source: OFFICIAL
 risk: MODIFY
+
+# VERSION 6 (2026-12-28, row 5b-2459) - A HAND OR FACING FLIP IS READ BACK. Version 5
+# counted one on the call alone. The hand and the facing are now read after a
+# regeneration and counted where they turned, and the new `findings` says why each
+# of the others did not - also where only one of the two asked for was made.
 
 # VERSION 5 (2026-12-26) - HAND AND FACING MAY BE LEFT OUT (issue #2158). A flip
 # of the work plane alone was refused until flipHand and flipFacing were typed
@@ -142,9 +147,9 @@ contract:
       role: result
       type: int
     - name: cannotFlip
-      # Instances whose family carries no flip control to use. Given and
-      # unusable, never a flip it made - and a run that flipped nothing must
-      # not read as work because of it (D-52).
+      # Instances on which none of the flips asked for was read back: no flip
+      # control in the family, refused by Revit, or taken and reading as before.
+      # `findings` says which. Never a flip it made (D-52).
       role: accounting
       type: IList<ElementId>
     - name: notFamilyInstance
@@ -175,10 +180,15 @@ contract:
       # let flip its work plane - left as it was, never forced (D-52).
       role: accounting
       type: IList<string>
+    # VERSION 6. Why a hand or facing flip asked for was not made, by instance.
+    - name: findings
+      role: accounting
+      type: IList<string>
     - name: problem
       # VERSION 5. That none of the four was asked for, so nothing was changed.
-      # Null when one was (D-52). `refusal` (row 5b-2408): no element is
-      # looked at when it is filled.
+      # VERSION 6: or not one flip asked for could be made, with the reason for
+      # each. Null when anything flipped (D-52). `refusal` (row 5b-2408): nothing
+      # is kept when it is filled.
       role: refusal
       type: string
 
@@ -190,9 +200,10 @@ contract:
 # code is still the path every call that leaves flipWorkPlane out takes.
 proof-held: >
   the proof below is version 4's and is kept as the record. Version 5 lets hand
-  and facing be left out and refuses a call that asks for nothing, so its C#
-  moved. It is DRAFT until a work plane flip alone, a hand flip and an empty call
-  are run in Revit - issue #2158 (D-30).
+  and facing be left out and refuses a call that asks for nothing, and version 6
+  reads each flip back, so its C# moved. It is DRAFT until a work plane flip
+  alone, a hand flip, one whose family has no control and an empty call are run
+  in Revit - issues #2158 and #2391 (D-30).
 
 proof:
   date: '2026-11-26'

@@ -50,6 +50,16 @@ negative:
       rebar shape definition = ...: <Revit's own words> NOTHING WAS
       CHANGED"; the setting reads as before
 
+  - given: >
+      VERSION 2 (row 5b-2530; RAN on Revit 2024, 2026-12-28, PASS): REBAR, settings "rebar presentation in
+      view=first and last; include hooks in rebar shape definition=<the opposite
+      of MF1's value>" - the first Revit takes, the second it refuses. KEPT, not
+      rolled back. Fails on version 1
+    expect: >
+      the outcome line reads REFUSED, never KEPT; changed 0; refused gives Revit's
+      own reason and "the 1 setting(s) already written were put back"; the
+      presentation in view reads what it read before
+
   - given: EMPTY, settings "rebar rounding=5; rebar total length rounding=10"
     expect: refused - rebar total length rounding named twice - nothing changed
 

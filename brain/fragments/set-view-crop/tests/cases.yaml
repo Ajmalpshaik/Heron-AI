@@ -60,6 +60,14 @@ negative:
       refused BEFORE the crop is switched on - forcing it on flips CanHaveShape
       true and SetCropShape then reports success while nothing changes
 
+  # VERSION 5, 2026-12-28 (row 5b-2570). NOT RUN.
+  - given: >
+      VERSION 5. a drafting view with some of its own lines selected, marginMm 100;
+      then the same view with the corners of a rectangle; then a legend
+    expect: >
+      REFUSED each time, viewRefused true, the view named as drawn on paper, and
+      nothing modified in Revit. Version 4 turned cropping on there
+
   - given: VERSION 2. two curves only
     expect: refused before any work - two curves cannot close a shape
 

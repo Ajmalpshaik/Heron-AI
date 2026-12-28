@@ -23,11 +23,11 @@ new tools are in
 | | *FIND_VIEWS version 4, SELECT_VIEW_TEMPLATES version 2, DESCRIBE_ELEMENTS version 2* (#2148) | |
 | **UG1** | **A view's name and id together.** List the floor plans, then the view templates; select a viewport or a tag in a view and describe it | Each name stands beside its own id, and both are the ones Revit shows. The older answers read as before. In a model with more than 100 views: 100 lines, and the first finding says how many are not listed and how to ask for fewer. |
 | | *REPORT_VIEW_FILTERS version 9, REPORT_CATEGORY_OVERRIDES version 10* (#2170) | |
-| **UG2** | **Several views in one call.** Two plans with different filters: `view=` both names with a comma; the same with `viewName=`; then a view whose own name holds a comma. Then `REPORT_CATEGORY_OVERRIDES`, which reads one view, with `view=` and with `viewName=` | Both views are reported, each under its name; each input name gives the same answer on both tools. **Must refuse:** two names that match nothing - each is said by name, never *no filters*. |
+| ~~**UG2**~~ | **Several views in one call.** Two plans with different filters: `view=` both names with a comma; the same with `viewName=`; then a view whose own name holds a comma. Then `REPORT_CATEGORY_OVERRIDES`, which reads one view, with `view=` and with `viewName=` | Both views are reported, each under its name; each input name gives the same answer on both tools. **Must refuse:** two names that match nothing - each is said by name, never *no filters*. |
 | | *DUPLICATE_VIEWS version 5* (#2167) | |
-| **UG3** | **A view template copied and named.** One template with `newName=`; then a name another template has; then two templates with one name; then one template with `newName=` and a floor plan selected, no `duplicateOption` | First: one new template under that name, its settings those of the first. **Read the name again after Keep and write down whether it is the same**: the answer says that is not known. **Must refuse:** the name in use, and no copy is left. Third: two copies under Revit's own names, and it says the name was not used. Fourth: the template's copy has the name, and the plan is not copied. |
+| ~~**UG3**~~ | **A view template copied and named.** One template with `newName=`; then a name another template has; then two templates with one name; then one template with `newName=` and a floor plan selected, no `duplicateOption` | First: one new template under that name, its settings those of the first. **Read the name again after Keep and write down whether it is the same**: the answer says that is not known. **Must refuse:** the name in use, and no copy is left. Third: two copies under Revit's own names, and it says the name was not used. Fourth: the template's copy has the name, and the plan is not copied. |
 | | *APPLY_VIEW_FILTER version 5* (#2168) | |
-| **UG4** | **Several filters on several views.** Two filters on three views, one of them with a template that holds its filters; then one Undo | Four pairs are done and the third view is named with its template. One Undo takes all four away. |
+| ~~**UG4**~~ | **Several filters on several views.** Two filters on three views, one of them with a template that holds its filters; then one Undo | Four pairs are done and the third view is named with its template. One Undo takes all four away. |
 | **UG5** | **What must not change, and what must refuse.** One filter on one view, as version 4 was proved; then two filters with one name misspelt; then one filter on the Project View; then a template and a plan that follows it, with a filter that template refuses | First: the answer version 4 gave. **Must refuse:** the second - no view has a new filter - and the third, whose outcome reads *REFUSED*, not *NOTHING CHANGED*. Fourth: the plan is not told it has the refused filter. |
 | | *ROTATE_VIEW_CROP, new* (#2191) | |
 | **UG6** | **A plan's crop region turned.** A floor plan with its crop on: `angle=30`; then a second plan with `matchView=` the first; then `angle=straight`; then `angle=30` on a plan with its crop region hidden | The plan stands 30 degrees anti-clockwise, the elements did not move, the second stands the same way, then it is square again. Crop on or off and shown or hidden are as before. **Write down how the crop region was found**: this is the first thing to learn here. Then a crop with an edited shape and a callout of a plan: write down which way each goes, and whether the callout's box in its parent view turned too. |
@@ -49,7 +49,7 @@ new tools are in
 | ~~**UG17**~~ | **The arrow of a reference elevation.** `CREATE_REFERENCE_VIEW` version 2: one mark each to the East, North, South and West elevations. Look at the plan | Each arrow points the way that elevation looks. The answer says to look at it, because Revit gives no way to read an arrow. |
 | **UG18** | **The same where the plan is turned**, by its crop or to True North; and an elevation Revit will not let a mark refer to | Write down which way the arrow points: this is NOT KNOWN, and the answer says so with how far the mark was turned. **Must refuse:** the last in Revit's own words, with no *Parameter name* at the end, and no empty mark left. |
 | **UG19** | **What hangs on a displaced element.** `DISPLACE_ELEMENTS` version 2: a wall with three doors; a ceiling with a light on it; a wall with a switch on its face; a curtain wall; a wall with a door and an opening, joined to another wall with a door of its own; then `putBack=all` | What hangs on it goes with it and is counted. What Revit will not take along is named and does not stop the rest. The joined wall's door stays, and neither it nor the opening is named. Put back, all stand where they were. |
-| **UG20** | **A crop shape typed as its corners.** `SET_VIEW_CROP` version 4: `corners=` six corners of an L in millimetres; then two corners; a shape that crosses itself; the L typed in metres; `corners` and a loop handed on together. The shape that crosses itself also on a plan that is not cropped. Then a loop handed on by `READ_ROOM_GEOMETRY`, and a plain rectangle | The view is cropped to the L. **Must refuse:** the next four, and the crop is as it was; the plan that was not cropped is still not cropped. The last two work as they did in version 3. |
+| ~~**UG20**~~ | **A crop shape typed as its corners.** `SET_VIEW_CROP` version 4: `corners=` six corners of an L in millimetres; then two corners; a shape that crosses itself; the L typed in metres; `corners` and a loop handed on together. The shape that crosses itself also on a plan that is not cropped. Then a loop handed on by `READ_ROOM_GEOMETRY`, and a plain rectangle | The view is cropped to the L. **Must refuse:** the next four, and the crop is as it was; the plan that was not cropped is still not cropped. The last two work as they did in version 3. |
 
 ### Run on Revit 2024, 2026-12-27
 
@@ -87,3 +87,36 @@ The same scratch model, cards from branch `session/FIXREV-20261227` at `bb6abf2e
 | UG20 | **Part, PASS.** The L by its six corners. Two corners, and a shape that crosses itself: REFUSED. At `545cb0aad`: the rectangle round elements with a margin, the L, two corners and the crossing shape on a cropped plan, as they should be. **FAILED there:** the crossing shape on a plan that was not cropped was refused in the right words, but the outcome read KEPT, 3 modified. Repaired: a refused shape is rolled back whole | the crossing shape on a plan that is not cropped, again; metres; corners with a loop; the loop from a room |
 
 Nothing here signs or promotes anything.
+
+### Later run on Revit 2024, 2026-12-27 (seventh batch)
+
+Main `bdbb635e2` for UG20; the commit of UG18 is not named. A scratch project. Nothing is
+signed or promoted. A row not named here did not run.
+
+| ID | Result | Left |
+|---|---|---|
+| UG18 | **Part.** A plan turned 45 degrees: the reference section is placed and reads back, its arrows point up and right for a line typed left to right, and **the reply says nothing of the turn** ([row 5b-2540](../fragment-issues/row-5b-2540.md)). An elevation mark that would open a plan: REFUSED in Revit's own words, *This view cannot be referenced by elevations*, with no *Parameter name* and no mark left - **PASS** | an elevation mark in the turned plan |
+| UG20 | **PASS**, the rest: the L in metres refused (*typed in millimetres*), corners with a loop refused, a loop from `READ_ROOM_GEOMETRY` kept, a plan that cannot take a shape refused. The crossing shape on a plan that is not cropped had already been run again at `eb6c3b5d4`: REFUSED, nothing changed | - |
+
+### Later run on Revit 2024, 2026-12-28 (ninth batch)
+
+Cards as on main `f8e4d65a5`, scratch models made for the test. Nothing is
+signed or promoted. A row not named here did not run.
+
+| ID | Result | Left |
+|---|---|---|
+| UG2 | **PASS.** A view whose name holds a comma was found by `view` and by `viewName`; `REPORT_CATEGORY_OVERRIDES` answers with either | - |
+| UG4 | **Part, PASS.** Two filters on two views, 4 pairs; one Undo took all four off | a view whose template holds its filters |
+| UG20 | **PASS.** A crossing shape on a plan that is not cropped refused with no change counted; metres refused; the L; a crossing shape on a cropped plan refused; a loop from `READ_ROOM_GEOMETRY` taken; that loop and corners together refused. Seen beside it: with the room's loop the reply lists a repaired shape under `refused` ([row 5b-2545](../fragment-issues/row-5b-2545.md)) | - |
+
+### Later run on Revit 2024, 2026-12-28 (tenth batch)
+
+Main `da5dcaaa2`, scratch models made for the tests. Nothing is signed or
+promoted. A row not named here did not run.
+
+| ID | Result | Left |
+|---|---|---|
+| UG3 | **PASS.** One named; a name in use REFUSED with no copy; two templates take Revit's names and the reply says the name was not used; with a plan selected the copy is named and the plan is not copied | - |
+| UG4 | **PASS.** 4 of 6: the plan its template holds is left out, naming the template; after one Undo the filter was gone | - |
+| UG5 | **Part, PASS.** A template and a plan that follows it in one call: nothing put on the view itself, and said | a filter that the template refuses |
+| UG12 | **Part, PASS.** A detail line in a drafting view to model refused, *shows no model*; a model line of Level 2 to detail in the Level 1 plan refused, *is not seen in* | a line inside a link |

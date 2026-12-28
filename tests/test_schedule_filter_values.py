@@ -524,6 +524,10 @@ def main():
         if label in UNWRITTEN:
             check(answer["filtered"] == 0 and not answer["appliedRules"] and not answer["rulesAfter"],
                   "%s: nothing counts as done" % label)
+            # Row 5b-2571 beside row 5b-2590: a rule that could not be written is a
+            # refusal; a rule the schedule has already is not one.
+            check(bool(answer["refused"]) != bool(answer["already"]),
+                  "%s: %s" % (label, "no refusal, it is there already" if answer["already"] else "the reason is in `refused` too"))
     check(answers["a length held a hair off"].get("raw") == [repr(1200 / 304.8 + 4e-15)],
           "a length within a hair of one held is written as held - %r" % answers["a length held a hair off"].get("raw"))
     check(answers["a rule it has already"].get("writes") == 0, "a rule there already writes nothing at all")

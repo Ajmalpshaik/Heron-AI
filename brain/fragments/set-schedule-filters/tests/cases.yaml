@@ -43,6 +43,12 @@ positive:
       both rules changed in one call, the level rule keeping its match type
 
 negative:
+  - given: >
+      VERSION 4 (row 5b-2571) - one schedule with no Level column, filtered on Level
+    expect: >
+      filtered 0, the reason in notPresent and in `refused`, and the outcome line
+      REFUSED. Version 3 read NOTHING CHANGED. NOT RUN (Group UU)
+
   - given: any of the above, then a count of the model's ducts before and after
     expect: >
       THE MODEL UNCHANGED. Same count, same levels, same elements. THIS IS THE
@@ -125,9 +131,9 @@ positive_version_3:
       ONE new rule on the Filter tab, the schedule counted once, rulesBefore
       and rulesAfter one line each. Version 2 added the same rule twice
 
-# VERSION 4 (row 5b-2590). NOT RUN in Revit - NEEDS-CHECKING Group UV. The C#
-# ran against a stand-in schedule in tests/test_schedule_filter_values.py.
-positive_version_4:
+# VERSION 5 (row 5b-2590). PARTLY RUN on Revit 2024 - NEEDS-CHECKING Group UV.
+# The C# ran against a stand-in schedule in tests/test_schedule_filter_values.py.
+positive_version_5:
   - given: >
       a wall schedule, filterAction add, "Type | equals | Generic - 200mm";
       then the same with Level, Family, and Family and Type
@@ -147,7 +153,8 @@ positive_version_4:
       alreadyThere names it by its number, appliedRules and rulesAfter empty,
       and the outcome line reads NOTHING CHANGED
 
-negative_version_4:
+# Each of these reads REFUSED, with the reason in `refused` too (version 4).
+negative_version_5:
   - given: a type name nothing in the model has, and one two families share
     expect: >
       notPresent with the names near it; cannotFilterBy with both as

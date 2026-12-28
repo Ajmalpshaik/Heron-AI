@@ -1,5 +1,6 @@
 // NOT STANDALONE. Assumes `doc`, `view`, `elements`, `preferTopFace` and
-// `leaderOffsetMm` are in scope; leaves `placed` and `findings` behind.
+// `leaderOffsetMm` are in scope; leaves `placed`, `notShown`, `refused` and
+// `findings` behind.
 //
 // ASSUMES AN OPEN TRANSACTION (Golden Rule 16).
 //
@@ -15,23 +16,48 @@
 // SO EVERY CANDIDATE FACE IS COLLECTED FIRST, never first-one-wins, and the
 // height actually annotated is printed per element so a wrong face cannot hide
 // behind a success count.
+//
+// VERSION 2 (row 5b-2544) - WHAT THE VIEW DOES NOT SHOW TAKES NO SPOT. One on
+// another floor, cut away or hidden is held in `notShown`: its spot would belong
+// to this view and never be seen. None shown is REFUSED, and so is no real view or
+// nothing handed in, which version 1 said in `findings` alone.
 
 const double MillimetresPerFoot = 304.8;
 
 var placed = 0;
+var notShown = new List<ElementId>();
 var findings = new List<string>();
+string refused = "";
 
 if (view == null || view.IsTemplate)
 {
-    findings.Add("A real view is needed to draw in - a template is not one, and it has no drawing "
-        + "to put an annotation on");
+    refused = "A real view is needed to draw in - a template is not one, and it has no drawing "
+        + "to put an annotation on";
+    findings.Add(refused);
 }
 else if (elements == null || elements.Count == 0)
 {
-    findings.Add("No elements were given to annotate");
+    refused = "No elements were given to annotate";
+    findings.Add(refused);
 }
 else
 {
+    // What this view shows, asked once and before any spot is made. An assembly, a
+    // group or a beam system is shown when one of its members is; whether Revit
+    // lists the thing itself has not been seen. An element of another model is not
+    // judged - its id means nothing in this view's list.
+    var inView = new HashSet<ElementId>(
+        new FilteredElementCollector(doc, view.Id).WhereElementIsNotElementType().ToElementIds());
+    Func<Element, bool> isShown = element =>
+    {
+        if (element.Document == null || !element.Document.Equals(doc) || inView.Contains(element.Id)) return true;
+        IEnumerable<ElementId> members = null;
+        if (element is AssemblyInstance) members = ((AssemblyInstance)element).GetMemberIds();
+        else if (element is Group) members = ((Group)element).GetMemberIds();
+        else if (element is BeamSystem) members = ((BeamSystem)element).GetBeamIds();
+        return members != null && members.Any(id => inView.Contains(id));
+    };
+
     var offset = (leaderOffsetMm <= 0 ? 300.0 : leaderOffsetMm) / MillimetresPerFoot;
 
     var options = new Options();
@@ -45,6 +71,7 @@ else
     foreach (var element in elements)
     {
         if (element == null) continue;
+        if (!isShown(element)) { notShown.Add(element.Id); continue; }
 
         Reference wantedFace = null;
         XYZ wantedPoint = null;
@@ -156,6 +183,15 @@ else
     findings.Add(string.Format("{0} spot elevation(s) placed in view '{1}', {2} skipped, using the {3} "
         + "face of each element",
         placed, view.Name, skipped, preferTopFace ? "TOP" : "BOTTOM"));
+    if (notShown.Count > 0 && placed + skipped == 0)
+    {
+        refused = string.Format("None of the {0} element(s) given is shown in '{1}', so nothing was placed. A spot "
+            + "there would belong to that view and never be seen. Name the view that shows them", notShown.Count, view.Name);
+        findings.Add(refused);
+    }
+    else if (notShown.Count > 0)
+        findings.Add(string.Format("{0} not shown in '{1}', so given no spot there - another floor, cut away or "
+            + "hidden. The ids are in notShown", notShown.Count, view.Name));
 
     foreach (var note in notes) findings.Add(note);
 

@@ -9,9 +9,14 @@ semantic-identity: "the rooms a sprinkler layout is made for - each room's outli
 kind: filter
 domain: revit.mep
 capability: REPORT_SPRINKLER_LAYOUT_SPACES
-version: 2
+version: 3
 source: OFFICIAL
 risk: READ
+
+# VERSION 3 (2026-12-28, FRAGMENT-ISSUES row 5b-2573) - AN ELEMENT ID IS TAKEN
+# TOO. The id Revit's Properties shows answered "No Space or Room in this model has
+# the id", for a Space that was there. A UniqueId reads as before, and an element
+# that is no Space or Room is said to be what it is. NOT RUN in Revit.
 
 # VERSION 2 (2026-12-26) - THE ROOM NUMBER IS SAID ONCE. Revit's Name for a
 # room or Space holds its number too, so a finding said '101 Office 101'. The
@@ -30,8 +35,8 @@ purpose: >
   `Family: Type`, with its family's placement type.
 
   **Which rooms.** `*` is the Spaces and Rooms selected now - only when the
-  model read is the one in front. Otherwise UniqueIds separated by `;`, so
-  the same rooms can be read again whatever is selected by then. One that
+  model read is the one in front. Otherwise UniqueIds or element ids separated
+  by `;`, so the same rooms can be read again whatever is selected by then. One that
   matches nothing is a finding, never a guess.
 
   **The heads are found in plan.** Revit's IsPointInSpace and IsPointInRoom
@@ -52,7 +57,8 @@ contract:
       type: Document
     - name: uidoc
       type: UIDocument
-    # `*` for the selection, else UniqueIds separated by `;`. Always sent.
+    # `*` for the selection, else UniqueIds or element ids separated by `;` or `,`.
+    # Always sent.
     - name: spaces
       type: string
       source: request

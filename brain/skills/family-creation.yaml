@@ -26,9 +26,9 @@ purpose: |
 
   HOW TO READ IT. "-> CAPABILITY (STATUS)" after a step is the Heron
   capability that does it, and its status when this was written; the list
-  of uses after this method gives its status now, and wins. It leaves out
-  the ones named only as what not to use.
-  A change goes through revit_change, a read through revit_read, a
+  of uses after this method gives its status now, and wins. It holds every
+  capability the stages use - the ones named only as what not to use are
+  left out. A change goes through revit_change, a read through revit_read, a
   view or a selection on screen through revit_show, and a picture through
   revit_view_image (a tool, not a capability). "-> no Heron tool yet:" is a
   step Heron cannot do - it says what the modeller does by hand, or what is
@@ -1312,7 +1312,7 @@ purpose: |
           point, then count the host's elements of that category against the
           number placed - a stray copy is found by the count (row 5b-350).
   4. Place it at the correct location.
-     -> PLACE_FAMILY_INSTANCES (PROVEN), nested in the family being edited,
+     -> PLACE_FAMILY_INSTANCES (DRAFT), nested in the family being edited,
         on the plane it sits on - workPlane= a reference plane, or the level.
         A Work Plane-Based family is placed on every release, a level-based
         one only from Revit 2024.
@@ -1465,7 +1465,7 @@ purpose: |
      own nested 2D family - a Generic Annotation or a Detail Item, built by
      DETAIL-FAMILY-CREATION in its own window and saved in
      "01_Nested_Families" - LOAD_FAMILY (DRAFT) into this family,
-     PLACE_FAMILY_INSTANCES (PROVEN) on Ref. Level, LOCK_NESTED_FAMILY_TO_PLANES
+     PLACE_FAMILY_INSTANCES (DRAFT) on Ref. Level, LOCK_NESTED_FAMILY_TO_PLANES
      (DRAFT) in that plan, shown at the levels the modeller chose, and the
      3D hidden in plan with SET_FAMILY_FORM_VISIBILITY (DRAFT). A fire
      item gets one without asking: the drawing's legend symbol, else the
@@ -1746,7 +1746,7 @@ purpose: |
         Publish) after each reload.
   2. Check placement behaviour.
   3. Check hosting behaviour.
-     -> PLACE_FAMILY_INSTANCES (PROVEN) for a level- or work-plane-based
+     -> PLACE_FAMILY_INSTANCES (DRAFT) for a level- or work-plane-based
         family; PLACE_HOSTED_FAMILY (DRAFT) into a wall, floor, ceiling or
         roof; PLACE_FAMILY_ON_FACE (PROVEN) for a face-based one;
         PLACE_LINE_BASED_FAMILY (DRAFT) for a line-based one. Moving or
@@ -1769,7 +1769,7 @@ purpose: |
      joined to a real pipe or duct of its size (section 0 q); an in-line
      accessory also seen in a SECTION across the pipe, where a roll about
      the pipe axis shows (Stage 7).
-     -> CREATE_MEP_RUNS (PROVEN) draws a duct or pipe run from the connector's
+     -> CREATE_MEP_RUNS (DRAFT) draws a duct or pipe run from the connector's
         point, size first: `800x200: 0,-280,2943; 0,-1500,2943` or
         `d20: -625,120,2870; -1200,120,2870`. With joinEnds=true it joins the
         run's end to the connector it lands on and names the joint - one

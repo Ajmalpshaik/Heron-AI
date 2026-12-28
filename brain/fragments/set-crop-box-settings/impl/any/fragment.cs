@@ -22,6 +22,11 @@
 // VERSION 2 (2026-12-26, rows 5b-2338 and 5b-2341, issue #2121) - THAT REPORT IS
 // IN `findings`. It was in `refused`, which says a thing was NOT done, of a
 // setting that was. And a view handed in twice is set and counted once.
+//
+// VERSION 3 (row 5b-2570) - A VIEW WITH NO CROP OF ITS OWN IS LEFT ALONE. Revit
+// takes these flags on a drafting view and throws nothing, but such a view shows
+// none of the three in Properties: version 2 turned its cropping on, and nobody
+// could turn it off by hand. Asked before the first flag is set.
 
 var changed = 0;
 var refused = new List<string>();
@@ -61,6 +66,19 @@ else
         {
             refused.Add(string.Format("'{0}' is a view TEMPLATE - set these on a real view, then save "
                 + "the template", view.Name));
+            continue;
+        }
+
+        // A drafting view and a legend are drawn on paper, not cut from the model.
+        // Any other view with none of the three in Properties is the same case.
+        var noCropOfItsOwn = view.ViewType == ViewType.DraftingView || view.ViewType == ViewType.Legend
+            || (view.get_Parameter(BuiltInParameter.VIEWER_CROP_REGION) == null
+                && view.get_Parameter(BuiltInParameter.VIEWER_CROP_REGION_VISIBLE) == null
+                && view.get_Parameter(BuiltInParameter.VIEWER_ANNOTATION_CROP_ACTIVE) == null);
+        if (noCropOfItsOwn)
+        {
+            refused.Add(string.Format("'{0}' ({1}) has no crop of its own - Crop View, Crop Region Visible and "
+                + "Annotation Crop are not in its Properties, so nothing was set on it", view.Name, view.ViewType));
             continue;
         }
 

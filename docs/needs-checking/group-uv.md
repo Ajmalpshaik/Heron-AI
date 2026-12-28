@@ -38,14 +38,18 @@ a wall schedule with Type, Family, Base Constraint and Length as columns does fo
 | **UV11** | **Which release.** `revit_change` `LOAD_FAMILY` ([row 5b-2595](../fragment-issues/row-5b-2595.md)) in Revit 2020 with a family saved in 2024; then in 2024 with a family of 2024 or older that is loaded already, `reload=false`; then one that is not loaded | The first is refused naming both releases, and nothing is loaded. The second never speaks of a newer Revit. The third is loaded |
 | ~~**UV12**~~ | **The ends of a form.** `revit_change` `SET_FAMILY_FORM_ENDS` ([row 5b-2596](../fragment-issues/row-5b-2596.md)) in a scratch family with two types and one extrusion: `forms=[its id]`, `start=0`, `end=300` | The form is 300 high. The reply names the current type and says that the other 1 type was not looked at |
 | ~~**UV13**~~ | **An area plan.** `revit_change` `CREATE_AREA_PLAN` ([row 5b-2597](../fragment-issues/row-5b-2597.md)) for a level with no area plan; then the two tools the reply names, as it names them | The view is made, and both tools run in it: boundaries, then areas |
-| **UV14** | **Openings in Revit's words.** `revit_read` `SELECT_OPENINGS` ([row 5b-2598](../fragment-issues/row-5b-2598.md)) in a model with a shaft, a floor opening and a wall opening | The same elements as version 4, counted by plain names. No *OST_* anywhere in the reply |
+| ~~**UV14**~~ | **Openings in Revit's words.** `revit_read` `SELECT_OPENINGS` ([row 5b-2598](../fragment-issues/row-5b-2598.md)) in a model with a shaft, a floor opening and a wall opening | The same elements as version 4, counted by plain names. No *OST_* anywhere in the reply |
 | ~~**UV15**~~ | **A schematic's labels.** `revit_change` `DRAW_MEP_SCHEMATIC` ([row 5b-2598](../fragment-issues/row-5b-2598.md)) on one small duct system that has flows; look at the view | In the reply each label is on one line, its parts split by *" / "*. In the view each note still has its lines one under the other |
 | ~~**UV16**~~ | **In the set already.** `revit_change` `UPDATE_SAVED_SET` ([row 5b-2599](../fragment-issues/row-5b-2599.md)), `mode=add`, with an element the saved set holds; then with one it does not hold | NOTHING CHANGED, and no Undo entry. Then KEPT, 1 changed, and the set holds one more |
 | **UV17** | **One kind of room.** The building load run ([row 5b-2591](../fragment-issues/row-5b-2591.md)) on a model with Spaces numbered P1 and P2, both named *Office*; then on one where the answers for *Office P* were saved before | *Office* is asked about once, for both. The saved answers are still used |
 
 ### Run on Revit 2024, 2026-12-28
 
-By the parent session through Heron, on scratch models, at db6d3b3e9.
+By the parent session through Heron, on scratch models, at db6d3b3e9; UV14 again at 7703f2cc5.
+
+`SET_SCHEDULE_FILTERS` was numbered version 4 that day. It is version 5 since it was merged with the repair of
+[row 5b-2571](../fragment-issues/row-5b-2571.md), which passed its own check, UU7 in [Group UU](group-uu.md). The two
+together have run against the stand-in schedule only, not in Revit.
 
 | ID | Result |
 |---|---|
@@ -62,7 +66,7 @@ By the parent session through Heron, on scratch models, at db6d3b3e9.
 | UV11 | **Part, PASS.** The second and the third. The first needs Revit 2020: NOT RUN |
 | UV12 | **PASS.** 0 to 300, and *the family's other 1 type(s) were not looked at* |
 | UV13 | **PASS.** The view, then 4 boundary lines and 1 area, by the names the reply gives |
-| UV14 | **PASS for the counts; one list was left over.** The kinds were in plain words, but the reply ended with another list, *-2000996: Shaft Openings*. It is taken out since, by the session with no Revit: look at the end of the reply once more |
+| UV14 | **PASS, at the second run.** At db6d3b3e9 the kinds were in plain words, but the reply ended with another list, *-2000996: Shaft Openings*. That was taken out. Run again at 7703f2cc5: 14 openings, and no such list |
 | UV15 | **PASS.** One line for each label in the reply, with *" / "*; in the view one under the other |
 | UV16 | **PASS,** with `mode=replace`: NOTHING CHANGED on the element the set holds, KEPT for another |
 | UV17 | NOT RUN: the scratch models have no Spaces numbered so |

@@ -4,7 +4,7 @@
 // `appliedRules`, `refused`, `rulesBefore`, `rulesAfter`, `alreadyThere` and
 // `notes` behind.
 //
-// VERSION 4 (row 5b-2590) - A VALUE GOES IN AS THE KIND THE COLUMN HOLDS.
+// VERSION 5 (row 5b-2590) - A VALUE GOES IN AS THE KIND THE COLUMN HOLDS.
 // Until then a new rule was always TEXT, so on Revit 2024 "Type equals Generic
 // - 200mm" was refused, and no rule by type, level or number could be made. Now
 // the column says what it holds and the value is turned into that:
@@ -73,7 +73,7 @@
 //
 // A CHANGED VALUE IS WRITTEN IN THE KIND THE RULE ALREADY HOLDS - text, an
 // element by its name, a whole number or a number with its unit - by the same
-// look-up as a new rule (version 4; until then a number was refused).
+// look-up as a new rule (version 5; until then a number was refused).
 //
 // NOTHING IS WRITTEN UNTIL THE WHOLE NEW SET OF RULES IS KNOWN, AND A REFUSAL
 // FROM REVIT PUTS THE OLD SET BACK. Version 1 cleared the rules and then added
@@ -126,6 +126,7 @@ var afterLines = new List<string>();
 var handed = 0;
 var schedulesSeen = 0;
 var requestUnusable = false;
+var rulesLost = false;
 
 // "keep" is what a left-out value or match type is bound as (the card's
 // `absent:`), and "none" a left-out field or rule list.
@@ -154,7 +155,7 @@ Func<string, ScheduleFilterType?> matchFrom = said =>
         return ScheduleFilterType.HasValue;
     if (w == "hasnovalue" || w == "has no value" || w == "is blank")
         return ScheduleFilterType.HasNoValue;
-    // VERSION 4: the four that compare order, longest words first by exact match.
+    // VERSION 5: the four that compare order, longest words first by exact match.
     if (w == "is greater than or equal to" || w == "greater than or equal to" || w == "greaterthanorequal"
         || w == "at least" || w == "is at least" || w == ">=")
         return ScheduleFilterType.GreaterThanOrEqual;
@@ -223,7 +224,7 @@ Func<ScheduleDefinition, ScheduleFieldId, string> fieldLabel = (definition, fiel
     return string.Format("{0} (field {1})", heading, name);
 };
 
-// ---- VERSION 4: what a column HOLDS, and a typed value turned into it. -----
+// ---- VERSION 5: what a column HOLDS, and a typed value turned into it. -----
 
 var invariant = System.Globalization.CultureInfo.InvariantCulture;
 
@@ -1235,7 +1236,7 @@ foreach (var element in elements)
         }
         else
         {
-            // A new value, of the kind the rule holds now (version 4: one path
+            // A new value, of the kind the rule holds now (version 5: one path
             // for text, an element's name, a whole number and a number).
             var canFilter = false;
             try { canFilter = definition.CanFilterByValue(old.FieldId); } catch { canFilter = false; }
@@ -1259,7 +1260,7 @@ foreach (var element in elements)
         wanted[at] = changed;
     }
 
-    // VERSION 4: what Revit would refuse in its own words, said first in plain
+    // VERSION 5: what Revit would refuse in its own words, said first in plain
     // ones. Asked after the column and the value, so an earlier reason stands.
     if (problem == null && action != "remove")
     {
@@ -1356,6 +1357,7 @@ foreach (var element in elements)
             putBack = definition.GetFilterCount() == restore.Count;
         }
         catch (Exception) { putBack = false; }
+        if (!putBack) rulesLost = true;
 
         cannotFilterBy.Add(string.Format("'{0}' - Revit refused {1}: {2}. {3}", schedule.Name,
             blamed == null ? "the rules" : "the rule " + blamed, inPlainWords(ex.Message), putBack
@@ -1411,4 +1413,13 @@ if (!requestUnusable && handed > 0 && schedulesSeen == 0)
         + "the schedule behind it. Click the schedule on the sheet, or select the "
         + "category 'Schedule Graphics'",
         handed));
+}
+
+// VERSION 4 (row 5b-2571): a column the schedule has not got, and a field Revit
+// will not filter on, gave their reason in lists of their own. With no schedule
+// filtered and none left other than it was, they are the refusal.
+if (filtered == 0 && refused.Count == 0 && afterLines.Count == 0 && !rulesLost)
+{
+    refused.AddRange(notPresent);
+    refused.AddRange(cannotFilterBy);
 }

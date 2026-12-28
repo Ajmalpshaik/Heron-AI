@@ -74,3 +74,12 @@ reported to the one that wrote this page, which had none. A row not named here d
 | DK5 | **Part, written down:** the joined wall's end followed | whether the answer says the join may carry it |
 
 Nothing here signs or promotes anything.
+
+### Later run on Revit 2024, 2026-12-27 (evening)
+
+Main `7e257f02e`, a scratch project. No proof: nothing is signed or promoted.
+
+| ID | Result | Left |
+|---|---|---|
+| DK4 | **Part, PASS.** A grid drawn 0.020 degrees off was straightened and read back | an area boundary line; a reference plane - NOT RUN, the plane tool takes distances from a datum so no slanted plane was made |
+| DK6 | **PASS.** Five sketch lines of a floor: NOTHING CHANGED, each *left alone - a line inside a sketch - change it in sketch mode* | - |

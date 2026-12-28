@@ -125,7 +125,7 @@ purpose: |
   2. Into the project, and placed at each block's insertion point on the
      ground level.
      -> LOAD_FAMILY (DRAFT), then PLACE_FAMILY_INSTANCES
-        (PROVEN).
+        (DRAFT).
      * LOAD_FAMILY refuses a family open with unsaved work: a load reads the
        file, so the mass family is saved first.
   3. Verify: every mass with its base, top and height, each block against

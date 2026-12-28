@@ -26,6 +26,14 @@ positive:
       left": both lined up, read back within 1 mm
 
 negative:
+  # VERSION 5 (2026-12-28, row 5b-2459). FAILS on version 4, which counted the
+  # dimension as moved when Revit took the call. NOT RUN.
+  - given: a dimension sent to a point along its own line, with one tag sent there too
+    expect: >
+      the tag in `moved`, the dimension in `notMovable` with how far short it stands
+      and "a dimension moves only square to its own line". The dimension alone -
+      nothing moved, nothing kept
+
   - given: version 3 - a text note and no target
     expect: refused, nothing moved
 

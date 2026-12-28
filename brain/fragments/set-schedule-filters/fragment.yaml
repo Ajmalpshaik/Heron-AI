@@ -9,7 +9,7 @@ semantic-identity: "filter this schedule down to the rows that match, without to
 kind: action
 domain: revit.schedules
 capability: SET_SCHEDULE_FILTERS
-# VERSION 4 (2026-12-28, row 5b-2590) - A VALUE GOES IN AS THE KIND ITS COLUMN
+# VERSION 5 (2026-12-28, row 5b-2590) - A VALUE GOES IN AS THE KIND ITS COLUMN
 # HOLDS. A new rule was always text, so on Revit 2024 "Type equals Generic -
 # 200mm" was refused in Revit's own words, and no rule by type, level or number
 # could be made. Now a type, family, level, phase or material is looked up by
@@ -38,13 +38,19 @@ capability: SET_SCHEDULE_FILTERS
 #
 # A RULE THE SCHEDULE HAS ALREADY IS NOT ADDED AGAIN (add): `alreadyThere` names
 # it, and with nothing else to add the schedule is not written at all. Of several
-# rules, the new ones are added and the one there already is named.
+# rules, the new ones are added and the one there already is named. That answer
+# still reads NOTHING CHANGED: version 4's REFUSED, below, is for a rule that
+# could not be written.
+#
+# VERSION 4 (2026-12-28, FRAGMENT-ISSUES row 5b-2571): with no schedule filtered, a
+# column that is not there, or a field Revit will not filter on, is in `refused`
+# too, so the answer reads REFUSED. It read NOTHING CHANGED.
 #
 # VERSION 3 (2026-12-26) - A SCHEDULE GIVEN TWICE IS FILTERED ONCE, and back
 # to DRAFT (issue #2121). Itself and its placement on a sheet, or two
 # placements, were worked through twice: the count said two, and filterAction
 # add put the same rule on the schedule a second time.
-version: 4
+version: 5
 source: OFFICIAL
 risk: MODIFY
 
@@ -62,7 +68,7 @@ risk: MODIFY
 # call runs as it did. `rulesBefore` and `rulesAfter` are the schedule's whole
 # set of rules, read before and read back after, each on one line.
 # REPORT_SCHEDULE_DEFINITION version 2 lists the same rules in the same order;
-# since version 4 here a number is shown with its unit, which it does not do.
+# since version 5 here a number is shown with its unit, which it does not do.
 #
 # HOW EACH ACTION BEHAVES - kept here rather than in `purpose`, because the
 # purpose is embedded for routing and its every repetition of "filter rules"
@@ -82,7 +88,7 @@ risk: MODIFY
 # A CHANGED VALUE IS WRITTEN IN THE KIND THE RULE ALREADY HOLDS. Text takes
 # text; a Level rule holds the level, not its name, and takes the NAME of
 # another; no element or more than one with that name is refused, with the names
-# that are there. Since version 4 a number is taken too.
+# that are there. Since version 5 a number is taken too.
 #
 # NOTHING IS WRITTEN UNTIL THE WHOLE NEW SET IS KNOWN, AND A REFUSAL FROM REVIT
 # PUTS THE OLD SET BACK. Version 1 cleared the rules and then added one, so a
@@ -139,7 +145,7 @@ purpose: >
   picking the first is a guess. Nothing is written until the whole new set is
   known, and a refusal from Revit puts the old set back.
 
-  **THE VALUE IS GIVEN AS THE COLUMN SHOWS IT (version 4).** A type, family,
+  **THE VALUE IS GIVEN AS THE COLUMN SHOWS IT (version 5).** A type, family,
   level, phase or material by its name; a length or a flow in the unit the
   column shows, or with its unit; yes or no, a workset or a listed word as it
   reads; anything else as text. A name nothing has, or several have, is refused
@@ -256,13 +262,13 @@ contract:
       role: result
       type: string
     - name: alreadyThere
-      # VERSION 4. A rule asked for that the schedule has already, or that was
+      # VERSION 5. A rule asked for that the schedule has already, or that was
       # given twice in one call, by its number - so it was not written again.
       # What it looked at, never a thing it did (D-52).
       role: accounting
       type: IList<string>
     - name: notes
-      # VERSION 4. What to know about a rule that WAS written: values that show
+      # VERSION 5. What to know about a rule that WAS written: values that show
       # the same number and are not it, a number nothing holds, text compared
       # by its letters, a view template that sets the filters. On one line,
       # because a list is cut to three entries before anyone reads it.
@@ -271,10 +277,11 @@ contract:
 
 proof-held: >
   the proof below is version 2's and is kept as the record. Version 3 works
-  through a schedule once however often it is handed in, and version 4 writes a
-  value as the kind its column holds, so its C# moved. It is DRAFT until
-  NEEDS-CHECKING Group UV is run in Revit - issue #2121 for the first and row
-  5b-2590 for the second (D-30).
+  through a schedule once however often it is handed in, version 4 says REFUSED
+  where nothing could be filtered, and version 5 writes a value as the kind its
+  column holds, so its C# moved. It is DRAFT until NEEDS-CHECKING Groups UU and
+  UV are run in full and signed - issue #2121 for the first, row 5b-2571 for the
+  second and row 5b-2590 for the third (D-30).
 
 proof:
   date: '2026-10-22'
@@ -339,7 +346,7 @@ compatibility-note: >
 
   Field identity is `ScheduleFieldId`, not an `ElementId`.
 
-  VERSION 4 calls the units API, which changed at Revit 2021 and 2022: under
+  VERSION 5 calls the units API, which changed at Revit 2021 and 2022: under
   `#if REVIT2020 || REVIT2021` a column's `UnitType` and `DisplayUnits`, and on
   2022 and later `GetSpecTypeId` and `GetUnitTypeId`. Both compile on their
   releases (tools/check-fragments-compile.py). A built-in parameter is found by
@@ -398,7 +405,7 @@ utterances:
   # real project, and the two jobs that request carried.
   - change the schedule filter from MFD to EDH
   - change the level filter of this schedule to the roof
-  # ADDED 2026-12-28 WITH VERSION 4 (row 5b-2590): a number can be filtered on
+  # ADDED 2026-12-28 WITH VERSION 5 (row 5b-2590): a number can be filtered on
   # now, and "show only the rows longer than 3 m in this schedule" went to
   # SET_SCHEDULE_OPTIONS.
   - filter the schedule to the rows longer than a size

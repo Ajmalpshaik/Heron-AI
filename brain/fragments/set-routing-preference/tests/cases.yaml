@@ -125,6 +125,13 @@ positive:
 
 negative:
   - given: >
+      version 5 (row 5b-2571) - one pipe type, group Elbows, mode swap, a part the
+      project has, and ruleIndex left out
+    expect: >
+      rulesChanged 0, `problem` asking for the ruleIndex, and the outcome line
+      REFUSED. Version 4 read NOTHING CHANGED. NOT RUN (Group UU)
+
+  - given: >
       version 4 (row 5b-2272) - mode swap, group Unions, partName a scratch
       pipe-fitting family whose connectors were deleted, on a pipe type, run
       as a dry run

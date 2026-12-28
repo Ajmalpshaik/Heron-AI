@@ -26,11 +26,11 @@ Project Browser before and after each call.**
 | | *TRANSFER_VIEWS_BETWEEN_DOCUMENTS version 4* | |
 | ~~**UL1**~~ | **A drafting view, then an empty one.** `viewKind=drafting` with the name of the one with lines; then the one with nothing in it | One new view each. The first has its lines and the reply counts them all, *8 of 8 drawn element(s) read back* for eight. The second is said to be empty in the source too. |
 | ~~**UL2**~~ | **Two legends.** `viewKind=legends`. Then select everything in one of them, here and in the source | Two new legends, not four. The same number of each kind in both, **not twice as many lying on each other**; reference planes and dimensions are there. The reply gives the same count twice. |
-| **UL3** | **Sent again.** Each of the four kinds, a second time | `copied` gives the new name Revit gave, and the reply says that a view of that name was here already. |
+| ~~**UL3**~~ | **Sent again.** Each of the four kinds, a second time | `copied` gives the new name Revit gave, and the reply says that a view of that name was here already. |
 | ~~**UL4**~~ | **A kind it does not copy.** `viewKind=plans` | **Must refuse:** the four kinds are named and nothing is copied. |
 | **UL5** | **A mark and a hidden line. NOT KNOWN UNTIL RUN.** A drafting view that holds a reference section mark to another drafting view, and one line hidden with *Hide in View* | One new view. The mark stays behind and is named; the other drafting view does not come. The hidden line does not come. Write down what the reply says of both. |
 | | *INSERT_VIEWS_FROM_FILE version 3* | |
-| **UL6** | **Two views from a file that is closed.** The drafting view and one legend in one call, `;` between the names; then the same again; then with a comma | Two new views, each with its contents once. The second time the new names, and that one was here already. The file is not open afterwards and its time on disk is unchanged. **Must refuse:** the comma, and it says that `;` goes between two names. |
+| ~~**UL6**~~ | **Two views from a file that is closed.** The drafting view and one legend in one call, `;` between the names; then the same again; then with a comma | Two new views, each with its contents once. The second time the new names, and that one was here already. The file is not open afterwards and its time on disk is unchanged. **Must refuse:** the comma, and it says that `;` goes between two names. |
 | ~~**UL7**~~ | **2D elements into a view here.** `into=` a drafting view here that has something in it | No new view. The elements are added to what that view holds already, and only the new ones are counted. |
 | | *Revit 2020* | |
 | **UL8** | **The oldest release.** UL1, UL2 and UL6 | As on 2024. **If a legend arrives empty there, or a drafting view with its lines**, it must still come once and whole: the tool reads the view and does not go by the release. |
@@ -41,7 +41,7 @@ Two scratch projects, first on `573b40b54` and then, after the second repair, on
 reply no longer tries to say which view Revit moved to, and a comma between names is answered with the right sign. The second was
 run on `af12bd73e`; the calls above it were not run again there, and the rest of the C# is the same.
 
-**Still owed: UL3 for legends, UL5, the rest of UL6, and UL8.**
+**Still owed then: UL3 for legends, UL5, the rest of UL6, and UL8.** What ran later is in the last table.
 
 | ID | Result | Left |
 |---|---|---|
@@ -52,3 +52,13 @@ run on `af12bd73e`; the calls above it were not run again there, and the rest of
 | UL6 | **Part, PASS**, on `451a81053`. 70 views and then 72, *8 of 8* and *29 of 29*. Two names with a comma between them were refused as one name not found; **the sentence that `;` goes between two names was added after that, and PASSED on `af12bd73e`.** **Version 2, before the repair:** one drafting view named gave two new views, *holds 1 element(s) for the 3*, and one legend named gave two | the file closed in Revit first; the second call |
 | UL7 | **PASS**, on `451a81053`. No new view, *8 of 8 element(s)*, added to what the view held | |
 | UL5, UL8 | **Not run** | all of it |
+
+### Run on Revit 2024, 2026-12-28, main `f8e4d65a5`
+
+Nothing is signed or promoted.
+
+| ID | Result | Left |
+|---|---|---|
+| UL3 | **PASS**, the legends: sent twice, *Symbols* then *Symbols1*, *was here already*, 91 of 91 each | - |
+| UL5 | **Run.** One new view with 2 of 2 lines; the mark stays behind, named only *1 x Views*; the other view does not come. **A line hidden with Hide in View does not come, and the reply does not say so** | the reply's words |
+| UL6 | **PASS.** A closed file, 3 views twice, the new names, a comma refused with the sentence about `;`, the file unchanged and not open after. A name not found gives no list of the views the file has | - |

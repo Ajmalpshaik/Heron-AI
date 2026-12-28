@@ -37,7 +37,7 @@ in [`tools/jobs/wall-ends-and-floor-boundary-scratch-2026-12-27.yaml`](../../too
 | ~~**UF9**~~ | **To a boundary.** Three walls of different lengths and `boundary=grid B`; then `boundary=` a wall's id; then two points; then a curved wall | Every end is on the boundary's line. **Must refuse:** a wall beside the grid - its line never meets it; the rest are done. |
 | **UF10** | **What it must leave alone.** `newLength=1200` on the wall with the door; a point 400 mm off its line; a wall shortened past a switch that hangs on it; a curtain wall; a pinned wall; one in a group; one with an edited profile; a duct | **Must refuse:** each with its own reason, and nothing changed. With `turn=true` the wall swings to the point. |
 | | *EDIT_FLOOR_BOUNDARY, new, Revit 2022 and later* (#2179) | |
-| **UF11** | **A ceiling that goes round a column.** A ceiling with two lights, and an outline with a notch between them; once with a basic ceiling type, once with a compound one. Then a floor with a hole in its sketch, `holes` left out, and once more with `holes=none` | Same id, type and height; the lights still hang on it; the area in Properties is the one it says. The hole stays, then it is filled. |
+| ~~**UF11**~~ | **A ceiling that goes round a column.** A ceiling with two lights, and an outline with a notch between them; once with a basic ceiling type, once with a compound one. Then a floor with a hole in its sketch, `holes` left out, and once more with `holes=none` | Same id, type and height; the lights still hang on it; the area in Properties is the one it says. The hole stays, then it is filled. |
 | **UF12** | **What it must leave alone.** An outline that crosses itself; one that leaves a light outside; a floor with a slope arrow, and one with a raised shape point; a roof; a pinned floor; one in a group | **Must refuse:** each with its own reason, and nothing changed. No sketch stays open in Revit. |
 | | *Revit 2020* | |
 | **UF13** | **The oldest release.** `MOVE_WALL_ENDS` with a point, with a grid and with the length that would lose the door; `CREATE_WALL` with `noJoinAt=all`; `CREATE_OPENING` with `hostId` and in an arc wall; `REPLACE_MATERIAL` with `leaveOut`; `PLACE_ROOMS` with names and numbers; the two curtain wall tools with `sameOnEach=true` on two walls. Then ask for *change the outline of this floor* | The first ones as on 2024. **Must refuse:** the last - Revit 2020 and 2021 have no sketch editing for an add-in, so the tool is not offered and nothing runs. |
@@ -50,10 +50,10 @@ in [`tools/jobs/wall-ends-and-floor-boundary-scratch-2026-12-27.yaml`](../../too
 | ~~**UF18**~~ | **A `leaveOut` that names nothing.** `REPLACE_MATERIAL` version 6, as UF3's last part | **Must refuse:** the outcome line says REFUSED, not NOTHING CHANGED, and names what it could not find. |
 | **UF19** | **An element in a group is said to be in a group.** `MOVE_ELEMENTS` version 12, `MOVE_WALL_ENDS` version 2 and `DISALLOW_JOIN` version 4 on a wall in a group; `EDIT_FLOOR_BOUNDARY` version 2 on a floor in one | **Must refuse:** each names the group and its id and says what to do. None says *pinned*; `DISALLOW_JOIN` does not list the wall in `wasPinned`. A wall that IS pinned, in no group: said to be pinned by the first two, unpinned and pinned again by `DISALLOW_JOIN`. |
 | ~~**UF20**~~ | **A partition on the piece that goes.** `MOVE_WALL_ENDS` version 2: a wall 6000 long, a partition ending on it at 5000, `newLength=4000`; then the partition at 2000 | First: left out by name with the partition's id, nothing changed. Second: kept, and the partition has not moved. |
-| **UF21** | **An end joined at a corner.** `MOVE_WALL_ENDS` version 2: move the joined end of an L, longer and then shorter; then `DISALLOW_JOIN` on that end and move it again | **Must refuse:** the first two, naming the wall at the corner and saying to let the join go first. The third moves it. |
-| **UF22** | **A wall swung round its other end.** `turn=true` on a wall with a door, once at each end, on a wall whose start was moved before; then on a wall with a partition on it | The door stands as far from the end that stays as before. The third: write down what Revit does with the partition; if it went along or came loose, the wall is put back and that is said. |
+| ~~**UF21**~~ | **An end joined at a corner.** `MOVE_WALL_ENDS` version 2: move the joined end of an L, longer and then shorter; then `DISALLOW_JOIN` on that end and move it again | **Must refuse:** the first two, naming the wall at the corner and saying to let the join go first. The third moves it. |
+| ~~**UF22**~~ | **A wall swung round its other end.** `turn=true` on a wall with a door, once at each end, on a wall whose start was moved before; then on a wall with a partition on it | The door stands as far from the end that stays as before. The third: write down what Revit does with the partition; if it went along or came loose, the wall is put back and that is said. |
 | **UF23** | **A roof profile that crosses itself.** `CREATE_EXTRUSION_ROOF` version 3 ([row 5b-2422](../fragment-issues/row-5b-2422.md)): `0,0; 6000,2000; 6000,0; 0,2000`; `0,0; 3000,1000; 6000,2000; 6000,0; 3000,1000; 0,2000`; `0,0; 6000,0; 3000,0; 3000,2000`; then the gable `0,0; 6000,2000; 12000,0` | **Must refuse:** the first naming edges 1 and 3, the second naming corner 5, the third naming edge 2 as going back over edge 1; no roof and no reference plane. The gable is made. |
-| **UF24** | **A type the project has not got.** `CREATE_EDGE_SWEEPS` version 3 ([row 5b-2423](../fragment-issues/row-5b-2423.md)): gutter with `typeName=No Such Gutter`; then a real one | **Must refuse:** the outcome line says REFUSED, not NOTHING CHANGED, and names the types there are. The second runs along the eaves. |
+| ~~**UF24**~~ | **A type the project has not got.** `CREATE_EDGE_SWEEPS` version 3 ([row 5b-2423](../fragment-issues/row-5b-2423.md)): gutter with `typeName=No Such Gutter`; then a real one | **Must refuse:** the outcome line says REFUSED, not NOTHING CHANGED, and names the types there are. The second runs along the eaves. |
 
 ### Run on Revit 2024, 2026-12-27
 
@@ -95,3 +95,52 @@ The same scratch model, cards from branch `session/FIXREV-20261227` at `bb6abf2e
 | UF22 | **Part, PASS.** With a door, from the end and from the start: the door stood 4331 mm from the end that stays both times | the wall with a partition |
 
 Nothing here signs or promotes anything.
+
+### Later run on Revit 2024, 2026-12-27 (seventh batch)
+
+Main `bdbb635e2`, a scratch project. Nothing is
+signed or promoted. A row not named here did not run.
+
+| ID | Result | Left |
+|---|---|---|
+| UF19 | **Part, FAIL** on one point. `EDIT_FLOOR_BOUNDARY` on a floor in a group: REFUSED, *is in a group. Change it in Edit Group*, but **the group's id is not given** ([row 5b-2541](../fragment-issues/row-5b-2541.md)) | the id; a pinned wall on `MOVE_ELEMENTS` and `MOVE_WALL_ENDS` version 2 |
+| UF24 | **PASS.** *No Such Gutter* REFUSED with the types there are; a real gutter made along 2 edges | - |
+
+Also seen once: an `EDIT_FLOOR_BOUNDARY` call met a warning box of Revit's (`Dialog_Revit_DocWarnDialog`, no words
+given) and was rolled back with the model as it was; the same call again was KEPT.
+
+### Later run on Revit 2024, 2026-12-28 (ninth batch)
+
+Cards as on main `f8e4d65a5`, scratch models made for the test. Nothing is
+signed or promoted. A row not named here did not run.
+
+| ID | Result | Left |
+|---|---|---|
+| UF1 | **PASS**, the other half: with `noJoinAt` left out the wall is joined to the standing wall (Butt); drawn with `noJoinAt=all` both ends read as not to join | whether the standing wall is cut in the first |
+| UF10 | **Part, PASS.** A point 444.4 mm off the line refused with the nearest point; `newLength=4` refused, *lengths are MILLIMETRES* | the switch hung on the wall; an edited profile; a duct |
+| UF12 | **Part, PASS.** An outline that crosses itself and a pinned floor: refused, nothing changed | a slope arrow, a roof, a light left outside |
+| UF14 | **Part, PASS.** With a partition on the piece cut off: refused, naming it. A partition on the piece that stays does not stop it. A wall trimmed to another that has a partition at that place: moved to its line, the partition still joined, nothing else moved. `turn=true`: the wall stands at the point | a stacked wall (the template used has no stacked type) |
+| UF16 | **Part, PASS.** Metres refused; a 50 mm chamfer and a 900 x 150 threshold made | the span direction of a structural floor |
+| UF19 | **Part.** A grouped wall: `MOVE_ELEMENTS` names the group's id and what to do (its outcome reads NOTHING CHANGED, [issue #2325](https://github.com/Ajmalpshaik/Heron-AI/issues/2325)); `MOVE_WALL_ENDS` says *it is in a group. Change it in Edit Group*, **with no group id**; `DISALLOW_JOIN` refused it. A pinned wall in no group: said to be pinned by the first two, kept by `DISALLOW_JOIN` with 1 in `wasPinned`. A grouped floor: refused, **with no group id** | the id on `MOVE_WALL_ENDS` and `EDIT_FLOOR_BOUNDARY` ([row 5b-2541](../fragment-issues/row-5b-2541.md)) |
+| UF21 | **PASS.** Longer and shorter on a joined end refused, naming the wall at the corner and `DISALLOW_JOIN`; after it the end moves | - |
+| UF22 | **PASS.** With a partition on the wall: refused by name before anything moved, both walls where they were | - |
+
+### Later run on Revit 2024, 2026-12-28 (tenth batch)
+
+Main `da5dcaaa2`, scratch models made for the tests. Nothing is signed or
+promoted. A row not named here did not run.
+
+| ID | Result | Left |
+|---|---|---|
+| UF2 | **Part, PASS**, again: two host ids refused | an ellipse wall |
+
+### Later run on Revit 2024, 2026-12-27 and 28 (eleventh batch)
+
+Main `e45a55ae7`, scratch models and copies of Revit's own samples. Nothing is
+signed or promoted. A row not named here did not run.
+
+| ID | Result | Left |
+|---|---|---|
+| UF10 | **Part, PASS.** A duct is refused, *No wall in this model has the id* | the switch hung on the wall; an edited profile |
+| UF11 | **PASS**, complete: a compound and a basic ceiling, two lights each, a notch between them: the same id, 32 to 31 m2, the lights still hosted | - |
+| UF12 | **Part, PASS.** A light left outside is refused by name, on both ceilings; a roof is refused with its reason | a slope arrow |

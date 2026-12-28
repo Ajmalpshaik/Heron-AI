@@ -45,7 +45,7 @@ What is left of UE35, and the second half of UE40, now need an older add-in put 
 | **UE9** | **Narrow panes.** Dock Commands and Activity as narrow as they go | The words beside CHANGES wrap, the scroll bar is thin, and Select, Zoom and Undo show the ring. |
 | | *A tool that says no* | |
 | **UE10** | **Find Duplicates with a tolerance of 600 mm.** Then `CREATE_MEP_RUNS` with a round duct type and a run of one point, `d250: 0,0,2700` ([row 5b-2374](../fragment-issues/row-5b-2374.md)) | *refused: ...* in the tool's own words, the banner *The tool refused - see the chat*, nothing kept, and the gap report counts it as declined, not as a crash. The same for the run: it names run 1, says that a run needs at least two points, and nothing is drawn. |
-| **UE11** | **A real crash.** A small tool of your own that divides by zero | **Must not change:** it still says *threw while running*, and the gap report counts it. |
+| ~~**UE11**~~ | **A real crash.** A small tool of your own that divides by zero | **Must not change:** it still says *threw while running*, and the gap report counts it. |
 | **UE12** | **A tool that presses a button.** A small tool that looks up Revit's `ID_VIEW_ZOOM_FIT` and posts it; then the same with the id of the Heron button | First: it runs. **Must refuse:** the second is refused before anything is pressed, and nothing connects. |
 | **UE13** | **Heron's own Undo**, and `open-render-dialog` | Both work as before. |
 | | *Tools* | |
@@ -71,7 +71,7 @@ What is left of UE35, and the second half of UE40, now need an older add-in put 
 | **UE30** | **A tool with an optional view**: with the view given, then without | Both answers are right, and the second run's line says 0 compiled scripts added. |
 | | *Tools, from the later requests* | |
 | **UE31** | **The four fabrication tools** ([row 5b-2352](../fragment-issues/row-5b-2352.md)): Design to Fabrication, the PCF export, the connection check, and Change Fabrication Service Size version 2 - first another loaded service, then another size of the straights, arranged as in [Group MH](group-mh.md). *The oldest and the newest Revit there is, with a fabrication service loaded* | They run and answer as before; each part reads back on the new service, then at the new size. **Must refuse:** an ordinary pipe given to the PCF export; a service that is not loaded - nothing changes and the loaded ones are listed. |
-| **UE32** | **The material of each form** (#2210). `REPORT_FAMILY_FORMS` in a family with four forms: a solid By Category, one with a named material, one linked to a material parameter, and a void. Then change the material of the current type | Each solid's line gives its material, and the third names the parameter it is linked to. After the change only that one is different. The void's line has no word about a material. |
+| ~~**UE32**~~ | **The material of each form** (#2210). `REPORT_FAMILY_FORMS` in a family with four forms: a solid By Category, one with a named material, one linked to a material parameter, and a void. Then change the material of the current type | Each solid's line gives its material, and the third names the parameter it is linked to. After the change only that one is different. The void's line has no word about a material. |
 | | *Which model an answer comes from, what UE19 to UE24 leave out* ([row 5b-2389](../fragment-issues/row-5b-2389.md)) | |
 | **UE33** | **What goes by the view on the screen.** In the Companion, load the settings of the open view and colour the open view: with the chat's model in front, then with another one in front. Then Select by Category with that other one in front, and look at Heron's banner in Revit | With its own model in front both work. **Must refuse:** both, with another model in front, and nothing is coloured there. The banner says *Bring that model to the front first*, not that the model is not open. |
 | **UE34** | **A copy of the project in front.** *Revit 2024 or later.* The chat works on a saved project; open a copy of its file too. Ask for sheets with both open and the copy in front, then with the first one closed. Then ask for a change | Both open: the sheets of the chat's own file. The first one closed: the copy answers, because a copy carries the same id; that was so before. **Must refuse:** the change, with *No open model saved at*. |
@@ -162,3 +162,69 @@ reported to the one that wrote this page, which had none. A row not named here d
 | UE55 | **PASS** | - |
 
 Nothing here signs or promotes anything.
+
+### Later run on Revit 2024, 2026-12-27 (third batch)
+
+Main `7e257f02e` or `71e31e6d1`, a scratch project, by hand through Heron. No proof: nothing is signed or
+promoted. A row not named here did not run.
+
+| ID | Result | Left |
+|---|---|---|
+| UE18 | **Part, PASS**, the second half: *attach all walls to the roof* sent nothing and said *NOT ON REVIT 2024 ... declared for 2025, 2026, 2027*; *these walls* with nothing selected was REFUSED | the first half, one wall selected, on a release that has the tool |
+
+### Later run on Revit 2024, 2026-12-27 (fourth batch)
+
+A scratch project, by hand through Heron, each row on the commit it names. No proof: nothing is signed or
+promoted. A row not named here did not run.
+
+| ID | Result | Left |
+|---|---|---|
+| UE18 | **Part** (commit not named), the first half: one wall selected, *attach these walls to that roof* went to `SHAPE_WALL_TOPS_TO_ROOF`, REFUSED *there is no roof above it*; nothing changed | the attach itself, on a release that has the tool |
+
+### Later run on Revit 2024, 2026-12-27 (seventh batch)
+
+Main `bdbb635e2`, with one line that divides by zero added to a throwaway copy of a tool. Nothing is
+signed or promoted. A row not named here did not run.
+
+| ID | Result | Left |
+|---|---|---|
+| UE11 | **PASS.** *threw while running: Attempted to divide by zero*, NOT ANSWERED, and the crash count of the gap report went up by one | - |
+
+### Later run on Revit 2024, 2026-12-28 (eighth batch)
+
+Main `f8e4d65a5`, a scratch model made from one of Autodesk's samples. Nothing is
+signed or promoted. A row not named here did not run.
+
+| ID | Result | Left |
+|---|---|---|
+| UE54 | **FAIL.** Energy and mechanical settings, the second value refused by Revit: the first is put back and the words are right, but the outcome reads **KEPT** and must read REFUSED. Another session repairs it and records it | the outcome word, on the repair |
+
+### Later run on Revit 2024, 2026-12-28 (ninth batch)
+
+Cards as on main `f8e4d65a5`, scratch models made for the test. Nothing is
+signed or promoted. A row not named here did not run.
+
+| ID | Result | Left |
+|---|---|---|
+| UE14 | **Part, PASS.** Two alike ducts, cable trays and conduits: one extra each, no *LOOK AT THESE EXTRAS FIRST*; both ducts insulated: it names *Duct Insulations* | pipes (not named in this run), flex, fabrication parts, a tag |
+| UE17 | **Part, PASS.** A room on Level 2 asked for an upper limit of Level 1 and 0: changed 0, in `topBelowFloor` | the room's limits read back |
+
+### Later run on Revit 2024, 2026-12-28 (tenth batch)
+
+Main `da5dcaaa2`, scratch models made for the tests. Nothing is signed or
+promoted. A row not named here did not run.
+
+| ID | Result | Left |
+|---|---|---|
+| UE16 | **FAIL** on `CREATE_OPENING` (version 7, a floor): a last corner 0.5 mm from the first, and a last corner equal to it, are both REFUSED as an edge with no length. The row asks for both to be taken ([row 5b-2546](../fragment-issues/row-5b-2546.md)). Nothing wrong was cut | `CREATE_OPENING` on the repair; detail lines; the profile that must be refused |
+
+### Later run on Revit 2024, 2026-12-27 and 28 (eleventh batch)
+
+Main `e45a55ae7`, scratch models and copies of Revit's own samples. Nothing is
+signed or promoted. A row not named here did not run.
+
+| ID | Result | Left |
+|---|---|---|
+| UE14 | **Part, PASS.** Pipes, flex pipes, conduits, cable trays and ducts: one extra each, no *LOOK AT THESE EXTRAS FIRST*; insulation and a tag on the extra are named, and a tag on one of two keeps that one | fabrication parts |
+| UE32 | **PASS**, complete: *By Category*, *Glass*, *By Category (linked to Eve Mat)*, and the void's line says nothing of a material. After the type's material changed, only the linked one changed | - |
+| UE50 | **Part, PASS.** On a copy of the HVAC sample with 96 families: 30.6 s, 80 read, 9 *NOT LOOKED AT* and named; `nameContains` then read one of them whole; no family left open | one of its families open before the run |

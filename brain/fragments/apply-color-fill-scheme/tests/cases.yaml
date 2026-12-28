@@ -103,6 +103,11 @@ positive:
       no legend
 
 negative:
+  # VERSION 3 (2026-12-28, row 5b-2459). FAILS on version 2, which said "it was
+  # moved to the point" whatever Revit did with the move. NOT RUN.
+  - given: a plan that already has the legend, legend given as a point, and Revit leaves the legend where it was
+    expect: the finding says it is NOT at the point asked, and how far from it the legend stands
+
   - given: >
       category Walls on the same floor plan - a category Revit never
       colour-fills
