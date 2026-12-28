@@ -102,6 +102,15 @@ negative:
       changed 1, the bottom segment taken out and the top one still there. Version 1
       refused it as every segment of the line. NOT RUN
 
+  # FAILS on version 2, which gave no id.
+  - given: >
+      VERSION 3 (row 5b-2723) - the type-made wall above, its pinned line at 3000,
+      then two pinned lines, lineAt "1500, 3000"
+    expect: >
+      refused "the vertical line at 3000 mm (id N) of ... is pinned ... unpin that
+      line first (SET_PIN_STATE, by that id)"; with two, both lines and both ids
+      in the one refusal. changed 0. NOT RUN
+
 second_route:
   - >
       By hand on the kept run: open an elevation of the wall, select the

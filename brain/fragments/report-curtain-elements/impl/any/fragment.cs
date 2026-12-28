@@ -92,6 +92,16 @@
 //   latest, and that a grid's GetPanelIds and GetMullionIds behave as a
 //   curtain wall's do. A system whose grids Revit will not give is said so in
 //   findings, never counted as empty.
+//
+// VERSION 4 (2026-12-28, row 5b-2723) - WHICH GRID LINES, AND WHICH ARE PINNED.
+// The count of lines stands as it was; under it come the vertical ones and the
+// horizontal ones, each with its id, whether it is pinned, and on a straight
+// curtain wall where it is - millimetres along the wall from its start, or above
+// its base - measured off the grid's own outline exactly as MOVE_CURTAIN_GRID_LINE
+// and EDIT_CURTAIN_GRID_SEGMENTS measure `lineAt`, so a number here can be typed
+// there. Those two refuse a pinned line, and nothing gave its id. Which way a line
+// runs is read off its own curve. On a curved wall or a curtain system's face
+// there is no such distance, and the lines are given by id alone.
 
 var findings = new List<string>();
 var curtainWallsFound = 0;
@@ -207,10 +217,101 @@ Func<List<Tuple<double, double, string>>, List<string>> groupSizes = measured =>
 var allSized = new List<Tuple<double, double, string>>();
 var allUnsized = 0;
 
+// VERSION 4 - every grid line of one grid, in up to four lines of the answer:
+// vertical, horizontal, at an angle, not measured. `path` is a curtain wall's
+// location line, null for a curtain system's face. The measuring is
+// MOVE_CURTAIN_GRID_LINE's own, so the numbers agree.
+Action<CurtainGrid, Curve> readLines = (grid, path) =>
+{
+    var steep = Math.Cos(doc.Application.AngleTolerance);
+    var level = Math.Sin(doc.Application.AngleTolerance);
+    var run = path as Line;
+    XYZ start = null, flat = null;
+    double alongMin = double.MaxValue, zMin = double.MaxValue;
+    if (run != null)
+    {
+        start = run.GetEndPoint(0);
+        flat = new XYZ(run.Direction.X, run.Direction.Y, 0);
+        flat = flat.GetLength() <= 1e-9 ? null : flat.Normalize();
+    }
+    if (flat != null)
+    {
+        try
+        {
+            foreach (var cell in grid.GetCurtainCells())
+            {
+                CurveArrArray loops = null;
+                try { loops = cell == null ? null : cell.CurveLoops; } catch (Exception) { loops = null; }
+                if (loops == null) continue;
+                foreach (CurveArray loop in loops)
+                    foreach (Curve edge in loop)
+                        for (var end = 0; end < 2; end++)
+                        {
+                            XYZ corner;
+                            try { corner = edge.GetEndPoint(end); } catch (Exception) { continue; }
+                            alongMin = Math.Min(alongMin, (corner - start).DotProduct(flat));
+                            zMin = Math.Min(zMin, corner.Z);
+                        }
+            }
+        }
+        catch (Exception) { alongMin = double.MaxValue; }
+    }
+    var placed = flat != null && alongMin < double.MaxValue && zMin < double.MaxValue;
+
+    var ids = new List<ElementId>();
+    try { ids.AddRange(grid.GetVGridLineIds()); ids.AddRange(grid.GetUGridLineIds()); }
+    catch (Exception ex)
+    {
+        findings.Add(string.Format("        the grid lines could not be read: {0}", ex.Message));
+        return;
+    }
+
+    // 0 vertical, 1 horizontal, 2 at an angle, 3 not measured.
+    var byWay = new[] { new List<Tuple<double, string>>(), new List<Tuple<double, string>>(),
+        new List<Tuple<double, string>>(), new List<Tuple<double, string>>() };
+    foreach (var id in ids)
+    {
+        var line = doc.GetElement(id) as CurtainGridLine;
+        var pin = "";
+        try { if (line != null && line.Pinned) pin = ", pinned"; }
+        catch (Exception) { pin = ", pinned or not could not be read"; }
+        var way = 3;
+        var at = 0.0;
+        try
+        {
+            var curve = line.FullCurve;
+            var stretch = curve.GetEndPoint(1) - curve.GetEndPoint(0);
+            var rise = Math.Abs(stretch.Z) / stretch.GetLength();
+            way = double.IsNaN(rise) ? 3 : rise >= steep ? 0 : rise <= level ? 1 : 2;
+            var middle = (curve.GetEndPoint(0) + curve.GetEndPoint(1)) / 2.0;
+            if (placed && way == 0) at = ((middle - start).DotProduct(flat) - alongMin) * MillimetresPerFoot;
+            if (placed && way == 1) at = (middle.Z - zMin) * MillimetresPerFoot;
+        }
+        catch (Exception) { way = 3; }
+        byWay[way].Add(Tuple.Create(at, placed && way < 2
+            ? string.Format("{0} (id {1}{2})", sayMm(at), id, pin)
+            : string.Format("id {0}{1}", id, pin.Length == 0 ? "" : " (" + pin.Substring(2) + ")")));
+    }
+    var heads = new[]
+    {
+        placed ? "vertical, mm from the wall's start: " : "vertical: ",
+        placed ? "horizontal, mm above the wall's base: " : "horizontal: ",
+        "at an angle: ",
+        "which way it runs not read: "
+    };
+    for (var way = 0; way < 4; way++)
+        if (byWay[way].Count > 0)
+            findings.Add("        " + heads[way] + string.Join(", ", byWay[way].OrderBy(l => l.Item1)
+                .Select(l => l.Item2)));
+    if (!placed && ids.Count > 0)
+        findings.Add("        no distance along the wall - that is measured on a straight curtain wall only");
+};
+
 // VERSION 3 - ONE CURTAIN GRID, read the way version 2 read a curtain wall's:
 // a curtain wall's one grid, or one face's grid of a curtain system. `heading`
-// is the block's first line; `owner` and `ownerId` name it in sizesNotRead.
-Action<string, string, ElementId, CurtainGrid> readGrid = (heading, owner, ownerId, grid) =>
+// is the block's first line; `owner` and `ownerId` name it in sizesNotRead;
+// `path` is the wall's location line, null for a face (version 4).
+Action<string, string, ElementId, CurtainGrid, Curve> readGrid = (heading, owner, ownerId, grid, path) =>
 {
     findings.Add(heading);
 
@@ -327,6 +428,7 @@ Action<string, string, ElementId, CurtainGrid> readGrid = (heading, owner, owner
             grid.GetVGridLineIds().Count, grid.GetUGridLineIds().Count));
     }
     catch (Exception) { }
+    readLines(grid, path);
 
     // VERSION 2 - this wall's panel sizes, the last line of its block.
     if (!toleranceUsable) return;
@@ -386,7 +488,7 @@ foreach (var element in elements)
             systemGrids++;
             readGrid(string.Format("'{0}' (id {1}), curtain system face {2} of {3}:",
                 system.Name, system.Id, face + 1, grids.Count),
-                system.Name, system.Id, grids[face]);
+                system.Name, system.Id, grids[face], null);
         }
         continue;
     }
@@ -411,7 +513,9 @@ foreach (var element in elements)
     }
 
     curtainWallsFound++;
-    readGrid(string.Format("'{0}' (id {1}):", wall.Name, wall.Id), wall.Name, wall.Id, grid);
+    Curve wallPath = null;
+    try { wallPath = ((LocationCurve)wall.Location).Curve; } catch (Exception) { wallPath = null; }
+    readGrid(string.Format("'{0}' (id {1}):", wall.Name, wall.Id), wall.Name, wall.Id, grid, wallPath);
 }
 
 // VERSION 3 - curtain systems are named only when one was handed in, so a run
