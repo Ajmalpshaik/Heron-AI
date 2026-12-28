@@ -166,8 +166,9 @@ else
 
         try
         {
-            if (!System.IO.Directory.Exists(folder)) findings.Add("The folder was not there, so it was made: '" + folder + "'");
+            var folderMade = !System.IO.Directory.Exists(folder);
             System.IO.Directory.CreateDirectory(folder);
+            if (folderMade) findings.Add("The folder was not there, so it was made: '" + folder + "'");
             foreach (var f in new System.IO.DirectoryInfo(folder).GetFiles(prefix + "*")) before[f.Name] = f.LastWriteTime;
 
             var options = new ImageExportOptions();
