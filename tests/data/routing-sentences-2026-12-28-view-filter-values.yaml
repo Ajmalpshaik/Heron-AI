@@ -1,0 +1,50 @@
+# ROUTING SENTENCES FROZEN 2026-12-28, BEFORE ANY ROUTING WORD WAS CHANGED - session
+# FIX27: view filters on a size, a number, a level or a yes/no (row 5b-2920), and the
+# neighbours they must not take a sentence from.
+#
+# One wanted tool was named wrongly (SET_MEP_CURVE_SIZE, which does not exist) and was put
+# right after the first scoring; no sentence moved.
+#
+# Read by tools/score-routing.py --sentences. Never reworded to buy back a rank.
+groups:
+  - group: a filter on what a parameter holds
+    expect: want CREATE_VIEW_FILTER
+    sentences:
+      - make a filter for ducts wider than 600
+      - colour pipes DN100 and bigger
+      - one filter per duct width
+      - ducts wider than 600 in red
+      - make a view filter for pipes larger than 100 mm
+      - create a filter for ducts on level 2
+      - make a filter for walls that are not room bounding
+      - set up a filter for ducts less than 200 high
+      - one filter for each level
+      - make a filter for every pipe size
+      - filter the view to show pipes over 150 in blue
+      - create a view filter where the length is greater than 3 m
+  - group: a filter that is there
+    sentences:
+      - {say: change the filter rule to width greater than 600, expect: want SET_VIEW_FILTER_CATEGORIES}
+      - {say: make this view filter catch ducts over 800 instead, expect: want SET_VIEW_FILTER_CATEGORIES}
+      - {say: change the filter rule to does not contain ABC_MEC, expect: want SET_VIEW_FILTER_CATEGORIES}
+      - {say: what filters already exist, expect: want REPORT_VIEW_FILTERS}
+      - {say: why does this filter catch nothing, expect: not-a-write}
+      - {say: does this duct match the filter, expect: not-a-write}
+      - {say: put that filter on this view, expect: want APPLY_VIEW_FILTER}
+      - {say: take that filter off the view, expect: want REMOVE_VIEW_FILTER}
+  - group: neighbours that keep their sentence
+    sentences:
+      - {say: colour by system, expect: want CREATE_VIEW_FILTER}
+      - {say: make a view filter for supply air, expect: want CREATE_VIEW_FILTER}
+      - {say: make a filter for every different system type, expect: want CREATE_VIEW_FILTER}
+      - {say: colour these elements in this view, expect: want OVERRIDE_GRAPHICS_IN_VIEW}
+      - {say: make these red, expect: want OVERRIDE_GRAPHICS_IN_VIEW}
+      - {say: colour code by system, expect: want COLOR_BY_PARAMETER}
+      - {say: filter the schedule to doors wider than 900, expect: want SET_SCHEDULE_FILTERS}
+      - {say: show only the rows longer than 3 m in this schedule, expect: want SET_SCHEDULE_FILTERS}
+      - {say: select the ducts wider than 600, expect: not-a-write}
+      - {say: select all pipes bigger than DN100, expect: not-a-write}
+      - {say: how many ducts are wider than 600, expect: not-a-write}
+      - {say: which ducts are on level 2, expect: not-a-write}
+      - {say: make these ducts 600 wide, expect: want SET_MEP_SIZE}
+      - {say: number these doors, expect: want RENUMBER_SEQUENTIAL}

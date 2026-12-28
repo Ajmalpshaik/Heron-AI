@@ -92,7 +92,7 @@ def entry(slug, side, name):
 # only on a proof that fits the code; until then DRAFT, with the reason held.
 MOVED = {
     "duplicate-views": 5, "report-category-overrides": 10,
-    "report-view-filters": 11, "highlight-vs-rest": 2,
+    "report-view-filters": 12, "highlight-vs-rest": 2,
     "reset-view-graphics": 2, "set-category-visibility": 2,
     "set-view-workset-visibility": 3, "set-crop-box-settings": 2,
     "list-revision-clouds": 2, "find-overlapping-lines": 2,

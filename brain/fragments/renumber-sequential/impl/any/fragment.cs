@@ -1,7 +1,13 @@
 // NOT STANDALONE. Assumes `doc` (version 4), `elements`, `parameterName`,
 // `prefix`, `startAt`, `existingValues` and `width` (version 3) are in scope;
 // leaves `renumbered`, `refused`, `ambiguous`, `collisions`, `widthRefused`
-// (version 3), `heldElsewhere` (version 4) and `findings` (version 5) behind.
+// (version 3), `heldElsewhere` (version 4), `findings` (version 5) and
+// `alreadySo` (version 6) behind.
+//
+// VERSION 6 (2026-12-28, row 5b-2923) - A NUMBER AN ELEMENT HAS ALREADY IS NOT
+// WRITTEN AGAIN. Run twice with one prefix and start, version 5 wrote every
+// number a second time and counted them all, so the answer read as a change where
+// nothing had. They are counted in `alreadySo` now.
 //
 // VERSION 5 (2026-12-28, row 5b-2509, issue #2424) - EACH ONE NOT NUMBERED SAYS
 // WHY, in `findings`: no parameter by that name, read-only, not a text one, two
@@ -58,6 +64,7 @@
 // of all: re-running a numbering that is already correct.
 
 var renumbered = 0;
+var alreadySo = 0;
 var refused = new List<ElementId>();
 var ambiguous = new List<ElementId>();
 var collisions = new List<string>();
@@ -165,6 +172,10 @@ if (collisions.Count == 0)
             continue;
         }
 
+        // VERSION 6: it reads that number already, so nothing is written and it is
+        // not counted as numbered. It still holds it, for the look below.
+        if (current[entry.Key.Id] == entry.Value) { alreadySo++; written[entry.Value] = entry.Key.Id; continue; }
+
         parameter.Set(entry.Value);
 
         // READ BACK, because Set returning true is not evidence that the value
@@ -219,6 +230,9 @@ if (collisions.Count == 0)
             ids.Count > named ? " and " + (ids.Count - named) + " more" : ""));
     }
 }
+if (alreadySo > 0)
+    findings.Add(alreadySo + " had the number asked for already, so nothing was written on "
+        + (alreadySo == 1 ? "it" : "them"));
 if (why.Count > 0)
     findings.Add((refused.Count + ambiguous.Count) + " NOT numbered: " + string.Join("; ", why.Take(10))
         + (why.Count > 10 ? "; and " + (why.Count - 10) + " more" : ""));

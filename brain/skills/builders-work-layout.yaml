@@ -134,7 +134,7 @@ purpose: |
 
   STAGE 2 - THE FILTERS
   2. THE FILTERS, on the same plan.
-     -> CREATE_VIEW_FILTER (PROVEN) makes them on no view - view and colour
+     -> CREATE_VIEW_FILTER (DRAFT) makes them on no view - view and colour
         both left out - with the names in filterName and one value each in
         matchValue, the categories in categoryIds, by a shared parameter the
         modeller names (parameterName "Filter By"), the operator in front of
