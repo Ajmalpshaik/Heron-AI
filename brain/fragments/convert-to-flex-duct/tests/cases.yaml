@@ -43,6 +43,12 @@ positive:
       the maximum length of 600 mm. Left as it is"; removed empty
 
 negative:
+  - given: >
+      VERSION 3 (row 5b-3161), NOT RUN IN REVIT. D2 alone, 800 mm long; maxLengthMm 600
+    expect: >
+      REFUSED, `refused` holding "None of the 1 handed in was converted" and D2's own
+      reason; D2 still a rigid duct with its id. Version 2 read NOTHING CHANGED
+
   - given: D3 and D4 selected; flexDuctType the round flex type
     expect: >
       0 of 2 converted; removed and flexDucts empty; notConverted names D3 "a

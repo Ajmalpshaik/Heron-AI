@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-SYS-030
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -43,7 +43,11 @@ capability: CONVERT_TO_FLEX_DUCT
 # system is now judged by the two connectors the flex joined when the flex's
 # own reads none. Unproved: Group OI, OI31. SIGNED 2026-11-21: OI31 PASSED
 # on Revit 2024 and Ajmal PS signed version 2 PROVEN - the proof below.
-version: 2
+#
+# VERSION 3 (2026-12-28, row 5b-3161): with every duct left out, or nothing handed in,
+# `refused` holds the reasons and the answer reads REFUSED; it read NOTHING CHANGED.
+# What is converted did not move. NOT RUN IN REVIT.
+version: 3
 source: OFFICIAL
 risk: MODIFY
 
@@ -109,6 +113,11 @@ contract:
       type: string
     - name: findings
       type: IList<string>
+
+proof-held: >
+  the proof below is version 2's and is kept as the record. Version 3 says every
+  duct left out as a refusal, so its C# moved. It is DRAFT until one duct is
+  converted and one over the length limit is refused in Revit - row 5b-3161 (D-30).
 
 proof:
   date: '2026-11-21'

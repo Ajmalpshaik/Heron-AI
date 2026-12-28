@@ -358,13 +358,18 @@ if (refused.Length == 0)
 }
 
 // ---- the answer ---------------------------------------------------------------------------
+// VERSION 3 (2026-12-28, row 5b-3161): not one converted is a no, with each one's reason.
+if (refused.Length == 0 && flexDucts.Count == 0)
+    refused = given.Count == 0
+        ? "Nothing was handed in - select the straight ducts to turn into flex. Nothing was changed"
+        : "None of the " + given.Count + " handed in was converted, and nothing was changed - "
+            + string.Join("; ", notConverted.Take(10).ToArray())
+            + (notConverted.Count > 10 ? "; and " + (notConverted.Count - 10) + " more, in notConverted" : "");
 if (refused.Length > 0)
 {
     report = refused;
     findings.Add(refused);
 }
-else if (given.Count == 0)
-    report = "Nothing was handed in - select the straight ducts to turn into flex. Nothing was changed";
 else
     report = "Convert to flex duct with " + quoted(chosen.FamilyName + ": " + chosen.Name) + ": " + flexDucts.Count + " of "
            + given.Count + " converted"

@@ -1,5 +1,5 @@
 // NOT STANDALONE. Assumes `doc`, `filterName` and `view` are in scope; leaves
-// `elements`, `missing` and `findings` behind.
+// `elements`, `missing`, `refused` and `findings` behind.
 //
 // ONE WORD, TWO THINGS. A SelectionFilterElement holds an explicit LIST of ids -
 // reading it hands back what was saved, and the answer is the same everywhere.
@@ -15,15 +15,21 @@
 // between "the set has shrunk since you saved it" and "the set was always
 // this size".
 
+// VERSION 2 (2026-12-28, row 5b-3161) - A NO READS AS A NO. A name no saved set has
+// was said in `findings` alone and the answer read ANSWERED, with no elements. The
+// four cases with nothing to read are in `refused` as well. An empty saved set and a
+// rule that matches nothing are answers, and stay so.
+
 var elements = new List<Element>();
 var missing = 0;
 var findings = new List<string>();
+string refused = null;
 
 var wanted = string.IsNullOrEmpty(filterName) ? "" : filterName.Trim();
 
 if (wanted.Length == 0)
 {
-    findings.Add("No filter name was given - name the saved filter to read");
+    refused = "No filter name was given - name the saved filter to read";
 }
 else
 {
@@ -42,9 +48,9 @@ else
 
     if (target == null)
     {
-        findings.Add(string.Format("No filter is called '{0}'. This model has: {1}",
+        refused = string.Format("No filter is called '{0}'. This model has: {1}",
             wanted,
-            available.Count == 0 ? "none" : string.Join(", ", available.ToArray())));
+            available.Count == 0 ? "none" : string.Join(", ", available.ToArray()));
     }
     else
     {
@@ -78,10 +84,10 @@ else
         {
             if (view == null)
             {
-                findings.Add(string.Format("'{0}' is a RULE, not a saved list, so it has no elements "
+                refused = string.Format("'{0}' is a RULE, not a saved list, so it has no elements "
                     + "of its own - only the ones it matches in a given view. Name the view. Falling "
                     + "back to whatever is on screen would answer a different question and look "
-                    + "identical", target.Name));
+                    + "identical", target.Name);
             }
             else
             {
@@ -104,9 +110,10 @@ else
         }
         else
         {
-            findings.Add(string.Format("'{0}' is a filter of a kind this fragment does not read ({1}). "
+            refused = string.Format("'{0}' is a filter of a kind this fragment does not read ({1}). "
                 + "Nothing was returned rather than something guessed",
-                target.Name, target.GetType().Name));
+                target.Name, target.GetType().Name);
         }
     }
 }
+if (refused != null) findings.Add(refused);

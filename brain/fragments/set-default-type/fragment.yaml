@@ -9,9 +9,13 @@ semantic-identity: "make this type the default one, that Revit starts with the n
 kind: action
 domain: revit.elements
 capability: SET_DEFAULT_TYPE
-version: 1
+version: 2
 source: OFFICIAL
 risk: MODIFY
+
+# VERSION 2 (2026-12-28, row 5b-3161): on a type that is the default already, and on
+# one Revit did not take, `newDefault` stays empty: nothing was made. Filled, it made
+# "Nothing was changed" read KEPT. NOT RUN IN REVIT.
 
 # WHY IT EXISTS - a comment, not `purpose`, because `purpose` is searched.
 # Issue #2223: "set the default duct type" reached DRAW_MEP_FROM_CAD, a write for
@@ -71,7 +75,7 @@ contract:
       type: bool
     - name: newDefault
       # Family: Type and id - what the default would become, read from Revit
-      # while this ran.
+      # while this ran. Empty when nothing changed (version 2).
       role: result
       type: string
     - name: oldDefault

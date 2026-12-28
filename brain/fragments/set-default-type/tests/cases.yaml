@@ -60,6 +60,11 @@ negative:
       refused, naming both types, the default wall type as it was
 
   - given: >
+      VERSION 2 (row 5b-3161), NOT RUN. the type that is the default already
+    expect: >
+      NOTHING CHANGED, "is already the default for" it, `newDefault` empty
+
+  - given: >
       NOT RUN. a railing type
     expect: >
       whatever Revit really does, recorded: set in the one place it fits, or

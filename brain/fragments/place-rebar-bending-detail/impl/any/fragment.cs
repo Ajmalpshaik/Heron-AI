@@ -288,4 +288,8 @@ else
     findings.Add(placed.Count + " bending detail(s) of type '" + type.Name + "' placed in \"" + view.Name + "\" for " + given.Count
         + " element(s), each read back.");
     if (left.Count > 0) findings.Add(left.Count + " LEFT OUT, each with its reason in leftOut.");
+    // VERSION 2 (2026-12-28, row 5b-3161): every bar left out is a no, and says why.
+    if (placed.Count == 0)
+        refused = "No bending detail was placed: " + string.Join("; ", left.Take(10))
+            + (left.Count > 10 ? "; and " + (left.Count - 10) + " more, in leftOut" : "") + ". Nothing was changed.";
 }

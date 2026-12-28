@@ -9,9 +9,13 @@ semantic-identity: "place the rebar bending detail of these bars in a view - the
 kind: action
 domain: revit.annotation
 capability: PLACE_REBAR_BENDING_DETAIL
-version: 1
+version: 2
 source: OFFICIAL
 risk: MODIFY
+
+# VERSION 2 (2026-12-28, row 5b-3161): with every bar left out `refused` holds the
+# reasons, so the answer reads REFUSED. It read NOTHING CHANGED, the reason in
+# `leftOut` alone. NOT RUN IN REVIT.
 
 # WHY IT EXISTS - issue #2227, 2026-12-27. Revit 2024 brought Structure >
 # Reinforcement > Bending Detail, and no card made one: "show the rebar bending

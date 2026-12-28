@@ -177,8 +177,9 @@ if (refused == null)
     oldDefault = named(before);
     if (before != null && before.Equals(wanted.Id))
     {
-        newDefault = oldDefault;
-        findings.Add(newDefault + " is already the default for " + defaultKind + ". Nothing was changed.");
+        // VERSION 2 (2026-12-28, row 5b-3161): `newDefault` is a result, and a result
+        // that is filled reads as something made. There is no new default here.
+        findings.Add(oldDefault + " is already the default for " + defaultKind + ". Nothing was changed.");
     }
     else
     {
@@ -204,7 +205,7 @@ if (refused == null)
                 refused = "Revit did not take '" + full(wanted) + "' as the default for " + defaultKind + ": " + whyNot;
             }
         }
-        newDefault = named(place.Item2());
+        if (changed) newDefault = named(place.Item2());
         if (changed)
         {
             // NEVER "IS NOW". This is written before the job is kept, and it is

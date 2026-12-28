@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-SEL-008
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,7 +9,10 @@ semantic-identity: "what is actually in that filter i saved earlier"
 kind: filter
 domain: revit.selection
 capability: SELECT_FROM_SAVED_SET
-version: 1
+# VERSION 2 (2026-12-28, row 5b-3161): a name no saved set has, no name, a rule with
+# no view and a filter of another kind are REFUSED; they read ANSWERED. What is
+# read did not move. NOT RUN IN REVIT.
+version: 2
 source: OFFICIAL
 risk: READ
 
@@ -60,8 +63,18 @@ contract:
       # found (D-52).
       role: accounting
       type: int
+    - name: refused
+      # Version 2: why there was nothing to read, in the modeller's words. Null
+      # when the set or the rule was read, however few it holds (D-52).
+      role: refusal
+      type: string
     - name: findings
       type: IList<string>
+
+proof-held: >
+  the proof below is version 1's and is kept as the record. Version 2 says a name
+  no saved set has in `refused`, so its C# moved. It is DRAFT until a set is read and a
+  name that is not there is refused in Revit - row 5b-3161 (D-30).
 
 proof:
   date: '2026-09-13'

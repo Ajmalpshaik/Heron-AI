@@ -57,6 +57,13 @@ negative:
       fragment that annotated whatever it was handed shows here. THE FIRST
       CASE TO RUN
 
+  - given: >
+      VERSION 2 (row 5b-3161), NOT RUN IN REVIT. bars in a model with no multi-rebar
+      annotation type, any annotationType
+    expect: >
+      placed 0; refused "This model has no multi-rebar annotation type, so there is
+      none to place ... Make one in Revit first ..." - never "the loaded ones"
+
   - given: the positive's bars with annotationType left out
     expect: >
       placed 0; refused "No multi-rebar annotation type was named, and one is
