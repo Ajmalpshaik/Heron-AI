@@ -21,6 +21,18 @@ positive:
     expect: >
       "3.12 Meeting Room, Level 2" in `identities`
 
+  # VERSION 3 (2026-12-28, row 5b-2330). NOT RUN in Revit - Group VA.
+  - given: >
+      (version 3) a room 8000 x 4000 mm inside its walls whose east end is a half
+      circle of 2000 mm radius beyond the 8000
+    expect: >
+      lengths 10000 and widths 4000, rotation 0, irregular about 4.3. Version 2
+      gave 8000 x 4000 and an irregular below zero
+  - given: (version 3) a round room of 3000 mm radius
+    expect: >
+      lengths and widths 6000, rotation 0, irregular about 21.5, and not in
+      `unmeasurable`
+
 negative:
   - given: a project with Area and Volume Computations set to areas only
     expect: >

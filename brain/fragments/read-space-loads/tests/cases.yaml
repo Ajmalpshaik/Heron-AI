@@ -43,6 +43,13 @@ positive:
       coolingW holds it, "entered"; heating and supply read NOT COMPUTED with
       no entry in heatingW or airflowLs - a refused figure is never a zero
 
+  # VERSION 6 (row 5b-2330), added 2026-12-28. NOT RUN - NEEDS-CHECKING Group
+  # VA, VA17. Version 5 said "1 Office 1".
+  - given: a placed Space numbered 1 and named Office
+    expect: >
+      every line about it begins "1 Office", its number once, and each figure is
+      the one version 5 read
+
 negative:
   # VERSION 5 (row 5b-2503). The first case RAN on Revit 2024, 2026-12-27, with 76
   # spaces; the other two NOT RUN - NEEDS-CHECKING Group UR.

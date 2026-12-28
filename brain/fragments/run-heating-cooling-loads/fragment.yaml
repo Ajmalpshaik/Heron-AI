@@ -36,10 +36,15 @@ semantic-identity: "run Revit's heating and cooling loads analysis on this model
 # that card is not edited. REPORT_SPACE_AIRFLOW is DEPRECATED into it.
 #
 # ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
+#
+# VERSION 2 (2026-12-28) - THE NUMBER ONCE. FRAGMENT-ISSUES row 5b-2330, issue
+# #2118: Revit's name for a space has its number in it, so the report said
+# "1 Office 1". It says "1 Office". What is run is the same. Still DRAFT, not run
+# in Revit.
 kind: action
 domain: revit.mep
 capability: RUN_HEATING_COOLING_LOADS
-version: 1
+version: 2
 source: OFFICIAL
 risk: MODIFY
 

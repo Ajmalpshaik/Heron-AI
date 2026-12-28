@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-RM-028
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,9 +9,20 @@ semantic-identity: "how big each room and space is - the room and space schedule
 kind: action
 domain: revit.rooms
 capability: REPORT_ROOM_SPACE_DATA
-version: 2
+version: 3
 source: OFFICIAL
 risk: READ
+
+# VERSION 3 (2026-12-28) - A CURVED WALL COUNTS IN A ROOM'S SIZE, and back to
+# DRAFT. FRAGMENT-ISSUES row 5b-2330, issue #2118. Version 2 measured from the
+# first end of each wall, so the bow of a curved one was left out: an 8000 x 4000
+# room with a half-round end 2000 mm deep read 8000 x 4000 and `irregular` below
+# zero. It reads 10000 x 4000 now. The room's axis is its longest STRAIGHT wall;
+# a room with no straight wall is measured square to the project and its rotation
+# is 0. A wall Revit will not give puts the room in `unmeasurable`, where version
+# 2 left the wall out. A room with straight walls only reads as before. AND THE
+# NUMBER IS PRINTED ONCE: Revit's name for a room has its number in it, so
+# `identities` said "201 Office 201"; it says "201 Office".
 
 # VERSION 2 (2026-11-01) - MEASURE_ROOM_DIMENSIONS WAS MERGED INTO THIS CARD on
 # the owner's instruction ("make sure there is no duplicate tools"), and is
@@ -163,6 +174,12 @@ contract:
       # room volumes at once; one room doing it does not set it.
       role: result
       type: bool
+
+proof-held: >
+  the proof below is version 2's and is kept as the record. Version 3 measures the
+  curved walls of a room and prints its number once, so its C# moved. It is DRAFT
+  until version 2's cases and a room with a curved wall are run in Revit on
+  version 3 - FRAGMENT-ISSUES row 5b-2330, NEEDS-CHECKING Group VA (D-30).
 
 proof:
   date: '2026-11-02'
