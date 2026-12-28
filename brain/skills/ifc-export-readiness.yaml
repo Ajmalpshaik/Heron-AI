@@ -74,6 +74,13 @@ purpose: |
      storey, and most viewers do not show them.
      -> FILTER_ELEMENTS_BY_CATEGORY (DRAFT), with `withoutLevel` and the
         model categories (given alone, it reads every model category).
+     * SAY THE COUNT BY CATEGORY BESIDE THE TOTAL. In one model most of
+       some three thousand were curtain grid cells, the sun path and
+       contour lines, which nobody exports: the total alone reads as an
+       alarm.
+     -> The same find again, then READ_ELEMENT_PARAMETERS (DRAFT) with
+        `parameterName` Category, then GROUP_AND_COUNT (DRAFT), each
+        expect_from naming the call straight before it.
 
   STAGE 2 - IDENTITY AND CLASS
   3. Two elements in one place are two objects in the file, and both are
@@ -113,9 +120,14 @@ purpose: |
      their system grouping in the file.
      -> FILTER_ELEMENTS_BY_CATEGORY (DRAFT) for the MEP categories, then
         READ_MEP_SYSTEM (DRAFT): `noSystem`; then the same find again and
-        TRACE_CONNECTIVITY (PROVEN) with no start element - the whole set
-        split into its networks - `islandCount` and `sourceless`. Each
-        expect_from names the find straight before it.
+        TRACE_CONNECTIVITY (DRAFT) with no start element - the whole set
+        split into its networks - `islandCount` and `sourceless`. It asks
+        for `tolerance`, how near two ends count as touching: 1, in
+        millimetres, unless the modeller says another. Each expect_from
+        names the find straight before it.
+     * Read out its `findings`, and every line of `touching`: two ends that
+       meet at that point and are not joined in Revit, which is most often
+       why a run is cut off. CONNECT_OPEN_ENDS joins them, when asked.
   8. The export questions that are not IFC's alone: unloaded links,
      placeholder sheets.
      -> revit_export_check, a Heron tool and not a capability, which reads

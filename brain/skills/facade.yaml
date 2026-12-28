@@ -141,7 +141,7 @@ purpose: |
   1. The curtain system on the mass's faces - its side faces by default, all
      of them or its top only when the modeller says so. The grid and
      mullions come from the CURTAIN SYSTEM TYPE.
-     -> CREATE_CURTAIN_SYSTEM (PROVEN), through revit_change; or the modeller
+     -> CREATE_CURTAIN_SYSTEM (DRAFT), through revit_change; or the modeller
         uses Revit's own Curtain System by Face on those faces.
   2. Grid and mullions on the curtain system type, named as Revit writes it:
      its Grid 1 and Grid 2 - a layout and a spacing in millimetres - and its
@@ -160,14 +160,14 @@ purpose: |
      -> SELECT_IN_REGION (DRAFT) on that panel, then CHANGE_ELEMENT_TYPE
         (DRAFT) to a curtain panel type.
      * SET_CURTAIN_PANEL_TYPE works on curtain WALLS only and refuses a
-       curtain system; a panel on a curtain system changed this way has not
-       been run in Revit yet.
+       curtain system. CHANGE_ELEMENT_TYPE on a curtain system's own panel
+       ran right on Revit 2024 on 2026-12-28.
   4. When the same mass also gives the floors.
      -> CREATE_MASS_FLOORS (DRAFT).
   5. Verify - each face's grid lines, panels and mullions.
-     -> CREATE_CURTAIN_SYSTEM's own answer, or, for one made by hand, a
-        picture with revit_view_image. REPORT_CURTAIN_ELEMENTS reads curtain
-        walls only and answers "not a wall" for a curtain system.
+     -> CREATE_CURTAIN_SYSTEM's own answer, then REPORT_CURTAIN_ELEMENTS
+        (DRAFT) on the curtain system, made by Heron or by hand: it reads
+        a system face by face. Then a picture with revit_view_image.
   Report: the faces glazed, by Heron or by hand, the grid, the panels.
 
   STAGE C - PATTERNED SURFACE

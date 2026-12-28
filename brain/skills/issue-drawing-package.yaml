@@ -179,8 +179,9 @@ purpose: |
         office's layers, and its absence is a refusal, never Revit's
         defaults. Then
      -> EXPORT_VIEWS_TO_DWG (DRAFT) with views the sheets, each by its
-        NAME - "DrawingSheet: <name>" when a plan shares it, never its
-        number - the folder and that setupName.
+        NUMBER - A101, A102 - the folder and that setupName. Never by name:
+        two sheets can share one, and a comma in a name cuts it in two.
+        Each file is "number - name", as the PDFs are.
      * The card names a file it replaced in `wouldOverwrite` and exports all
        the same - which is why the folder is settled before the call.
 
