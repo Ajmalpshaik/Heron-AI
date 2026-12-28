@@ -21,14 +21,14 @@ DRAFT again until it is proved again; it still runs in a chat, saying DRAFT
 ([D-249](docs/decisions/D-249.md)). What was found and not repaired is in rows 5b-2328 to 5b-2352, each with
 its issue.
 
-### Everyday tools say what they really did, 28 December 2026 (not run in Revit)
+### Everyday tools say what they really did, 28 December 2026 (partly run on Revit 2024)
 
 The checks owed are [Group UY](docs/needs-checking/group-uy.md).
 
 - **Distribute Along Run** places the last piece when the spacing fits exactly, stands each piece at the run's height, and refuses
   several on one spot (rows 5b-2640, 5b-2641).
-- **Create Shaft Opening** no longer says that a shaft took nothing out of a slab it cut. A shaft of a few millimetres is refused as
-  metres, and crossed corners are told as crossed (row 5b-2642).
+- **Create Shaft Opening** says which slabs the shaft cut and how much came out of each, and which only lie under or over it. A shaft
+  of a few millimetres is refused as metres, and crossed corners are told as crossed (row 5b-2642).
 - **Trim Extend Elements** refuses two ducts, pipes, trays or conduits that cross in plan at two heights. For walls and lines it says
   that they do not touch, and by how much (row 5b-2643).
 - **Create Callout** and **Create Plan View** refuse a name already used before a view is made, and name the view that has it. A

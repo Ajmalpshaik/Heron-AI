@@ -19,7 +19,7 @@ capability: CREATE_LEVELS
 # nothing said so; a level skipped for its height was told as skipped for its name;
 # and the heights already there were printed in feet. `skipped` holds both reasons,
 # `findings` names every level made with its height in millimetres, and
-# `alreadyThere` is in millimetres. NOT RUN in Revit.
+# `alreadyThere` is in millimetres. Run on Revit 2024 that day (Group UY).
 version: 4
 source: OFFICIAL
 risk: MODIFY

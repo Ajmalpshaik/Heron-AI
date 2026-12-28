@@ -22,7 +22,7 @@ risk: MODIFY
 # in plan, and a gap in height is said. The height is each one's own at the corner,
 # so sloped runs that truly meet are not refused and keep their slope. The corner is
 # said in millimetres; if one of the two does not take, neither is kept; `refused` is
-# new. NOT RUN in Revit.
+# new. Run on ducts on Revit 2024 that day (Group UY); two walls NOT RUN.
 
 purpose: >
   Takes exactly TWO straight elements and moves each one's nearer end to the

@@ -17,7 +17,8 @@ capability: CREATE_PLAN_VIEW
 # VERSION 4 (2026-12-28, FRAGMENT-ISSUES row 5b-2644): a name another plan of the
 # same kind has is refused naming that plan, before one is made, and whatever else
 # Revit will not take puts the plan back. Read off the code, after CREATE_CALLOUT
-# was seen throwing "Name must be unique." on Revit 2024. NOT RUN in Revit.
+# was seen throwing "Name must be unique." on Revit 2024. Run there
+# the same day (Group UY).
 version: 4
 source: OFFICIAL
 risk: MODIFY

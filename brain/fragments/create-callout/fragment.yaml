@@ -18,8 +18,8 @@ risk: MODIFY
 # must be unique." It is refused before anything is made, naming the view that has
 # it. Anything else Revit will not take puts the callout back. Corners typed in
 # metres are refused at SET_VIEW_CROP's limit, and the rectangle is measured in the
-# view's own directions: on a section, X or Y alone refused a good one. NOT RUN in
-# Revit.
+# view's own directions: on a section, X or Y alone refused a good one. Run on Revit
+# 2024 that day (Group UY).
 
 purpose: >
   Draws a callout over a rectangle of a parent view and makes the enlarged view

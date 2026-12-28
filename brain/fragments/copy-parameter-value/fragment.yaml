@@ -19,7 +19,8 @@ risk: MODIFY
 # gave an id alone; and a call that copied nothing did not say so. `refused` is a
 # sentence now, the ids it held are in `notCopied`, a value on the type is read
 # there and said to be the type's, and `findings` says what was left out and why. A
-# value Revit changes on the way in is put back. NOT RUN in Revit.
+# value Revit changes on the way in is put back. Run on Revit 2024 that day
+# (Group UY).
 
 purpose: >
   Copies the value of one parameter into another, on each element. Getting a

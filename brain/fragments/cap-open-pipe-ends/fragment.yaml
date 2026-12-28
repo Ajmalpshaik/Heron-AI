@@ -19,7 +19,8 @@ risk: MODIFY
 # reference, so a cap type given to it was never used. A type that is not a pipe cap
 # is refused before anything; Revit's cap is changed to the one asked for and read
 # back; the answer says which type stands at the ends; and `capTypeId` can be left
-# out, which the card said and the add-in refused. NOT RUN in Revit.
+# out, which the card said and the add-in refused. Run on Revit 2024
+# that day (Group UY).
 
 purpose: >
   Puts a cap fitting on every open end of the pipes given, sized to the pipe and

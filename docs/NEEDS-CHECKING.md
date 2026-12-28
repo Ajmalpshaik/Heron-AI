@@ -2147,6 +2147,6 @@ Step 6 is finished, and not before. At that point:
 
 **Its own file:** [`needs-checking/group-uu.md`](needs-checking/group-uu.md)
 
-## Group UY - everyday tools say what they really did, repaired on 2026-12-28
+## Group UY - everyday tools say what they really did, repaired on 2026-12-28 - PARTLY RUN ON REVIT 2024 (2026-12-28)
 
 **Its own file:** [`needs-checking/group-uy.md`](needs-checking/group-uy.md)
