@@ -332,6 +332,7 @@ namespace Heron.BindingNote.TestHost
             PickedInsideALink();
             TheInputIsNamed();
             RevisionsAndNearNames();
+            RoomsByAnyName();
             LinkedRead();
 
             Console.WriteLine();
@@ -1374,6 +1375,64 @@ namespace Heron.BindingNote.TestHost
         }
 
         /// <summary>
+        /// ROW 5b-3071, 2026-12-28: a room was found by its name and number
+        /// together and by neither alone.
+        /// </summary>
+        private static void RoomsByAnyName()
+        {
+            Console.WriteLine();
+            Console.WriteLine("A room by its id, its name and number, its number or its name (5b-3071)");
+
+            Func<string, string, string, string, string, HeronNearNames.RoomRow> row = (id, kind, name, number, level) =>
+                new HeronNearNames.RoomRow { Id = id, Kind = kind, Name = name, Number = number, Level = level,
+                                             Full = name + " " + number };
+            var rows = new List<HeronNearNames.RoomRow>
+            {
+                row("5001", "Room", "Hall", "SP-1", "Level 1"), row("5002", "Room", "Store", "102", "Level 1"),
+                row("5003", "Room", "Store", "202", "Level 2"), row("5004", "Room", "102", "9", "Level 1"),
+                row("5005", "Room", "Lobby", "7", "Level 1"), row("5006", "Space", "Lobby", "7", "Level 1"),
+                row("5007", "Room", "Spare", "300", null), new HeronNearNames.RoomRow { Id = "5008" }
+            };
+            Func<string, string> said = text =>
+            {
+                string by;
+                var hits = HeronNearNames.RoomsSaid(text, rows, out by);
+                return string.Join(",", hits.ConvertAll(i => rows[i].Id).ToArray()) + (by == null ? "" : " by " + by);
+            };
+
+            Check(said("Hall SP-1") == "5001 by name and number", "the two together, as before");
+            Check(said("SP-1") == "5001 by number" && said("Hall") == "5001 by name", "either alone, when one room has it");
+            Check(said("5002") == "5002 by id" && said(" Hall ") == "5001 by name", "its id, and a space at the end does no harm");
+            Check(said("102") == "5002 by number", "a room NAMED 102 does not hide the one NUMBERED 102");
+            Check(said("Store") == "5002,5003 by name" && said("Lobby 7") == "5005,5006 by name and number",
+                  "a name two rooms have, and a room and a space of one name and number, are more than one");
+            Check(said("hall") == "" && said("Hal") == "" && said("") == "" && said(null) == "",
+                  "capitals count, and half a name is no name");
+
+            string how;
+            Func<string, string> words = text =>
+            {
+                var hits = HeronNearNames.RoomsSaid(text, rows, out how);
+                return HeronNearNames.WhichRoom(text, rows, hits, how, "Project1");
+            };
+            var stores = words("Store");
+            Check(stores.Contains("2 rooms, spaces or areas") && stores.Contains("number 102, on Level 1, id 5002")
+                  && stores.Contains("number 202, on Level 2, id 5003") && stores.EndsWith("Type the number, or the id."),
+                  "more than one: each with its number, its level and its id - got \"" + stores + "\"");
+            var lobby = words("Lobby 7");
+            Check(lobby.Contains("room \"Lobby\"") && lobby.Contains("space \"Lobby\"") && lobby.EndsWith("Type the id."),
+                  "a room and a space are told apart, and only the id does it - got \"" + lobby + "\"");
+            var none = words("Hal");
+            Check(none.Contains("No room, space or area in Project1") && none.Contains("\"Hall SP-1\""),
+                  "none: what can be typed, and the nearest there are - got \"" + none + "\"");
+            var same = new List<HeronNearNames.RoomRow>();
+            for (var i = 0; i < 14; i++) same.Add(row("60" + i, "Room", "Office", "" + i, null));
+            var many = HeronNearNames.WhichRoom("Office", same, HeronNearNames.RoomsSaid("Office", same, out how), how, "Project1");
+            Check(many.Contains("14 rooms") && many.Contains("; and 4 more") && many.Contains("not placed on a level"),
+                  "a long list is cut and counted, and one that is not placed says so");
+        }
+
+        /// <summary>
         /// ROW 5b-2615, 2026-12-28: a revision was found by its full name
         /// alone, and a name not found did not say which names there are.
         /// </summary>
@@ -1518,6 +1577,30 @@ namespace Heron.BindingNote.TestHost
                   && (left(two) ?? "").IndexOf("3 elements in 'Structure'", StringComparison.Ordinal) >= 0,
                   "own and linked together: the linked ones are said to be left out");
             Check(left(none) == null && left(null) == null, "and with none linked the note has no such line");
+
+            // ROW 5b-2613: the word `selected`, and a move.
+            Func<string, object[], string> ask = (name, given) =>
+            {
+                var rule = typeof(HeronBindingNote).GetMethod(name, Rule);
+                return rule == null ? "no such rule" : (string)rule.Invoke(null, given);
+            };
+            var one = new Dictionary<string, int> { { "Architecture", 1 } };
+            var word = ask("WordForLinked", new object[] { " selected", one, false }) ?? "";
+            Check(word.StartsWith("\"selected\" means", StringComparison.Ordinal)
+                  && word.Contains("1 element in 'Architecture'") && word.Contains("SELECT_FROM_LINK"),
+                  "`selected` with a linked door picked says where it is, and what can be done - got \"" + word + "\"");
+            Check(ask("WordForLinked", new object[] { "selected", none, false }) == null
+                  && ask("WordForLinked", new object[] { "selected", null, false }) == null,
+                  "with nothing picked anywhere the old words stand");
+            Check((ask("WordForLinked", new object[] { "selected", none, true }) ?? "").Contains("cannot tell"),
+                  "and where Revit cannot say, nothing is claimed about the links");
+            var move = ask("MoveOfLinked", new object[] { two, "Ducts", "Project1" }) ?? "";
+            Check(move.Contains("1 element in 'Architecture', 3 elements in 'Structure'")
+                  && move.Contains("Select the Ducts") && move.EndsWith("Nothing was changed.", StringComparison.Ordinal),
+                  "a move of linked things names each link and what to select - got \"" + move + "\"");
+            Check(ask("MoveOfLinked", new object[] { none, "Ducts", "Project1" }) == null
+                  && ask("MoveOfLinked", new object[] { null, "Ducts", "Project1" }) == null,
+                  "and with nothing picked in one, the active view is taken as before");
         }
 
         /// <summary>

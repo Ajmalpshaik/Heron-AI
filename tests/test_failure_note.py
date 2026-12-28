@@ -270,6 +270,26 @@ def wiring():
     check(pre.rfind("DeleteWarning(") < pre.find("FailureProcessingResult.Continue"),
           "and Continue comes only after every warning was deleted")
 
+    print("\n2b. an edit mode's rollback shows no box either (row 5b-3111)")
+    silent = body_of(code, "FailureProcessingResult RolledBackSilently(") or ""
+    squeezed = silent.replace(" ", "")
+    given = [squeezed.find(one) for one in ("accessor.GetFailureHandlingOptions()", "if(!options.GetClearAfterRollback())",
+                                            "options.SetClearAfterRollback(true)",
+                                            "accessor.SetFailureHandlingOptions(options)",
+                                            "returnFailureProcessingResult.ProceedWithRollBack")]
+    check(-1 not in given and given == sorted(given),
+          "the options of the transaction being finished are told to clear what was posted, handed back, and then "
+          "it rolls back - EditScope.Commit takes no options, so nothing else can")
+    judged = body_of(code, "FailureProcessingResult PreprocessFailures(FailuresAccessor accessor)") or ""
+    check("ProceedWithRollBack" not in judged and judged.count("return RolledBackSilently(accessor);") == 3,
+          "every rollback the discipline answers goes that way")
+    noted = [judged.find(one) for one in ("_said.RollsBack(", "_said.CouldNotDismiss(", "_said.Unreadable(")]
+    told = [m.start() for m in re.finditer(r"return RolledBackSilently\(", judged)]
+    check(-1 not in noted and len(told) == 3 and all(n < t for n, t in zip(noted, told)),
+          "and only after Revit's words are in the note, so the answer says what it said before")
+    check(re.search(r"catch\s*\(Exception", silent) is not None and "throw" not in silent,
+          "an option Revit will not take costs the silence and never the rollback")
+
     print("\n3. what Revit said reaches the answer")
     refused = body_of(code, "string RefusedBy(")
     check("RefusedSentence()" in refused,

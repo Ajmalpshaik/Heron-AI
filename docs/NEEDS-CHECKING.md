@@ -2215,6 +2215,10 @@ Step 6 is finished, and not before. At that point:
 
 **Its own file:** [`needs-checking/group-vw.md`](needs-checking/group-vw.md)
 
+## Group VZ - a 3D view's picture that shows the building, a room by its name or its number, a move that never takes the view for a link, a picture round a tag, and the words of a box that stopped a job, repaired on 2026-12-28 - NOT RUN
+
+**Its own file:** [`needs-checking/group-vz.md`](needs-checking/group-vz.md)
+
 ## Group VV - a demolition taken back, an accessory at each point, metres for each size, and answers that open with what was asked, repaired on 2026-12-28 - PARTLY RUN ON REVIT 2024 (2026-12-28)
 
 **Its own file:** [`needs-checking/group-vv.md`](needs-checking/group-vv.md)

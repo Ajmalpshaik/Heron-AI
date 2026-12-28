@@ -59,9 +59,9 @@ namespace Heron.Revit.Addin
         /// 2023; before it NOTASKED is true when the model has a link at all,
         /// since the pick might then be in one, and never in a model without.
         /// Read only to be said: nothing is bound from it. An element picked by
-        /// two of its faces is one.
+        /// two of its faces is one. RevitWrite's move asks it too (row 5b-2613).
         /// </summary>
-        private static IDictionary<string, int> PickedInLinks(UIDocument uidoc, Document doc,
+        internal static IDictionary<string, int> PickedInLinks(UIDocument uidoc, Document doc,
                                                               out bool notAsked)
         {
             var found = new Dictionary<string, int>(StringComparer.Ordinal);
