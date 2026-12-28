@@ -17,13 +17,13 @@ WHY THIS EXISTS
 ---------------
 Row 5b-2912, seen in Revit 2024. An insulated duct was measured against a wall
 with the insulation counted, and the answer opened "WARNING: 1 element(s) carry
-NO insulation in the model" - the wall.
+NO insulation in the model" - the wall. And a thickness ASSUMED was put on the
+wall too, so the gap between the two came out one thickness too small.
 
 HOW
 ---
-The part of fragment.cs that counts the insulated and the bare and writes the
-findings, from its own heading to the elements with no extent, compiled against
-a small stand-in: the rest of the card reads links and boxes, and is not what is
+Two parts of fragment.cs - what thickness each element gets, and the count of the
+insulated and the bare with its findings - compiled against a small stand-in: the rest of the card reads links and boxes, and is not what is
 asked here. No vendor type is named.
 
 WHAT IT CANNOT SAY
@@ -50,6 +50,8 @@ check = RUNNER.check
 CARD = os.path.join(RUNNER.ROOT, "brain", "fragments", "check-minimum-clearance", "impl", "any", "fragment.cs")
 FROM = "// ---- version 3: CHECK_INSULATION_CLEARANCE's findings"
 TO = "if (withoutBox.Count > 0)"
+JACKETS_FROM = "// Each element once: its jacket"
+JACKETS_TO = "// IGNORE CONNECTED (version 3)"
 
 PROGRAM = r"""
 namespace HeronBare
@@ -83,12 +85,18 @@ namespace HeronBare
 
     public static class Program
     {
-        static Dictionary<string, object> Said(Document doc, HashSet<ElementId> measurable, HashSet<ElementId> modelledInsulated,
+        static Dictionary<string, object> Said(Document doc, HashSet<ElementId> measurable, HashSet<ElementId> lagged,
             bool includeInsulation, double assumeThicknessMm)
         {
             const double MillimetresPerFoot = 304.8;
             var assumedFeet = assumeThicknessMm > 0.0 ? assumeThicknessMm / MillimetresPerFoot : 0.0;
             var insulationOn = includeInsulation || assumedFeet > 0.0;
+            Func<Element, double> modelledJacketOf = element => lagged.Contains(element.Id) ? 30 / MillimetresPerFoot : 0.0;
+#line 1 "check-minimum-clearance/fragment.cs, the jackets"
+%(jackets)s
+#line default
+            // As the card takes them off a pair's bare gap: each element's own, once.
+            var jackets = measurable.Select(id => Math.Round(jacketOf(doc.GetElement(id)) * MillimetresPerFoot, 1)).ToList();
             var sloped = new HashSet<ElementId>();
             int violations = 0, pairsChecked = 1, clashing = 0, notStacked = 0;
             bool stackedOnly = false, refused = false, againstGiven = false, overlapAsClash = true;
@@ -97,7 +105,8 @@ namespace HeronBare
 #line 1 "check-minimum-clearance/fragment.cs"
 %(part)s
 #line default
-            return new Dictionary<string, object> { { "insulated", insulatedCount }, { "bare", bareCount }, { "findings", findings } };
+            return new Dictionary<string, object> { { "insulated", insulatedCount }, { "bare", bareCount }, { "findings", findings },
+                { "jackets", jackets }, { "assumed", assumedJacket.Count } };
         }
 
         public static int Main(string[] args)
@@ -135,6 +144,7 @@ CASES = {
     "one of each that can, bare": {"has": CAN + ["OST_Walls"], "on": True, "assume": 0},
     "bare pipes": {"has": ["OST_PipeCurves", "OST_PipeCurves"], "on": True, "assume": 0},
     "assumed": {"has": ["OST_PipeCurves", "OST_Walls"], "on": False, "assume": 50},
+    "assumed on each that can": {"has": CAN + ["OST_DuctCurves lagged", "OST_Walls", "OST_MechanicalEquipment"], "on": True, "assume": 50},
     "not counted": {"has": ["OST_PipeCurves", "OST_Walls"], "on": False, "assume": 0},
 }
 
@@ -142,13 +152,16 @@ CASES = {
 def run(tfm, work):
     with io.open(CARD, encoding="utf-8") as fh:
         code = fh.read()
-    start = code.find(FROM)
-    end = code.find(TO, start)
-    if start < 0 or end < 0:
-        print("    the part of the card this runs is not where it was")
-        return None
+    text = PROGRAM
+    for name, first, last in (("%(jackets)s", JACKETS_FROM, JACKETS_TO), ("%(part)s", FROM, TO)):
+        start = code.find(first)
+        end = code.find(last, start)
+        if start < 0 or end < 0:
+            print("    the part of the card this runs is not where it was")
+            return None
+        text = text.replace(name, code[start:end])
     with io.open(os.path.join(work, "Program.cs"), "w", encoding="utf-8") as fh:
-        fh.write(PROGRAM.replace("%(part)s", code[start:end]))
+        fh.write(text)
     with io.open(os.path.join(work, "HeronDelete.csproj"), "w", encoding="utf-8") as fh:
         fh.write(RUNNER.PROJECT % tfm)
     with io.open(os.path.join(work, "cases.json"), "w", encoding="utf-8") as fh:
@@ -208,6 +221,15 @@ def main():
           "with pipes alone every word is version 7's - got %s" % line_of("bare pipes", "measurable"))
     got = said["assumed"]
     check(got["bare"] == 1 and not line_of("assumed", "WARNING"), "an assumed thickness: no warning, as before")
+    check(got["jackets"] == [50.0, 0.0] and got["assumed"] == 1,
+          "50 mm assumed on a pipe beside a wall: the gap loses 50 mm, not 100 - got %s off it" % got["jackets"])
+    check(line_of("assumed", "1 with none (uninsulated treated as 50 mm), 1 that take no insulation")
+          and line_of("assumed", "measured with none assumed"),
+          "and the line says the wall was given none - got %s" % line_of("assumed", "measurable"))
+    got = said["assumed on each that can"]
+    check(got["jackets"] == [50.0] * 8 + [30.0, 0.0, 0.0] and got["assumed"] == 8,
+          "all eight that take it get it, a lagged duct keeps its own, a wall and equipment none - got %s" % got["jackets"])
+    check(said["a lagged duct and a wall"]["jackets"] == [30.0, 0.0], "nothing assumed: the modelled thickness alone, as before")
     check(not line_of("not counted", "measurable") and not line_of("not counted", "WARNING"),
           "insulation not counted: not a word about it, as before")
 

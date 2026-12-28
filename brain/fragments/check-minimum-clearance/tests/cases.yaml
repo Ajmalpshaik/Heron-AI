@@ -116,14 +116,19 @@ positive:
       and the run's seconds written down. A pair counted twice, or a pair
       version 6 reported and version 7 does not, is a FAIL
 
-  # VERSION 8 (2026-12-28, row 5b-2912). NOT RUN - Group VP.
+  # VERSION 8 (2026-12-28, row 5b-2912). Group VP. The first was seen on Revit 2024.
   - given: a duct with NO insulation and a wall in `against`, includeInsulation true
     expect: >
       the warning first, for 1 element - the duct; bareCount 1, and the line of
       numbers says 1 that takes no insulation
 
+  - given: the same two, assumeThicknessMm 50
+    expect: >
+      the gap 50 mm smaller than the bare one. Version 7 took 100 off it, 50 for
+      the duct and 50 for the wall
+
 negative:
-  # VERSION 8 (2026-12-28, row 5b-2912). NOT RUN - Group VP.
+  # VERSION 8 (2026-12-28, row 5b-2912). Seen on Revit 2024 - Group VP.
   - given: an insulated duct and a wall in `against`, includeInsulation true
     expect: >
       no warning, bareCount 0, insulatedCount 1, and the same gap as version 7.

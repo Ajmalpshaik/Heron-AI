@@ -50,8 +50,9 @@ capability: CHECK_MINIMUM_CLEARANCE
 # VERSION 8 (2026-12-28): FRAGMENT-ISSUES row 5b-2912 - with an insulated duct
 # measured against a wall, the wall was counted as carrying no insulation and
 # the answer opened with a warning about it. `bareCount` and the warning now
-# count only what can carry one. Every pair and gap is version 7's.
-# NOT RUN IN REVIT: NEEDS-CHECKING Group VP.
+# count only what can carry one, and `assumeThicknessMm` is put on nothing
+# else: on a wall as well, it made the gap one thickness too small. Every other
+# pair and gap is version 7's. Not a proof: NEEDS-CHECKING Group VP.
 version: 8
 source: OFFICIAL
 risk: READ
@@ -173,9 +174,10 @@ contract:
       type: bool
       source: request
     - name: assumeThicknessMm
-      # Millimetres of lagging assumed on every element that carries NO
-      # insulation in the model - how a run is checked against what it is
-      # GOING to be lagged with. Every row it touches says ASSUMED. Above 0 it
+      # Millimetres of lagging assumed on every duct, pipe, flex, fitting and
+      # accessory that carries NO insulation in the model - never on a wall
+      # (version 8) - how a run is checked against what it is GOING to be
+      # lagged with. Every row it touches says ASSUMED. Above 0 it
       # counts insulation even with includeInsulation false, and says so. Left
       # out it binds 0: none.
       # HISTORY. VERSION 3, from CHECK_INSULATION_CLEARANCE: "Millimetres of
