@@ -66,3 +66,12 @@ Nothing is signed or promoted.
 | UO12 | **PASS**, both halves: no `category BuiltInCategory` and no `curve Duct` line; one line at the end names them as not printed | - |
 | UO7 | **Part, PASS** (main `da5dcaaa2`), the arrows of a section: 1,053 ducts handed on, 1 arrow, 1,051 in `notShown`, 1 with no direction and said | the one arrow that a single known end gave, against the system; a reinforcement; the floor symbols |
 | UO8 | **PASS**, complete (main `da5dcaaa2`): a room half over a floor is REFUSED, naming the floor and *covers 50% of it* | - |
+
+### Later run on Revit 2024, 2026-12-28 (twelfth batch)
+
+Main `60ce409fc`, scratch models made for the tests. Nothing is signed or
+promoted. A row not named here did not run.
+
+| ID | Result | Left |
+|---|---|---|
+| UO9 | The call issue #2195 was opened for - `viewName=*`, `onlyCategory=Grids`, `detail=brief` - answers in **0.7 seconds**; it took 16. The long answer did not say that `detail=brief` is the quick way ([row 5b-2815](../fragment-issues/row-5b-2815.md), repaired the same day in version 11, look VF13) | |
