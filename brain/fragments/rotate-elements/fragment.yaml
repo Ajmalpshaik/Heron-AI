@@ -12,9 +12,13 @@ capability: ROTATE_ELEMENTS
 # VERSION 5 (2026-12-28, row 5b-2509, issue #2424) - each element not turned says
 # why. Version 4 said "pinned" for every refusal, whatever Revit had said. A pinned
 # one is looked for first and not tried. NOT RUN.
-version: 7
+version: 8
 source: OFFICIAL
 risk: MODIFY
+
+# VERSION 8 (2026-12-28, row 5b-2882) - A LINKED MODEL IS CHECKED TOO. On Revit 2024 a
+# link turned and the answer said "1 could not be checked": it has no point and no
+# curve. Its own placement is read before and after. NOT RUN.
 
 # VERSION 7 (2026-12-28, row 5b-2811) - A MEMBER OF A GROUP WAS CALLED PINNED. Revit
 # 2024 reads Pinned as true on it, so version 6 sent the modeller to unpin what is
