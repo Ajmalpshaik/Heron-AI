@@ -23,8 +23,8 @@ purpose: >
   Takes one straight duct or pipe and moves the stretch between two distances
   along it up or down by an offset - to go over a beam, under a duct, round a
   clash - joining it back with a leg at each end, straight up and down or at
-  45 degrees. The coordination fix a modeller makes by hand most days. A cable
-  tray or a conduit too, and to the side as well as up and down.
+  45 degrees. The coordination fix a modeller makes by hand most days. Trays and
+  conduits too, and to the side as well as up and down.
 
   **IT BREAKS, MOVES, DRAWS AND FITS.** The run is broken at the two points, the
   middle piece is moved by the offset, the two legs are drawn on the run's type,
@@ -38,8 +38,8 @@ purpose: >
 
   **THE FAR ENDS STAY WHERE THEY WERE, JOINED TO WHAT THEY WERE JOINED TO.**
   Only the stretch between the two points moves, and what the run is joined to
-  is compared before and after. Revit gives no break for cable tray and conduit:
-  there the first piece keeps the run's id, the rest is drawn new on its type
+  is compared before and after. Where Revit gives no break, as for a tray, the
+  first piece keeps the run's id, the rest is drawn new on its type
   and size, and the far end is joined again.
 
   **WHAT EVERY PIECE KEEPS:** the type, size, system and slope; the insulation

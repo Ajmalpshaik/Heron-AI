@@ -67,6 +67,9 @@ nothing saved. Revit 2024 first, then 2020.
 | **VT34** | **Two pipes joined by elbows, all on Undefined,** both handed in | 2 changed, the joints opened and closed again, all still joined |
 | **VT35** | *Must change nothing:* **one of them alone** | The other named as one to hand in too. No joint opened |
 | **VT36** | **A run that has a system,** another type | As version 2 |
+| **VT40** | *Must be refused:* **VT34 with one piece borrowed** by another user, in a workshared model | The piece and the user named. No joint opened |
+| **VT38** | **A pipe whose copy lands on an open pipe end.** `COPY_ELEMENTS`, then `CREATE_SIMILAR` | Where Revit joins them: left on the older one's system, and the older one named |
+| **VT39** | **A copied loop with a tap on the side of a pipe,** then one of fabrication parts | Each on its system, or the reason said. Every joint still there |
 | | *What a flex is joined to* - `RESHAPE_FLEX` | |
 | **VT29** | **An insulated flex joined at both ends,** points left out | Both ends still joined, to the duct and the terminal by id. Both gaps 0 |
 
@@ -102,7 +105,7 @@ again. VT15 to VT23 and VT26 at 00aec5c1e, the rest at fcd191995, VT30, VT34 and
 | VT23 | **PASS** |
 | VT24 | **PASS** |
 | VT25 | **PASS** as a copy |
-| VT26 | **PASS for the pipe** |
+| VT26 | **PASS for the pipe.** The insulated duct: NOT RUN |
 | VT27 | **PASS** |
 | VT28 | NOT RUN |
 | VT29 | **PASS,** still joined at both ends. A shape too long for the flex: nothing kept |
@@ -112,4 +115,5 @@ again. VT15 to VT23 and VT26 at 00aec5c1e, the rest at fcd191995, VT30, VT34 and
 | VT34 | **PASS.** 2 changed |
 | VT35 | **PASS.** Refused, the other named |
 | VT36 | **PASS** |
-| VT37 | **PASS at 4d3145ab4,** both cards |
+| VT37 | **PASS at 4d3145ab4,** both cards. Between two documents: NOT RUN |
+| VT38 to VT40 | NOT RUN |
