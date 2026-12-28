@@ -87,6 +87,13 @@ negative:
       Revit's own refusal named, "move the nested family onto the plane
       first", the call rolled back and nothing locked; Group NB, NB2
 
+  - given: >
+      version 6 (row 5b-3158, NOT RUN in Revit), a nested family whose Left is locked
+      to a plane already, locks naming that side and that plane again
+    expect: >
+      NOTHING CHANGED, the pair in `alreadyLocked`, and one lock between the two in
+      Revit, not two; with a second side that is free, that one alone is locked
+
 second_route:
   - >
       Select the nested family and the plane in the Family Editor: the
