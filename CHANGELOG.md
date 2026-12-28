@@ -54,6 +54,8 @@ These are in the add-in, so they need Revit started again. The checks owed are [
   same. Revit 2020 to 2022 cannot tell what is selected in a link, and there the preview says so (row 5b-2613).
 - **A picture round a tag** that Revit gives no size for is taken round its head and what it tags (row 5b-2428).
 - **A box that stops a job** and whose words Revit does not give is reported with what Revit posted just before it (row 5b-2363).
+- **A sketch or a stair that Revit refuses** is taken back without Revit's error box opening. The box could stop a whole job with nobody at
+  the PC (row 5b-3111).
 
 ### One name in Properties is one parameter, and a number that is taken is said, 28 December 2026 (partly run on Revit 2024)
 

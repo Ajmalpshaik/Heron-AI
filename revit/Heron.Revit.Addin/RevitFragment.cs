@@ -4534,7 +4534,7 @@ namespace Heron.Revit.Addin
                     foreach (var message in messages) batch.Add(Read(message, doc));
 
                     if (_said.RollsBack(_step, batch, (int)FailureSeverity.Warning))
-                        return FailureProcessingResult.ProceedWithRollBack;
+                        return RolledBackSilently(accessor);
 
                     // RollsBack answered false, so EVERY message is a warning.
                     for (var i = 0; i < messages.Count; i++)
@@ -4547,7 +4547,7 @@ namespace Heron.Revit.Addin
                         {
                             _said.CouldNotDismiss(_step, batch[i].Text, batch[i].Elements,
                                                   batch[i].Ids, Innermost(failure).Message);
-                            return FailureProcessingResult.ProceedWithRollBack;
+                            return RolledBackSilently(accessor);
                         }
                     }
 
@@ -4556,8 +4556,46 @@ namespace Heron.Revit.Addin
                 catch (Exception failure)
                 {
                     _said.Unreadable(_step, Innermost(failure).Message);
-                    return FailureProcessingResult.ProceedWithRollBack;
+                    return RolledBackSilently(accessor);
                 }
+            }
+
+            /// <summary>
+            /// The answer that rolls back, with Revit told first to clear what it
+            /// posted instead of showing it - row 5b-3111.
+            ///
+            /// WHY HERE AS WELL AS IN Discipline. A transaction carries
+            /// SetClearAfterRollback in its own options. An EDIT MODE does not: a
+            /// tool closes a sketch or a stair with EditScope.Commit, which takes
+            /// this preprocessor and no options, so nothing had set it for that
+            /// one transaction. Revit's help for ProceedWithRollBack, the same on
+            /// 2020 to 2027: "If this is not set, default failure processing will
+            /// continue, and failures may be delivered to the user even though the
+            /// transaction will be rolled back" - a box that waits for a click,
+            /// which HeronDialogWatch then declines and the whole job stops on.
+            ///
+            /// ONLY WHERE IT IS NOT SET ALREADY, so every ordinary transaction goes
+            /// as it went. What Revit said is in the note before this is asked, so
+            /// clearing it takes no word from the answer. If Revit will not take
+            /// the option the change is rolled back all the same, as before.
+            /// </summary>
+            private static FailureProcessingResult RolledBackSilently(FailuresAccessor accessor)
+            {
+                try
+                {
+                    var options = accessor.GetFailureHandlingOptions();
+                    if (!options.GetClearAfterRollback())
+                    {
+                        options.SetClearAfterRollback(true);
+                        accessor.SetFailureHandlingOptions(options);
+                    }
+                }
+                catch (Exception failure)
+                {
+                    HeronApplication.Log("Revit would not clear what it posted before a rollback, so it may "
+                                         + "show it: " + Innermost(failure).Message);
+                }
+                return FailureProcessingResult.ProceedWithRollBack;
             }
 
             /// <summary>

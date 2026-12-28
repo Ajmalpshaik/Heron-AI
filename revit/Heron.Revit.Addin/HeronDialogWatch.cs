@@ -49,6 +49,7 @@ namespace Heron.Revit.Addin
     /// FAILURES are not dialogs to this class: FailureDiscipline answers them
     /// on every transaction HERON or a tool opens. Revit ends some of its own -
     /// a sketch being edited - and there its error box did open inside a job.
+    /// Since row 5b-3111 the discipline asks Revit to clear it there too.
     ///
     /// THE WORDS OF SUCH A BOX (issue #2203, row 5b-2363). Revit hands this
     /// event the words of a task dialog and a message box, and of no other

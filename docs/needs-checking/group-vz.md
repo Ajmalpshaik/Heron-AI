@@ -10,7 +10,8 @@
 
 **Tracked as GitHub issue [#2707](https://github.com/Ajmalpshaik/Heron-AI/issues/2707) since 2026-12-28** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
-**Why:** five faults of the add-in itself, seen on Revit 2024 or found by reading: rows [5b-3110](../fragment-issues/row-5b-3110.md),
+**Why:** six faults of the add-in itself, seen on Revit 2024 or found by reading: rows [5b-3110](../fragment-issues/row-5b-3110.md),
+[5b-3111](../fragment-issues/row-5b-3111.md),
 [5b-3071](../fragment-issues/row-5b-3071.md), [5b-2613](../fragment-issues/row-5b-2613.md), [5b-2428](../fragment-issues/row-5b-2428.md) and
 [5b-2363](../fragment-issues/row-5b-2363.md). Repaired by a session with no Revit.
 
@@ -43,6 +44,9 @@
 | **VZ16** | The same round a room tag, round a tag on something inside a link, and round a room tag on a linked room | The tag's words are in every picture. For the two linked ones the note says it is not round what is tagged, and the picture is not of the whole link |
 | **VZ17** | *Must be refused:* `around=<the id of a level>` | Refused as before: it is a datum. Nothing pictured |
 | | *The words of a box that stops a job* | |
-| **VZ18** | On a scratch copy, a job that makes Revit open its own error box - `EDIT_FLOOR_BOUNDARY` moving an edge that a dimension measures is one that did. Watch for the box, and read it if it stays long enough | The job is refused and rolled back. The reply says what Revit posted before the box, which may be what it said, and those are the words Revit showed. **If it still says that the words are not known, write that down:** Revit then does not raise its event there |
+| **VZ18** | On a scratch copy, a job that made Revit open its own error box: `EDIT_FLOOR_BOUNDARY` moving an edge that a dimension measures. Watch the screen while it runs | **No box** (row 5b-3111). Refused, the floor as it was, and the reply quotes Revit's reason. **If a box does open, write it down:** the reply then says what Revit posted before it, which may be what it said, and those are the words Revit showed. If it says that the words are not known, Revit does not raise its event there |
 | **VZ19** | The same edit made by hand, no Heron job running | Revit's box opens and waits for a click, as always. Heron answers nothing |
 | **VZ20** | *Must stay as it was:* a job that Revit warns about and that is kept, and one that Revit refuses with an error and no box | The first is kept with its warning quoted, the second refused with the error quoted. Neither says that a box was shown |
+| | *An edit mode Revit refuses* | |
+| **VZ21** | *Must be refused, for that wall alone:* `SHAPE_WALL_TOPS_TO_ROOF` on two walls, one of which a dimension or a join makes Revit refuse | No box. The good wall is shaped and kept; the other is as it was and is named. Its reason may say only that the profile has no corner there |
+| **VZ22** | *Must stay as it was:* a stair, a landing and a floor outline that Revit takes; and an ordinary tool Revit refuses with an error | The three are made, with the same words as before. The refusal quotes Revit's error in the same words as before |
