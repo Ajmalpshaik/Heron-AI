@@ -177,8 +177,25 @@ if (wantCircuit)
             else
             {
                 created = circuit;
-                try { circuitNumber = circuit.CircuitNumber ?? ""; } catch { }
-                try { createdName = circuit.Name ?? ""; } catch { }
+
+                // VERSION 3 (row 5b-2953): Revit works a circuit's number and name
+                // out when the model regenerates. Read before that they are its
+                // place-holder for no name, in angle brackets, and version 2 said
+                // "numbered <unnamed>" for a circuit that was 1 a moment later. In a
+                // try of its own: the circuit exists by now, and the outer catch
+                // says that nothing was created.
+                var regenerateSaid = "";
+                Action workOut = () =>
+                {
+                    try { doc.Regenerate(); }
+                    catch (Exception ex) { if (regenerateSaid.Length == 0) regenerateSaid = ex.Message; }
+                };
+                Func<string, string> asGiven = text =>
+                {
+                    var said = (text ?? "").Trim();
+                    return said.StartsWith("<", StringComparison.Ordinal) ? "" : said;
+                };
+                workOut();
 
                 // ElementSet is not generic, so the loop variable carries its type.
                 try
@@ -189,10 +206,6 @@ if (wantCircuit)
                     }
                 }
                 catch { }
-
-                findings.Add("Created a " + circuitSaid + " circuit"
-                    + (string.IsNullOrEmpty(circuitNumber) ? "" : " numbered " + circuitNumber)
-                    + " with " + memberIds.Count + " device(s) on it, from " + ids.Count + " handed in.");
 
                 if (memberIds.Count != ids.Count)
                 {
@@ -208,6 +221,7 @@ if (wantCircuit)
                     try
                     {
                         circuit.SelectPanel(panel);
+                        workOut();
                         panelName = circuit.PanelName ?? "";
                         try { if (circuit.BaseEquipment != null) baseEquipmentId = circuit.BaseEquipment.Id; } catch { }
                         findings.Add("Assigned to panel \"" + panelName + "\".");
@@ -224,6 +238,19 @@ if (wantCircuit)
                         + "valid state which Revit allows, and it is said out loud rather than left "
                         + "for somebody to notice on an empty panel schedule.");
                 }
+
+                // Read last, because a panel gives the circuit its number again.
+                try { circuitNumber = asGiven(circuit.CircuitNumber); } catch (Exception) { }
+                try { createdName = asGiven(circuit.Name); } catch (Exception) { }
+                findings.Insert(0, "Created a " + circuitSaid + " circuit"
+                    + (circuitNumber.Length == 0 ? "" : " numbered " + circuitNumber)
+                    + " with " + memberIds.Count + " device(s) on it, from " + ids.Count + " handed in."
+                    + (circuitNumber.Length == 0
+                        ? " Revit gives the number when the job is kept."
+                        : ""));
+                if (regenerateSaid.Length > 0)
+                    findings.Add("Revit would not work the model out again after the circuit was made ("
+                        + regenerateSaid + "), so what is read back here may be older than the change.");
             }
         }
         catch (Exception ex)
