@@ -888,6 +888,21 @@ def names_there_are(text):
     ]
 
 
+def one_room_by_any_of_its_names(text):
+    """Row 5b-3071: a room was matched by "Name Number" alone. The rule -
+    which it is, and the words when it is more than one - runs in the host."""
+    at = text.find('if (wanted == "SpatialElement")')
+    own = text.find("private static object OneRoom(")
+    body = text[own:text.find("\n        }\n", own)] if own >= 0 else ""
+    return [(at >= 0 and "return OneRoom(doc, text, out problem);" in text[at:at + 120],
+             "a room, space or area has a lookup of its own (5b-3071)"),
+            ("HeronNearNames.RoomsSaid(" in body and "hits.Count == 1" in body
+             and "HeronNearNames.WhichRoom(" in body,
+             "which binds only when exactly one is meant, and names each one when more are"),
+            (body.count("BuiltInParameter.ROOM_NAME") == 1 and ".Number" in body and "Level" in body,
+             "and reads its name, its number and its level apart")]
+
+
 def refusals_name_the_input(text):
     """ROW 5b-2614: the one place a caller's value is converted is the one place
     its refusal is worded with the input's name - so no type can be missed.
@@ -1047,7 +1062,8 @@ def _suite(handed, block):
     typed = (typed_ids_only_on_a_read(text) + one_id_is_a_list(text)
              + mixed_ids_are_recorded(text) + lists_split_by_one_rule(text)
              + typed_numbers_are_real(text) + linked_picks_are_said(text)
-             + refusals_name_the_input(text) + names_there_are(text))
+             + refusals_name_the_input(text) + names_there_are(text)
+             + one_room_by_any_of_its_names(text.replace("\r\n", "\n")))
     for ok_here, said_here in typed:
         print("  %s  %s" % ("ok  " if ok_here else "FAIL", said_here))
     typed_ok = all(ok_here for ok_here, _ in typed)

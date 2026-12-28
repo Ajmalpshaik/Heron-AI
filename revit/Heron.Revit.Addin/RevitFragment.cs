@@ -8324,6 +8324,40 @@ namespace Heron.Revit.Addin
         }
 
         /// <summary>
+        /// One room, space or area - by its element id, by "Name Number" as
+        /// Revit writes it, by its number, or by its name, in that order; or a
+        /// refusal that lists every one the words fit. Row 5b-3071.
+        ///
+        /// HeronNearNames decides, and is proved without Revit. ROOM_NAME is
+        /// the name alone, on a space and an area too; Element.Name is the two
+        /// together.
+        /// </summary>
+        private static object OneRoom(Document doc, string text, out string problem)
+        {
+            problem = null;
+            var found = new List<Element>();
+            var rows = new List<HeronNearNames.RoomRow>();
+            foreach (var element in new FilteredElementCollector(doc).WhereElementIsNotElementType())
+            {
+                var room = element as SpatialElement;
+                if (room == null) continue;
+                var row = new HeronNearNames.RoomRow { Id = room.Id.ToString(), Kind = room.GetType().Name };
+                try { row.Full = room.Name; } catch { }
+                try { row.Number = room.Number; } catch { }
+                try { row.Name = room.get_Parameter(BuiltInParameter.ROOM_NAME)?.AsString(); } catch { }
+                try { row.Level = room.Level?.Name; } catch { }
+                found.Add(room);
+                rows.Add(row);
+            }
+
+            string by;
+            var hits = HeronNearNames.RoomsSaid(text, rows, out by);
+            if (hits.Count == 1) return found[hits[0]];
+            problem = HeronNearNames.WhichRoom(text, rows, hits, by, doc.Title);
+            return null;
+        }
+
+        /// <summary>
         /// One element, by name, or a refusal that says how to name it.
         ///
         /// THE NEED'S NAME DECIDES WHICH OF TWO THINGS THIS IS, AND THAT IS THE
@@ -9648,11 +9682,12 @@ namespace Heron.Revit.Addin
             // A ROOM OR A SPACE BY NAME, AND THIS ONE IS NOT THE INSTANCE TRAP.
             // `Element.Name` on an ordinary instance returns its TYPE's name,
             // which is why OneElement refuses instances outright. A Room's Name
-            // is its own Name PARAMETER - "Office 101", typed by whoever laid
-            // the room out - so it names one room and not a thousand.
+            // is its own Name PARAMETER and its number, "Office 101", typed by
+            // whoever laid the room out - so it names one room and not a
+            // thousand. Either of the two alone does as well, when only one
+            // room has it (row 5b-3071).
             if (wanted == "SpatialElement")
-                return OneOfClass(doc, typeof(SpatialElement), "room or space",
-                                  text, out problem);
+                return OneRoom(doc, text, out problem);
 
             // AND A PANEL, BY THE SAME ARGUMENT ONE LAYER ALONG. An electrical
             // panel is a FamilyInstance, so `Element.Name` gives its type's name

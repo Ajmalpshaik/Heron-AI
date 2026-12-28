@@ -101,6 +101,87 @@ namespace Heron.Revit.Addin
                 && string.Equals(held.Trim(), said, StringComparison.OrdinalIgnoreCase);
         }
 
+        // ------------------------------------------------------ row 5b-3071
+
+        /// <summary>One room, space or area. What Revit would not give is null.</summary>
+        internal sealed class RoomRow
+        {
+            internal string Id;
+            /// <summary>"Room", "Space" or "Area".</summary>
+            internal string Kind;
+            /// <summary>"Hall SP-1", as Revit writes the two together.</summary>
+            internal string Full;
+            internal string Number;
+            internal string Name;
+            /// <summary>Null for one that is not placed.</summary>
+            internal string Level;
+        }
+
+        /// <summary>
+        /// Which rooms SAID names, as places in ROWS, and BY what - "id", "name
+        /// and number", "number" or "name". The first of those four that fits
+        /// anything decides, so "Hall SP-1" goes on meaning what it did, and a
+        /// room NAMED like another's number does not hide the numbered one.
+        /// Capitals count, as they do in every name Heron looks up. None, one, or
+        /// more; the caller refuses anything but one.
+        /// </summary>
+        internal static List<int> RoomsSaid(string said, IList<RoomRow> rows, out string by)
+        {
+            by = null;
+            var hits = new List<int>();
+            var text = (said ?? "").Trim();
+            if (text.Length == 0 || rows == null) return hits;
+
+            var ways = new[] { "id", "name and number", "number", "name" };
+            for (var way = 0; way < ways.Length && hits.Count == 0; way++)
+            {
+                for (var i = 0; i < rows.Count; i++)
+                {
+                    var row = rows[i];
+                    if (row == null) continue;
+                    var held = way == 0 ? row.Id : way == 1 ? row.Full : way == 2 ? row.Number : row.Name;
+                    if (!string.IsNullOrEmpty(held) && string.Equals(held.Trim(), text, StringComparison.Ordinal))
+                        hits.Add(i);
+                }
+                if (hits.Count > 0) by = ways[way];
+            }
+            return hits;
+        }
+
+        /// <summary>
+        /// Why SAID bound no room: no room has it, with the names there are; or
+        /// several do, each with its number, its level and its id, the one thing
+        /// no two of them share. A room and a space often carry one name and one
+        /// number, so what each is goes first.
+        /// </summary>
+        internal static string WhichRoom(string said, IList<RoomRow> rows, IList<int> hits, string by, string title)
+        {
+            if (hits == null || hits.Count == 0)
+            {
+                var names = new List<string>();
+                foreach (var row in rows) if (row != null) names.Add(row.Full);
+                return "No room, space or area in " + title + " has the name, the number or the id \"" + said
+                     + "\". Type its name, its number, or both as Revit writes them (\"Hall 101\"), capitals included."
+                     + There(said, names);
+            }
+
+            var listed = new List<string>();
+            foreach (var i in hits)
+            {
+                if (listed.Count == Most) break;
+                var row = rows[i];
+                listed.Add((string.IsNullOrEmpty(row.Kind) ? "room" : row.Kind.ToLowerInvariant())
+                           + " \"" + (row.Name ?? row.Full) + "\", number " + (string.IsNullOrEmpty(row.Number) ? "none" : row.Number)
+                           + ", " + (string.IsNullOrEmpty(row.Level) ? "not placed on a level" : "on " + row.Level)
+                           + ", id " + row.Id);
+            }
+            return hits.Count.ToString(CultureInfo.InvariantCulture) + " rooms, spaces or areas in " + title
+                 + " have the " + by + " \"" + said + "\", so it does not say which one is meant: "
+                 + string.Join("; ", listed.ToArray())
+                 + (hits.Count > Most ? "; and " + (hits.Count - Most).ToString(CultureInfo.InvariantCulture) + " more" : "")
+                 + (by == "name" ? ". Type the number, or the id." : ". Type the id.");
+        }
+
         /// <summary>
         /// The names there are, for the end of a "no such name" refusal: at
         /// most ten, the near ones first, and how many more. WORDS ONLY - it

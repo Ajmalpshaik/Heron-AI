@@ -27,3 +27,7 @@
 | **VZ5** | VZ1 again with a temporary isolate on in the view; and with Heron stopped | A picture both times. The note says why nothing was left out, and that the picture may hold more. The isolate is still on afterwards |
 | **VZ6** | After VZ1 to VZ5: the 3D Views in the Project Browser, and Undo | No new view, and nothing of Heron's to undo |
 | **VZ7** | VZ1 with Scope Boxes off in the view and Levels on, the building far from the levels' lines | The building fills the picture. **Write down** whether the levels are named: that tells whether they stretch a picture alone, which was not tried |
+| | *A room by its name or its number* | |
+| **VZ8** | `FILTER_ELEMENTS_IN_ROOM` with the room typed as its name alone, its number alone, its name and number, and its id; only one room has each | The same room and the same count all four times |
+| **VZ9** | *Must be refused:* a name that two rooms on two levels have | Refused, and nothing read. Both are listed, each with its number, its level and its id. Typing one of those numbers, or ids, then works |
+| **VZ10** | *Must be refused:* a room and a space of one name and one number, asked by that number | Refused: one is called a room, the other a space, and the id is asked for |
