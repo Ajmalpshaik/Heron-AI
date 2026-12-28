@@ -5,6 +5,11 @@
 // `unplaced`, `notEnclosed`, `otherLevel`, `notReached`, `notShown`, `refused`
 // and `findings` behind.
 //
+// VERSION 11 (2026-12-28, row 5b-2579) - A ROOM, SPACE OR ZONE HIDDEN IN THE VIEW
+// is left out and named in `notShown` too. Seen on Revit 2024: of two rooms, one
+// hidden with Hide in View > Elements, version 10 said 2 placed and Revit drew one.
+// One outside the view's crop is still tagged.
+//
 // VERSION 10 (2026-12-27, row 5b-2542) - ONLY WHAT THE VIEW SHOWS IS TAGGED.
 // Handed all 1,063 ducts of a model for one plan, version 9 placed and kept 19
 // tags on ducts of other floors: tags that belong to the plan, that nobody can
@@ -408,6 +413,7 @@ var notEnclosed = new List<ElementId>();
 var otherLevel = new List<ElementId>();
 var findings = new List<string>();
 int spatialHanded = 0;
+int spatialHidden = 0;
 int spatialTagged = 0;
 string firstSpatialRefusal = null;
 var spatialCategoriesUsed = new HashSet<ElementId>();
@@ -597,6 +603,18 @@ foreach (var element in refused == "" ? inOrder : new List<Element>())
             because(where + ": \"" + view.Name + "\" is " + (view.IsTemplate ? "a view template"
                   : "not a plan of one level") + " - a " + kindWord + " tag goes in the floor or "
                   + "ceiling plan of its own level");
+            continue;
+        }
+
+        // VERSION 11 (row 5b-2579): HIDDEN BY ELEMENT IN THIS VIEW. Revit made the
+        // tag and did not draw it, and it was counted as placed. The view is asked
+        // about this one element; a category turned off is not this question.
+        bool hiddenHere = false;
+        try { hiddenHere = element.IsHidden(view); } catch { }
+        if (hiddenHere)
+        {
+            notShown.Add(element.Id);
+            spatialHidden++;
             continue;
         }
 
@@ -1236,7 +1254,9 @@ if (spatialHanded > 0)
     findings.Add(spatialTagged + " room, space or zone tag(s) placed in \"" + view.Name
         + "\". Of the " + spatialHanded + " handed in, not tagged: " + unplaced.Count
         + " not placed (or a zone holding no spaces), " + notEnclosed.Count + " not enclosed, "
-        + otherLevel.Count + " on another level, " + mismatched.Count + " read back on the wrong "
+        + otherLevel.Count + " on another level, "
+        + (spatialHidden > 0 ? spatialHidden + " hidden in this view (named in notShown), " : "")
+        + mismatched.Count + " read back on the wrong "
         + "one and removed; the rest are in notTagged with why, or skipped as already tagged"
         + (notReached.Count > 0 ? ", or in notReached because the time ran out." : "."));
 
