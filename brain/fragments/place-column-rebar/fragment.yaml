@@ -10,8 +10,12 @@ kind: action
 domain: revit.elements
 capability: PLACE_COLUMN_REBAR
 # VERSION 2 (2026-12-28, row 5b-2695) - nothing placed because every host was
-# passed over reads REFUSED, the reasons in `refused`. NOT RUN IN REVIT.
-version: 2
+# passed over reads REFUSED, the reasons in `refused`.
+# VERSION 3 (2026-12-28) - the hook at the START of a tie turned out of the
+# concrete and now turns in (row 5b-2850); a round column is known as round (row
+# 5b-2851) and its hoop is one arc of 359.9 degrees (rows 5b-1329, 5b-1644); a
+# column Revit refuses leaves nothing (row 5b-2853). NOT RUN IN REVIT.
+version: 3
 source: OFFICIAL
 risk: MODIFY
 
@@ -49,9 +53,15 @@ risk: MODIFY
 # cover. Main bars are one rebar set per face (Fixed Number), so a schedule
 # counts them as Revit would; a round column's are single bars round the
 # circle. Ties are one set at the spacing asked as a MAXIMUM (Revit's Maximum
-# Spacing layout), first and last tie included. Hooks point into the core:
-# computed from Revit's own rule for Left and Right (CreateFromCurves'
-# remarks), never assumed.
+# Spacing layout), first and last tie included. A round column's tie is ONE RING
+# whose two ends meet: no lap is modelled, and the answer says so.
+#
+# HOOKS POINT INTO THE CORE, AND ARE LOOKED AT. The side asked for follows the
+# rule measured on Revit 2024 (2026-12-28): at both ends Right is the bar's own
+# direction x its normal. No other release was measured, so after the regenerate
+# each hook's free end is read where it stands. On the wrong side: the column's
+# bars are rolled back and made once more with that end turned; wrong again, the
+# column is skipped by name. One that cannot be read is in `readBackWrong`.
 #
 # REFUSED BEFORE ANYTHING IS PLACED: a bar type, hook or cover that is not in
 # the model; a standard hook asked for ties; no rebar shapes loaded (Revit
@@ -62,8 +72,10 @@ risk: MODIFY
 # the cover leaves no room - bars closer than their own diameter, or no
 # length left.
 #
-# ONE COLUMN IS ALL OR NOTHING: a bar Revit refuses removes every bar this
-# run made in that column, inside the same undo, and names Revit's reason.
+# ONE COLUMN IS ALL OR NOTHING: its bars are made in a sub-transaction, and a bar
+# Revit refuses rolls it back - the rebar shape Revit made for a bar too - and
+# names Revit's reason. The other columns are still done. A regenerate that
+# FAILS, or an error Revit posts at the end, takes the whole call back.
 #
 # READ BACK after a regenerate: each set's host, quantity and spacing, against
 # what was asked, in `report`; a mismatch is named in `readBackWrong`.

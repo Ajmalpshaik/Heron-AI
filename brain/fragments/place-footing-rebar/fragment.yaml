@@ -11,8 +11,11 @@ domain: revit.elements
 capability: PLACE_FOOTING_REBAR
 # VERSION 2 (2026-12-28, row 5b-2695), back to DRAFT - nothing placed because
 # every host was passed over reads REFUSED, the reasons in `refused`. The proof
-# below is version 1's, kept as the record. NOT RUN IN REVIT.
-version: 2
+# below is version 1's, kept as the record.
+# VERSION 3 (2026-12-28) - the hook at the START of every hooked bar turned out
+# of the concrete and now turns in (row 5b-2850); version 1's proof did not look.
+# A footing Revit refuses leaves nothing (row 5b-2853). NOT RUN IN REVIT.
+version: 3
 source: OFFICIAL
 risk: MODIFY
 
@@ -49,8 +52,18 @@ risk: MODIFY
 # rectangular block is skipped and named; one already holding rebar is
 # skipped, so a second run does not double it.
 #
-# ONE FOOTING IS ALL OR NOTHING, and READ BACK after a regenerate: each set's
-# host and quantity against what the spacing gives.
+# THE HOOKS ARE LOOKED AT. The side asked for follows the rule measured on Revit
+# 2024 (2026-12-28): at both ends Right is the bar's own direction x its normal.
+# No other release was measured, so after the regenerate each hook's free end is
+# read where it stands. On the wrong side: the footing's bars are rolled back and
+# made once more with that end turned; wrong again, the footing is skipped by
+# name. One that cannot be read is in `readBackWrong`.
+#
+# ONE FOOTING IS ALL OR NOTHING, in a sub-transaction rolled back whole - the
+# rebar shape Revit made for a bar too - and READ BACK after a regenerate: each
+# set's host and quantity against what the spacing gives. The other footings are
+# still done. A regenerate that FAILS, or an error Revit posts at the end, takes
+# the whole call back.
 #
 # ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
 purpose: >
