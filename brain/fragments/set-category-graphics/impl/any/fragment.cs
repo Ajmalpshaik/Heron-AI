@@ -128,6 +128,43 @@ var notCuttable = new List<string>();
             { "cut background shown", s.IsCutBackgroundPatternVisible ? "yes" : "no" }
         };
 
+    // WHY REVIT DID NOT TAKE IT, IN ONE SENTENCE (version 4, row 5b-2790).
+    // Versions 1 to 3 added the category's name alone, on the guess that a view
+    // template held it. The guess is now READ: a template holds the graphics of
+    // model, annotation, analytical and imported categories each by a row of
+    // its own. Where the template does not hold them the answer is Revit's own
+    // words, and where it could not be read it says so.
+    Func<Category, Exception, string> whyNotTaken = (category, failure) =>
+    {
+        // Without the code's own name for the value, which .NET puts after it.
+        var revitSays = System.Text.RegularExpressions.Regex.Replace(failure.Message ?? "",
+            @"\s*(\(Parameter '[^']*'\)|Parameter name: \S+)", "").Replace("\r", "").Replace("\n", " ").Trim().TrimEnd('.');
+        var said = category.Name + ": Revit did not take the override in view '" + view.Name + "' - \"" + revitSays + "\"";
+        View template = null;
+        string held;
+        try
+        {
+            template = view.Document.GetElement(view.ViewTemplateId) as View;
+            if (template == null) return said;
+            var row = category.CategoryType == CategoryType.Annotation ? BuiltInParameter.VIS_GRAPHICS_ANNOTATION
+                : category.CategoryType == CategoryType.AnalyticalModel ? BuiltInParameter.VIS_GRAPHICS_ANALYTICAL_MODEL
+                : category.CategoryType == CategoryType.Model ? BuiltInParameter.VIS_GRAPHICS_MODEL
+                : BuiltInParameter.INVALID;
+            held = row == BuiltInParameter.INVALID ? "and whether that template holds this category's graphics is not known"
+                : template.GetNonControlledTemplateParameterIds().Contains(new ElementId(row))
+                    ? null : "which holds this category's graphics";
+        }
+        catch (Exception notRead)
+        {
+            held = "and whether that template holds this category's graphics could not be read ("
+                + (notRead.Message ?? "").Replace("\r", "").Replace("\n", " ").Trim().TrimEnd('.') + ")";
+        }
+        if (held == null || template == null) return said;
+        return said + ". The view follows view template '" + template.Name + "', " + held + ": take the template off "
+            + "this view (REMOVE_VIEW_TEMPLATE), or set the override on the template itself, which changes every "
+            + "view that follows it";
+    };
+
     var nothingSet = settingsText(new OverrideGraphicSettings());
 
     // THE SOLID FILL, only when the switch is on (version 3, from
@@ -165,7 +202,8 @@ var notCuttable = new List<string>();
 
         if (!category.get_AllowsVisibilityControl(view))
         {
-            notControllable.Add(category.Name);
+            notControllable.Add(category.Name + " - view '" + view.Name + "' has no Visibility/Graphics row for "
+                + "this category, so nothing was set");
             continue;
         }
 
@@ -191,7 +229,8 @@ var notCuttable = new List<string>();
             {
                 // A NOTE ON WHAT LANDED, not a refusal: the surface half still
                 // applies and is counted when it reads back.
-                notCuttable.Add(category.Name);
+                notCuttable.Add(category.Name + " - Revit never cuts this category, so only its surface was "
+                    + "given the solid fill");
             }
         }
 
@@ -199,11 +238,9 @@ var notCuttable = new List<string>();
         {
             view.SetCategoryOverrides(category.Id, forThis);
         }
-        catch
+        catch (Exception notTaken)
         {
-            // A view template holding the graphics, almost always. Named, so the
-            // answer is "that view has a template" rather than a failure count.
-            refused.Add(category.Name);
+            refused.Add(whyNotTaken(category, notTaken));
             continue;
         }
 

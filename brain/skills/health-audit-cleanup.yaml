@@ -131,7 +131,7 @@ purpose: |
        is what to LOOK at, never what to delete.
   4. THE PROJECT'S OWN RULES: the name patterns and the required parameters
      the modeller gives.
-     -> CHECK_MODEL_STANDARDS (PROVEN). A section with no rule answers NOT
+     -> CHECK_MODEL_STANDARDS (DRAFT). A section with no rule answers NOT
         CHECKED, never zero.
   5. WHAT PURGE WOULD OFFER: every category.
      -> FIND_PURGEABLE_ELEMENTS (DRAFT), categories empty for every

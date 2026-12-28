@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-FAM-012
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,9 +9,20 @@ semantic-identity: "divide a face of a form in a mass or conceptual family into 
 kind: action
 domain: revit.families
 capability: DIVIDE_FAMILY_SURFACE
-version: 3
+version: 4
 source: OFFICIAL
 risk: MODIFY
+
+# VERSION 4 (2026-12-28) - EITHER ID, AND A DIVIDED FACE IS SAID TO BE DIVIDED.
+# Row 5b-2793: `form` took a UniqueId only, and answered of the plain element
+# number a run record prints that it "is not the id of a form in this family";
+# it takes the number too. Row 5b-2794: Revit's CanBeDivided says no to a face
+# that is divided, so version 3 dropped it and answered "No face of this form
+# faces top" of a form whose top is divided. The answer now names the divided
+# surface on that face and SET_DIVIDED_SURFACE_LAYOUT, which changes it.
+# "largest" takes the largest face not yet divided, as before, and says so. What
+# is made is version 3's exactly. DRAFT: the proof below is version 3's, kept as
+# its record (NEEDS-CHECKING VJ4 and VJ5).
 
 # VERSION 3 (2026-11-23) - A PATTERN REVIT DOES NOT OFFER IS REFUSED, NOT
 # THROWN, and back to DRAFT. FRAGMENT-ISSUES row 5b-1989, found by reading,
@@ -87,11 +98,13 @@ contract:
   needs:
     - name: doc
       type: Document
-    # The form's unique id, from CREATE_CONCEPTUAL_FORM or REPORT_FAMILY_FORMS.
+    # The form's id: its unique id, from CREATE_CONCEPTUAL_FORM or
+    # REPORT_FAMILY_FORMS, or its plain element number as Revit shows it.
     - name: form
       type: string
       source: request
-    # top, bottom, front, back, left, right - or empty for the largest face.
+    # top, bottom, front, back, left, right - or empty for the largest face not
+    # yet divided.
     - name: face
       type: string
       source: request
@@ -181,7 +194,7 @@ tests: tests/
 compatibility-note: >
   `DividedSurface.Create`, `CanBeDivided`, `GetDividedSurfaceForReference`,
   `USpacingRule`, `VSpacingRule`, `NumberOfUGridlines`, `NumberOfVGridlines`
-  and `Host`, and `SpacingRule.SetLayoutFixedNumber` and
+  and `Host` - and `HostReference` (version 4) - and `SpacingRule.SetLayoutFixedNumber` and
   `SetLayoutFixedDistance` - whose remarks say a layout's number or distance,
   justification, rotation and offset are set together - read the same 2020
   through 2027 (the RevitAPI XML and reference assemblies, read 2026-10-02).

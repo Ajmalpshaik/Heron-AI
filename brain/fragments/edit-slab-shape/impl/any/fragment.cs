@@ -31,6 +31,7 @@
 
 const double MmPerFoot = 304.8;
 var edited = 0;
+var reached = 0;
 var editedIds = new List<ElementId>();
 var lines = new List<string>();
 var findings = new List<string>();
@@ -133,6 +134,8 @@ if (refusal == null)
         catch { }
         if (editor == null) { lines.Add(element.Id + ": no shape editing - a floor, a footprint roof or a toposolid has it."); continue; }
 
+        // From here the shape may move even where Revit then says no.
+        reached++;
         try
         {
             if (how == "reset" || how == "follow") editor.ResetSlabShape();
@@ -264,3 +267,9 @@ if (refusal == null)
 if (refusal != null) lines.Add(refusal);
 var report = string.Join(" | ", lines);
 findings.AddRange(lines);
+
+// VERSION 2 (row 5b-2690): no element was touched - none given, or none that
+// has a shape to edit - so that is the card's answer. An element Revit failed
+// on part way is not counted here: its shape may have moved.
+if (refusal == null && reached == 0)
+    refusal = "No element was shape-edited. " + (report.Length == 0 ? "None was given." : report);

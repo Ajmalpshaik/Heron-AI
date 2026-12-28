@@ -64,6 +64,10 @@ contract:
     - name: elements
       type: IList<Element>
   provides:
+    - name: refused
+      # The card's own no (row 5b-2690): why nothing was changed.
+      role: refusal
+      type: string
     - name: optimised
       # The new and changed fabrication parts Revit returned, read back as
       # fabrication parts after a regenerate.

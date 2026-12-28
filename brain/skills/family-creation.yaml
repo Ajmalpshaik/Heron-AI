@@ -669,7 +669,7 @@ purpose: |
       an organic body. It is a FIXED shape that no plane or parameter moves
       and no lock or label reaches, so say that before using it.
     * Imported geometry as reference only, when necessary -> IMPORT_CAD
-      (PROVEN), into a named view of the family as an underlay; it is taken
+      (DRAFT), into a named view of the family as an underlay; it is taken
       out again before delivery (DELETE_ELEMENTS, DRAFT, on the modeller's
       yes - section 5 - tried first with dry_run=true and expect_from naming
       the read that picked it, so the yes names Revit's own count, then
@@ -892,7 +892,7 @@ purpose: |
         colour, line weight and pattern, as Object Styles sets them
         (updateExisting true once the subcategory exists);
         CREATE_LINE_PATTERN (PROVEN) for a new pattern. The family's own
-        category is SET_OBJECT_STYLE (PROVEN) - its card is written for a
+        category is SET_OBJECT_STYLE (DRAFT) - its card is written for a
         model's categories and does not say it was run in a family, so read
         the result back with LIST_CATEGORIES.
   5. Review material-related graphic settings where applicable.
@@ -1822,7 +1822,7 @@ purpose: |
        nested part is never purged from that list. What THIS build made and
        left unused was removed at Stage 10 F under the GATE's yes; anything
        older is the modeller's own yes (section 5).
-     * SET_FAMILY_PREVIEW_VIEW (PROVEN) sets the view the preview picture is
+     * SET_FAMILY_PREVIEW_VIEW (DRAFT) sets the view the preview picture is
        taken from at the next save.
   6. Save the family.
      -> SAVE_DOCUMENT (DRAFT, Publish), documentPath its own .rfa.

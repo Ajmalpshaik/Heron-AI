@@ -22,7 +22,12 @@ capability: EXTRACT_CAD_CURVES
 # sent the modeller to LIST_LINKED_MODELS, which lists linked REVIT models only.
 # It now names LIST_CAD_LAYER_NAMES, which names each CAD file with its layers.
 # What is read and drawn is unchanged.
-version: 4
+#
+# VERSION 5 (2026-12-28, row 5b-2772) - a survey, and listOnly, read NOTHING
+# CHANGED. The layers and the coordinates are what was read off the drawing, and
+# counted as results they made a call that drew nothing answer KEPT. Both are
+# told as before, and the C# did not move.
+version: 5
 source: OFFICIAL
 risk: MODIFY
 
@@ -93,13 +98,15 @@ contract:
       type: IList<ElementId>
     - name: layerCounts
       # What is on each layer. NAMING NO LAYER SURVEYS; NAMING LAYERS EXTRACTS
-      # - in survey mode this IS the answer and nothing is created at all.
-      role: result
+      # - in survey mode this IS the answer and nothing is created at all. Read
+      # off the drawing, never made - so accounting since version 5 (D-52).
+      role: accounting
       type: IDictionary<string, int>
     - name: coordinates
       # With listOnly: each matched segment's ends in millimetres, layer by
-      # layer, the first 200, as ONE string (version 2).
-      role: result
+      # layer, the first 200, as ONE string (version 2). Accounting since
+      # version 5, as `layerCounts`.
+      role: accounting
       type: string
     - name: findings
       type: IList<string>

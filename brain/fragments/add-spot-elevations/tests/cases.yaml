@@ -14,6 +14,11 @@ positive:
       twenty heights printed, one per element. Read them - a face picked wrongly
       on one slab shows up there and nowhere else
 
+  # VERSION 3 (row 5b-2796). tests/test_beam_annotations.py runs it on a
+  # stand-in, where version 2 fails. NOT RUN in Revit.
+  - given: one beam standing alone, joined to nothing, top face, in a plan
+    expect: placed 1, at the beam's top level - not skipped with Revit's refusal
+
 negative:
   # VERSION 2 (row 5b-2544). NOT RUN.
   - given: a floor of Level 1 and a floor of Level 2, with the plan of Level 1

@@ -80,6 +80,10 @@ contract:
       type: string
       source: request
   provides:
+    - name: refused
+      # The card's own no (row 5b-2690): why nothing was changed.
+      role: refusal
+      type: string
     - name: fabricationParts
       # The new fabrication parts Revit made, read back as fabrication parts
       # after a regenerate.
