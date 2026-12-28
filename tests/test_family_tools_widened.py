@@ -465,12 +465,14 @@ def main():
     check(0 < listed.find("took = true;") < listed.find("doc.Regenerate();") < listed.find("if (took)\n") < listed.find("throw new"),
           "#2157: a family Revit could not rebuild stops the whole list, and is not tried again")
 
-    again = code[code.find("var again = workedAgain("):kept]
+    # Version 8: one piece, for a list and for one formula alone.
+    again = code[code.find("var again = workedAgain("):code.find("tellWorkedOut = ")]
     check(0 < again.find('setFormula(fm.get_Parameter(name), "");') < again.find("setFormula(fm.get_Parameter(name), text);")
           < again.find("doc.Regenerate();") < again.find("exactIn(") < again.find("now.SequenceEqual(last)")
           < again.find("if (!agree") < again.find("throw new", again.find("if (!agree")),
           "#2157: what uses a formula set here is worked out again, read twice, and kept only when both readings agree")
-    check(listed.count("throw new") == again.count("throw new") + 1 and again.count("all.RollBack();") == again.count("throw new"),
+    check(listed.count("throw new") == 1 and code.count("= workOutAgain(") == 2 and "= workOutAgain(" in listed
+          and 0 < again.count("all.RollBack();") == again.count("throw new"),
           "#2157: and whatever stops that takes the whole list back first")
 
     single = code[code.find("setFormula(target, wantedFormula);"):code.find("if (severalAsked)\n")]

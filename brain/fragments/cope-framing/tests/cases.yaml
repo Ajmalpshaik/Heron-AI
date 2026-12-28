@@ -22,6 +22,19 @@ negative:
       "Revit would not cope it" or "does not read back". A pair missing from `coped` and
       from `report` is the failure. NOT RUN
 
+  - given: >
+      VERSION 3 (row 5b-2574) - a main beam between two columns and three secondary
+      beams ending on it, all four handed in together, none coped before
+    expect: >
+      each secondary cut by the main; the main cut by its two columns and by no
+      secondary, the main in `runsThrough` and `report` naming the three. The main alone,
+      its columns away: REFUSED, "runs through where 3 beam(s) end on it". NOT RUN
+
+  - given: VERSION 3 - two beams meeting at a corner, and one beam that touches nothing
+    expect: >
+      the two at the corner cut by each other, as version 2 did; the third named with
+      "meets no structural column and no other beam". NOT RUN
+
 second_route:
   - a 3D view at the joint, and each beam's Cope list in Modify > Cope
   - one Ctrl+Z takes the cuts back in a single step (Golden Rule 16)

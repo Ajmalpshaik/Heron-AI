@@ -178,6 +178,12 @@ positive:
 
 negative:
   - given: >
+      VERSION 8 (row 5b-2571) - a loaded door type and one point far from any wall;
+      then a point on a wall with rotation "abc"
+    expect: >
+      placed 0 both times, the reason in `problem`, and the outcome line REFUSED.
+      Version 7 read NOTHING CHANGED. NOT RUN (Group UU)
+  - given: >
       VERSION 7 (row 5b-2486) - a loaded door type never used in the project, and one
       point with no wall within reach
     expect: >
