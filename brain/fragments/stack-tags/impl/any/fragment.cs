@@ -1,6 +1,16 @@
 // NOT STANDALONE. Assumes `doc`, `view`, `elements`, `stackAt`, `gapMm`,
 // `layout` and `marginMm` are in scope, and leaves `stacked`, `noHead`,
-// `notTags`, `refused`, `perSide`, `usedTagExtent` and `findings` behind.
+// `notTags`, `refused`, `overlapping`, `problem`, `perSide`, `usedTagExtent`
+// and `findings` behind.
+//
+// VERSION 3 (2026-12-28, row 5b-2702) - THE GAP IS FROM HEAD TO HEAD, AND TAGS
+// THAT TOUCH ARE SAID. 5 mm on four wall tags about 6.5 mm high, Revit 2024,
+// answered "stacked 5" over tags lying on each other. What the number does is
+// unchanged. After the move the tags' boxes are read, without their leaders,
+// and when two in a column touch or overlap they are in `overlapping` and the
+// smallest gap that clears them is given. `gapMm` LEFT OUT is that gap: worked
+// out before anything moves, for both layouts, the same for both columns. A
+// refusal of the whole call is in `problem` as well as in `findings`.
 //
 // VERSION 2 (2026-11-01) - ARRANGE_TAGS_TO_VIEW_EDGES MERGED IN, on the
 // owner's instruction ("make sure there is no duplicate tools"). Both gather
@@ -43,7 +53,7 @@
 //
 // THE GAP IS PAPER MILLIMETRES AND MUST BE SCALED.
 //
-// 5 mm between tags is 500 model mm at 1:100 and 250 at 1:50. Every clearance
+// 5 mm from head to head is 500 model mm at 1:100 and 250 at 1:50. Every clearance
 // in tag work is a paper number, and using it as a model distance is the
 // commonest mistake in the subject: the stack comes out unreadable or off the
 // sheet.
@@ -90,7 +100,14 @@ if (edges)
 int scale = 1;
 try { scale = Math.Max(1, view.Scale); } catch { }
 
-double gap = gapMm * MmToFeet * scale;
+// VERSION 3: left out (not a number), the gap is worked out from the tags' own
+// boxes once their order is known. Given, it is what it always was.
+var gapWorkedOut = double.IsNaN(gapMm);
+double gap = gapWorkedOut ? 0 : gapMm * MmToFeet * scale;
+var overlapping = new List<ElementId>();
+var problem = "";
+// The tags as they stand, top first: one column, or the left and the right.
+var placedColumns = new List<List<Element>> { new List<Element>(), new List<Element>() };
 var down = view.UpDirection.Negate();
 
 Func<Element, XYZ> headOf = element =>
@@ -100,6 +117,75 @@ Func<Element, XYZ> headOf = element =>
     var spatial = element as SpatialElementTag;
     if (spatial != null) { try { return spatial.TagHeadPosition; } catch { return null; } }
     return null;
+};
+
+// VERSION 3 - HOW FAR EACH TAG'S OWN BOX REACHES FROM ITS HEAD: above, below,
+// left and right in the view, in feet. READ WITH THE LEADERS SWITCHED OFF: the
+// box of a tag with a leader wraps the leader too, down to the element. The
+// leaders are switched off in a sub-transaction that is rolled back, so not one
+// tag is changed by it. A tag that keeps its leader, or gives no box, is left
+// out and said as not read. A failed redraw is let out: it stops the call.
+Func<IEnumerable<Element>, Dictionary<ElementId, double[]>> measureHeads = asked =>
+{
+    var reaches = new Dictionary<ElementId, double[]>();
+    using (var trial = new SubTransaction(doc))
+    {
+        trial.Start();
+        var bare = new List<Element>();
+        foreach (var one in asked)
+        {
+            try
+            {
+                var elementTag = one as IndependentTag;
+                var roomTag = one as SpatialElementTag;
+                if (elementTag != null) { if (elementTag.HasLeader) elementTag.HasLeader = false; if (elementTag.HasLeader) continue; }
+                else if (roomTag != null) { if (roomTag.HasLeader) roomTag.HasLeader = false; if (roomTag.HasLeader) continue; }
+                bare.Add(one);
+            }
+            catch (Exception) { }
+        }
+        doc.Regenerate();
+        foreach (var one in bare)
+        {
+            var at = headOf(one);
+            var around = one.get_BoundingBox(view);
+            if (at == null || around == null) continue;
+            var reach = new[] { double.MinValue, double.MinValue, double.MinValue, double.MinValue };
+            for (var corner = 0; corner < 8; corner++)
+            {
+                var from = around.Transform.OfPoint(new XYZ((corner & 1) == 0 ? around.Min.X : around.Max.X,
+                    (corner & 2) == 0 ? around.Min.Y : around.Max.Y, (corner & 4) == 0 ? around.Min.Z : around.Max.Z)) - at;
+                var upward = from.DotProduct(view.UpDirection);
+                var rightward = from.DotProduct(view.RightDirection);
+                reach[0] = Math.Max(reach[0], upward);
+                reach[1] = Math.Max(reach[1], -upward);
+                reach[2] = Math.Max(reach[2], -rightward);
+                reach[3] = Math.Max(reach[3], rightward);
+            }
+            reaches[one.Id] = reach;
+        }
+        trial.RollBack();
+    }
+    return reaches;
+};
+var headBoxes = new Dictionary<ElementId, double[]>();
+// The distance, head to head, two tags in one column need, the first above the
+// second. None when they stand side by side and cannot meet.
+Func<double[], double[], double> needsBetween = (above, below) =>
+    above[3] <= -below[2] || below[3] <= -above[2] ? 0.0 : Math.Max(0.0, above[1] + below[0]);
+// Feet in the model to paper millimetres, rounded UP to the next tenth.
+Func<double, double> clearsOnPaper = feet => Math.Ceiling(feet / MmToFeet / scale * 10 + 1e-6) / 10;
+Func<List<Element>, double> gapThatClears = ordered =>
+{
+    double most = 0;
+    for (var i = 0; i < ordered.Count; i++)
+        for (var j = i + 1; j < ordered.Count; j++)
+        {
+            double[] first, second;
+            if (headBoxes.TryGetValue(ordered[i].Id, out first) && headBoxes.TryGetValue(ordered[j].Id, out second))
+                most = Math.Max(most, needsBetween(first, second) / (j - i));
+        }
+    return clearsOnPaper(most) * MmToFeet * scale;
 };
 
 // What each tag points AT, used only for the ordering. A tag whose target
@@ -153,11 +239,7 @@ Func<Element, XYZ> targetOf = element =>
 
 var movable = new List<KeyValuePair<double, Element>>();
 
-if (layoutProblem.Length > 0)
-{
-    findings.Add(layoutProblem);
-}
-else foreach (var element in elements)
+if (layoutProblem.Length == 0) foreach (var element in elements)
 {
     if (element == null) continue;
 
@@ -171,6 +253,28 @@ else foreach (var element in elements)
 
     // The key: how far along the stack axis this tag's own element sits.
     movable.Add(new KeyValuePair<double, Element>(target.DotProduct(down), element));
+}
+
+// VERSION 3 - A GAP LEFT OUT needs every tag's box, before anything is moved.
+if (gapWorkedOut && movable.Count > 0)
+{
+    headBoxes = measureHeads(movable.Select(m => m.Value));
+    var noBox = movable.Where(m => !headBoxes.ContainsKey(m.Value.Id)).Select(m => m.Value.Id.ToString()).ToList();
+    if (noBox.Count > 0)
+    {
+        layoutProblem = "No gapMm was given, and the gap that clears these tags cannot be worked out: Revit gives no box for "
+            + string.Join(", ", noBox.Take(10)) + (noBox.Count > 10 ? " and " + (noBox.Count - 10) + " more" : "")
+            + ". Give gapMm - the paper millimetres from one tag's head to the next. Nothing was moved.";
+        movable.Clear();
+    }
+}
+if (layoutProblem.Length > 0)
+{
+    problem = layoutProblem;
+    findings.Add(layoutProblem);
+    // Every tag handed in was refused, and is said so.
+    foreach (var element in elements)
+        if ((element is IndependentTag || element is SpatialElementTag) && !refused.Contains(element.Id)) refused.Add(element.Id);
 }
 
 // VERSION 2 - THE EDGES ROAD, from ARRANGE_TAGS_TO_VIEW_EDGES. Each tag to
@@ -291,9 +395,14 @@ if (edges && layoutProblem.Length == 0)
                 stacked++;
                 perSide[side] = perSide[side] + 1;
                 place++;
+                placedColumns[side == "left" ? 0 : 1].Add(tag);
             }
         };
 
+        // One gap for both columns, so the two sides of the sheet read alike.
+        if (gapWorkedOut)
+            gap = Math.Max(gapThatClears(goingLeft.OrderByDescending(e => e.Key).Select(e => e.Value).ToList()),
+                gapThatClears(goingRight.OrderByDescending(e => e.Key).Select(e => e.Value).ToList()));
         park(goingLeft, leftEdge - margin, "left");
         park(goingRight, rightEdge + margin, "right");
         findings.Add(string.Format("{0} tag(s) parked - {1} at the left edge, {2} at the right - against {3}",
@@ -303,6 +412,7 @@ if (edges && layoutProblem.Length == 0)
     movable.Clear();
 }
 
+if (gapWorkedOut) gap = gapThatClears(movable.OrderBy(m => m.Key).Select(m => m.Value).ToList());
 int index = 0;
 foreach (var entry in movable.OrderBy(m => m.Key))
 {
@@ -358,4 +468,45 @@ foreach (var entry in movable.OrderBy(m => m.Key))
 
     stacked++;
     index++;
+    placedColumns[0].Add(tag);
+}
+
+// VERSION 3 - DO ANY OF THEM TOUCH OR OVERLAP. The boxes are read again where
+// the tags now stand, and every two in one column are compared, not only
+// neighbours: a tall tag can reach past a short one.
+if (stacked > 0)
+{
+    headBoxes = measureHeads(placedColumns.SelectMany(c => c));
+    double needed = 0;
+    foreach (var column in placedColumns)
+        for (var i = 0; i < column.Count; i++)
+            for (var j = i + 1; j < column.Count; j++)
+            {
+                double[] first, second;
+                if (!headBoxes.TryGetValue(column[i].Id, out first) || !headBoxes.TryGetValue(column[j].Id, out second)) continue;
+                var headOne = headOf(column[i]);
+                var headTwo = headOf(column[j]);
+                if (headOne == null || headTwo == null) continue;
+                var apart = Math.Abs((headOne - headTwo).DotProduct(view.UpDirection));
+                // A gap below zero stacks upward, so the second is the upper one.
+                var must = gap >= 0 ? needsBetween(first, second) : needsBetween(second, first);
+                needed = Math.Max(needed, must / (j - i));
+                if (must <= 0 || apart > must + 1e-9) continue;
+                if (!overlapping.Contains(column[i].Id)) overlapping.Add(column[i].Id);
+                if (!overlapping.Contains(column[j].Id)) overlapping.Add(column[j].Id);
+            }
+    var paperGap = Math.Round(gap / MmToFeet / scale, 2);
+    if (overlapping.Count > 0)
+        findings.Add(string.Format(System.Globalization.CultureInfo.InvariantCulture,
+            "{0} of the {1} stacked tag(s) TOUCH OR OVERLAP another - the ids are in overlapping. gapMm is measured from one "
+            + "tag's head to the next, not from the bottom of one to the top of the next, and {2} mm is less than these tags need. "
+            + "The smallest gap that clears them is gapMm={3}; left out, the gap is worked out to clear them",
+            overlapping.Count, stacked, paperGap, gap >= 0 ? clearsOnPaper(needed) : -clearsOnPaper(needed)));
+    var notMeasured = placedColumns.SelectMany(c => c).Where(t => !headBoxes.ContainsKey(t.Id)).Select(t => t.Id.ToString()).ToList();
+    if (notMeasured.Count > 0)
+        findings.Add("Whether these touch another tag was NOT READ - Revit gave no box for them without their leader: "
+            + string.Join(", ", notMeasured.Take(10)) + (notMeasured.Count > 10 ? " and " + (notMeasured.Count - 10) + " more" : ""));
+    if (gapWorkedOut)
+        findings.Add(string.Format(System.Globalization.CultureInfo.InvariantCulture,
+            "No gap was given, so {0} mm on paper was used from head to head - the smallest that clears these tags", paperGap));
 }
