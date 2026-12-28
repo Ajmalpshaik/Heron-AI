@@ -24,8 +24,9 @@ HOW, AND WHAT IT CANNOT SAY
 REMAP_LINE_STYLES and CREATE_LINE_STYLE are compiled whole against a small stand-in
 and run, and TRANSFER_LINE_STYLES_BETWEEN_DOCUMENTS with them. The three family cards,
 SET_OBJECT_STYLE, SET_GRAPHIC_DISPLAY_OPTIONS and APPLY_VISUAL_PRESET are long, so the
-lines of each that look the name up are lifted out of its own file and run. What Revit itself does is NEEDS-CHECKING Groups
-VU and VY. Exits 3 when .NET is absent or cannot build here, which is NOT a pass.
+lines of each that look the name up are lifted out of its own file and run. What Revit
+itself does is NEEDS-CHECKING Groups VU and VY. Exits 3 when .NET is absent or cannot
+build here, which is NOT a pass.
 """
 
 import importlib.util
