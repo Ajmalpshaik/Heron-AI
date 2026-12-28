@@ -44,7 +44,9 @@ negative:
     expect: refused as one name twice, nothing made
 
   - given: a project in front
-    expect: notAFamily true and no plane made in the project
+    expect: >
+      notAFamily true and no plane made in the project - and, since version 3 (row
+      5b-2620, NOT RUN), CREATE_PROJECT_REFERENCE_PLANES named in `refused`
 
 
   # VERSION 2 (2026-11-12).

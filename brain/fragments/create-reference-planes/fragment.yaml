@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-FAM-012
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -18,7 +18,10 @@ capability: CREATE_REFERENCE_PLANES
 # also"). Widened rather than made new: the same job, a named reference plane.
 # Version 1's proof below no longer described the code and was kept as the
 # record; DRAFT at the time, until NEEDS-CHECKING Group NN proves version 2 (D-30).
-version: 2
+#
+# VERSION 3 (2026-12-28, row 5b-2620, issue #2595) - in a project the refusal names
+# CREATE_PROJECT_REFERENCE_PLANES, the tool for a plane there. NOT RUN.
+version: 3
 source: OFFICIAL
 risk: MODIFY
 
@@ -111,6 +114,12 @@ contract:
       type: string
     - name: findings
       type: IList<string>
+
+proof-held: >
+  the proof below is version 2's and is kept as the record. Version 3 changes one
+  sentence, the refusal in a project, so the C# moved. It is DRAFT until that
+  sentence and one plane in a family are seen in Revit - FRAGMENT-ISSUES row
+  5b-2620, issue #2595 (D-30).
 
 proof:
   date: '2026-11-12'

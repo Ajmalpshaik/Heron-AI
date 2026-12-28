@@ -2,6 +2,9 @@
 // leaves `created`, `alreadyThere`, `notAFamily`, `refused` and `findings`
 // behind.
 //
+// VERSION 3 (2026-12-28, row 5b-2620) - THE NO IN A PROJECT NAMES THE TOOL FOR ONE.
+// What is made in a family is unchanged.
+//
 // VERSION 2 (2026-11-12, row 5b-1504) - A PLANE AT AN ANGLE. axis "angle":
 // each plane is Name=degrees, a VERTICAL plane drawn in the floor plan
 // through the point `throughMm` ("X,Y" in mm, the origin when left out), its
@@ -118,7 +121,8 @@ if (!doc.IsFamilyDocument)
 {
     notAFamily = true;
     refused = "The document in front is a project, not a family open in the Family Editor. Reference "
-        + "planes for a family are made inside the family - open it first.";
+        + "planes for a family are made inside the family - open it first. For a named plane in this project, "
+        + "CREATE_PROJECT_REFERENCE_PLANES is the tool.";
 }
 else if (wantedAxis < 0)
 {
