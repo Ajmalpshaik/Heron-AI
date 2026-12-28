@@ -9,9 +9,15 @@ semantic-identity: "make a floor slab over this area"
 kind: action
 domain: revit.elements
 capability: CREATE_FLOOR
-version: 6
+version: 7
 source: OFFICIAL
 risk: MODIFY
+
+# VERSION 7 (2026-12-28, FRAGMENT-ISSUES row 5b-2571) - A REFUSAL READS REFUSED. A
+# boundary point of two numbers made nothing and was told as NOTHING CHANGED: the
+# reason was in a `problem` this card never declared, and every other reason was in
+# `findings` alone. `problem` is declared now and holds the reason whenever nothing
+# was made. What is made has not moved. NOT RUN in Revit.
 
 # VERSION 6 (2026-12-22) - A FLOOR COULD NOT BE MADE AT ALL. `heightAboveLevel`
 # left out was `absent: NaN`, and since commit c4eb67e4c (2026-12-21) the
@@ -203,6 +209,10 @@ contract:
       # Empty for a floor or a ceiling.
       role: accounting
       type: string
+    - name: problem
+      # VERSION 7. Why nothing was made; null when something was (row 5b-2408).
+      role: refusal
+      type: string
     - name: findings
       type: IList<string>
 
@@ -217,7 +227,9 @@ proof-held: >
   the proof below is version 5's and is kept as the record. Version 6 reads a
   height left out as -1000000 instead of NaN, so its C# moved. It is DRAFT until
   a floor with the height left out, and a ceiling with one given, are run in
-  Revit - FRAGMENT-ISSUES row 5b-2353, issue #2137 (D-30).
+  Revit - FRAGMENT-ISSUES row 5b-2353, issue #2137 (D-30). Version 7 says why
+  nothing was made in `problem`, and a point of two numbers is owed with them -
+  row 5b-2571.
 
 proof:
   date: '2026-12-04'

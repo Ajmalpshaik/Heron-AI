@@ -11,9 +11,11 @@
 // and checks it; nothing here calculates.
 //
 // WHICH ROOMS. `spaces` = `*` is the Spaces and Rooms selected now - only when
-// the model read is the one in front. Otherwise UniqueIds separated by `;` -
-// how Apply reads the same rooms again whatever is selected by then. One that
-// matches nothing is a finding, never a guess.
+// the model read is the one in front. Otherwise ids separated by `;` or `,`: a
+// UniqueId - how Apply reads the same rooms again whatever is selected by then -
+// or, since version 3 (row 5b-2573), the element id Revit shows, which is digits
+// alone and so never a UniqueId. One that matches nothing is a finding, never a
+// guess, and an element that is no Space or Room is said to be what it is.
 //
 // THE HEADS ARE FOUND IN PLAN, NOT BY REVIT'S VOLUME TEST. IsPointInSpace and
 // IsPointInRoom test a point against the room's height, and a head at the
@@ -150,14 +152,32 @@ if (asked.Length == 0 || asked == "*")
 }
 else
 {
-    foreach (var part in asked.Split(';'))
+    foreach (var part in asked.Split(';', ','))
     {
         var key = part.Trim();
         if (key.Length == 0) continue;
         Element found = null;
-        try { found = doc.GetElement(key); } catch { }
-        if (found == null || !(found is Space || found is Room))
+        try
+        {
+            if (!key.All(char.IsDigit)) found = doc.GetElement(key);
+            else
+            {
+#if REVIT2024_OR_GREATER
+                long number;
+                if (long.TryParse(key, System.Globalization.NumberStyles.None, invariant, out number))
+#else
+                int number;
+                if (int.TryParse(key, System.Globalization.NumberStyles.None, invariant, out number))
+#endif
+                    found = doc.GetElement(new ElementId(number));
+            }
+        }
+        catch { }
+        if (found == null)
             findings.Add("No Space or Room in this model has the id " + quote + key + quote + ".");
+        else if (!(found is Space || found is Room))
+            findings.Add("The id " + quote + key + quote + " is not a Space or a Room - it is "
+                + (found.Category == null ? "another kind of element" : "in " + found.Category.Name) + ".");
         else takeRoom(found);
     }
 }

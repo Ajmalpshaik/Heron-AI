@@ -25,6 +25,11 @@ positive:
   - given: the Space's UniqueId in spaces, with nothing selected
     expect: the same Space is read - the id wins, the selection is not needed
 
+  - given: VERSION 3 (row 5b-2573) - the same Space's element id, as Properties shows it
+    expect: >
+      the same row as its UniqueId gives. Version 2 answered that no Space or Room
+      has the id. NOT RUN (Group UU)
+
   - given: the sprinkler types in the model
     expect: >
       sprinkler_types names each as Revit's type selector shows it, Family:
@@ -36,6 +41,11 @@ negative:
       spaces empty, spaceCount 0, and a finding naming the id - THE CASE
       THAT MATTERS: a read that answers about other rooms is laid out wrong
       without a word
+
+  - given: VERSION 3 (row 5b-2573) - spaces set to a duct's element id
+    expect: >
+      spaceCount 0 and a finding saying the id is not a Space or a Room but in
+      Ducts. NOT RUN (Group UU)
 
   - given: nothing selected, spaces "*"
     expect: spaces empty and a finding saying to select the rooms

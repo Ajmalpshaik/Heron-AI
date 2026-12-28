@@ -14,7 +14,10 @@ capability: SET_CROP_BOX_SETTINGS
 # in `findings`, not in `refused`, and a view handed in twice counts once. What is
 # set did not move. The proof below is version 1's; the C# moved, so DRAFT until
 # run.
-version: 2
+# VERSION 3 (2026-12-28, FRAGMENT-ISSUES row 5b-2570): a view with no crop of its
+# own is refused before any flag is set. Version 2 turned cropping on in a drafting
+# view, which shows no crop setting in Properties, so nobody could turn it off.
+version: 3
 source: OFFICIAL
 risk: MODIFY
 
@@ -40,6 +43,10 @@ purpose: >
   **EACH FLAG IS OPTIONAL AND UNSET MEANS LEAVE ALONE.** A batch that forces
   three settings when somebody asked about one is how a drawing set loses its
   crop boundaries overnight.
+
+  **A VIEW WITH NO CROP OF ITS OWN IS REFUSED BY NAME** - a drafting view, a
+  legend, or any other view with none of the three in Properties. Nothing is set
+  on it (version 3), and the other views are still done.
 
   ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
 
@@ -80,6 +87,7 @@ proof-held: >
   line of the answer and counts a repeated view once, so its C# moved. It is
   DRAFT until the annotation crop is set on a cropped view, and on one whose
   cropping is off, in Revit - FRAGMENT-ISSUES row 5b-2338, issue #2121 (D-30).
+  Version 3 refuses a view with no crop of its own, row 5b-2570. NOT RUN.
 
 proof:
   date: '2026-09-13'

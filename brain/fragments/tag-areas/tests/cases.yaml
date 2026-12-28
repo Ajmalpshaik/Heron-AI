@@ -36,6 +36,11 @@ positive:
     expect: that area in otherScheme, the Gross Building areas still tagged
 
 negative:
+  # VERSION 2 (row 5b-2544). NOT RUN.
+  - given: A1 and A2 with the positive's plan and type, A2 hidden in that plan by Hide in View > Elements
+    expect: >
+      tagged 1, on A1; A2 in `notShown`, and findings "1 not shown in this plan".
+      A2 alone is REFUSED, "None of the 1 area(s) given is shown", nothing placed
   - given: >
       the Walls of Level 1 instead - FILTER_ELEMENTS_BY_CATEGORY with
       category=Walls, levelId=Level 1 - with the same plan and the same tag type
