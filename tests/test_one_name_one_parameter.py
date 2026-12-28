@@ -29,7 +29,7 @@ WHAT IT CHECKS
      from, and the answer says how each is named - and that name reaches it.
   3. A NUMBER THAT IS TAKEN is a refusal in words, and names a start that works.
 
-Ten cards are run whole. Of five, too tied to views, links or whole files, the part that
+Nine cards are run whole. Of six, too tied to views, links or whole files, the part that
 finds the parameter is cut out of the card between two lines and run.
 
 WHAT IT CANNOT SAY
