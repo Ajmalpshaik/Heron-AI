@@ -289,15 +289,22 @@ negative:
   # VERSION 8 (2026-12-28, row 5b-3052). FAILS on version 7, which refused it. NOT RUN
   # in Revit (NEEDS-CHECKING Group VX).
   - given: >
-      VERSION 8. Walls, Base Constraint "contains Attic", then "begins with Attic" and
-      "ends with Attic", where no level has Attic in its name
+      VERSION 8. Ducts, System Type "contains Oxygen", where no system type has Oxygen in
+      its name and "contains Supply" catches the supply ducts
     expect: >
-      each filter kept, and the read-back opens with "CATCHES NOTHING TODAY", that no
-      name there contains 'Attic' and the levels there are. A level called Attic made
-      afterwards, with a wall on it: the filter catches that wall
+      the filter kept, and the read-back opens with "CATCHES NOTHING TODAY", that no
+      name there contains 'Oxygen' and the system types there are. "does not contain
+      Oxygen": kept, catching every duct, and never said to catch nothing
 
-  - given: VERSION 8. the same with "does not contain Attic"
-    expect: kept, catching every wall, and never said to catch nothing
+  - given: >
+      VERSION 8, NEGATIVE. Walls, Base Constraint "contains Attic", "begins with Attic",
+      "ends with Attic" and "does not contain Attic", first with no level Attic and then
+      with one that has a wall on it
+    expect: >
+      REFUSED each time, saying Revit finds nothing there by a part of a name, that it
+      would never catch - or leave out - anything, and to use equals with the whole
+      name. "Attic" alone catches the one wall. Seen on Revit 2024, 2026-12-28: the
+      rule by a part found nothing with the level there
 
 second_route:
   - Revit's own View > Filters dialog with the same categories and rule, compared for which elements change colour

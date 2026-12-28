@@ -582,8 +582,9 @@ CASES = {
     "part of a type's name nothing has": (one("Type", "contains Oval"), {"F": []}, "'F' CATCHES NOTHING TODAY"),
     "everything but a part nothing has": (one("Reference Level", "does not contain Attic"), {"F": [1, 2, 3, 4, 5]}, "so it will leave out one that gets it later"),
     "a part nothing has, none in use": (one("Reference Level", "contains Attic", empty=True), {"F": []}, "Nothing in these categories holds one now. The rule goes by the name, and with none there now it could not be tried"),
-    "a part nothing has, where Revit goes by no name": (one("Phase Created", "contains Attic"), {"F": []}, "so it will NOT catch one made later"),
-    "a part a name there has, where Revit goes by no name": (one("Phase Created", "contains New"), {}, "Revit finds nothing there today by that part of a name, 'contains New'"),
+    "a part nothing has, where Revit goes by no name": (one("Phase Created", "contains Attic"), {}, "Revit finds nothing there by a part of a name, not even of one it holds, so 'contains Attic' would never catch anything. Use equals"),
+    "a part a name there has, where Revit goes by no name": (one("Phase Created", "contains New"), {}, "so 'contains New' would never catch anything. Use equals or does not equal with the whole name. It holds: New Construction"),
+    "everything but a part, where Revit goes by no name": (one("Phase Created", "does not contain New"), {}, "so 'does not contain New' would never leave out anything"),
     "a phase nothing is in": (one("Phase Created", "Existing"), {"F": []}, "Phase Created equals 'Existing'"),
     "above a phase": (one("Phase Created", "> Existing"), {}, "only levels are above or below one another"),
     # A NAME TWO TYPES SHARE takes both, as it did in version 6, and says which.
@@ -629,6 +630,7 @@ CASES = {
         "'Reference Level' - nothing it can hold is called 'Level 9' today"),
     "changed: to a part of a name nothing has": (change("contains Attic", "Reference Level"), {"Wide": []}, "'Wide' CATCHES NOTHING TODAY, though this model has 5 element(s) in its categories: "
         "'Reference Level' - no name there contains 'Attic' today"),
+    "changed: to a part, where Revit goes by no name": (change("contains Attic", "Phase Created"), {"Wide": [1, 2]}, "so 'contains Attic' would never catch anything"),
     "changed: to a name two types share": (change("Standard", "Type"), {"Wide": [1, 2, 3, 4, 5]}, "every one is meant: Rectangular Duct: Standard, Round Duct: Standard"),
     "changed: to one of them": (change("Round Duct: Standard", "Type"), {"Wide": [4, 5]}, "Type equals 'Round Duct: Standard'"),
     "changed: above a level there is not": (change("> Level 9", "Reference Level"), {"Wide": [1, 2]}, "nothing it can hold is called 'Level 9' today"),
