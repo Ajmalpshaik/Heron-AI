@@ -47,7 +47,8 @@ ACTIVATE_DOCUMENT, version 4:
 WRITE_ELEMENT_PARAMETERS, version 8:
   6. DRAFT at version 8 or later.
   7. Every element put in `refused` leaves a reason in `findings`; `absent`
-     and `readOnly` each have a finding on a write too.
+     and `readOnly` each have a finding on a write too. Since version 14 a
+     value that a view's template holds has the template's finding instead.
   8. A list parameter is read only when SetValueString refused a whole number,
      only when the parameter SHOWS WORDS, and the parameter is put back before
      any choice is matched; a choice is kept only where Revit holds the number
@@ -195,8 +196,20 @@ check(re.search(r"foreach \(var why in refuseOrder\)\s*findings\.Add", cs) is no
       "7. each reason becomes a line in findings, with how many it covers")
 check(re.search(r"if \(absent\.Count > 0\)\s*\{\s*findings\.Add", cs) is not None,
       "7. absent elements have a finding")
-check(re.search(r"if \(readOnly\.Count > 0 && !clear\)\s*\{\s*findings\.Add", cs) is not None,
-      "7. read-only elements have a finding on a write (a clear had one already)")
+# Version 14: a value a view's template holds has a finding of its own, naming the
+# template, and every other read-only element has the first one. What one counts the
+# other leaves out, so no read-only element is left without a word.
+check(re.search(r"var lockedElse = readOnly\.Count - heldByTemplate\.Values\.Sum\(\);\s*"
+                r"if \(lockedElse > 0 && !clear\)\s*\{\s*findings\.Add\([^;]*READ-ONLY[^;]*"
+                r"lockedElse, parameterName\)\);", cs) is not None,
+      "7. read-only elements no template holds have a finding on a write, with their "
+      "number (a clear had one already)")
+check(re.search(r"foreach \(var held in heldByTemplate\)\s*\{\s*findings\.Add\([^;]*"
+                r"held by their view template[^;]*held\.Value, held\.Key\)\);", cs) is not None,
+      "7. a view whose template holds the value has the template's finding, by name")
+pairs = len(re.findall(r"readOnly\.Add\(element\.Id\);\s*noteTemplate\(element, parameter\);", cs))
+check(pairs > 0 and pairs == cs.count("noteTemplate(element, parameter);") == cs.count("readOnly.Add("),
+      "7. every read-only element, and only those, is looked at for a template")
 
 # 8. The list parameter.
 gate = re.search(r"ok = parameter\.SetValueString\(value\);\s*numeric = true;\s*"
