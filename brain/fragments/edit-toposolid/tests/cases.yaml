@@ -79,7 +79,12 @@ negative:
 
   - given: two walls, mode simplify, value "50"
     expect: >
-      nothing changed - each named as not a toposolid; edited 0
+      nothing changed - each named as not a toposolid; edited 0. REFUSED since version
+      5 (row 5b-2697, NOT RUN), where it read NOTHING CHANGED
+
+  - given: VERSION 5 (row 5b-2697, NOT RUN) - a flat toposolid with 0 shape points, mode simplify, value "50"
+    expect: >
+      NOTHING CHANGED, "nothing to simplify", and nothing counted as changed by Revit
 
 second_route:
   - Revit's Excavate and Simplify Surface on the same toposolid, read in a section

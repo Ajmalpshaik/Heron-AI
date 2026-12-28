@@ -43,7 +43,10 @@ capability: EDIT_TOPOSOLID
 # is named, where it was dropped in silence beside one that was found. The other
 # modes are as version 3 had them. DRAFT until version 4 has been run: the proof
 # below is version 3's, in mode simplify.
-version: 4
+# VERSION 5 (2026-12-28, row 5b-2697): when every element is passed over - no
+# toposolid, nothing that can cut it - `refusal` says so with each reason, where the
+# answer read NOTHING CHANGED. A simplify that dropped no point is taken back. NOT RUN.
+version: 5
 source: OFFICIAL
 risk: MODIFY
 

@@ -225,9 +225,17 @@ if (refusal == null)
             else if (how == "simplify")
             {
                 var before = topo.GetSlabShapeEditor().SlabShapeVertices.Size;
-                topo.Simplify(share / 100.0);
-                doc.Regenerate();
-                var after = topo.GetSlabShapeEditor().SlabShapeVertices.Size;
+                // VERSION 5: a step of its own, taken back when no point went, so an
+                // unchanged terrain is not counted by Revit as changed.
+                int after;
+                using (var attempt = new SubTransaction(doc))
+                {
+                    attempt.Start();
+                    topo.Simplify(share / 100.0);
+                    doc.Regenerate();
+                    after = topo.GetSlabShapeEditor().SlabShapeVertices.Size;
+                    if (after == before) attempt.RollBack(); else attempt.Commit();
+                }
                 // Only a toposolid whose shape points changed is edited (row
                 // 5b-1331): on Revit 2024.3 one of ten read 2399 -> 1293 and
                 // nine read 0 -> 0, and all ten were counted.
@@ -278,3 +286,7 @@ if (refusal == null)
 if (refusal != null) lines.Add(refusal);
 var report = string.Join(" | ", lines);
 findings.AddRange(lines);
+// VERSION 5 (row 5b-2697): every element passed over is a no, with each one's reason. A
+// terrain with no point to drop is not: simplify was asked and there was nothing to do.
+if (refusal == null && edited == 0 && lines.Count > 0 && !(how == "simplify" && unchanged > 0))
+    refusal = "NOTHING WAS CHANGED. " + string.Join(" ", lines.Take(10)) + (lines.Count > 10 ? " And " + (lines.Count - 10) + " more." : "");

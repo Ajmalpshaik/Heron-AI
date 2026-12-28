@@ -75,3 +75,6 @@ if (refusal == null)
 if (refusal != null) lines.Add(refusal);
 var report = string.Join(" | ", lines);
 findings.AddRange(lines);
+// VERSION 2 (row 5b-2697): every element passed over is a no, with each one's reason.
+if (refusal == null && made == 0 && lines.Count > 0)
+    refusal = "NOTHING WAS MADE. " + string.Join(" ", lines.Take(10)) + (lines.Count > 10 ? " And " + (lines.Count - 10) + " more." : "");

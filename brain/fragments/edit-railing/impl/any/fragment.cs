@@ -200,3 +200,7 @@ if (refusal == null)
 if (refusal != null) lines.Add(refusal);
 var report = string.Join(" | ", lines);
 findings.AddRange(lines);
+// VERSION 5 (row 5b-2697): every element passed over is a no, with each one's reason. A
+// railing that was asked and is as it was is not: it is already as asked.
+if (refusal == null && edited == 0 && lines.Count > 0 && !lines.Any(line => line.Contains(" mm now.")))
+    refusal = "NOTHING WAS CHANGED. " + string.Join(" ", lines.Take(10)) + (lines.Count > 10 ? " And " + (lines.Count - 10) + " more." : "");
