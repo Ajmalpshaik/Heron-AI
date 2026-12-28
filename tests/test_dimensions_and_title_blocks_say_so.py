@@ -245,9 +245,10 @@ def tags_on_each_other():
     check(in_order(text, "trial.Start();", "elementTag.HasLeader = false;", "doc.Regenerate();",
                    "one.get_BoundingBox(view)", "trial.RollBack();"),
           "stack-tags: the box is read without the leader, and nothing of that is kept")
-    # A stand-in model cannot show what Revit did here on 2026-12-28: the roll back
-    # of the reading took back moves that were not regenerated, and "stacked 4" was
-    # said over tags that had not moved. The ORDER is what is read.
+    # A stand-in model cannot show what Revit did here on 2026-12-28: the tags
+    # moved but the view went on showing them at the old place. A trial that is
+    # rolled back over a move not yet regenerated leaves the drawing stale. The
+    # ORDER is what is read.
     check(tight("doc.Regenerate(); using (var trial = new SubTransaction(doc)) { trial.Start();") in text,
           "stack-tags: what was moved is regenerated just before the sub-transaction that is rolled back")
     check(in_order(text, "headBoxes = measureHeads(placedColumns.SelectMany(c => c));", "var standsAt = headOf(tag);",

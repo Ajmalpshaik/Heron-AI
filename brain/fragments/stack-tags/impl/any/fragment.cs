@@ -11,11 +11,10 @@
 // smallest gap that clears them is given. `gapMm` LEFT OUT is that gap: worked
 // out before anything moves, for both layouts, the same for both columns. A
 // refusal of the whole call is in `problem` as well as in `findings`.
-// THE MOVE IS REGENERATED BEFORE THE BOXES ARE READ, and every head is read once
-// more after. The first writing of this version did neither: on Revit 2024 it
-// answered "stacked 4" and not one tag had moved, because the sub-transaction
-// the boxes are read in was rolled back over moves Revit had not yet drawn, and
-// took them back too.
+// THE MOVE IS REGENERATED BEFORE THE BOXES ARE READ. The first writing of this
+// version did not: on Revit 2024 the tags moved, read back where they were sent,
+// but the view went on showing them at the old place. A trial that is rolled
+// back over a move not yet regenerated leaves the drawing stale.
 //
 // VERSION 2 (2026-11-01) - ARRANGE_TAGS_TO_VIEW_EDGES MERGED IN, on the
 // owner's instruction ("make sure there is no duplicate tools"). Both gather
@@ -136,8 +135,10 @@ Func<Element, XYZ> headOf = element =>
 Func<IEnumerable<Element>, Dictionary<ElementId, double[]>> measureHeads = asked =>
 {
     var reaches = new Dictionary<ElementId, double[]>();
-    // WHAT WAS MOVED BEFORE THIS IS REGENERATED FIRST. A sub-transaction rolled
-    // back over a move Revit had not regenerated took the move back with it.
+    // WHAT WAS MOVED BEFORE THIS IS REGENERATED FIRST. Without it the tags moved
+    // but the view went on showing them at the old place: a trial that is rolled
+    // back over a move not yet regenerated leaves the drawing stale. Reading the
+    // heads back does not show that; only the view does.
     doc.Regenerate();
     using (var trial = new SubTransaction(doc))
     {

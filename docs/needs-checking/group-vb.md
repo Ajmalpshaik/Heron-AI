@@ -36,8 +36,8 @@ leaves all of them out.
 | | *Two walls are told what measures them* ([row 5b-2701](../fragment-issues/row-5b-2701.md)) | |
 | **VB10** | Two parallel walls: `CREATE_DIMENSION` version 6, `view=[Plan A]`, `offsetMm=500`; then the same with `view=[Plan B]`; then one wall alone in Plan A, and send the `CREATE_LINEAR_DIMENSION` call its answer gives, with the other wall's id and a point beside the walls. `heron_lookup` of *dimension between these two walls* and of *put a dimension across this room* | The first is KEPT, centre to centre, and no word that a wall has no centreline. **Must refuse** the second: REFUSED, *None of the 2 element(s) given is shown*, both in `notShown`, and no word of centrelines either. **Must refuse** the third; the call it names is KEPT. If a wall the view shows gives no centreline, the answer says *gave no centreline in this view* with the same call: **write down** which wall. The lookups answer `CREATE_LINEAR_DIMENSION` and `DIMENSION_ROOMS` |
 | | *Tags in a stack* ([row 5b-2702](../fragment-issues/row-5b-2702.md)) | |
-| **VB11** | Four wall tags with leaders, one box about 6.5 mm high on paper: `STACK_TAGS` version 3, `view=[Plan A]`, `stackAt=[a clear point]`, `gapMm=5`; Undo; then with the gap its answer gives | KEPT, `stacked` 4, all four in `overlapping`, *TOUCH OR OVERLAP* and the smallest gap that clears them. With that gap `overlapping` is 0 and they stand clear in the view, leaders as before. **Look at the view before and after:** the tags have moved |
-| **VB12** | The same four with no `gapMm`; Undo; then `layout=edges`, `marginMm=10`, no `gapMm` | KEPT both, `overlapping` 0, the gap that was used is said, and it is the one VB11 gave for these tags, on both roads. **Look at the view:** the tags have moved |
+| **VB11** | Four wall tags with leaders, one box about 6.5 mm high on paper: `STACK_TAGS` version 3, `view=[Plan A]`, `stackAt=[a clear point]`, `gapMm=5`; Undo; then with the gap its answer gives | KEPT, `stacked` 4, all four in `overlapping`, *TOUCH OR OVERLAP* and the smallest gap that clears them. With that gap `overlapping` is 0 and they stand clear in the view, leaders as before. **Look at the view before and after:** it shows the tags at the new place |
+| **VB12** | The same four with no `gapMm`; Undo; then `layout=edges`, `marginMm=10`, no `gapMm` | KEPT both, `overlapping` 0, the gap that was used is said, and it is the one VB11 gave for these tags, on both roads. **Look at the view:** it shows the tags at the new place |
 | **VB13** | The same tool on two walls and no tag; then `layout=edges` with no `marginMm` | **Must refuse** the second, REFUSED, nothing moved. The first moves nothing and holds both in `notTags` |
 | | *A title block of another family* ([row 5b-2703](../fragment-issues/row-5b-2703.md)) | |
 | **VB14** | A sheet with a title block of one family and a value typed into a parameter only that family has: `SET_SHEET_TITLE_BLOCK` version 3, `symbol=[a type of another title block family]` | KEPT, the sheet in `familyChanged` with *in place, the same title block* and the id it had before; `replaced` 0. The typed value is named as having no parameter in the new one. **Read the sheet:** views and notes where they were |
@@ -85,7 +85,7 @@ tools since is under the table, and has not run.
 | VB7 | **PASS,** all three |
 | VB8, VB9 | NOT RUN. VB8 needs Revit 2025 |
 | VB10 | **FAIL, of the words.** In Plan A two parallel walls were dimensioned, 10400 centre to centre, right in the picture, where this page wanted a refusal. In Plan B it was refused with *a wall has no centreline this can measure to*; the reason is that the plan does not show them |
-| VB11, VB12 | **FAIL.** KEPT and `stacked` 4, and not one tag moved in the view. On the edges road the gap was said as 0.1 mm. With the two lines added that cure it: 6.4 mm with no gap given, the tags moved and stood clear; on the edges, with `marginMm=-10`, four at the left edge, 6.4 mm |
+| VB11, VB12 | **FAIL, in the view.** KEPT and `stacked` 4, and the heads read back where they were sent, but the view went on showing the tags at the old place, after later jobs too. On the edges road the gap was said as 0.1 mm. With the two lines added that cure it: 6.4 mm with no gap given, the view shows the tags in the stack, and they stand clear; on the edges, with `marginMm=-10`, four at the left edge, 6.4 mm |
 | VB13 | **PASS,** both |
 | VB14 | **PASS.** The family changed in place, the same id. One schedule was counted as gone from the sheet |
 | VB15 | **PASS** with one sheet more: `familyChanged` 2, `replaced` 1 on the sheet that had none; again: NOTHING CHANGED, `alreadyCarried` 4. A value with no parameter in the new one was named |
@@ -101,7 +101,7 @@ tools since is under the table, and has not run.
 | VB25 | NOT RUN: Revit 2020 |
 | VB26, VB27 | NOT RUN |
 
-**Changed after that run:** `STACK_TAGS` draws the moves before it reads the boxes, reads every head once more at the end, and keeps the
+**Changed after that run:** `STACK_TAGS` regenerates the moves before it reads the boxes, reads every head once more at the end, and keeps the
 gap of the edges road. `CREATE_DIMENSION` asks the view about a wall as about a run. A `between` that did not split says what parts two.
 A revision schedule inside the old title block's own family is said as that. A view named as its own target is told so. **Run VB10, VB11 and
 VB12 again**, and look at the words of VB1 with one thing given, VB14 and VB24.
