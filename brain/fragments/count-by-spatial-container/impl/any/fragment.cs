@@ -1,6 +1,7 @@
 // NOT STANDALONE. Assumes `doc`, `elements`, `containerKind` and `includeLinks`
 // are in scope; leaves `findings`, `groupNames`, `groupCounts`, `placed`,
-// `unplaced`, `linksSearched`, `linkedMatches` and `elementContainers` behind.
+// `unplaced`, `linksSearched`, `linkedMatches`, `elementContainers` and
+// `refused` behind.
 //
 // READ ONLY. Opens no transaction and needs none.
 //
@@ -112,6 +113,7 @@ var groupNames = new List<string>();
 var groupCounts = new List<int>();
 var placed = 0;
 var unplaced = 0;
+var refused = "";
 // VERSION 5: one line per element handed in, with the group it was counted in.
 var elementContainers = new List<string>();
 var listedLimit = 500;
@@ -575,9 +577,11 @@ Func<Element, string> groupFor = element =>
 
 if (kind != "room" && kind != "space" && kind != "zone")
 {
-    findings.Add("'" + (containerKind ?? "") + "' is not a container this fragment knows. It counts by "
-        + "\"room\", \"space\" or \"zone\", and NOTHING was counted - a default here would answer a "
-        + "question nobody asked");
+    // VERSION 8 (row 5b-2592): a refusal, in `refused` as text, so the answer's
+    // first line reads REFUSED and never "0 counted".
+    refused = "'" + (containerKind ?? "") + "' is not something this counts by, so NOTHING was counted. "
+        + "Give room, space or zone";
+    findings.Add(refused);
 }
 else if (elements == null || elements.Count == 0)
 {
@@ -674,13 +678,11 @@ if (skippedContainers > 0)
         skippedContainers, kind == "room" ? "room" : "space"));
 }
 
-findings.Insert(0, string.Format("{0} element(s) counted by {1}: {2} landed in one, {3} did not. "
+if (refused.Length == 0) findings.Insert(0, string.Format("{0} element(s) counted by {1}: {2} landed in one, {3} did not. "
     + "Containment is tested GEOMETRICALLY - in plan at the container's own height, then on the element's "
     + "own storey (version 3) - these elements carry no "
     + "{1} parameter to group by, which is why a parameter lookup returns one large group of blanks",
-    placed + unplaced,
-    kind == "room" || kind == "space" || kind == "zone" ? kind : "(nothing)",
-    placed, unplaced));
+    placed + unplaced, kind, placed, unplaced));
 
 linkedTotal = linkedLanded;
 

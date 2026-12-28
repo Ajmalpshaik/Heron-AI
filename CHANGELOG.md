@@ -42,6 +42,34 @@ The checks owed are [Group UY](docs/needs-checking/group-uy.md).
   copied (row 5b-2647).
 - **Create Levels** says which level was given no name, why each one was skipped, and every height in millimetres (row 5b-2648).
 
+### An accessory with side ports stands right or is refused, 28 December 2026 (partly run on Revit 2024)
+
+The checks owed are [Group UX](docs/needs-checking/group-ux.md).
+
+- **Place Accessory On Run** takes a valve or damper with side ports - trim, drain, test - by the two ends the run goes through, and names
+  the side ports once as left open. On a level pipe an upright valve is refused with the pipe uncut; before, it was left with one half
+  open (#2487).
+- **It says plainly when a joint is two sizes**, a 65 valve on a 100 pipe, after reading both ends back (#2488).
+
+### Schedule filters by type, level and number, and answers that say what is so, 28 December 2026 (partly run on Revit 2024)
+
+The checks owed are [Group UV](docs/needs-checking/group-uv.md).
+
+- **Set Schedule Filters** takes a type, a family, a level, a phase or a material by its name, a number in the column's own unit or
+  the one you write, and *greater than*, *less than* and the two like them. A rule the schedule has already is not added again
+  (row 5b-2590).
+- **The building load run** asks once about a kind of room whose Space numbers hold letters, such as P1 and P2 (row 5b-2591).
+- **Count By Spatial Container** refuses a word it does not count by, where it said that 0 were counted (row 5b-2592).
+- **Replace Material** says which types have layers By Category, so that there was nothing to replace on them (row 5b-2593).
+- **Save Document** says that a save was asked for; only SAVED or NOT SAVED says whether it was made (row 5b-2594).
+- **Load Family** reads which Revit a family was saved in, and no longer blames a newer Revit for every family that would not load
+  (row 5b-2595).
+- **Set Family Form Ends** names the one type it read, where it said *the same in every type* (row 5b-2596).
+- **Create Area Plan** names the tools that draw area boundaries and place areas today (row 5b-2597).
+- **Select Openings** and **Draw MEP Schematic** show no code marks in their replies (row 5b-2598, #2433).
+- **Update Saved Set** writes nothing, and says so, when the set holds the element already (row 5b-2599).
+- *Set the airflow of all the diffusers to 200 L/s* reaches **Set Air Terminal Flow**, not a tag tool (row 5b-2600).
+
 ### What was not done is told as not done, 28 December 2026 (partly run on Revit 2024)
 
 The checks owed are [Group UU](docs/needs-checking/group-uu.md).
@@ -59,6 +87,28 @@ The checks owed are [Group UU](docs/needs-checking/group-uu.md).
 - **One family formula set alone works out again what uses it**, in every type, and names it, as a list of formulas did already (#2465).
 - **A floor or ceiling given a new outline no longer reports Revit's own sketch dimensions as lost** (#2467).
 - **Hiding a schedule column that is hidden already** is told as that, and reads *NOTHING CHANGED*, not *KEPT* (#2468).
+
+### Pictures of family parts, a pick inside a link, and refusals that say which, 28 December 2026 (not tested in Revit)
+
+All are in the add-in: they work once this build is installed with Revit closed. The checks owed are
+[Group UW](docs/needs-checking/group-uw.md).
+
+- **A picture of chosen parts of a family is framed on those parts again** (`revit_view_image`, with `elements` or with `around` in an
+  elevation). On Revit 2024 the family's connectors and the parts round them stayed in, so a small part came out small or cut.
+- **It names as hidden only what is not in the picture.** It had named three parts that were drawn. What Revit would not hide is
+  named as still drawn, connectors too. A picture in a project is as it was (row 5b-2610, #2208).
+- **Something picked inside a linked model is no longer called *nothing selected*.** Heron says how many are picked in which link,
+  that the tool takes only this model's own elements, and what can be done. With own and linked elements picked together the tool
+  runs on its own ones, and the reply says the linked ones were left out (row 5b-2612). Revit 2020 to 2022 cannot tell Heron about
+  such a pick, and there the reply says so.
+- **A value that is empty or wrong is named.** With two lists of points and one of them empty, the answer was *No points were given*. It
+  now says which: *'toRoomAt' was given empty*. The same for numbers, lines, colours, names and every other value (row 5b-2614).
+- **A revision is found by its description, its number or its date**, and not by its full name alone. *Revision 4* works too. Two that
+  match are both named and nothing is chosen (row 5b-2615).
+- **A name that is not found lists the names there are**: at most ten, the nearest first. For revisions, levels, types, materials,
+  phases and linked models. What is chosen does not change (row 5b-2615).
+- **A tool that needs a 3D view takes *ThreeD: 3D Ortho***, as Heron writes it, and the view's element id. It took the
+  plain name alone. A view template is no longer taken as a 3D view (row 5b-2616).
 
 ### A heat map that runs, and an earlier tool's answer used as asked, 27 December 2026 (partly run on Revit 2024)
 

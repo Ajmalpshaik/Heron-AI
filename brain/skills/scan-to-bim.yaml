@@ -99,7 +99,7 @@ purpose: |
   2. Ask the modeller once to save it - a click inside Revit first, then
      Ctrl+S - and read it again; the building-shell method's Stage 0 item 4,
      for the same reason.
-     -> or on the modeller's word SAVE_DOCUMENT (PROVEN, Publish) -
+     -> or on the modeller's word SAVE_DOCUMENT (DRAFT, Publish) -
         saveAsPath the full .rvt path they type for a model never saved
         (D-171).
   Report: the file, and its time.

@@ -85,7 +85,7 @@ purpose: |
      * A model never saved, or with unsaved work, is said to the modeller
        ONCE before step 3. They save it - Ctrl+S - or, on their word and
        with the Publish switch on, Heron does:
-       -> SAVE_DOCUMENT (PROVEN), to its own file, or - never saved yet - as
+       -> SAVE_DOCUMENT (DRAFT), to its own file, or - never saved yet - as
           the full path the modeller types; Heron never picks a name. A save
           cannot be undone. Its proof saved another open document, not the
           model in front, so the file's time is read back after it.

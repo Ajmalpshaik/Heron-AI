@@ -717,7 +717,7 @@ Other ways to ask: *"highlight them on screen"* · *"show me the ones you found"
 
 ### Update saved set
 
-**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 2's and is kept as the record. Version 3 counts an element once and takes a refused create back whole, so its C# moved. It is DRAFT until a create, and a replace with one element given twice, are run in Revit - issue #2121 (D-30).
+**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 2's and is kept as the record. Version 3 counts an element once and takes a refused create back whole, so its C# moved. It is DRAFT until a create, and a replace with one element given twice, are run in Revit - issue #2121 - and version 4's "add" of an element already held, in NEEDS-CHECKING Group UV, row 5b-2599 (D-30).
 
 **What it does:** add these to the set i saved, or take them out of it.
 
@@ -729,7 +729,7 @@ Changes what is in a named selection set that already exists - adds elements, re
 | **Reached by** | asking in a Claude chat |
 | **Works on** | what is selected in Revit: elements |
 | **You say** | **set name** - text<br>**mode** - text |
-| **You get** | set size, changed, deleted, filter id, findings |
+| **You get** | changed, deleted, findings |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | none |
 | **Capability** | `UPDATE_SAVED_SET` |
