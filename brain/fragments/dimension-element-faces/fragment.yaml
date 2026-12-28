@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-ELE-010
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,7 +9,15 @@ semantic-identity: "dimension every face of these elements that faces one way - 
 kind: action
 domain: revit.views
 capability: DIMENSION_ELEMENT_FACES
-version: 2
+# VERSION 3 (2026-12-28, FRAGMENT-ISSUES row 5b-2700) - WHAT THE VIEW DOES NOT
+# SHOW IS NOT DIMENSIONED, and back to DRAFT. A wall that a floor plan's crop
+# leaves out got its string, "read back", where nobody can see it. It is now in
+# `notShown` and in `noFaces`, with a line saying so; none shown is refused. And
+# the card's whole refusal, until now only inside `measured`, is declared as
+# `refusal`. Run on Revit 2024 the same day, a curtain wall asked across drew
+# nothing and read NOTHING CHANGED: now not one string drawn is a refusal,
+# whatever the reason, with the reasons in it; seen on 2024 too. Not a proof.
+version: 3
 source: OFFICIAL
 risk: MODIFY
 
@@ -143,8 +151,24 @@ contract:
       # (D-52) - the strings are `created`.
       role: accounting
       type: IList<string>
+    - name: notShown
+      # Version 3. Elements this view does not show, so given no string. In
+      # noFaces too (D-52).
+      role: accounting
+      type: IList<ElementId>
+    - name: refusal
+      # Version 3. Why nothing was drawn at all, in plain words, with each
+      # element's own reason. Empty when one string or more was drawn.
+      role: refusal
+      type: string
     - name: findings
       type: IList<string>
+
+proof-held: >
+  the proof below is version 2's and is kept as the record. Version 3 leaves out
+  what the view does not show, so its C# moved. It is DRAFT until a wall inside
+  and a wall outside a plan's crop are run in Revit - FRAGMENT-ISSUES row 5b-2700,
+  NEEDS-CHECKING Group VB (D-30).
 
 # WRITTEN ABOVE AN EARLIER PROOF, since replaced by the `proof:` block below -
 # read that block's own date and fingerprint, not this comment, for what ran.
@@ -278,3 +302,6 @@ utterances:
   - dimension the openings in these walls
   - i need the wall dimensions with the windows
   - dimension the wall and give the overall as well
+  # ADDED 2026-12-28, row 5b-2701: a wall's thickness is this card's `across`,
+  # and unsaid it reached DIMENSION_ROOMS.
+  - dimension the wall thickness

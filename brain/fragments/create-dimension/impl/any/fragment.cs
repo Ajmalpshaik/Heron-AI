@@ -1,6 +1,23 @@
 // NOT STANDALONE. Assumes `doc`, `view`, `elements`, `axis` and `offsetMm` are
 // in scope; leaves `created`, `refused`, `notLinear`, `noReference`,
-// `dimensionedCount` and `problem` behind.
+// `notShown`, `dimensionedCount` and `problem` behind.
+//
+// VERSION 6 (2026-12-28, rows 5b-2700 and 5b-2701).
+//
+//   WHAT THE VIEW DOES NOT SHOW IS LEFT OUT. A run, a wall or a family instance
+//   on another floor, cut away or hidden goes to `notShown` and to `refused`,
+//   and the rest are dimensioned; fewer than two left draws nothing. A
+//   dimension to it would belong to this view and never be seen.
+//
+//   WALLS ARE SAID AS WALLS. Two parallel walls, Revit 2024, were answered
+//   "fewer than two of these gave up a centreline parallel to the first ... if
+//   these are air terminals". Tried again on Revit 2024 the same day: in a plan
+//   that shows them, two straight walls DO give a centreline and are dimensioned
+//   centre to centre; in a plan that does not show them they give none. So a
+//   wall is asked about the view as a run is. One that is shown and
+//   gives no centreline is said so, with the call that measures a wall's faces -
+//   CREATE_LINEAR_DIMENSION, with the walls' own ids - and
+//   DIMENSION_ELEMENT_FACES for the layers of one.
 //
 // VERSION 5 (2026-11-01) - THE GRID AND LEVEL ROUTE IS TAKEN OUT AGAIN.
 // Grids and levels were dimensioned by this card (version 4, below) AND by
@@ -71,7 +88,7 @@
 //   thing this CAN reach - the fixtures inside it - would put a real string
 //   on a drawing nobody asked for. A room, space or area handed in goes to
 //   `notLinear` and `problem` says so, naming DIMENSION_ROOMS, which puts room
-//   sizes on the plan, and MEASURE_ROOM_DIMENSIONS, which reads them.
+//   sizes on the plan, and REPORT_ROOM_SPACE_DATA, which reads them.
 //
 //   ONE STRING, ONE KIND. Runs and family instances handed in together are
 //   REFUSED, nothing drawn, and `problem` says how many of each: a duct's
@@ -167,6 +184,58 @@ int roomsHanded = 0;
 // VERSION 5. Grids and levels handed in - CREATE_LINEAR_DIMENSION's job.
 var datumsHanded = new List<ElementId>();
 
+// VERSION 6. Does this view show it - asked once. A view that would not list
+// what it shows is never read as hiding anything: the string is drawn and
+// `problem` says it could not be told.
+var notShown = new List<ElementId>();
+var measuredRuns = new List<ElementId>();
+var noCentreline = new List<Element>();
+var outOfParallel = new List<ElementId>();
+var viewNotListed = false;
+HashSet<ElementId> listedHere = null;
+Func<Element, bool> viewShows = lookedFor =>
+{
+    if (listedHere == null)
+    {
+        listedHere = new HashSet<ElementId>();
+        try
+        {
+            listedHere.UnionWith(new FilteredElementCollector(doc, view.Id).WhereElementIsNotElementType().ToElementIds());
+        }
+        catch (Exception) { viewNotListed = true; }
+    }
+    if (viewNotListed || lookedFor.Document == null || !lookedFor.Document.Equals(doc)) return true;
+    if (listedHere.Contains(lookedFor.Id)) return true;
+    // A stacked wall and a curtain wall are shown when a wall or a panel of
+    // theirs is.
+    var asWall = lookedFor as Wall;
+    if (asWall != null)
+    {
+        var piecesOfIt = new List<ElementId>();
+        try { if (asWall.IsStackedWall) piecesOfIt.AddRange(asWall.GetStackedWallMemberIds()); } catch (Exception) { }
+        try
+        {
+            if (asWall.CurtainGrid != null)
+            {
+                piecesOfIt.AddRange(asWall.CurtainGrid.GetPanelIds());
+                piecesOfIt.AddRange(asWall.CurtainGrid.GetMullionIds());
+            }
+        }
+        catch (Exception) { }
+        if (piecesOfIt.Any(pieceId => listedHere.Contains(pieceId))) return true;
+    }
+    try
+    {
+        // Shown as PARTS: the element itself is not listed and is still seen.
+        if (PartUtils.HasAssociatedParts(doc, lookedFor.Id)
+            && PartUtils.GetAssociatedParts(doc, lookedFor.Id, true, true).Any(partId => listedHere.Contains(partId))) return true;
+    }
+    catch (Exception) { }
+    notShown.Add(lookedFor.Id);
+    refused.Add(lookedFor.Id);
+    return false;
+};
+
 foreach (var element in elements)
 {
     if (problem.Length > 0) break;
@@ -206,16 +275,18 @@ string roomSentence = roomsHanded == 0 ? "" :
     roomsHanded + " room(s), space(s) or area(s) were handed in and CANNOT BE DIMENSIONED HERE - "
     + "a room's boundary offers none of the references this draws to, and dimensioning the "
     + "fixtures inside it would put a string nobody asked for on the drawing. DIMENSION_ROOMS "
-    + "puts room sizes on the plan; MEASURE_ROOM_DIMENSIONS reads them";
+    + "puts room sizes on the plan; REPORT_ROOM_SPACE_DATA reads them";
 
 // ONE STRING, ONE KIND - runs or family instances. Version 3 refused runs
 // with instances, whole, naming each - the safer of the two cards' rules (the
 // owner: "in every conflict keep the safer rule"): a string drawn through part
 // of what was handed in reads as the whole job done.
 var kindsHanded = new List<string>();
-if (runElements.Count > 0) kindsHanded.Add(runElements.Count + " run(s)");
+var wallsHanded = runElements.OfType<Wall>().ToList();
+if (wallsHanded.Count > 0) kindsHanded.Add(wallsHanded.Count + " wall(s)");
+if (runElements.Count > wallsHanded.Count) kindsHanded.Add((runElements.Count - wallsHanded.Count) + " run(s)");
 if (instances.Count > 0) kindsHanded.Add(instances.Count + " family instance(s)");
-bool mixed = kindsHanded.Count > 1;
+bool mixed = runElements.Count > 0 && instances.Count > 0;
 
 if (problem.Length > 0)
 {
@@ -299,6 +370,7 @@ else if (instances.Count > 0)
 
         foreach (var instance in ordered)
         {
+            if (!viewShows(instance)) continue;
             Reference picked = null;
             foreach (var type in wantedTypes)
             {
@@ -329,7 +401,9 @@ else if (instances.Count > 0)
         if (array.Size < 2)
         {
             refused.AddRange(held);
-            problem = "fewer than two of these expose a reference a dimension can hold on to, so "
+            problem = notShown.Count > 0 && noReference.Count == 0
+                    ? "a dimension needs two family instances this view shows, and it shows " + held.Count + ". NOTHING WAS DRAWN"
+                    : "fewer than two of these expose a reference a dimension can hold on to, so "
                     + "nothing was drawn - a one-reference dimension is degenerate and Revit drops "
                     + "it at commit. If these are duct fittings or accessories, they publish none; "
                     + "ducts and pipes handed in on their own dimension by their centrelines";
@@ -423,8 +497,13 @@ var centrelines = new List<KeyValuePair<ElementId, Line>>();
 
 foreach (var element in runElements)
 {
+    // Asked whether this view shows it, a wall as well as a run (version 6),
+    // before its geometry - read FOR this view, it comes back empty where the
+    // view does not show it, and that would be said as having no centreline.
+    if (!viewShows(element)) continue;
+
     var geometry = element.get_Geometry(options);
-    if (geometry == null) { refused.Add(element.Id); continue; }
+    if (geometry == null) { refused.Add(element.Id); noCentreline.Add(element); continue; }
 
     Line centreline = null;
 
@@ -442,7 +521,7 @@ foreach (var element in runElements)
         break;
     }
 
-    if (centreline == null) { refused.Add(element.Id); continue; }
+    if (centreline == null) { refused.Add(element.Id); noCentreline.Add(element); continue; }
 
     centrelines.Add(new KeyValuePair<ElementId, Line>(element.Id, centreline));
 }
@@ -462,12 +541,14 @@ foreach (var entry in centrelines)
         // distance between two non-parallel runs is not one number, so there
         // is nothing honest to put in the string.
         refused.Add(entry.Key);
+        outOfParallel.Add(entry.Key);
         continue;
     }
 
     references.Add(centreline.Reference);
     anchors.Add(centreline.GetEndPoint(0));
     accepted.Add(entry.Key);
+    measuredRuns.Add(entry.Key);
 }
 
 // Two references is the minimum a dimension can hold. One is not a short
@@ -612,18 +693,59 @@ else
     {
         problem = "nothing handed in is a straight run - a duct, pipe, conduit or cable tray - or a "
                 + "family instance - an air terminal, fixture or piece of equipment - so there is "
-                + "nothing here to dimension (grids and levels are CREATE_LINEAR_DIMENSION's). NOTHING "
-                + "WAS DRAWN";
+                + "nothing here to dimension. CREATE_LINEAR_DIMENSION measures between grids, levels, "
+                + "reference planes, walls, lines and faces; DIMENSION_ELEMENT_FACES strings the layers "
+                + "of a wall, a floor or a roof. NOTHING WAS DRAWN";
     }
     else
     {
-        problem = "fewer than two of these gave up a centreline parallel to the first, so nothing "
-                + "was drawn - a one-reference dimension is degenerate and Revit drops it at "
-                + "commit. If these are air terminals or equipment, hand them in on their own with "
-                + "an axis, x or y";
+        // VERSION 6: how many are left, and each reason with its own ids, after.
+        problem = "a dimension needs two parallel runs with a centreline this view shows, and "
+                + accepted.Count + " of the " + runElements.Count + " handed in is one. NOTHING WAS DRAWN";
     }
 }
+
+// WHAT WAS LEFT OUT OF THE STRING, AND WHY (version 6), drawn or not. Walls are
+// said below, on every route.
+var leftOut = new List<string>();
+var withoutLine = noCentreline.Where(e => !(e is Wall)).ToList();
+if (withoutLine.Count > 0)
+    leftOut.Add("left out, no centreline read from it: " + string.Join(", ", withoutLine.Select(e =>
+        e.Id + " (" + (e.Category != null ? e.Category.Name : "element") + ")")));
+if (outOfParallel.Count > 0)
+    leftOut.Add("left out, not parallel to the first run: " + string.Join(", ", outOfParallel)
+        + " - an angle between two is CREATE_ANGULAR_DIMENSION's");
+if (leftOut.Count > 0)
+    problem = (problem.Length == 0 ? "" : problem + ". ") + string.Join(". ", leftOut);
 }
+
+// WHAT THIS VIEW DOES NOT SHOW (version 6), on both routes.
+if (notShown.Count > 0)
+    problem = (problem.Length == 0 ? "" : problem + ". ")
+            + (notShown.Count == runElements.Count + instances.Count
+                ? "None of the " + notShown.Count + " element(s) given is shown in '" + view.Name + "'"
+                : notShown.Count + " not shown in '" + view.Name + "', so left out")
+            + " - on another floor, cut away or hidden. A dimension there would belong to that view and never be seen. "
+            + "Name the view that shows them; the ids are in notShown";
+if (viewNotListed)
+    problem = (problem.Length == 0 ? "" : problem + ". ")
+            + "It could NOT BE TOLD what '" + view.Name + "' shows - Revit would not list it. Look at the view";
+
+// A WALL THE VIEW SHOWS AND THAT GAVE NO CENTRELINE (version 6), and a wall left
+// alone with nothing to measure to: said with the call that measures walls. Not
+// said of a wall that was measured, nor of one this view does not show.
+var wallsWithoutLine = noCentreline.OfType<Wall>().Select(w => w.Id).Distinct().ToList();
+var wallsLeft = wallsHanded.Where(w => wallsWithoutLine.Contains(w.Id) || (measuredRuns.Count == 1 && measuredRuns.Contains(w.Id)))
+    .Select(w => w.Id.ToString()).Distinct().ToList();
+if (wallsLeft.Count > 0)
+    problem = (problem.Length == 0 ? "" : problem + ". ")
+            + (wallsWithoutLine.Count > 0 ? wallsWithoutLine.Count + " wall(s) gave no centreline in this view. " : "")
+            + (wallsLeft.Count > 1
+                ? "CREATE_LINEAR_DIMENSION measures from wall to wall - between=\"wall " + wallsLeft[0] + " exterior | wall "
+                    + wallsLeft[1] + " exterior\", or interior for the other face"
+                : "CREATE_LINEAR_DIMENSION measures from a wall to something else - between=\"wall " + wallsLeft[0]
+                    + " exterior | wall ID exterior\", with the other wall's id")
+            + " - and DIMENSION_ELEMENT_FACES strings the layers, ends and openings of one wall";
 
 // A ROOM HANDED IN IS SAID WHATEVER ELSE HAPPENED (version 3).
 if (roomSentence.Length > 0)

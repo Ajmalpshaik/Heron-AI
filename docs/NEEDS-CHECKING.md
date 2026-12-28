@@ -2139,6 +2139,10 @@ Step 6 is finished, and not before. At that point:
 
 **Its own file:** [`needs-checking/group-us.md`](needs-checking/group-us.md)
 
+## Group VB - dimensions, stacked tags, title blocks and view tools that do what they say, repaired on 2026-12-28 - PARTLY RUN ON REVIT 2024 (2026-12-28)
+
+**Its own file:** [`needs-checking/group-vb.md`](needs-checking/group-vb.md)
+
 ## Group UT - moves, turns and refusals that are read back and say why, repaired on 2026-12-28 - PARTLY RUN ON REVIT 2024 (2026-12-28)
 
 **Its own file:** [`needs-checking/group-ut.md`](needs-checking/group-ut.md)

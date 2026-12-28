@@ -1,6 +1,7 @@
 // NOT STANDALONE. Assumes `doc`, `view`, `elements`, `measureTo` and
 // `offsetMm` are in scope, and leaves `created`, `values`, `disagreed`,
-// `notRectangular`, `noReference`, `notARoom`, `problem` and `refusedWhy` behind.
+// `notRectangular`, `noReference`, `notARoom`, `notShown`, `problem` and
+// `refusedWhy` behind.
 //
 // ASSUMES AN OPEN TRANSACTION (Golden Rule 16). A plan of rooms, one undo.
 //
@@ -34,6 +35,11 @@
 // that looked right. "finish" and nothing at all still mean inside. A dimension
 // Revit would not make now gives Revit's reason, and a room is named once in
 // `noReference`, not once per direction.
+//
+// VERSION 3 (2026-12-28, row 5b-2700) - A WALL THIS VIEW DOES NOT SHOW IS NOT
+// DIMENSIONED TO. The room's other direction is still drawn; the walls are in
+// `notShown`, the room in `noReference`, and `refusedWhy` says it. When not one
+// dimension could be drawn, `problem` says it too.
 
 const double MmToFeet = 1.0 / 304.8;
 
@@ -54,6 +60,49 @@ if (!knownMode) problem = "\"" + measureTo + "\" is not inside, outside or centr
 
 double offset = offsetMm * MmToFeet;
 var boundaryOptions = new SpatialElementBoundaryOptions();
+
+// WHAT THIS VIEW SHOWS (version 3), asked once, of the WALLS and never of the
+// room: a view can leave rooms out of what it lists and still draw their
+// walls. A stacked wall and a curtain wall are shown when a wall or a panel of
+// theirs is, a wall shown as parts is shown, and a view that would not list
+// what it shows is not read as hiding anything.
+var notShown = new List<ElementId>();
+var roomsNotShown = new List<ElementId>();
+var viewNotListed = false;
+HashSet<ElementId> listedHere = null;
+Func<Wall, bool> viewShows = askedWall =>
+{
+    if (listedHere == null)
+    {
+        listedHere = new HashSet<ElementId>();
+        try
+        {
+            listedHere.UnionWith(new FilteredElementCollector(doc, view.Id).WhereElementIsNotElementType().ToElementIds());
+        }
+        catch (Exception) { viewNotListed = true; }
+    }
+    if (viewNotListed || listedHere.Contains(askedWall.Id)) return true;
+    var piecesOfIt = new List<ElementId>();
+    try { if (askedWall.IsStackedWall) piecesOfIt.AddRange(askedWall.GetStackedWallMemberIds()); } catch (Exception) { }
+    try
+    {
+        if (askedWall.CurtainGrid != null)
+        {
+            piecesOfIt.AddRange(askedWall.CurtainGrid.GetPanelIds());
+            piecesOfIt.AddRange(askedWall.CurtainGrid.GetMullionIds());
+        }
+    }
+    catch (Exception) { }
+    try
+    {
+        if (PartUtils.HasAssociatedParts(doc, askedWall.Id))
+            piecesOfIt.AddRange(PartUtils.GetAssociatedParts(doc, askedWall.Id, true, true));
+    }
+    catch (Exception) { }
+    if (piecesOfIt.Any(pieceId => listedHere.Contains(pieceId))) return true;
+    if (!notShown.Contains(askedWall.Id)) notShown.Add(askedWall.Id);
+    return false;
+};
 
 // The reference this mode wants, on one wall, judged against a point on the
 // boundary segment that wall produced.
@@ -192,6 +241,17 @@ foreach (var element in elements)
         var wallTwo = wallOf(second);
         if (wallOne == null || wallTwo == null) { noneThere(); return; }
 
+        // VERSION 3: a dimension to a wall this view does not show would belong
+        // to the view and never be seen. Both are asked, so both are named.
+        var oneShown = viewShows(wallOne);
+        var twoShown = viewShows(wallTwo);
+        if (!oneShown || !twoShown)
+        {
+            noneThere();
+            if (!roomsNotShown.Contains(room.Id)) roomsNotShown.Add(room.Id);
+            return;
+        }
+
         var referenceOne = referenceFor(wallOne, midpointOf(first));
         var referenceTwo = referenceFor(wallTwo, midpointOf(second));
         if (referenceOne == null || referenceTwo == null) { noneThere(); return; }
@@ -254,3 +314,15 @@ foreach (var element in elements)
     if (lowInX != null && highInX != null && lowInX != highInX) drawOne(lowInX, highInX, true);
     if (lowInY != null && highInY != null && lowInY != highInY) drawOne(lowInY, highInY, false);
 }
+
+if (roomsNotShown.Count > 0)
+{
+    var saidNotShown = "Wall(s) " + string.Join(", ", notShown) + " of room(s) " + string.Join(", ", roomsNotShown)
+        + " not shown in '" + view.Name + "' - on another floor, cut away or hidden. A dimension there would belong to that "
+        + "view and never be seen. Name the view that shows them.";
+    refusedWhy += (refusedWhy == "" ? "" : "  ||  ") + saidNotShown;
+    if (created.Count == 0) problem = saidNotShown + " NOTHING WAS DIMENSIONED.";
+}
+if (viewNotListed)
+    refusedWhy += (refusedWhy == "" ? "" : "  ||  ") + "It could NOT BE TOLD what '" + view.Name
+        + "' shows - Revit would not list it. Look at the view.";

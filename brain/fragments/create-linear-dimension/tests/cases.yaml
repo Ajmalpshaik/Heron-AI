@@ -71,6 +71,15 @@ positive:
     expect: the same dimension as by its id
 
 negative:
+  # VERSION 6 (row 5b-2700). NOT RUN.
+  - given: >
+      "wall A exterior | wall B exterior" for two parallel walls that the floor
+      plan's crop leaves out, then the same two in a plan that shows them
+    expect: >
+      the first REFUSED, "Not shown in" naming both walls, both in `notShown`,
+      nothing drawn. The second draws one dimension. Version 5 answered KEPT in
+      the plan that shows neither
+
   - given: >
       "grid A | grid Nope" - a name the model does not have
     expect: refused naming the grid that is not there, nothing created

@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-VIE-013
 heron-step: 14
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,7 +9,14 @@ semantic-identity: "cut a real section view through these elements"
 kind: action
 domain: revit.views
 capability: CREATE_SECTION_VIEW
-version: 1
+# VERSION 2 (2026-12-28, FRAGMENT-ISSUES row 5b-2704) - THE ANSWER NAMES THE
+# SECTION, and back to DRAFT. `created` goes back as what kind of thing it is, so
+# nobody could find the view. `findings` now says its name, id, scale and what it
+# cuts across, and whose direction was used when several were given; `refused`
+# says why there is none - no section type in the project, silent until now, or
+# nothing with geometry. Where and which way it cuts has not moved. NOT RUN in
+# Revit.
+version: 2
 source: OFFICIAL
 risk: MODIFY
 
@@ -60,6 +67,19 @@ contract:
       # used. The evidence it looked, never a thing it found (D-52).
       role: accounting
       type: IList<ElementId>
+    - name: refused
+      # VERSION 2. Why no section was made, in plain words. Empty when one was.
+      role: refusal
+      type: string
+    - name: findings
+      # VERSION 2. The new view by name, id and scale, and what it cuts across.
+      type: IList<string>
+
+proof-held: >
+  the proof below is version 1's and is kept as the record. Version 2 names the
+  section it made and says why it made none, so its C# moved. It is DRAFT until
+  both are read in Revit - FRAGMENT-ISSUES row 5b-2704, NEEDS-CHECKING Group VB
+  (D-30).
 
 proof:
   date: '2026-09-09'

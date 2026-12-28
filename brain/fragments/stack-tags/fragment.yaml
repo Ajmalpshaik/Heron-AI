@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-DIM-031
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -20,7 +20,19 @@ capability: STACK_TAGS
 # column at `stackAt`; a stack point left out reads 0,0,0 and is refused on
 # that road. Version 1's proof below no longer described the code; DRAFT at
 # the time, until version 2 is proved.
-version: 2
+#
+# VERSION 3 (2026-12-28, FRAGMENT-ISSUES row 5b-2702), and back to DRAFT. `gapMm`
+# was written down as "between tags" and is the distance from one tag's HEAD to
+# the next: 5 mm stacked four wall tags about 6.5 mm high on top of each other,
+# and the answer said stacked. What the number does is unchanged. After the move
+# the tags' own boxes are read, leaders off, and two that touch or overlap are in
+# `overlapping` with the smallest gap that clears them. Left out, `gapMm` IS that
+# gap, for both layouts. A refusal of the whole call is also in `problem`. Run on
+# Revit 2024 the same day, the tags moved but the view went on showing them at the
+# old place: a trial that is rolled back over a move not yet regenerated leaves
+# the drawing stale. The moves are regenerated before the boxes are read now, and
+# every head is read once more at the end. Not a proof.
+version: 3
 source: OFFICIAL
 risk: MODIFY
 
@@ -36,10 +48,12 @@ purpose: >
   broken - and it is the same tags, in the same places, with the same leaders.
 
   **THE GAP IS A PAPER DISTANCE AND HAS TO BE MULTIPLIED BY THE VIEW SCALE.**
-  Every millimetre in tag work is a paper millimetre: 5 mm between tags is 500
-  model mm at 1:100 and 250 at 1:50. Using the number as a model distance is
-  the commonest mistake in this whole subject, and it produces a stack that is
-  either unreadable or off the sheet.
+  Every millimetre in tag work is a paper millimetre: 5 mm from one tag's head
+  to the next is 500 model mm at 1:100 and 250 at 1:50. Using the number as a
+  model distance is the commonest mistake in this whole subject, and it
+  produces a stack that is either unreadable or off the sheet. Head to head,
+  so a gap smaller than a tag is high lays them on each other: that is said,
+  with the smallest gap that clears them. Left out, that gap is used.
 
   **IT MOVES HEADS AND LEAVES THE LEADERS TO FOLLOW.** An attached leader end
   stays on its element; a free one is carried back to where it was, so the
@@ -72,10 +86,14 @@ contract:
       source: request
       optional: true
       absent: 0,0,0
-    # Paper millimetres between tags - multiplied by the view scale here.
+    # Paper millimetres from one tag's HEAD to the next - not the clear space
+    # between them - multiplied by the view scale here. Left out: the smallest
+    # that clears the tags' own boxes.
     - name: gapMm
       type: double
       source: request
+      optional: true
+      absent: NaN
     # VERSION 2, from ARRANGE_TAGS_TO_VIEW_EDGES. point - one column at
     # stackAt, version 1's - or edges, two columns just outside the view's
     # left and right edges. Left out: point.
@@ -125,10 +143,28 @@ contract:
       # ran, never a tag it moved (D-52).
       role: accounting
       type: bool
+    - name: overlapping
+      # VERSION 3. Stacked tags that touch or overlap another where they now
+      # stand. How the stack came out, never a tag it moved (D-52).
+      role: accounting
+      type: IList<ElementId>
+    - name: problem
+      # VERSION 3. Why no tag was moved at all - a layout it does not know, no
+      # margin, no stack point, a gap it cannot work out. Empty otherwise.
+      role: refusal
+      type: string
     - name: findings
       # VERSION 2. The refusal of a layout, a missing margin or a stack point
       # left out, and with edges how many went to each side and against what.
+      # VERSION 3. Tags that touch, with the gap that clears them.
       type: IList<string>
+
+proof-held: >
+  the proof below is version 2's and is kept as the record. Version 3 reads
+  whether the stacked tags touch and works out a gap left out, so its C# moved.
+  It is DRAFT until tags are stacked at a gap too small, at one that clears them
+  and with none given, in both layouts, in Revit - FRAGMENT-ISSUES row 5b-2702,
+  NEEDS-CHECKING Group VB (D-30).
 
 proof:
   date: '2026-11-02'

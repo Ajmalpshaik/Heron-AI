@@ -225,9 +225,10 @@ def the_library():
 # SET_VIEW_SECTION_BOX was read on 2026-12-28 (row 5b-2744): `refusalReasons` is
 # filled for no view, a view that takes no box, or nothing to enclose, and each of
 # those ends before the box is set.
-SAY_NO_IN_PROBLEM = ["ADD_DATUM_LEADERS", "CREATE_FLOOR", "CREATE_PIPE_SEGMENT", "DIMENSION_ROOMS",
-                     "EXPORT_MODEL_TO_NWC", "FLIP_ELEMENTS", "HIDE_ELEMENTS", "OFFSET_PART_FACES",
-                     "PLACE_HOSTED_FAMILY", "SET_ROUTING_PREFERENCE", "SET_VIEW_SECTION_BOX",
+SAY_NO_IN_PROBLEM = ["ADD_DATUM_LEADERS", "CREATE_FLOOR", "CREATE_PIPE_SEGMENT",
+                     "DIMENSION_ELEMENT_FACES", "DIMENSION_ROOMS", "EXPORT_MODEL_TO_NWC",
+                     "FLIP_ELEMENTS", "HIDE_ELEMENTS", "OFFSET_PART_FACES", "PLACE_HOSTED_FAMILY",
+                     "SET_ROUTING_PREFERENCE", "SET_VIEW_SECTION_BOX",
                      "SNAP_TO_GRID", "WRITE_FAMILY_SIZE_TABLE"]
 # The same, under the name `refusal`, read on 2026-12-28 (row 5b-2690).
 SAY_NO_IN_REFUSAL = ["ATTACH_COLUMNS", "ATTACH_WALLS", "COPY_ELEMENTS_BETWEEN_DOCUMENTS",

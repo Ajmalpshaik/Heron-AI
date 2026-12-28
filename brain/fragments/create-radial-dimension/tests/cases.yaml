@@ -13,6 +13,10 @@ positive:
       rather than assuming the flag reaches Revit
 
 negative:
+  # VERSION 3 (row 5b-2700). NOT RUN.
+  - given: an arc grid hidden in the view (Hide in View, Elements)
+    expect: REFUSED, "Not shown in", the grid in `notShown`, nothing drawn
+
   - given: >
       "grid A" - a straight grid rather than an arc
     expect: >

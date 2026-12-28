@@ -149,7 +149,7 @@ purpose: |
         run in Revit - Group NP); where its line says that Revit's Heron does
         not say, or could not be read, ask the modeller.
   3. The host's cover, when the spec's cover is not what the host holds.
-     -> REPORT_HOST_REBAR (PROVEN) reads it; SET_REBAR_COVER (PROVEN) sets
+     -> REPORT_HOST_REBAR (DRAFT) reads it; SET_REBAR_COVER (PROVEN) sets
         it.
      * Setting the host keeps its schedule, its tags, every later bar and
        Stage 4's check agreeing with the spec; a placing tool's own `cover`
@@ -229,7 +229,7 @@ purpose: |
      hooks, and each host's cover, read off the model. "Placed 6" from Stage
      3 is not the proof; the bars in the host are (D-30). A count that
      differs from what was placed is said, with both numbers.
-     -> REPORT_HOST_REBAR (PROVEN) on the same hosts.
+     -> REPORT_HOST_REBAR (DRAFT) on the same hosts.
   2. A DOES NOT MEET after Keep is put right by the modeller's choice - one
      Ctrl+Z on the step's own undo entry, then the step again with corrected
      values - never by a second change made to reverse the first.
