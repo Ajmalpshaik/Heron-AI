@@ -67,10 +67,9 @@ Nothing is signed or promoted.
 | UO7 | **Part, PASS** (main `da5dcaaa2`), the arrows of a section: 1,053 ducts handed on, 1 arrow, 1,051 in `notShown`, 1 with no direction and said | the one arrow that a single known end gave, against the system; a reinforcement; the floor symbols |
 | UO8 | **PASS**, complete (main `da5dcaaa2`): a room half over a floor is REFUSED, naming the floor and *covers 50% of it* | - |
 
-### Later run on Revit 2024, 2026-12-28 (twelfth batch)
+### Later run on Revit 2024, 2026-12-28, main `60ce409fc`
 
-Main `60ce409fc`, scratch models made for the tests. Nothing is signed or
-promoted. A row not named here did not run.
+Nothing is signed or promoted. A row not named here did not run.
 
 | ID | Result | Left |
 |---|---|---|
