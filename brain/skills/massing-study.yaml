@@ -109,7 +109,7 @@ purpose: |
   1. Every level the mass floors will be cut at, the ground and each
      storey, BEFORE any mass floor. A mass floor is a level crossing a mass,
      so a level added later is a floor missed.
-     -> CREATE_LEVELS (PROVEN).
+     -> CREATE_LEVELS (DRAFT).
      * A name already taken is skipped and the rest are made (D-207); read
        `skipped` out.
      * Levels at the roof, a parapet or a plant deck are levels too; whether

@@ -21,6 +21,27 @@ DRAFT again until it is proved again; it still runs in a chat, saying DRAFT
 ([D-249](docs/decisions/D-249.md)). What was found and not repaired is in rows 5b-2328 to 5b-2352, each with
 its issue.
 
+### Everyday tools say what they really did, 28 December 2026 (partly run on Revit 2024)
+
+The checks owed are [Group UY](docs/needs-checking/group-uy.md).
+
+- **Distribute Along Run** places the last piece when the spacing fits exactly, stands each piece at the run's height, and refuses
+  several on one spot (rows 5b-2640, 5b-2641).
+- **Create Shaft Opening** says which slabs the shaft cut and how much came out of each, and which only lie under or over it. A shaft
+  of a few millimetres is refused as metres, and crossed corners are told as crossed (row 5b-2642).
+- **Trim Extend Elements** refuses two ducts, pipes, trays or conduits that cross in plan at two heights. For walls and lines it says
+  that they do not touch, and by how much (row 5b-2643).
+- **Create Callout** and **Create Plan View** refuse a name already used before a view is made, and name the view that has it. A
+  callout on a section works by its own width and height (row 5b-2644).
+- **Set Element Material**, **Set Compound Layer Width** and **Set Object Style** name both materials when two have one name, and take
+  the id of one. **Select By Material** looks for both (row 5b-2645).
+- **Set Compound Layer Width** with *check only* reads *NOTHING CHANGED*, not *KEPT* (row 5b-2655).
+- **Cap Open Pipe Ends** places the cap you name, refuses a type that is no pipe cap, and says which cap it placed. With none named,
+  Revit picks (row 5b-2646).
+- **Copy Parameter Value** says why a value was not copied, reads a value that stands on the type, and says so when nothing was
+  copied (row 5b-2647).
+- **Create Levels** says which level was given no name, why each one was skipped, and every height in millimetres (row 5b-2648).
+
 ### An accessory with side ports stands right or is refused, 28 December 2026 (partly run on Revit 2024)
 
 The checks owed are [Group UX](docs/needs-checking/group-ux.md).
