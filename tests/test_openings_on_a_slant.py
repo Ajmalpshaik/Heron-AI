@@ -8,21 +8,23 @@
 # See docs/29-metadata-standard.md
 
 """
-A hole is sized for the slant a run crosses on, and an opening is OK only when the
-run fits it - PROPOSE_MEP_OPENINGS and AUDIT_MEP_OPENINGS, run whole on stand-ins.
+A hole is sized for the slant a run crosses on, and an opening or a sleeve is OK only
+when the run fits it - PROPOSE_MEP_OPENINGS, AUDIT_MEP_OPENINGS and CHECK_SLEEVE_SIZE,
+run whole on stand-ins.
 
     python tests/test_openings_on_a_slant.py             # this repository
     python tests/test_openings_on_a_slant.py <folder>    # another copy of it
 
 WHY THIS EXISTS
 ---------------
-Rows 5b-2970 and 5b-2971. A 350 x 200 duct at 19.8 degrees to a 200 wall was
+Rows 5b-2970, 5b-2971 and 5b-2972. A 350 x 200 duct at 19.8 degrees to a 200 wall was
 proposed a 450 x 300 hole and needs 1689 x 300, and the audit called the 450 x 300
-hole OK because the two boxes met.
+hole OK because the two boxes met. A sleeve was checked against the run's own size,
+whatever way the run went through it.
 
 HOW, AND WHAT IT CANNOT SAY
 ---------------------------
-Both fragment.cs files are compiled whole against a small stand-in for Revit, on the
+The three fragment.cs files are compiled whole against a small stand-in for Revit, on the
 runner of tests/test_delete_reply.py. Every size is checked twice: against a number
 worked out by hand and written here, and against points of the run's own rim carried
 along the run to the host's two faces, which uses none of the card's arithmetic. The
@@ -67,7 +69,7 @@ namespace HeronSlant.Stand
     public enum StorageType { Double, String }
     public enum BuiltInCategory { OST_DuctCurves = 1, OST_FlexDuctCurves, OST_PipeCurves, OST_FlexPipeCurves, OST_CableTray,
         OST_Conduit, OST_Walls, OST_Floors, OST_Roofs, OST_Ceilings, OST_StructuralFraming, OST_StructuralColumns,
-        OST_ShaftOpening, OST_GenericModel }
+        OST_ShaftOpening, OST_GenericModel, OST_Doors, OST_Windows }
     public enum ViewDetailLevel { Fine }
     public enum ConnectorType { End, Curve }
     public enum ShellLayerType { Exterior, Interior }
@@ -85,6 +87,8 @@ namespace HeronSlant.Stand
         public double DotProduct(XYZ o) { return X * o.X + Y * o.Y + Z * o.Z; }
         public double DistanceTo(XYZ o) { return Math.Sqrt((this - o).DotProduct(this - o)); }
         public XYZ Normalize() { return this / Math.Sqrt(DotProduct(this)); }
+        public double GetLength() { return Math.Sqrt(DotProduct(this)); }
+        public XYZ CrossProduct(XYZ o) { return new XYZ(Y * o.Z - Z * o.Y, Z * o.X - X * o.Z, X * o.Y - Y * o.X); }
         public bool IsAlmostEqualTo(XYZ o) { return DistanceTo(o) < 1e-9; }
     }
     public class UV { public XYZ At; }
@@ -153,6 +157,8 @@ namespace HeronSlant.Stand
     {
         public XYZ Middle, Out, A, B;
         public double HalfA, HalfB;
+        public double[] Hole;           // along A from, to, along B from, to
+        public double Area { get { return 4 * HalfA * HalfB; } }
         public XYZ ComputeNormal(UV at) { return Out; }
         public IntersectionResult Project(XYZ p)
         {
@@ -168,7 +174,14 @@ namespace HeronSlant.Stand
                     .Select(s => Middle + A * (s[0] * HalfA) + B * (s[1] * HalfB)).ToList();
                 var loop = new EdgeArray();
                 for (var i = 0; i < 4; i++) loop.Add(new Edge { Points = new List<XYZ> { c[i], c[i + 1] } });
-                return new List<EdgeArray> { loop };
+                var loops = new List<EdgeArray> { loop };
+                if (Hole == null) return loops;
+                var h = new[] { new[] { 0, 2 }, new[] { 1, 2 }, new[] { 1, 3 }, new[] { 0, 3 }, new[] { 0, 2 } }
+                    .Select(s => Middle + A * Hole[s[0]] + B * Hole[s[1]]).ToList();
+                var inner = new EdgeArray();
+                for (var i = 0; i < 4; i++) inner.Add(new Edge { Points = new List<XYZ> { h[i], h[i + 1] } });
+                loops.Add(inner);
+                return loops;
             }
         }
     }
@@ -187,9 +200,10 @@ namespace HeronSlant.Stand
     {
         public List<Face> Faces = new List<Face>();
         public double Volume { get { return 1.0; } }
+        public bool Refuses;            // Revit answers nothing for it
         public SolidCurveIntersection IntersectWithCurve(Curve curve, SolidCurveIntersectionOptions how)
         {
-            if (!(curve is Line)) throw new InvalidOperationException("not with that curve");
+            if (Refuses || !(curve is Line)) throw new InvalidOperationException("not with that curve");
             XYZ from = curve.GetEndPoint(0), to = curve.GetEndPoint(1);
             double low = 0, high = 1;
             foreach (var face in Faces)
@@ -200,6 +214,10 @@ namespace HeronSlant.Stand
                 if (b > 0) high = Math.Min(high, a / (a - b));
             }
             var got = new SolidCurveIntersection();
+            var middle = from + (to - from) * ((low + high) / 2);
+            var side = Faces[0];
+            double u = (middle - side.Middle).DotProduct(side.A), v = (middle - side.Middle).DotProduct(side.B);
+            if (side.Hole != null && u > side.Hole[0] && u < side.Hole[1] && v > side.Hole[2] && v < side.Hole[3]) return got;
             if ((high - low) * curve.Length > 0.0026)
                 got.Parts.Add(Line.CreateBound(from + (to - from) * low, from + (to - from) * high));
             return got;
@@ -254,8 +272,13 @@ namespace HeronSlant.Stand
         public GeometryObject GetGeometryObjectFromReference(Reference reference) { return reference.Face; }
     }
     public class ElementType : Element { public string FamilyName; }
-    public class HostObject : Element { }
-    public class Wall : HostObject { }
+    public class HostObject : Element
+    {
+        public List<ElementId> Inserts = new List<ElementId>();
+        public IList<ElementId> FindInserts(bool openings, bool shadows, bool walls, bool shared) { return Inserts; }
+    }
+    public static class InstanceVoidCutUtils { public static ICollection<ElementId> GetCuttingVoidInstances(Element host) { return new List<ElementId>(); } }
+    public class Wall : HostObject { public XYZ Orientation; public Location Location; }
     public class Floor : HostObject { }
     public class RoofBase : HostObject { }
     public class Ceiling : HostObject { }
@@ -266,7 +289,7 @@ namespace HeronSlant.Stand
         public IList<XYZ> BoundaryRect;
         public List<Curve> BoundaryCurves;
     }
-    public class FamilyInstance : Element { public Element Host; public XYZ HandOrientation = new XYZ(1, 0, 0); }
+    public class FamilyInstance : Element { public Element Host; public XYZ HandOrientation = new XYZ(1, 0, 0), FacingOrientation = new XYZ(0, 1, 0); }
     public static class HostObjectUtils
     {
         private static IList<Reference> At(Element host, int which) { return new List<Reference> { new Reference { Face = ((Solid)host.Shape[0]).Faces[which] } }; }
@@ -346,7 +369,7 @@ namespace HeronSlant
 #line 1 "propose-mep-openings/fragment.cs"
 %(propose)s
 #line default
-            return new { proposals, unmeasured, linkedMatches, hosts = hostIds.Count, runs = runIds.Count };
+            return new { proposals, unmeasured, opened = %(opened)s, linkedMatches, hosts = hostIds.Count, runs = runIds.Count };
         }
     }
 
@@ -360,6 +383,17 @@ namespace HeronSlant
             return new { findings, stale = Ids(stale), combined = Ids(combined), notFitting = Ids(%(notFitting)s), fitNotRead = Ids(%(fitNotRead)s) };
         }
         private static string[] Ids(IList<ElementId> which) { return which.Select(i => i.ToString()).ToArray(); }
+    }
+
+    public static class Sleeve
+    {
+        public static object Run(Document doc, IList<Element> sleeves, double annularClearance, double maxOversize, bool includeLinks)
+        {
+#line 1 "check-sleeve-size/fragment.cs"
+%(sleeve)s
+#line default
+            return new { findings, undersized = undersized.Count };
+        }
     }
 
     public static class Program
@@ -386,6 +420,11 @@ namespace HeronSlant
                 : kind == "roof" ? new RoofBase { Category = Of(BuiltInCategory.OST_Roofs, "Roofs") }
                 : new Element { Category = Of(BuiltInCategory.OST_StructuralFraming, "Structural Framing") };
             made.Id = new ElementId(one.GetProperty("id").GetInt64());
+            if (made is Wall)
+            {
+                ((Wall)made).Orientation = Way(one, "n");
+                ((Wall)made).Location = new LocationCurve { Curve = Has(one, "curved") ? (Curve)new Bent() : new Line() };
+            }
             XYZ n = Way(one, "n"), a = Way(one, "a"), b = Way(one, "b"), middle = At(one, "at");
             var half = Mm(one, "thick") / 2.0;
             var solid = new Solid();
@@ -401,6 +440,10 @@ namespace HeronSlant
                     face.HalfB = 20.0;
                     solid.Faces.Add(face);
                 }
+            solid.Refuses = Has(one, "refuses");
+            if (Has(one, "hole"))
+                foreach (var face in solid.Faces.Take(2)) face.Hole = one.GetProperty("hole").EnumerateArray().Select(v => v.GetDouble() / 304.8).ToArray();
+            made.Box = Round(new[] { -1.0, 1.0 }.SelectMany(i => new[] { -1.0, 1.0 }.SelectMany(j => new[] { -1.0, 1.0 }.Select(k => middle + n * (half * i) + a * (20.0 * j) + b * (20.0 * k)))));
             made.Shape = new GeometryElement();
             if (!Has(one, "placed")) made.Shape.Add(solid);
             return made;
@@ -433,6 +476,7 @@ namespace HeronSlant
             {
                 var made = new FamilyInstance { Id = id, Box = box, Host = host, Category = Of(BuiltInCategory.OST_GenericModel, "Generic Models") };
                 if (Has(one, "hand")) made.HandOrientation = Way(one, "hand");
+                if (Has(one, "facing")) made.FacingOrientation = Way(one, "facing");
                 foreach (var p in one.GetProperty("named").EnumerateObject()) made.Named[p.Name] = p.Value.EnumerateArray().Select(v => v.GetDouble() / 304.8).ToList();
                 return made;
             }
@@ -458,6 +502,14 @@ namespace HeronSlant
                     var runs = one.GetProperty("runs").EnumerateArray().Select(r => (Element)Run(r, doc)).ToList();
                     var holes = one.GetProperty("holes").EnumerateArray().Select(h => Hole(h, hosts)).ToList();
                     doc.All.AddRange(runs);
+                    if (Has(one, "inserts"))
+                        foreach (var i in one.GetProperty("inserts").EnumerateArray())
+                        {
+                            var made = Hole(i, hosts);
+                            if (Has(i, "door")) made.Category = Of(BuiltInCategory.OST_Doors, "Doors");
+                            if (made is FamilyInstance) ((HostObject)hosts[0]).Inserts.Add(made.Id);
+                            doc.All.Add(made);
+                        }
                     var links = Has(one, "turnedLink");
                     if (links)
                     {
@@ -471,7 +523,7 @@ namespace HeronSlant
                     object said;
                     try
                     {
-                        said = holes.Count > 0 ? Audit.Run(doc, holes, false)
+                        said = Has(one, "sleeve") ? Sleeve.Run(doc, holes, Mm(one, "gap") * 304.8, 10000, false) : holes.Count > 0 ? Audit.Run(doc, holes, false)
                             : Propose.Run(doc, runs, hosts, one.GetProperty("allowance").GetDouble(), links);
                     }
                     catch (Exception failure) { said = new { threw = failure.ToString() }; }
@@ -642,6 +694,30 @@ for label, (host, run) in SAID.items():
     CASES[label] = {"hosts": [host], "runs": [run], "holes": [], "allowance": 50}
 
 
+# ---- hosts the run does not meet, and holes that are there already ----------
+
+def propose(label, hosts, run, **more):
+    CASES[label] = dict({"hosts": hosts, "runs": [run], "holes": [], "allowance": 50}, **more)
+
+
+FAR = dict(WALL, id=2, at=[0, 90000, 0])
+CUT = dict(WALL, hole=[-350, 350, -200, 200])
+CUT_BOX = {"id": 100, "low": [-350, -100, -200], "high": [350, 100, 200], "corners": 1}
+BESIDE = {"id": 101, "low": [360, -100, -200], "high": [900, 100, 200], "corners": 1}
+propose("far walls Revit answers nothing for", [WALL, dict(FAR, refuses=1), dict(FAR, id=3, placed=1)], in_plan(90, rect(600, 300)))
+propose("the wall it meets, and Revit answers nothing", [dict(WALL, refuses=1)], in_plan(90, rect(600, 300)))
+propose("through an opening already cut", [CUT], in_plan(90, rect(600, 300), at=(80, 0, 0)), inserts=[BESIDE, CUT_BOX])
+propose("on a slant through one", [CUT], in_plan(70, rect(100, 100)), inserts=[BESIDE, CUT_BOX])
+propose("through a door", [dict(WALL, hole=[-450, 450, -6000, 1000])], in_plan(90, DUCT),
+        inserts=[{"id": 102, "low": [-450, -100, -6000], "high": [450, 100, 1000], "named": {}, "door": 1}])
+propose("through a hole in a slab's outline", [dict(SLAB, hole=[-350, 350, -200, 200])], through([0, 0, 1], DUCT))
+propose("past the end of a wall", [WALL], in_plan(90, DUCT, at=(6200, 0, 0)))
+propose("stops short of the opening", [CUT], in_plan(90, DUCT, at=(0, -3200, 0)), inserts=[CUT_BOX])
+propose("a shaft beside the wall", [CUT], in_plan(90, DUCT), inserts=[dict(CUT_BOX, id=103, shaft=1, low=[-3000, 500, -3000], high=[3000, 3000, 3000]), CUT_BOX])
+propose("through an opening in a curved wall", [dict(CUT, curved=1)], in_plan(90, DUCT), inserts=[CUT_BOX])
+propose("through an opening in a link", [CUT], in_plan(90, DUCT), turnedLink=[1, 0, 0], linkAt=[0, 0, 0])
+
+
 # ---- the audit --------------------------------------------------------------
 
 def void(w, h, x=0, z=0, **more):
@@ -702,13 +778,52 @@ audit("a shaft and a level duct in it", dict(FLOOR, shaft=1, low=[-300, -200, -3
       through([1, 0, 0], DUCT))
 
 
+# ---- the sleeves ------------------------------------------------------------
+
+SLEEVES = {}
+
+
+def sleeve(label, run, needs, off=None, wide=200, high=0, long=200, along=(0, 1, 0), free=False, gap=0, host=WALL):
+    """A sleeve `long` along `along`, round or `wide` x `high`, with one run through it."""
+    along = unit(along)
+    side = unit(cross([0, 0, 1], along)) if abs(along[2]) < 0.99 else [1.0, 0.0, 0.0]
+    up = cross(along, side)
+    half = [abs(along[i]) * long / 2 + (wide / 2 * math.sqrt(1 - along[i] ** 2) if not high
+            else abs(side[i]) * wide / 2 + abs(up[i]) * high / 2) for i in range(3)]
+    hole = {"id": 100, "low": [-h for h in half], "high": half, "hand": side, "facing": along,
+            "named": {"Width": [wide], "Height": [high]} if high else {"Diameter": [wide]}}
+    if free:
+        hole["nohost"] = 1
+    CASES[label] = {"hosts": [host], "runs": [run], "holes": [hole], "allowance": 0, "sleeve": 1, "gap": gap}
+    SLEEVES[label] = (needs, off)
+
+
+def tan(degrees):
+    return math.tan(math.radians(degrees))
+
+
+PIPE = round_(150)
+sleeve("a pipe square through its sleeve", in_plan(90, PIPE, kind="pipe"), 150)
+sleeve("a pipe at 60 to the wall", in_plan(60, PIPE, kind="pipe"), 150 / math.cos(math.radians(30)) + 200 * tan(30), 30)
+sleeve("the same with 25 insulation and a gap of 10", in_plan(60, PIPE, kind="pipe", jacket=25), 200 / math.cos(math.radians(30)) + 200 * tan(30) + 20, 30, gap=10)
+sleeve("a pipe climbing 30 through it", rising(30, PIPE, kind="pipe"), 150 / math.cos(math.radians(30)) + 200 * tan(30), 30)
+sleeve("a sleeve laid along the slanted pipe", in_plan(60, PIPE, kind="pipe"), 150, along=(0.5, math.sqrt(0.75), 0), free=True)
+sleeve("a fall of 1 in 100", rising(-0.573, PIPE, kind="pipe"), 150)
+sleeve("a riser leaning 20 through a slab's sleeve", through([math.sin(math.radians(20)), 0, math.cos(math.radians(20))], PIPE, kind="pipe"),
+       150 / math.cos(math.radians(20)) + 200 * tan(20), 20, along=(0, 0, 1), host=SLAB)
+sleeve("a duct at 60 to the wall, a sleeve read by its Width", in_plan(60, DUCT), 350 / math.cos(math.radians(30)) + 200 * tan(30), 30, wide=600, high=300)
+sleeve("a duct that climbs, a sleeve read by its Width", rising(30, DUCT), 350, 30, wide=600, high=300)
+
+
 def build_and_run(tfm, work):
     propose = io.open(card("propose-mep-openings"), encoding="utf-8").read()
     audited = io.open(card("audit-mep-openings"), encoding="utf-8").read()
     text = STAND_INS + HARNESS
     for name in ("notFitting", "fitNotRead"):   # version 3 of the audit left neither
         text = text.replace("%%(%s)s" % name, name if "var %s =" % name in audited else "new List<ElementId>()")
+    text = text.replace("%(opened)s", "openedAlready" if "var openedAlready =" in propose else "new List<string>()")
     text = text.replace("%(propose)s", propose).replace("%(audit)s", audited)
+    text = text.replace("%(sleeve)s", io.open(card("check-sleeve-size"), encoding="utf-8").read())
     os.makedirs(work, exist_ok=True)
     for name, body in (("Program.cs", text), ("HeronDelete.csproj", RUNNER.PROJECT % tfm),
                        ("cases.json", json.dumps(list(CASES.values())))):
@@ -755,7 +870,7 @@ def main():
         return 3
     finally:
         shutil.rmtree(work, ignore_errors=True)
-    check(said is not None, "both cards build whole on the stand-in and answer every case")
+    check(said is not None, "the three cards build whole on the stand-in and answer every case")
     if said is None:
         return 1
 
@@ -807,6 +922,31 @@ def main():
     check(len(got.get("proposals", [])) == 1 and "opening 3" in got["proposals"][0] and "x 300 mm" in got["proposals"][0]
           and "crosses at 60 degrees" in got["proposals"][0], "a flex run is one hole, sized at both faces: %s" % got)
 
+    def opened(label, *words):
+        got = said[label]
+        line = " ".join(got.get("opened", []))
+        check(not got.get("proposals") and len(got.get("opened", [])) == 1 and got["opened"][0] and not got.get("unmeasured"),
+              "%s: nothing proposed, and one line says why - %s" % (label, got))
+        for word in words:
+            check(word in line, "%s: says '%s' - %s" % (label, word, line))
+
+    got = said["far walls Revit answers nothing for"]
+    check(len(got.get("proposals", [])) == 1 and got.get("unmeasured") == [], "a wall nowhere near the run is never listed: %s" % got)
+    got = said["the wall it meets, and Revit answers nothing"]
+    check("host 1: Revit could not work out" in " ".join(got.get("unmeasured", [])), "one the run does meet still is: %s" % got)
+    opened("through an opening already cut", "service 10 goes through opening 100 already in wall 1: nothing is proposed there - AUDIT_MEP_OPENINGS")
+    opened("on a slant through one", "opening 100 already in wall 1")
+    opened("through a door", "goes through door 102 already in wall 1", "look at it")
+    opened("through a hole in a slab's outline", "a hole in the outline of slab 1")
+    opened("a shaft beside the wall", "opening 100 already in wall 1")
+    opened("through an opening in a curved wall", "opening 100 already in wall 1")
+    for label in ("past the end of a wall", "stops short of the opening"):
+        got = said[label]
+        check(got.get("opened") == [] and got.get("proposals") == [] and got.get("unmeasured") == [], "%s: no hole is made up - %s" % (label, got))
+    got = said["through an opening in a link"]
+    check("goes through a hole in its outline already" in " ".join(got.get("linkedMatches", [])) and got.get("opened") == [],
+          "a hole in a linked wall is said among the links: %s" % got)
+
     def row(label):
         got = said[label]
         return " ".join(got.get("findings", [])[1:]) or got.get("threw", ""), got
@@ -836,7 +976,7 @@ def main():
     judged("a void family, round and too small", True, False, "TOO SMALL: needs 483 x 200 mm", "the hole is 300 mm round")
     judged("a void family, fitting", False, False, "it fits: 50 mm left")
     judged("a void family with no size", False, True, "SIZE NOT READ", "keeps no Diameter")
-    judged("a void family with a size named twice", False, True, "SIZE NOT READ", "two parameters share the name")
+    judged("a void family with a size named twice", False, True, "SIZE NOT READ", "2 parameters share the name 'Width'")
     judged("a void family with a flange", False, True, "where it sits could not be read")
     judged("a floor opening, a riser fits", False, False, "it fits: 100 mm left")
     judged("a floor opening, a leaning riser does not", True, False, "TOO SMALL", "45 degrees to the slab")
@@ -846,6 +986,13 @@ def main():
     judged("a sketch that does not close", False, True, "does not read as closed loops")
     judged("a shaft with a riser", False, False, "it fits: 100 mm left")
     judged("a shaft and a level duct in it", False, False, "runs level in the shaft")
+
+    for label, (needs, off) in SLEEVES.items():
+        line = " ".join(said[label].get("findings", [])[1:]) or said[label].get("threw", "")
+        got = re.search(r"needs ([\d.]+) mm", line)
+        check(got is not None and abs(float(got.group(1)) - needs) < 0.1, "%s: needs %.1f by hand - %s" % (label, needs, line))
+        check(("%s degrees off the sleeve's own line" % off in line) if off else "degrees" not in line,
+              "%s: the angle is said when it counts, and only then - %s" % (label, line))
 
     print("\n%d case(s), %d check(s) failed" % (len(CASES), len(RUNNER.FAILURES)))
     return 1 if RUNNER.FAILURES else 0

@@ -447,9 +447,9 @@ Func<Element, IList<Reference>, XYZ, PlanarFace> nearestFace = (host, references
 };
 
 // A size by the names sleeve and void families use, on the instance and then its
-// type: -1 when there is none, -2 when two parameters share the name (never read
-// then, D-54 s3).
-Func<Element, string[], double> sizeNamed = (element, names) =>
+// type: -1 when there is none, and why when two parameters share the name (never
+// read then, D-54 s3).
+Func<Element, string[], KeyValuePair<double, string>> sizeNamed = (element, names) =>
 {
     foreach (var source in new[] { element, doc.GetElement(element.GetTypeId()) })
     {
@@ -458,14 +458,15 @@ Func<Element, string[], double> sizeNamed = (element, names) =>
         {
             var sharing = 0;
             try { sharing = source.GetParameters(name).Count; } catch (Exception) { }
-            if (sharing > 1) return -2.0;
+            if (sharing > 1)
+                return new KeyValuePair<double, string>(-1.0, sharing + " parameters share the name '" + name + "' its size is kept under - NOT READ");
             Parameter parameter = null;
             try { parameter = source.LookupParameter(name); } catch (Exception) { }
             if (parameter != null && parameter.HasValue && parameter.StorageType == StorageType.Double
-                && parameter.AsDouble() > 0) return parameter.AsDouble();
+                && parameter.AsDouble() > 0) return new KeyValuePair<double, string>(parameter.AsDouble(), null);
         }
     }
-    return -1.0;
+    return new KeyValuePair<double, string>(-1.0, null);
 };
 
 foreach (var opening in openings)
@@ -675,10 +676,13 @@ foreach (var opening in openings)
         }
         else if (placed != null)
         {
-            var bore = sizeNamed(placed, new[] { "Diameter", "Sleeve Diameter", "Nominal Diameter", "Opening Diameter" });
-            var wide = bore > 0 ? bore : sizeNamed(placed, new[] { "Width", "Sleeve Width", "Opening Width" });
-            var high = bore > 0 ? bore : sizeNamed(placed, new[] { "Height", "Sleeve Height", "Opening Height" });
-            if (bore == -2.0 || wide == -2.0 || high == -2.0) return "two parameters share the name its size is kept under";
+            var boreNamed = sizeNamed(placed, new[] { "Diameter", "Sleeve Diameter", "Nominal Diameter", "Opening Diameter" });
+            var bore = boreNamed.Key;
+            var wideNamed = bore > 0 ? boreNamed : sizeNamed(placed, new[] { "Width", "Sleeve Width", "Opening Width" });
+            var highNamed = bore > 0 ? boreNamed : sizeNamed(placed, new[] { "Height", "Sleeve Height", "Opening Height" });
+            var shared = boreNamed.Value ?? wideNamed.Value ?? highNamed.Value;
+            if (shared != null) return shared;
+            double wide = wideNamed.Key, high = highNamed.Key;
             if (wide <= 0 || high <= 0) return "its family keeps no Diameter, and no Width with a Height";
             var level = holeLines(normal1, up, new[] { 1.0, 0.0, 0.0 });
             if (bore > 0) sides = level;

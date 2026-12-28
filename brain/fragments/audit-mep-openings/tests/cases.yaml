@@ -8,7 +8,8 @@ positive:
       mm", and the opening's id in `notFitting`
 
   - given: a 350 x 200 duct square through a 450 x 300 hole, 80 mm off its middle
-    expect: "TOUCHES THE EDGE ... goes out 30 mm past one side of it", in `notFitting`
+    expect: >
+      "TOUCHES THE EDGE ... goes out 30 mm past one side of it", in `notFitting`
 
   - given: the same duct in the middle of that hole
     expect: "OK ... it fits: 50 mm left at the smallest side"

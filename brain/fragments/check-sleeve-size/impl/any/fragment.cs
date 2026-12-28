@@ -24,6 +24,17 @@
 // built-in is one parameter, so the same-name guard below has nothing to
 // guard for a service; it still guards every sleeve name and Fire Rating.
 //
+// VERSION 5 (2026-12-28, row 5b-2972): A SERVICE THAT CROSSES ITS SLEEVE ON A
+// SLANT NEEDS MORE. A pipe of 150 at 30 degrees off the line of a 200 long
+// sleeve needs 150/cos(30) + 200 x tan(30) = 289, and version 4 passed a 200
+// sleeve for it. Over 1 degree the size is taken across the sleeve and carried
+// down its length, then the clearance is added, as PROPOSE_MEP_OPENINGS sizes a
+// hole. Up to 1 degree, and in a sleeve laid along its pipe, the numbers are
+// version 4's. A sleeve on a straight wall points square through it; any other
+// is taken along whichever of its own three lines is nearest the service, so one
+// that lies more than 45 degrees off reads too kindly - the angle taken is said.
+// One size is judged, as before: for a sleeve read by its Width, across that.
+//
 // READ ONLY. Opens no transaction and needs none. Sizes are internal FEET.
 //
 // THE SERVICE IS FOUND BY GEOMETRY, NOT BY A PARAMETER. A sleeve family almost
@@ -119,6 +130,70 @@ Func<Element, double> serviceSizeOf = element =>
     try { if (run.Width > 0) return run.Width; }
     catch (Exception) { }
     return -1;
+};
+
+// VERSION 5: how much this service, `size` across with its insulation, takes up
+// across the sleeve, and how many degrees off the sleeve's line it runs. Null when
+// it runs along it, or when either way cannot be read - then nothing is added.
+Func<Element, Element, BoundingBoxXYZ, double, string, double, double[]> slantOf =
+    (sleeve, service, sleeveBox, sleeveSize, sizeName, size) =>
+{
+    try
+    {
+        var placed = sleeve as FamilyInstance;
+        var run = service as MEPCurve;
+        var line = run == null ? null : (run.Location as LocationCurve).Curve as Line;
+        if (placed == null || line == null) return null;
+        var way = (line.GetEndPoint(1) - line.GetEndPoint(0)).Normalize();
+
+        var wall = placed.Host as Wall;
+        var straight = wall != null && (wall.Location as LocationCurve) != null
+            && (wall.Location as LocationCurve).Curve is Line;
+        var own = new[] { placed.HandOrientation, placed.FacingOrientation,
+            placed.HandOrientation.CrossProduct(placed.FacingOrientation) };
+        var axis = straight ? wall.Orientation.Normalize()
+            : own.OrderByDescending(a => Math.Abs(a.DotProduct(way))).First().Normalize();
+        var square = Math.Abs(axis.DotProduct(way));
+        var degrees = Math.Acos(Math.Min(1.0, square)) * 180.0 / Math.PI;
+        if (degrees <= 1.0 || square < 0.05) return null;
+
+        // How long the sleeve is along its line, from its box.
+        var box = sleeveBox.Max - sleeveBox.Min;
+        var sides = new[] { new[] { box.X, axis.X }, new[] { box.Y, axis.Y }, new[] { box.Z, axis.Z } }
+            .OrderByDescending(s => Math.Abs(s[1])).First();
+        var length = Math.Max(0.0, (sides[0] - sleeveSize * Math.Sqrt(Math.Max(0.0, 1.0 - sides[1] * sides[1])))
+            / Math.Abs(sides[1]));
+
+        // Across the sleeve: where the service leans to, or along its Width.
+        var lean = way - axis * way.DotProduct(axis);
+        var across = lean;
+        if (sizeName.Contains("Width") || sizeName.Contains("Height"))
+        {
+            var up = XYZ.BasisZ - axis * axis.Z;
+            var level = up.GetLength() > 0.7 ? axis.CrossProduct(up)
+                : own.Select(a => a - axis * a.DotProduct(axis)).OrderByDescending(a => a.GetLength()).First();
+            across = sizeName.Contains("Height") && up.GetLength() > 0.7 ? up : level;
+        }
+        across = across.Normalize();
+        var slope = way.DotProduct(across) / way.DotProduct(axis);
+        var pull = across - axis * slope;
+        var reach = size * pull.GetLength();
+        var wide = 0.0;
+        var high = 0.0;
+        try { wide = run.Width; high = run.Height; } catch (Exception) { }
+        if (wide > 0 && high > 0)
+        {
+            // A rectangular run: its width lies along its end connector's X, else level.
+            XYZ width = null;
+            foreach (Connector end in run.ConnectorManager.Connectors)
+                if (end.ConnectorType == ConnectorType.End) { width = end.CoordinateSystem.BasisX; break; }
+            if (width == null) width = Math.Abs(way.Z) > 0.999 ? XYZ.BasisX : XYZ.BasisZ.CrossProduct(way).Normalize();
+            reach = size * Math.Abs(width.DotProduct(pull))
+                + (high + size - wide) * Math.Abs(way.CrossProduct(width).DotProduct(pull));
+        }
+        return new[] { reach + length * Math.Abs(slope), degrees };
+    }
+    catch (Exception) { return null; }
 };
 
 // ---- D-59: which links, only when asked for --------------------------------
@@ -384,16 +459,19 @@ foreach (var sleeve in sleeves)
         }
         catch { }   // an element that cannot carry a wrap throws, and that IS the filter
 
-        var required = serviceSize + (2 * insulation) + (2 * annularClearance);
+        // Version 5: more than its own size when it crosses the sleeve on a slant.
+        var slant = slantOf(sleeve, through, sleeveBox, sleeveSize, sizeNameUsed, serviceSize + (2 * insulation));
+        var required = (slant == null ? serviceSize + (2 * insulation) : slant[0]) + (2 * annularClearance);
         var slack = sleeveSize - required;
 
-        var describe = string.Format("sleeve {0} ({1} = {2:0.#} mm) round {3}{4} {5:0.#} mm{6}: needs {7:0.#} mm",
+        var describe = string.Format("sleeve {0} ({1} = {2:0.#} mm) round {3}{4} {5:0.#} mm{6}{8}: needs {7:0.#} mm",
             sleeve.Id, sizeNameUsed, sleeveSize * 304.8,
             through.Category == null ? "service" : through.Category.Name,
             several ? " " + through.Id : "",
             serviceSize * 304.8,
             insulation > 0 ? string.Format(" + {0:0.#} mm insulation", insulation * 304.8) : " (no insulation)",
-            required * 304.8);
+            required * 304.8,
+            slant == null ? "" : string.Format(", {0:0} degrees off the sleeve's own line", slant[1]));
 
         if (slack < 0)
         {

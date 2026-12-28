@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-CMP-021
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -27,7 +27,11 @@ capability: CHECK_SLEEVE_SIZE
 # same day (QY Rig 2024, a scratch project): 4 pipe elbows as sleeves round a
 # pipe, a 250 x 400 duct (read 250, its Width), a 400 x 250 duct and a 300
 # cable tray, then 2 levels as the negative - signed under proof.releases.
-version: 4
+# VERSION 5 (2026-12-28, row 5b-2972): a service that crosses its sleeve on a
+# slant is sized across the sleeve and down its length: 150 at 30 degrees off a
+# 200 long sleeve needs 289, where version 4 said 150. Along the sleeve, the
+# numbers are version 4's. NOT RUN.
+version: 5
 source: OFFICIAL
 risk: READ
 
@@ -158,6 +162,11 @@ contract:
       # up in THIS model (FRAGMENT-ISSUES row 75).
       role: accounting
       type: IList<string>
+
+proof-held: >
+  the proof below is version 4's and is kept as the record. Version 5 sizes a
+  service that crosses its sleeve on a slant, so its C# moved. It is DRAFT until
+  NEEDS-CHECKING Group VT is run in Revit (row 5b-2972, D-30).
 
 proof:
   date: '2026-12-04'

@@ -1,6 +1,7 @@
 // NOT STANDALONE. Assumes `doc`, `elements`, `hosts`, `allowanceMm` and
 // `includeLinks` are in scope; leaves `proposals`, `hostIds`, `runIds`,
-// `unmeasured`, `findings`, `linksSearched` and `linkedMatches` behind.
+// `unmeasured`, `openedAlready`, `findings`, `linksSearched` and `linkedMatches`
+// behind.
 //
 // VERSION 7 (2026-12-28, row 5b-2970): THE HOLE IS SIZED FOR THE SLANT THE RUN
 // CROSSES ON. Version 6 gave every crossing the size of a square one: a duct
@@ -79,6 +80,8 @@ var proposals = new List<string>();
 var hostIds = new List<ElementId>();
 var runIds = new List<ElementId>();
 var unmeasured = new List<string>();
+// Version 7: runs through a hole that is there already - nothing is proposed there.
+var openedAlready = new List<string>();
 var findings = new List<string>();
 
 var mmPerFoot = 304.8;
@@ -418,6 +421,125 @@ Func<Element, Solid, Tuple<XYZ, XYZ, XYZ, XYZ, double>, MEPCurve, double, double
     return Tuple.Create(first[1] - first[0], second[1] - second[0], centre, said, (string)null);
 };
 
+// VERSION 7: WHICH HOSTS A RUN MEETS AT ALL, seen on Revit 2024, 2026-12-28. With
+// all the walls of a model given, walls hundreds of metres off were listed as "could
+// not work out where they cross". A host is ruled out by its box first.
+Func<Curve, IList<XYZ>> pointsOf = line => line is Line
+    ? (IList<XYZ>)new List<XYZ> { line.GetEndPoint(0), line.GetEndPoint(1) } : line.Tessellate();
+// Does the piece from here to there go through this box, grown by so many feet?
+Func<XYZ, XYZ, BoundingBoxXYZ, double, bool> meetsBox = (from, to, box, grown) =>
+{
+    double low = 0.0, high = 1.0;
+    var start = numbersOf(from);
+    var go = numbersOf(to - from);
+    var least = numbersOf(box.Min);
+    var most = numbersOf(box.Max);
+    for (var i = 0; i < 3; i++)
+    {
+        var near = least[i] - grown - start[i];
+        var far = most[i] + grown - start[i];
+        if (Math.Abs(go[i]) < 1e-9) { if (near > 0 || far < 0) return false; continue; }
+        low = Math.Max(low, Math.Min(near / go[i], far / go[i]));
+        high = Math.Min(high, Math.Max(near / go[i], far / go[i]));
+    }
+    return low <= high;
+};
+Func<IList<XYZ>, BoundingBoxXYZ, double, bool> lineMeets = (points, box, grown) =>
+    Enumerable.Range(1, points.Count - 1).Any(i => meetsBox(points[i - 1], points[i], box, grown));
+
+// VERSION 7: A RUN THROUGH A HOLE THAT IS THERE ALREADY meets no material, and the
+// answer was "0 opening(s) proposed" and not a word. Both big faces of the host must
+// be crossed (on a curved one, the opening's box from end to end), then the opening
+// is named, else the hole drawn in the host's own outline is said. Null when neither.
+var insertsKnown = new Dictionary<string, List<Element>>();
+Func<Document, Element, string, List<Element>> insertsOf = (model, host, key) =>
+{
+    List<Element> got;
+    if (insertsKnown.TryGetValue(key, out got)) return got;
+    var ids = new HashSet<ElementId>();
+    try
+    {
+        foreach (Opening one in new FilteredElementCollector(model).OfClass(typeof(Opening)))
+            if (one.Host == null || one.Host.Id == host.Id) ids.Add(one.Id);
+    }
+    catch { }
+    try { if (host is HostObject) ids.UnionWith(((HostObject)host).FindInserts(true, false, true, true)); } catch { }
+    try { ids.UnionWith(InstanceVoidCutUtils.GetCuttingVoidInstances(host)); } catch { }
+    got = ids.Select(model.GetElement).Where(e => e != null).ToList();
+    insertsKnown[key] = got;
+    return got;
+};
+Func<Document, Element, string, IList<Solid>, IList<XYZ>, string> openAlready = (model, host, key, solids, points) =>
+{
+    try
+    {
+        var faces = solids.SelectMany(s => s.Faces.Cast<Face>()).OrderByDescending(f => f.Area).ToList();
+        if (faces.Count == 0) return null;
+        var one = faces[0] as PlanarFace;
+        var other = one == null ? null : faces.OfType<PlanarFace>()
+            .FirstOrDefault(f => f.FaceNormal.DotProduct(one.FaceNormal) < -0.9999);
+        if (one != null && other == null) return null;
+        Func<PlanarFace, XYZ> crossed = face =>
+        {
+            for (var i = 1; i < points.Count; i++)
+            {
+                var before = (points[i - 1] - face.Origin).DotProduct(face.FaceNormal);
+                var after = (points[i] - face.Origin).DotProduct(face.FaceNormal);
+                if (before * after < 0) return points[i - 1] + (points[i] - points[i - 1]) * (before / (before - after));
+            }
+            return null;
+        };
+        var from = one == null ? points[0] : crossed(one);
+        var to = one == null ? points[points.Count - 1] : crossed(other);
+        if (from == null || to == null) return null;
+        var middle = (from + to) * 0.5;
+        Element opening = null;
+        var nearest = double.MaxValue;
+        foreach (var insert in insertsOf(model, host, key))
+        {
+            var box = insert.get_BoundingBox(null);
+            if (box == null || !(one == null ? lineMeets(points, box, 0.0) : meetsBox(from, to, box, 0.01))) continue;
+            // On a curved host: right through the opening, not ending in it.
+            if (one == null && (meetsBox(from, from, box, 0.0) || meetsBox(to, to, box, 0.0))) continue;
+            var away = one == null ? 0.0 : ((box.Min + box.Max) * 0.5).DistanceTo(middle);
+            if (away >= nearest) continue;
+            nearest = away;
+            opening = insert;
+        }
+        if (opening != null)
+        {
+            var kind = opening.Category == null ? null : opening.Category.Id;
+            var word = kind == new ElementId(BuiltInCategory.OST_Doors) ? "door "
+                : kind == new ElementId(BuiltInCategory.OST_Windows) ? "window "
+                : opening is Wall ? "the wall set in it, " : "opening ";
+            return word + opening.Id;
+        }
+        if (one == null) return null;
+        // Inside an inner loop of the face: in a hole, not on the material.
+        var side = unit3(cross3(numbersOf(one.FaceNormal), Math.Abs(one.FaceNormal.Z) > 0.9 ? new[] { 1.0, 0.0, 0.0 } : new[] { 0.0, 0.0, 1.0 }));
+        var up = cross3(numbersOf(one.FaceNormal), side);
+        double x = dot3(numbersOf(from), side), y = dot3(numbersOf(from), up);
+        var inside = 0;
+        foreach (EdgeArray loop in one.EdgeLoops)
+        {
+            var hits = 0;
+            foreach (Edge edge in loop)
+            {
+                var along = edge.Tessellate();
+                for (var i = 1; i < along.Count; i++)
+                {
+                    double x1 = dot3(numbersOf(along[i - 1]), side), y1 = dot3(numbersOf(along[i - 1]), up);
+                    double x2 = dot3(numbersOf(along[i]), side), y2 = dot3(numbersOf(along[i]), up);
+                    if ((y1 > y) != (y2 > y) && x < x1 + (y - y1) / (y2 - y1) * (x2 - x1)) hits++;
+                }
+            }
+            if (hits % 2 == 1) inside++;
+        }
+        return inside > 0 && inside % 2 == 0 ? "" : null;
+    }
+    catch { return null; }
+};
+
 // ---- D-59: which links, only when asked for --------------------------------
 
 var linksSearched = 0;
@@ -543,11 +665,17 @@ else
     // against 50 walls asked Revit for the same 50 solids 200 times over.
     // Geometry extraction is among the most expensive calls in the API, so that
     // is not a slow fragment, it is one that looks like a hang on a real model.
-    var hostSolids = new List<KeyValuePair<Element, Solid>>();
-
-    foreach (var host in hosts ?? new List<Element>())
+    // VERSION 7: and only for a host whose box some run goes through.
+    var given = (hosts ?? new List<Element>()).Where(h => h != null && h.IsValidObject).ToList();
+    var hostBoxes = given.Select(h => { try { return h.get_BoundingBox(null); } catch { return null; } }).ToList();
+    var hostSolids = new Dictionary<int, List<Solid>>();
+    Func<int, List<Solid>> solidsOf = which =>
     {
-        if (host == null || !host.IsValidObject) continue;
+        List<Solid> got;
+        if (hostSolids.TryGetValue(which, out got)) return got;
+        got = new List<Solid>();
+        hostSolids[which] = got;
+        var host = given[which];
 
         GeometryElement hostGeometry = null;
         try { hostGeometry = host.get_Geometry(options); } catch { }
@@ -555,21 +683,20 @@ else
         if (hostGeometry == null)
         {
             unmeasured.Add(host.Id + " has no geometry this could read");
-            continue;
+            return got;
         }
 
-        var solidsBefore = hostSolids.Count;
         foreach (GeometryObject shape in hostGeometry)
         {
             var hostSolid = shape as Solid;
-            if (hostSolid == null || hostSolid.Volume <= 0) continue;
-            hostSolids.Add(new KeyValuePair<Element, Solid>(host, hostSolid));
+            if (hostSolid != null && hostSolid.Volume > 0) got.Add(hostSolid);
         }
-        // Version 7: a host none of whose solids is read was passed over in silence.
-        if (hostSolids.Count == solidsBefore)
+        // A host none of whose solids is read was passed over in silence.
+        if (got.Count == 0)
             unmeasured.Add(host.Id + " shows no solid of its own here (a curtain wall, or a placed family nothing "
                 + "cuts), so no run was checked against it");
-    }
+        return got;
+    };
 
     foreach (var run in elements)
     {
@@ -617,19 +744,26 @@ else
         // Version 3: its insulation, only when it carries some.
         var insulationFt = insulationOf(curve);
 
-        foreach (var hostPair in hostSolids)
+        var points = pointsOf(location.Curve);
+        for (var which = 0; which < given.Count; which++)
         {
-            var host = hostPair.Key;
-            var solid = hostPair.Value;
+            var host = given[which];
+            // 30 mm to spare. A host with no box is looked at.
+            if (hostBoxes[which] != null && !lineMeets(points, hostBoxes[which], 0.1)) continue;
+            var solids = solidsOf(which);
 
+            var metOrUnread = false;
+            foreach (var solid in solids)
             {
                 var stretches = stretchesOf(solid, location.Curve);
                 if (stretches == null)
                 {
+                    metOrUnread = true;
                     unmeasured.Add("service " + curve.Id + " and host " + host.Id + ": Revit could not work out "
                         + "where they cross");
                     continue;
                 }
+                if (stretches.Count > 0) metOrUnread = true;
 
                 // A RUN THROUGH TWO WALLS IS TWO OPENINGS, and a run that
                 // re-enters the same solid is two as well. Each segment is its
@@ -664,6 +798,14 @@ else
                     runIds.Add(curve.Id);
                 }
             }
+            if (metOrUnread || solids.Count == 0) continue;
+            var there = openAlready(doc, host, "here:" + host.Id, solids, points);
+            if (there == null) continue;
+            openedAlready.Add("service " + curve.Id + " goes through " + (there == ""
+                ? "a hole in the outline of " + hostWordOf(host) + " " + host.Id + ", which is no opening of its own: "
+                    + "nothing is proposed there - measure whether it fits"
+                : there + " already in " + hostWordOf(host) + " " + host.Id + ": nothing is proposed there - "
+                    + (there.StartsWith("opening") ? "AUDIT_MEP_OPENINGS says whether it fits" : "look at it")));
         }
     }
 
@@ -749,9 +891,11 @@ else
                         linkSolids[key] = solids;
                     }
 
+                    var metOrUnread = false;
                     foreach (var solid in solids)
                     {
                         var stretches = stretchesOf(solid, local);
+                        if (stretches == null || stretches.Count > 0) metOrUnread = true;
                         if (stretches == null)
                         {
                             unmeasured.Add("service " + curve.Id + " and " + describeLinked(linked, host) + " of "
@@ -785,6 +929,11 @@ else
                                 Math.Round(midpoint.Z * mmPerFoot), insulationWords(insulationFt), hole.Item4));
                         }
                     }
+                    var there = metOrUnread || solids.Count == 0 ? null : openAlready(linked, host, key, solids, pointsOf(local));
+                    if (there != null)
+                        linkedMatches.Add("  " + linked.Title + " - " + describeLinked(linked, host) + " - service " + curve.Id
+                            + " goes through " + (there == "" ? "a hole in its outline" : there + " (its id in the link)")
+                            + " already: nothing is proposed there - check there whether it fits");
                 }
             }
         }
@@ -796,6 +945,9 @@ else
     findings.Add(proposals.Count + " opening(s) proposed across " + elements.Count + " service(s) "
         + "and " + hostCount + " host(s), each sized from the service plus " + allowanceMm
         + " mm all round.");
+
+    if (openedAlready.Count > 0)
+        findings.Add(openedAlready.Count + " crossing(s) already have a hole: " + string.Join("; ", openedAlready) + ".");
 
     // Version 3: which runs had insulation added - said, so a hole with none
     // added is never read as one that was checked for it and forgotten.

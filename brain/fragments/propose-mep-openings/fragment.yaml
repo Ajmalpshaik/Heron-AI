@@ -15,7 +15,9 @@ capability: PROPOSE_MEP_OPENINGS
 # degrees to a 200 wall 450 x 300 with 50 each side; it needs 1689 x 300. A
 # square crossing keeps version 6's numbers. A curved wall, a run between two
 # faces that are not opposite, and a run with both ends in the host keep the
-# square size and say so; under 10 degrees to the face no size is given.
+# square size and say so; under 10 degrees to the face no size is given. A host
+# whose box the run does not go through is not looked at, so it is never listed
+# as not measured; and a run through a hole that is there already is named.
 # Written here, not in `purpose`, which is embedded for routing.
 # VERSION 6 (2026-12-09): row 5b-2179, issue #1828 - a proposed hole's width
 # and height are rounded UP to the whole millimetre, where version 5 rounded
@@ -170,6 +172,11 @@ contract:
     - name: unmeasured
       # Penetrations whose size could not be worked out. Given and unusable,
       # never an opening it proposed (D-52).
+      role: accounting
+      type: IList<string>
+    - name: openedAlready
+      # VERSION 7. Runs that go through an opening, a door or window, or a hole in
+      # the outline, already in the host: nothing is proposed there, and it is said.
       role: accounting
       type: IList<string>
     - name: findings

@@ -33,6 +33,15 @@ positive:
   - given: a 350 x 200 riser turned 30 degrees about its axis through a slab
     expect: 350 x 200 mm, "its first side 30 degrees from the model's X"
 
+  - given: a duct through a 700 x 400 opening already cut in the wall
+    expect: >
+      nothing proposed, and "service X goes through opening Y already in wall Z:
+      nothing is proposed there - AUDIT_MEP_OPENINGS says whether it fits"
+
+  - given: one duct through one wall, with every wall of the model given as hosts
+    expect: >
+      one proposal, and no wall the duct does not go near in `unmeasured`
+
   - given: a single pipe passing through two separate walls
     expect: >
       TWO proposals, one per host. That is how many holes have to be cut

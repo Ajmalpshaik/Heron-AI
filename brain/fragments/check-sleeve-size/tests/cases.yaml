@@ -73,6 +73,18 @@ positive:
       each row reads the run's Width - 400 and 300 - exactly as version 3 did
       by name; never the box's middle extent, and no row changed
 
+  # VERSION 5, added 2026-12-28 - row 5b-2972. NOT RUN IN REVIT - Group VT. The
+  # numbers are run without Revit by tests/test_openings_on_a_slant.py.
+  - given: >
+      a 200 mm sleeve, 200 long, set square in a wall, with a 150 mm pipe through
+      it at 60 degrees to the wall, annularClearance 0
+    expect: >
+      UNDERSIZED: needs 288.7 mm - 150/cos(30) + 200 x tan(30) - and "30 degrees
+      off the sleeve's own line". Version 4 said ok, 50 mm spare
+
+  - given: the same pipe in a sleeve laid along it, not hosted on the wall
+    expect: ok, 50 mm spare, and no word about an angle - version 4's row
+
 negative:
   - given: a sleeve with no service passing through it
     expect: >
