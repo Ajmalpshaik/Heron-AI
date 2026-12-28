@@ -82,7 +82,7 @@ Other ways to ask: *"get them on the same line"* · *"align with that one"*
 
 ### Copy elements
 
-**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 6's and is kept as the record. Version 7 reads each copy turned round a point back, so its C# moved. It is DRAFT until the copy by an offset (NEEDS-CHECKING Group PJ) is run again and one round a point is run in Revit - FRAGMENT-ISSUES row 5b-2459, issue #2391 (D-30).
+**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 6's and is kept as the record. Version 7 reads each copy turned round a point back and version 8 gives a copied pipe or duct its system back, so its C# moved. It is DRAFT until the copy by an offset (NEEDS-CHECKING Group PJ) is run again, one round a point is run in Revit - FRAGMENT-ISSUES row 5b-2459, issue #2391 - and Group VT's copies of a joined pipe are (D-30).
 
 **What it does:** duplicate these elements at an offset or copy them up onto other levels, one copy per level, and hand back the copies.
 
@@ -94,7 +94,7 @@ Duplicates every element at one offset and hands back the NEW elements, so the n
 | **Reached by** | asking in a Claude chat |
 | **Works on** | what is selected in Revit: elements |
 | **You say** | **offset** - a point - MILLIMETRES, "x,y,z"<br>**to levels** - text; optional<br>**turn degrees** - text; optional<br>**turn centre mm** - text; optional<br>**to workset** - text; optional, left out means *active*<br>**count** - a whole number - digits only - 250, not 250mm; optional, left out means *2*<br>**spacing mm** - text; optional, left out means *none*<br>**sweep degrees** - text; optional, left out means *none* |
-| **You get** | copies, copied to, on worksets |
+| **You get** | copies, copied to, on worksets, findings |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | none |
 | **Capability** | `COPY_ELEMENTS` |
@@ -474,7 +474,7 @@ Other ways to ask: *"how long is the skirting"* · *"measure round the edge of t
 
 ### Mirror elements
 
-**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 1's and is kept as the record. Version 2 reads an in-place mirror back, version 3 says a refusal in words and version 4 says why each one was not mirrored, so its C# moved. It is DRAFT until a mirror in place, a mirror as a copy, a pinned element and two equal points are run in Revit on version 4 - FRAGMENT-ISSUES row 5b-2509, issue #2424 (D-30).
+**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 1's and is kept as the record. Version 2 reads an in-place mirror back, version 3 says a refusal in words, version 4 says why each one was not mirrored and version 5 gives a mirrored copy its system back, so its C# moved. It is DRAFT until a mirror in place, a mirror as a copy, a pinned element, two equal points and a joined pipe mirrored as a copy are run in Revit on version 5 - FRAGMENT-ISSUES rows 5b-2509 (issue #2424) and 5b-2976 (D-30).
 
 **What it does:** mirror these elements across a vertical plane.
 
