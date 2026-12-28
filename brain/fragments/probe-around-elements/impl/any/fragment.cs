@@ -419,9 +419,10 @@ else if (pointList.Count == 0 && elementCount == 0)
 // VERSION 5 (row 5b-2904): an element that met nothing gets the same words as a point.
 if (viewUsable && nothingHit.Count > 0)
     findings.Add(string.Format("{0} element(s) met nothing in '{1}'. A ray sees only what this view shows{2}: a category "
-        + "hidden there, or what lies outside its section box{3}, is passed by, so this is NOT proof that nothing is there",
+        + "hidden there, or what lies outside its section box or its crop{3}, is passed by, so this is NOT proof that nothing is there",
         nothingHit.Count, view3d.Name, view3d.IsPerspective ? ", and in a PERSPECTIVE view like this one it meets nothing at all" : "",
-        view3d.IsSectionBoxActive ? " (it is ON)" : ""));
+        view3d.IsSectionBoxActive && view3d.CropBoxActive ? " (both are ON)"
+            : view3d.IsSectionBoxActive ? " (the section box is ON)" : view3d.CropBoxActive ? " (the crop is ON)" : ""));
 
 if (viewUsable && pointList.Count > 0)
 {

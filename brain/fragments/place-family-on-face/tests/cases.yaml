@@ -28,11 +28,16 @@ negative:
       nothing a modeller can act on
 
   # VERSION 3 (2026-12-28, row 5b-2904). NOT RUN - Group VO.
-  - given: 'points under a ceiling, ray up, a 3D view with ceilings hidden (version 3)'
+  - given: 'points under a ceiling with a roof over it, ray up, a 3D view with ceilings hidden (version 3)'
+    expect: >
+      REFUSED, nothing placed on the roof: each point names the ceiling with its id
+      and how far off it stands, and that the view does not show it there
+
+  - given: 'the same, nothing over the ceiling, or a 3D view whose crop leaves the points out (version 3)'
     expect: >
       nothing placed, each point named, and a finding that opens NOT SURE there is
       no face, names the view and how many ceilings, floors, roofs and walls it
-      shows of how many
+      shows of how many, and says its crop is ON where it is
 
   - given: 'points with nothing above them, ray up'
     expect: >

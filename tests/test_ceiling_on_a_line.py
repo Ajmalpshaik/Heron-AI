@@ -130,6 +130,17 @@ def view(shows, near, late=99):
             '+ string.Join(" ", asked); }))()' % (rows, counts or "0", near, late))
 
 
+def crop(points, low, high):
+    corner = lambda at: "new double[] { %s, %s }" % (number(at[0]), number(at[1]))
+    return ("cropHolds(new List<double[]> { %s }, %s, %s).ToString()"
+            % (", ".join(map(corner, points)), corner(low), corner(high)))
+
+
+def crosses(start, end, low, high):
+    three = lambda at: "new double[] { %s }" % ", ".join(map(number, at))
+    return "crosses(%s, %s, %s, %s).ToString()" % (three(start), three(end), three(low), three(high))
+
+
 DOWN, UP = True, False
 CASES = [
     # ---- the valve: straight down, the first ceiling before any floor or roof
@@ -173,6 +184,18 @@ CASES = [
     (FIT, view([(1, 0, 5)], 5), "0 shows 0, asked ", "a perspective view shows a ray nothing"),
     (FIT, view([(1, 0, 5), (0, 0, 0)], 5), "1 shows 0, asked 1", "and is taken last"),
     (FIT, view([(0, 0, 0), (0, 0, 5)], 5, late=1), "0 shows 0, asked 0", "out of time, the search stops with what it has"),
+    (FIT, view([(0, 1, 0), (0, 0, 5)], 5), "1 shows 5, asked 1", "a cropped view is asked after one with no crop"),
+    (FIT, crop([(0, 0), (900, 900)], (-100, -100), (1000, 1000)), "True", "a crop round every element checked holds them"),
+    (FIT, crop([(0, 0), (1100, 900)], (-100, -100), (1000, 1000)), "False", "one corner outside it and it does not"),
+    (FIT, crop([(0, -200)], (-100, -100), (1000, 1000)), "False", "nor below it"),
+    # ---- a face found past something the view hides: the box on the way
+    (FACE, crosses((0, 0, 2000), (0, 0, 4522), (-900, -900, 2700), (900, 900, 2725)), "True", "a hidden ceiling between the point and the roof"),
+    (FACE, crosses((0, 0, 2000), (0, 0, 2700), (-900, -900, 3600), (900, 900, 3800)), "False", "a slab past the ceiling found is not"),
+    (FACE, crosses((0, 0, 3000), (0, 0, 4522), (-900, -900, 2700), (900, 900, 2725)), "False", "nor a ceiling behind the point"),
+    (FACE, crosses((5000, 0, 2000), (5000, 0, 4522), (-900, -900, 2700), (900, 900, 2725)), "False", "nor one to the side"),
+    (FACE, crosses((0, 0, 1000), (3000, 0, 1000), (1000, -900, 0), (1200, 900, 3000)), "True", "a wall on a level line"),
+    (FACE, crosses((0, 0, 0), (1000, 0, 1000), (0, -10, 900), (100, 10, 1000)), "False", "a slanting line that passes the box by"),
+    (FACE, crosses((0, 0, 2000), (0, 0, 4522), (-900, -900, 2700), (900, 900, 2700)), "True", "a ceiling with no thickness"),
 ]
 
 
@@ -264,11 +287,19 @@ def as_text():
     check(in_order(text, "viewSays.Length == 0", "NOTHING within reach", "NOT SURE - the rays met nothing"),
           "surface fit: nothing met in a view that hides something is NOT SURE")
     check("ElapsedMilliseconds" in text, "surface fit: and the looking has an end")
+    check("each.IsSectionBoxActive || each.CropBoxActive" in text and "return cropMisses(views[i]) ? 0" in text
+          and "Its crop is ON, so a ray outside it meets nothing" in text,
+          "surface fit: a view whose crop leaves an element out shows nothing there, and a crop that is on is said")
     text = code(FACE)
+    check(in_order(text, "if (before != null)", "refused.Add(", "stands nearer", "continue;", "doc.Create.NewFamilyInstance(face"),
+          "place on face: with something hidden nearer than the face found, nothing is placed there")
+    check("with its crop ON" in text and "stop != null) { refused.Add(stop);" in text,
+          "place on face: the crop is said, and a family that is not face-based is REFUSED")
     check(in_order(text, "missed++;", "if (missed > 0)", "new FilteredElementCollector(doc, view3D.Id)", "NOT SURE there is no face"),
           "place on face: a point that met none says what the view does not show")
     check("nothingHit.Count > 0" in code(PROBE) and "NOT proof that nothing is there" in code(PROBE),
           "probe: an element that met nothing is not called clear")
+    check("or its crop" in code(PROBE) and "CropBoxActive" in code(PROBE), "probe: and the crop is named with the section box")
 
 
 def main():

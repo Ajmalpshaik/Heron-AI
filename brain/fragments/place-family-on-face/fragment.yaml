@@ -12,8 +12,11 @@ capability: PLACE_FAMILY_ON_FACE
 # VERSION 3 (2026-12-28, row 5b-2904) - A POINT THAT FOUND NO FACE SAYS WHAT THE
 # VIEW HIDES, and back to DRAFT. A ray meets only what the 3D view shows. When a
 # point meets nothing and the view given is a perspective one, has its section box
-# on, or does not show every ceiling, floor, roof and wall, the findings say so
-# with the counts. What is placed is unchanged. Not tested in Revit.
+# on, its crop on, or does not show every ceiling, floor, roof and wall, the
+# findings say so with the counts. And a face found BEHIND a ceiling, floor, roof
+# or wall the view hides is not placed on: with ceilings hidden, a family for a
+# 2700 ceiling was hosted on the roof (Revit 2024). The hidden one is named in
+# `refused`, and so is a family that is not face-based.
 version: 3
 source: OFFICIAL
 risk: MODIFY
@@ -110,8 +113,9 @@ contract:
 
 proof-held: >
   the proof below is version 2's and is kept as the record. Version 3 (row
-  5b-2904) says what the 3D view does not show when a point finds no face, so the
-  C# moved. It is owed NEEDS-CHECKING Group VO before it is signed and promoted.
+  5b-2904) says what the 3D view does not show when a point finds no face, and
+  places nothing on a face behind something the view hides, so the C# moved.
+  It is owed NEEDS-CHECKING Group VO before it is signed and promoted.
 proof:
   date: '2026-10-18'
   by: Ajmal PS
