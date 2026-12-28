@@ -47,6 +47,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "mcp", "server"))
 sys.path.insert(0, os.path.join(ROOT, "mcp", "client"))
 
+import heron_tools as SERVER_TOOLS                               # noqa: E402
 import test_failure_note as NOTE                                # noqa: E402
 
 EXECUTOR = os.path.join(ROOT, "revit", "Heron.Revit.Addin", "RevitFragment.cs")
@@ -141,7 +142,7 @@ def its_own_words(core, names, reply):
                         ("something outside the model stands", dict(reply, outsideStands=True)),
                         ("it was kept", dict(reply, verdictKind="kept", applied=True, rolledBack=False))):
         check(told(other) is None, "and not where %s" % what)
-    door = io.open(os.path.join(ROOT, "mcp", "server", "heron_mcp_server.py"), encoding="utf-8").read()
+    door = SERVER_TOOLS.server_text()
     check("    _outcome(ended, says=_nothing_to_keep(reply))\n" in door,
           "and revit_change's last line passes them")
 
