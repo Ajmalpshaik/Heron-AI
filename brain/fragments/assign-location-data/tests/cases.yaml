@@ -46,6 +46,15 @@ positive:
       `refused`, nothing written on it. Version 4 passed over it in silence
 
 negative:
+  # VERSION 8 (2026-12-28, row 5b-3164). NOT RUN in Revit.
+  - given: >
+      (version 8) a room 2438 high on Level 1, a second level 19 mm above Level 1, Level 2
+      at 4000, a diffuser at 3000 and one at 4300, both in plan of the room
+    expect: >
+      the one at 3000 written with the room (version 7 left it, "ABOVE that room's
+      storey"); the one at 4300 NOT written and named with Level 2; `findings` naming
+      the 19 mm level as passed by
+
   # VERSION 5 (2026-12-26, row 5b-2342). NOT RUN in Revit.
   - given: (version 5) includeLinks true on a link whose rooms Revit stops giving part way
     expect: >

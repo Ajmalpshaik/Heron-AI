@@ -44,6 +44,12 @@
 // The top is now the largest of three: the storey, the box, and the room's own
 // Unbounded Height from its own base. What is above all three is still left alone.
 //
+// VERSION 8 (2026-12-28, row 5b-3164): A LEVEL TOO NEAR IS NOT THE STOREY ABOVE, the rule
+// FILTER_ELEMENTS_IN_ROOM has. A finished level 19 mm above the room's own was still taken
+// as the storey above, so what hung above the room's own height and below the real floor
+// over it was not written. A level lower than half the room's own height is passed by, and
+// `findings` names it and the one taken.
+//
 // A TARGET NAME TWO PARAMETERS SHARE IS NOT FILLED. A shared or project
 // parameter can be bound beside a built-in one of the same name, and a lookup
 // by name then returns one of them - "determined at random", in Autodesk's own
@@ -236,18 +242,42 @@ Func<Document, List<Level>> storeyLevelsIn = (inDoc) =>
 // The height from a container's level to the next storey level up in its own
 // document, and that level's name - or -1 and "" when there is none or the
 // container has no level. A difference of two elevations, so its origin never
-// matters.
+// matters. `passedBy` says, once each, which nearer level was not taken for it.
+var passedBy = new HashSet<string>();
 Func<SpatialElement, List<Level>, Tuple<double, string>> storeyOf = (container, levels) =>
 {
     Level own = null;
     try { own = container.Level; } catch (Exception) { own = null; }
     if (own == null) return Tuple.Create(-1.0, "");
     var at = own.ProjectElevation;
-    Level next = null;
-    foreach (var level in levels)
-        if (level.ProjectElevation > at + tolerance && (next == null || level.ProjectElevation < next.ProjectElevation))
-            next = level;
-    return next == null ? Tuple.Create(-1.0, "") : Tuple.Create(next.ProjectElevation - at, next.Name);
+    // VERSION 8: the height the container was given above its level - its own numbers, or
+    // its box where Revit gives none. 0 where neither reads, and no level is passed by.
+    var ownHigh = 0.0;
+    try
+    {
+        var asRoom = container as Room;
+        var asSpace = container as Space;
+        var height = asRoom != null ? asRoom.UnboundedHeight : asSpace != null ? asSpace.UnboundedHeight : 0.0;
+        if (height > 0) ownHigh = (asRoom != null ? asRoom.BaseOffset : asSpace.BaseOffset) + height;
+        else
+        {
+            var box = container.get_BoundingBox(null);
+            if (box != null) ownHigh = box.Max.Z - box.Min.Z;
+        }
+    }
+    catch (Exception) { ownHigh = 0.0; }
+    var above = levels.Where(level => level.ProjectElevation > at + tolerance)
+        .OrderBy(level => level.ProjectElevation).ToList();
+    if (above.Count == 0) return Tuple.Create(-1.0, "");
+    // A level lower than half that height is not the storey above. With no other above
+    // it, the highest of them stands, as before: a top not known would write less.
+    var next = above.FirstOrDefault(level => level.ProjectElevation - at >= ownHigh / 2.0) ?? above[above.Count - 1];
+    var passed = above.TakeWhile(level => !level.Id.Equals(next.Id)).ToList();
+    if (passed.Count > 0)
+        passedBy.Add(string.Format("'{0}' above the level '{1}', not {2}", next.Name, own.Name,
+            string.Join(", ", passed.Select(level => string.Format("'{0}' ({1:0} mm up)", level.Name,
+                304.8 * (level.ProjectElevation - at))))));
+    return Tuple.Create(next.ProjectElevation - at, next.Name);
 };
 
 // The placed and enclosed containers, with the box each one occupies in its own
@@ -823,6 +853,10 @@ if (nestedNotRead > 0)
 if (linksSearched > 0)
     linkedMatches.Add("Linked rooms and spaces are only READ - every element written is this model's own");
 
+if (passedBy.Count > 0)
+    findings.Add(string.Format("The storey above some {0}S is taken as {1}{2}: lower than half the {0}'s own height is not "
+        + "the storey above", label, string.Join("; ", passedBy.Take(10)),
+        passedBy.Count > 10 ? "; and " + (passedBy.Count - 10) + " more" : ""));
 findings.Add(string.Format("{0} element(s) written, using {1}S - name {2}, number {3}, level {4}; "
     + "{5} found in one of this model's own {1}S, {6} in a linked one. Architecture puts people in ROOMS and "
     + "MEP calculates in SPACES; a model can hold both in the same place with different names, and "
