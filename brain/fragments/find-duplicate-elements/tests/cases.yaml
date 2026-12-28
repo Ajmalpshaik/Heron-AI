@@ -255,6 +255,11 @@ negative:
       coordinate into one cell and reports the whole input as duplicates of
       each other
 
+  - given: VERSION 5 (row 5b-2817) - two alike elements in a model full of hosted families
+    expect: >
+      the answer names the two and nothing of the model's other hosts: no
+      "hostedOn" and no line of the shape "1234: 79 item(s) [...]"
+
   - given: an element with no location - a group, a datum
     expect: >
       its id goes to `noPoint`. It cannot be in the same place as anything, and

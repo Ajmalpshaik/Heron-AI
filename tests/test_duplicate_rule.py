@@ -356,6 +356,11 @@ def main():
         missing.append("what goes with an element is asked in one place only")
     if len(re.findall(r"^const int MostAsked = 1000;", code, re.M)) != 1:
         missing.append("the limit is the 1,000 the card and its cases say")
+    # Row 5b-2817: what the script declares outside every brace is printed in the
+    # reply, and this list is every host in the model.
+    declared = joins.find(" hostedOn = null;")
+    if declared < 0 or joins[:declared].count("{") <= joins[:declared].count("}"):
+        missing.append("the list of every host in the model is kept out of the reply")
     for what in missing:
         print("  FAIL  the fragment no longer holds: " + what)
     if missing:
