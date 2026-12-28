@@ -21,7 +21,7 @@ DRAFT again until it is proved again; it still runs in a chat, saying DRAFT
 ([D-249](docs/decisions/D-249.md)). What was found and not repaired is in rows 5b-2328 to 5b-2352, each with
 its issue.
 
-### A zone needs a space, a slab level is not a storey, and a filter for a name to come, 28 December 2026 (not tested in Revit)
+### A zone needs a space, a slab level is not a storey, and a filter for a name to come, 28 December 2026 (partly run on Revit 2024)
 
 The checks owed are [Group VX](docs/needs-checking/group-vx.md). Each tool named here is DRAFT and says so when it runs.
 
@@ -32,7 +32,10 @@ The checks owed are [Group VX](docs/needs-checking/group-vx.md). Each tool named
 - **Center Room Tags** counts only the tags that moved, says which stood in the middle already, and gives the reason for each one refused
   (rows 5b-3053, 5b-2410).
 - **Create View Filter** and **Set View Filter Categories** make the rule again for a part of a name nothing has today, and say it catches
-  nothing today (row 5b-3052).
+  nothing today. Where Revit goes by no part of a name, as on a wall's Base Constraint, the rule is refused: it could never catch
+  anything (row 5b-3052).
+- **Check Room MEP Completeness** counts a duct, a pipe or a tray in the room its middle is in; it passed over them without a word. The
+  three room tools now find where an element stands by one rule, and name what has no place (row 5b-3085).
 - **Select View Templates** refuses a usage it does not know (row 5b-3051).
 
 ### A door in the middle of a wall, open ends that are named, and a level for each piece, 28 December 2026 (partly run on Revit 2024)
