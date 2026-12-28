@@ -63,8 +63,9 @@ capability: COPY_ELEMENTS_BETWEEN_DOCUMENTS
 # VERSION 5 (2026-12-28, row 5b-2976): a copied pipe, flex pipe, duct or flex duct is given
 # the system type OF THE SAME NAME in this model and read back. Revit leaves one copied
 # without what it was joined to on "Undefined", with no System Name, and says nothing.
-# When this model has no type of that name the answer says so and changes nothing. A copy
-# with no duct or pipe in it, and label mode, are version 4 exactly.
+# When this model has no type of that name the answer says so and changes nothing. Copies
+# left with open ends are named - the lines are COPY_ELEMENTS'. A copy with nothing in it
+# that has connectors, and label mode, are version 4 exactly.
 version: 5
 source: OFFICIAL
 risk: MODIFY

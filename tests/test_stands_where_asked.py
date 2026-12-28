@@ -183,10 +183,20 @@ namespace HeronStands.Stand
     // MIRROR_ELEMENTS names these since version 5. No case here holds one: a copied run's
     // system is tests/test_copies_keep_their_system.py's.
     [Flags] public enum ConnectorType { End = 1, Curve = 2, Logical = 4, Reference = 8, Surface = 16, Physical = 19 }
-    public class Connector { public Element Owner; public ConnectorType ConnectorType; public List<Connector> AllRefs = new List<Connector>(); }
+    public class Connector
+    {
+        public Element Owner; public ConnectorType ConnectorType; public List<Connector> AllRefs = new List<Connector>();
+        public int Id; public XYZ Origin;
+        public void DisconnectFrom(Connector other) { }
+        public void ConnectTo(Connector other) { }
+        public bool IsConnectedTo(Connector other) { return true; }
+    }
     public class ConnectorManager { public List<Connector> Connectors = new List<Connector>(); }
-    public class MEPSystem : Element { }
-    public class MEPCurve : Element { public ConnectorManager ConnectorManager; }
+    public class MEPSystem : Element { public ElementId GetTypeId() { return ElementId.InvalidElementId; } }
+    public class MEPCurve : Element { public ConnectorManager ConnectorManager; public MEPSystem MEPSystem; }
+    public class MEPModel { public ConnectorManager ConnectorManager; }
+    public class FamilyInstance : Element { public MEPModel MEPModel; }
+    public class FabricationPart : Element { public ConnectorManager ConnectorManager; }
     public class InsulationLiningBase : MEPCurve { }
     public class Pipe : MEPCurve { public void SetSystemType(ElementId type) { } }
     public class Duct : MEPCurve { public void SetSystemType(ElementId type) { } }

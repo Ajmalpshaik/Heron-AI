@@ -71,6 +71,12 @@ namespace HeronCopies.Stand
     using System.Linq;
 
     public enum StorageType { None, Integer, Double, String, ElementId }
+    public enum BuiltInCategory { INVALID, OST_PipeCurves = 1, OST_PipeFitting, OST_PipeAccessory, OST_DuctFitting, OST_DuctAccessory, OST_MechanicalEquipment }
+    public enum CheckoutStatus { NotOwned, OwnedByOtherUser }
+    public static class WorksharingUtils
+    {
+        public static CheckoutStatus GetCheckoutStatus(Document doc, ElementId id, out string owner) { owner = ""; return CheckoutStatus.NotOwned; }
+    }
     public enum BuiltInParameter { INVALID, ELEM_PARTITION_PARAM, RBS_PIPING_SYSTEM_TYPE_PARAM, RBS_DUCT_SYSTEM_TYPE_PARAM,
         WALL_BASE_CONSTRAINT, WALL_HEIGHT_TYPE, WALL_TOP_OFFSET, WALL_BASE_OFFSET, WALL_USER_HEIGHT_PARAM, RBS_START_LEVEL_PARAM,
         RBS_OFFSET_PARAM, LEVEL_PARAM, FLOOR_HEIGHTABOVELEVEL_PARAM, CEILING_HEIGHTABOVELEVEL_PARAM, ROOF_BASE_LEVEL_PARAM,
@@ -88,6 +94,7 @@ namespace HeronCopies.Stand
         public static readonly ElementId InvalidElementId = new ElementId(-1);
         public readonly long Value;
         public ElementId(long value) { Value = value; }
+        public ElementId(BuiltInCategory category) { Value = -2000000 - (long)category; }
         public override string ToString() { return Value.ToString(System.Globalization.CultureInfo.InvariantCulture); }
         public override bool Equals(object other) { return other is ElementId && ((ElementId)other).Value == Value; }
         public override int GetHashCode() { return Value.GetHashCode(); }
@@ -153,7 +160,7 @@ namespace HeronCopies.Stand
         public Curve Curve;
         public ElementArray get_ElementsAtJoin(int end) { return new ElementArray(); }
     }
-    public class Category { public string Name = "Pipes"; }
+    public class Category { public string Name = "Pipes"; public ElementId Id = new ElementId(BuiltInCategory.OST_PipeCurves); }
     public class Parameter
     {
         public Element On;
@@ -177,17 +184,26 @@ namespace HeronCopies.Stand
     public class ElementIsElementTypeFilter : ElementFilter { public ElementIsElementTypeFilter(bool inverted) { } }
     public class Element
     {
-        public ElementId Id, LevelId = ElementId.InvalidElementId;
+        // DEAD: held from before a step that was taken back. Revit answers "The referenced object is not valid".
+        public bool Dead;
+        private ElementId _id;
+        public ElementId Id { get { Alive(); return _id; } set { _id = value; } }
+        public void Alive() { if (Dead) throw new InvalidOperationException("The referenced object is not valid"); }
+        public bool IsValidObject { get { return !Dead; } }
+        public Element Again() { return (Element)MemberwiseClone(); }
+        // A fitting on no system: a run joined to it takes no system type, without a word.
+        public bool NoSystem, WillNotJoin;
+        public ElementId LevelId = ElementId.InvalidElementId;
         public string Name = "";
         public Document Document;
         public Location Location;
         public Category Category = new Category();
-        public bool ReadOnly, Pinned, Loses, Stubborn;
+        public bool ReadOnly, Pinned, Loses, Stubborn, Refuses;
         public Dictionary<BuiltInParameter, object> Values = new Dictionary<BuiltInParameter, object>();
         public List<Connector> Ends = new List<Connector>();
         public Element Insulation;
         public ElementId GetTypeId() { return new ElementId(7); }
-        public Parameter get_Parameter(BuiltInParameter which) { return Values.ContainsKey(which) ? new Parameter { On = this, Which = which } : null; }
+        public Parameter get_Parameter(BuiltInParameter which) { Alive(); return Values.ContainsKey(which) ? new Parameter { On = this, Which = which } : null; }
         public IList<ElementId> GetDependentElements(ElementFilter filter) { return new List<ElementId>(); }
         public BoundingBoxXYZ get_BoundingBox(View view)
         {
@@ -216,19 +232,50 @@ namespace HeronCopies.Stand
         public ConnectorType ConnectorType = ConnectorType.End;
         public List<Connector> Refs = new List<Connector>();
         public XYZ At;
+        public int Id { get { Owner.Alive(); return Owner.Ends.IndexOf(this); } }
+        public Element MEPSystem { get { Owner.Alive(); var run = Owner as MEPCurve; return run != null ? run.MEPSystem : Owner.NoSystem ? null : new MEPSystem(); } }
+        public bool IsConnectedTo(Connector other) { Owner.Alive(); return Refs.Contains(other); }
+        public void DisconnectFrom(Connector other)
+        {
+            Owner.Alive(); other.Owner.Alive();
+            if (!Refs.Remove(other) || !other.Refs.Remove(this)) throw new InvalidOperationException("not connected");
+            Owner.Document.Opened++;
+        }
+        // The fitting takes the run's system once no run without one is joined to it.
+        public void ConnectTo(Connector other)
+        {
+            Owner.Alive(); other.Owner.Alive();
+            if (Owner.WillNotJoin || other.Owner.WillNotJoin) return;
+            World.Join(this, other);
+            foreach (var one in new[] { Owner, other.Owner })
+                if (!one.Ends.SelectMany(e => e.Refs).Select(r => r.Owner).OfType<MEPCurve>().Any(run => !(run is InsulationLiningBase) && run.MEPSystem == null))
+                    one.NoSystem = false;
+        }
         public XYZ Origin { get { if ((ConnectorType & ConnectorType.Physical) == 0) throw new InvalidOperationException("no position"); return At; } }
-        public ConnectorSet AllRefs { get { var all = new ConnectorSet(); all.AddRange(Refs); return all; } }
+        public ConnectorSet AllRefs { get { Owner.Alive(); var all = new ConnectorSet(); all.AddRange(Refs); return all; } }
         public bool IsConnected { get { return Refs.Any(r => (r.ConnectorType & ConnectorType.Physical) != 0); } }
     }
     public class HostObject : Element { }
     public class MEPCurve : HostObject
     {
-        public ConnectorManager ConnectorManager { get { var m = new ConnectorManager(); m.Connectors.AddRange(Ends); return m; } }
+        public ConnectorManager ConnectorManager { get { Alive(); var m = new ConnectorManager(); m.Connectors.AddRange(Ends); return m; } }
         public BuiltInParameter Slot { get { return this is Pipe || this is FlexPipe ? BuiltInParameter.RBS_PIPING_SYSTEM_TYPE_PARAM : BuiltInParameter.RBS_DUCT_SYSTEM_TYPE_PARAM; } }
-        // Taken by the whole run it is joined to, and read only after Regenerate.
+        public Element MEPSystem
+        {
+            get
+            {
+                Alive();
+                return !Values.ContainsKey(Slot) || (ElementId)Values[Slot] == ElementId.InvalidElementId ? null : new MEPSystem { Kind = (ElementId)Values[Slot] };
+            }
+        }
+        // Taken by the whole run it is joined to, and read only after Regenerate. One given it
+        // twice before that reads Undefined until it is given it once more, settled.
         public void Put(ElementId type)
         {
+            Alive();
             if (Stubborn) throw new InvalidOperationException("Revit says no");
+            if (Refuses || Ends.SelectMany(e => e.Refs).Any(r => r.Owner.NoSystem)) return;
+            if (Document.Pending.ContainsKey(this)) { Document.Pending[this] = ElementId.InvalidElementId; return; }
             var seen = new HashSet<Element> { this };
             var next = new Queue<Element>(seen);
             while (next.Count > 0)
@@ -243,13 +290,47 @@ namespace HeronCopies.Stand
     public class FlexDuct : MEPCurve { }
     public class InsulationLiningBase : MEPCurve { }
     public class FabricationPart : Element { public ConnectorManager ConnectorManager { get { return new ConnectorManager(); } } }
-    public class MEPSystem : Element { }
-    public class PipingSystemType : Element { }
+    public class MEPSystem : Element
+    {
+        public ElementId Kind = ElementId.InvalidElementId;
+        public new ElementId GetTypeId() { return Kind; }
+        public void ChangeTypeId(ElementId type) { Kind = type; }
+    }
+    public class PipingSystem : MEPSystem { }
+    public class MechanicalSystem : MEPSystem { }
+    public class MEPSystemType : Element { }
+    public class PipingSystemType : MEPSystemType { }
+    public class MechanicalSystemType : MEPSystemType { }
+    // Taken back, every element is another object with its old state, and those held are dead.
+    public class SubTransaction : IDisposable
+    {
+        readonly Document _doc;
+        List<Element> _was;
+        public SubTransaction(Document doc) { _doc = doc; }
+        public void Start() { _was = Copied(_doc.Model); }
+        public void Commit() { _was = null; }
+        public void RollBack() { foreach (var each in _doc.Model) each.Dead = true; _doc.Model = _was; _doc.Pending.Clear(); _was = null; _doc.TakenBack++; }
+        public void Dispose() { if (_was != null) RollBack(); }
+        static List<Element> Copied(List<Element> model)
+        {
+            var twin = model.ToDictionary(e => e, e => e.Again());
+            foreach (var pair in twin)
+            {
+                pair.Value.Values = new Dictionary<BuiltInParameter, object>(pair.Key.Values);
+                pair.Value.Ends = pair.Key.Ends.Select(e => new Connector { Owner = pair.Value, At = e.At, ConnectorType = e.ConnectorType }).ToList();
+            }
+            foreach (var pair in twin)
+                for (var i = 0; i < pair.Key.Ends.Count; i++)
+                    foreach (var other in pair.Key.Ends[i].Refs)
+                        pair.Value.Ends[i].Refs.Add(twin.ContainsKey(other.Owner) ? twin[other.Owner].Ends[other.Owner.Ends.IndexOf(other)] : other);
+            return model.Select(e => twin[e]).ToList();
+        }
+    }
     public class MEPModel { public ConnectorManager ConnectorManager; }
     public class FamilyInstance : Element
     {
         public Element Host, SuperComponent;
-        public MEPModel MEPModel { get { var m = new ConnectorManager(); m.Connectors.AddRange(Ends); return Ends.Count == 0 ? null : new MEPModel { ConnectorManager = m }; } }
+        public MEPModel MEPModel { get { Alive(); var m = new ConnectorManager(); m.Connectors.AddRange(Ends); return Ends.Count == 0 ? null : new MEPModel { ConnectorManager = m }; } }
     }
     public class CurtainGrid { public ICollection<ElementId> GetPanelIds() { return new List<ElementId>(); } public ICollection<ElementId> GetMullionIds() { return new List<ElementId>(); } }
     public class Wall : HostObject { public double Width = 1; public CurtainGrid CurtainGrid; }
@@ -285,7 +366,7 @@ namespace HeronCopies.Stand
     {
         public List<Element> Model = new List<Element>();
         public Dictionary<MEPCurve, ElementId> Pending = new Dictionary<MEPCurve, ElementId>();
-        public int Rebuilt;
+        public int Rebuilt, Opened, TakenBack;
         public bool IsWorkshared { get { return false; } }
         public WorksetTable GetWorksetTable() { return new WorksetTable(); }
         public WorksetId GetWorksetId(ElementId id) { return WorksetId.InvalidWorksetId; }
@@ -320,6 +401,9 @@ namespace HeronCopies.Stand
                 to.Add(copy, 1000 + to.Model.Count);
                 copy.Name = one.Name;
                 copy.Stubborn = one.Stubborn;
+                copy.WillNotJoin = one.WillNotJoin;
+                copy.NoSystem = one.Loses && one is FamilyInstance;
+                copy.Category = one.Category;
                 copy.ReadOnly = one.ReadOnly;
                 foreach (var held in one.Values) copy.Values[held.Key] = held.Value;
                 var at = one.Points();
@@ -427,6 +511,13 @@ namespace HeronCopies
             var said = keepSystem(doc.GetElement(ids[0]));
             return Tuple.Create(ids, new List<string> { said.Key + " " + said.Value }, (string)null);
         }
+        static Tuple<List<ElementId>, List<string>, string> SetType(Document doc, IList<Element> elements, MEPSystemType systemType)
+        {
+#line 1 "set-mep-system-type/fragment.cs"
+%(set)s
+#line default
+            return Tuple.Create(changedIds, findings, refused == "" ? null : refused);
+        }
         static string Partner(Connector end)
         {
 #line 1 "reshape-flex/fragment.cs (its part)"
@@ -473,20 +564,55 @@ namespace HeronCopies
                 var elbow = doc.Add(new FamilyInstance { Location = new LocationPoint { Point = new XYZ(11, 0, 1) } }, 103);
                 elbow.Ends.Add(new Connector { Owner = elbow, At = first.Points()[1] });
                 elbow.Ends.Add(new Connector { Owner = elbow, At = second.Points()[0] });
+                elbow.Category = new Category { Name = "Pipe Fittings", Id = new ElementId(BuiltInCategory.OST_PipeFitting) };
                 if (has("insulated")) World.Insulate(first);
+                // A LOOP: a second elbow joins the far ends, and Revit's copy of it all has no system.
+                var corner = doc.Add(new FamilyInstance { Location = new LocationPoint { Point = new XYZ(0, 11, 1) }, Category = elbow.Category }, 106);
+                corner.Ends.Add(new Connector { Owner = corner, At = first.Points()[0] });
+                corner.Ends.Add(new Connector { Owner = corner, At = second.Points()[1] });
+                if (has("loop"))
+                {
+                    World.Join(first.Ends[0], corner.Ends[0]);
+                    if (!has("pump")) World.Join(second.Ends[1], corner.Ends[1]);
+                    elbow.Loses = corner.Loses = true;
+                    corner.WillNotJoin = has("will not join");
+                }
                 World.Join(first.Ends[1], elbow.Ends[0]);
                 World.Join(second.Ends[0], elbow.Ends[1]);
                 if (has("joins")) { ElementTransformUtils.JoinsTo = Run<Pipe>(doc, 104, 0, 50, 0, 60, Return); }
                 var wall = doc.Add(new Wall { Name = "Wall", Location = new LocationCurve { Curve = Line.CreateBound(new XYZ(0, 30, 0), new XYZ(9, 30, 0)) } }, 105);
 
-                var set = has("wall") ? new List<Element> { wall } : has("whole") ? new List<Element> { first, elbow, second }
+                var set = has("wall") ? new List<Element> { wall } : has("loop") ? new List<Element> { first, elbow, second, corner }
+                    : has("whole") ? new List<Element> { first, elbow, second }
                     : has("two") ? new List<Element> { first, second } : new List<Element> { first };
                 var target = doc;
                 var before = doc.Rebuilt;
                 Tuple<List<ElementId>, List<string>, string> got;
                 try
                 {
-                    if (name.StartsWith("mirror")) got = Mirror(doc, set, new XYZ(0, -5, 0), new XYZ(10, -5, 0), !has("in place"));
+                    if (name.StartsWith("set"))
+                    {
+                        // The state Revit leaves a copied loop in; a pump at its corner has pipe 107 on its other side.
+                        if (has("loop"))
+                        {
+                            foreach (var run in new[] { first, second }) run.Values[((MEPCurve)run).Slot] = Undefined;
+                            elbow.NoSystem = corner.NoSystem = true;
+                        }
+                        var third = Run<Pipe>(doc, 107, 0, 1, 0, 9, Undefined);
+                        if (has("pump"))
+                        {
+                            corner.Category = new Category { Name = "Mechanical Equipment", Id = new ElementId(BuiltInCategory.OST_MechanicalEquipment) };
+                            World.Join(third.Ends[0], corner.Ends[1]);
+                        }
+                        if (has("in a system")) first.Refuses = true;
+                        if (has("one of")) set = new List<Element> { first };
+                        if (has("fitting")) set = new List<Element> { elbow };
+                        var type = (MEPSystemType)doc.GetElement(has("the same") ? Supply : Return);
+                        if (has("air type")) type = doc.Add(new MechanicalSystemType { Name = "Exhaust Air" }, 903);
+                        var done = SetType(doc, set, type);
+                        got = Tuple.Create(new List<ElementId> { new ElementId(101), new ElementId(102), new ElementId(107) }, done.Item2, done.Item3);
+                    }
+                    else if (name.StartsWith("mirror")) got = Mirror(doc, set, new XYZ(0, -5, 0), new XYZ(10, -5, 0), !has("in place"));
                     else if (name.StartsWith("between"))
                     {
                         target = new Document();
@@ -504,6 +630,8 @@ namespace HeronCopies
                         { "systems", got.Item1.Select(id => target.GetElement(id)).OfType<MEPCurve>().OrderBy(e => e.Id.Value)
                             .Select(e => ((ElementId)e.Values[e.Slot]).Value) },
                         { "copies", got.Item1.Count }, { "findings", got.Item2 }, { "refused", got.Item3 }, { "rebuilt", doc.Rebuilt - before },
+                        { "opened", target.Opened }, { "takenBack", target.TakenBack },
+                        { "joints", target.Model.Where(e => e.Id.Value >= (name.StartsWith("set") ? 0 : 1000)).SelectMany(e => e.Ends).Sum(e => e.Refs.Count(r => (r.ConnectorType & ConnectorType.Physical) != 0)) / 2 },
                         { "old", ((ElementId)first.Values[((MEPCurve)first).Slot]).Value } }));
                 }
                 catch (Exception ex) { Console.WriteLine(JsonSerializer.Serialize(new Dictionary<string, object> { { "threw", ex.ToString() } })); }
@@ -524,7 +652,7 @@ CASES = {
     "copy one flex": ([SUPPLY], ["1 copied flex pipe(s) had lost their system"], []),
     "copy one duct": ([SUPPLY], ["1 of the copies have open ends (1)"], ["lost their system"]),
     "copy one undefined": ([UNDEFINED], [], ["system", "guess"]),
-    "copy one stubborn": ([UNDEFINED], ["1 copied pipe(s) are NOT on 'Hydronic Supply'", "Revit says no", "SET_MEP_SYSTEM_TYPE"], ["set back"]),
+    "copy one stubborn": ([UNDEFINED], ["1 copied pipe(s) are NOT on 'Hydronic Supply'", "Revit says no", "By hand: disconnect them"], ["set back", "SET_MEP"]),
     "copy one that joins": ([UNDEFINED], ["is joined to id 104"], ["set back"]),
     "copy two": ([SUPPLY, SUPPLY], ["2 copied pipe(s) had lost", "2 of the copies have open ends (2)"], []),
     "copy two systems": ([SUPPLY, RETURN], ["set back to 'Hydronic Supply'", "set back to 'Hydronic Return'"], ["guess"]),
@@ -533,18 +661,36 @@ CASES = {
     "copy two systems round": ([SUPPLY, RETURN, SUPPLY, RETURN], ["2 copied pipe(s) had lost", "open ends (4)"], ["guess"]),
     "copy two systems, level": ([SUPPLY, RETURN], ["set back to 'Hydronic Return'", "open ends (2)"], ["guess"]),
     "copy two systems, level, turned": ([SUPPLY, RETURN], ["set back to 'Hydronic Return'", "open ends (2)"], ["guess"]),
+    # Joined pipes copied together (Revit 2024, 2026-12-28): a loop comes out with no system in it at all.
+    "copy loop": ([SUPPLY, SUPPLY], ["2 copied pipe(s) had lost"], ["NOT on", "open ends"]),
+    "copy loop, three": ([SUPPLY] * 4, ["4 copied pipe(s) had lost"], ["NOT on", "open ends"]),
+    "copy loop that joins": ([UNDEFINED, UNDEFINED], ["2 copied one(s) read another system type", "is joined to id 104"], ["set back"]),
+    "copy loop, will not join": ([UNDEFINED, UNDEFINED], ["2 copied pipe(s) are NOT on 'Hydronic Supply'", "would not join again",
+                                 "They are as Revit copied them"], ["set back", "open ends", "could not be read"]),
+    "copy loop, stubborn": ([UNDEFINED, UNDEFINED], ["2 copied pipe(s) are NOT on", "Revit says no"], ["set back", "open ends"]),
+    "mirror loop": ([SUPPLY, SUPPLY], ["2 copied pipe(s) had lost"], ["NOT on", "open ends"]),
+    "between loop": ([77, 77], ["2 copied pipe(s) had lost"], ["NOT on", "open ends"]),
+    "set loop": ([RETURN, RETURN, UNDEFINED], ["2 changed and read back", "2 of them had no system at all, so their joints were opened"], ["NOT changed", "will not split"]),
+    "set one of a loop": ([UNDEFINED, UNDEFINED, UNDEFINED], ["0 changed and read back", "Hand in these too: id 102"], ["will not split", "opened"]),
+    "set loop, will not join": ([UNDEFINED, UNDEFINED, UNDEFINED], ["0 changed", "would not join again"], ["will not split", "were opened"]),
+    "set loop at a pump": ([RETURN, RETURN, UNDEFINED], ["2 changed and read back"], ["Hand in"]),
+    "set whole": ([RETURN, RETURN, UNDEFINED], ["2 changed and read back"], ["opened", "NOT changed"]),
+    "set whole, the same": ([SUPPLY, SUPPLY, UNDEFINED], ["0 changed and read back, 2 already that type"], ["opened"]),
+    "set one of, in a system": ([SUPPLY, SUPPLY, UNDEFINED], ["0 changed", "will not split"], ["opened", "Hand in"]),
+    "set whole, air type": ([SUPPLY, SUPPLY, UNDEFINED], ["is a duct system type and this is a pipe"], ["opened"]),
     "copy wall": ([], [], ["copied", "open"]),
-    "mirror one": ([SUPPLY], [BACK], []),
+    "mirror one": ([SUPPLY], [BACK, "1 of the copies have open ends (1), because the fittings between them"], []),
     "mirror two systems": ([SUPPLY, RETURN], ["set back to 'Hydronic Supply'", "set back to 'Hydronic Return'"], []),
-    "mirror one duct": ([SUPPLY], [], ["system"]),
+    "mirror one duct": ([SUPPLY], ["1 of the copies have open ends (1)"], ["system"]),
     "mirror wall": ([], [], ["system"]),
     "mirror whole in place": ([], [], ["system"]),
-    "between one": ([77], [BACK], []),
+    "between one": ([77], [BACK, "1 of the copies have open ends (1)"], []),
     "between two systems": ([77, 78], ["set back to 'Hydronic Supply'", "set back to 'Hydronic Return'"], []),
     "between one, no type": ([UNDEFINED], ["This model has no pipe system type 'Hydronic Supply'"], ["set back"]),
     "similar one": ([SUPPLY], ["1 its system, lost in Revit's copy, set back to 'Hydronic Supply'"], []),
     "similar one flex": ([SUPPLY], ["1 its system"], []),
     "similar one duct": ([SUPPLY], ["0 "], ["system"]),
+    "similar one that joins": ([UNDEFINED], ["-1 ITS SYSTEM TYPE IS NOT 'Hydronic Supply'", "it is joined to id 104"], ["set back"]),
     "similar one undefined": ([UNDEFINED], ["0 "], ["system"]),
     "similar one stubborn": ([UNDEFINED], ["-1 ITS SYSTEM TYPE IS NOT 'Hydronic Supply'", "Revit says no"], []),
     "partner flex insulated": ([], ["103"], []),
@@ -560,6 +706,7 @@ def run(tfm, work):
         "copy": copy,
         "copyDeclares": "" if "var findings" in copy else "var findings = new List<string>();",
         "mirror": card("mirror-elements"),
+        "set": card("set-mep-system-type"),
         "between": between(card("copy-elements-between-documents"), "// ---- A COPY KEEPS ITS SYSTEM: begin",
                            "if (refusal != null) lines.Add(refusal);", ""),
         "similar": between(card("create-similar"), "// ---- KEEPS ITS SYSTEM: begin", "// ---- KEEPS ITS SYSTEM: end",
@@ -613,12 +760,25 @@ def main():
             check(False, "%s: threw %s" % (name, got["threw"][:700]))
             continue
         words = "\n".join(got["findings"])
-        check(got["refused"] is None and got["systems"] == systems, "%s: the copies are on %s - %s %s" % (
+        # A refusal is for SET_MEP_SYSTEM_TYPE alone, when it changed none for a reason.
+        refuses = name.startswith("set") and "0 changed" in words and "the same" not in name
+        check((got["refused"] is not None) == bool(refuses) and got["systems"] == systems, "%s: the copies are on %s - %s %s" % (
             name, systems, got["systems"], got["refused"] or ""))
         check(all(each in words for each in needed) and not any(each in words for each in never), "%s: it says %r" % (name, words))
-        check(got["old"] == (UNDEFINED if "undefined" in name else SUPPLY), "%s: the original keeps its own" % name)
+        if not name.startswith("set"):
+            check(got["old"] == (UNDEFINED if "undefined" in name else SUPPLY), "%s: the original keeps its own" % name)
+        if "loop" in name:
+            sets = 2 if "three" in name else 1
+            joints = 4 * sets
+            check(got["joints"] == joints, "%s: every joint is there after it - %s of %s" % (name, got["joints"], joints))
+            check((got["takenBack"] > 0) == ("will not" in name or "stubborn" in name), "%s: taken back %s time(s)" % (name, got["takenBack"]))
+        else:
+            check(got["opened"] == 0, "%s: no joint is opened" % name)
     check(said["copy wall"].get("rebuilt") == 0, "a copy with no duct or pipe in it is version 7's, with nothing more asked of Revit")
 
+    begin, end = "// ---- SET WITH THE JOINTS OPEN: begin", "// ---- SET WITH THE JOINTS OPEN: end"
+    same = [between(card(each), begin, end, "") for each in ("copy-elements", "set-mep-system-type")]
+    check(same[0] and same[0] == same[1], "the joints are opened by the same lines in the copying cards and SET_MEP_SYSTEM_TYPE")
     begin, end = "// ---- A COPY KEEPS ITS SYSTEM: begin", "// ---- A COPY KEEPS ITS SYSTEM: end"
     same = [between(card(each), begin, end, "") for each in ("copy-elements", "mirror-elements", "copy-elements-between-documents")]
     check(same[0] and same.count(same[0]) == 3, "the three cards hold the same lines, so one repaired is all repaired")

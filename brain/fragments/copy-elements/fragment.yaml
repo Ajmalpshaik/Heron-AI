@@ -135,8 +135,11 @@ capability: COPY_ELEMENTS
 # pipes, flex pipes, ducts and flex ducts are given their original's system type again and
 # read back. The new `findings` says that, what Revit did not take back, and how many
 # copies have an end open that was joined on the original. A copy already joined to
-# something that was in the model before is left and named. With no duct, pipe or anything
-# else with connectors in the set, version 7 exactly.
+# something that was in the model before is left and named. Several joined pipes copied
+# with their elbows can all come out with no system, and Revit then takes none: the joints
+# between the copies are opened, each is set, and the same joints are closed and read back,
+# or all of that is taken back and said. With no duct, pipe or anything else with
+# connectors in the set, version 7 exactly.
 version: 8
 source: OFFICIAL
 risk: MODIFY

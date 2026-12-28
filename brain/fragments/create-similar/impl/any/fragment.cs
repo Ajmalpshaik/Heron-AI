@@ -520,6 +520,15 @@ Func<Element, KeyValuePair<int, string>> keepSystem = made =>
     Parameter was = systemOf(original), now = systemOf(made);
     if (was == null || now == null || was.AsElementId() == ElementId.InvalidElementId || now.AsElementId() == was.AsElementId())
         return new KeyValuePair<int, string>(0, "");
+    var name = "'" + doc.GetElement(was.AsElementId()).Name + "'";
+    // Joined to something that was here before, it takes that one's system, and setting it
+    // would set the other too.
+    var on = ((MEPCurve)made).ConnectorManager.Connectors.Cast<Connector>().SelectMany(c => c.AllRefs.Cast<Connector>())
+        .Where(c => (c.ConnectorType & ConnectorType.Physical) != 0 && c.Owner != null && c.Owner.Id != made.Id
+            && !(c.Owner is MEPSystem) && !(c.Owner is InsulationLiningBase)).Select(c => c.Owner.Id).FirstOrDefault();
+    if (on != null)
+        return new KeyValuePair<int, string>(-1, "ITS SYSTEM TYPE IS NOT " + name + " as on the original: it is joined to id " + on
+            + ", which was here before, and was left on that one's");
     var why = "";
     try
     {
@@ -530,7 +539,6 @@ Func<Element, KeyValuePair<int, string>> keepSystem = made =>
     }
     catch (Exception ex) { why = ex.Message; }
     rebuild();
-    var name = "'" + doc.GetElement(was.AsElementId()).Name + "'";
     now = systemOf(made);
     return now != null && now.AsElementId() == was.AsElementId()
         ? new KeyValuePair<int, string>(1, "its system, lost in Revit's copy, set back to " + name)
@@ -826,7 +834,7 @@ else
     if (systemBack > 0)
         findings.Add(systemBack + " new one(s) had lost their system in Revit's copy and were set back to the original's System Type.");
     if (systemLost > 0)
-        findings.Add(systemLost + " new one(s) are NOT on the original's System Type - SET_MEP_SYSTEM_TYPE sets it.");
+        findings.Add(systemLost + " new one(s) are NOT on the original's System Type - why is in eachNew.");
     if (markSame > 0)
         findings.Add(markSame + " new one(s) carry the original's Mark. Heron leaves a Mark as Revit gives it - give them their own.");
     if (takenOut > 0)

@@ -26,6 +26,12 @@ positive:
   - given: VERSION 8 - two pipes and the elbow between them, their far ends free
     expect: the copies on their system and no word about open ends
 
+  - given: VERSION 8 - a closed loop, two pipes and two elbows out of it, copied together
+    expect: >
+      both copies on the original's system type and joined as before, although Revit's
+      copy had no system in it at all. Were one joint not to close, both stay Undefined,
+      still joined, and findings says so
+
   - given: >
       version 2 - one slab and four walls on Level 1, toLevels "Level 2, Level 3",
       turnDegrees 5, turnCentreMm "0, 0", offset 0,0,0

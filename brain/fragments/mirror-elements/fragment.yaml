@@ -15,8 +15,9 @@ risk: MODIFY
 
 # VERSION 5 (2026-12-28, row 5b-2976) - A pipe or duct mirrored AS A COPY keeps its
 # system type. Revit leaves one copied without what it was joined to on "Undefined" and
-# says nothing; it is set back to the original's, read back, and said in `findings`. A
-# mirror in place is version 4 exactly. NOT RUN.
+# says nothing; it is set back to the original's, read back, and said in `findings`, and so
+# are copies left with open ends - the lines are COPY_ELEMENTS'. A mirror in place is
+# version 4 exactly.
 
 # VERSION 4 (2026-12-28) - Each element not mirrored in place says why, and a
 # pinned one is named and not tried. Nothing mirrored at all is a refusal, in the
