@@ -388,7 +388,20 @@ namespace Heron.Revit.Addin
                     if (why == null)
                     {
                         box = element.get_BoundingBox(view) ?? element.get_BoundingBox(null);
-                        if (box == null) why = "has no extent in the plan";
+                        if (box == null)
+                        {
+                            // A TAG REVIT GIVES NO BOX (row 5b-2428) is still a
+                            // place: its head, and what it tags.
+                            string place;
+                            if (TagPlace(doc, view, element, ref low, ref high, out place))
+                            {
+                                past.Also.Add(place);
+                                asked.Add(element);
+                                shown++;
+                                continue;
+                            }
+                            why = "has no extent in the plan";
+                        }
                     }
                     if (why != null) { left.Add(element.Id + " " + why); continue; }
                     Grow(box, ref low, ref high);
@@ -955,6 +968,88 @@ namespace Heron.Revit.Addin
             }
             catch (Exception ex) { past.SecondFailed = ex.Message; }
             return picture;
+        }
+
+        /// <summary>
+        /// Widen LOW and HIGH to take in the head of the tag ELEMENT and the
+        /// boxes of what it tags, and say so in PLACE; false for anything that is
+        /// no tag, or a tag Revit gives no head for. Row 5b-2428.
+        ///
+        /// WHY. On Revit 2024 a tag that prints in its plan gave no box, with the
+        /// plan and without, so a picture round its id was refused.
+        ///
+        /// ROUND THE HEAD, ten millimetres of paper each way at the view's scale,
+        /// so the words are in the picture and not on its edge. What it tags
+        /// inside a LINKED model is not taken: a link is as large as its building.
+        /// </summary>
+        private static bool TagPlace(Document doc, View view, Element element, ref XYZ low, ref XYZ high,
+                                     out string place)
+        {
+            place = null;
+            var tag = element as IndependentTag;
+            var spatial = element as SpatialElementTag;
+            if (tag == null && spatial == null) return false;
+
+            XYZ head = null;
+            var hosts = new List<Element>();
+            try
+            {
+                head = tag != null ? tag.TagHeadPosition : spatial.TagHeadPosition;
+                if (tag != null) hosts.AddRange(Tagged(doc, tag));
+                else
+                {
+                    var room = spatial as Autodesk.Revit.DB.Architecture.RoomTag;
+                    var space = spatial as Autodesk.Revit.DB.Mechanical.SpaceTag;
+                    var area = spatial as AreaTag;
+                    hosts.Add(room != null ? room.Room : space != null ? space.Space
+                                           : area != null ? (Element)area.Area : null);
+                }
+            }
+            catch (Autodesk.Revit.Exceptions.ApplicationException) { }
+            if (head == null) return false;
+
+            var reach = HeadPaperMm * Math.Max(1, view.Scale) / MmPerFoot;
+            Grow(new BoundingBoxXYZ { Min = new XYZ(head.X - reach, head.Y - reach, head.Z - reach),
+                                      Max = new XYZ(head.X + reach, head.Y + reach, head.Z + reach) },
+                 ref low, ref high);
+
+            var ids = new List<string>();
+            foreach (var host in hosts)
+            {
+                if (host == null || host is RevitLinkInstance) continue;
+                var box = host.get_BoundingBox(view) ?? host.get_BoundingBox(null);
+                if (box == null) continue;
+                Grow(box, ref low, ref high);
+                ids.Add(host.Id.ToString());
+            }
+            place = HeronPicture.TagWords(element.Id.ToString(), ids);
+            return true;
+        }
+
+        /// <summary>Paper round a tag's head, each way, in mm.</summary>
+        private const double HeadPaperMm = 10;
+
+        /// <summary>
+        /// What TAG tags in this model. A tag may tag several since Revit 2022,
+        /// and the member that gives one was taken away after it, so both are
+        /// asked BY NAME and one code stands on every release.
+        /// </summary>
+        private static List<Element> Tagged(Document doc, IndependentTag tag)
+        {
+            var found = new List<Element>();
+            try
+            {
+                var several = typeof(IndependentTag).GetMethod("GetTaggedLocalElementIds", Type.EmptyTypes);
+                if (several != null)
+                {
+                    foreach (var id in (IEnumerable<ElementId>)several.Invoke(tag, null)) found.Add(doc.GetElement(id));
+                    return found;
+                }
+                var one = typeof(IndependentTag).GetMethod("GetTaggedLocalElement", Type.EmptyTypes);
+                if (one != null) found.Add(one.Invoke(tag, null) as Element);
+            }
+            catch (System.Reflection.TargetInvocationException) { }
+            return found;
         }
 
         // ------------------------------------------- a 3D view's own picture

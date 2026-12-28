@@ -36,3 +36,7 @@
 | **VZ12** | Clear the selection and ask the same move; then pick two ducts of this model and ask it | First the ducts of the active view, then 2 selected ducts, both as before |
 | **VZ13** | *Must be refused:* the linked duct picked again, a tool that takes one element, typed `selected`; and one that takes `elementIds`, typed `selected` | Both refused, naming the link. Neither says that nothing is selected |
 | **VZ14** | VZ11 on Revit 2020 to 2022, in a model that has a link | The active view's ducts are offered, and the first line says that Revit cannot tell whether something in a link is picked |
+| | *A picture round a tag* | |
+| **VZ15** | A duct tagged in a floor plan: `revit_view_image` with the plan and `around=<the tag's id>` | A picture with the tag's words and the duct in it. The note says it is round the tag's head and what it tags, by id - or nothing, if Revit gives this tag a box |
+| **VZ16** | The same round a room tag, and round a tag on something inside a link | The tag's words are in both pictures. For the linked one the note says it is not round what is tagged, and the picture is not of the whole link |
+| **VZ17** | *Must be refused:* `around=<the id of a level>` | Refused as before: it is a datum. Nothing pictured |

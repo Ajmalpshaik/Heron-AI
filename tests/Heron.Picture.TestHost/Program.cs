@@ -710,6 +710,11 @@ namespace Heron.Picture.TestHost
             OnlyWhatIsGone();
             WhatARegionSays();
             WhatIsDrawn();
+            var tag = HeronPicture.TagWords("1201", new List<string> { "1100" });
+            Check(tag.Contains("the tag 1201") && tag.Contains("round what it tags, 1100"),
+                  "a tag with no size says what the picture is round (5b-2428) - got " + tag);
+            Check(HeronPicture.TagWords("1201", new List<string>()).Contains("not round what it tags"),
+                  "and says when what it tags could not be taken");
 
             Console.WriteLine();
             if (Failures.Count > 0)

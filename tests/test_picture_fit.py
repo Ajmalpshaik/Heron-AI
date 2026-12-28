@@ -222,6 +222,21 @@ def wiring():
     check("left.Add(id +" in skipped and "was skipped" in skipped,
           "a skipped id goes into what the reply says was left out")
 
+    print("\n2b'. row 5b-2428: a tag Revit gives no box is framed by its head and what it tags")
+    way = NOTE.body_of(code, "static string OfRegion(")
+    asked_box = way.find("element.get_BoundingBox(view)")
+    placed = way.find("TagPlace(doc, view, element, ref low, ref high, out place)")
+    check(0 <= asked_box < placed < way.find("if (why != null)", placed)
+          and "past.Also.Add(place)" in way[placed:] and "asked.Add(element)" in way[placed:],
+          "only when Revit gives no box, and the reply says what the picture is round")
+    head = NOTE.body_of(code, "static bool TagPlace(")
+    check(head.count("TagHeadPosition") == 2 and "if (head == null) return false;" in head
+          and "is RevitLinkInstance) continue;" in head,
+          "a tag, or a room, space or area tag, by its head; never the whole of a linked model")
+    tagged = NOTE.body_of(raw, "static List<Element> Tagged(")
+    check('"GetTaggedLocalElementIds"' in tagged and '"GetTaggedLocalElement"' in tagged,
+          "and what it tags is asked by the member each release has")
+
     print("\n2c. issues #2169 and #2209: nothing drawn past the crop stretches a region")
     region = NOTE.body_of(code, "static string OfRegion(")
     cropped = region.find("CropTo(copy,")

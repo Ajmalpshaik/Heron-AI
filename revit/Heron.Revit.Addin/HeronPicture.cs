@@ -474,6 +474,16 @@ namespace Heron.Revit.Addin
             return Math.Max(least, 0.10 * longestMm);
         }
 
+        /// <summary>What a region round a tag with no box of its own is taken round - row 5b-2428.</summary>
+        internal static string TagWords(string tag, IList<string> hosts)
+        {
+            return "Revit gives no size for the tag " + tag + ", so the picture is round its head"
+                 + (hosts == null || hosts.Count == 0
+                        ? ", and not round what it tags: Revit names nothing in this model with a size"
+                        : " and round what it tags, " + Some(new List<string>(hosts)))
+                 + ".";
+        }
+
         // ------------------------------------------ issues #2169 and #2209
 
         /// <summary>Where a line lies against a crop.</summary>
