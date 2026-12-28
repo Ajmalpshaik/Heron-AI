@@ -1,6 +1,6 @@
 // NOT STANDALONE. Assumes `room` and `elements` are in scope; leaves
-// `elements`, `outside`, `noPoint`, `doorsAndWindows`, `inCeilingVoid` and
-// `findings` behind.
+// `elements`, `outside`, `noPoint`, `doorsAndWindows`, `inCeilingVoid`,
+// `aboveStorey` (version 7) and `findings` behind.
 //
 // READ ONLY. Opens no transaction and needs none.
 //
@@ -71,6 +71,13 @@
 // device above that ceiling was outside a room whose own height reaches it. The top is
 // now the largest of three: the storey, the box, and the room's or space's own
 // Unbounded Height from its own base.
+//
+// VERSION 7 (2026-12-28, row 5b-3056): A LEVEL LOWER THAN HALF THE ROOM'S OWN HEIGHT IS
+// NOT THE STOREY ABOVE IT. One 19 mm above the room's own level was taken as that, so
+// the storey ended at the room's own height and a device over it was `outside` with no
+// word. The next level that is at least half as high up as the room itself is taken
+// now, `findings` names it and the ones passed by, and `aboveStorey` names what stands
+// over the room and above that top. A model without such a level answers as before.
 
 var inside = new List<Element>();
 var outside = new List<ElementId>();
@@ -150,44 +157,61 @@ if (floorKnown && noArea)
             + "outside for that reason. Ask about the other room, or delete or move this one.");
 }
 double storeyTop = -1.0;      // a height above floorZ; -1: no top
+// VERSION 7: which level that top is, in words - always where a nearer one was passed
+// by, else only when asked. And what stands over the room and above that top.
+Func<bool, string> storeyWords = asked => "";
+var aboveStorey = new List<ElementId>();
 try
 {
     var ownLevel = room.Level;
     if (ownLevel == null && floorKnown) voidNotRead.Add("level");
     if (ownLevel != null)
     {
-        var every = new List<double>();
-        var storeys = new List<double>();
+        var every = new List<Tuple<double, string>>();
+        var storeys = new List<Tuple<double, string>>();
         foreach (var level in new FilteredElementCollector(room.Document).OfClass(typeof(Level)).Cast<Level>())
         {
-            every.Add(level.ProjectElevation);
+            var here = Tuple.Create(level.ProjectElevation, level.Name);
+            every.Add(here);
             // One level's tick refused leaves the storey unknown: the catch below.
             var flag = level.get_Parameter(BuiltInParameter.LEVEL_IS_BUILDING_STORY);
-            if (flag != null && flag.HasValue && flag.AsInteger() == 1) storeys.Add(level.ProjectElevation);
+            if (flag != null && flag.HasValue && flag.AsInteger() == 1) storeys.Add(here);
         }
         var at = ownLevel.ProjectElevation;
-        var next = double.MaxValue;
-        foreach (var e in storeys.Count > 0 ? storeys : every)
-            if (e > at + tolerance && e < next) next = e;
-        if (next != double.MaxValue)
+        // The height the room itself was given, above its level: its own numbers, or its
+        // box where Revit gives none. 0 where neither can be read, and no level is passed by.
+        var ownTop = roomBox != null ? roomBox.Max.Z - at : 0.0;
+        try
         {
-            storeyTop = next - at;
+            var ownRoom = room as Room;
+            var ownSpace = room as Space;
+            var ownHeight = ownRoom != null ? ownRoom.UnboundedHeight : ownSpace != null ? ownSpace.UnboundedHeight : 0.0;
+            if (ownHeight > 0) ownTop = (ownRoom != null ? ownRoom.BaseOffset : ownSpace.BaseOffset) + ownHeight;
+        }
+        catch (Exception) { }
+        // VERSION 7: a level lower than half that height is not the storey above.
+        var above = (storeys.Count > 0 ? storeys : every).Where(e => e.Item1 > at + tolerance).OrderBy(e => e.Item1).ToList();
+        var tooLow = above.Where(e => e.Item1 - at < ownTop / 2.0).ToList();
+        var next = above.FirstOrDefault(e => e.Item1 - at >= ownTop / 2.0);
+        if (next != null)
+        {
+            storeyTop = next.Item1 - at;
             if (roomBox != null) storeyTop = Math.Max(storeyTop, roomBox.Max.Z - floorZ);
             // VERSION 6: and the top of the height the room itself was given.
-            try
-            {
-                var ownRoom = room as Room;
-                var ownSpace = room as Space;
-                var ownHeight = ownRoom != null ? ownRoom.UnboundedHeight : ownSpace != null ? ownSpace.UnboundedHeight : 0.0;
-                if (ownHeight > 0)
-                    storeyTop = Math.Max(storeyTop, at + (ownRoom != null ? ownRoom.BaseOffset : ownSpace.BaseOffset)
-                        + ownHeight - floorZ);
-            }
-            catch (Exception) { }
+            storeyTop = Math.Max(storeyTop, at + ownTop - floorZ);
         }
+        var said = (next == null
+                ? "No storey level stands above the level '" + ownLevel.Name + "', so nothing over this room is too high for it"
+                : string.Format("The storey above the level '{0}' is taken as the level '{1}', {2:0} mm up",
+                        ownLevel.Name, next.Item2, 304.8 * (next.Item1 - at))
+                    + (storeyTop > next.Item1 - at + tolerance
+                        ? string.Format(", and this room itself reaches {0:0} mm over its floor", 304.8 * storeyTop) : ""))
+            + (tooLow.Count == 0 ? "" : ". Lower than half the room's own height, so not the storey above: "
+                + string.Join(", ", tooLow.Select(e => string.Format("'{0}' ({1:0} mm up)", e.Item2, 304.8 * (e.Item1 - at)))));
+        storeyWords = asked => asked || tooLow.Count > 0 ? said : "";
     }
 }
-catch (Exception) { storeyTop = -1.0; voidNotRead.Add("storey levels"); }
+catch (Exception) { storeyTop = -1.0; storeyWords = asked => ""; voidNotRead.Add("storey levels"); }
 var leftUnknown = 0;
 
 var doorsCategory = new ElementId(BuiltInCategory.OST_Doors);
@@ -309,7 +333,10 @@ foreach (var element in elements)
     if (!within && floorKnown)
     {
         var above = point.Z - floorZ;
-        if (above >= -tolerance && (storeyTop < 0 || above < storeyTop - tolerance))
+        // VERSION 7: one over the room and too high for its storey is outside as before,
+        // and is named as that in `aboveStorey`.
+        var tooHigh = storeyTop >= 0 && above >= storeyTop - tolerance;
+        if (above >= -tolerance)
         {
             var inPlan = false;
             try
@@ -325,8 +352,9 @@ foreach (var element in elements)
                     inPlan = asRoom != null ? asRoom.IsPointInRoom(atFloor) : asSpace.IsPointInSpace(atFloor);
                 }
             }
-            catch (Exception) { noPoint.Add(element.Id); continue; }
-            if (inPlan)
+            catch (Exception) { if (tooHigh) inPlan = false; else { noPoint.Add(element.Id); continue; } }
+            if (inPlan && tooHigh) aboveStorey.Add(element.Id);
+            else if (inPlan)
             {
                 within = true;
                 inCeilingVoid.Add(element.Id);
@@ -345,5 +373,11 @@ if (leftUnknown > 0)
     findings.Add(string.Format("Revit would NOT give this room's {0}, so where its storey ends is not known. "
         + "{1} element(s) outside the room's own volume may be in the ceiling void above it: they are in `noPoint`, "
         + "neither inside nor outside.", string.Join(" and ", voidNotRead.ToArray()), leftUnknown));
+// VERSION 7: which level the storey was taken to end at, wherever that decided something.
+if (storeyWords(inCeilingVoid.Count + aboveStorey.Count > 0).Length > 0)
+    findings.Add(storeyWords(true) + ".");
+if (aboveStorey.Count > 0)
+    findings.Add(string.Format("{0} element(s) stand over this room and ABOVE its storey: they are in `outside` for "
+        + "their height alone, and named in `aboveStorey`.", aboveStorey.Count));
 
 elements = inside;

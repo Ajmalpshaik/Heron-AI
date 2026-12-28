@@ -9,9 +9,17 @@ semantic-identity: "which of these elements are inside this room"
 kind: filter
 domain: revit.elements
 capability: FILTER_ELEMENTS_IN_ROOM
-version: 6
+version: 7
 source: OFFICIAL
 risk: READ
+
+# VERSION 7 (2026-12-28, FRAGMENT-ISSUES row 5b-3056) - A LEVEL LOWER THAN HALF THE
+# ROOM'S OWN HEIGHT IS NOT THE STOREY ABOVE. A level 19 mm above the room's own was
+# taken as that, and a device over the room was `outside` with no word why (Revit
+# 2024). The next level at least half as high up as the room is taken; `findings`
+# names it and the ones passed by, and `aboveStorey` names what stands over the room
+# and above that top. The same rule is in COUNT_BY_SPATIAL_CONTAINER version 10 and
+# CHECK_ROOM_MEP_COMPLETENESS version 5; ASSIGN_LOCATION_DATA does not have it yet.
 
 # VERSION 6 (2026-12-28, FRAGMENT-ISSUES row 5b-2886) - THE HEIGHT THE ROOM WAS
 # GIVEN COUNTS. A ceiling cuts the room's box and a second level just above its own
@@ -93,7 +101,8 @@ purpose: >
   Where the room's volume stops at the ceiling, a diffuser or damper above it
   is still that room's when it is in plan of the room and between the room's
   floor and the top of its storey; `inCeilingVoid` names each one. Below the
-  floor is never in it.
+  floor is never in it. The storey ends at the next level up, passing by a level
+  lower than half the room's own height (version 7).
 
   **Version 2: a door or window in a wall goes by its From and To instead.**
 
@@ -134,20 +143,28 @@ contract:
       # (D-52); they are also in `elements`.
       role: accounting
       type: IList<ElementId>
+    - name: aboveStorey
+      # VERSION 7. The ones in `outside` for their height alone: in plan of the room
+      # and at or above the top of its storey. Why each was left out, never a
+      # thing found (D-52).
+      role: accounting
+      type: IList<ElementId>
     - name: findings
       # VERSION 4. Empty when the room read whole. Else that it is not placed -
       # since version 5, or not enclosed, or redundant - or what of it Revit
       # would not give and how many elements that leaves neither inside nor
-      # outside.
+      # outside. Since version 7 also the level the storey was taken to end at,
+      # where that decided an element or a nearer level was passed by.
       type: IList<string>
 
 proof-held: >
   the proof below is version 3's and is kept as the record. Version 4 judges a
   full circle by its centre and keeps an element Revit would not test out of
-  `outside`, and version 5 says why a placed room holds nothing, so its C#
-  moved. It is DRAFT until version 3's cases, a full circle and a room that is
-  not enclosed are run in Revit on version 5 - FRAGMENT-ISSUES rows 5b-2342
-  (issue #2122) and 5b-2526 (D-30).
+  `outside`, version 5 says why a placed room holds nothing, and versions 6 and 7
+  moved the top of the storey, so its C# moved. It is DRAFT until version 3's
+  cases, a full circle, a room that is not enclosed and one with a level just
+  above its own are run in Revit on version 7 - FRAGMENT-ISSUES rows 5b-2342
+  (issue #2122), 5b-2526 and 5b-3056 (D-30).
 
 proof:
   date: '2026-12-03'

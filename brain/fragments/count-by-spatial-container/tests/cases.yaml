@@ -171,10 +171,13 @@ negative:
       linksSearched 1, not 2 - it counts files, not placements
 
   - given: >
-      version 9 (NOT RUN) - a room of 3400 with a ceiling at 2700, a second level
-      just above its own, one air terminal at 3000 and one at 3600
+      version 10 (NOT RUN) - a room of 3400 with a ceiling at 2700, a second level
+      19 mm above its own and the next at 5000, one air terminal at 3000, one at
+      3600 and one at 5500
     expect: >
-      the one at 3000 is counted in the room, the one at 3600 in none
+      the first two are counted in the room and the one at 5500 in none. `findings`
+      names the level at 5000 as the storey above, the 19 mm one as passed by, and 1
+      element above the storey. FAILS on version 9, which put the one at 3600 in none
   - given: >
       version 9 (seen right on Revit 2024) - a room on the lowest level and an air
       terminal 300 mm below its floor

@@ -9,9 +9,16 @@ semantic-identity: "which rooms are missing the mep they should have"
 kind: filter
 domain: revit.qa
 capability: CHECK_ROOM_MEP_COMPLETENESS
-version: 4
+version: 5
 source: OFFICIAL
 risk: READ
+
+# VERSION 5 (2026-12-28, FRAGMENT-ISSUES row 5b-3056) - A LEVEL LOWER THAN HALF THE
+# ROOM'S OWN HEIGHT IS NOT THE STOREY ABOVE. A level 19 mm above the room's own ended
+# its storey, and a device over the room's own height was not counted (Revit 2024).
+# `findings` names the level taken, the ones passed by and how many devices stand
+# above it. One rule with FILTER_ELEMENTS_IN_ROOM version 7 and
+# COUNT_BY_SPATIAL_CONTAINER version 10.
 
 # VERSION 4 (2026-12-28, FRAGMENT-ISSUES row 5b-2886) - THE HEIGHT THE ROOM WAS
 # GIVEN COUNTS. A ceiling cuts the room's box and a second level just above its own
@@ -152,8 +159,9 @@ contract:
 
 proof-held: >
   the proof below is version 3's and is kept as the record. Version 4 counts the
-  room's own height, so its C# moved. It is DRAFT until version 3's cases are run
-  again in Revit on version 4 - FRAGMENT-ISSUES row 5b-2886.
+  room's own height and version 5 passes by a level too low to be the storey above,
+  so its C# moved. It is DRAFT until version 3's cases are run again in Revit on
+  version 5 - FRAGMENT-ISSUES rows 5b-2886 and 5b-3056.
 
 proof:
   date: '2026-12-04'

@@ -335,8 +335,8 @@ namespace HeronNo
 
         // 1 a wall under floor 3, 2 a duct, 4 a wall with nothing above it, 5 a fitting.
         // 11 a short grid, 12 one at full length and height, 13 one short in height alone, 14 one Revit refuses.
-        // 21 to 23 devices at 3000, 3600 and -500 mm over room 20, whose ceiling is at 2700, whose own height is 3400
-        // and which has a second level 19 mm above its own. 31 and 32 ducts, 33 and 34 lines of no system.
+        // 21 to 24 devices at 3000, 3600, -500 and 5500 mm over room 20, whose ceiling is at 2700, whose own height is
+        // 3400 and which has a second level 19 mm above its own; a case ending in "-plain" has none. 31 and 32 ducts, 33 and 34 lines of no system.
         // 41 a type with one elbow rule, 42 one with none, 43 one that is the same as 41 already. 44 to 46 three called
         // Default in three families, the first with no rule. 48 a type of a fourth family.
         static Document Made()
@@ -358,8 +358,8 @@ namespace HeronNo
             doc.Add(16, new Level { Name = "Ground slab", ProjectElevation = 19 * Mm });
             doc.Add(17, new Level { Name = "First", ProjectElevation = 5000 * Mm });
             doc.Add(20, new Room { Name = "Meeting 20", Category = Of(BuiltInCategory.OST_Rooms, "Rooms"), Level = ground, Box = Between(0, 2700 * Mm), UnboundedHeight = 3400 * Mm, Location = new LocationPoint { Point = new XYZ(5, 5, 0) } });
-            var heights = new[] { 3000.0, 3600.0, -500.0 };
-            for (var n = 0; n < 3; n++) doc.Add(21 + n, new FamilyInstance { Category = new Category { Id = new ElementId(-22L), Name = "Air Terminals" }, Location = new LocationPoint { Point = new XYZ(5, 5, heights[n] * Mm) } });
+            var heights = new[] { 3000.0, 3600.0, -500.0, 5500.0 };
+            for (var n = 0; n < 4; n++) doc.Add(21 + n, new FamilyInstance { Category = new Category { Id = new ElementId(-22L), Name = "Air Terminals" }, Location = new LocationPoint { Point = new XYZ(5, 5, heights[n] * Mm) } });
             doc.Add(31, new MEPCurve { Category = ducts, Location = Along(0, 0, 8, 0) });
             doc.Add(32, new MEPCurve { Category = ducts, Location = Along(10, 2, 10, 9) });
             doc.Add(33, new Element { Category = new Category { Name = "Lines" }, Location = Along(0, 0, 8, 0) });
@@ -392,6 +392,7 @@ namespace HeronNo
             {
                 var asked = one.EnumerateArray().Select(x => x.GetString()).ToList();
                 var doc = Made();
+                if (asked[0].EndsWith("-plain")) { doc.Model.Remove("16"); asked[0] = asked[0].Replace("-plain", ""); }
                 Func<int, IList<Element>> given = from => asked.Skip(from).Select(n => doc.Model[n]).ToList();
                 var none = new List<BuiltInCategory>();
                 Said answer = null;
@@ -421,6 +422,9 @@ namespace HeronNo
 """
 
 NONE, NO, KEPT, ANSWERED = RUN.NOTHING_CHANGED, RUN.REFUSED, RUN.KEPT, RUN.ANSWERED
+# Row 5b-3056: the words each room card says it in.
+TAKEN = "The storey above the level 'Ground' is taken as the level 'First', 5000 mm up"
+PASSED = "Lower than half the room's own height, so not the storey above: 'Ground slab' (19 mm up)"
 # what is asked: (the case, the outcome word, words the answer holds, words it must not hold)
 CASES = {
     "a phase no model has": (["phase", "Phase 9", "no"], NO, ["No phase is called 'Phase 9'. This model has: Existing, New Construction"], []),
@@ -455,13 +459,27 @@ CASES = {
     "routing from the one of three that has no rules": (["routing", "Default", "42"], NONE,
         ["from 'Rectangular Duct: Default': that type has no rule in any of Elbows", "Round Duct: Default"], []),
     "routing from three that fit equally": (["routing", "Default", "48"], NO, ["Round Duct: Default, id 45", "Oval Duct: Default, id 46"], []),
-    "counting three devices by room": (["count", "21", "22", "23"], ANSWERED, ["1 landed in one, 2 did not", "2 element(s) were in plan only"], []),
-    "a room asked for one device, three handed in": (["complete", "1", "21", "22", "23"], ANSWERED,
-        ["Meeting 20  - has: Air Terminals (1 of 1)", "3 handed in, whether in a room or not"], ["- short of"]),
-    "a room asked for two": (["complete", "2", "21", "22", "23"], ANSWERED, ["Meeting 20  - short of: Air Terminals (1 of 2)"], []),
-    "a device over the ceiling, within the room's own height": (["room", "21"], ANSWERED, [], []),
-    "a device over the room's own height": (["room", "22"], ANSWERED, [], []),
-    "a device under the room's floor": (["room", "23"], ANSWERED, [], []),
+    # Row 5b-3056: the level 19 mm up is lower than half of the room's 3400, so First, 5000 mm up, is the storey
+    # above and the device at 3600 is the room's. Until then that level ended the storey at 3400.
+    "counting devices by room": (["count", "21", "22", "23", "24"], ANSWERED,
+        ["2 landed in one, 2 did not", "2 element(s) were in plan only", TAKEN + ". " + PASSED,
+         "1 element(s) stand over a room and ABOVE its storey"], []),
+    "a room asked for one device, four handed in": (["complete", "1", "21", "22", "23", "24"], ANSWERED,
+        ["Meeting 20  - has: Air Terminals (2 of 1)", "4 handed in, whether in a room or not", TAKEN + ". " + PASSED,
+         "1 device(s) stand over a room and ABOVE its storey"], ["- short of"]),
+    "a room asked for three": (["complete", "3", "21", "22", "23"], ANSWERED, ["Meeting 20  - short of: Air Terminals (2 of 3)"], []),
+    "one device over the ceiling, no level just above the room's own": (["room-plain", "21"], ANSWERED, [TAKEN], [PASSED]),
+    # The same three cards where no level is passed by: the numbers version 6, 9 and 4 gave.
+    "counting by room, no level just above the room's own": (["count-plain", "21", "22", "23", "24"], ANSWERED,
+        ["2 landed in one, 2 did not", "2 element(s) were in plan only"], [PASSED]),
+    "a room asked for one, no level just above the room's own": (["complete-plain", "1", "21", "22", "23", "24"], ANSWERED,
+        ["Meeting 20  - has: Air Terminals (2 of 1)"], [PASSED]),
+    "a room with nothing over it, no level just above": (["room-plain", "23"], ANSWERED, ["'findings': []"], []),
+    "three devices over the ceiling, no level just above": (["room-plain", "21", "22", "24"], ANSWERED, [], [PASSED]),
+    "a device over the ceiling, within the room's own height": (["room", "21"], ANSWERED, [TAKEN, PASSED], []),
+    "a device over the room's own height, under the storey above": (["room", "22"], ANSWERED, [], []),
+    "a device under the room's floor": (["room", "23"], ANSWERED, [], ["ABOVE its storey"]),
+    "a device over the storey above": (["room", "24"], ANSWERED, ["stand over this room and ABOVE its storey"], []),
 }
 
 
@@ -473,7 +491,7 @@ def the_cards_run(bench):
         return
     for (label, (case, word, held, not_held)), answer in zip(CASES.items(), answers):
         said = str(answer)
-        got = bench.word(CARDS[case[0]], answer)
+        got = bench.word(CARDS[case[0].replace("-plain", "")], answer)
         check(got == word, "%s: %s" % (label, word), "%s - %s" % (got, said[:400]))
         for words in held:
             check(words in said, "%s: it says %r" % (label, words), said[:400])
@@ -485,11 +503,14 @@ def the_cards_run(bench):
     check(by["a grid at full length and height"]["_touched"] == 0,
           "a grid that was at full length and height is put back, so Revit counts no change")
     check(by["a grid short in height alone"]["_touched"] == 1, "one that grew in height alone is kept")
-    room = [by[name] for name in list(CASES)[-3:]]
-    check([len(one["outside"]) for one in room] == [0, 1, 1],
-          "the room's own height decides: 3000 is in, 3600 and -500 are out",
+    room = [by[name] for name in list(CASES)[-4:]]
+    check([len(one["outside"]) for one in room] == [0, 0, 1, 1],
+          "the storey above decides, never a level 19 mm up: 3000 and 3600 are in, -500 and 5500 are out",
           [one["outside"] for one in room])
     check(room[0].get("inCeilingVoid") == ["21"], "and the one over the ceiling is named as such")
+    check([one.get("aboveStorey") for one in room] == [[], [], [], ["24"]], "the one over the storey is named as that, the one under the floor is not")
+    plain = by["three devices over the ceiling, no level just above"]
+    check(plain["outside"] == ["24"] and plain["inCeilingVoid"] == ["21", "22"], "with no level just above, in and out are as they were", plain)
 
 
 def source(bench, card, name="impl/any/fragment.cs", flat=True):
@@ -517,7 +538,7 @@ def the_room_rule(bench):
     print("2. The height a room was given, in the other three cards")
     for card, version in (("assign-location-data", 6), ("count-by-spatial-container", 9), ("check-room-mep-completeness", 4)):
         text = source(bench, card)
-        check(re.search(r"\.UnboundedHeight\b", text) and re.search(r"ProjectElevation \+ .{0,80}BaseOffset|at \+ forRoom\.BaseOffset", text),
+        check(re.search(r"\.UnboundedHeight\b", text) and re.search(r"ProjectElevation \+ .{0,80}BaseOffset|at \+ (forRoom\.BaseOffset|ownTop)", text),
               "%s: the room's Unbounded Height, from its own base" % card)
         check(re.search(r"Math\.Max\(.{0,120}(ownTop|ownHeight|UnboundedHeight)", text), "%s: is one of the tops the largest is taken of" % card)
         version_is(bench, card, version)

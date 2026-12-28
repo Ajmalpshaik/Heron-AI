@@ -35,6 +35,13 @@
 // Height from its own base. AND A ROOM WITH ENOUGH SAYS HOW MANY IT HOLDS. Only a room
 // that was short did, and the count of everything handed in could be taken for it.
 //
+// VERSION 5 (2026-12-28, row 5b-3056): A LEVEL LOWER THAN HALF THE ROOM'S OWN HEIGHT IS
+// NOT THE STOREY ABOVE IT, the rule FILTER_ELEMENTS_IN_ROOM version 7 and
+// COUNT_BY_SPATIAL_CONTAINER version 10 keep in the same words. A level 19 mm above a
+// room's own ended its storey, and a device over the room's own height was not counted.
+// `findings` names the level taken, the ones passed by, and how many devices stand
+// above it. A model without such a level answers as before.
+//
 // ROOMS WITH NO AREA ARE EXCLUDED AND COUNTED, NEVER FAILED. An unenclosed room
 // has no boundary, every test against it returns false, and it would report as
 // missing everything - dozens of false failures burying the real ones.
@@ -60,17 +67,24 @@ var ruleCount = Math.Min(ruleRoomNames.Count, Math.Min(ruleCategories.Count, rul
 // ceiling void (in plan of it, at or above its floor, below the top of its
 // storey), 0 neither. The point is in the room's own document's coordinates.
 var tolerance = 1.0 / 304.8;
-var storeyLevels = new Dictionary<Document, List<double>>();
-var roomShape = new Dictionary<Document, Dictionary<ElementId, Tuple<BoundingBoxXYZ, double, bool, double>>>();
-Func<Room, Tuple<BoundingBoxXYZ, double, bool, double>> shapeOf = forRoom =>
+Func<Room, Tuple<BoundingBoxXYZ, double, bool, double, string>> shapeOf = null;
+// VERSION 5: where a level too low to be the storey above was passed by, in words.
+Func<List<string>> storeysPassedBy = null;
+// The tables these keep stay in this block; at the top of the script they were printed.
 {
-    Dictionary<ElementId, Tuple<BoundingBoxXYZ, double, bool, double>> inDoc;
+var storeyLevels = new Dictionary<Document, List<Tuple<double, string>>>();
+var roomShape = new Dictionary<Document, Dictionary<ElementId, Tuple<BoundingBoxXYZ, double, bool, double, string>>>();
+var passedBy = new Dictionary<string, int>();
+storeysPassedBy = () => passedBy.Select(each => each.Key + ". So for " + each.Value + " room(s)").ToList();
+shapeOf = forRoom =>
+{
+    Dictionary<ElementId, Tuple<BoundingBoxXYZ, double, bool, double, string>> inDoc;
     if (!roomShape.TryGetValue(forRoom.Document, out inDoc))
     {
-        inDoc = new Dictionary<ElementId, Tuple<BoundingBoxXYZ, double, bool, double>>();
+        inDoc = new Dictionary<ElementId, Tuple<BoundingBoxXYZ, double, bool, double, string>>();
         roomShape[forRoom.Document] = inDoc;
     }
-    Tuple<BoundingBoxXYZ, double, bool, double> shape;
+    Tuple<BoundingBoxXYZ, double, bool, double, string> shape;
     if (inDoc.TryGetValue(forRoom.Id, out shape)) return shape;
 
     BoundingBoxXYZ box = null;
@@ -84,49 +98,76 @@ Func<Room, Tuple<BoundingBoxXYZ, double, bool, double>> shapeOf = forRoom =>
     }
     catch (Exception) { }
     var top = -1.0;   // a height above floorZ; -1: no top
+    var said = "";    // which level that is
     try
     {
         var ownLevel = forRoom.Level;
         if (ownLevel != null)
         {
-            List<double> levels;
+            List<Tuple<double, string>> levels;
             if (!storeyLevels.TryGetValue(forRoom.Document, out levels))
             {
-                var every = new List<double>();
-                var storeys = new List<double>();
+                var every = new List<Tuple<double, string>>();
+                var storeys = new List<Tuple<double, string>>();
                 foreach (var level in new FilteredElementCollector(forRoom.Document).OfClass(typeof(Level)).Cast<Level>())
                 {
-                    every.Add(level.ProjectElevation);
+                    var here = Tuple.Create(level.ProjectElevation, level.Name);
+                    every.Add(here);
                     Parameter flag = null;
                     try { flag = level.get_Parameter(BuiltInParameter.LEVEL_IS_BUILDING_STORY); } catch (Exception) { flag = null; }
-                    if (flag != null && flag.HasValue && flag.AsInteger() == 1) storeys.Add(level.ProjectElevation);
+                    if (flag != null && flag.HasValue && flag.AsInteger() == 1) storeys.Add(here);
                 }
                 levels = storeys.Count > 0 ? storeys : every;
                 storeyLevels[forRoom.Document] = levels;
             }
             var at = ownLevel.ProjectElevation;
-            var next = double.MaxValue;
-            foreach (var e in levels)
-                if (e > at + tolerance && e < next) next = e;
-            if (next != double.MaxValue)
+            // The height the room itself was given, above its level: its own numbers, or its
+            // box where Revit gives none. 0 where neither can be read, and no level is passed by.
+            var ownTop = box != null ? box.Max.Z - at : 0.0;
+            try { if (forRoom.UnboundedHeight > 0) ownTop = forRoom.BaseOffset + forRoom.UnboundedHeight; }
+            catch (Exception) { }
+            // VERSION 5: a level lower than half that height is not the storey above.
+            var over = levels.Where(e => e.Item1 > at + tolerance).OrderBy(e => e.Item1).ToList();
+            var tooLow = over.Where(e => e.Item1 - at < ownTop / 2.0).ToList();
+            var next = over.FirstOrDefault(e => e.Item1 - at >= ownTop / 2.0);
+            if (next != null)
             {
-                top = next - at;
+                top = next.Item1 - at;
                 if (box != null) top = Math.Max(top, box.Max.Z - floorZ);
                 // VERSION 4: and the top of the height the room itself was given.
-                try
-                {
-                    if (forRoom.UnboundedHeight > 0)
-                        top = Math.Max(top, at + forRoom.BaseOffset + forRoom.UnboundedHeight - floorZ);
-                }
-                catch (Exception) { }
+                top = Math.Max(top, at + ownTop - floorZ);
+            }
+            said = next == null ? "No storey level stands above the level '" + ownLevel.Name + "'"
+                : string.Format("The storey above the level '{0}' is taken as the level '{1}', {2:0} mm up", ownLevel.Name,
+                    next.Item2, 304.8 * (next.Item1 - at));
+            if (tooLow.Count > 0)
+            {
+                var how = said + ". Lower than half the room's own height, so not the storey above: "
+                    + string.Join(", ", tooLow.Select(e => string.Format("'{0}' ({1:0} mm up)", e.Item2, 304.8 * (e.Item1 - at))));
+                int soFar;
+                passedBy.TryGetValue(how, out soFar);
+                passedBy[how] = soFar + 1;
             }
         }
     }
-    catch (Exception) { top = -1.0; }
-    shape = Tuple.Create(box, floorZ, floorKnown, top);
+    catch (Exception) { top = -1.0; said = ""; }
+    shape = Tuple.Create(box, floorZ, floorKnown, top, said);
     inDoc[forRoom.Id] = shape;
     return shape;
 };
+}
+// VERSION 5: the devices over a room and above its storey, with which level that ends
+// at - told at the end for the ones no room counted.
+var countedInRoom = new HashSet<ElementId>();
+Action<ElementId, string> standsAbove = null;
+Func<List<string>> abovesFound = null;
+{
+    var tops = new Dictionary<ElementId, string>();
+    standsAbove = (id, words) => { if (!tops.ContainsKey(id)) tops[id] = words; };
+    abovesFound = () => tops.Where(each => !countedInRoom.Contains(each.Key)).GroupBy(each => each.Value)
+        .Select(each => each.Count() + " device(s) stand over a room and ABOVE its storey, and are counted in none of the "
+            + "rooms checked for their height alone. " + each.Key).ToList();
+}
 Func<Room, XYZ, int> holds = (forRoom, at) =>
 {
     try { if (forRoom.IsPointInRoom(at)) return 1; } catch (Exception) { return 0; }
@@ -134,12 +175,16 @@ Func<Room, XYZ, int> holds = (forRoom, at) =>
     if (!shape.Item3) return 0;
     var above = at.Z - shape.Item2;
     if (above < -tolerance) return 0;
-    if (shape.Item4 >= 0 && above >= shape.Item4 - tolerance) return 0;
+    // VERSION 5: over the room and at or above the top of its storey is -1, not counted as
+    // before. Asked only inside the room's box in plan, so a tall building costs no more.
+    var tooHigh = shape.Item4 >= 0 && above >= shape.Item4 - tolerance;
+    if (tooHigh && (shape.Item1 == null || at.X < shape.Item1.Min.X - tolerance || at.X > shape.Item1.Max.X + tolerance
+        || at.Y < shape.Item1.Min.Y - tolerance || at.Y > shape.Item1.Max.Y + tolerance)) return 0;
     try
     {
         if (shape.Item1 != null
-            && forRoom.IsPointInRoom(new XYZ(at.X, at.Y, (shape.Item1.Min.Z + shape.Item1.Max.Z) / 2.0))) return 2;
-        if (forRoom.IsPointInRoom(new XYZ(at.X, at.Y, shape.Item2))) return 2;
+            && forRoom.IsPointInRoom(new XYZ(at.X, at.Y, (shape.Item1.Min.Z + shape.Item1.Max.Z) / 2.0))) return tooHigh ? -1 : 2;
+        if (forRoom.IsPointInRoom(new XYZ(at.X, at.Y, shape.Item2))) return tooHigh ? -1 : 2;
     }
     catch (Exception) { }
     return 0;
@@ -213,8 +258,9 @@ else
                 // Revit's own boundary test, not a box - and, version 3, the
                 // ceiling void above the room.
                 var held = holds(room, point.Point);
-                if (held > 0) count++;
+                if (held > 0) { count++; countedInRoom.Add(device.Id); }
                 if (held == 2) countedFromVoid.Add(device.Id);
+                if (held == -1) standsAbove(device.Id, shapeOf(room).Item5);
             }
 
             holding.Add(string.Format("{0} ({1} of {2})", category, count, minimum));
@@ -354,8 +400,10 @@ for (var i = 0; i < linkDocs.Count && ruleCount > 0; i++)
                 {
                     // VERSION 3: the volume, then the ceiling void, in the link.
                     var held = holds(room, local);
-                    if (held == 0) continue;
+                    if (held == -1) standsAbove(localIds[d], shapeOf(room).Item5);
+                    if (held <= 0) continue;
                     count++;
+                    countedInRoom.Add(localIds[d]);
                     if (held == 2) countedFromVoid.Add(localIds[d]);
                     break;
                 }
@@ -383,6 +431,13 @@ for (var i = 0; i < linkDocs.Count && ruleCount > 0; i++)
 if (countedFromVoid.Count > 0)
     findings.Add(string.Format("{0} device(s) sat above a room's volume - in the ceiling void - and were counted "
         + "in the room below them, on its storey (version 3, row 5b-175)", countedFromVoid.Count));
+// VERSION 5: which level each storey was taken to end at, where that left one out, and
+// where a nearer level was passed by. Four of each, and how many more.
+foreach (var lines in new[] { abovesFound(), storeysPassedBy() })
+{
+    findings.AddRange(lines.Take(4));
+    if (lines.Count > 4) findings.Add("and " + (lines.Count - 4) + " more level(s) read the same way");
+}
 
 // THE ANSWER SAYS WHAT IT READ. Asked-and-found, asked-and-none-loaded and not
 // asked read differently on purpose - D-59's own worked example.

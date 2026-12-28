@@ -85,6 +85,13 @@
 // ASSIGN_LOCATION_DATA leave it out. A floor slab, whose middle is under the room's
 // floor, is now in no room there either, as it always was on the storeys above.
 //
+// VERSION 10 (2026-12-28, row 5b-3056): A LEVEL LOWER THAN HALF THE ROOM'S OWN HEIGHT IS
+// NOT THE STOREY ABOVE IT, the rule FILTER_ELEMENTS_IN_ROOM version 7 and
+// CHECK_ROOM_MEP_COMPLETENESS version 5 keep in the same words. A level 19 mm above a
+// room's own ended its storey, and a device over the room's own height was in none.
+// `findings` names the level taken, the ones passed by, and how many stand above it. A
+// model without such a level is counted as before.
+//
 // VERSION 3: A ROOM'S NAME IS ITS NAME PARAMETER. Revit's `Name` of a room or
 // space already carries its number, so version 2's label read "Room 1 1"
 // (its own proof). The label is ROOM_NAME and the number, as
@@ -328,18 +335,19 @@ Func<SpatialElement, string> labelOf = container =>
 // a container the height to the next one up. A DIFFERENCE of two elevations, so
 // it means the same in a link.
 var tolerance = 1.0 / 304.8;
-Func<Document, List<double>> storeyElevationsIn = inDoc =>
+Func<Document, List<Tuple<double, string>>> storeyElevationsIn = inDoc =>
 {
-    var every = new List<double>();
-    var storeys = new List<double>();
+    var every = new List<Tuple<double, string>>();
+    var storeys = new List<Tuple<double, string>>();
     try
     {
         foreach (var level in new FilteredElementCollector(inDoc).OfClass(typeof(Level)).Cast<Level>())
         {
-            every.Add(level.ProjectElevation);
+            var here = Tuple.Create(level.ProjectElevation, level.Name);
+            every.Add(here);
             Parameter flag = null;
             try { flag = level.get_Parameter(BuiltInParameter.LEVEL_IS_BUILDING_STORY); } catch (Exception) { flag = null; }
-            if (flag != null && flag.HasValue && flag.AsInteger() == 1) storeys.Add(level.ProjectElevation);
+            if (flag != null && flag.HasValue && flag.AsInteger() == 1) storeys.Add(here);
         }
     }
     catch (Exception) { }
@@ -347,26 +355,82 @@ Func<Document, List<double>> storeyElevationsIn = inDoc =>
 };
 // VERSION 7: A WORKING TABLE LIVES INSIDE A BLOCK, HERE AND TWICE BELOW. Left at
 // the top of the script it was printed in the answer.
-// Height up to the next storey level (-1: none above) - for one container.
-Func<SpatialElement, double> storeyOf = null;
+// Height up to the storey above (-1: none), and which level that is in words - for
+// one container. VERSION 10: a level lower than half the container's own height above
+// its level is passed by; `storeysPassedBy` says where that was so.
+Func<SpatialElement, Tuple<double, string>> storeyOf = null;
+Func<List<string>> storeysPassedBy = null;
+// And the elements counted in none because they stand above a storey, by the level it ends at.
+Action<string> standsAbove = null;
+Func<List<string>> abovesFound = null;
 {
-var storeyCache = new Dictionary<Document, List<double>>();
+var tops = new Dictionary<string, int>();
+standsAbove = words =>
+{
+    if (words.Length == 0) return;
+    int soFar;
+    tops.TryGetValue(words, out soFar);
+    tops[words] = soFar + 1;
+};
+abovesFound = () => tops.Select(each => string.Format("{0} element(s) stand over a {1} and ABOVE its storey, and are "
+    + "counted in none for their height alone. {2}", each.Value, kind == "room" ? "room" : "space", each.Key)).ToList();
+var storeyCache = new Dictionary<Document, List<Tuple<double, string>>>();
+var storeyFound = new Dictionary<Document, Dictionary<ElementId, Tuple<double, string>>>();
+var passedBy = new Dictionary<string, int>();
+storeysPassedBy = () => passedBy.Select(each => each.Key + ". So for " + each.Value + " "
+    + (kind == "room" ? "room" : "space") + "(s)").ToList();
 storeyOf = container =>
 {
+    Dictionary<ElementId, Tuple<double, string>> inDoc;
+    if (!storeyFound.TryGetValue(container.Document, out inDoc))
+    {
+        inDoc = new Dictionary<ElementId, Tuple<double, string>>();
+        storeyFound[container.Document] = inDoc;
+    }
+    Tuple<double, string> known;
+    if (inDoc.TryGetValue(container.Id, out known)) return known;
+
     Level own = null;
     try { own = container.Level; } catch (Exception) { own = null; }
-    if (own == null) return -1.0;
-    List<double> levels;
+    if (own == null) return inDoc[container.Id] = Tuple.Create(-1.0, "");
+    List<Tuple<double, string>> levels;
     if (!storeyCache.TryGetValue(container.Document, out levels))
     {
         levels = storeyElevationsIn(container.Document);
         storeyCache[container.Document] = levels;
     }
     var at = own.ProjectElevation;
-    double next = double.MaxValue;
-    foreach (var e in levels)
-        if (e > at + tolerance && e < next) next = e;
-    return next == double.MaxValue ? -1.0 : next - at;
+    // The height the container itself was given, above its level: its own numbers, or its
+    // box where Revit gives none. 0 where neither can be read, and no level is passed by.
+    var ownTop = 0.0;
+    try
+    {
+        var asRoom = container as Room;
+        var asSpace = container as Space;
+        var ownHeight = asRoom != null ? asRoom.UnboundedHeight : asSpace != null ? asSpace.UnboundedHeight : 0.0;
+        if (ownHeight > 0) ownTop = (asRoom != null ? asRoom.BaseOffset : asSpace.BaseOffset) + ownHeight;
+        else
+        {
+            var itsBox = container.get_BoundingBox(null);
+            if (itsBox != null) ownTop = itsBox.Max.Z - at;
+        }
+    }
+    catch (Exception) { ownTop = 0.0; }
+    var over = levels.Where(e => e.Item1 > at + tolerance).OrderBy(e => e.Item1).ToList();
+    var tooLow = over.Where(e => e.Item1 - at < ownTop / 2.0).ToList();
+    var next = over.FirstOrDefault(e => e.Item1 - at >= ownTop / 2.0);
+    var said = next == null ? "No storey level stands above the level '" + own.Name + "'"
+        : string.Format("The storey above the level '{0}' is taken as the level '{1}', {2:0} mm up", own.Name, next.Item2,
+            304.8 * (next.Item1 - at));
+    if (tooLow.Count > 0)
+    {
+        var how = said + string.Format(". Lower than half the {0}'s own height, so not the storey above: ", kind == "room" ? "room" : "space")
+            + string.Join(", ", tooLow.Select(e => string.Format("'{0}' ({1:0} mm up)", e.Item2, 304.8 * (e.Item1 - at))));
+        int soFar;
+        passedBy.TryGetValue(how, out soFar);
+        passedBy[how] = soFar + 1;
+    }
+    return inDoc[container.Id] = Tuple.Create(next == null ? -1.0 : next.Item1 - at, said);
 };
 }
 
@@ -400,14 +464,16 @@ boxOf = container =>
 
 // The container for one point among a list of them, each with the transform
 // INTO its document (null for this model's own): -1 when none is taken.
-// otherStorey is set when one was in plan of it and turned down for its height.
-Func<XYZ, List<SpatialElement>, List<Transform>, Tuple<int, bool>> chooseAmong = (point, containers, intoDocs) =>
+// otherStorey is set when one was in plan of it and turned down for its height, and
+// aboveIt (version 10) holds, for one ABOVE a storey, which level that storey ends at.
+Func<XYZ, List<SpatialElement>, List<Transform>, Tuple<int, bool, string>> chooseAmong = (point, containers, intoDocs) =>
 {
     var best = -1;
     var bestRank = 9;
     var bestGap = double.MaxValue;
     var tie = false;
     var otherStorey = false;
+    var aboveIt = "";
     for (var c = 0; c < containers.Count; c++)
     {
         var container = containers[c];
@@ -450,7 +516,7 @@ Func<XYZ, List<SpatialElement>, List<Transform>, Tuple<int, bool>> chooseAmong =
             if (above < -tolerance) { otherStorey = true; continue; }
             // VERSION 4: the top of its storey is the larger of the next storey
             // level up and the container's own top.
-            var top = storey;
+            var top = storey.Item1;
             if (top >= 0 && box != null) top = Math.Max(top, box.Max.Z - floorZ);
             // VERSION 9: and the top of the height the container itself was given.
             if (top >= 0)
@@ -465,7 +531,7 @@ Func<XYZ, List<SpatialElement>, List<Transform>, Tuple<int, bool>> chooseAmong =
                 }
                 catch (Exception) { }
             }
-            if (top >= 0 && above >= top - tolerance) { otherStorey = true; continue; } // above its storey
+            if (top >= 0 && above >= top - tolerance) { otherStorey = true; aboveIt = storey.Item2; continue; } // above its storey
             rank = 1;
             gap = Math.Abs(above);
         }
@@ -477,7 +543,7 @@ Func<XYZ, List<SpatialElement>, List<Transform>, Tuple<int, bool>> chooseAmong =
     }
     if (best >= 0 && tie) tiesTakenFirst++;
     if (best >= 0 && bestRank == 1) aboveItsVolume++;
-    return Tuple.Create(best, otherStorey);
+    return Tuple.Create(best, otherStorey, aboveIt);
 };
 
 // VERSION 6: the system-zones holding each space, one map per model, built the
@@ -541,6 +607,7 @@ Func<Element, string> groupFor = element =>
             return linkedRoomsFrom[fromLink.Item1] + " :: " + labelOf(linkedRooms[fromLink.Item1]);
         }
         if (inHost.Item2 || fromLink.Item2) otherStoreyOnly++;
+        standsAbove(inHost.Item3.Length > 0 ? inHost.Item3 : fromLink.Item3);
         return "(in no room)";
     }
 
@@ -548,12 +615,14 @@ Func<Element, string> groupFor = element =>
     var containingFrom = "";
     var hostSpace = chooseAmong(point, spaces.Cast<SpatialElement>().ToList(), null);
     var turnedDown = hostSpace.Item2;
+    var aboveSpace = hostSpace.Item3;
     if (hostSpace.Item1 >= 0) containing = spaces[hostSpace.Item1];
     else
     {
         // The links' spaces, only where none of the host's was taken.
         var linkedSpace = chooseAmong(point, linkedSpaces.Cast<SpatialElement>().ToList(), linkedSpacesTo);
         turnedDown = turnedDown || linkedSpace.Item2;
+        if (aboveSpace.Length == 0) aboveSpace = linkedSpace.Item3;
         if (linkedSpace.Item1 >= 0)
         {
             containing = linkedSpaces[linkedSpace.Item1];
@@ -562,6 +631,7 @@ Func<Element, string> groupFor = element =>
         }
     }
     if (containing == null && turnedDown) otherStoreyOnly++;
+    if (containing == null) standsAbove(aboveSpace);
 
     if (kind == "space")
     {
@@ -680,6 +750,13 @@ if (otherStoreyOnly > 0)
     findings.Add(string.Format("{0} element(s) were in plan only of a {1} on ANOTHER STOREY - below its floor or "
         + "above its storey - and are counted in none: a {1} is taken only for an element inside it or on its "
         + "own storey (version 3, row 5b-1858)", otherStoreyOnly, kind == "room" ? "room" : "space"));
+// VERSION 10: which level each storey was taken to end at, where that left one out, and
+// where a nearer level was passed by. Four of each, and how many more.
+foreach (var lines in new[] { abovesFound(), storeysPassedBy() })
+{
+    findings.AddRange(lines.Take(4));
+    if (lines.Count > 4) findings.Add("and " + (lines.Count - 4) + " more level(s) read the same way");
+}
 if (aboveItsVolume > 0)
     findings.Add(string.Format("{0} element(s) sat above their {1}'s volume - in the ceiling void - and were counted "
         + "in the {1} below them, on its storey (version 4, row 5b-2057)", aboveItsVolume,

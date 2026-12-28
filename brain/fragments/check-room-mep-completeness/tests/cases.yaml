@@ -90,11 +90,14 @@ negative:
       the links rather than every linked room reported short
 
   - given: >
-      version 4 (NOT RUN) - a room of 3400 with a ceiling at 2700, a second level
-      just above its own, one air terminal at 3000 and one at 3600
+      version 5 (NOT RUN) - a room of 3400 with a ceiling at 2700, a second level
+      19 mm above its own and the next at 5000, one air terminal at 3000, one at
+      3600 and one at 5500
     expect: >
-      the one at 3000 counts for the room, the one at 3600 does not, and with a
-      minimum of 1 the room's line reads *has: Air Terminals (1 of 1)*
+      the first two count for the room and the one at 5500 does not: with a minimum
+      of 1 the room's line reads *has: Air Terminals (2 of 1)*. `findings` names the
+      level at 5000 as the storey above, the 19 mm one as passed by, and 1 device
+      above the storey. FAILS on version 4, which counted 1
 
 second_route:
   - a schedule of the device category with a Room column, sorted by room, read against the same rules
