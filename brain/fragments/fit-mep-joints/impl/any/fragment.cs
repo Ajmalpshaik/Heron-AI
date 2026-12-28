@@ -1,6 +1,16 @@
 // NOT STANDALONE. Assumes `doc`, `elements` and `toleranceMm` are in scope;
 // leaves `fitted`, `created`, `summary`, `freeEnds`, `ontoOutlets`,
-// `notMepCurve`, `noOpenEnd`, `gaps`, `refused` and `tapNotes` behind.
+// `notMepCurve`, `noOpenEnd`, `gaps`, `refused`, `tapNotes`, `newPieces` and
+// `findings` behind.
+//
+// VERSION 6 (2026-12-28, row 5b-2950): where the main's type has a tee and no
+// takeoff, and Revit has refused the tap, the main is cut and the tee is built
+// there. So is one where two runs are joined straight to each other with no
+// fitting between, which is what SPLIT_MEP_RUN leaves. A tap Revit can build is
+// built, as before. Ends that meet ON a main are branches of it, never joined to
+// each other over it: a tap each, or a cross (row 5b-2959). A cable tray or a
+// conduit has no tap, so its branch goes straight to the tee (row 5b-2960). Only
+// a gap under 500 mm between two loose chains is named (row 5b-2961).
 //
 // VERSION 5 (2026-12-20, row 5b-2304): a branch end that touches a main's side
 // face or sits inside the main, facing it, is tapped - not only one on the
@@ -50,6 +60,12 @@
 //   4 ends                            cross
 //   1 end on the SIDE of another run  tap    - the main is not cut; see
 //                                              tapTarget below
+//                                     tee    - ONLY where the main's type has no
+//                                              takeoff: the main is cut there
+//   2 ends from opposite sides        2 taps - or, with no takeoff, ONE CROSS
+//     of a third run                           and the main cut there
+//   1 end where 2 runs are joined     tee    - the two let go of each other
+//     straight, no fitting between
 //
 // A LONE END IS NOT A JOINT - unless it lands on the side of another run. An end with nothing meeting it - the one at a
 // unit's outlet, the one sitting on a diffuser's neck - is counted in
@@ -175,7 +191,7 @@ Func<XYZ, string> placeOf = p => string.Format("({0:0}, {1:0}, {2:0}) mm",
 
 // A LONE END ON THE SIDE OF ANOTHER RUN IS A BRANCH TO TAP IN. Drawn to a
 // point on another run's axis, clear of both its ends, the end gets a TAP -
-// Revit's takeoff - and the run it lands on is NOT cut. That is how a duct
+// Revit's takeoff - and a tap never cuts the run it lands on. That is how a duct
 // type whose routing preference is "Taps" wants its branches: the owner's
 // correction on 2026-09-23 was "tap, not tee". Which tap family is built is
 // the duct type's own routing preference, never chosen here. Only a straight
@@ -201,10 +217,21 @@ Func<XYZ, string> placeOf = p => string.Format("({0:0}, {1:0}, {2:0}) mm",
 // cross-section the end is (0 inside it), its distance off the run's axis,
 // whether the branch faces the run, and whether it is clear of the run's two
 // ends. Null when the run is not straight or its section cannot be read.
+//
+// VERSION 6: null too for a run of another trade, which no fitting joins to this
+// one - a pipe end inside a duct, a conduit end on a cable tray.
+Func<Element, bool> trayOrConduit = run => run is CableTray || run is Conduit;
 Func<Connector, MEPCurve, double[]> sideReach = (end, candidate) =>
 {
     try
     {
+        if (trayOrConduit(candidate) || trayOrConduit(end.Owner))
+        {
+            if (candidate.GetType() != end.Owner.GetType()) return null;
+        }
+        else if (candidate.ConnectorManager.Connectors.Cast<Connector>()
+                 .Any(c => c != null && c.ConnectorType == ConnectorType.End && c.Domain != end.Domain)) return null;
+
         var location = candidate.Location as LocationCurve;
         if (location == null) return null;
         var line = location.Curve as Line;
@@ -398,6 +425,13 @@ Func<FamilySymbol, Domain, int[]> connectorsOfPart = (symbol, domain) =>
         return null;
     }
 };
+Func<Element, bool> withoutFittings = run =>
+{
+    var type = doc.GetElement(run.GetTypeId());
+    var tray = type as CableTrayType;
+    var conduit = type as ConduitType;
+    return (tray != null && !tray.IsWithFitting) || (conduit != null && !conduit.IsWithFitting);
+};
 // `end` is the connector Revit was handed first - the run the type is read
 // from - and `other` the end it was joined to, whose shape picks the row for a
 // transition between two shapes.
@@ -442,6 +476,18 @@ Func<Connector, Connector, string, string> partCause = (end, other, kind) =>
         var run = end.Owner as MEPCurve;
         var type = run == null ? null : doc.GetElement(run.GetTypeId()) as MEPCurveType;
         if (type == null) return "";
+        // VERSION 6: a cable tray or conduit type has no Routing Preferences.
+        // Its fittings are named in its own type properties, one of each.
+        if (trayOrConduit(run))
+        {
+            if (withoutFittings(run))
+                return string.Format(". '{0}: {1}' is a type without fittings, so Revit makes none", type.FamilyName, type.Name);
+            var its = kind == "tee" ? type.Tee : kind == "cross" ? type.Cross : kind == "elbow" ? type.Elbow
+                : kind == "union" ? type.Union : kind == "transition" ? type.Transition : null;
+            return its == null
+                ? string.Format(". '{0}' names no {1} in its type properties, so Revit has none to insert", type.Name, kind)
+                : string.Format(". '{0}' names '{1}: {2}' as its {3}", type.Name, its.FamilyName, its.Name, kind);
+        }
         var key = type.Id.ToString() + "|" + group + "|" + kind;
         string known;
         if (causeRead.TryGetValue(key, out known)) return known;
@@ -495,11 +541,204 @@ Func<Connector, Connector, string, string> partCause = (end, other, kind) =>
     catch (Exception) { return ""; }
 };
 
+// VERSION 6 (row 5b-2950): A TEE ON A MAIN THAT IS DRAWN ALREADY. A pipe type
+// can have tees in its Junctions rules and no takeoff at all - a drainage type
+// is like that - and then Revit refuses every tap with "No routing preference
+// for takeoff set". THE TAP STAYS FIRST, on every main: it is still what Revit
+// is asked for, and a tap it builds is kept. Only a main whose type has no
+// takeoff part, and has another part, is cut, and only after Revit has refused
+// the tap on it. The tees are built after every other joint, because a cut main
+// changes under the connectors the other joints hold.
+//
+// What the type can build is READ off its Junctions rules: each part's Part
+// Type. A part that cannot be read counts as a takeoff, so a main is never cut
+// on a guess. Item1 is the takeoffs, Item2 the other parts, Item3 their names.
+var junctionsRead = new Dictionary<string, Tuple<int, int, string>>();
+Func<MEPCurve, Tuple<int, int, string>> junctionsOf = run =>
+{
+    var typeId = run.GetTypeId();
+    Tuple<int, int, string> known;
+    if (junctionsRead.TryGetValue(typeId.ToString(), out known)) return known;
+    int takeoffs = 0, others = 0;
+    var names = new List<string>();
+    try
+    {
+        var type = doc.GetElement(typeId) as MEPCurveType;
+        if (trayOrConduit(run))
+        {
+            // No tap in Revit, ever: the tee its type names, or none.
+            var its = type == null || withoutFittings(run) ? null : type.Tee;
+            known = Tuple.Create(0, its == null ? 0 : 1, its == null ? "" : "'" + its.FamilyName + ": " + its.Name + "'");
+            junctionsRead[typeId.ToString()] = known;
+            return known;
+        }
+        var manager = type == null ? null : type.RoutingPreferenceManager;
+        var count = manager == null ? 0 : manager.GetNumberOfRules(RoutingPreferenceRuleGroupType.Junctions);
+        for (var r = 0; r < count; r++)
+        {
+            var symbol = doc.GetElement(manager.GetRule(RoutingPreferenceRuleGroupType.Junctions, r).MEPPartId) as FamilySymbol;
+            if (symbol == null) continue;
+            var holds = symbol.Family == null ? null : symbol.Family.get_Parameter(BuiltInParameter.FAMILY_CONTENT_PART_TYPE);
+            var part = holds == null ? PartType.TapAdjustable : (PartType)holds.AsInteger();
+            if (part == PartType.TapAdjustable || part == PartType.TapPerpendicular
+                || part == PartType.SpudAdjustable || part == PartType.SpudPerpendicular) takeoffs++;
+            else { others++; names.Add("'" + symbol.FamilyName + ": " + symbol.Name + "'"); }
+        }
+    }
+    catch (Exception) { takeoffs++; }
+    known = Tuple.Create(takeoffs, others, string.Join(", ", names.Distinct().ToArray()));
+    junctionsRead[typeId.ToString()] = known;
+    return known;
+};
+Func<MEPCurve, bool> teeAndNoTakeoff = run =>
+    (run is Pipe || run is Duct) && junctionsOf(run).Item1 == 0 && junctionsOf(run).Item2 > 0;
+
+// Has the type a cross for two branches facing each other? Its Crosses rules, a
+// cross kept among its Junctions rules, or the one a tray or conduit type names.
+Func<MEPCurve, bool> hasCross = run =>
+{
+    try
+    {
+        var type = doc.GetElement(run.GetTypeId()) as MEPCurveType;
+        if (type == null) return false;
+        if (trayOrConduit(run)) return !withoutFittings(run) && type.Cross != null;
+        var manager = type.RoutingPreferenceManager;
+        if (manager == null) return false;
+        if (manager.GetNumberOfRules(RoutingPreferenceRuleGroupType.Crosses) > 0) return true;
+        for (var r = 0; r < manager.GetNumberOfRules(RoutingPreferenceRuleGroupType.Junctions); r++)
+        {
+            var symbol = doc.GetElement(manager.GetRule(RoutingPreferenceRuleGroupType.Junctions, r).MEPPartId) as FamilySymbol;
+            var holds = symbol == null || symbol.Family == null ? null
+                : symbol.Family.get_Parameter(BuiltInParameter.FAMILY_CONTENT_PART_TYPE);
+            if (holds != null && (PartType)holds.AsInteger() == PartType.Cross) return true;
+        }
+        return false;
+    }
+    catch (Exception) { return true; }   // not read: Revit is asked, and says no itself
+};
+
+Func<Element, List<Connector>> endsOf = element =>
+{
+    var found = new List<Connector>();
+    var run = element as MEPCurve;
+    if (run == null || run.ConnectorManager == null) return found;
+    foreach (Connector c in run.ConnectorManager.Connectors)
+        if (c != null && c.ConnectorType == ConnectorType.End) found.Add(c);
+    return found;
+};
+// Asked of the model again each time: a connector held from before a cut is not
+// to be trusted after it.
+Func<ElementId, XYZ, Connector> endNear = (id, at) =>
+    endsOf(doc.GetElement(id)).OrderBy(c => c.Origin.DistanceTo(at)).FirstOrDefault();
+
+// What a connector is physically joined to. Insulation lists a connector of its
+// own on the run it covers, and a system is not a joint.
+Func<Connector, List<Connector>> joinedTo = end =>
+{
+    var found = new List<Connector>();
+    foreach (Connector other in end.AllRefs)
+    {
+        if (other == null || other.Owner == null || other.Owner.Id == end.Owner.Id) continue;
+        if (other.Owner is InsulationLiningBase || other.Owner is MEPSystem) continue;
+        found.Add(other);
+    }
+    return found;
+};
+
+// TWO RUNS JOINED STRAIGHT TO EACH OTHER, end to end with no fitting between -
+// what SPLIT_MEP_RUN leaves - with the branch end on that point. No end of
+// theirs is open, so version 5 saw no joint there. Item1 and Item2 are the two
+// runs, Item3 the point. Only for a type that has a tee; any other lone branch
+// end is left as the free end it was. Asked without that rule (`anyType`) where
+// two branch ends meet there: joining those two to each other would be wrong.
+Func<Element, bool> rigidRun = run => run is Pipe || run is Duct || trayOrConduit(run);
+Func<Connector, bool, Tuple<ElementId, ElementId, XYZ>> straightJointUnder = (end, anyType) =>
+{
+    foreach (var candidate in runs)
+    {
+        if (candidate.Id == end.Owner.Id || !rigidRun(candidate)) continue;
+        var reach = sideReach(end, candidate);
+        if (reach == null || reach[3] > 0.5 || reach[2] < 0.5) continue;
+        if (reach[1] > tolerance && reach[0] > tolerance) continue;
+        if (!anyType && junctionsOf(candidate).Item2 == 0) continue;
+        foreach (var c in endsOf(candidate))
+        {
+            if (Math.Abs((end.Origin - c.Origin).DotProduct(c.CoordinateSystem.BasisZ)) > tolerance) continue;
+            foreach (var other in joinedTo(c))
+            {
+                if (!rigidRun(other.Owner) || other.Owner.Id == end.Owner.Id) continue;
+                if (other.ConnectorType != ConnectorType.End) continue;
+                if (other.Origin.DistanceTo(c.Origin) > 1.0 / mmPerFoot) continue;
+                if (c.CoordinateSystem.BasisZ.DotProduct(other.CoordinateSystem.BasisZ) > -0.999) continue;
+                return Tuple.Create(candidate.Id, other.Owner.Id, c.Origin);
+            }
+        }
+    }
+    return null;
+};
+
+// The tees to build once everything else is: the branch, where its end is, the
+// main, the second run and the point when two joined runs meet there (null when
+// the main is to be cut), and what Revit said to the tap.
+var teesWanted = new List<Tuple<ElementId, XYZ, ElementId, ElementId, XYZ, string>>();
+// The new half of each main that is cut, and the notes `findings` gives.
+var newPieces = new List<ElementId>();
+var findings = new List<string>();
+var teeNotes = new List<string>();
+
 var failures = new List<string>();
 var dangling = new List<Connector>();
+var danglingAt = new List<XYZ>();
 var ontoOutlets = 0;
 var jointCount = 0;
 int elbows = 0, unions = 0, transitions = 0, tees = 0, crosses = 0, taps = 0;
+
+// VERSION 6 (row 5b-2959): ENDS THAT MEET ON A MAIN ARE BRANCHES OF THAT MAIN.
+// Measured on Revit 2024: two ducts drawn to one point of a main from opposite
+// sides were given a union over the main, and two rows of sprinkler arms four
+// unions, with "all fitted" and no water. The ends were grouped with each other
+// first, and nobody looked for the main lying through their point. So a group is
+// asked first: does another run handed in pass through here, or are two joined
+// straight here? Then each end goes on by itself, as the branch it is - and two
+// that face each other on a type with no takeoff become a cross further down.
+//
+// An elbow, a union or a transition is NEVER made inside a run that does not
+// end there. Where the ends are not branches of it - they lie along it, or
+// inside its section and not facing it - the joint is left open and said.
+var notBuilt = new List<string>();
+var ofOneMain = new List<Connector>();
+var toBuild = new List<List<Connector>>();
+foreach (var joint in joints)
+{
+    if (joint.Count == 1) { toBuild.Add(joint); continue; }
+
+    MEPCurve through = null;
+    var branches = false;
+    foreach (var candidate in runs)
+    {
+        if (branches || joint.Any(c => c.Owner.Id == candidate.Id)) continue;
+        var reaches = joint.Select(c => sideReach(c, candidate)).ToList();
+        if (reaches.Any(r => r == null || r[3] < 0.5 || (r[1] > tolerance && r[0] > 1e-9))) continue;
+        var main = ((candidate.Location as LocationCurve).Curve as Line).Direction;
+        through = candidate;
+        branches = joint.Select((c, n) => Math.Abs(c.CoordinateSystem.BasisZ.DotProduct(main)) < 0.999
+            && (reaches[n][1] <= tolerance || reaches[n][2] > 0.5)).All(isBranch => isBranch);
+    }
+
+    if (branches || (through == null && joint.All(c => straightJointUnder(c, true) != null)))
+    {
+        foreach (var c in joint) { ofOneMain.Add(c); toBuild.Add(new List<Connector> { c }); }
+    }
+    else if (through != null)
+    {
+        freeEnds += joint.Count;
+        notBuilt.Add(string.Format("{0}: the ends of {1} meet inside run {2}, which does not end there, and they are not "
+            + "branches into its side - so no fitting was made and they are left open. Move one of the runs",
+            placeOf(joint[0].Origin), string.Join(" and ", joint.Select(c => c.Owner.Id.ToString()).ToArray()), through.Id));
+    }
+    else toBuild.Add(joint);
+}
+joints = toBuild;
 
 foreach (var joint in joints)
 {
@@ -524,10 +763,18 @@ foreach (var joint in joints)
             var outlet = outlets.Count == 1 ? outlets[0] : null;
             if (outlet == null || sameSizeAs(joint[0], outlet))
             {
+                var straight = outlet == null ? straightJointUnder(joint[0], ofOneMain.Contains(joint[0])) : null;
+                if (straight != null)
+                {
+                    jointCount++;
+                    teesWanted.Add(Tuple.Create(joint[0].Owner.Id, joint[0].Origin, straight.Item1, straight.Item2,
+                        straight.Item3, ""));
+                    continue;
+                }
                 freeEnds++;
                 // An end on NOTHING - no outlet under it, no run to tap - is
                 // where a gap may be; see `gaps` below.
-                if (outlet == null) dangling.Add(joint[0]);
+                if (outlet == null) { dangling.Add(joint[0]); danglingAt.Add(joint[0].Origin); }
                 continue;
             }
             jointCount++;
@@ -566,6 +813,15 @@ foreach (var joint in joints)
         var tapAt = placeOf(joint[0].Origin);
         FamilyInstance tap = null;
 
+        // VERSION 6 (row 5b-2960): a cable tray or a conduit has no tap in Revit
+        // at all ("the curve should be a duct or pipe"), so its branch goes
+        // straight to the tee.
+        if (trayOrConduit(target))
+        {
+            teesWanted.Add(Tuple.Create(joint[0].Owner.Id, joint[0].Origin, target.Id, (ElementId)null, (XYZ)null, ""));
+            continue;
+        }
+
         // VERSION 5: what the main is BEFORE the tap - its two end points and
         // how many of its ends are joined - so a tap that split the main or let
         // go of one of its joins is caught, not counted (a main joined at both
@@ -581,9 +837,22 @@ foreach (var joint in joints)
         var branchWas = joint[0].Origin;
         var branchTypeId = branchRun == null ? ElementId.InvalidElementId : branchRun.GetTypeId();
 
+        // VERSION 6: where the main's type has a tee and no takeoff, the tap is
+        // tried in a step of its own, taken back when Revit refuses it.
+        var mayTee = teeAndNoTakeoff(target);
+        SubTransaction tapTried = null;
+        if (mayTee) { tapTried = new SubTransaction(doc); tapTried.Start(); }
+
         try { tap = doc.Create.NewTakeoffFitting(joint[0], target); }
         catch (Exception failure)
         {
+            if (mayTee)
+            {
+                tapTried.RollBack();
+                teesWanted.Add(Tuple.Create(joint[0].Owner.Id, branchWas, target.Id, (ElementId)null, (XYZ)null,
+                    failure.Message));
+                continue;
+            }
             // The MAIN's routing preference decides the tap - it is the run
             // being tapped - so its Junctions row is the one named. Version 4
             // read the branch's.
@@ -593,6 +862,15 @@ foreach (var joint in joints)
                 + (mainEnd0 != null ? partCause(mainEnd0, null, "tap") : partCause(joint[0], null, "tap")));
             continue;
         }
+
+        if (tap == null && mayTee)
+        {
+            tapTried.RollBack();
+            teesWanted.Add(Tuple.Create(joint[0].Owner.Id, branchWas, target.Id, (ElementId)null, (XYZ)null,
+                "Revit returned no tap"));
+            continue;
+        }
+        if (mayTee) tapTried.Commit();
 
         if (tap == null) { failures.Add(tapAt + ": Revit returned no tap" + partCause(joint[0], null, "tap")); continue; }
 
@@ -860,6 +1138,392 @@ foreach (var joint in joints)
     else crosses++;
 }
 
+// THE TEES ON RUNS THAT ARE DRAWN ALREADY (version 6), after every other joint.
+// Everything is asked of the model again, one tee at a time, because each cut
+// changes the main under the next. Which piece holds the next point is found by
+// where the point is and NEVER by id: Revit gives the new id to one half and
+// keeps the old id on the other, and not always the same way round.
+var piecesOf = new Dictionary<string, List<ElementId>>();
+int teesCut = 0, teesOnJoint = 0;
+Func<Element, Line> lineOf = element =>
+{
+    var where = element == null ? null : element.Location as LocationCurve;
+    return where == null ? null : where.Curve as Line;
+};
+Func<double, string> asMm = feet => (feet * mmPerFoot).ToString("0.#", invariantCulture);
+Func<ElementId, bool, int> coverOf = (id, lining) =>
+{
+    try { return (lining ? InsulationLiningBase.GetLiningIds(doc, id) : InsulationLiningBase.GetInsulationIds(doc, id)).Count; }
+    catch (Exception) { return -1; }
+};
+Func<ElementId, int> tagsOn = id =>
+{
+    try { return doc.GetElement(id).GetDependentElements(new ElementClassFilter(typeof(IndependentTag))).Count; }
+    catch (Exception) { return -1; }
+};
+Func<ElementId, Parameter> commentsOf = id =>
+{
+    var element = doc.GetElement(id);
+    return element == null ? null : element.get_Parameter(BuiltInParameter.ALL_MODEL_INSTANCE_COMMENTS);
+};
+// The branches tapped into a run's side: each is a connector on the run that is
+// not one of its ends.
+Func<ElementId, int> sideJoinsOf = id =>
+{
+    var count = 0;
+    var run = doc.GetElement(id) as MEPCurve;
+    if (run != null && run.ConnectorManager != null)
+        foreach (Connector c in run.ConnectorManager.Connectors)
+            if (c != null && c.ConnectorType == ConnectorType.Curve && c.IsConnected) count++;
+    return count;
+};
+
+// WHERE A BRANCH'S AXIS AND A MAIN'S CROSS: the point on the main nearest to the
+// branch's own axis, not the branch end dropped square onto the main - a branch
+// may come in at an angle, and a drain falls. Item1 is that point on the main,
+// Item2 the one on the branch; null when the two lie along each other.
+Func<Connector, Line, Tuple<XYZ, XYZ>> crossingOf = (end, mainLine) =>
+{
+    var along = mainLine.Direction;
+    var into = end.CoordinateSystem.BasisZ;
+    var from = end.Origin - mainLine.GetEndPoint(0);
+    var lean = into.DotProduct(along);
+    var square = 1.0 - lean * lean;
+    if (square < 1e-4) return null;
+    var mainRunTo = (from.DotProduct(along) - lean * from.DotProduct(into)) / square;
+    return Tuple.Create(mainLine.GetEndPoint(0) + along * mainRunTo,
+        end.Origin + into * (lean * mainRunTo - from.DotProduct(into)));
+};
+// Revit cuts a duct or a pipe itself. A CABLE TRAY OR A CONDUIT IT WILL NOT
+// (row 5b-2960), so that one is shortened to the point and a copy of it made the
+// second half, which takes over what the far end was joined to. Item2 is why not.
+Func<MEPCurve, XYZ, Tuple<ElementId, string>> cutAt = (run, at) =>
+{
+    const string NoReason = "Revit gave no reason. A run in a group, or one another user has, is the usual one";
+    if (!trayOrConduit(run))
+    {
+        var made = run is Duct ? MechanicalUtils.BreakCurve(doc, run.Id, at) : PlumbingUtils.BreakCurve(doc, run.Id, at);
+        return Tuple.Create(made, NoReason);
+    }
+    var whole = lineOf(run);
+    var farEnd = whole.GetEndPoint(1);
+    var far = endNear(run.Id, farEnd);
+    var wasJoinedTo = joinedTo(far);
+    foreach (var other in wasJoinedTo) far.DisconnectFrom(other);
+    var copy = ElementTransformUtils.CopyElement(doc, run.Id, XYZ.Zero)
+        .Select(id => doc.GetElement(id)).OfType<MEPCurve>().FirstOrDefault();
+    if (copy == null) return Tuple.Create((ElementId)null, NoReason);
+    (run.Location as LocationCurve).Curve = Line.CreateBound(whole.GetEndPoint(0), at);
+    (copy.Location as LocationCurve).Curve = Line.CreateBound(at, farEnd);
+    doc.Regenerate();
+    foreach (var other in wasJoinedTo) endNear(copy.Id, farEnd).ConnectTo(other);
+    return wasJoinedTo.Count == 0 || endNear(copy.Id, farEnd).IsConnected
+        ? Tuple.Create(copy.Id, NoReason)
+        : Tuple.Create((ElementId)null, "what its far end was joined to would not join the new half");
+};
+Func<ElementId, string, string> whyNoTap = (mainId, revitSaid) =>
+{
+    var main = doc.GetElement(mainId) as MEPCurve;
+    if (trayOrConduit(main)) return "Revit has no tap for a cable tray or a conduit";
+    return string.Format("'{0}' has no takeoff in its Junctions rules, only {1}, and Revit refused a tap{2}",
+        doc.GetElement(main.GetTypeId()).Name, junctionsOf(main).Item3, revitSaid.Length > 0 ? " (" + revitSaid + ")" : "");
+};
+var crossesCut = 0;
+var inACross = new HashSet<int>();
+
+for (var w = 0; w < teesWanted.Count; w++)
+{
+    if (inACross.Contains(w)) continue;
+    var want = teesWanted[w];
+    var teeAt = placeOf(want.Item2);
+    var mainRun = doc.GetElement(want.Item3) as MEPCurve;
+    var onJoint = want.Item4 != null;
+    var whyTee = onJoint
+        ? string.Format("runs {0} and {1} are joined straight to each other there with no fitting between", want.Item3, want.Item4)
+        : whyNoTap(want.Item3, want.Item6);
+
+    if (!piecesOf.ContainsKey(want.Item3.ToString()))
+        piecesOf[want.Item3.ToString()] = new List<ElementId> { want.Item3 };
+    var pieces = piecesOf[want.Item3.ToString()];
+
+    var branchEnd = endNear(want.Item1, want.Item2);
+    var mainLine = lineOf(mainRun);
+    if (branchEnd == null || branchEnd.IsConnected || mainLine == null)
+    {
+        failures.Add(teeAt + ": the open end of " + want.Item1 + " could not be found again for a tee on " + want.Item3);
+        continue;
+    }
+
+    if (trayOrConduit(mainRun) && withoutFittings(mainRun))
+    {
+        failures.Add(string.Format("{0}: branch {1} ends on {2}, and{3}. Give both a type with fittings, or leave them as they are",
+            teeAt, want.Item1, want.Item3, partCause(endsOf(mainRun).First(), null, "tee").TrimStart('.')));
+        continue;
+    }
+
+    var along = mainLine.Direction;
+    var crossing = crossingOf(branchEnd, mainLine);
+    if (crossing == null)
+    {
+        failures.Add(teeAt + ": branch " + want.Item1 + " lies along " + want.Item3 + ", so no tee joins them");
+        continue;
+    }
+    var cut = crossing.Item1;
+    var onBranch = crossing.Item2;
+    var missedBy = cut.DistanceTo(onBranch);
+    if (missedBy > tolerance)
+    {
+        failures.Add(string.Format("{0}: {1}. So a tee was tried, and the middle line of branch {2} passes {3} mm from the "
+            + "middle line of main {4} - a tee needs the two to cross. Bring the branch to the main's middle line",
+            teeAt, whyTee, want.Item1, asMm(missedBy), want.Item3));
+        continue;
+    }
+
+    // ANOTHER BRANCH AT THE SAME POINT OF THE SAME MAIN (row 5b-2959): from the
+    // opposite side, the four make a cross; at any other angle no fitting takes
+    // them and it is said.
+    var kindWanted = "tee";
+    var mateAt = -1;
+    XYZ onMate = null;
+    var many = 0;
+    for (var n = w + 1; n < teesWanted.Count; n++)
+    {
+        var other = teesWanted[n];
+        if (inACross.Contains(n) || (other.Item4 != null) != onJoint) continue;
+        if (other.Item3 != want.Item3 && !(onJoint && other.Item3 == want.Item4)) continue;
+        var itsEnd = endNear(other.Item1, other.Item2);
+        var itsCrossing = itsEnd == null ? null : crossingOf(itsEnd, mainLine);
+        if (itsCrossing == null || itsCrossing.Item1.DistanceTo(cut) > tolerance) continue;
+        inACross.Add(n);
+        jointCount--;   // counted as a joint of its own until now; the cross is one
+        many++;
+        mateAt = n;
+        onMate = itsCrossing.Item2;
+    }
+    var mate = mateAt < 0 ? null : endNear(teesWanted[mateAt].Item1, teesWanted[mateAt].Item2);
+    if (mate != null)
+    {
+        kindWanted = "cross";
+        var said = "";
+        if (many > 1) said = (many + 1) + " branches meet the main at one point, and no fitting takes more than two there";
+        else if (onMate.DistanceTo(cut) > tolerance)
+            said = string.Format("the middle line of branch {0} passes {1} mm from the main's", mate.Owner.Id, asMm(onMate.DistanceTo(cut)));
+        else if (branchEnd.CoordinateSystem.BasisZ.DotProduct(mate.CoordinateSystem.BasisZ) > -0.999)
+            said = string.Format("branches {0} and {1} meet the main at one point and are not in line with each other, so no cross "
+                + "joins them, and there is no tap for each - move one of them along the main", want.Item1, mate.Owner.Id);
+        else if (!hasCross(mainRun))
+            said = string.Format("branches {0} and {1} meet the main from opposite sides, and that wants a cross. There is no cross "
+                + "in the type's Junctions or Crosses rule{2}. They are never joined to each other over the main: add a cross to the "
+                + "type, or move one branch along the main for two tees", want.Item1, mate.Owner.Id,
+                partCause(endsOf(mainRun).First(), null, "cross"));
+        if (said.Length > 0)
+        {
+            failures.Add(string.Format("{0}: {1}, and {2}", teeAt, whyTee, said));
+            continue;
+        }
+    }
+    var allBranches = want.Item1 + (mate == null ? "" : " and " + mate.Owner.Id);
+    var mateId = mate == null ? null : mate.Owner.Id;
+
+    MEPCurve one = null, two = null;
+    var mainHad = new int[4];
+    var comment = "";
+    Line heldLine = null;
+    if (onJoint)
+    {
+        one = doc.GetElement(want.Item3) as MEPCurve;
+        two = doc.GetElement(want.Item4) as MEPCurve;
+        if (cut.DistanceTo(want.Item5) > tolerance)
+        {
+            failures.Add(string.Format("{0}: branch {1} meets runs {2} and {3} {4} mm from the point where the two are joined, "
+                + "so no tee was built there", teeAt, want.Item1, want.Item3, want.Item4, asMm(cut.DistanceTo(want.Item5))));
+            continue;
+        }
+        cut = want.Item5;
+    }
+    else
+    {
+        var room = Math.Max(tolerance, 1.0 / mmPerFoot);
+        MEPCurve holder = null;
+        foreach (var id in pieces)
+        {
+            var line = lineOf(doc.GetElement(id));
+            if (line == null) continue;
+            var reached = (cut - line.GetEndPoint(0)).DotProduct(line.Direction);
+            if (reached > room && reached < line.Length - room) { holder = doc.GetElement(id) as MEPCurve; heldLine = line; }
+        }
+        if (holder == null)
+        {
+            failures.Add(string.Format("{0}: {1}. So a {4} was tried, and branch {2} meets main {3} at one of its ends, past them, or "
+                + "too near another branch's fitting", teeAt, whyTee, allBranches, want.Item3, kindWanted));
+            continue;
+        }
+
+        mainHad = new[] { coverOf(holder.Id, false), coverOf(holder.Id, true), tagsOn(holder.Id), sideJoinsOf(holder.Id) };
+        var held = commentsOf(holder.Id);
+        if (held != null) comment = held.AsString() ?? "";
+
+        ElementId newId = null;
+        var notCut = "";
+        try
+        {
+            var halves = cutAt(holder, heldLine.Project(cut).XYZPoint);
+            newId = halves.Item1;
+            notCut = halves.Item2;
+        }
+        catch (Exception failure) { notCut = failure.Message; }
+        if (newId == null || newId == ElementId.InvalidElementId)
+        {
+            failures.Add(string.Format("{0}: {1}. So the main was to be cut for a {4}, and Revit would not cut {2} - {3}",
+                teeAt, whyTee, holder.Id, notCut, kindWanted));
+            continue;
+        }
+        one = holder;
+        two = doc.GetElement(newId) as MEPCurve;
+        pieces.Add(newId);
+        newPieces.Add(newId);
+        runs.Add(two);
+    }
+
+    // A branch is carried along its own middle line to the point where the two
+    // cross; the fitting trims it back to its own size. Its other end stays.
+    foreach (var pair in new[] { Tuple.Create(branchEnd, onBranch), Tuple.Create(mate, onMate) })
+    {
+        var branchLine = pair.Item1 == null ? null : lineOf(pair.Item1.Owner);
+        if (branchLine == null || pair.Item1.Origin.DistanceTo(pair.Item2) <= 0.01 / mmPerFoot) continue;
+        try
+        {
+            var startIsNear = branchLine.GetEndPoint(0).DistanceTo(pair.Item1.Origin) < branchLine.GetEndPoint(1).DistanceTo(pair.Item1.Origin);
+            (pair.Item1.Owner.Location as LocationCurve).Curve = startIsNear
+                ? Line.CreateBound(pair.Item2, branchLine.GetEndPoint(1))
+                : Line.CreateBound(branchLine.GetEndPoint(0), pair.Item2);
+        }
+        catch (Exception) { /* Revit is asked for the fitting from where the branch is */ }
+    }
+    doc.Regenerate();
+
+    // The two ends at the cut, let go of each other where Revit joined them.
+    var endOne = endNear(one.Id, cut);
+    var endTwo = endNear(two.Id, cut);
+    var farOne = endsOf(one).OrderByDescending(c => c.Origin.DistanceTo(cut)).First();
+    var farTwo = endsOf(two).OrderByDescending(c => c.Origin.DistanceTo(cut)).First();
+    var farWas = new[] { farOne.Origin, farTwo.Origin };
+    var farJoined = new[] { farOne.IsConnected, farTwo.IsConnected };
+    branchEnd = endNear(want.Item1, onBranch);
+    FamilyInstance tee = null;
+    var roomSaid = string.Format("The straight lengths either side are {0} mm and {1} mm, and a {2} takes some of each",
+        asMm(farWas[0].DistanceTo(cut)), asMm(farWas[1].DistanceTo(cut)), kindWanted);
+    try
+    {
+        foreach (var other in joinedTo(endOne))
+            if (other.Owner.Id == two.Id) endOne.DisconnectFrom(other);
+        tee = mateId == null ? doc.Create.NewTeeFitting(endOne, endTwo, branchEnd)
+            : doc.Create.NewCrossFitting(endOne, endTwo, branchEnd, endNear(mateId, onMate));
+    }
+    catch (Exception failure)
+    {
+        failures.Add(string.Format("{0}: {1}. So a {5} was tried, and Revit would not build it - {2}{3}. {4}",
+            teeAt, whyTee, failure.Message, partCause(endOne, endTwo, kindWanted), roomSaid, kindWanted));
+        continue;
+    }
+    if (tee == null)
+    {
+        failures.Add(string.Format("{0}: {1}. So a {4} was tried, and Revit returned none{2}. {3}",
+            teeAt, whyTee, partCause(endOne, endTwo, kindWanted), roomSaid, kindWanted));
+        continue;
+    }
+    doc.Regenerate();
+
+    // READ BACK. The branch and both pieces joined to a fitting; the far end of
+    // each piece where it was, and joined as before; each piece still on the
+    // main's own line, the same way round, so the fall is the main's; and every
+    // tap that was in the main's side still there.
+    var wrong = new List<string>();
+    var between = new List<ElementId>();
+    var allEnds = new List<Connector> { endNear(one.Id, cut), endNear(two.Id, cut), endNear(want.Item1, onBranch) };
+    if (mateId != null) allEnds.Add(endNear(mateId, onMate));
+    foreach (var end in allEnds)
+    {
+        var fittingThere = end == null ? null
+            : joinedTo(end).Select(c => c.Owner).FirstOrDefault(owner => owner is FamilyInstance);
+        if (fittingThere == null) wrong.Add(end == null ? "a run lost its end" : end.Owner.Id + " is not joined to it");
+        else if (fittingThere.Id != tee.Id) between.Add(fittingThere.Id);
+    }
+    var fall = Math.Sqrt(along.X * along.X + along.Y * along.Y);
+    foreach (var side in new[] { 0, 1 })
+    {
+        var run = side == 0 ? one : two;
+        var line = lineOf(doc.GetElement(run.Id));
+        if (line == null) { wrong.Add(run.Id + " is gone or no longer straight"); continue; }
+        var far = endsOf(run).OrderBy(c => c.Origin.DistanceTo(farWas[side])).First();
+        var near = endNear(run.Id, cut);
+        if (far.Origin.DistanceTo(farWas[side]) > 0.1 / mmPerFoot)
+            wrong.Add(string.Format("the far end of {0} moved {1} mm", run.Id, asMm(far.Origin.DistanceTo(farWas[side]))));
+        if (farJoined[side] && !far.IsConnected) wrong.Add("the far end of " + run.Id + " let go of what it was joined to");
+        var off = near.Origin - farWas[side];
+        var way = (cut - farWas[side]).Normalize();
+        if (off.DotProduct(way) <= 0) wrong.Add(run.Id + " was turned round: there is no room for the " + kindWanted);
+        else if ((off - way * off.DotProduct(way)).GetLength() > 1.0 / mmPerFoot)
+            wrong.Add(run.Id + " left the main's line, so its fall changed");
+    }
+    if (!onJoint && mainHad[3] > sideJoinsOf(one.Id) + sideJoinsOf(two.Id))
+        wrong.Add("a branch tapped into the side of the main came off");
+    if (wrong.Count > 0)
+    {
+        failures.Add(string.Format("{0}: {1}. The {4} was built, and {2}. {3}", teeAt, whyTee,
+            string.Join("; ", wrong.ToArray()), roomSaid, kindWanted));
+        continue;
+    }
+
+    // WHAT THE MAIN CARRIED, on both halves or said.
+    var carried = new List<string>();
+    if (!onJoint)
+    {
+        foreach (var lining in new[] { false, true })
+        {
+            var word = lining ? "lining" : "insulation";
+            var had = mainHad[lining ? 1 : 0];
+            if (trayOrConduit(one)) continue;   // neither is ever insulated or lined
+            if (had < 0) { if (!lining || one is Duct) carried.Add("whether it had " + word + " was not read"); continue; }
+            if (had == 0) continue;
+            var bare = new[] { one.Id, two.Id }.Where(id => coverOf(id, lining) <= 0).Select(id => id.ToString()).ToArray();
+            carried.Add(bare.Length == 0 ? word + " on both" : "NO " + word + " on " + string.Join(" and ", bare) + " - add it there");
+        }
+        if (comment.Length > 0)
+        {
+            var missing = new List<string>();
+            foreach (var id in new[] { one.Id, two.Id })
+            {
+                var holds = commentsOf(id);
+                if (holds != null && holds.AsString() == comment) continue;
+                try { if (holds != null && !holds.IsReadOnly) holds.Set(comment); } catch (Exception) { }
+                if (holds == null || holds.AsString() != comment) missing.Add(id.ToString());
+            }
+            carried.Add(missing.Count == 0 ? "its Comments on both" : "its Comments are NOT on " + string.Join(" and ", missing.ToArray()));
+        }
+        if (mainHad[2] < 0) carried.Add("whether it had tags was not read");
+        else if (mainHad[2] > 0)
+            carried.Add(string.Format("its {0} tag(s): {1} on {2}, {3} on {4}", mainHad[2],
+                Math.Max(0, tagsOn(one.Id)), one.Id, Math.Max(0, tagsOn(two.Id)), two.Id));
+    }
+    if (fall > 0 && Math.Abs(along.Z) > 1e-6)
+        carried.Add(string.Format(invariantCulture, "both keep its fall, {0:0.##} %", Math.Abs(along.Z) / fall * 100.0));
+
+    teeNotes.Add(string.Format("{0}: {1} ({2}) joins branch {3} to {4}{5}{6}",
+        teeAt, tee.Symbol == null ? "a " + kindWanted : "'" + tee.Symbol.FamilyName + ": " + tee.Symbol.Name + "'", tee.Id, allBranches,
+        onJoint ? string.Format("runs {0} and {1}, which were joined straight to each other", one.Id, two.Id)
+                : string.Format("main {0}, cut there - {1} is the new piece", one.Id, two.Id),
+        carried.Count > 0 ? "; " + string.Join("; ", carried.ToArray()) : "",
+        between.Count > 0 ? "; Revit put a fitting between, id " + string.Join(", ", between.Select(id => id.ToString()).ToArray()) : ""));
+
+    created.Add(tee.Id);
+    fitted++;
+    if (mateId == null) tees++; else crosses++;
+    if (onJoint) teesOnJoint++;
+    else if (mateId == null) teesCut++;
+    else crossesCut++;
+}
+
 if (failures.Count > 0)
 {
     throw new InvalidOperationException(string.Format(
@@ -868,6 +1532,42 @@ if (failures.Count > 0)
         failures.Count, jointCount, string.Join(" | ", failures)));
 }
 
+// VERSION 6: how many taps, how many tees and why a tee, and what each main
+// that was cut is now, piece by piece from its start.
+if (teeNotes.Count > 0)
+{
+    if (teesCut + crossesCut > 0)
+        findings.Add(string.Format("{0} tap(s), and {1} tee(s) and {2} cross(es) cut into a main that was drawn already. Not a tap, "
+            + "because {3}", taps, teesCut, crossesCut,
+            string.Join("; ", teesWanted.Where(one => one.Item4 == null).Select(one => whyNoTap(one.Item3, "")).Distinct().ToArray())));
+    if (teesOnJoint > 0)
+        findings.Add(string.Format("{0} tee(s) or cross(es) where two runs were joined straight to each other with no fitting "
+            + "between - the two let go of each other and the fitting joins them", teesOnJoint));
+    findings.AddRange(teeNotes);
+    foreach (var pieces in piecesOf.Values.Where(ids => ids.Count > 1))
+    {
+        var first = lineOf(doc.GetElement(pieces[0]));
+        var inOrder = pieces.Select(id => lineOf(doc.GetElement(id))).ToList();
+        var told = pieces.Select((id, n) => Tuple.Create((inOrder[n].Evaluate(0.5, true) - first.GetEndPoint(0)).DotProduct(first.Direction),
+                id + " (" + asMm(inOrder[n].Length) + " mm)"))
+            .OrderBy(piece => piece.Item1).Select(piece => piece.Item2).ToArray();
+        findings.Add(string.Format("Main {0} is now {1} pieces, in order: {2}", pieces[0], pieces.Count, string.Join(", ", told)));
+    }
+
+    // A free end held from before a cut may be on another piece now, so each is
+    // found again where it was; one that is joined by now is no longer free.
+    var stillFree = new List<Connector>();
+    for (var i = 0; i < dangling.Count; i++)
+    {
+        var was = danglingAt[i];
+        var now = runs.SelectMany(run => endsOf(run)).Where(c => !c.IsConnected && c.Origin.DistanceTo(was) <= tolerance)
+            .OrderBy(c => c.Origin.DistanceTo(was)).FirstOrDefault();
+        if (now != null) stillFree.Add(now);
+    }
+    dangling = stillFree;
+}
+findings.AddRange(notBuilt);
+
 // THE GAPS, NAMED - PLACE_MEP_FITTING's "the nearest open ends are 40 mm
 // apart". Two free ends of DIFFERENT runs, each the other's nearest, with
 // nothing under either - not an outlet, not another run's side - are two ends
@@ -875,6 +1575,35 @@ if (failures.Count > 0)
 // where the services run is a decision, not a detail. Only mutual nearest
 // pairs, so a long layout names each gap once and not every end's distance
 // to every other.
+//
+// VERSION 6 (row 5b-2961): only a gap a person could have meant to close - under
+// half a metre - and never the two ends of one chain that is joined: the far
+// ends of a run just fitted, 5.6 m apart, were named as a gap. How near the
+// nearest two are is still what `refused` says when nothing was fitted.
+const double GapNamedMm = 500.0;
+Func<Element, Element, bool> oneChain = (from, to) =>
+{
+    var seen = new HashSet<ElementId> { from.Id };
+    var next = new Queue<Element>();
+    next.Enqueue(from);
+    while (next.Count > 0 && seen.Count < 5000)
+    {
+        var here = next.Dequeue();
+        if (here.Id == to.Id) return true;
+        var run = here as MEPCurve;
+        var part = here as FamilyInstance;
+        var manager = run != null ? run.ConnectorManager
+            : part != null && part.MEPModel != null ? part.MEPModel.ConnectorManager : null;
+        if (manager == null) continue;
+        foreach (Connector c in manager.Connectors)
+        {
+            if (c == null || c.ConnectorType == ConnectorType.Logical) continue;
+            foreach (var other in joinedTo(c))
+                if (other.ConnectorType != ConnectorType.Logical && seen.Add(other.Owner.Id)) next.Enqueue(other.Owner);
+        }
+    }
+    return false;
+};
 Func<Connector, Connector> nearestOf = end =>
 {
     Connector best = null;
@@ -897,6 +1626,7 @@ for (var i = 0; i < dangling.Count; i++)
 
     var apartMm = dangling[i].Origin.DistanceTo(partner.Origin) * mmPerFoot;
     nearestGapMm = Math.Min(nearestGapMm, apartMm);
+    if (apartMm >= GapNamedMm || oneChain(dangling[i].Owner, partner.Owner)) continue;
     gaps.Add(string.Format(invariantCulture, "{0} and {1}: two open ends {2:0.#} mm apart - nothing was moved to close it",
         placeOf(dangling[i].Origin), placeOf(partner.Origin), apartMm));
 }
@@ -914,7 +1644,9 @@ if (fitted == 0)
     else if (noOpenEnd.Count == runCount)
         refused = "every connector on " + (runCount == 1 ? "this run" : "these runs") + " is already carrying "
                 + "something, so there is no open end here to join";
-    else if (gaps.Count > 0)
+    else if (notBuilt.Count > 0)
+        refused = notBuilt[0];
+    else if (nearestGapMm < double.MaxValue)
         refused = string.Format(invariantCulture,
             "the nearest open ends are {0:0.#} mm apart and a fitting is built where they MEET. Nothing is "
             + "moved to close that - where the services run is a decision, not a detail", nearestGapMm);
@@ -962,4 +1694,6 @@ summary = string.Format(
     + (gaps.Count > 0 ? ". " + gaps.Count + " gap(s) between free ends, named: " + string.Join(" | ", gaps) : "")
     + (noOpenEnd.Count > 0 ? ". " + noOpenEnd.Count + " run(s) handed in had no open end at all" : "")
     + (tapNotes.Count > 0 ? ". Taps: " + string.Join(" | ", tapNotes) : "")
+    + (teeNotes.Count > 0 ? ". On runs that were drawn already: " + string.Join(" | ", teeNotes) : "")
+    + (notBuilt.Count > 0 ? ". NOT FITTED: " + string.Join(" | ", notBuilt) : "")
     + (refused != null ? ". Nothing fitted: " + refused : "");

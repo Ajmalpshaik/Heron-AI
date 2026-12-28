@@ -9,18 +9,20 @@ semantic-identity: "cut this duct or pipe in two at a measured distance along it
 kind: action
 domain: revit.mep
 capability: SPLIT_MEP_RUN
-version: 3
+version: 4
 source: OFFICIAL
 risk: MODIFY
 
 purpose: >
-  Breaks a duct or a pipe into two at a distance measured from the start of the
-  run, leaving both halves in place and connected to whatever they were
-  connected to.
+  Breaks a duct, a pipe, a cable tray or a conduit into two at a distance
+  measured from the start of the run, leaving both halves in place and connected
+  to whatever they were connected to.
 
   **Named for what it can actually do.** *"Split this at the wall"* is asked of
   walls, floors and ducts alike, and only the MEP case has an API behind it -
-  Revit exposes a break for ducts and for pipes and for nothing else. Calling
+  Revit exposes a break for ducts and for pipes and for nothing else. A cable
+  tray or a conduit is shortened to the point instead, and a copy of it is the
+  other half (version 4). Calling
   this SPLIT_ELEMENT would promise a wall split that no release can perform, so
   a modeller would ask for it, get a refusal, and have no idea why.
 
@@ -73,14 +75,16 @@ contract:
     # VERSION 3 (row 5b-2502): until now a refusal was an id and no reason.
     - name: findings
       # One sentence for each run not split - its length in mm and the
-      # distance asked, or Revit's own words - and for each split run whose
-      # halves would not join.
+      # distance asked, or Revit's own words. VERSION 4 (row 5b-2951): and one
+      # for each run split - which id is which piece, how long each is, and
+      # that the halves are joined straight to each other with no coupling, or
+      # are not joined.
       role: accounting
       type: IList<string>
     - name: notMepCurve
-      # Handed in but not duct or pipe. Revit exposes a break for those two
-      # and for nothing else, so a wall or a floor is named rather than
-      # attempted. A count of what it was GIVEN and could not use (D-52).
+      # Handed in but no duct, pipe, cable tray or conduit, so a wall or a floor
+      # is named rather than attempted. A count of what it was GIVEN and could
+      # not use (D-52).
       role: accounting
       type: IList<ElementId>
 
@@ -88,7 +92,10 @@ proof-held: >
   version 2's proof below no longer matches the code: version 3 (row
   5b-2502) added a sentence for every run not split and caught a break Revit
   throws on. What is split, and how the halves are joined, is version 2's.
-  Version 3 is owed NEEDS-CHECKING Group UR before it is signed and promoted.
+  Version 4 (rows 5b-2951 and 5b-2960) says which piece is which and changes
+  nothing that is made of a duct or a pipe; a cable tray or a conduit, which
+  version 3 passed over, is cut by shortening it and copying it. It is owed
+  NEEDS-CHECKING Groups UR and VS before it is signed and promoted.
 proof:
   date: '2026-09-09'
   by: Ajmal PS
@@ -122,6 +129,9 @@ compatibility-note: >
   `(Document, ElementId, XYZ)` and return an `ElementId`, unchanged 2020 to
   2027. They live in `Autodesk.Revit.DB.Mechanical` and
   `Autodesk.Revit.DB.Plumbing`, both of which the wrapper already carries.
+
+  A cable tray or a conduit is cut with `ElementTransformUtils.CopyElement`
+  and `LocationCurve.Curve`, which are the same from 2020 to 2027 too.
 
   No ElementId is built from an int, so 2024's 64-bit ids do not reach this
   code. The distance arrives in millimetres and is divided by 304.8 -

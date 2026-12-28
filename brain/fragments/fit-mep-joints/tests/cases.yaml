@@ -38,7 +38,83 @@ positive:
   - given: the same branch with its end on the main's CENTRELINE (version 4's case)
     expect: a tap, as in version 4
 
+  # VERSION 6 (row 5b-2950). Each of these FAILS on version 5.
+  - given: >
+      one straight pipe falling 1 in 100, its type with a tee and NO takeoff in
+      its Junctions rules, and three pipes that end on its middle line, all
+      four handed in
+    expect: >
+      THREE tees, no tap; the main in four pieces, each named with its length
+      and all on the main's own line at the same fall; every branch joined.
+      One Undo takes it all back
+  - given: >
+      the same main split by SPLIT_MEP_RUN at the three points first, and all
+      pieces and branches handed in
+    expect: three tees, newPieces empty, and no two halves joined to each other
+  - given: the same, the main insulated, with a tag and a Comments text
+    expect: >
+      insulation and the Comments on every piece, or the piece without it
+      named; the tag said, with the piece that holds it
+  - given: the same branches on a main whose type HAS a takeoff
+    expect: taps, the main one piece - version 5's result to the letter
+
+  # VERSION 6 (row 5b-2959). Each of these FAILS on version 5, which made a
+  # union over the main and said "all fitted".
+  - given: >
+      a rectangular 500x300 main and two 200x200 branches drawn to one point of
+      its middle line from opposite sides, on a duct type whose Junctions rule
+      is a takeoff, all three handed in
+    expect: TWO taps, no union, the main one piece
+  - given: >
+      eight pendent sprinklers in two rows either side of a DN50 main, branched
+      by CONNECT_AIR_TERMINALS so that two arms end at each of four points, on
+      a pipe type with a tee in Junctions, a cross in Crosses and no takeoff
+    expect: >
+      EIGHT elbows and FOUR crosses, no union; the main in five pieces, all on
+      its own line. With one row only: four elbows and four tees
+
+  # VERSION 6 (row 5b-2960). FAILS on version 5: "the curve should be a duct or
+  # pipe".
+  - given: >
+      a 300x100 cable tray 6000 mm long, its far end joined to an elbow, and a
+      branch tray that ends on its middle line, a type with fittings; and a
+      conduit the same way
+    expect: >
+      ONE tee, the main in two pieces, the far one still joined to the elbow;
+      `findings` say Revit has no tap for a cable tray or a conduit
+
 negative:
+  # VERSION 6 (rows 5b-2959 to 5b-2961).
+  - given: the eight sprinklers on a pipe type with a tee and no cross
+    expect: >
+      THROWS, nothing kept, and says there is no cross in the type's Junctions
+      or Crosses rule - never a union over the main
+  - given: >
+      two branches that meet on that main's middle line at a right angle to each
+      other, on a type with no takeoff
+    expect: >
+      THROWS, nothing kept, and says they are not in line so no cross joins
+      them. On a type with a takeoff: two taps
+  - given: >
+      two ends that meet in line inside a run they lie along, that run handed in
+      too
+    expect: >
+      no union; both ends left open, and `summary` names the run they lie in,
+      which does not end there
+  - given: the cable tray on a type without fittings
+    expect: THROWS, and says the type is one without fittings
+  - given: two runs joined by an elbow in the same call, their far ends 424 mm apart
+    expect: no gap named; and two loose ends 6 m apart are not named either
+  # VERSION 6 (row 5b-2950).
+  - given: a branch that ends on that drainage main 40 mm from the elbow at its end
+    expect: >
+      THROWS, nothing kept, with Revit's own words, the type's Junctions rules
+      and the straight length on each side
+  - given: a branch on that main whose middle line passes 30 mm under the main's
+    expect: >
+      THROWS, nothing kept, and says the two middle lines pass 30 mm apart and
+      a tee needs them to cross
+
   # VERSION 5 (row 5b-2304).
   - given: >
       the same branch with its end 40 mm OUTSIDE the main's side face,
