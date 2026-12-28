@@ -124,11 +124,11 @@ purpose: >
   farthest point and elsewhere further - through the other roof and under
   it; cleaning the overlap is offered as the next step, and the part under
   the other roof stays, said. A roof by footprint's gable end is moved the
-  same way: its end line goes out by the distance and the two lines beside it
-  are lengthened, each line keeping its slope; when Revit will not take that,
-  the answer says so in Revit's words. Two ends that both meet are
-  not chosen between. The other roof must show in the
-  3D view: rays only see what the view shows.
+  same way on every release: the footprint line there goes out by the distance
+  and the two lines beside it are lengthened, each line keeping its slope; when
+  Revit will not take a line, the answer names the line and gives Revit's words,
+  and nothing is changed. Two ends that both meet are not chosen between. The
+  other roof must show in the 3D view: rays only see what the view shows.
 
 contract:
   needs:
