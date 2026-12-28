@@ -162,7 +162,8 @@ else if (refused.Length == 0)
     {
         // What is in there now, and how much of it is still real.
         var current = new List<ElementId>();
-        try { current.AddRange(set.GetElementIds()); } catch { }
+        var wasRead = false;
+        try { current.AddRange(set.GetElementIds()); wasRead = true; } catch { }
 
         var live = new List<ElementId>();
         foreach (var id in current)
@@ -203,7 +204,12 @@ else if (refused.Length == 0)
             }
         }
 
-        try { set.SetElementIds(next); }
+        // VERSION 4 (row 5b-2599): a set that holds exactly this already is not written, so
+        // Revit reports no change and the answer reads NOTHING CHANGED.
+        var asItIs = wasRead && missing == 0 && new HashSet<ElementId>(live).SetEquals(next);
+        if (asItIs) changed = 0;
+
+        try { if (!asItIs) set.SetElementIds(next); }
         catch (Exception ex)
         {
             refused = "Revit refused to write the set '" + wanted + "': " + ex.Message;
@@ -227,4 +233,4 @@ else if (operation != "create")
     findings.Add(string.Format("'{0}' ({1}): {2} changed, it now holds {3}{4}", wanted, operation,
         changed, setSize, missing > 0
             ? string.Format("; {0} id(s) in it no longer resolve and were not written back", missing)
-            : ""));
+            : changed == 0 ? " - it was so already, and nothing was written" : ""));

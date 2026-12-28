@@ -20,7 +20,10 @@ capability: UPDATE_SAVED_SET
 # "create" whose contents Revit refused left an empty set of that name behind.
 # An element counts once now, a refused write changes 0 and gives Revit's own
 # words, and a refused create leaves nothing.
-version: 3
+# VERSION 4 (2026-12-28, row 5b-2599) - A SET THAT IS SO ALREADY IS NOT WRITTEN, and
+# the answer reads NOTHING CHANGED. Seen on Revit 2024: "add" of an element the set
+# held said changed 0 under a line that read KEPT.
+version: 4
 source: OFFICIAL
 risk: MODIFY
 
@@ -66,7 +69,10 @@ contract:
       source: request
   provides:
     - name: setSize
-      role: result
+      # What the set holds, whatever was done to it - so not a sign of work, and
+      # `changed` is (version 4). As a result it kept "add", of an element the
+      # set had already, from reading NOTHING CHANGED (D-52).
+      role: accounting
       type: int
     - name: changed
       role: result
@@ -87,8 +93,10 @@ contract:
       type: string
     - name: filterId
       # VERSION 2, from CREATE_SELECTION_FILTER: the set's id - the one made,
-      # or the existing one edited. Invalid when refused.
-      role: result
+      # or the existing one edited. Invalid when refused. Accounting since
+      # version 4: an existing set has an id whether or not it was changed, and
+      # an empty set really made is KEPT by Revit's own change report (D-52).
+      role: accounting
       type: ElementId
     - name: findings
       # VERSION 2, from CREATE_SELECTION_FILTER: what was done, in words - for
@@ -100,7 +108,8 @@ proof-held: >
   the proof below is version 2's and is kept as the record. Version 3 counts an
   element once and takes a refused create back whole, so its C# moved. It is
   DRAFT until a create, and a replace with one element given twice, are run in
-  Revit - issue #2121 (D-30).
+  Revit - issue #2121 - and version 4's "add" of an element already held, in
+  NEEDS-CHECKING Group UV, row 5b-2599 (D-30).
 
 proof:
   date: '2026-11-14'
