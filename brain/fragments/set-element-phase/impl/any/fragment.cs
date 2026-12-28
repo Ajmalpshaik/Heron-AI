@@ -27,6 +27,11 @@
 // VERSION 2 (row 5b-2341) - ONE ELEMENT REVIT WILL NOT TAKE NO LONGER ENDS THE
 // RUN, and every id in `refused` has its reason in `refusedWhy`. The phase is
 // read back, so a write Revit took and did not keep is not counted.
+//
+// VERSION 3 (row 5b-2572) - A TAG HAS THE PARAMETER AND STANDS IN NO PHASE. Revit
+// gives some kinds the phase parameter and will not write it, with no reason, so
+// Element.HasPhases (every release) is asked first: whether this kind has phases of
+// its own. A group's member has them, and still goes to `readOnly`.
 
 var changed = new List<ElementId>();
 var refused = new List<ElementId>();
@@ -85,6 +90,14 @@ else
             continue;
         }
 
+        var kind = element.Category == null ? "this kind of element" : element.Category.Name;
+        if (!element.HasPhases())
+        {
+            refuse(element, kind + ": this kind has no phase of its own. A view shows it, or what it marks, by "
+                + "the view's own phase and phase filter");
+            continue;
+        }
+
         if (parameter.IsReadOnly) { readOnly.Add(element.Id); continue; }
 
         if (parameter.AsElementId() == phaseId) { alreadySet.Add(element.Id); continue; }
@@ -92,7 +105,7 @@ else
         string notTaken = null;
         try
         {
-            if (!parameter.Set(phaseId)) notTaken = "Revit would not take the phase and gave no reason";
+            if (!parameter.Set(phaseId)) notTaken = kind + ": Revit would not take the phase and gave no reason";
             else if (parameter.AsElementId() != phaseId) notTaken = "Revit took the phase and it does not read back";
         }
         catch (Exception ex) { notTaken = "Revit refused - " + ex.Message; }

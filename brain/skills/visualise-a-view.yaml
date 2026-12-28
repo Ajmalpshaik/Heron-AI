@@ -180,9 +180,9 @@ purpose: |
           aluminium, smooth concrete, white painted plaster, grey floor tile,
           oak, carpet, ceiling tile, galvanised duct, copper pipe - each with
           a shading colour and an appearance of its own.
-       -> SET_ELEMENT_MATERIAL (PROVEN) gives it to elements where their
+       -> SET_ELEMENT_MATERIAL (DRAFT) gives it to elements where their
           material lives; a layered wall or floor is
-       -> SET_COMPOUND_LAYER_WIDTH (PROVEN)'s, and a family's own forms
+       -> SET_COMPOUND_LAYER_WIDTH (DRAFT)'s, and a family's own forms
        -> LINK_FAMILY_PARAMETER (DRAFT)'s (links Material=<it>) in the
           Family Editor.
      * What each kind wants, as a visualiser starts: GLASS clear, high
@@ -213,7 +213,7 @@ purpose: |
      * Interior: daylight through the windows with the lights on (Interior:
        Sun and Artificial), or the lights alone at night (Interior:
        Artificial only);
-       -> SET_RENDER_SETTINGS (PROVEN) lightGroups turns groups of lights on
+       -> SET_RENDER_SETTINGS (DRAFT) lightGroups turns groups of lights on
           or off.
      * Equipment, clay and elevations: a lighting study RELATIVE TO THE VIEW
        - azimuth 135, altitude 35 lights from the top right; 225 from the top
@@ -225,7 +225,7 @@ purpose: |
        too dark - more light (sun and artificial), or a lower exposure value.
 
   STAGE 4 - THE RENDER SETTINGS
-  4. -> SET_RENDER_SETTINGS (PROVEN) on the 3D view.
+  4. -> SET_RENDER_SETTINGS (DRAFT) on the 3D view.
      * Quality by purpose: Draft to check the picture - minutes; High for an
        image that is issued; Best only when High still shows grain, and it
        takes far longer.
@@ -266,7 +266,7 @@ purpose: |
           Project or Export.
      * An image FILE of the Realistic view itself, when the modeller asks
        for one, to a folder they name:
-       -> EXPORT_VIEW_IMAGE (PROVEN) - a PUBLISH, behind the owner's Publish
+       -> EXPORT_VIEW_IMAGE (DRAFT) - a PUBLISH, behind the owner's Publish
           switch (D-106), never run unasked (Article 10). Looking at the
           view needs no file: revit_view_image.
 

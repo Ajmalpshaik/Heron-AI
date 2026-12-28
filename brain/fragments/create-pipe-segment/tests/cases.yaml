@@ -72,7 +72,9 @@ negative:
   - given: a segmentName that already exists
     expect: >
       createdId null, the name in `alreadyThere`, and no second segment. Two
-      segments of one name is a dropdown nobody can use
+      segments of one name is a dropdown nobody can use. VERSION 3 (row
+      5b-2571) - the reason is in `problem` and the outcome line reads REFUSED;
+      version 2 read NOTHING CHANGED. NOT RUN (Group UU)
 
   - given: addSizes "22.22x11.5" - a wall thicker than half the OD
     expect: >

@@ -36,6 +36,172 @@ The checks owed are [Group VH](docs/needs-checking/group-vh.md).
 - **Set View Underlay** leaves a view alone that has the underlay asked for already, and says so (row 5b-2747).
 - **Manage Export Setups** and four more no longer read KEPT beside a refusal (row 5b-2746).
 
+### An error from Revit is not proof that nothing moved, and smaller answers, 28 December 2026 (partly run on Revit 2024)
+
+The checks owed are [Group VF](docs/needs-checking/group-vf.md).
+
+- **Moving an analytical member no longer says that nothing moved when it did.** Revit 2024 raises an error and moves the line all the
+  same. *Adjust Analytical Elements* now reads each one back and says which it was (#935). *Move Elements* and *Rotate Elements* read
+  an element back after an error too, and *Rotate Elements* no longer calls a member of a group pinned; *Offset Line Chain* and *Optimize Fabrication Lengths* take that one change back whole
+  (row 5b-2811).
+- **An opening's outline in a floor may be closed.** A last corner on the first is left out; one very near it is left out and said. Two
+  points in one place in the middle are refused by number (#2457).
+- **A flex duct is measured by Revit's own length.** Folded back on itself, or over the limit, is said; an end is no longer aimed at a
+  flex that lies on top of it (row 5b-2816).
+- **A window is no longer said to swing into the wrong room.** One whose To Room is not the one asked for is named (row 5b-2814).
+- *Move to Ray Hit* refuses, and says why, when no ray met anything: in which view and how far (row 5b-2818). *Find Views Showing Element* gives the views and
+  sheets by name (row 5b-2819). *Find Duplicate Elements* no longer prints its working list (row 5b-2817).
+- *Place Flow Arrows* says that the arrow family has to be drawn pointing right (row 5b-2812). *Rotate View Crop* says that a callout's box
+  turns with it (row 5b-2813). *Report View Filters* says which answer is the quick one (row 5b-2815).
+
+### Exports say what they replaced, and a look is not a change, 28 December 2026 (partly run on Revit 2024)
+
+Each tool named here is DRAFT and says so when it runs. The checks owed are [Group VD](docs/needs-checking/group-vd.md).
+
+- **An export that writes over a file says so first**, with the time that file was last changed: parameters to CSV, a view's picture,
+  FBX and Navisworks. It still writes. A CSV whose parameters are on none of the elements is refused, and no file is made (row 5b-2770).
+- **Copy Tags to Replacements** no longer says of every tag that Revit refused a setting. Angle, leader and head are set one by one,
+  and a pairs file that is not there reads *REFUSED*. Its list of tags that were not copied is now `notCopied`. It
+  names each new element that does not stand where the old one does, because the tag is made at the old one's place (row 5b-2771).
+- **A preview reads *NOTHING CHANGED*, not *KEPT*:** Draw MEP from CAD, Create Sheets, and Extract CAD Curves when it only lists
+  (row 5b-2772).
+- **Report Roof Reach** reads *REFUSED* when it was not given two roofs (row 5b-2773).
+- **Check Model Standards** says that only `*` is a wildcard when a pattern holds other signs, such as `^` or `\d` (row 5b-2774).
+- **Assign Scope Box to View** says how a scope box is taken off: leave the name empty (row 5b-2775).
+- **Set Family Preview View** says when the view was the preview view already. **Another view cannot be kept yet:** Revit counts nothing
+  in that change, so Heron takes it back. How such a change is treated waits for the owner (row 5b-2776).
+- **List Revisions**, **Set Render Settings** and **Link Files** give Revit's own reason in three places where a sentence of .NET's
+  could stand (row 5b-2777).
+
+### A tool that refuses says *REFUSED*, 28 December 2026 (partly run on Revit 2024)
+
+The checks owed are [Group UZ](docs/needs-checking/group-uz.md).
+
+- **A refusal reads *REFUSED*, not *NOTHING CHANGED***, in the tools whose reason was in a text their card did not declare - stairs,
+  attach, railing, fabrication, import, export, parts, document and schedule tools and more (#2512).
+- **Said in words where nothing was, or only a list, before:** a wall given to *Set Datum Bubbles*, *Maximize Datum Extents*,
+  *Ungroup Elements* or *Edit Slab Shape*; a CAD file that is not there; rebar where every host was passed over (#2512).
+
+### Rebar hooks that turn into the concrete at both ends, and round columns, 28 December 2026 (partly run on Revit 2024)
+
+The checks owed are [Group VL](docs/needs-checking/group-vl.md).
+
+- **LOOK AT HOOKED BARS PLACED BEFORE THIS.** *Place Column Rebar*, *Place Beam Rebar* and *Place Footing Rebar* put the hook at the
+  START of every hooked bar on the wrong side, so each tie, stirrup or hooked bar they placed has one hook pointing out of the
+  concrete. Heron does not change bars that are already there: delete that host's rebar and place it again (#2589).
+- **Both hooks now turn into the concrete,** and Heron reads each one back after it is made and says so (#2589).
+- **A round column takes its bars and ties.** It was refused as *not a circle*. Each tie is one ring whose two ends meet; it is not
+  lapped, and the answer says that (#2590, #935).
+- **A host that Revit refuses is left as it was,** nothing of the try behind, and the other hosts are still done (#2592).
+- **"Placed with no hooks, as asked" is said only when ties were placed** (#2591).
+
+### Everyday tools say what they really did, 28 December 2026 (partly run on Revit 2024)
+
+The checks owed are [Group UY](docs/needs-checking/group-uy.md).
+
+- **Distribute Along Run** places the last piece when the spacing fits exactly, stands each piece at the run's height, and refuses
+  several on one spot (rows 5b-2640, 5b-2641).
+- **Create Shaft Opening** says which slabs the shaft cut and how much came out of each, and which only lie under or over it. A shaft
+  of a few millimetres is refused as metres, and crossed corners are told as crossed (row 5b-2642).
+- **Trim Extend Elements** refuses two ducts, pipes, trays or conduits that cross in plan at two heights. For walls and lines it says
+  that they do not touch, and by how much (row 5b-2643).
+- **Create Callout** and **Create Plan View** refuse a name already used before a view is made, and name the view that has it. A
+  callout on a section works by its own width and height (row 5b-2644).
+- **Set Element Material**, **Set Compound Layer Width** and **Set Object Style** name both materials when two have one name, and take
+  the id of one. **Select By Material** looks for both (row 5b-2645).
+- **Set Compound Layer Width** with *check only* reads *NOTHING CHANGED*, not *KEPT* (row 5b-2655).
+- **Cap Open Pipe Ends** places the cap you name, refuses a type that is no pipe cap, and says which cap it placed. With none named,
+  Revit picks (row 5b-2646).
+- **Copy Parameter Value** says why a value was not copied, reads a value that stands on the type, and says so when nothing was
+  copied (row 5b-2647).
+- **Create Levels** says which level was given no name, why each one was skipped, and every height in millimetres (row 5b-2648).
+
+### An accessory with side ports stands right or is refused, 28 December 2026 (partly run on Revit 2024)
+
+The checks owed are [Group UX](docs/needs-checking/group-ux.md).
+
+- **Place Accessory On Run** takes a valve or damper with side ports - trim, drain, test - by the two ends the run goes through, and names
+  the side ports once as left open. On a level pipe an upright valve is refused with the pipe uncut; before, it was left with one half
+  open (#2487).
+- **It says plainly when a joint is two sizes**, a 65 valve on a 100 pipe, after reading both ends back (#2488).
+
+### Schedule filters by type, level and number, and answers that say what is so, 28 December 2026 (partly run on Revit 2024)
+
+The checks owed are [Group UV](docs/needs-checking/group-uv.md).
+
+- **Set Schedule Filters** takes a type, a family, a level, a phase or a material by its name, a number in the column's own unit or
+  the one you write, and *greater than*, *less than* and the two like them. A rule the schedule has already is not added again
+  (row 5b-2590).
+- **The building load run** asks once about a kind of room whose Space numbers hold letters, such as P1 and P2 (row 5b-2591).
+- **Count By Spatial Container** refuses a word it does not count by, where it said that 0 were counted (row 5b-2592).
+- **Replace Material** says which types have layers By Category, so that there was nothing to replace on them (row 5b-2593).
+- **Save Document** says that a save was asked for; only SAVED or NOT SAVED says whether it was made (row 5b-2594).
+- **Load Family** reads which Revit a family was saved in, and no longer blames a newer Revit for every family that would not load
+  (row 5b-2595).
+- **Set Family Form Ends** names the one type it read, where it said *the same in every type* (row 5b-2596).
+- **Create Area Plan** names the tools that draw area boundaries and place areas today (row 5b-2597).
+- **Select Openings** and **Draw MEP Schematic** show no code marks in their replies (row 5b-2598, #2433).
+- **Update Saved Set** writes nothing, and says so, when the set holds the element already (row 5b-2599).
+- *Set the airflow of all the diffusers to 200 L/s* reaches **Set Air Terminal Flow**, not a tag tool (row 5b-2600).
+
+### Refusals that give the reason, and a roof by footprint that extends, 28 December 2026 (partly run on Revit 2024)
+
+The checks still owed are named in [Group VJ](docs/needs-checking/group-vj.md) and [Group OY](docs/needs-checking/group-oy.md).
+
+- **Extend Roof To Roof** extends a roof by footprint to meet another roof, every slope kept, on every release. Revit 2024 refused
+  the way it used before (row 5b-1930, #1143).
+- **Set Category Graphics** says which view template holds the category graphics and what to do about it, or gives Revit's own words,
+  where it gave the category's name alone (row 5b-2790).
+- **A colour set on a category in the host does reach a link shown By Host View.** The builders work layout and the MEP grayout said
+  it never does (row 5b-2791).
+- **Slope Roof Edges** gives each edge with its two ends in millimetres, and says to list the edges first (row 5b-2792).
+- **Create Conceptual Form** and **Divide Family Surface** take the element number Revit shows, not only the unique id (row 5b-2793).
+  A face that is already divided is said to be, with the tool that changes it (row 5b-2794).
+- **Set Family Light Source** writes only what differs and says when nothing does, and gives the colour filter as red, green and blue
+  (row 5b-2795).
+- **Add Beam Annotations** puts spot elevations on a beam that stands alone, and on a beam that is tagged already. **Add Spot
+  Elevations** and **Add Spot Coordinates** had the first of the two faults as well (rows 5b-2796 and 5b-2797).
+
+### What was not done is told as not done, 28 December 2026 (partly run on Revit 2024)
+
+The checks owed are [Group UU](docs/needs-checking/group-uu.md).
+
+- **A view with no crop of its own is refused by name** - a drafting view, a legend, a schedule - by *Set Crop Box Settings* and *Set
+  View Crop*. Before, the answer said it was cropped (#2460).
+- **A refusal reads *REFUSED*, not *NOTHING CHANGED***, in ten tools: Create Floor, Add Datum Leaders, Offset Part Faces, Remove
+  Schedule Fields, Set Schedule Filters, Create Pipe Segment, Set Routing Preference, Place Hosted Family, Disallow Join and Cope
+  Framing (#2461).
+- **What the view does not show takes no tag or mark**, and is named: material and multi-category tags, spot elevations, spot
+  coordinates, tread numbers, area tags and span direction symbols. A selection made in another view put them there unseen (#2451).
+- A tag, or anything else that has no phase of its own, is told so when given one, instead of a word of Revit's own (#2462).
+- **Cope Framing no longer cuts a main beam by the beams that end on it.** Only the beam that ends is cut; the main one is named (#2464).
+- The sprinkler layout read takes a Space's element id, as Revit shows it (#2463).
+- **One family formula set alone works out again what uses it**, in every type, and names it, as a list of formulas did already (#2465).
+- **A floor or ceiling given a new outline no longer reports Revit's own sketch dimensions as lost** (#2467).
+- **Hiding a schedule column that is hidden already** is told as that, and reads *NOTHING CHANGED*, not *KEPT* (#2468).
+
+### Pictures of family parts, a pick inside a link, and refusals that say which, 28 December 2026 (not tested in Revit)
+
+All are in the add-in: they work once this build is installed with Revit closed. The checks owed are
+[Group UW](docs/needs-checking/group-uw.md).
+
+- **A picture of chosen parts of a family is framed on those parts again** (`revit_view_image`, with `elements` or with `around` in an
+  elevation). On Revit 2024 the family's connectors and the parts round them stayed in, so a small part came out small or cut.
+- **It names as hidden only what is not in the picture.** It had named three parts that were drawn. What Revit would not hide is
+  named as still drawn, connectors too. A picture in a project is as it was (row 5b-2610, #2208).
+- **Something picked inside a linked model is no longer called *nothing selected*.** Heron says how many are picked in which link,
+  that the tool takes only this model's own elements, and what can be done. With own and linked elements picked together the tool
+  runs on its own ones, and the reply says the linked ones were left out (row 5b-2612). Revit 2020 to 2022 cannot tell Heron about
+  such a pick, and there the reply says so.
+- **A value that is empty or wrong is named.** With two lists of points and one of them empty, the answer was *No points were given*. It
+  now says which: *'toRoomAt' was given empty*. The same for numbers, lines, colours, names and every other value (row 5b-2614).
+- **A revision is found by its description, its number or its date**, and not by its full name alone. *Revision 4* works too. Two that
+  match are both named and nothing is chosen (row 5b-2615).
+- **A name that is not found lists the names there are**: at most ten, the nearest first. For revisions, levels, types, materials,
+  phases and linked models. What is chosen does not change (row 5b-2615).
+- **A tool that needs a 3D view takes *ThreeD: 3D Ortho***, as Heron writes it, and the view's element id. It took the
+  plain name alone. A view template is no longer taken as a 3D view (row 5b-2616).
+
 ### A heat map that runs, and an earlier tool's answer used as asked, 27 December 2026 (partly run on Revit 2024)
 
 The checks owed are [Group UN](docs/needs-checking/group-un.md).

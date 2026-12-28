@@ -97,7 +97,7 @@ purpose: |
      so ONCE before step 7, and offer the save.
      -> REPORT_OPEN_DOCUMENTS (DRAFT) - confirm the save time another way, the
         file's time in File Explorer.
-     -> SAVE_DOCUMENT (PROVEN), through revit_change, ONLY when the modeller
+     -> SAVE_DOCUMENT (DRAFT), through revit_change, ONLY when the modeller
         asks for the save, with the owner's Publish switch on (Article 10,
         D-107): it saves the model Heron is changing to its own file once
         Heron's undo entry has closed (Q-69, D-171). A save cannot be undone.
@@ -131,7 +131,7 @@ purpose: |
        is what to LOOK at, never what to delete.
   4. THE PROJECT'S OWN RULES: the name patterns and the required parameters
      the modeller gives.
-     -> CHECK_MODEL_STANDARDS (PROVEN). A section with no rule answers NOT
+     -> CHECK_MODEL_STANDARDS (DRAFT). A section with no rule answers NOT
         CHECKED, never zero.
   5. WHAT PURGE WOULD OFFER: every category.
      -> FIND_PURGEABLE_ELEMENTS (DRAFT), categories empty for every

@@ -118,8 +118,8 @@ def binder(fragment):
                       "internal static string ViewLabel("):
         check(body_of(fragment, signature) is not None, "RevitFragment has %s" % signature.strip("("))
     one = code_only(body_of(fragment, "private static object OneView("))
-    check(one.find("ViewsNamed(doc, text)") >= 0
-          and 0 <= one.find("ViewsNamed(doc, text)") < one.find("SheetNumbered(doc, text)"),
+    check(one.find("ViewsNamed(doc, text") >= 0
+          and 0 <= one.find("ViewsNamed(doc, text") < one.find("SheetNumbered(doc, text)"),
           "a view's own name is looked for before any sheet number")
     empty = one.find("if (found.Count == 0)")
     check(empty >= 0 and empty < one.find("SheetNumbered(doc, text)")

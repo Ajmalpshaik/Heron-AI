@@ -1,6 +1,7 @@
 // NOT STANDALONE. Assumes `doc`, `view`, `elements`, `numbers`, `startNumber`,
 // `reference`, `justify` and `displayRule` are in scope; leaves `placed`,
-// `placedIds`, `alreadyNumbered`, `refused`, `report` and `findings` behind.
+// `placedIds`, `alreadyNumbered`, `notShown`, `refused`, `report` and `findings`
+// behind.
 //
 // ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16): one
 // request is one entry in Revit's undo list. Each run is placed inside a
@@ -27,8 +28,15 @@
 // A STAIR IN A MULTISTOREY STAIR is placed on the level the plan is cut on, when
 // that is one of its placement levels, or on its only one; otherwise refused,
 // naming the levels - which floor is never guessed.
+//
+// VERSION 2 (row 5b-2544) - WHAT THE VIEW DOES NOT SHOW TAKES NO NUMBERS. A run on
+// another floor, cut away or hidden is held in `notShown`: its numbers would
+// belong to this view and never be seen. A run is shown when it or its stair is.
+// A multistorey stair keeps the rule above: which of its floors Revit lists for a
+// view has not been seen. None shown is REFUSED.
 
 var placed = 0;
+var notShown = new List<ElementId>();
 var placedIds = new List<ElementId>();
 var alreadyNumbered = new List<string>();
 var refused = new List<string>();
@@ -143,6 +151,10 @@ else
             numberedHere[host.HostElementId] = ns.Id;
     }
 
+    // What this view shows, asked once and before any numbers are made.
+    var inView = new HashSet<ElementId>(
+        new FilteredElementCollector(doc, target.Id).WhereElementIsNotElementType().ToElementIds());
+
     // Revit 2027's own Start Number on the numbers, looked up by name so this
     // compiles on every release.
     BuiltInParameter ownStart;
@@ -157,6 +169,13 @@ else
         {
             alreadyNumbered.Add(name + ": already numbered in '" + target.Name + "' (id " + numberedHere[run.Id]
                 + ") - left alone");
+            continue;
+        }
+        var multistorey = stair != null && stair.MultistoryStairsId != ElementId.InvalidElementId;
+        if (!multistorey && !inView.Contains(run.Id) && (stair == null || !inView.Contains(stair.Id)))
+        {
+            notShown.Add(run.Id);
+            lines.Add(name + ": not shown in '" + target.Name + "' - left alone");
             continue;
         }
 
@@ -278,10 +297,14 @@ else
             refused.Add(name + ": Revit would not place numbers on it in '" + target.Name + "' - Revit said: " + ex.Message);
         }
     }
+    if (notShown.Count > 0 && notShown.Count == runs.Count)
+        refused.Add(string.Format("None of the {0} stair run(s) given is shown in '{1}'. Numbers there would belong to "
+            + "that view and never be seen. Name the view that shows them", runs.Count, target.Name));
 }
 
 var report = string.Format("{0} run(s) numbered in '{1}'; {2} already numbered there; {3} refused.",
     placed, target != null ? target.Name : "no view", alreadyNumbered.Count, refused.Count)
+    + (notShown.Count > 0 ? " " + notShown.Count + " not shown there, so given no numbers." : "")
     + (lines.Count > 0 ? " " + string.Join(" ", lines.Select(l => l.TrimEnd('.') + ".")) : "")
     + (alreadyNumbered.Count > 0 ? " " + string.Join(" ", alreadyNumbered.Select(l => l + ".")) : "")
     + (refused.Count > 0 ? " " + string.Join(" ", refused.Select(l => l.TrimEnd('.') + ".")) : "")

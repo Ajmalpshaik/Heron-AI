@@ -56,7 +56,8 @@ var findings = new List<string>();
 var perFamily = new List<string>();
 var wholeFamilyUnused = new List<string>();
 var route = "";
-string refusal = null;
+// VERSION 6 (row 5b-2693): named `refused`, the name a READ's answer is read by.
+string refused = null;
 
 var wanted = new HashSet<string>((categories ?? "").Split(',').Select(t => t.Trim().ToLowerInvariant()).Where(t => t != ""));
 var scope = new HashSet<ElementId>();
@@ -83,11 +84,11 @@ if (wanted.Count > 0)
         else notReadWords.Add(word);
     }
     if (scope.Count == 0 && kinds.Count == 0 && !wanted.Any(w => reportWords.Contains(w)))
-        refusal = "No category here is named " + string.Join(", ", wanted) + ".";
+        refused = "No category here is named " + string.Join(", ", wanted) + ".";
 }
 // Version 3: only report words named, and no category - Revit's list is NOT
 // asked, because an empty scope would ask it for every category.
-var onlyReports = refusal == null && wanted.Count > 0 && scope.Count == 0 && kinds.Count == 0;
+var onlyReports = refused == null && wanted.Count > 0 && scope.Count == 0 && kinds.Count == 0;
 
 // Revit 2024 and later only - see the header. Null on 2020-2023.
 var unusedList = typeof(Document).GetMethod("GetUnusedElements", new[] { typeof(ISet<ElementId>) });
@@ -164,7 +165,7 @@ var scannedTypes = 0;
 var unreadable = 0;
 var reportLines = new List<string>();
 
-if (refusal == null && askedFor(new[] { "model groups", "detail groups", "groups" }))
+if (refused == null && askedFor(new[] { "model groups", "detail groups", "groups" }))
 {
     // FIND_UNUSED_GROUP_TYPES. Which detail group types a PLACED group offers.
     var offeredByPlacedGroup = new HashSet<ElementId>();
@@ -210,7 +211,7 @@ if (refusal == null && askedFor(new[] { "model groups", "detail groups", "groups
             + ". Kept out of every list: deleting one removes the detail that annotates a placed group.");
 }
 
-if (refusal == null && askedFor(new[] { "raster images", "images" }))
+if (refused == null && askedFor(new[] { "raster images", "images" }))
 {
     // FIND_UNUSED_IMAGES. Placed, or named by any image parameter.
     var imageTypes = new Dictionary<ElementId, Element>();
@@ -248,7 +249,7 @@ if (refusal == null && askedFor(new[] { "raster images", "images" }))
         + "check those before deleting.");
 }
 
-if (refusal == null && askedFor(new[] { "views", "view templates", "templates", "filters", "view filters" }))
+if (refused == null && askedFor(new[] { "views", "view templates", "templates", "filters", "view filters" }))
 {
     // FIND_UNUSED_DEFINITIONS. Templates no view follows and no view family
     // type names as a default; filters nothing uses, and those only unused
@@ -331,7 +332,7 @@ if (refusal == null && askedFor(new[] { "views", "view templates", "templates", 
             + "every list: deleting one changes what every new view of that kind is created with.");
 }
 
-if (refusal == null && includeMaterials && askedFor(new[] { "materials" }))
+if (refused == null && includeMaterials && askedFor(new[] { "materials" }))
 {
     // FIND_UNUSED_MATERIALS. Both sets, every element and every type.
     var materialsUsed = new HashSet<ElementId>();
@@ -379,7 +380,7 @@ if (refusal == null && includeMaterials && askedFor(new[] { "materials" }))
         reportLines.Add(unreadable + " element(s) would not report their materials at all, so the "
             + "materials list is a starting point rather than a proof on this model.");
 }
-else if (refusal == null && askedFor(new[] { "materials" }))
+else if (refused == null && askedFor(new[] { "materials" }))
 {
     reportLines.Add("Materials were not walked for use - it reads every element and every type, so it "
         + "is asked for with includeMaterials=true.");
@@ -391,7 +392,7 @@ if (onlyReports)
 {
     route = "the reports named only - no category was named, so Revit's own list was not asked";
 }
-else if (refusal == null && unusedList != null)
+else if (refused == null && unusedList != null)
 {
     // ---- Revit's own list, 2024 and later ---------------------------------
     route = "Revit's own unused-element list (Revit 2024 and later)";
@@ -479,7 +480,7 @@ else if (refusal == null && unusedList != null)
         familyLine(family.Name ?? "", idle, Math.Max(total, idle.Count));
     }
 }
-else if (refusal == null)
+else if (refused == null)
 {
     // ---- FIND_UNUSED_FAMILIES' count, Revit 2020 to 2023 -------------------
     route = "placed-instance count (Revit before 2024 has no unused list) - a REPORT, "
@@ -534,12 +535,12 @@ else if (refusal == null)
 }
 
 var byCategory = string.Join(", ", counts.OrderByDescending(p => p.Value).Select(p => p.Key + " " + p.Value));
-if (refusal == null && notReadWords.Count > 0)
+if (refused == null && notReadWords.Count > 0)
     findings.Add("NOT LOOKED FOR, because nothing here is named that: " + string.Join(", ", notReadWords) + ".");
 
-if (refusal != null)
+if (refused != null)
 {
-    findings.Add(refusal);
+    findings.Add(refused);
 }
 else if (onlyReports)
 {
@@ -569,7 +570,7 @@ else
 
 // VERSION 3 - the retired cards' reports, and what Revit's list was not let
 // hand on.
-if (refusal == null)
+if (refused == null)
 {
     findings.AddRange(reportLines);
     if (reportLines.Count > 0)

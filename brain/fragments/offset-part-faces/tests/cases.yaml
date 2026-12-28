@@ -21,6 +21,11 @@ negative:
       offsetCount 0 and `report` carrying Revit's own reason for the face, not only "no
       top face Revit lets move". NOT RUN
 
+  - given: VERSION 3 (row 5b-2571) - one wall that is not a part, faces top, offsetMm 20
+    expect: >
+      offsetCount 0, `refusal` naming it as not a part, and the outcome line
+      REFUSED. Version 2 read NOTHING CHANGED. NOT RUN (Group UU)
+
 second_route:
   - a section through the floor with Show Parts, the finish 20 mm thicker
   - one Ctrl+Z puts every face back in a single step (Golden Rule 16)

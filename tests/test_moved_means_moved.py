@@ -8,8 +8,8 @@
 # See docs/29-metadata-standard.md
 
 """
-What a reply says happened is what happened - MOVE_ELEMENTS, MOVE_TO_RAY_HIT and
-SNAP_TO_GRID run whole against a stand-in model, and the short rules of four more
+What a reply says happened is what happened - MOVE_ELEMENTS, ROTATE_ELEMENTS,
+MOVE_TO_RAY_HIT and SNAP_TO_GRID run whole against a stand-in model, and the short rules of four more
 cards run alone.
 
     python tests/test_moved_means_moved.py             # this repository
@@ -22,6 +22,10 @@ Level is read-only takes a move up without an error and stays where it was, whil
 Revit counts it as changed. MOVE_TO_RAY_HIT answered "snapped 1" for it, and
 MOVE_ELEMENTS answered "0 moved" under an outcome of KEPT. Now each point is read
 after a regeneration, and a step in which nothing moved is rolled back.
+
+Row 5b-2811, 2026-12-28: Revit can raise an error AND make the change (row 5b-2185),
+so one it raised an error on is read back as well. Row 5b-2818: a ray that met
+nothing was a count and no word.
 
 HOW, AND WHAT IT CANNOT SAY
 ---------------------------
@@ -99,6 +103,7 @@ namespace HeronMoves.Stand
         public readonly double X, Y, Z;
         public XYZ(double x, double y, double z) { X = x; Y = y; Z = z; }
         public static XYZ Zero { get { return new XYZ(0, 0, 0); } }
+        public static XYZ BasisZ { get { return new XYZ(0, 0, 1); } }
         public double GetLength() { return Math.Sqrt(X * X + Y * Y + Z * Z); }
         public double DotProduct(XYZ o) { return X * o.X + Y * o.Y + Z * o.Z; }
         public double DistanceTo(XYZ o) { return Subtract(o).GetLength(); }
@@ -116,25 +121,28 @@ namespace HeronMoves.Stand
     public enum BuiltInParameter { INSTANCE_ELEVATION_PARAM }
     public class Parameter { public bool IsReadOnly; }
     public class Location { }
-    public class LocationPoint : Location { public Element Of; public XYZ Point { get { return Of.Stands; } } }
-    public class Curve { public XYZ Evaluate(double at, bool normalized) { return XYZ.Zero; } }
+    public class LocationPoint : Location { public Element Of; public XYZ Point { get { return Of.Stands; } } public double Rotation { get { return Of.Faces; } } }
+    public class Curve { public XYZ Evaluate(double at, bool normalized) { return XYZ.Zero; } public XYZ GetEndPoint(int which) { return XYZ.Zero; } }
+    public class Line : Curve { public static Line CreateBound(XYZ a, XYZ b) { return new Line(); } }
     public class LocationCurve : Location { public Curve Curve; }
     public class BoundingBoxXYZ { public XYZ Min, Max; }
-    public class Transform { public XYZ Origin; }
+    public class Transform { public XYZ Origin, BasisX, BasisY, BasisZ; }
 
     // Way is what a move does to it: "free" goes, "desk" takes it and stays - one
-    // that cannot leave its level - "half" goes half way, "throws" is refused.
+    // that cannot leave its level - "half" goes half way, "throws" is refused, and
+    // "lies" raises an error and goes all the same (row 5b-2811).
     public class Element
     {
         public Document Doc; public ElementId Id; public string Name = ""; public Category Category;
         public ElementId GroupId = ElementId.InvalidElementId;
         public bool Pinned; public string Way = "free"; public bool Runs;
-        public XYZ Stands, Next;
+        public XYZ Stands, Next; public double Faces, NextFaces;
         public Location Location { get { return Runs ? (Location)new LocationCurve { Curve = new Curve() } : new LocationPoint { Of = this }; } }
         public BoundingBoxXYZ get_BoundingBox(View view) { return null; }
         public Parameter get_Parameter(BuiltInParameter which) { return new Parameter { IsReadOnly = Way == "desk" }; }
     }
     public class ElementType : Element { }
+    public class FamilyInstance : Element { public Transform GetTransform() { return null; } }
     public class Family : Element { }
     public class View : Element { public bool IsTemplate; }
     public class ViewPlan : View { }
@@ -194,11 +202,11 @@ namespace HeronMoves.Stand
         public Dictionary<string, Element> Model = new Dictionary<string, Element>();
         public int Kept, PutBack;
         public Element GetElement(ElementId id) { Element found; return Model.TryGetValue(id.ToString(), out found) ? found : null; }
-        public void Regenerate() { foreach (var one in Model.Values) if (one.Next != null) { one.Stands = one.Next; one.Next = null; } }
+        public void Regenerate() { foreach (var one in Model.Values) { if (one.Next != null) { one.Stands = one.Next; one.Next = null; } one.Faces += one.NextFaces; one.NextFaces = 0; } }
         public string Said()
         {
             return string.Join(" | ", Model.Values.Select(e => string.Format(System.Globalization.CultureInfo.InvariantCulture,
-                "{0}:{1:0.#},{2:0.#},{3:0.#}", e.Id, e.Stands.X * 304.8, e.Stands.Y * 304.8, e.Stands.Z * 304.8)).ToArray());
+                "{0}:{1:0.#},{2:0.#},{3:0.#}{4}", e.Id, e.Stands.X * 304.8, e.Stands.Y * 304.8, e.Stands.Z * 304.8, e.Faces == 0 ? "" : " turned")).ToArray());
         }
     }
     public static class ElementTransformUtils
@@ -209,6 +217,15 @@ namespace HeronMoves.Stand
             if (one.Pinned) throw new InvalidOperationException("a pinned one was tried - Revit would refuse the whole job at commit");
             if (one.Way == "throws") throw new InvalidOperationException("This one will not move.\r\nParameter name: id");
             one.Next = one.Way == "desk" ? one.Stands : one.Stands + by * (one.Way == "half" ? 0.5 : 1);
+            if (one.Way == "lies") throw new InvalidOperationException("Internal error.\r\nNo more is known.");
+        }
+        public static void RotateElement(Document doc, ElementId id, Line axis, double by)
+        {
+            var one = doc.GetElement(id);
+            if (one.Pinned) throw new InvalidOperationException("a pinned one was tried - Revit would refuse the whole job at commit");
+            if (one.Way == "throws") throw new InvalidOperationException("This one will not turn.\r\nParameter name: id");
+            if (one.Way != "desk") one.NextFaces = by;
+            if (one.Way == "lies") throw new InvalidOperationException("Internal error.\r\nNo more is known.");
         }
     }
     public class SubTransaction : IDisposable
@@ -246,12 +263,20 @@ namespace HeronMoves
             return new object[] { moved, Ids(blocked.Concat(notAtPoint).Distinct()), string.Join(" // ", findings) };
         }
 
+        public static object[] Turn(Document doc, IList<Element> elements, double angleRadians, string pivot, string axisLine)
+        {
+#line 1 "rotate-elements/fragment.cs"
+//%turn%
+#line default
+            return new object[] { rotated, Ids(refused.Concat(blocked)), string.Join(" // ", findings) };
+        }
+
         public static object[] Ray(Document doc, View3D view3d, IList<Element> elements, XYZ direction, double maxDistance, double offsetAlongRay)
         {
 #line 1 "move-to-ray-hit/fragment.cs"
 //%ray%
 #line default
-            return new object[] { snapped, //%rayleft%, string.Join(" // ", findings) };
+            return new object[] { snapped, //%rayleft%, string.Join(" // ", findings.Concat(new[] { "REFUSED: " + //%rayno% }.Where(said => said != "REFUSED: "))) };
         }
 
         public static object[] Snap(Document doc, IList<Element> elements, XYZ anchor, double spacingX, double spacingY)
@@ -286,14 +311,17 @@ namespace HeronMoves
 
     public static class Program
     {
-        // 1 a desk that cannot leave its level, 2 and 5 free ones, 3 goes half way, 4 pinned, 6 refused with a reason, 7 a run.
+        // 1 a desk that cannot leave its level, 2 and 5 free ones, 3 goes half way, 4 pinned, 6 refused with a reason, 7 a run,
+        // 8 raises an error and goes all the same, 9 is in group 77 and reads as pinned, as Revit 2024 says it,
+        // 10 stands above the ceiling.
         static Document Made()
         {
             var doc = new Document();
-            var ways = new[] { "desk", "free", "half", "free", "free", "throws", "free" };
-            for (var n = 1; n <= 7; n++)
-                doc.Model[n.ToString()] = new Element { Doc = doc, Id = new ElementId(n), Way = ways[n - 1], Pinned = n == 4, Runs = n == 7,
-                    Category = new Category { Name = "Furniture" }, Stands = new XYZ(n * 1000 / 304.8, 0, 0) };
+            var ways = new[] { "desk", "free", "half", "free", "free", "throws", "free", "lies", "free", "free" };
+            for (var n = 1; n <= 10; n++)
+                doc.Model[n.ToString()] = new Element { Doc = doc, Id = new ElementId(n), Way = ways[n - 1], Pinned = n == 4 || n == 9, Runs = n == 7,
+                    GroupId = n == 9 ? new ElementId(77) : ElementId.InvalidElementId,
+                    Category = new Category { Name = "Furniture" }, Stands = new XYZ(n * 1000 / 304.8, 0, n == 10 ? 3000 / 304.8 : 0) };
             doc.Model["500"] = new Element { Doc = doc, Id = new ElementId(500), Stands = XYZ.Zero, Category = new Category { Name = "Ceilings" } };
             return doc;
         }
@@ -313,7 +341,8 @@ namespace HeronMoves
                     try
                     {
                         said = card == "move" ? Cards.Move(doc, given, new XYZ(at[0] / 304.8, at[1] / 304.8, at[2] / 304.8), point, false)
-                            : card == "ray" ? Cards.Ray(doc, new View3D(), given, new XYZ(at[0], at[1], at[2]), 4000, 0)
+                            : card == "turn" ? Cards.Turn(doc, given, at[0] * Math.PI / 180, "", "")
+                            : card == "ray" ? Cards.Ray(doc, new View3D { Name = "Working 3D" }, given, new XYZ(at[0], at[1], at[2]), 4000, 0)
                             : Cards.Snap(doc, given, XYZ.Zero, 600, 600);
                     }
                     catch (Exception failure) { said = new object[] { -1, "", "THREW " + failure }; }
@@ -347,6 +376,25 @@ CASES = {
                                        "went only part of the way - it stands at 3000, 0, 1300", False),
     "ray up, a pinned one and a free one": (["ray", "4,5", [0, 0, 1], ""], 1, "4", "it is pinned", False),
     "ray up, one Revit refuses": (["ray", "6", [0, 0, 1], ""], 0, "6", "Revit refused it - This one will not move", True),
+    # Row 5b-2818: a ray that meets nothing is said.
+    "ray down, nothing there": (["ray", "5", [0, 0, -1], ""], 0, "",
+                                "REFUSED: 1 element(s) met no surface in the view 'Working 3D' within 4000 mm along 0, 0, -1", None),
+    "ray down, two and nothing there": (["ray", "2,5", [0, 0, -1], ""], 0, "", "where they stand: 2, 5. A ray meets only what that "
+                                        "view shows: a category hidden in it, or anything outside its section box, is not met", None),
+    "ray up, one above the ceiling and a free one": (["ray", "10,5", [0, 0, 1], ""], 1, "", "1 element(s) met no surface", False),
+    # Row 5b-2811: an error from Revit is not proof that nothing moved.
+    "up 40, an error and it moved": (["move", "8", [0, 0, 40], "none"], 1, "",
+                                     "Revit raised an error on 1 and moved it all the same, read back - id 8: Internal error", False),
+    "up 40, one Revit refuses": (["move", "6", [0, 0, 40], "none"], 0, "6",
+                                 "Revit would not move 1, read back where it was - id 6: This one will not move", True),
+    "to a point, an error and it moved": (["move", "8", [0, 0, 0], "500, 0, 40"], 1, "", "moved it all the same", False),
+    "turn 90, a free one": (["turn", "2", [90, 0, 0], ""], 1, "", "1 turned, 0 accepted the call", False),
+    "turn 90, an error and it turned": (["turn", "8", [90, 0, 0], ""], 1, "",
+                                        "Revit raised an error on 1 and turned it all the same, read back: id 8: Internal error", False),
+    "turn 90, one in a group and a free one": (["turn", "9,2", [90, 0, 0], ""], 1, "9", "1 element(s) are IN A GROUP and were not "
+                                               "turned (id 9; the group: id 77)", False),
+    "turn 90, a pinned one": (["turn", "4", [90, 0, 0], ""], 0, "4", "id 4 - it is pinned, so it was not tried", None),
+    "turn 90, one Revit refuses": (["turn", "6", [90, 0, 0], ""], 0, "6", "Revit would not turn it: This one will not turn", None),
     "grid, a free one": (["snap", "2", [0, 0, 0], ""], 1, "", "", False),
     "grid, a desk alone": (["snap", "1", [0, 0, 0], ""], 0, "1", "", True),
     "grid, one that goes half way": (["snap", "3", [0, 0, 0], ""], 0, "3", "", False),
@@ -357,7 +405,9 @@ def build_and_run(tfm, work):
     text = STAND_INS + HARNESS
     held = "Ids(notMoved)" if "notMoved" in code("move-to-ray-hit") else '""'
     camera = re.search(r"Func<Exception, string> saidBy = .*?;\n", raw("frame-elements-in-camera"), re.S)
-    for key, value in (("//%move%", raw("move-elements")), ("//%rayleft%", held), ("//%ray%", raw("move-to-ray-hit")),
+    for key, value in (("//%move%", raw("move-elements")), ("//%rayleft%", held),
+                       ("//%rayno%", "refused" if "var refused = " in code("move-to-ray-hit") else '""'), ("//%ray%", raw("move-to-ray-hit")),
+                       ("//%turn%", raw("rotate-elements")),
                        ("//%snap%", raw("snap-to-grid")),
                        ("//%fit%", alone("check-surface-fit") or "Func<double[], double[], double[], double[], double> wayOut = "
                         "(a, b, c, d) => -1; Func<double, double, double, string, string> howFar = (a, b, c, d) => \"\";"),
@@ -422,6 +472,11 @@ def outcomes():
 
 
 def replies():
+    print("\nA curve and a cut length Revit raises an error on are put back whole (row 5b-2811, read in the code)")
+    for card, call, back in (("offset-line-chain", "SetGeometryCurve(target, true);", "step.RollBack(); throw;"),
+                             ("optimize-fabrication-lengths", "FabricationPart.OptimizeLengths(doc,", "step.RollBack(); else step.Commit();")):
+        text = code(card)
+        check(0 < text.find("step.Start();") < text.find(call) < text.find(back), "%s: the call is in a step of its own" % card)
     print("\nWhat three more replies say (read in the code)")
     cad = code("extract-cad-curves")
     check("LIST_LINKED_MODELS" not in cad and "LIST_CAD_LAYER_NAMES names each CAD file" in cad,
@@ -461,8 +516,11 @@ def main():
     for (label, (_, count, left, words, whole)), got in zip(CASES.items(), said):
         check(got["count"] == count and got["left"] == left and words in got["words"],
               "%s: %d moved%s - %r" % (label, count, ", not %s" % left if left else "", got["words"]))
-        check(got["same"] == (whole or label == "to a point it stands at already") and got["putBack"] == int(whole),
-              "    %s" % ("nothing moved, so the step was put back and the model is as it was" if whole
+        if "REFUSED: " in got["words"]:
+            check(words.startswith("REFUSED: ") or label == "ray down, two and nothing there", "    a refusal, because nothing at all was done")
+        # None: nothing was tried that moved, so there is no step to put back.
+        check(got["same"] == (whole is not False or label == "to a point it stands at already") and got["putBack"] == int(whole is True),
+              "    %s" % ("nothing moved, so the model is as it was" if whole is not False
                           else "what moved is kept - %s" % got["after"]))
     outcomes()
     fit, camera = said[-2], said[-1]

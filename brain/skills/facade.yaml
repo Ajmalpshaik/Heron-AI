@@ -93,7 +93,7 @@ purpose: |
        before the first change.
   2. Collect every type, family, size, spacing and count, asked for once.
      Every type and family is named by the modeller and already in the model
-     - Heron loads one only with LOAD_FAMILY (PROVEN) on the modeller's word.
+     - Heron loads one only with LOAD_FAMILY (DRAFT) on the modeller's word.
      -> no Heron tool yet: asked in the chat.
   Report: the route or routes agreed, and the values given.
 
@@ -173,7 +173,7 @@ purpose: |
   STAGE C - PATTERNED SURFACE
   Inside the conceptual mass (or an in-place mass), in this order.
   1. The surface itself, when it is not built.
-     -> CREATE_CONCEPTUAL_FORM (PROVEN), through revit_change; or the modeller
+     -> CREATE_CONCEPTUAL_FORM (DRAFT), through revit_change; or the modeller
         makes the form by hand - select the lines, Create Form - as the
         mass-family-creation method's Stage 0 item 4 says,
         heron_method(job="mass-family-creation"), whose form tool is this same
@@ -187,7 +187,7 @@ purpose: |
   3. The panel into the mass, then the face divided with the U and V
      divisions the modeller gives, and the panel as its pattern - every cell
      takes one.
-     -> LOAD_FAMILY (PROVEN), then DIVIDE_FAMILY_SURFACE (PROVEN).
+     -> LOAD_FAMILY (DRAFT), then DIVIDE_FAMILY_SURFACE (DRAFT).
      * DIVIDE_FAMILY_SURFACE makes the grid centred and unrotated and refuses
        a face already divided.
   4. The grid rotated - 45 degrees for a diamond pattern -, offset, cut at
@@ -252,7 +252,7 @@ purpose: |
   3. The parts divided along the grids, levels or reference planes that mark
      the joints - reference planes drawn first where the joints are not on a
      grid or a level.
-     -> DIVIDE_PARTS (PROVEN), through revit_change; or the modeller uses
+     -> DIVIDE_PARTS (DRAFT), through revit_change; or the modeller uses
         Revit's own Divide Parts.
   4. A panel's face thickened or pushed by a distance.
      -> OFFSET_PART_FACES (DRAFT).

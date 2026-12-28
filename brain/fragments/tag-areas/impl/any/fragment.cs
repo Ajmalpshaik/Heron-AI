@@ -1,7 +1,7 @@
 // NOT STANDALONE. Assumes `doc`, `view`, `elements` and `tagType` are in
 // scope, and leaves `tagged`, `newTags`, `mismatched`, `alreadyTaggedHere`,
 // `notAreas`, `otherScheme`, `otherLevel`, `unplaced`, `notEnclosed`,
-// `notPlaced`, `typesLoaded`, `refused` and `findings` behind.
+// `notPlaced`, `notShown`, `typesLoaded`, `refused` and `findings` behind.
 //
 // ASSUMES AN OPEN TRANSACTION (Golden Rule 16). One area plan of tags is one
 // undo entry, and the caller owns it; nothing here opens or commits one.
@@ -36,6 +36,13 @@
 //
 // EVERY TAG IS READ BACK - its type and the area it points at - and one that is
 // wrong is removed again inside the same undo, and its area named.
+//
+// VERSION 2 (row 5b-2544) - AN AREA THE PLAN DOES NOT SHOW TAKES NO TAG. One of
+// the plan's own scheme and level that is hidden there or cut away is held in
+// `notShown`: its tag would belong to this plan and never be seen. A plan that
+// lists NO area at all is not taken as hiding them all - TAG_ROOMS' 0 of 7 above -
+// so there every area is tagged as before, but one hidden by hand. None shown is
+// REFUSED.
 
 var tagged = 0;
 var newTags = new List<ElementId>();
@@ -47,6 +54,7 @@ var otherLevel = new List<ElementId>();
 var unplaced = new List<ElementId>();
 var notEnclosed = new List<ElementId>();
 var notPlaced = new List<ElementId>();
+var notShown = new List<ElementId>();
 var typesLoaded = new List<string>();
 var findings = new List<string>();
 string refused = "";
@@ -156,10 +164,12 @@ if (refused.Length == 0)
     try { planScheme = plan.AreaScheme; } catch { planScheme = null; }
     var schemeName = planScheme == null ? "(no scheme)" : planScheme.Name;
 
-    // A family type must be active before Revit places it. Tag types normally
-    // are; activating one that is not changes nothing else.
     var tagSymbol = chosenType as FamilySymbol;
-    if (tagSymbol != null && !tagSymbol.IsActive) tagSymbol.Activate();
+
+    // The areas this plan lists, asked once and before any tag is made.
+    var areasInView = new HashSet<ElementId>(
+        new FilteredElementCollector(doc, view.Id).OfCategory(BuiltInCategory.OST_Areas)
+            .WhereElementIsNotElementType().ToElementIds());
 
     // ---- the area tags this plan already shows ---------------------------------
     //
@@ -266,6 +276,17 @@ if (refused.Length == 0)
             continue;
         }
 
+        // NOT SHOWN HERE. Hidden by hand, or missing from a plan that lists others.
+        if (area.IsHidden(view) || (areasInView.Count > 0 && !areasInView.Contains(area.Id)))
+        {
+            notShown.Add(area.Id);
+            continue;
+        }
+
+        // A family type must be active before Revit places it. Tag types normally
+        // are; activating one that is not changes nothing else.
+        if (tagSymbol != null && !tagSymbol.IsActive) tagSymbol.Activate();
+
         // AT THE AREA'S OWN POINT. Laying tags out is another job.
         var point = placedAt.Point;
         AreaTag made = null;
@@ -327,7 +348,15 @@ if (refused.Length == 0)
         + "here, " + notAreas.Count + " not areas, " + otherScheme.Count + " of another area scheme, "
         + otherLevel.Count + " on another level, " + unplaced.Count + " not placed, "
         + notEnclosed.Count + " not enclosed, " + notPlaced.Count + " refused by Revit or of another "
-        + "model, " + mismatched.Count + " read back on the wrong area and removed.");
+        + "model, " + mismatched.Count + " read back on the wrong area and removed"
+        + (notShown.Count > 0 ? ", " + notShown.Count + " not shown in this plan, so given no tag" : "") + ".");
+    if (notShown.Count > 0 && tagged + alreadyTaggedHere.Count + notAreas.Count + otherScheme.Count
+        + otherLevel.Count + unplaced.Count + notEnclosed.Count + notPlaced.Count + mismatched.Count == 0)
+    {
+        refused = "None of the " + notShown.Count + " area(s) given is shown in \"" + view.Name + "\", so nothing was "
+            + "placed. A tag there would belong to that plan and never be seen. Name the plan that shows them.";
+        findings.Add(refused);
+    }
 
     if (tagsHiddenHere && tagged > 0)
         findings.Add("Area Tags are turned off in \"" + view.Name + "\" - in its Visibility/Graphics "
