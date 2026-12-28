@@ -12,7 +12,11 @@ capability: CREATE_3D_VIEW
 # VERSION 2 (2026-12-28, row 5b-2509) - a view that was not made, and a name that
 # did not take, say why, in the new `refusedWhy`, in Revit's own words. What is made
 # is unchanged. NOT RUN.
-version: 2
+#
+# VERSION 3 (2026-12-28, row 5b-2870) - a refusal read NOTHING CHANGED on Revit 2024:
+# the yes/no `refused` was asked first and holds no reason. `refusalReason`, text,
+# takes its place here; the yes/no is still printed. What is made is unchanged. NOT RUN.
+version: 3
 source: OFFICIAL
 risk: MODIFY
 
@@ -55,12 +59,12 @@ contract:
       # a view it made (D-52).
       role: accounting
       type: bool
-    - name: refused
-      # Why it declined, in the user's words - the evidence it looked and
-      # said no. Never a thing it FOUND, so it must not count toward
-      # "did this come back empty" (D-52).
+    - name: refusalReason
+      # VERSION 3. Why no view was made, in the user's words. Empty when one was,
+      # whatever became of its name. Never a thing it FOUND, so it must not count
+      # toward "did this come back empty" (D-52).
       role: refusal
-      type: bool
+      type: string
     - name: refusedWhy
       # VERSION 2. Why no view was made - or, beside a view that was, why it does
       # not have the name asked for, and the name it has.
