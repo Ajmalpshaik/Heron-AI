@@ -18,7 +18,11 @@ risk: MODIFY
 # NOTHING CHANGED, where ROTATE_ELEMENTS says REFUSED of the same wall. `refused` is
 # the reason when nothing moved and what was handed in is held by a group, pinned or
 # refused by Revit, and when the asking is turned down - no offset, a mistyped id, no
-# point. One Revit took and did not move is still NOTHING CHANGED.
+# point. One Revit took and did not move is still NOTHING CHANGED - but a wall asked up
+# or down, seen on Revit 2024 to "not move" with no reason. Its Base Offset lifts it, so
+# it is REFUSED with the offsets to set; asked across and up, it goes across and the part
+# up is said not to be done. The offsets are not written here: doors, windows and what is
+# joined to the wall do not all follow them.
 #
 # VERSION 14 (2026-12-28) - FRAGMENT-ISSUES row 5b-2811: AN ERROR FROM REVIT IS NOT
 # PROOF THAT IT DID NOT MOVE. Revit 2024 raises one from another call and moves
@@ -303,7 +307,8 @@ contract:
       type: IList<ElementId>
     - name: refused
       # VERSION 15. Why nothing was moved, when what was handed in is held by a
-      # group, pinned, or refused by Revit. Empty when anything moved.
+      # group, pinned, refused by Revit, or a wall asked only up or down. Empty
+      # when anything moved.
       role: refusal
       type: string
     - name: unverified

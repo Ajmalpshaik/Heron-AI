@@ -10,6 +10,12 @@
 // nothing moved and what was handed in is held by a group, pinned, or refused by
 // Revit - and when the asking itself is turned down: no offset, a mistyped id, no
 // point. What moves is unchanged.
+// AND A HEIGHT THAT WAS NOT CHANGED IS SAID. Seen on Revit 2024: a wall asked up 100
+// "did not move", with no reason. A wall stands on its level and its Base Offset lifts
+// it, so a wall is now read by the two, and one that kept its height is named with the
+// offsets to set - REFUSED when that was the whole move, and said beside the part that
+// was done when it was asked across and up. The offsets are not written here: doors,
+// windows and what is joined to the wall do not all follow them.
 //
 // VERSION 12 (2026-12-27) - A MEMBER OF A GROUP WAS CALLED PINNED. Revit 2024
 // reads Pinned as true on a wall and on a floor in a group, so version 11 sent
@@ -209,6 +215,20 @@ Func<ElevationMarker, XYZ> markerAt = marker =>
     catch { return null; }
 };
 
+// VERSION 15 (row 5b-2880): where a wall stands - its base level and its Base Offset.
+// Null for anything that is not a wall, or when Revit will not say.
+Func<Element, double?> wallFoot = e =>
+{
+    if (!(e is Wall)) return null;
+    try
+    {
+        var level = doc.GetElement(e.get_Parameter(BuiltInParameter.WALL_BASE_CONSTRAINT).AsElementId()) as Level;
+        return level == null ? (double?)null
+            : level.ProjectElevation + e.get_Parameter(BuiltInParameter.WALL_BASE_OFFSET).AsDouble();
+    }
+    catch (Exception) { return null; }
+};
+
 Func<Element, XYZ> probe = e =>
 {
     if (e == null) return null;
@@ -246,7 +266,12 @@ Func<Element, XYZ> probe = e =>
     // A duct or pipe keeps its position as a curve. The midpoint is stable
     // under a translation, which is all this is used for.
     var curve = e.Location as LocationCurve;
-    if (curve != null && curve.Curve != null) return curve.Curve.Evaluate(0.5, true);
+    if (curve != null && curve.Curve != null)
+    {
+        var middle = curve.Curve.Evaluate(0.5, true);
+        var foot = wallFoot(e);   // VERSION 15: a wall's line does not say how high it stands
+        return foot == null ? middle : new XYZ(middle.X, middle.Y, foot.Value);
+    }
 
     try
     {
@@ -550,6 +575,49 @@ foreach (var element in elements)
 }
 
 var overshot = 0;
+// VERSION 15: the part of the offset that goes up or down, and what kept its height.
+Action<Element, XYZ, XYZ> noteHeight;   // the element, where it was, where it is
+Func<string> wallsThatStayed;           // for `refused`: empty when there is none
+{
+    var wallsLeft = new List<string>();
+    var othersLeft = new List<ElementId>();
+    Func<double, string> millimetres = feet => Math.Round(feet * 304.8, 1)
+        .ToString(System.Globalization.CultureInfo.InvariantCulture) + " mm";
+    noteHeight = (element, was, now) =>
+    {
+        var rose = now.Z - was.Z;
+        var across = new XYZ(now.X - was.X - offset.X, now.Y - was.Y - offset.Y, 0).GetLength();
+        // Only where Revit did the rest of the move and left the height alone.
+        if (Math.Abs(offset.Z) < smallestMove || Math.Abs(rose) > stoodStill || across > tolerance) return;
+        if (!(element is Wall)) { othersLeft.Add(element.Id); return; }
+        var line = "id " + element.Id;
+        try
+        {
+            var baseOffset = element.get_Parameter(BuiltInParameter.WALL_BASE_OFFSET).AsDouble();
+            line += ": Base Offset " + millimetres(baseOffset) + " to " + millimetres(baseOffset + offset.Z);
+            var top = doc.GetElement(element.get_Parameter(BuiltInParameter.WALL_HEIGHT_TYPE).AsElementId());
+            var topOffset = element.get_Parameter(BuiltInParameter.WALL_TOP_OFFSET).AsDouble();
+            if (top != null)
+                line += ", and Top Offset " + millimetres(topOffset) + " to " + millimetres(topOffset + offset.Z)
+                    + " (its top is tied to '" + top.Name + "')";
+        }
+        catch (Exception) { }   // the offsets would not read: the wall is still named
+        wallsLeft.Add(line);
+    };
+    wallsThatStayed = () =>
+    {
+        if (othersLeft.Count > 0 && !inFamily)
+            findings.Add(string.Format("{0} kept their HEIGHT (id {1}{2}): the {3} up or down was not done. The level, host "
+                + "or work plane of each most likely holds it - look for an offset in its Properties", othersLeft.Count,
+                string.Join(", ", othersLeft.Take(10)), othersLeft.Count > 10 ? ", ..." : "", millimetres(Math.Abs(offset.Z))));
+        if (wallsLeft.Count == 0) return "";
+        findings.Add(string.Format("{0} wall(s) kept their HEIGHT: the {1} up or down was not done. A wall stands on its "
+            + "level, and its Base Offset lifts or lowers it. To do it, set {2}{3}. WRITE_ELEMENT_PARAMETERS sets them, or "
+            + "do it in Properties", wallsLeft.Count, millimetres(Math.Abs(offset.Z)), string.Join("; ", wallsLeft.Take(10)),
+            wallsLeft.Count > 10 ? "; and " + (wallsLeft.Count - 10) + " more" : ""));
+        return wallsLeft.Count + " wall(s) whose height is the Base Offset";
+    };
+}
 // VERSION 13: a step of its own, kept only when something left its place.
 using (var attempt = new SubTransaction(doc))
 {
@@ -585,7 +653,7 @@ foreach (var element in attempted)
     }
 
     if (now.DistanceTo(was) > stoodStill) leftPlaces++;
-    readAfterError(element.Id, now.DistanceTo(was) > stoodStill);
+    if (!readAfterError(element.Id, now.DistanceTo(was) > stoodStill)) noteHeight(element, was, now);
     if (now.DistanceTo(was) < tolerance) blocked.Add(element.Id);
     // VERSION 3: FURTHER than asked is not "part of it". A tag handed in with
     // its own element can travel with that element AND by itself - the move
@@ -604,6 +672,10 @@ findings.Add(string.Format("{0} moved the whole offset, {1} part of it, {2} did 
     + "be read back", moved, partly, blocked.Count, unverified.Count - overshot));
 if (nothingLeft) findings.Add(NothingKept);
 sayErrors();
+{
+    var walls = wallsThatStayed();
+    if (walls.Length > 0) refused = walls + (refused.Length > 0 ? "; " + refused : "");
+}
 // VERSION 4: in a family the usual cause is not a tag but a CONSTRAINT -
 // two forms locked to one reference plane, so moving the first carried the
 // second before it was moved itself.

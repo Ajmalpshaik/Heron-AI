@@ -93,7 +93,8 @@ negative:
       version 4 (NOT RUN) - a room of 3400 with a ceiling at 2700, a second level
       just above its own, one air terminal at 3000 and one at 3600
     expect: >
-      the one at 3000 counts for the room, the one at 3600 does not
+      the one at 3000 counts for the room, the one at 3600 does not, and with a
+      minimum of 1 the room's line reads *has: Air Terminals (1 of 1)*
 
 second_route:
   - a schedule of the device category with a Room column, sorted by room, read against the same rules

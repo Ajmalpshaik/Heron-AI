@@ -1,7 +1,7 @@
 // NOT STANDALONE. Assumes `doc`, `elements`, `sourceTypeName` and `groups`
 // are in scope; leaves `rulesCopied`, `groupsCopied`, `typesTouched`,
-// `summary`, `skipped`, `notRoutable`, `unverified`, `refused` and `findings`
-// behind.
+// `sourceTypes`, `summary`, `skipped`, `notRoutable`, `unverified`, `refused`
+// and `findings` behind.
 //
 // ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16), so
 // copying every group is one undo entry.
@@ -53,6 +53,9 @@
 //   which Revit counts as a change, so a second copy read KEPT. A group whose rules
 //   and preferred junction are the source's already is not touched, and
 //   `typesTouched` counts only a type that something was copied onto.
+//   THE SOURCE IS NAMED WITH ITS FAMILY. "Family: Type" is taken beside the type's own
+//   name, and `findings` says which source each type was given and what that one had:
+//   four families can each have a "Default", and one with no rules read as a copy of 0.
 
 var findings = new List<string>();
 var refused = "";
@@ -120,8 +123,15 @@ if (proceed && wantedGroups.Count == 0)
     proceed = false;
 }
 
-// THE SOURCE TYPES OF THAT NAME - which one is used is decided per target.
-var sourceTypes = new List<MEPCurveType>();
+// THE SOURCE TYPES OF THAT NAME - which one is used is decided per target. The
+// answer names them with their families (version 4); the types stay out of it.
+var sourceTypes = new List<string>();
+Func<List<MEPCurveType>> sources;
+{
+    var ofThatName = new List<MEPCurveType>();
+    sources = () => ofThatName;
+}
+Func<MEPCurveType, string> familyAndType = curveType => curveType.FamilyName + ": " + curveType.Name;
 if (proceed)
 {
     var wantedSource = (sourceTypeName ?? "").Trim();
@@ -133,23 +143,26 @@ if (proceed)
     }
     else
     {
+        // By the type's name, or by "Family: Type" as every other tool takes it (version 4).
+        Func<string, string> tight = words => string.Join(":", words.Split(':').Select(part => part.Trim()));
+        var everyType = new List<MEPCurveType>();
         try
         {
-            foreach (var found in new FilteredElementCollector(doc)
-                .OfClass(typeof(MEPCurveType)).ToElements())
-            {
-                var candidate = found as MEPCurveType;
-                if (candidate == null || candidate.Name == null) continue;
-                if (string.Equals(candidate.Name, wantedSource, StringComparison.OrdinalIgnoreCase))
-                    sourceTypes.Add(candidate);
-            }
+            everyType = new FilteredElementCollector(doc).OfClass(typeof(MEPCurveType)).ToElements()
+                .OfType<MEPCurveType>().Where(each => each.Name != null).ToList();
         }
         catch (Exception) { }
+        sources().AddRange(everyType.Where(each => string.Equals(each.Name, wantedSource, StringComparison.OrdinalIgnoreCase)));
+        if (sources().Count == 0)
+            sources().AddRange(everyType.Where(each => string.Equals(tight(familyAndType(each)), tight(wantedSource),
+                StringComparison.OrdinalIgnoreCase)));
+        sourceTypes.AddRange(sources().Select(familyAndType));
 
         if (sourceTypes.Count == 0)
         {
-            findings.Add(string.Format("No pipe or duct type is called '{0}' to copy from.",
-                wantedSource));
+            findings.Add(string.Format("No pipe or duct type is called '{0}' to copy from.{1}", wantedSource,
+                everyType.Count == 0 ? "" : " This model has: " + string.Join(", ", everyType.Take(20).Select(familyAndType))
+                    + (everyType.Count > 20 ? " and " + (everyType.Count - 20) + " more" : "") + "."));
             proceed = false;
         }
     }
@@ -161,10 +174,10 @@ Func<MEPCurveType, RoutingPreferenceManager> managerOf = curveType =>
     catch (Exception) { return null; }
 };
 
-if (proceed && !sourceTypes.Any(each => managerOf(each) != null))
+if (proceed && !sources().Any(each => managerOf(each) != null))
 {
     findings.Add(string.Format("'{0}' has no routing preference manager to copy from.",
-        sourceTypes[0].Name));
+        string.Join("', '", sourceTypes)));
     proceed = false;
 }
 
@@ -203,7 +216,7 @@ foreach (var target in targets)
     }
 
     // WHICH TYPE OF THAT NAME - one of the target's own kind (version 2).
-    var sameKind = sourceTypes.Where(each => each.GetType() == target.GetType()
+    var sameKind = sources().Where(each => each.GetType() == target.GetType()
         && managerOf(each) != null).ToList();
     var sameFamily = sameKind.Where(each => string.Equals(each.FamilyName, target.FamilyName,
         StringComparison.OrdinalIgnoreCase)).ToList();
@@ -219,10 +232,11 @@ foreach (var target in targets)
     {
         notRoutable.Add(sameKind.Count == 0
             ? string.Format("'{0}' is a {1} type and no {1} type is called '{2}', so nothing was copied onto it",
-                target.Name, target.FamilyName, sourceTypes[0].Name)
-            : string.Format("'{0}': {1} types called '{2}' fit it equally ({3}), so none was used",
-                target.Name, sameKind.Count, sourceTypes[0].Name,
-                string.Join(", ", sameKind.Select(each => each.FamilyName + " id " + each.Id.ToString()).ToArray())));
+                target.Name, target.FamilyName, (sourceTypeName ?? "").Trim())
+            : string.Format("'{0}' ({1}): {2} types called '{3}' fit it equally ({4}), so none was used. Give the one "
+                + "meant with its family, \"Family: Type\"", target.Name, target.FamilyName, sameKind.Count,
+                (sourceTypeName ?? "").Trim(),
+                string.Join(", ", sameKind.Select(each => familyAndType(each) + ", id " + each.Id.ToString()).ToArray())));
         continue;
     }
     var sourceType = sameKind[0];
@@ -425,6 +439,11 @@ foreach (var target in targets)
     }
 
     if (groupsCopied > groupsBefore) typesTouched++;
+    // Version 4: which source was used, of which family, and what it had to give.
+    var nothingToGive = groupParts.All(part => part.EndsWith("=source has none, left alone"));
+    findings.Add(string.Format("'{0}' from '{1}': {2}", familyAndType(target), familyAndType(sourceType),
+        nothingToGive ? "that type has no rule in any of " + string.Join(", ", wantedNames) + ", so there was nothing to copy"
+            : string.Join(", ", groupParts.ToArray())));
     summaryRows.Add(string.Format("{0}: {1}", target.Name,
         string.Join(", ", groupParts.ToArray())));
 }

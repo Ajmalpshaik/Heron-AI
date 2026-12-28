@@ -370,6 +370,12 @@ negative:
     expect: >
       VERSION 15 (row 5b-2880), NOT RUN: the first REFUSED, naming the group; the
       second NOTHING CHANGED, as before, because Revit took the move and made none
+  - given: a wall, offset 0,0,100; then the same wall, offset 300,0,100
+    expect: >
+      VERSION 15, NOT RUN: the first REFUSED, naming the Base Offset it has and the
+      one to set, and the Top Offset too where its top is tied to a level; the second
+      KEPT, 1 part of it, saying that the 100 up was not done. If Revit does lift the
+      wall, it reads as moved, from its Base Offset
 
 second_route:
   - a tape measure in Revit on ONE element, which is the only check that catches feet-for-millimetres

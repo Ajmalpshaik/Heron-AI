@@ -264,7 +264,12 @@ else
                     // Nothing to turn it about, and this fragment will not invent one.
                     // VERSION 5: never tried, so it is refused, not unverified.
                     refused.Add(element.Id);
-                    why.Add("id " + element.Id + " - it has no point of its own to turn about; give a pivot");
+                    // VERSION 8: a link or an import is placed by an origin, so that one is offered.
+                    var origin = element is RevitLinkInstance || element is ImportInstance
+                        ? ((Instance)element).GetTotalTransform().Origin : null;
+                    why.Add("id " + element.Id + " - it has no point of its own to turn about; give a pivot"
+                        + (origin == null ? "" : string.Format(System.Globalization.CultureInfo.InvariantCulture,
+                            " - its own origin is at {0:0.#}, {1:0.#}, {2:0.#} mm", origin.X * 304.8, origin.Y * 304.8, origin.Z * 304.8)));
                     continue;
                 }
                 about = placed.Point;

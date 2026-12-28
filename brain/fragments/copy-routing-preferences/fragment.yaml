@@ -27,7 +27,9 @@ capability: COPY_ROUTING_PREFERENCES
 # now), a type copied onto itself said nothing, and a second copy of the same rules
 # read KEPT, because they were taken out and put back the same. A group that is the
 # source's already is left alone; `typesTouched` counts only a type something was
-# copied onto, and `summary` is what was looked at, never a change.
+# copied onto, and `summary` is what was looked at, never a change. The source may be
+# given as "Family: Type" too, and `findings` names the source used with its family
+# and what it had: four families can each have a "Default", some with no rules.
 version: 4
 source: OFFICIAL
 risk: MODIFY
@@ -87,6 +89,7 @@ contract:
     # The types to change. Editing a type changes every element of it.
     - name: elements
       type: IList<Element>
+    # The type to copy FROM, by its name or as "Family: Type" (version 4).
     - name: sourceTypeName
       type: string
       source: request
@@ -115,6 +118,11 @@ contract:
       # source type, no such group, or no type handed in that could take it.
       role: refusal
       type: string
+    - name: sourceTypes
+      # Version 4. Every type the source's name fits, as "Family: Type". Which one
+      # each target was given is in `findings`.
+      role: accounting
+      type: IList<string>
     - name: summary
       # What each group ended up with, on ONE line. A list is abbreviated to
       # three entries before a reader sees it, and eight groups then read as

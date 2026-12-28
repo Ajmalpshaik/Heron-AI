@@ -21,7 +21,7 @@ fitting; a device above a ceiling was in no room although the room's own height
 reaches it.
 
 HOW, AND WHAT IT CANNOT SAY
-Nine cards run whole against a small stand-in model (tests/support/cards_run.py), and
+Eleven cards run whole against a small stand-in model (tests/support/cards_run.py), and
 the outcome word is the outcome code's own. The others need more of Revit than a
 stand-in can honestly give, so their C# and their contract are read as text. What
 Revit itself answers is NEEDS REAL REVIT - Group VN.
@@ -38,7 +38,8 @@ import cards_run as RUN                                           # noqa: E402
 check = RUN.check
 CARDS = {"phase": "select-by-phase", "workset": "select-by-workset", "area": "measure-fitting-area",
          "sweep": "place-wall-sweeps", "attach": "attach-walls", "datum": "maximize-datum-extents",
-         "room": "filter-elements-in-room", "trim": "trim-extend-elements", "routing": "copy-routing-preferences"}
+         "room": "filter-elements-in-room", "trim": "trim-extend-elements", "routing": "copy-routing-preferences",
+         "count": "count-by-spatial-container", "complete": "check-room-mep-completeness"}
 
 HARNESS = r"""
 namespace HeronNo.Stand
@@ -48,8 +49,8 @@ namespace HeronNo.Stand
     using System.Collections.Generic;
     using System.Linq;
 
-    public enum BuiltInCategory { OST_Reveals = -1, OST_Cornices = -2, OST_Roofs = -3, OST_Floors = -4, OST_Ceilings = -5, OST_Toposolid = -6, OST_Doors = -7, OST_Windows = -8, OST_Walls = -9 }
-    public enum BuiltInParameter { ROOM_PHASE_ID, LEVEL_IS_BUILDING_STORY, ALL_MODEL_MARK }
+    public enum BuiltInCategory { OST_Reveals = -1, OST_Cornices = -2, OST_Roofs = -3, OST_Floors = -4, OST_Ceilings = -5, OST_Toposolid = -6, OST_Doors = -7, OST_Windows = -8, OST_Walls = -9, OST_Rooms = -10, OST_MEPSpaces = -11 }
+    public enum BuiltInParameter { ROOM_PHASE_ID, LEVEL_IS_BUILDING_STORY, ALL_MODEL_MARK, ROOM_NAME }
     public class ElementId
     {
         public static readonly ElementId InvalidElementId = new ElementId(-99L);
@@ -112,7 +113,8 @@ namespace HeronNo.Stand
     public class Phase : Element { }
     public enum ViewType { FloorPlan, Elevation, Section }
     public class View : Element { public bool IsTemplate; public ViewType ViewType; }
-    public class RevitLinkInstance : Element { public Document Holds; public Document GetLinkDocument() { return Holds; } }
+    public class Transform { public Transform Inverse { get { return this; } } public XYZ OfPoint(XYZ at) { return at; } }
+    public class RevitLinkInstance : Element { public Document Holds; public Document GetLinkDocument() { return Holds; } public Transform GetTotalTransform() { return new Transform(); } }
     public class ElementMulticategoryFilter { public ElementMulticategoryFilter(IList<BuiltInCategory> which) { } }
 
     public enum DatumExtentType { Model, ViewSpecific }
@@ -166,12 +168,13 @@ namespace HeronNo.Stand
     public class SpatialElementBoundaryOptions { }
     public class SpatialElement : Element
     {
-        public double Area = 10, UnboundedHeight, BaseOffset; public Level Level;
+        public double Area = 10, UnboundedHeight, BaseOffset; public Level Level; public string Number = "20";
         public IList<object> GetBoundarySegments(SpatialElementBoundaryOptions options) { return new List<object> { 1 }; }
         protected bool Holds(XYZ at) { return at.X >= Box.Min.X && at.X <= Box.Max.X && at.Y >= Box.Min.Y && at.Y <= Box.Max.Y && at.Z >= Box.Min.Z && at.Z <= Box.Max.Z; }
     }
     public class Room : SpatialElement { public bool IsPointInRoom(XYZ at) { return Holds(at); } }
-    public class Space : SpatialElement { public bool IsPointInSpace(XYZ at) { return Holds(at); } }
+    public class Zone : Element { }
+    public class Space : SpatialElement { public Zone Zone; public bool IsPointInSpace(XYZ at) { return Holds(at); } }
 
     public enum RoutingPreferenceRuleGroupType { Segments, Elbows, Junctions, Crosses, Transitions, Unions, MechanicalJoints, Caps }
     public enum PreferredJunctionType { Tee, Tap }
@@ -307,6 +310,20 @@ namespace HeronNo
 #line default
             return %(routing.said)s;
         }
+        public static Said Count(Document doc, IList<Element> elements, string containerKind, bool includeLinks)
+        {
+#line 1 "count-by-spatial-container/fragment.cs"
+%(count)s
+#line default
+            return %(count.said)s;
+        }
+        public static Said Complete(Document doc, IList<Element> elements, IList<Element> devices, IList<string> ruleRoomNames, IList<string> ruleCategories, IList<int> ruleMinimums, bool includeLinks)
+        {
+#line 1 "check-room-mep-completeness/fragment.cs"
+%(complete)s
+#line default
+            return %(complete.said)s;
+        }
     }
 
     public static class Program
@@ -320,7 +337,8 @@ namespace HeronNo
         // 11 a short grid, 12 one at full length and height, 13 one short in height alone, 14 one Revit refuses.
         // 21 to 23 devices at 3000, 3600 and -500 mm over room 20, whose ceiling is at 2700, whose own height is 3400
         // and which has a second level 19 mm above its own. 31 and 32 ducts, 33 and 34 lines of no system.
-        // 41 a type with one elbow rule, 42 one with none, 43 one that is the same as 41 already.
+        // 41 a type with one elbow rule, 42 one with none, 43 one that is the same as 41 already. 44 to 46 three called
+        // Default in three families, the first with no rule. 48 a type of a fourth family.
         static Document Made()
         {
             var doc = new Document();
@@ -339,9 +357,9 @@ namespace HeronNo
             var ground = doc.Add(15, new Level { Name = "Ground", ProjectElevation = 0 });
             doc.Add(16, new Level { Name = "Ground slab", ProjectElevation = 19 * Mm });
             doc.Add(17, new Level { Name = "First", ProjectElevation = 5000 * Mm });
-            doc.Add(20, new Room { Level = ground, Box = Between(0, 2700 * Mm), UnboundedHeight = 3400 * Mm, Location = new LocationPoint { Point = new XYZ(5, 5, 0) } });
+            doc.Add(20, new Room { Name = "Meeting 20", Category = Of(BuiltInCategory.OST_Rooms, "Rooms"), Level = ground, Box = Between(0, 2700 * Mm), UnboundedHeight = 3400 * Mm, Location = new LocationPoint { Point = new XYZ(5, 5, 0) } });
             var heights = new[] { 3000.0, 3600.0, -500.0 };
-            for (var n = 0; n < 3; n++) doc.Add(21 + n, new FamilyInstance { Location = new LocationPoint { Point = new XYZ(5, 5, heights[n] * Mm) } });
+            for (var n = 0; n < 3; n++) doc.Add(21 + n, new FamilyInstance { Category = new Category { Id = new ElementId(-22L), Name = "Air Terminals" }, Location = new LocationPoint { Point = new XYZ(5, 5, heights[n] * Mm) } });
             doc.Add(31, new MEPCurve { Category = ducts, Location = Along(0, 0, 8, 0) });
             doc.Add(32, new MEPCurve { Category = ducts, Location = Along(10, 2, 10, 9) });
             doc.Add(33, new Element { Category = new Category { Name = "Lines" }, Location = Along(0, 0, 8, 0) });
@@ -352,6 +370,13 @@ namespace HeronNo
                 if (n == 42) continue;
                 var rule = new RoutingPreferenceRule(new ElementId(5L), "elbow"); rule.AddCriterion(new PrimarySizeCriterion(0, 5));
                 type.RoutingPreferenceManager.Elbows.Add(rule);
+            }
+            var families = new[] { "Rectangular Duct", "Round Duct", "Oval Duct", "", "Flat Duct" };
+            for (var n = 0; n < 5; n++)
+            {
+                if (n == 3) continue;
+                var type = doc.Add(44 + n, new MEPCurveType { Name = n == 4 ? "Plain" : "Default", FamilyName = families[n] });
+                if (n == 1 || n == 2) type.RoutingPreferenceManager.Elbows.Add(new RoutingPreferenceRule(new ElementId(5L), "elbow"));
             }
             doc.Add(51, new Phase { Name = "Existing" });
             doc.Add(52, new Phase { Name = "New Construction" });
@@ -384,6 +409,9 @@ namespace HeronNo
                 if (asked[0] == "room") answer = Cards.InRoom((SpatialElement)doc.Model["20"], given(1));
                 if (asked[0] == "trim") answer = Cards.Trim(doc, given(1));
                 if (asked[0] == "routing") answer = Cards.Routing(doc, given(2), asked[1], "");
+                if (asked[0] == "count") answer = Cards.Count(doc, given(1), "room", false);
+                if (asked[0] == "complete")
+                    answer = Cards.Complete(doc, new List<Element> { doc.Model["20"] }, given(2), new List<string> { "" }, new List<string> { "Air Terminals" }, new List<int> { int.Parse(asked[1]) }, false);
                 answer["_touched"] = doc.Touched;
                 Console.WriteLine(JsonSerializer.Serialize(answer));
             }
@@ -419,21 +447,29 @@ CASES = {
     "a wall as a datum": (["datum", "all views", "1"], NO, ["not a grid or a level: Walls 1"], []),
     "two lines of no system": (["trim", "33", "34"], KEPT, ["The corner is at"], ["MEP", "FIT_MEP_JOINTS"]),
     "two ducts": (["trim", "31", "32"], KEPT, ["Any MEP connection", "FIT_MEP_JOINTS"], []),
-    "routing from a type that is not there": (["routing", "Type 9", "42"], NO, ["No pipe or duct type is called 'Type 9'"], []),
+    "routing from a type that is not there": (["routing", "Type 9", "42"], NO, ["No pipe or duct type is called 'Type 9'", "This model has: Rectangular Duct: Type 41, "], []),
     "routing onto a type with none": (["routing", "Type 41", "42"], KEPT, ["Elbows=1 rule(s)"], []),
     "routing onto one that is the same": (["routing", "Type 41", "43"], NONE, ["Elbows=the same already"], []),
     "routing onto itself": (["routing", "Type 41", "41"], NONE, ["is the type to copy FROM"], []),
+    "routing from a type named with its family": (["routing", "Rectangular Duct : type 41", "42"], KEPT, ["'Rectangular Duct: Type 42' from 'Rectangular Duct: Type 41': Elbows=1 rule(s)"], []),
+    "routing from the one of three that has no rules": (["routing", "Default", "42"], NONE,
+        ["from 'Rectangular Duct: Default': that type has no rule in any of Elbows", "Round Duct: Default"], []),
+    "routing from three that fit equally": (["routing", "Default", "48"], NO, ["Round Duct: Default, id 45", "Oval Duct: Default, id 46"], []),
+    "counting three devices by room": (["count", "21", "22", "23"], ANSWERED, ["1 landed in one, 2 did not", "2 element(s) were in plan only"], []),
+    "a room asked for one device, three handed in": (["complete", "1", "21", "22", "23"], ANSWERED,
+        ["Meeting 20  - has: Air Terminals (1 of 1)", "3 handed in, whether in a room or not"], ["- short of"]),
+    "a room asked for two": (["complete", "2", "21", "22", "23"], ANSWERED, ["Meeting 20  - short of: Air Terminals (1 of 2)"], []),
     "a device over the ceiling, within the room's own height": (["room", "21"], ANSWERED, [], []),
     "a device over the room's own height": (["room", "22"], ANSWERED, [], []),
     "a device under the room's floor": (["room", "23"], ANSWERED, [], []),
 }
 
 
-def nine_cards_run(bench):
-    print("1. Nine cards, run whole")
+def the_cards_run(bench):
+    print("1. Eleven cards, run whole")
     answers = bench.run(HARNESS, CARDS, [case[0] for case in CASES.values()])
     if answers is None:
-        check(False, "the nine cards' C# builds and runs")
+        check(False, "the cards' C# builds and runs")
         return
     for (label, (case, word, held, not_held)), answer in zip(CASES.items(), answers):
         said = str(answer)
@@ -571,7 +607,7 @@ def body(bench):
     each_no(bench)
     what_is_printed(bench)
     what_is_true(bench)
-    nine_cards_run(bench)
+    the_cards_run(bench)
 
 
 if __name__ == "__main__":

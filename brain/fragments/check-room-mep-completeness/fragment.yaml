@@ -16,7 +16,9 @@ risk: READ
 # VERSION 4 (2026-12-28, FRAGMENT-ISSUES row 5b-2886) - THE HEIGHT THE ROOM WAS
 # GIVEN COUNTS. A ceiling cuts the room's box and a second level just above its own
 # cuts its storey, and a device above that ceiling was then not counted. The top of
-# the storey is now never lower than the room's own Unbounded Height. Version 3 was
+# the storey is now never lower than the room's own Unbounded Height. A room with
+# enough also says how many it holds, because the count of everything handed in was
+# read as the room's own (Revit 2024). Version 3 was
 # PROVEN (the proof block below, kept as the record); its C# moved, so it is DRAFT
 # until version 3's cases are run again (D-30).
 
