@@ -55,21 +55,21 @@ word the answer opens with. Revit 2024 first, then 2020, then 2027.
 
 ### Run on Revit 2024, 2026-12-28
 
-By the parent session through Heron, in a scratch project, at 25d0f95408, and VR19 to VR21 at 52b18f110, each change taken
-back. After VR19 the sentence it answers with got the words *or the type holds no text at all*; nothing else moved. Revit 2020 and Revit 2027: NOT RUN.
+By the parent session through Heron, in a scratch project, at 25d0f95408; VR19 to VR21 at 52b18f110; VR1 `outside`, VR2,
+VR3, VR5 with equipment and VR10 at 4aacb06c3. Each change was taken back. After VR19 the sentence it answers with got the words *or the type holds no text at all*; nothing else moved. Revit 2020 and Revit 2027: NOT RUN.
 
 | ID | Result |
 |---|---|
-| VR1 | **PASS.** A room 4800 by 4800 and one 2800 by 4800, doors in their walls: both directions of each, right in the picture. `outside`: not reported |
-| VR2 | Not reported apart from VR1 |
-| VR3 | NOT RUN |
+| VR1 | **PASS.** A room 4800 by 4800 and one 2800 by 4800, doors in their walls: both directions of each, right in the picture. `outside`: 5200 by 5200 and 3200 by 5200, the walls' 200 added at each side, `findings` empty |
+| VR2 | **PASS.** A room 8000 wide with no opening: 8000 |
+| VR3 | **PASS.** The other direction made, 8000. The room is named with *bottom to top: on the bottom stands* the separation line and its id, *which is no wall and has no wall face*. A room that is not enclosed was named as such |
 | VR4 | **PASS.** DEAD END twice, 2 ends with 1 element, places and level told |
-| VR5 | **PASS** for the ducts: 0 dead ends, three named, each with the terminal its run serves. With equipment: NOT RUN |
+| VR5 | **PASS** for the ducts: 0 dead ends, three named, each with the terminal its run serves. With equipment: a VAV box joined to its ducts, three open ends in `openOnServedRuns` and one on the unit itself; a closed pipe loop with a boiler and a pump, none |
 | VR6 | NOT RUN |
 | VR7 | **PASS,** both |
 | VR8 | **PASS** |
 | VR9 | NOT RUN |
-| VR10 | NOT RUN |
+| VR10 | **PASS.** A flat skylight 900 by 900 in a flat roof, in the roof's face at the point, nothing asked about rooms |
 | VR11 | **PASS.** Facing out, both rooms and the sill told |
 | VR12 | **PASS.** The room it swings into and *hinged on the left*, right in the plan |
 | VR13 | **PASS,** both |
