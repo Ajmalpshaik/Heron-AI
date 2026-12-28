@@ -64,7 +64,8 @@ capability: PLACE_REINFORCEMENT_SYMBOLS
 # floor, cut away, hidden - takes no symbol and is held in `notShown`; none shown
 # is refused. The tag tool had the same fault (row 5b-2542). NOT RUN in Revit.
 # VERSION 4 (2026-12-28, row 5b-2880): handed only walls it said the right words under
-# NOTHING CHANGED on Revit 2024. They are in `refused` too now. NOT RUN in Revit.
+# NOTHING CHANGED on Revit 2024. They are in `refused` too now. Seen right
+# there the same day.
 version: 4
 source: OFFICIAL
 risk: MODIFY

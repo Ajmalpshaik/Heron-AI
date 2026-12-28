@@ -20,7 +20,8 @@ capability: CREATE_REFERENCE_PLANES
 # record; DRAFT at the time, until NEEDS-CHECKING Group NN proves version 2 (D-30).
 #
 # VERSION 3 (2026-12-28, row 5b-2620, issue #2595) - in a project the refusal names
-# CREATE_PROJECT_REFERENCE_PLANES, the tool for a plane there. NOT RUN.
+# CREATE_PROJECT_REFERENCE_PLANES, the tool for a plane there. Seen right on
+# Revit 2024 the same day; in a family it was NOT RUN.
 version: 3
 source: OFFICIAL
 risk: MODIFY

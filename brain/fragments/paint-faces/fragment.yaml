@@ -11,7 +11,8 @@ domain: revit.elements
 capability: PAINT_FACES
 # VERSION 3 (2026-12-28, row 5b-2697): when every element is passed over - no such
 # face, no geometry, Revit's no - `refusal` says so with each reason, where the answer
-# read NOTHING CHANGED. What is painted is unchanged. NOT RUN.
+# read NOTHING CHANGED. What is painted is unchanged. Seen right on Revit 2024 the
+# same day.
 version: 3
 source: OFFICIAL
 risk: MODIFY

@@ -19,7 +19,7 @@ capability: MAXIMIZE_DATUM_EXTENTS
 # NOTHING CHANGED: the asking is taken back when nothing reads differently, and the
 # lengths and the view overrides are told as what was looked at, not as results. A level
 # is compared where an elevation or a section shows it. Each refusal has its reason.
-# NOT RUN IN REVIT.
+# Seen right on Revit 2024 the same day, but for one short in height only: NOT RUN.
 version: 3
 source: OFFICIAL
 risk: MODIFY

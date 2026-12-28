@@ -69,7 +69,8 @@ capability: CREATE_MEP_RUNS
 #
 # VERSION 10 (2026-12-28, FRAGMENT-ISSUES row 5b-2820): what is wrong with the runs
 # before anything is drawn - a flex past `maxLengthMm`, a size not listed - was thrown
-# and read ROLLED BACK. It is in `refusal` now and reads REFUSED. NOT RUN in Revit.
+# and read ROLLED BACK. It is in `refusal` now and reads REFUSED. A run past
+# `maxLengthMm` was seen right on Revit 2024 the same day.
 version: 10
 source: OFFICIAL
 risk: MODIFY

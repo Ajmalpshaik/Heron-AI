@@ -16,7 +16,7 @@ risk: READ
 # VERSION 7 (2026-12-28, FRAGMENT-ISSUES row 5b-2882) - A LINKED MODEL HAS A PLACE. On
 # Revit 2024 a link answered "no position and no bounding box". It is reported by its
 # own transform: where the origin of the linked model sits, and how it is turned.
-# NOT RUN.
+# Seen right on Revit 2024 the same day.
 
 # VERSION 5 (2026-11-16) - A TAG IS WHERE ITS HEAD IS, and back to DRAFT.
 # FRAGMENT-ISSUES row 5b-1733 (Sruthina, Revit 2024, model `villa 2`,

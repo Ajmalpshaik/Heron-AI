@@ -11,7 +11,8 @@ domain: revit.elements
 capability: PLACE_WALL_SWEEPS
 # VERSION 2 (2026-12-28, row 5b-2697), back to DRAFT: when every element is passed
 # over - no wall, or Revit's no - `refusal` says so with each reason, where the answer
-# read NOTHING CHANGED. What is made is unchanged. NOT RUN.
+# read NOTHING CHANGED. What is made is unchanged. Seen right on Revit 2024 the same
+# day.
 version: 2
 source: OFFICIAL
 risk: MODIFY

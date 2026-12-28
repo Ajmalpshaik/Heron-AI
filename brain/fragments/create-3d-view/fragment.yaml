@@ -15,7 +15,8 @@ capability: CREATE_3D_VIEW
 #
 # VERSION 3 (2026-12-28, row 5b-2870) - a refusal read NOTHING CHANGED on Revit 2024:
 # the yes/no `refused` was asked first and holds no reason. `refusalReason`, text,
-# takes its place here; the yes/no is still printed. What is made is unchanged. NOT RUN.
+# takes its place here; the yes/no is still printed. What is made is unchanged.
+# Seen right on Revit 2024 the same day.
 version: 3
 source: OFFICIAL
 risk: MODIFY

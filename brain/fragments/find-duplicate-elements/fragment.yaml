@@ -14,7 +14,8 @@ source: OFFICIAL
 risk: READ
 
 # VERSION 6 (2026-12-28) - ITS OWN COUNT OF CONNECTED ENDS IS NOT PRINTED EITHER
-# (`endsKnown`). FRAGMENT-ISSUES row 5b-2883. What is found is unchanged. NOT RUN.
+# (`endsKnown`). FRAGMENT-ISSUES row 5b-2883. What is found is unchanged.
+# Seen right on Revit 2024 the same day.
 #
 # VERSION 5 (2026-12-28) - THE MODEL'S HOSTS ARE NOT PRINTED. FRAGMENT-ISSUES row
 # 5b-2817: asked about two elements on Revit 2024, version 4 answered with 45 lines

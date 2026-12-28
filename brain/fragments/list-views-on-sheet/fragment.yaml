@@ -15,7 +15,7 @@ risk: READ
 
 # VERSION 4, 2026-12-28, FRAGMENT-ISSUES ROW 5b-2883 - ITS CLOCK IS NOT PRINTED. The
 # answer carried a line "started", its own working number. What is read is unchanged.
-# NOT RUN.
+# Seen right on Revit 2024 the same day.
 #
 # VERSION 3, 2026-12-27, FRAGMENT-ISSUES ROW 5b-2523 - IT STOPS ITSELF IN TIME,
 # and back to DRAFT. Asked for the first time about every sheet of a Revit sample

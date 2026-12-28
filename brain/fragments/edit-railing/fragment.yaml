@@ -11,7 +11,8 @@ domain: revit.elements
 capability: EDIT_RAILING
 # VERSION 5 (2026-12-28, row 5b-2697): when every element is passed over - no railing,
 # or an edit refused whole - `refusal` says so with each reason, where the answer read
-# NOTHING CHANGED. What is edited is unchanged. NOT RUN.
+# NOTHING CHANGED. What is edited is unchanged. A flip was seen right on Revit 2024
+# the same day; a reset on a railing with a host was NOT RUN.
 version: 5
 source: OFFICIAL
 risk: MODIFY

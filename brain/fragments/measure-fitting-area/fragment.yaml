@@ -12,7 +12,8 @@ capability: MEASURE_FITTING_AREA
 # VERSION 2 (2026-12-28, row 5b-2887), back to DRAFT: a plain duct handed in came back
 # with an area as if it were a fitting (Revit 2024). A duct, a pipe, a flex, a tray or
 # a conduit is named in `notAFitting` and is in no number. A fitting is measured as
-# before. NOT RUN.
+# before. A straight duct was seen right on Revit 2024 the same day; beside an elbow
+# it was NOT RUN.
 version: 2
 source: OFFICIAL
 risk: READ
