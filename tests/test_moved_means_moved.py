@@ -118,11 +118,11 @@ namespace HeronMoves.Stand
     }
 
     public class Category { public string Name; }
-    public enum BuiltInParameter { INSTANCE_ELEVATION_PARAM }
-    public class Parameter { public bool IsReadOnly; }
+    public enum BuiltInParameter { INSTANCE_ELEVATION_PARAM, WALL_BASE_CONSTRAINT, WALL_BASE_OFFSET, WALL_HEIGHT_TYPE, WALL_TOP_OFFSET }
+    public class Parameter { public bool IsReadOnly; public double Number; public ElementId Points = ElementId.InvalidElementId; public double AsDouble() { return Number; } public ElementId AsElementId() { return Points; } }
     public class Location { }
     public class LocationPoint : Location { public Element Of; public XYZ Point { get { return Of.Stands; } } public double Rotation { get { return Of.Faces; } } }
-    public class Curve { public XYZ Evaluate(double at, bool normalized) { return XYZ.Zero; } public XYZ GetEndPoint(int which) { return XYZ.Zero; } }
+    public class Curve { public XYZ Middle = XYZ.Zero; public XYZ Evaluate(double at, bool normalized) { return Middle; } public XYZ GetEndPoint(int which) { return XYZ.Zero; } }
     public class Line : Curve { public static Line CreateBound(XYZ a, XYZ b) { return new Line(); } }
     public class LocationCurve : Location { public Curve Curve; }
     public class BoundingBoxXYZ { public XYZ Min, Max; }
@@ -137,11 +137,25 @@ namespace HeronMoves.Stand
         public ElementId GroupId = ElementId.InvalidElementId;
         public bool Pinned; public string Way = "free"; public bool Runs;
         public XYZ Stands, Next; public double Faces, NextFaces;
-        public Location Location { get { return Runs ? (Location)new LocationCurve { Curve = new Curve() } : new LocationPoint { Of = this }; } }
+        public virtual Location Location { get { return Runs ? (Location)new LocationCurve { Curve = new Curve() } : new LocationPoint { Of = this }; } }
         public BoundingBoxXYZ get_BoundingBox(View view) { return null; }
-        public Parameter get_Parameter(BuiltInParameter which) { return new Parameter { IsReadOnly = Way == "desk" }; }
+        public virtual Parameter get_Parameter(BuiltInParameter which) { return new Parameter { IsReadOnly = Way == "desk" }; }
     }
     public class ElementType : Element { }
+    public class Level : Element { public double ProjectElevation; }
+    // A wall's line stays at its level: how high it stands is its Base Offset, here Stands.Z.
+    public class Wall : Element
+    {
+        public bool Tied;
+        public override Location Location { get { return new LocationCurve { Curve = new Curve { Middle = new XYZ(Stands.X, Stands.Y, 0) } }; } }
+        public override Parameter get_Parameter(BuiltInParameter which)
+        {
+            return which == BuiltInParameter.WALL_BASE_CONSTRAINT ? new Parameter { Points = new ElementId(90) }
+                : which == BuiltInParameter.WALL_BASE_OFFSET ? new Parameter { Number = Stands.Z }
+                : which == BuiltInParameter.WALL_TOP_OFFSET ? new Parameter { Number = -200 / 304.8 }
+                : new Parameter { Points = Tied ? new ElementId(91) : ElementId.InvalidElementId };
+        }
+    }
     public class FamilyInstance : Element { public Transform GetTransform() { return null; } }
     public class Family : Element { }
     public class View : Element { public bool IsTemplate; }
@@ -216,7 +230,7 @@ namespace HeronMoves.Stand
             var one = doc.GetElement(id);
             if (one.Pinned) throw new InvalidOperationException("a pinned one was tried - Revit would refuse the whole job at commit");
             if (one.Way == "throws") throw new InvalidOperationException("This one will not move.\r\nParameter name: id");
-            one.Next = one.Way == "desk" ? one.Stands : one.Stands + by * (one.Way == "half" ? 0.5 : 1);
+            one.Next = one.Way == "desk" ? one.Stands : one.Way == "level" ? one.Stands + new XYZ(by.X, by.Y, 0) : one.Stands + by * (one.Way == "half" ? 0.5 : 1);
             if (one.Way == "lies") throw new InvalidOperationException("Internal error.\r\nNo more is known.");
         }
         public static void RotateElement(Document doc, ElementId id, Line axis, double by)
@@ -260,7 +274,8 @@ namespace HeronMoves
 #line 1 "move-elements/fragment.cs"
 //%move%
 #line default
-            return new object[] { moved, Ids(blocked.Concat(notAtPoint).Distinct()), string.Join(" // ", findings) };
+            return new object[] { moved, Ids(blocked.Concat(notAtPoint).Distinct()), string.Join(" // ", findings) + " // no: " + //%moveno%
+                };
         }
 
         public static object[] Turn(Document doc, IList<Element> elements, double angleRadians, string pivot, string axisLine)
@@ -313,7 +328,8 @@ namespace HeronMoves
     {
         // 1 a desk that cannot leave its level, 2 and 5 free ones, 3 goes half way, 4 pinned, 6 refused with a reason, 7 a run,
         // 8 raises an error and goes all the same, 9 is in group 77 and reads as pinned, as Revit 2024 says it,
-        // 10 stands above the ceiling.
+        // 10 stands above the ceiling. 21 and 22 walls that only go along their level, the top of 22 tied to the next one, 23 a
+        // wall Revit does lift.
         static Document Made()
         {
             var doc = new Document();
@@ -322,6 +338,10 @@ namespace HeronMoves
                 doc.Model[n.ToString()] = new Element { Doc = doc, Id = new ElementId(n), Way = ways[n - 1], Pinned = n == 4 || n == 9, Runs = n == 7,
                     GroupId = n == 9 ? new ElementId(77) : ElementId.InvalidElementId,
                     Category = new Category { Name = "Furniture" }, Stands = new XYZ(n * 1000 / 304.8, 0, n == 10 ? 3000 / 304.8 : 0) };
+            for (var n = 21; n <= 23; n++)
+                doc.Model[n.ToString()] = new Wall { Doc = doc, Id = new ElementId(n), Way = n == 23 ? "free" : "level", Tied = n == 22, Category = new Category { Name = "Walls" }, Stands = new XYZ(0, n, 50 / 304.8) };
+            doc.Model["90"] = new Level { Id = new ElementId(90), Name = "Ground", Stands = XYZ.Zero };
+            doc.Model["91"] = new Level { Id = new ElementId(91), Name = "First", Stands = XYZ.Zero };
             doc.Model["500"] = new Element { Doc = doc, Id = new ElementId(500), Stands = XYZ.Zero, Category = new Category { Name = "Ceilings" } };
             return doc;
         }
@@ -366,6 +386,13 @@ CASES = {
     "up 40, a desk and a free one": (["move", "1,2", [0, 0, 40], "none"], 1, "1", "1 did not move", False),
     "up 40, a free one": (["move", "2", [0, 0, 40], "none"], 1, "", "1 moved the whole offset", False),
     "up 40, one that goes half way": (["move", "3", [0, 0, 40], "none"], 0, "", "1 part of it", False),
+    # Row 5b-2880: a wall stands on its level, and its Base Offset lifts it.
+    "up 100, a wall": (["move", "21", [0, 0, 100], "none"], 0, "21", "no: Nothing was moved: 1 wall(s) whose height is the Base Offset", True),
+    "up 100, a wall with its top tied": (["move", "22", [0, 0, 100], "none"], 0, "22", "Base Offset 50 mm to 150 mm, and Top Offset -200 mm to -100 mm (its top is tied to 'First')", True),
+    "across 300 and up 100, a wall": (["move", "21", [300, 0, 100], "none"], 0, "", "1 wall(s) kept their HEIGHT: the 100 mm up or down was not done", False),
+    "across 300, a wall": (["move", "21", [300, 0, 0], "none"], 1, "", "1 moved the whole offset", False),
+    "up 100, a wall Revit lifts": (["move", "23", [0, 0, 100], "none"], 1, "", "1 moved the whole offset", False),
+    "across 300 and up 100, a wall and a free one": (["move", "21,2", [300, 0, 100], "none"], 1, "", "1 wall(s) kept their HEIGHT", False),
     "to a point, a desk": (["move", "1", [0, 0, 0], "1000, 0, 40"], 0, "1", "nothing was kept", True),
     "to a point, a free one": (["move", "2", [0, 0, 0], "500, 0, 40"], 1, "", "1 are now at the point", False),
     "to a point it stands at already": (["move", "2", [0, 0, 0], "2000, 0, 0"], 1, "", "1 are now at the point", False),
@@ -405,7 +432,7 @@ def build_and_run(tfm, work):
     text = STAND_INS + HARNESS
     held = "Ids(notMoved)" if "notMoved" in code("move-to-ray-hit") else '""'
     camera = re.search(r"Func<Exception, string> saidBy = .*?;\n", raw("frame-elements-in-camera"), re.S)
-    for key, value in (("//%move%", raw("move-elements")), ("//%rayleft%", held),
+    for key, value in (("//%moveno%", "refused" if "var refused = " in code("move-elements") else '""'), ("//%move%", raw("move-elements")), ("//%rayleft%", held),
                        ("//%rayno%", "refused" if "var refused = " in code("move-to-ray-hit") else '""'), ("//%ray%", raw("move-to-ray-hit")),
                        ("//%turn%", raw("rotate-elements")),
                        ("//%snap%", raw("snap-to-grid")),

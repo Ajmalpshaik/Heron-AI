@@ -55,7 +55,8 @@ negative:
       with the same view
     expect: >
       placed 0, newSymbols empty, W1 in notReinforcement. No symbol of any
-      kind placed. THE FIRST CASE TO RUN
+      kind placed. THE FIRST CASE TO RUN. REFUSED since version 4 (row 5b-2880, NOT
+      RUN), where it read NOTHING CHANGED
 
   - given: PR1 with view a 3D view instead of the plan
     expect: >

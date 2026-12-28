@@ -69,6 +69,12 @@ negative:
     expect: >
       linksSearched 1, not 2 - it counts files, not placements
 
+  # VERSION 3 (2026-12-28, row 5b-2880). NOT RUN in Revit.
+  - given: (version 3) a phase name this model has not got, and none in a link read
+    expect: >
+      REFUSED, with the phases there are in `refused` - version 2 said the same
+      words under ANSWERED
+
 second_route: >
   A schedule with Phase Created and Phase Demolished added as fields, filtered
   to the same phase and counted - or Revit's own phase filter on a view, set to

@@ -258,7 +258,8 @@ negative:
   - given: VERSION 5 (row 5b-2817) - two alike elements in a model full of hosted families
     expect: >
       the answer names the two and nothing of the model's other hosts: no
-      "hostedOn" and no line of the shape "1234: 79 item(s) [...]"
+      "hostedOn" and no line of the shape "1234: 79 item(s) [...]". Since version 6
+      (row 5b-2883, NOT RUN) no "endsKnown" either
 
   - given: an element with no location - a group, a datum
     expect: >

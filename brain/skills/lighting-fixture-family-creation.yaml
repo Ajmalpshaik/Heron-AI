@@ -134,7 +134,7 @@ purpose: |
   STAGES 2 TO 6 - THE BODY
   family-creation Stages 2 to 6 hold - planes, labels, forms locked to
   planes, subcategories, voids - with THE OPENING THE LIGHT LEAVES BY.
-     -> CREATE_REFERENCE_PLANES (PROVEN), SET_FAMILY_PLANE_REFERENCE
+     -> CREATE_REFERENCE_PLANES (DRAFT), SET_FAMILY_PLANE_REFERENCE
         (PROVEN), LABEL_FAMILY_DIMENSION (DRAFT); EXTRUDE_BETWEEN_PLANES
         (PROVEN), CREATE_FAMILY_FORMS (DRAFT), LOCK_FORM_TO_PLANES (DRAFT),
         LABEL_FAMILY_RADIUS (DRAFT); SET_FAMILY_FORM_SUBCATEGORY (DRAFT);
@@ -238,7 +238,7 @@ purpose: |
   hosted fixture.
   1. Load it into a scratch test project and place it on its host.
      -> LOAD_FAMILY (DRAFT); PLACE_HOSTED_FAMILY (DRAFT) or
-        PLACE_FAMILY_ON_FACE (PROVEN) for a hosted fixture,
+        PLACE_FAMILY_ON_FACE (DRAFT) for a hosted fixture,
         PLACE_FAMILY_INSTANCES (DRAFT) for a free-standing one; or the
         modeller places it by hand.
   2. Check the light: it renders, or shows in a lighting analysis.

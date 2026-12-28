@@ -1,6 +1,12 @@
 // NOT STANDALONE. Assumes `doc`, `createdPhaseName`, `demolishedPhaseName`,
 // `categories` and `includeLinks` are in scope; leaves `elements`,
-// `withoutPhasing`, `findings`, `linksSearched` and `linkedMatches` behind.
+// `withoutPhasing`, `findings`, `linksSearched`, `linkedMatches` and `refused`
+// behind.
+//
+// VERSION 3 (2026-12-28, row 5b-2880): THE REFUSAL IS IN `refused`. No phase named,
+// or a phase this model has not got, was only a finding, so the answer opened
+// ANSWERED over a no. A link that has the phase was read, and that is an answer, so
+// then `refused` is empty. What is found has not changed.
 //
 // MOST OF A MODEL HAS NO PHASING, AND IT IS COUNTED RATHER THAN DROPPED.
 // Levels, grids, views, sheets and view-specific annotation carry no phase at
@@ -35,13 +41,14 @@
 var elements = new List<Element>();
 var withoutPhasing = 0;
 var findings = new List<string>();
+var refused = "";
 
 var wantCreated = string.IsNullOrEmpty(createdPhaseName) ? "" : createdPhaseName.Trim();
 var wantDemolished = string.IsNullOrEmpty(demolishedPhaseName) ? "" : demolishedPhaseName.Trim();
 
 if (wantCreated.Length == 0 && wantDemolished.Length == 0)
 {
-    findings.Add("No phase was named - give a Phase Created name, a Phase Demolished name, or both");
+    refused = "No phase was named - give a Phase Created name, a Phase Demolished name, or both";
 }
 else
 {
@@ -64,9 +71,9 @@ else
     }
 
     if (wantCreated.Length > 0 && created == null)
-        findings.Add(string.Format("No phase is called '{0}'. This model has: {1}", wantCreated, known));
+        refused = string.Format("No phase is called '{0}'. This model has: {1}", wantCreated, known);
     else if (wantDemolished.Length > 0 && demolished == null)
-        findings.Add(string.Format("No phase is called '{0}'. This model has: {1}", wantDemolished, known));
+        refused = string.Format("No phase is called '{0}'. This model has: {1}", wantDemolished, known);
     else
     {
         var collector = new FilteredElementCollector(doc).WhereElementIsNotElementType();
@@ -117,6 +124,7 @@ else
                 + "never demolished has no demolition phase to match");
     }
 }
+if (refused.Length > 0) findings.Add(refused);
 
 // ---- D-59: which links, only when asked for --------------------------------
 
@@ -197,6 +205,9 @@ for (var i = 0; i < linkDocs.Count && linkBlocked.Length == 0; i++)
             linkNames.Count == 0 ? "none" : string.Join(", ", linkNames.ToArray())));
         continue;
     }
+
+    // Version 3: this link has the phase, so the question was answered here.
+    refused = "";
 
     var linkedCollector = new FilteredElementCollector(linked).WhereElementIsNotElementType();
     if (categories != null && categories.Count > 0)
