@@ -7,16 +7,16 @@
 > exactly as it was seen there. Written by
 > [`tools/split-needs-checking.py`](../../tools/split-needs-checking.py).
 
-## Group VH - couplers, walls by face, keynotes, and refusals that read as refused, repaired on 2026-12-28
+## Group VH - couplers, walls by face, keynotes, and refusals that read as refused, repaired on 2026-12-28 - PARTLY RUN ON REVIT 2024 (2026-12-28)
 
 **Tracked as GitHub issue [#2552](https://github.com/Ajmalpshaik/Heron-AI/issues/2552) since 2026-12-28** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 **Why:** each was seen on Revit 2024 on 2026-12-28, on a scratch model, or found in the code beside one that was, and repaired the
-same day by a session with no Revit. **Nothing here is a proof.**
+same day by a session with no Revit. What ran since is at the end. **Nothing here is a proof.**
 
 **What was checked without Revit:** the cards compile for Revit 2020 to 2027.
-[`tests/test_placed_once.py`](../../tests/test_placed_once.py) runs the C# of the coupler, wall, keynote, title line and tag tools
-against a stand-in model. [`tests/test_said_no.py`](../../tests/test_said_no.py) runs the server's own reading of a refusal on every
+[`tests/test_placed_once.py`](../../tests/test_placed_once.py) runs the C# of the coupler, wall, keynote, title line, tag and
+underlay tools against a stand-in model. [`tests/test_said_no.py`](../../tests/test_said_no.py) runs the server's own reading of a refusal on every
 card changed.
 
 **Where:** a copy of one of Revit's own samples or a new scratch model, **never a real job model**. Revit 2024 first.
@@ -41,6 +41,30 @@ the elements in Revit first, or find them with the read named, and pass that rea
 | **VH13** | **One no from each kind.** `OPEN_VIEW` through `revit_show`: `viewName=no such view`. `REMOVE_TAGS` on a duct. `SET_PARTS_EXCLUDED` on a wall. `CREATE_WORKSET` in a model that is not workshared: `worksetNames=Heron` (Admin on). `CONVERT_MEP_PLACEHOLDERS` on a wall | REFUSED each, with the reason in words and nothing changed |
 | **VH14** | **A yes is still a yes.** The same tools with a call that works: `SET_VIEWPORT_TITLE_LINE` on a sheet that exists, `OPEN_VIEW` with a real view's name, `REMOVE_TAGS` on one tag, `CREATE_WORKSET` with a new name | KEPT, or the view opens. Never REFUSED |
 | **VH15** | **Already so is not a no.** The `SET_VIEWPORT_TITLE_LINE` and `SET_FLOOR_SPAN_DIRECTION` calls that worked, a second time | NOTHING CHANGED, not REFUSED |
+| **VH16** | **The same underlay, twice.** `revit_change` `SET_VIEW_UNDERLAY` version 4 ([row 5b-2747](../fragment-issues/row-5b-2747.md)): `views=[a floor plan]`, `baseLevel=[ ]`, `topLevel=[ ]`; the very same call again; then with `lookingDown=false`; then both levels left out, twice | KEPT with `changed` 1. NOTHING CHANGED, the plan named as having this underlay already. KEPT. KEPT, then NOTHING CHANGED |
 
 **The other cards of row 5b-2744** each have their own no as the first negative case in their `tests/cases.yaml`, marked with this
 group. Each card is DRAFT until its own cases are run.
+
+### What ran on Revit 2024, 2026-12-28
+
+Through Heron on a scratch model, by the session that has Revit, on commit 0a00b9533.
+
+| ID | Result |
+|---|---|
+| VH1 | **PASS.** KEPT, the coupler at the end asked, and *Revit now calls that end ... its Start, not its End*. The same call again: KEPT, one at the other end, with the line that the other end already carries the first, *check that this is the end you mean*. A third time: NOTHING CHANGED. **So Revit turns the bar's centre line round too**, and a second call for `end` is the other place |
+| VH2 | **PASS.** One at each end; again NOTHING CHANGED, both named |
+| VH3 | **PASS.** A coupler for 57M on a 16M bar: REFUSED, 0 modified, the ten loaded types each with its bar size |
+| VH4 | NOT RUN, the family in the model has its types now |
+| VH5 | **PASS.** 4 walls; again NOTHING CHANGED; another type REFUSED, naming the 4 |
+| VH6 | **PASS.** One deleted, 1 made, *3 face(s) already carry* |
+| VH7 | **PASS.** REFUSED, *were put back: 1 entries*, and the settings unchanged. **So taking the step back does restore the keynote table** |
+| VH8 | **PASS.** 3 entries loaded. The FEWER line was seen on a load that went from 3 to 1 |
+| VH9 | **PASS** |
+| VH10 | **PASS,** both |
+| VH11 | **PASS,** all three |
+| VH12 | **PASS on a wall,** `CREATE_ANALYTICAL_ELEMENTS` named. A beam: NOT RUN |
+| VH13 | **PASS,** all five |
+| VH14 | **PASS for the title line and the tag.** `OPEN_VIEW` and `CREATE_WORKSET` with a call that works: NOT RUN |
+| VH15 | **PASS for the title line.** The span direction: NOT RUN, the model has no structural deck |
+| VH16 | **THE FAULT WAS THERE** at version 3: the same base and top asked twice read KEPT both times, the second with `changed` 1. Version 4: NOT RUN |

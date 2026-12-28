@@ -2143,6 +2143,6 @@ Step 6 is finished, and not before. At that point:
 
 **Its own file:** [`needs-checking/group-ut.md`](needs-checking/group-ut.md)
 
-## Group VH - couplers, walls by face, keynotes, and refusals that read as refused, repaired on 2026-12-28
+## Group VH - couplers, walls by face, keynotes, and refusals that read as refused, repaired on 2026-12-28 - PARTLY RUN ON REVIT 2024 (2026-12-28)
 
 **Its own file:** [`needs-checking/group-vh.md`](needs-checking/group-vh.md)

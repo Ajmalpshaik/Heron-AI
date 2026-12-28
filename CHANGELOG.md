@@ -21,7 +21,7 @@ DRAFT again until it is proved again; it still runs in a chat, saying DRAFT
 ([D-249](docs/decisions/D-249.md)). What was found and not repaired is in rows 5b-2328 to 5b-2352, each with
 its issue.
 
-### Couplers, walls by face and refusals that read as refused, 28 December 2026 (not run in Revit)
+### Couplers, walls by face and refusals that read as refused, 28 December 2026 (partly run on Revit 2024)
 
 The checks owed are [Group VH](docs/needs-checking/group-vh.md).
 
@@ -33,6 +33,7 @@ The checks owed are [Group VH](docs/needs-checking/group-vh.md).
 - **Set View Template Control**, **Set Mass Floor Usage**, **Set Viewport Title Line**, **Set Reference Plane Length**, **Set Floor Span
   Direction**, **Place Structural Loads** and the other tools named in row 5b-2744 read REFUSED, with the reason, when they could do
   nothing. Before, they read NOTHING CHANGED or KEPT.
+- **Set View Underlay** leaves a view alone that has the underlay asked for already, and says so (row 5b-2747).
 - **Manage Export Setups** and four more no longer read KEPT beside a refusal (row 5b-2746).
 
 ### A heat map that runs, and an earlier tool's answer used as asked, 27 December 2026 (partly run on Revit 2024)
