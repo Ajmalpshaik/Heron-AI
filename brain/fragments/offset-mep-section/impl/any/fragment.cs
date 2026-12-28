@@ -53,9 +53,10 @@ Func<double, double, double> leanOf = (reach, degrees) =>
     Math.Abs(degrees - 90.0) < 0.01 ? 0.0 : reach / Math.Tan(degrees * Math.PI / 180.0);
 // How long that leg is.
 Func<double, double, double> legOf = (reach, degrees) => reach / Math.Sin(degrees * Math.PI / 180.0);
-// What does not fit, in millimetres: `first`, `stretch` and `last` are the pieces
-// between corner and corner, `onRun`, `onLeg` and `onStretch` what one elbow takes
-// of each. Revit draws no run shorter than 2.54 mm, so 3 mm has to be left.
+// What does not fit, in millimetres. `onRun` is what one elbow takes of the run
+// before and after, `legFoot` and `legHead` what the two take of a leg, `onStretch`
+// what one takes of the moved stretch. Revit draws no run shorter than 2.54 mm, so
+// `slack` of 3 mm has to be left.
 Func<double, double, double, double, double, double, double, double, double, double, List<string>> tooShort =
     (offset, degrees, from, to, whole, onRun, legFoot, legHead, onStretch, slack) =>
 {
@@ -311,12 +312,8 @@ if (stop == "")
     var atEnd = partnersOf(endAt(run, end)).Select(r => r.Owner.Id.ToString()).Distinct().ToList();
     var noted = run.GetDependentElements(new LogicalOrFilter(new ElementClassFilter(typeof(IndependentTag)),
         new ElementClassFilter(typeof(Dimension)))).Where(id => id != run.Id).ToList();
-    Func<Element, string> systemNameOf = e =>
-    {
-        var p = isDuct || isPipe ? e.get_Parameter(BuiltInParameter.RBS_SYSTEM_NAME_PARAM) : null;
-        return p == null ? "" : p.AsString() ?? "";
-    };
-    var systemWas = systemNameOf(run);
+    // Its System Name is not read: Revit joins the systems up only at the commit, and
+    // before that the new pieces read other names or none.
 
     // WHICH WAY ITS WIDTH LIES. A leg has to be the run turned about the elbow's
     // axis - Revit draws an upright duct with a width of its own choosing. Null
@@ -757,13 +754,6 @@ if (stop == "")
                         findings.Add(string.Format("The run {0} {1:0.##} % from its start, and every piece of it keeps that{2}.",
                             along.Z < 0 ? "falls" : "rises", 100.0 * Math.Abs(along.Z) / Math.Sqrt(1.0 - along.Z * along.Z),
                             wayWord == "UP" || wayWord == "DOWN" ? "; the legs are set out from the plumb line, so the elbows turn a little more or less than asked" : ""));
-                    if (elbows.Count > 0 && systemWas != "")
-                    {
-                        var other = five.Where(e => systemNameOf(e) != systemWas).Select(e => systemNameOf(e)).Distinct().ToList();
-                        if (other.Count > 0)
-                            findings.Add(string.Format("Its system was \"{0}\" and now reads \"{1}\" on some of it - look at it.",
-                                systemWas, string.Join("\", \"", other)));
-                    }
                     if (notCopied.Count > 0)
                         findings.Add("Not carried onto every new piece, because Revit would not take it there: " + string.Join(", ", notCopied) + ".");
                     if (noted.Count > 0)

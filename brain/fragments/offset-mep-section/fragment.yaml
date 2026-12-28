@@ -44,7 +44,8 @@ purpose: >
 
   **WHAT EVERY PIECE KEEPS:** the type, size, system and slope; the insulation
   and the lining, on the elbows too; the workset and phase; the comments and the
-  project's own parameters. Not the Mark, which belongs to one element.
+  project's own parameters. Not the Mark, which belongs to one element. System
+  names settle when Revit commits the change and are not read here.
 
   **THE DISTANCES ARE FROM THE RUN'S OWN START**, as SPLIT_MEP_RUN measures
   them - whichever end it was modelled from. Both are refused when they fall
