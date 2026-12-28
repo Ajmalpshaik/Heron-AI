@@ -135,6 +135,26 @@ Main, on a scene whose answers were known. A version is the card's on this branc
 |---|---|---|
 | `MEASURE_MEP_SLOPE` v1, `MEASURE_AVAILABLE_FALL` v2, `MEASURE_DISTANCE` v3, `MEASURE_RUN_QUANTITIES` v2, `FIND_DEAD_ENDS` v1, `CHECK_AIR_TERMINAL_SYSTEMS` v2 | a fall of 20 mm read as 1 in 100; a distance of 885.7; a run of 16000 mm; 4 dead ends; the air terminals' systems | - |
 
+### Runs on the joined code, 2026-12-28, sixteenth batch
+
+Revit 2024, a scratch model with known answers, at `c412130b1` (the same tree as main `565944f86`). A version is the card's there. A run is not a proof.
+
+| Tool and version | What was run | What must refuse, and did |
+|---|---|---|
+| `MEASURE_CEILING_HEIGHT` v4 | a 2700 ceiling: 2700 mm, 100%; with a second one 2 x 2 m at 2400: 2400 mm, 14.4% (4 of 27.84 m2), the main one 2700 | a limit of 2438 under the 2700 ceiling: NO CEILING MEASURED, with the reason and what to raise |
+| `CHECK_EQUIPMENT_CLEARANCE` v4 | a wall inside 2500 named | - |
+| `FIT_MEP_JOINTS` v5, `PROPOSE_MEP_OPENINGS` v6, `CREATE_OPENING` v8, `AUDIT_MEP_OPENINGS` v3, `SET_MEP_INSULATION`, `SPLIT_MEP_RUN` | 1 elbow and 1 tap; 700 x 400, with 25 insulation 750 x 450; an opening in a wall; audit OK, and STALE after the wall moved 1000; insulation set; a split, undone | - |
+| `SET_MEP_SLOPE` v2, `OFFSET_MEP_SECTION` v2 | 100 KEPT, 40 mm, 1.00%; 300 up at 45 degrees, five pieces | a slope of 0.01: REFUSED, *check the ratio* |
+| `MEASURE_MEP_VELOCITY` v3 | 200 x 200 drops with 200 and 300 L/s: 5.0 and 7.5 m/s over a limit of 4, the same as Revit's own | - |
+| `CONNECT_AIR_TERMINALS` v6, `FIT_MEP_JOINTS` v5 | with 200 x 200 drops, the 4 fittings made | Revit's own call seats the diffuser's face on the duct, so a neck needs a drop |
+| `CREATE_SCHEDULE` v4, `SET_SCHEDULE_FILTERS` v6, `SET_SCHEDULE_SORT_GROUP` v4, `READ_SCHEDULE_CONTENTS` v1, `EXPORT_SCHEDULE_TO_CSV` v2 | *is greater than* 0 kept 14 ducts; the file read back has the same rows | *greater* REFUSED, with the list |
+
+Seen in the same round:
+
+- The reply of `MEASURE_CEILING_HEIGHT` v4 also lists every ceiling of the model twice, under inner names and in feet.
+- `ASSIGN_LOCATION_DATA` v5 gives a storey 19 mm up. Being repaired (FIX24).
+- With open duct ends in a system, Revit takes air in through each of them (a probe: 200 L/s became 73.8 and 126.2), so flow, velocity and sizes come out low and nothing says so. Being repaired (FIX26).
+
 ## Two things with no row to sit in
 
 - **`PLACE_ROOMS`' refused point cannot be shown on Revit 2024:** Revit takes a far point, and a second

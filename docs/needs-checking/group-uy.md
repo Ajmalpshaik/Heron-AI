@@ -71,7 +71,7 @@ or promoted. A row not named here did not run.
 |---|---|---|
 | UY2 | **PASS**, complete (main `f1b95dd09`): a mass family along a level pipe at 3000: all at 3000 by their boxes | - |
 | UY3 | **PASS**, complete (main `f1b95dd09`): a desk up a riser REFUSED, *4 of the 5 would stand on a spot another one is on*; a diffuser, five at 0 to 3000; a mass family with a height, five at 0 to 3000 | - |
-| UY6 | **PASS**, complete (main `f1b95dd09`): ducts at 3000 and 3500 REFUSED with both heights and 500; at one height KEPT, both ending at the corner; two walls, one with a base offset of 600, KEPT, both ending there. Also seen: the two walls get the note about broken MEP connections, which is for MEP only | - |
+| UY6 | **PASS**, complete (main `f1b95dd09`): ducts at 3000 and 3500 REFUSED with both heights and 500; at one height KEPT, both ending at the corner; two walls, one with a base offset of 600, KEPT, both ending there. Also seen: the two walls get the note about broken MEP connections, which is for MEP only. The note on walls is being repaired (FIX24) | - |
 | UY9 | **PASS**, complete (main `854b7a18f` and `f1b95dd09`): two materials named *Poche*: the name REFUSED with both ids, class, colour and holders; each id KEPT and read back on a column | - |
 | UY10 | **PASS**, complete (the same builds): `SET_COMPOUND_LAYER_WIDTH` and `SET_OBJECT_STYLE` refuse the name and keep the id, read back; `SELECT_BY_MATERIAL` by the name finds both columns and says both ids. **Found:** it does not take an id it gives, *No material is called '1099171'* - being repaired | - |
 | UY14 | **PASS**, complete (at `a15c43a46`) | - |
