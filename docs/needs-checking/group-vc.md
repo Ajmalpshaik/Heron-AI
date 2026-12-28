@@ -9,6 +9,8 @@
 
 ## Group VC - lists that say which ones, and reasons that are told, repaired on 2026-12-28
 
+**Tracked as GitHub issue [#2538](https://github.com/Ajmalpshaik/Heron-AI/issues/2538) since 2026-12-28** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+
 **Why:** each was seen on Revit 2024 on 2026-12-28, on a scratch model, or found by reading the code after it, and repaired the same day
 by a session with no Revit. **Nothing here is a proof.**
 
