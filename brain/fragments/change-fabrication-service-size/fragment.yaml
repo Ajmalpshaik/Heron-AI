@@ -109,6 +109,10 @@ contract:
       optional: true
       absent: none
   provides:
+    - name: refused
+      # The card's own no (row 5b-2690): why nothing was changed.
+      role: refusal
+      type: string
     - name: changed
       # The fabrication parts whose service or size reads differently after
       # the change, and every part Revit made - read back after a regenerate.

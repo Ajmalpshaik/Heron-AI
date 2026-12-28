@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-DIM-031
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -135,7 +135,11 @@ semantic-identity: "put tags on every element of the named categories in several
 kind: action
 domain: revit.annotation
 capability: TAG_VIEWS_BY_RULES
-version: 1
+# VERSION 2, 2026-12-28, row 5b-2579: a room, space or zone hidden by element in a
+# view is not tagged there, and is in notTagged with why - its tag would not be
+# drawn. Its C# moved, so version 1's proof below is kept as the record and the
+# card is DRAFT until it is proved again.
+version: 2
 source: OFFICIAL
 risk: MODIFY
 

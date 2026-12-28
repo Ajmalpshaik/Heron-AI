@@ -12,7 +12,8 @@ negative:
 
   - given: paths a file that does not exist
     expect: >
-      imported 0 and report naming the path
+      imported 0 and report naming the path. Since version 2 (2026-12-28, NOT
+      RUN IN REVIT) the outcome line reads REFUSED
 
 second_route:
   - the view itself, the drawing under the reference planes; Manage > Manage Links lists nothing (it is not a link)

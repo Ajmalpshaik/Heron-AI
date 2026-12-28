@@ -100,7 +100,11 @@ check(in_order(step, ".Start()", "definition.RemoveFilter(i)", "definition.Remov
                "step.RollBack()")
       and cs.count("definition.RemoveFilter(") == 1 and cs.count("definition.RemoveSortGroupField(") == 1,
       "5. rules, column and read-back are one sub-transaction, rolled back when the column stays")
-check("rulesRemoved++" not in cs and re.search(r"removed\+\+;\s*rulesRemoved \+= usedBy\.Count;", cs) is not None,
+# `usedBy` holds a line for each KIND since version 5 (row 5b-2831), so the rules are
+# counted off their own two lists. That the count is right is RUN in
+# tests/test_a_hidden_column_is_not_hidden_again.py.
+check("rulesRemoved++" not in cs and cs.count("rulesRemoved +=") == 1
+      and re.search(r"removed\+\+;\s*rulesRemoved \+= filterRules\.Count \+ sortRules\.Count;", cs) is not None,
       "6. a rule is counted only once its column is gone")
 
 print("One schedule, handed in twice, is worked through once (#2121)")

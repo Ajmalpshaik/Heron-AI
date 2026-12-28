@@ -67,9 +67,9 @@ namespace HeronFlows.Stand
         RBS_CURVE_WIDTH_PARAM, RBS_CURVE_HEIGHT_PARAM, RBS_REFERENCE_LINING_THICKNESS }
     public enum BuiltInCategory { OST_PipeFitting }
     public enum StorageType { Double, Integer }
-    public enum ConnectorType { End }
+    public enum ConnectorType { End, Curve, Surface }
     public enum ConnectorProfileType { Round, Rectangular, Oval }
-    public enum Domain { DomainPiping }
+    public enum Domain { DomainPiping, DomainHvac }
 
     public class ElementId
     {
@@ -114,10 +114,14 @@ namespace HeronFlows.Stand
     }
     public class ConnectorSet : IEnumerable { public IEnumerator GetEnumerator() { return new Connector[0].GetEnumerator(); } }
     public class ConnectorManager { public ConnectorSet Connectors = new ConnectorSet(); }
-    public class MEPCurve : Element { public ConnectorManager ConnectorManager = new ConnectorManager(); }
+    // No run here is in a system: the open ends of one are tests/test_open_ends_lower_the_flow.py's.
+    public class MEPCurve : Element { public MEPSystem MEPSystem; public ConnectorManager ConnectorManager = new ConnectorManager(); }
     public class MEPModel { public ConnectorManager ConnectorManager = new ConnectorManager(); }
     public class FamilyInstance : Element { public MEPModel MEPModel = new MEPModel(); }
-    public class MEPSystem : Element { }
+    public class ElementSet : List<Element> { }
+    public class MEPSystem : Element { public Element BaseEquipment; }
+    public class MechanicalSystem : MEPSystem { public ElementSet DuctNetwork = new ElementSet(); }
+    public class PipingSystem : MEPSystem { public ElementSet PipingNetwork = new ElementSet(); }
     public class Duct : MEPCurve { }
     public class DuctType : Element { public ConnectorProfileType Shape; }
     public class DuctLining : Element { public double Thickness; }

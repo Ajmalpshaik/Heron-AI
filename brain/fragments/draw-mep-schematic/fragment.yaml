@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-SYS-030
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -103,7 +103,10 @@ capability: DRAW_MEP_SCHEMATIC
 # for a value above zero, and version 1 printed that on every run of a
 # calculated system (row 5b-1488). Such a label reads "< 0.01 in-wg" - the
 # smallest step that precision shows - and findings counts them.
-version: 2
+# VERSION 3 (2026-12-28, row 5b-2598, issue #2433): the answer lists each label as
+# one line, "650x350 / Q 800.0 L/s / Δp 0.3 Pa", where the line breaks of the text
+# note came out as a code mark. What is drawn is version 2's.
+version: 3
 source: OFFICIAL
 risk: MODIFY
 
@@ -221,6 +224,11 @@ contract:
       type: string
     - name: findings
       type: IList<string>
+
+proof-held: >
+  the proof below is version 2's and is kept as the record. Version 3 draws the
+  same labels and lists them without the text note's line breaks, so its C# moved.
+  It is DRAFT until NEEDS-CHECKING Group UV is run in Revit (row 5b-2598, D-30).
 
 proof:
   date: '2026-12-04'

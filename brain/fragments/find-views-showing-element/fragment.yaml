@@ -9,9 +9,19 @@ semantic-identity: "which views and sheets show this element"
 kind: action
 domain: revit.reporting
 capability: FIND_VIEWS_SHOWING_ELEMENT
-version: 3
+version: 5
 source: OFFICIAL
 risk: READ
+
+# VERSION 5 (2026-12-28, row 5b-2819) - the clock's own number, `started`, is out of
+# the reply too. Nothing else has moved. Seen right on Revit 2024 the same day.
+
+# VERSION 4 (2026-12-28, FRAGMENT-ISSUES row 5b-2819) - THE VIEWS ARE SAID BY NAME.
+# Asked about one floor, version 3 gave 35 ids, three sheet ids and its own working
+# lists, 5,400 characters without a view's name (Revit 2024). `findings` has a line
+# for each element now: its sheets by number and name, its views by name and kind, a
+# long list cut and the rest counted. The working lists are out of the reply. What is
+# found has not moved. Seen right on Revit 2024 the same day.
 
 # VERSION 3 (2026-12-27, FRAGMENT-ISSUES row 5b-2524) - IT STOPS ITSELF IN TIME.
 # Asked for the first time it took 29.8 s on a Revit sample, most of it Revit
@@ -86,15 +96,18 @@ contract:
       type: IList<ElementId>
       role: accounting
     - name: findings
-      # VERSION 2. Empty when every view answered. Since version 3 the first line
-      # says so when the time ran out, with the views not asked by name.
+      # What was not read comes first: the time ran out (version 3), a view that would
+      # not answer (version 2). Then, VERSION 4, a line for each element shown - its
+      # sheets by number and name, its views by name and kind - up to 20 elements, 25
+      # names in a list, 6 when more than three elements are shown.
       type: IList<string>
 
 proof-held: >
   the proof below is version 1's and is kept as the record. Version 2 names the
-  views that would not answer and version 3 stops itself in time, so its C#
-  moved. It is DRAFT until version 1's cases and a stop are run in Revit on
-  version 3 - FRAGMENT-ISSUES rows 5b-2342 (issue #2122) and 5b-2524 (D-30).
+  views that would not answer, version 3 stops itself in time and version 4 names
+  the views, so its C# moved. It is DRAFT until version 1's cases and a stop are
+  run in Revit on version 4 - FRAGMENT-ISSUES rows 5b-2342 (issue #2122), 5b-2524
+  and 5b-2819 (D-30).
 
 proof:
   date: '2026-09-07'

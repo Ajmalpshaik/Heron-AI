@@ -228,3 +228,6 @@ signed or promoted. A row not named here did not run.
 | UE14 | **Part, PASS.** Pipes, flex pipes, conduits, cable trays and ducts: one extra each, no *LOOK AT THESE EXTRAS FIRST*; insulation and a tag on the extra are named, and a tag on one of two keeps that one | fabrication parts |
 | UE32 | **PASS**, complete: *By Category*, *Glass*, *By Category (linked to Eve Mat)*, and the void's line says nothing of a material. After the type's material changed, only the linked one changed | - |
 | UE50 | **Part, PASS.** On a copy of the HVAC sample with 96 families: 30.6 s, 80 read, 9 *NOT LOOKED AT* and named; `nameContains` then read one of them whole; no family left open | one of its families open before the run |
+
+**After that run, 2026-12-28, by a session with no Revit:** `CREATE_OPENING` version 8 takes both corners UE16 asks for
+([row 5b-2546](../fragment-issues/row-5b-2546.md)). Not tested in Revit; UE16 stays FAIL until VF4 and VF5 of [Group VF](group-vf.md) have run.

@@ -26,7 +26,8 @@ positive:
 negative:
   - given: 'the same doors, order "sideways"'
     expect: >
-      refused, naming the orders there are; nothing handed on
+      refused, naming the orders there are; nothing handed on. Since version 3
+      (2026-12-28, not run in Revit) the outcome line reads REFUSED
 
   # VERSION 2 (2026-12-26, row 5b-2342). NOT RUN in Revit.
   - given: '(version 2) two rows of lights exactly 1000 apart, order "reading", rowMm 1000'

@@ -34,3 +34,7 @@ foreach (var part in asked)
 var report = string.Join(" | ", lines);
 findings.Add(changed + " part(s) " + (wantExcluded ? "excluded" : "included") + " and read back; " + alreadyThat + " already so.");
 findings.AddRange(lines);
+// Why no part was changed, in words (version 2, row 5b-2744) - only when none
+// was so already.
+var refused = changed == 0 && alreadyThat == 0 && lines.Count > 0
+    ? "No part was changed. " + string.Join(" ", lines.Take(5)) + (lines.Count > 5 ? " And " + (lines.Count - 5) + " more." : "") : "";

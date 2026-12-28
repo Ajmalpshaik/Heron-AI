@@ -32,7 +32,7 @@ positive:
       the tee (1) and the open ends, and saying PREVIEW - NOTHING WAS DRAWN;
       skippedWhy counting the arc and the unpaired end caps. layersRead "'<the
       layer>': N straight piece(s) read, 1 arc(s) skipped, taken as double
-      lines"
+      lines". The outcome line reads NOTHING CHANGED, never KEPT (version 2)
 
   - given: >
       the same, previewOnly left out, sizes "<the tags read off the picture

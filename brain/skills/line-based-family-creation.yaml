@@ -139,7 +139,7 @@ purpose: |
   STAGE 2 - REFERENCE FRAMEWORK
   family-creation Stage 2 holds. A line-based family adds:
   1. Planes for the section - ACROSS the line, never along it.
-     -> CREATE_REFERENCE_PLANES (PROVEN); SET_FAMILY_PLANE_REFERENCE
+     -> CREATE_REFERENCE_PLANES (DRAFT); SET_FAMILY_PLANE_REFERENCE
         (PROVEN), Heron's default gray for every plane the build adds;
         LABEL_FAMILY_DIMENSION (DRAFT).
 
@@ -215,7 +215,7 @@ purpose: |
   STAGE 12 - PROJECT TESTING
   family-creation Stage 12 holds.
   1. Load it into a scratch test project.
-     -> LOAD_FAMILY (PROVEN), with the saved .rfa's path.
+     -> LOAD_FAMILY (DRAFT), with the saved .rfa's path.
   2. Place it with two clicks.
      -> PLACE_LINE_BASED_FAMILY (DRAFT), along a line given by its start and
         end, its structural type asked for and never assumed; or the modeller
@@ -223,7 +223,7 @@ purpose: |
 
   STAGE 13 - FINAL SAVE AND DELIVERY
   family-creation Stage 13 holds, its SAVE RULE above all: SAVE_DOCUMENT
-  (PROVEN, Publish), then the file's time checked. Many types:
+  (DRAFT, Publish), then the file's time checked. Many types:
   REPORT_FAMILY_TYPE_CATALOG (DRAFT).
 
 

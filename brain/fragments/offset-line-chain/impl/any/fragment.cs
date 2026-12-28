@@ -38,6 +38,11 @@
 // the copy in the model: a line or a wall nobody asked for, parallel to the
 // original and not trimmed to its neighbours. The copy, and what came with
 // it, is now deleted again, and the refusal says so.
+//
+// VERSION 3 (2026-12-28, row 5b-2811) - A REFUSED CURVE IS PUT BACK. An error from
+// Revit is not proof that nothing moved: Revit 2024 raises one from another call
+// and moves the line all the same (row 5b-2185). Each curve is now set in a step
+// of its own, rolled back on an error, so a piece called refused is where it was.
 
 var invariant = System.Globalization.CultureInfo.InvariantCulture;
 const double MillimetresPerFoot = 304.8;
@@ -299,10 +304,19 @@ foreach (var order in chains)
                     findings.Add("Copying wall " + ids[i] + " also copied what it hosts: " + string.Join(", ", others) + ".");
             }
             var targetElement = doc.GetElement(targetId);
-            if (isWall[i])
-                ((LocationCurve)targetElement.Location).Curve = target;
-            else
-                ((CurveElement)targetElement).SetGeometryCurve(target, true);
+            using (var step = new SubTransaction(doc))
+            {
+                step.Start();
+                try
+                {
+                    if (isWall[i])
+                        ((LocationCurve)targetElement.Location).Curve = target;
+                    else
+                        ((CurveElement)targetElement).SetGeometryCurve(target, true);
+                }
+                catch (Exception) { step.RollBack(); throw; }
+                step.Commit();
+            }
             settled.Add(new KeyValuePair<ElementId, Curve>(targetId, target));
             results.Add(targetId);
             offsetCount++;
@@ -312,7 +326,7 @@ foreach (var order in chains)
             // Pinned, in a group, a curve of another type for the line (an
             // ellipse comes back a spline), or a wall Revit will not reshape.
             refused.Add("Id " + ids[i] + ": Revit refused to " + (modeWord == "copy" ? "set the copy's" : "move its")
-                + " curve - " + ex.Message + (modeWord == "copy" ? takeAway(copies) : ""));
+                + " curve - " + ex.Message + (modeWord == "copy" ? takeAway(copies) : " It was left where it was."));
         }
     }
 }

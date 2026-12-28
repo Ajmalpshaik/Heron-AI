@@ -50,7 +50,11 @@ capability: OFFSET_LINE_CHAIN
 # VERSION 2 (2026-12-21): a copy whose new curve Revit refuses is deleted again.
 # Version 1 named the refusal and left the untrimmed copy in the model. Found
 # reading the code, NOT RUN in Revit; the proof below is version 1's.
-version: 2
+# VERSION 3 (2026-12-28, FRAGMENT-ISSUES row 5b-2811): each curve is set in a step of
+# its own, rolled back when Revit raises an error, so a piece called refused is
+# where it was. An error alone does not say so: Revit 2024 raises one from another
+# call and moves the line all the same (row 5b-2185). NOT RUN in Revit.
+version: 3
 source: OFFICIAL
 risk: MODIFY
 

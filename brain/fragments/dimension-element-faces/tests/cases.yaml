@@ -15,7 +15,39 @@ positive:
     expect: >
       one string through the grid lines, each segment 1500 mm
 
+  # VERSION 4 (2026-12-28, row 5b-2915). Run in part on Revit 2024 - Group VP.
+  - given: >
+      VERSION 4. a straight horizontal 500 x 200 duct and a 300 wide cable tray in
+      a plan, direction left out; then the duct in a section along it
+    expect: >
+      one string on each, 500 and 300; in the section 200. Version 3 refused the
+      plan, "the asked direction runs into the view"
+
 negative:
+  # VERSION 4 (2026-12-28, row 5b-2915). Run in part on Revit 2024 - Group VP.
+  - given: >
+      VERSION 4. direction left out in a plan, on a vertical duct; then on a
+      straight horizontal pipe; then on a floor
+    expect: >
+      REFUSED each time, nothing drawn: the duct and the floor run into the view,
+      as in version 3, and the pipe is round, with no flat face to dimension to
+
+  # VERSION 3 (row 5b-2700). Run on Revit 2024, NEEDS-CHECKING Group VB.
+  - given: a wall the plan's crop leaves out, alone, then with a wall it shows
+    expect: >
+      alone, REFUSED, `refusal` "None of the 1 element(s) given is shown",
+      nothing drawn. With the other, one string on the wall that is shown and the
+      hidden one in `notShown` and `noFaces`
+
+  # Seen on Revit 2024, 2026-12-28, reading NOTHING CHANGED with `refusal` empty.
+  - given: >
+      VERSION 3. A curtain wall alone in a plan that shows it, direction across;
+      then with a wall of layers beside it
+    expect: >
+      alone, REFUSED, `refusal` giving its id and "1 face(s) facing that way - a
+      string needs two", nothing drawn. With the other, KEPT, one string, the
+      curtain wall in `noFaces` and `refusal` empty
+
   - given: the same wall, in a 3D view
     expect: >
       refused - a dimension is drawn in a plan, section, elevation or detail;

@@ -1,6 +1,7 @@
 // NOT STANDALONE. Assumes `doc`, `view`, `elements`, `measureTo` and
 // `offsetMm` are in scope, and leaves `created`, `values`, `disagreed`,
-// `notRectangular`, `noReference`, `notARoom`, `problem` and `refusedWhy` behind.
+// `notRectangular`, `noReference`, `notARoom`, `notShown`, `problem`,
+// `refusedWhy` and `findings` behind.
 //
 // ASSUMES AN OPEN TRANSACTION (Golden Rule 16). A plan of rooms, one undo.
 //
@@ -34,6 +35,15 @@
 // that looked right. "finish" and nothing at all still mean inside. A dimension
 // Revit would not make now gives Revit's reason, and a room is named once in
 // `noReference`, not once per direction.
+//
+// VERSION 3 (2026-12-28, row 5b-2700) - A WALL THIS VIEW DOES NOT SHOW IS NOT
+// DIMENSIONED TO. The room's other direction is still drawn; the walls are in
+// `notShown`, the room in `noReference`, and `refusedWhy` says it. When not one
+// dimension could be drawn, `problem` says it too.
+//
+// VERSION 4 (2026-12-28, row 5b-2930) - A DOOR IN THE MIDDLE OF A WALL NO LONGER
+// LOSES ITS DIMENSION, and `findings` names every room and direction that has
+// none, with its wall and why.
 
 const double MmToFeet = 1.0 / 304.8;
 
@@ -49,23 +59,98 @@ bool wantCentre = mode == "centre" || mode == "center";
 bool wantOutside = mode == "outside";
 string problem = null;
 var refusedWhy = "";
+var findings = new List<string>();
 bool knownMode = wantCentre || wantOutside || mode == "inside" || mode == "finish" || mode == "";
 if (!knownMode) problem = "\"" + measureTo + "\" is not inside, outside or centre, so NOTHING WAS DIMENSIONED.";
 
 double offset = offsetMm * MmToFeet;
 var boundaryOptions = new SpatialElementBoundaryOptions();
 
-// The reference this mode wants, on one wall, judged against a point on the
-// boundary segment that wall produced.
-Func<Wall, XYZ, Reference> referenceFor = (wall, near) =>
+// WHAT THIS VIEW SHOWS (version 3), asked once, of the WALLS and never of the
+// room: a view can leave rooms out of what it lists and still draw their
+// walls. A stacked wall and a curtain wall are shown when a wall or a panel of
+// theirs is, a wall shown as parts is shown, and a view that would not list
+// what it shows is not read as hiding anything.
+var notShown = new List<ElementId>();
+var roomsNotShown = new List<ElementId>();
+var viewNotListed = false;
+HashSet<ElementId> listedHere = null;
+Func<Wall, bool> viewShows = askedWall =>
+{
+    if (listedHere == null)
+    {
+        listedHere = new HashSet<ElementId>();
+        try
+        {
+            listedHere.UnionWith(new FilteredElementCollector(doc, view.Id).WhereElementIsNotElementType().ToElementIds());
+        }
+        catch (Exception) { viewNotListed = true; }
+    }
+    if (viewNotListed || listedHere.Contains(askedWall.Id)) return true;
+    var piecesOfIt = new List<ElementId>();
+    try { if (askedWall.IsStackedWall) piecesOfIt.AddRange(askedWall.GetStackedWallMemberIds()); } catch (Exception) { }
+    try
+    {
+        if (askedWall.CurtainGrid != null)
+        {
+            piecesOfIt.AddRange(askedWall.CurtainGrid.GetPanelIds());
+            piecesOfIt.AddRange(askedWall.CurtainGrid.GetMullionIds());
+        }
+    }
+    catch (Exception) { }
+    try
+    {
+        if (PartUtils.HasAssociatedParts(doc, askedWall.Id))
+            piecesOfIt.AddRange(PartUtils.GetAssociatedParts(doc, askedWall.Id, true, true));
+    }
+    catch (Exception) { }
+    if (piecesOfIt.Any(pieceId => listedHere.Contains(pieceId))) return true;
+    if (!notShown.Contains(askedWall.Id)) notShown.Add(askedWall.Id);
+    return false;
+};
+
+// The reference this mode wants, on one wall, judged against the boundary
+// segment that wall produced.
+//
+// VERSION 4: `Project` answers NOTHING where the face has a hole, so a door in the
+// middle of the wall made both its faces disappear and the wall was given up. Every
+// face is now also judged by how far its PLANE stands from the segment, which no
+// opening changes; a curved face is asked at several places along the segment and
+// at several heights. The face met at the middle of the segment is still taken
+// wherever it is the right one, so a wall with no opening answers as before.
+Func<Wall, Curve, Reference> referenceFor = (wall, along) =>
 {
     if (wantCentre)
     {
         try { return new Reference(wall); } catch { return null; }
     }
 
-    Reference best = null;
-    double bestDistance = wantOutside ? -1.0 : double.MaxValue;
+    var places = new List<XYZ>();
+    if (along != null)
+    {
+        var heights = new List<double> { 0, 300 * MmToFeet, 1200 * MmToFeet, 2400 * MmToFeet };
+        try
+        {
+            var box = wall.get_BoundingBox(null);
+            if (box != null) heights.Add(box.Max.Z - 50 * MmToFeet - along.GetEndPoint(0).Z);
+        }
+        catch { }
+        foreach (var height in heights)
+            foreach (var part in new[] { 0.5, 0.25, 0.75, 0.1, 0.9, 0.02, 0.98 })
+            {
+                try
+                {
+                    var spot = along.Evaluate(part, true);
+                    places.Add(new XYZ(spot.X, spot.Y, spot.Z + height));
+                }
+                catch { }
+            }
+    }
+    if (places.Count == 0) return null;
+
+    Reference met = null, stands = null;
+    double metDistance = wantOutside ? -1.0 : double.MaxValue;
+    double standsDistance = metDistance;
 
     foreach (var layer in new[] { ShellLayerType.Exterior, ShellLayerType.Interior })
     {
@@ -78,20 +163,38 @@ Func<Wall, XYZ, Reference> referenceFor = (wall, near) =>
             Face face = null;
             try { face = wall.GetGeometryObjectFromReference(candidate) as Face; } catch { }
             if (face == null) continue;
-            try
+            Func<XYZ, double> away = place =>
             {
-                var hit = face.Project(near);
-                if (hit == null) continue;
-                if (wantOutside ? hit.Distance > bestDistance : hit.Distance < bestDistance)
-                {
-                    bestDistance = hit.Distance;
-                    best = candidate;
-                }
+                try { var hit = face.Project(place); return hit == null ? -1.0 : hit.Distance; } catch { return -1.0; }
+            };
+
+            double atMiddle = away(places[0]);
+            if (atMiddle >= 0 && (wantOutside ? atMiddle > metDistance : atMiddle < metDistance))
+            {
+                metDistance = atMiddle;
+                met = candidate;
             }
-            catch { }
+
+            double anywhere = -1.0;
+            var flat = face as PlanarFace;
+            if (flat != null) anywhere = Math.Abs((places[0] - flat.Origin).DotProduct(flat.FaceNormal));
+            else
+                foreach (var place in places)
+                {
+                    double one = away(place);
+                    if (one >= 0 && (anywhere < 0 || one < anywhere)) anywhere = one;
+                }
+            if (anywhere >= 0 && (wantOutside ? anywhere > standsDistance : anywhere < standsDistance))
+            {
+                standsDistance = anywhere;
+                stands = candidate;
+            }
         }
     }
-    return best;
+    if (met == null || stands == null) return met ?? stands;
+    // A hole in ONE of the two faces - a niche - leaves the wrong one to be met.
+    bool wrongOne = wantOutside ? metDistance < standsDistance / 2.0 : metDistance > standsDistance + MmToFeet;
+    return wrongOne ? stands : met;
 };
 
 // How far past the room boundary this mode measures, on ONE side, in feet.
@@ -113,13 +216,26 @@ foreach (var element in elements)
         continue;
     }
 
+    var roomSaid = "room " + room.Id;
+    try { if (!string.IsNullOrEmpty(room.Name)) roomSaid = "room '" + room.Name + "' (" + room.Id + ")"; } catch { }
+
     double area = 0;
     try { area = room.Area; } catch { }
-    if (area <= 0) { notARoom.Add(room.Id); continue; }
+    if (area <= 0)
+    {
+        notARoom.Add(room.Id);
+        findings.Add(roomSaid + ": it has no area - not placed, or its walls do not close round it.");
+        continue;
+    }
 
     IList<IList<BoundarySegment>> loops = null;
     try { loops = room.GetBoundarySegments(boundaryOptions); } catch { }
-    if (loops == null || loops.Count == 0) { noReference.Add(room.Id); continue; }
+    if (loops == null || loops.Count == 0)
+    {
+        noReference.Add(room.Id);
+        findings.Add(roomSaid + ": Revit gives no boundary for it.");
+        continue;
+    }
 
     // A room with more than four segments in its outer loop is not a plain
     // rectangle. It is still dimensioned - its overall extent is an honest
@@ -173,15 +289,35 @@ foreach (var element in elements)
         try { return doc.GetElement(segment.ElementId) as Wall; } catch { return null; }
     };
 
-    Func<BoundarySegment, XYZ> midpointOf = segment =>
+    Func<BoundarySegment, Curve> curveOf = segment =>
     {
-        if (segment == null) return null;
+        try { return segment == null ? null : segment.GetCurve(); } catch { return null; }
+    };
+
+    // VERSION 4: a direction that is not dimensioned is said, with its side, the
+    // wall there and the reason.
+    Action<bool, string> missing = (alongX, why) =>
+    {
+        noneThere();
+        findings.Add(roomSaid + ", " + (alongX ? "left to right" : "bottom to top") + ": " + why + ".");
+    };
+    Func<bool, bool, string> sideOf = (alongX, isFirst) =>
+        alongX ? (isFirst ? "the left" : "the right") : (isFirst ? "the bottom" : "the top");
+    Func<Wall, string> wallSaid = wall =>
+    {
+        try { return "wall " + wall.Id + " ('" + wall.Name + "')"; } catch { return "wall " + wall.Id; }
+    };
+    // What stands on that side when it is not a wall of this model.
+    Func<BoundarySegment, string> insteadOf = segment =>
+    {
         try
         {
-            var curve = segment.GetCurve();
-            return curve == null ? null : curve.Evaluate(0.5, true);
+            var there = doc.GetElement(segment.ElementId);
+            if (there == null) return "nothing of this model";
+            if (there is RevitLinkInstance) return "a wall of the linked model '" + there.Name + "', and only walls of this model are dimensioned to";
+            return (there.Category == null ? "an element" : there.Category.Name) + " " + there.Id + ", which is no wall and has no wall face";
         }
-        catch { return null; }
+        catch { return "something Revit would not name"; }
     };
 
     // One dimension: two opposite walls, a line drawn outside the room in the
@@ -190,11 +326,38 @@ foreach (var element in elements)
     {
         var wallOne = wallOf(first);
         var wallTwo = wallOf(second);
-        if (wallOne == null || wallTwo == null) { noneThere(); return; }
+        if (wallOne == null || wallTwo == null)
+        {
+            var not = new List<string>();
+            if (wallOne == null) not.Add("on " + sideOf(alongX, true) + " stands " + insteadOf(first));
+            if (wallTwo == null) not.Add("on " + sideOf(alongX, false) + " stands " + insteadOf(second));
+            missing(alongX, string.Join("; ", not));
+            return;
+        }
 
-        var referenceOne = referenceFor(wallOne, midpointOf(first));
-        var referenceTwo = referenceFor(wallTwo, midpointOf(second));
-        if (referenceOne == null || referenceTwo == null) { noneThere(); return; }
+        // VERSION 3: a dimension to a wall this view does not show would belong
+        // to the view and never be seen. Both are asked, so both are named.
+        var oneShown = viewShows(wallOne);
+        var twoShown = viewShows(wallTwo);
+        if (!oneShown || !twoShown)
+        {
+            missing(alongX, string.Join(" and ", new[] { oneShown ? null : wallSaid(wallOne), twoShown ? null : wallSaid(wallTwo) }
+                .Where(one => one != null)) + " not shown in this view");
+            if (!roomsNotShown.Contains(room.Id)) roomsNotShown.Add(room.Id);
+            return;
+        }
+
+        var referenceOne = referenceFor(wallOne, curveOf(first));
+        var referenceTwo = referenceFor(wallTwo, curveOf(second));
+        if (referenceOne == null || referenceTwo == null)
+        {
+            var not = new List<string>();
+            if (referenceOne == null) not.Add(wallSaid(wallOne) + " on " + sideOf(alongX, true));
+            if (referenceTwo == null) not.Add(wallSaid(wallTwo) + " on " + sideOf(alongX, false));
+            missing(alongX, "Revit gives no face to dimension to on " + string.Join(" and ", not)
+                + " - a curtain wall has none. `measureTo` centre goes to the wall itself");
+            return;
+        }
 
         double extent = alongX ? (maxX - minX) : (maxY - minY);
         double expected = extent + beyond(wallOne) + beyond(wallTwo);
@@ -218,8 +381,9 @@ foreach (var element in elements)
             to = new XYZ(lineX, maxY, z);
         }
 
-        if (from.DistanceTo(to) < 1e-9) { noneThere(); return; }
+        if (from.DistanceTo(to) < 1e-9) { missing(alongX, "its two sides are in one place, so there is no size"); return; }
 
+        var revitSaid = "Revit made no dimension and gave no reason";
         Dimension dimension = null;
         try
         {
@@ -231,9 +395,14 @@ foreach (var element in elements)
         catch (Exception ex)
         {
             refusedWhy += (refusedWhy == "" ? "" : "  ||  ") + room.Id + ": Revit would not dimension it - " + ex.Message;
+            revitSaid = "Revit would not dimension it - " + ex.Message.TrimEnd('.', ' ', '\r', '\n');
         }
 
-        if (dimension == null) { noneThere(); return; }
+        if (dimension == null)
+        {
+            missing(alongX, "between " + wallSaid(wallOne) + " and " + wallSaid(wallTwo) + " " + revitSaid);
+            return;
+        }
 
         created.Add(dimension.Id);
 
@@ -251,6 +420,25 @@ foreach (var element in elements)
         }
     };
 
+    const string noPair = "it has no two sides facing each other that way";
     if (lowInX != null && highInX != null && lowInX != highInX) drawOne(lowInX, highInX, true);
+    else missing(true, noPair);
     if (lowInY != null && highInY != null && lowInY != highInY) drawOne(lowInY, highInY, false);
+    else missing(false, noPair);
 }
+
+if (findings.Count > 0)
+    findings.Insert(0, created.Count + " dimension(s) made, and " + findings.Count
+        + " room(s) or direction(s) NOT dimensioned, each named here with why.");
+
+if (roomsNotShown.Count > 0)
+{
+    var saidNotShown = "Wall(s) " + string.Join(", ", notShown) + " of room(s) " + string.Join(", ", roomsNotShown)
+        + " not shown in '" + view.Name + "' - on another floor, cut away or hidden. A dimension there would belong to that "
+        + "view and never be seen. Name the view that shows them.";
+    refusedWhy += (refusedWhy == "" ? "" : "  ||  ") + saidNotShown;
+    if (created.Count == 0) problem = saidNotShown + " NOTHING WAS DIMENSIONED.";
+}
+if (viewNotListed)
+    refusedWhy += (refusedWhy == "" ? "" : "  ||  ") + "It could NOT BE TOLD what '" + view.Name
+        + "' shows - Revit would not list it. Look at the view.";

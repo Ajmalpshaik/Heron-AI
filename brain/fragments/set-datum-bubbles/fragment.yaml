@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-LVL-027
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,7 +9,12 @@ semantic-identity: "the grid bubbles are on the wrong side in this view"
 kind: action
 domain: revit.datums
 capability: SET_DATUM_BUBBLES
-version: 1
+# VERSION 2 (2026-12-28, row 5b-2691), back to DRAFT - seen on Revit 2024: a
+# mode that is not one, a 3D view and a wall each read NOTHING CHANGED, the words
+# only in `findings`, and the wall was not said to be no grid or level. The
+# reason is now in `refused`. The proof below is version 1's, kept as the record.
+# NOT RUN IN REVIT.
+version: 2
 source: OFFICIAL
 risk: MODIFY
 
@@ -56,6 +61,11 @@ contract:
       type: string
       source: request
   provides:
+    - name: refused
+      # VERSION 2: why nothing was done; empty when a bubble moved or one was
+      # already as asked.
+      role: refusal
+      type: string
     - name: changed
       role: result
       type: int

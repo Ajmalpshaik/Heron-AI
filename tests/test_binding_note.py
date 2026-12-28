@@ -837,6 +837,73 @@ def cards_own_numbers_bind(text, HF):
     return found
 
 
+def linked_picks_are_said(text):
+    """ROW 5b-2612: the binder asks Revit what is picked inside a link, on the
+    document it reads the selection of, and only says it - nothing is bound.
+
+    -> [(ok, what)]"""
+    links = io.open(os.path.join(os.path.dirname(CALL_SITE), "RevitFragmentLinks.cs"),
+                    encoding="utf-8").read()
+    at = links.find("IDictionary<string, int> PickedInLinks(")
+    asks = links[at:links.find("DeleteCard = ", at)] if at >= 0 else ""
+    before, _, after = asks.partition("return found;")
+    read = text.find("var ids = uidoc.Selection.GetElementIds();")
+    asked = text.find("pickedInLinks = PickedInLinks(uidoc, active, out linksNotAsked);")
+    uses = re.findall(r"\bpickedInLinks\b", text)
+    return [
+        (0 <= read < asked < text.find("var selectable = 0;"),
+         "what is picked in a link is asked where the selection is read (row 5b-2612)"),
+        ("? HeronBindingNote.NothingToTake(pickedInLinks, linksNotAsked)" in text
+         and "Nothing is selected in Revit" not in text,
+         "and the refusal's words come from the rule the host checks"),
+        # declared, filled, and handed to the three sentences: nowhere else
+        (len(uses) == 5 and text.count("HeronBindingNote.LinkedLeftOut(name, pickedInLinks)") == 2,
+         "a mix, and a tool that runs without a selection, say what was left out - and nothing is bound from it"),
+        ('GetMethod("GetReferences", Type.EmptyTypes)' in before and "if (ask == null)" in before
+         and "typeof(RevitLinkInstance)).Any()" in before and "Selection.GetReferences()" not in links
+         and "ask.Invoke(uidoc.Selection, null)" in after and "LinkedElementId" in after,
+         "before Revit 2023 it is 'not asked', and only in a model that has a link"),
+        (re.search(r"catch \(Exception\)\s*\{[^}]*notAsked = true;", after) is not None,
+         "and a Revit that will not say is 'not asked' too, never 'none'"),
+    ]
+
+
+def names_there_are(text):
+    """ROW 5b-2615: a revision is asked by its full name first, so nothing that
+    bound before binds differently, and the lists are only words.
+
+    -> [(ok, what)]"""
+    at = text.find("private static ElementId OneRevision(")
+    one = text[at:text.find("private static bool IsTypeNeedName(", at)] if at >= 0 else ""
+    exact = one.find("if (exact.Count == 1) return exact[0].Id;")
+    lists = re.findall(r"HeronNearNames\.There\(text, [^;]*;\s*return null;", text)
+    return [
+        ("return OneRevision(doc, text, out problem);" in text
+         and 0 <= exact < one.find("HeronNearNames.RevisionsSaid(text, rows)")
+         and "if (hits.Count == 1) return ids[hits[0]];" in one,
+         "a revision is asked by its full name first, then by its other words, and only one match binds (row 5b-2615)"),
+        # the fourth is a 3D view's, row 5b-2616: tests/test_view3d_by_name.py
+        (len(lists) == 3 and text.count("HeronNearNames.There(") == 4,
+         "a revision, a level or a named class not found lists the names there are, and binds nothing"),
+    ]
+
+
+def refusals_name_the_input(text):
+    """ROW 5b-2614: the one place a caller's value is converted is the one place
+    its refusal is worded with the input's name - so no type can be missed.
+
+    -> [(ok, what)]"""
+    converts = text.count("FromRequest(givenText, type, name, target, selected,")
+    at = text.find("FromRequest(givenText, type, name, target, selected,")
+    after = text[at:at + 700] if at >= 0 else ""
+    return [
+        (converts == 1 and "HeronBindingNote.WhichInput(name, givenText, defaulted != null, problem)" in after,
+         "every value refused as typed names its input, whatever its type (row 5b-2614)"),
+        ('Json.Error("bad_request_value", problem)' not in text,
+         "and no refusal of a value goes out without it"),
+    ]
+
+
 def main():
     """Hand the fragment's own rule to the host, run the suite, and clear up."""
     block = part_names_block()
@@ -979,7 +1046,8 @@ def _suite(handed, block):
 
     typed = (typed_ids_only_on_a_read(text) + one_id_is_a_list(text)
              + mixed_ids_are_recorded(text) + lists_split_by_one_rule(text)
-             + typed_numbers_are_real(text))
+             + typed_numbers_are_real(text) + linked_picks_are_said(text)
+             + refusals_name_the_input(text) + names_there_are(text))
     for ok_here, said_here in typed:
         print("  %s  %s" % ("ok  " if ok_here else "FAIL", said_here))
     typed_ok = all(ok_here for ok_here, _ in typed)

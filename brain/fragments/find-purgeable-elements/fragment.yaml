@@ -33,7 +33,10 @@ capability: FIND_PURGEABLE_ELEMENTS
 # element's id, "Family: Bracket (id 1234)" - a family and its type often have one
 # name, and without the id the wrong one was easy to take. Nothing else moved. To
 # pick one family by its name: SELECT_LOADED_FAMILY. NOT RUN IN REVIT.
-version: 5
+# VERSION 6 (2026-12-28, row 5b-2693) - a category word that is none is now
+# declared in `refused`, so the answer reads REFUSED, not "0 found". NOT RUN IN
+# REVIT.
+version: 6
 source: OFFICIAL
 risk: READ
 
@@ -104,6 +107,10 @@ contract:
       source: request
       optional: true
   provides:
+    - name: refused
+      # VERSION 6 (row 5b-2693): why nothing was looked for.
+      role: refusal
+      type: string
     - name: elements
       role: result
       type: IList<Element>

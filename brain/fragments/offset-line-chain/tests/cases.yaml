@@ -64,6 +64,13 @@ negative:
       element(s) handed in is a model line, a detail line or a wall with a
       location line. Nothing was offset."; no new element in "Level 1"
 
+  - given: >
+      VERSION 3 (row 5b-2811) - a chain in mode "move" with one piece whose new
+      curve Revit refuses (an ellipse, whose offset comes back a spline)
+    expect: >
+      the refusal names that piece, says Revit's words and "It was left where it
+      was", and measured in Revit it is; the other pieces moved
+
   - given: Heron MO Offset, C1's three lines, distance 0
     expect: refused "The distance must be a length in millimetres other than 0 ... Nothing was offset."; nothing new
 

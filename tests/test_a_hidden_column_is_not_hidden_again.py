@@ -17,7 +17,8 @@ Exits 0 on a pass, 1 on a failure, 3 when it could not run (no .NET SDK) -
 named, to see it fail on older code.
 
 WHY IT EXISTS - row 5b-2577. Revit 2024: hiding one column twice was KEPT the
-second time too, with Revit counting no change.
+second time too, with Revit counting no change. And row 5b-2831: a column two filter
+rules use was said to be "used by a filter rule and a filter rule".
 
 HOW IT RUNS WITHOUT REVIT. The make-believe schedule has columns with a name, a
 heading and a hidden mark, and nothing else. Group UU runs the real one.
@@ -51,9 +52,10 @@ class ScheduleDefinition {
     public List<ScheduleField> Fields = new List<ScheduleField>();
     public List<ScheduleFieldId> GetFieldOrder() { return Fields.Select(f => f.Id).ToList(); }
     public ScheduleField GetField(ScheduleFieldId id) { return Fields.FirstOrDefault(f => f.Id == id); }
-    public List<ScheduleFilter> GetFilters() { return new List<ScheduleFilter>(); }
-    public List<ScheduleSortGroupField> GetSortGroupFields() { return new List<ScheduleSortGroupField>(); }
-    public void RemoveFilter(int i) { } public void RemoveSortGroupField(int i) { }
+    public List<ScheduleFilter> Filters = new List<ScheduleFilter>(); public List<ScheduleSortGroupField> Sorts = new List<ScheduleSortGroupField>();
+    public List<ScheduleFilter> GetFilters() { return Filters.ToList(); }
+    public List<ScheduleSortGroupField> GetSortGroupFields() { return Sorts.ToList(); }
+    public void RemoveFilter(int i) { Filters.RemoveAt(i); } public void RemoveSortGroupField(int i) { Sorts.RemoveAt(i); }
     public void RemoveField(ScheduleFieldId id) { Fields.RemoveAll(f => f.Id == id); } }
 class Document { public Element GetElement(ElementId id) { return null; } }
 class SubTransaction : IDisposable { public SubTransaction(Document d) { }
@@ -68,7 +70,16 @@ Func<bool, string, string> ask = (hide, names) =>
     var schedule = new ViewSchedule { Name = "Doors" };
     schedule.Definition.Fields.Add(new ScheduleField { Name = "Mark", ColumnHeading = "No.", IsHidden = true });
     schedule.Definition.Fields.Add(new ScheduleField { Name = "Level", ColumnHeading = "Floor" });
-    return Run(new Document(), new List<Element> { schedule }, names.Split(',').ToList(), hide, false);
+    // Row 5b-2831: two filter rules and a sorting rule use "Width", one filter rule "Height".
+    var all = schedule.Definition;
+    foreach (var name in new[] { "Width", "Height" }) all.Fields.Add(new ScheduleField { Name = name, ColumnHeading = name });
+    all.Filters.Add(new ScheduleFilter { FieldId = all.Fields[2].Id });
+    all.Filters.Add(new ScheduleFilter { FieldId = all.Fields[3].Id });
+    all.Filters.Add(new ScheduleFilter { FieldId = all.Fields[2].Id });
+    all.Sorts.Add(new ScheduleSortGroupField { FieldId = all.Fields[2].Id });
+    var withRules = names.EndsWith("+");
+    return Run(new Document(), new List<Element> { schedule }, names.TrimEnd('+').Split(',').ToList(), hide, withRules)
+        + " | rules taken " + (3 - all.Filters.Count) + "+" + (1 - all.Sorts.Count);
 };
 """
 
@@ -83,6 +94,9 @@ RUNS = [
      "Hidden already: 'Mark' on 'Doors'", ""),
     ("a shown column is hidden as before", True, "Level", "removed 0 hidden 1 refused []", "", "'Level'"),
     ("a hidden column is still taken out when asked", False, "Mark", "removed 1 hidden 0 refused []", "", "Doors: Mark"),
+    ("the rules that use a column are counted", False, "Width", "removed 0", "still used by 2 filter rules and a sort/group rule. ", "a filter rule and"),
+    ("one rule is one", False, "Height", "removed 0", "still used by a filter rule. ", ""),
+    ("they go with it when asked, and every one is counted", False, "Width+", "removed 1", "rules 3 |", ""),
 ]
 
 
@@ -93,7 +107,7 @@ def main():
     lines = ["using System;", "using System.Collections.Generic;", "using System.Linq;",
              "string Run(Document doc, List<Element> elements, List<string> fieldNames, bool hideOnly, bool removeDependentRules) {",
              body, 'return "removed " + removed + " hidden " + hidden + " refused [" + refused + "] already [" + ' + named
-             + ' + "] " + string.Join("; ", presentFields); }', HELPERS]
+             + ' + "] " + string.Join("; ", presentFields) + " " + string.Join("; ", refusedInUse) + " rules " + rulesRemoved; }', HELPERS]
     lines += ['Console.WriteLine("RUN|%d|" + ask(%s, "%s"));' % (i, "true" if row[1] else "false", row[2])
               for i, row in enumerate(RUNS)]
     out, why = REGION.run("\n".join(lines) + "\n" + SCHEDULE)

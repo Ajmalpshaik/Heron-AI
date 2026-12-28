@@ -58,6 +58,12 @@ namespace Heron.Revit.Addin
         /// <summary>What went wrong, as whole sentences.</summary>
         internal readonly List<string> Said = new List<string>();
 
+        /// <summary>
+        /// What else is told of a picture that is as it should be, as whole
+        /// sentences: a family's connectors (row 5b-2610). Nothing against its places.
+        /// </summary>
+        internal readonly List<string> Also = new List<string>();
+
         internal bool Linked;
         internal bool LinkedHidden;
         internal bool Stretched;
@@ -153,6 +159,7 @@ namespace Heron.Revit.Addin
             if (Still.Count > 0)
                 said.Add("Still drawn past the region's edges, as Revit would not hide them: "
                          + HeronPicture.Counted(Still) + ".");
+            said.AddRange(Also);
             if (Stretched)
                 said.Add("The picture is not the region's shape, so something is still drawn past "
                          + "the region's edges"

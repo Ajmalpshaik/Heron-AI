@@ -26,6 +26,10 @@
 // Revit has no site plan kind at all - its own Site view is a floor plan. A
 // kind that also says floor, ceiling or structural is read as before.
 //
+// VERSION 4 (2026-12-28, row 5b-2644) - A NAME ANOTHER PLAN OF THE KIND HAS is
+// refused naming that plan, before one is made. CREATE_CALLOUT was seen throwing
+// "Name must be unique." on Revit 2024, and this set the name the same way.
+//
 // THIS DOES NOT CHECK WHETHER A PLAN ALREADY EXISTS. Revit's own Plan Views
 // dialog hides levels that already have one, which reads like a rule and is
 // not: the API creates a second happily, and a second plan on a level is a
@@ -79,7 +83,21 @@ else
         if (candidate.ViewFamily == family) { planType = candidate; break; }
     }
 
-    if (planType == null)
+    // VERSION 4: a name another plan of this kind has is refused BEFORE a plan is
+    // made. An empty request keeps the name Revit gives, which is the level's.
+    var name = (viewName ?? "").Trim();
+    var sameKind = wantStructural ? ViewType.EngineeringPlan
+                 : wantCeiling ? ViewType.CeilingPlan : ViewType.FloorPlan;
+    var holder = name.Length == 0 ? null
+        : new FilteredElementCollector(doc).OfClass(typeof(View)).Cast<View>()
+              .FirstOrDefault(each => !each.IsTemplate && each.ViewType == sameKind && each.Name == name);
+
+    if (holder != null)
+    {
+        refused = string.Format("the name \"{0}\" is taken: the {1} with id {2} has it, and Revit wants each name "
+            + "once. Give the plan another name. Nothing was made", name, holder.ViewType, holder.Id);
+    }
+    else if (planType == null)
     {
         refused = string.Format(
             "this project's template carries no {0} view type, so there is nothing to "
@@ -88,20 +106,27 @@ else
     }
     else
     {
-        var view = ViewPlan.Create(doc, planType.Id, levelId);
-
-        if (view == null)
+        var making = new SubTransaction(doc);
+        try
         {
-            refused = "Revit declined to create the plan";
-        }
-        else
-        {
-            // Revit names it after the level, which is a real name. An empty
-            // request leaves that rather than writing blank over it.
-            var name = (viewName ?? "").Trim();
-            if (name.Length > 0) view.Name = name;
+            making.Start();
+            var view = ViewPlan.Create(doc, planType.Id, levelId);
 
-            created = view.Id;
+            if (view == null)
+            {
+                refused = "Revit declined to create the plan";
+            }
+            else
+            {
+                if (name.Length > 0) view.Name = name;
+                making.Commit();
+                created = view.Id;
+            }
         }
+        catch (Exception ex)
+        {
+            refused = "Revit would not make it: " + ex.Message + " Nothing was made";
+        }
+        if (making.HasStarted() && !making.HasEnded()) making.RollBack();
     }
 }

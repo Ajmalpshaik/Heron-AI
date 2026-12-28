@@ -38,6 +38,12 @@ positive:
       break
 
 negative:
+  - given: >
+      version 3 (row 5b-2744, NOT RUN - Group VH) - one duct joined to a fitting
+      that is not selected, withinSelectionOnly true
+    expect: >
+      REFUSED, `refused` saying the far side was not in the selection;
+      disconnected 0
   # VERSION 2, added 2026-12-26 (row 5b-2332). NOT RUN.
   - given: >
       a tapped branch selected ALONE, withinSelectionOnly true

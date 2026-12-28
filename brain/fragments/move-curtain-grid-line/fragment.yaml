@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-ELE-010
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,9 +9,13 @@ semantic-identity: "move this mullion, or the curtain grid line it sits on, alon
 kind: action
 domain: revit.elements
 capability: MOVE_CURTAIN_GRID_LINE
-version: 1
+version: 2
 source: OFFICIAL
 risk: MODIFY
+
+# VERSION 2 (2026-12-28, row 5b-2723) - The refusal of a pinned line says its id,
+# and `refused` is marked a refusal. Version 1 said "Unpin that line first
+# (SET_PIN_STATE)" and no tool gave which element the line is. NOT RUN.
 
 # VERSION 1 (2026-11-24) - written in a cloud session with no Revit, for
 # WN-11 in GitHub issue #1005 (the facade note's "a mullion moved"). Not
@@ -98,10 +102,15 @@ contract:
       type: string
     - name: refused
       # Why nothing was changed, in plain words. Empty when the call ran.
-      role: accounting
+      role: refusal
       type: string
     - name: findings
       type: IList<string>
+
+proof-held: >
+  the proof below is version 1's and is kept as the record. Version 2 says the id
+  of a pinned line it refuses, so its C# moved. It is DRAFT until that refusal
+  and one ordinary move are run in Revit - FRAGMENT-ISSUES row 5b-2723 (D-30).
 
 proof:
   date: '2026-11-26'

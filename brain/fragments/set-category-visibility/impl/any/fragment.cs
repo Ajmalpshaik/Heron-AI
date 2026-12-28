@@ -30,11 +30,45 @@
 // category Revit took the switch for and did not hold counted as "already that
 // way" - the one answer that says there is nothing to look into. It is refused
 // by name now.
+//
+// VERSION 4 (2026-12-28, row 5b-2871) - THE TEMPLATE IS BLAMED ONLY WHEN IT HOLDS
+// THE SETTING. Version 3 called any template the view follows "the usual reason",
+// which was a guess: a template may leave Visibility/Graphics to the view. Its own
+// Include box for that tab is read now, and where it cannot be, that is said.
 
 var changed = 0;
 var alreadyThatWay = 0;
 var notControllable = new List<string>();
 var refused = new List<string>();
+
+// What the view's template has to do with a category it would not switch: which tab of
+// Visibility/Graphics the category is on, and whether the template includes that tab.
+// A sub-category is on its parent's. An imported drawing's, which has no built-in id,
+// is not one this can place, so nothing is claimed of it. Empty with no template.
+Func<Category, string> aboutTemplate = category =>
+{
+    View template = null;
+    try { template = view.Document.GetElement(view.ViewTemplateId) as View; } catch (Exception) { }
+    if (template == null) return "";
+    var said = ". The view follows view template '" + template.Name + "'";
+    try
+    {
+        var top = category.Parent ?? category;
+        var builtIn = top.Id.ToString().StartsWith("-");
+        var tab = !builtIn ? "" : top.CategoryType == CategoryType.Model ? "Model"
+            : top.CategoryType == CategoryType.Annotation ? "Annotation"
+            : top.CategoryType == CategoryType.AnalyticalModel ? "Analytical Model" : "";
+        var slot = new ElementId(tab == "Model" ? BuiltInParameter.VIS_GRAPHICS_MODEL
+            : tab == "Annotation" ? BuiltInParameter.VIS_GRAPHICS_ANNOTATION : BuiltInParameter.VIS_GRAPHICS_ANALYTICAL_MODEL);
+        if (tab.Length > 0 && template.GetNonControlledTemplateParameterIds().Contains(slot))
+            return said + ", but the template leaves V/G Overrides " + tab + " to the view, so it is not the reason";
+        if (tab.Length > 0 && template.GetTemplateParameterIds().Contains(slot))
+            return said + ", and the template holds V/G Overrides " + tab + ": switch it in the template, or untick that row's "
+                + "Include box there";
+    }
+    catch (Exception) { }
+    return said + "; whether the template holds this setting was not read";
+};
 
 foreach (var category in categories)
 {
@@ -75,14 +109,10 @@ foreach (var category in categories)
     }
     catch (Exception failure)
     {
-        // Almost always a view template holding the setting. VERSION 3
-        // (2026-12-28, row 5b-2509): the template is NAMED, with Revit's own
-        // words - version 2 gave the category's name and no reason.
-        View holds = null;
-        try { holds = view.Document.GetElement(view.ViewTemplateId) as View; } catch (Exception) { }
+        // VERSION 3 (2026-12-28, row 5b-2509): the template is NAMED, with Revit's
+        // own words - version 2 gave the category's name and no reason. VERSION 4
+        // (row 5b-2871): and it is given as the reason only when it is one, below.
         refused.Add(category.Name + " - Revit would not switch it in view '" + view.Name + "': "
-            + (failure.Message ?? "").Split('\n')[0].Trim().TrimEnd('.')
-            + (holds == null ? "" : ". The view follows view template '" + holds.Name + "', which is the usual reason: switch it "
-                + "in the template, or take the category's visibility out of what the template controls"));
+            + (failure.Message ?? "").Split('\n')[0].Trim().TrimEnd('.') + aboutTemplate(category));
     }
 }

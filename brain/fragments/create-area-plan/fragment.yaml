@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-VIE-013
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,7 +9,10 @@ semantic-identity: "make a new area plan view for this level, to place areas in"
 kind: action
 domain: revit.views
 capability: CREATE_AREA_PLAN
-version: 1
+# VERSION 2 (2026-12-28, row 5b-2597): the answer sends the modeller to the tools that
+# draw area boundaries and place areas today. It named two that were merged into them
+# on 2026-11-01, so a chat was sent to a tool that is not there. Only words moved.
+version: 2
 source: OFFICIAL
 risk: MODIFY
 
@@ -17,10 +20,10 @@ purpose: >
   Creates an area plan view for one level - the Gross Building or the
   Rentable plan that areas are placed and boundaries drawn in.
 
-  **IT CLOSES A HOLE PLACE_AREAS LEFT OPEN.** Areas can only be placed in an
-  area plan, and CREATE_PLAN_VIEW makes floor and ceiling plans only - so
-  PLACE_AREAS and CREATE_AREA_BOUNDARY_LINES had nowhere to work in a project
-  that had no area plan yet.
+  **IT COMES BEFORE PLACING AREAS.** Areas can only be placed in an area plan,
+  and CREATE_PLAN_VIEW makes floor and ceiling plans only - so PLACE_ROOMS with
+  placeKind area, and CREATE_ROOM_SEPARATION_LINES with lineKind area, have
+  nowhere to work in a project that has no area plan yet.
 
   **WHICH KIND IS NAMED, NEVER GUESSED.** Gross Building and Rentable are
   measured to different faces of a wall and give different totals; the
@@ -73,6 +76,11 @@ contract:
       type: IList<string>
     - name: findings
       type: IList<string>
+
+proof-held: >
+  the proof below is version 1's and is kept as the record. Version 2 makes the
+  same view and names today's tools in its answer, so its C# moved. It is DRAFT
+  until NEEDS-CHECKING Group UV is run in Revit (row 5b-2597, D-30).
 
 proof:
   date: '2026-10-18'

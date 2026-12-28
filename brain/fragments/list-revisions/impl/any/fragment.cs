@@ -136,6 +136,11 @@ else
         revisionClass.Namespace + ".RevisionNumberingSequence");                         // 2022 on
     var minimumDigitsProperty = typeof(NumericRevisionSettings).GetProperty("MinimumDigits"); // 2022 on
 
+    // VERSION 3 (row 5b-2777): a member read by name throws reflection's own
+    // "Exception has been thrown by the target of an invocation", and Revit's
+    // reason is the one inside it.
+    Func<Exception, string> revitSaid = failure => (failure.InnerException ?? failure).Message;
+
     Func<Revision, string> numberingOf = revision =>
     {
         try
@@ -155,7 +160,7 @@ else
         }
         catch (Exception failure)
         {
-            return "unreadable (" + failure.Message + ")";
+            return "unreadable (" + revitSaid(failure) + ")";
         }
         return "not exposed by this release";
     };
@@ -169,7 +174,7 @@ else
         if (minimumDigitsProperty != null)
         {
             try { digits = ", minimum digits " + minimumDigitsProperty.GetValue(settings, null); }
-            catch (Exception failure) { digits = ", minimum digits unreadable (" + failure.Message + ")"; }
+            catch (Exception failure) { digits = ", minimum digits unreadable (" + revitSaid(failure) + ")"; }
         }
         return "numeric" + digits + ", starting number " + settings.StartNumber
              + ", prefix " + quoted(settings.Prefix) + ", suffix " + quoted(settings.Suffix);

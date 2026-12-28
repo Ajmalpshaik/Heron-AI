@@ -16,8 +16,17 @@ second_route:
 negative:
   - given: the same box straight after the four walls, the same wallType
     expect: >
-      created 0 and skipped 1, the mass named as already carrying 4 walls by
-      face - no second skin
+      NOTHING CHANGED (version 2, row 5b-2743, NOT RUN - Group VH): created 0
+      and skipped 1, 4 faces already carrying a wall by face, each wall named
+      with its type - no second skin. Version 1 made 4 more on Revit 2024
+  - given: version 2 - the same box and its four walls, another wall type
+    expect: REFUSED, created 0, the four walls named with their type
+  - given: >
+      version 2 - the same box after ONE of the four walls was deleted, and
+      another wall type
+    expect: >
+      created 1, on the bare face; the other 3 faces said to carry a wall by
+      face, each wall named
   - given: a curtain system type as wallType
     expect: >
       NOTHING WAS MADE, the finding naming CREATE_CURTAIN_SYSTEM

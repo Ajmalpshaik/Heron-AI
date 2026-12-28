@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-ELE-010
 heron-step: 14
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,7 +9,10 @@ semantic-identity: "break these groups apart into their members"
 kind: action
 domain: revit.elements
 capability: UNGROUP_ELEMENTS
-version: 1
+# VERSION 2 (2026-12-28, row 5b-2694), back to DRAFT - a call that ungrouped
+# nothing (a wall) says why in `refused`, so it reads REFUSED. The proof below
+# is version 1's, kept as the record. NOT RUN IN REVIT.
+version: 2
 source: OFFICIAL
 risk: MODIFY
 
@@ -51,6 +54,11 @@ contract:
       # of what it was GIVEN and could not use, never a thing it found (D-52).
       role: accounting
       type: IList<ElementId>
+    - name: refused
+      # VERSION 2. Why nothing at all was ungrouped. Null when any group came
+      # apart.
+      role: refusal
+      type: string
 
 proof:
   date: '2026-09-13'

@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-SYS-030
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,9 +9,18 @@ semantic-identity: "cap the open ends on these pipes"
 kind: action
 domain: revit.mep
 capability: CAP_OPEN_PIPE_ENDS
-version: 1
+version: 2
 source: OFFICIAL
 risk: MODIFY
+
+# VERSION 2 (2026-12-28, FRAGMENT-ISSUES row 5b-2646) - THE CAP ASKED FOR IS PLACED.
+# Seen on Revit 2024: an elbow type given as the cap was taken with no word and Revit
+# placed a cap of its own. The call's third value is a PIPE type in Revit's own
+# reference, so a cap type given to it was never used. A type that is not a pipe cap
+# is refused before anything; Revit's cap is changed to the one asked for and read
+# back; the answer says which type stands at the ends; and `capTypeId` can be left
+# out, which the card said and the add-in refused. Run on Revit 2024
+# that day (Group UY).
 
 purpose: >
   Puts a cap fitting on every open end of the pipes given, sized to the pipe and
@@ -62,11 +71,13 @@ contract:
       type: Document
     - name: elements
       type: IList<Element>
-    # InvalidElementId lets Revit pick the cap from the pipe's routing
-    # preferences. A resolved type id, never a name.
+    # The pipe cap to use, by its type name - "Family: Type". Left out, the cap in
+    # the pipe's own routing preferences. A type that is not a pipe cap is refused.
     - name: capTypeId
       type: ElementId
       source: request
+      optional: true
+      absent: none
   provides:
     - name: capped
       role: result
@@ -74,6 +85,10 @@ contract:
     - name: endsCapped
       role: result
       type: int
+    - name: capsPlaced
+      # Version 2. Each cap placed and the type it has, read back off the model.
+      role: result
+      type: IDictionary<ElementId, string>
     - name: stillOpen
       # Ends that were still open when it finished. What it could NOT cap,
       # never one it did (D-52).
@@ -90,8 +105,17 @@ contract:
       # of what it was GIVEN and could not use, never a thing it found (D-52).
       role: accounting
       type: IList<ElementId>
+    - name: refused
+      # Version 2. Why nothing was placed at all: the type given is not a pipe cap.
+      role: refusal
+      type: string
     - name: findings
       type: IList<string>
+
+proof-held: >
+  the proof below is version 1's and is kept as the record. Version 2 moved the
+  C#, so it is DRAFT until NEEDS-CHECKING Group UY is run in Revit (D-30) - row
+  5b-2646.
 
 proof:
   date: '2026-09-13'
@@ -124,8 +148,9 @@ tests: tests/
 
 compatibility-note: >
   One implementation for every release. `PlumbingUtils.PlaceCapOnOpenEnds`,
-  `Pipe.ConnectorManager`, `Connector.ConnectorType`, `Connector.IsConnected`
-  and `ConnectorType.End` are unchanged 2020 to 2027.
+  `Pipe.ConnectorManager`, `Connector.ConnectorType`, `Connector.IsConnected`,
+  `ConnectorType.End`, `PartType.Cap` and `Element.ChangeTypeId` are unchanged
+  2020 to 2027. The call's third value is a PIPE type, not a cap's.
 
   `Pipe` and `PlumbingUtils` come from the plumbing namespace the fragment
   wrapper already imports, so neither is written out in full - a fully

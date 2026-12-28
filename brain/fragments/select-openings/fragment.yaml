@@ -27,7 +27,10 @@ capability: SELECT_OPENINGS
 # and looked complete. Everything else is unchanged. The proof below is kept
 # as the record of what version 3 proved; the C# moved, so the card is DRAFT
 # until this version is proved (D-30). NOT RUN IN REVIT.
-version: 4
+# VERSION 5 (2026-12-28, row 5b-2598, issue #2433): every kind is counted in plain
+# words, and one kind is one line. Seen on Revit 2024: a name out of Revit's code
+# stood among the plain ones, at 0, for a kind Revit has no category of yet.
+version: 5
 source: OFFICIAL
 risk: READ
 

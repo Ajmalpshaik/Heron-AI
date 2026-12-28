@@ -43,7 +43,11 @@ capability: PLACE_FLOW_ARROWS
 # when Revit took the turn. Each one placed is now read after a regeneration, and
 # one that does not point with the flow is deleted again and named in `notPlaced`.
 # NOT RUN in Revit.
-version: 8
+# VERSION 9 (2026-12-28, row 5b-2812): SAID ONCE - THE FAMILY HAS TO BE DRAWN POINTING
+# RIGHT. What is read back is the turn, not the drawing in the family, so a family
+# drawn pointing up lay across every duct with nothing said (Revit 2024). What is
+# placed has not moved. NOT RUN in Revit.
+version: 9
 source: OFFICIAL
 risk: MODIFY
 
@@ -91,6 +95,9 @@ contract:
       source: request
     - name: elements
       type: IList<Element>
+    # VERSION 9. THE FAMILY HAS TO BE DRAWN POINTING RIGHT, along +X in the Family
+    # Editor: that is the way it is turned from. One drawn pointing up lies across
+    # every run, and nothing here can see which way a family is drawn.
     - name: arrowFamilyName
       type: string
       source: request

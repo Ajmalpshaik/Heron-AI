@@ -27,6 +27,10 @@ positive:
     expect: converted holds 1 pipe; report "1 placeholder(s) sent ... (0 duct, 1 pipe)"
 
 negative:
+  - given: version 2 (row 5b-2744, NOT RUN - Group VH) - one wall alone
+    expect: >
+      REFUSED, `refused` saying it is not a duct or pipe placeholder; converted
+      empty
   - given: the strip's Ducts alone selected - R1, a real duct
     expect: >
       converted empty, fittingsMade empty; report "None of the 1 element(s)

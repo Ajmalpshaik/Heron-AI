@@ -1,7 +1,7 @@
 // NOT STANDALONE. Assumes `doc`, `view`, `elements`, `direction`, `offsetMm`,
 // `withOverall` and `side` are in scope; leaves `created`, `measured`,
-// `noFaces`, `findings`, `segmentsDisagree`, `noOpeningFaces`, `notAWall` and
-// `sideUsed` behind.
+// `noFaces`, `findings`, `segmentsDisagree`, `noOpeningFaces`, `notAWall`,
+// `sideUsed`, `notShown` and `refusal` behind.
 //
 // ASSUMES AN OPEN TRANSACTION (Golden Rule 16). One call is one undo entry.
 //
@@ -11,7 +11,8 @@
 // elevation, the grid lines of a curtain wall, and - `along` a wall in a plan
 // - its ends and the jambs of every opening cut through it.
 //
-//   direction   "across"     - a wall's thickness, a floor's or roof's depth
+//   direction   "across"     - a wall's thickness, a floor's or roof's depth, a
+//                              straight duct or tray square to its run (version 4)
 //               "along"      - down a wall's length: ends and jambs
 //               "horizontal" - the view's own left to right
 //               "vertical"   - the view's own bottom to top
@@ -76,6 +77,18 @@
 //
 //   A REFUSAL BY REVIT is caught per element, as version 1 did; the overall's
 //   refusal costs the overall, never the running string.
+//
+// VERSION 3 (2026-12-28, row 5b-2700) - AN ELEMENT THIS VIEW DOES NOT SHOW GETS
+// NO STRING. On Revit 2024, in a plan whose crop left the wall out, version 2
+// drew its string, kept it and read it back, and nobody could see it. Now it is
+// left out, named in `notShown`, and the rest are strung. `refusal` is handed
+// back too: when not one string is drawn, for this or any other reason, it says
+// why in an output of its own and not only in `measured`.
+//
+// VERSION 4 (2026-12-28, row 5b-2915) - ACROSS A DUCT IS SQUARE TO ITS RUN. Up and
+// down, a floor's way, it ran into the view of every plan, so a duct, a pipe or a
+// cable tray was refused there. Walls, floors and roofs are as version 3, and so
+// is a run that goes into the view.
 
 const double MmPerFoot = 304.8;
 var created = new List<ElementId>();
@@ -114,6 +127,52 @@ options.ComputeReferences = true;
 options.IncludeNonVisibleObjects = false;
 options.DetailLevel = ViewDetailLevel.Fine;
 var tolerance = 0.5 / MmPerFoot;
+
+// WHAT THIS VIEW SHOWS (version 3), asked once. 1 it is shown, 0 it is not, -1
+// it cannot be told - then the string is drawn and the answer says so. A
+// stacked wall and a curtain wall are shown when a wall or a panel of theirs
+// is; an element whose PARTS the view shows cannot be told.
+var notShown = new List<ElementId>();
+var shownNotTold = new List<string>();
+HashSet<ElementId> listedHere = null;
+var viewNotListed = false;
+Func<Element, int> seenInView = lookedFor =>
+{
+    if (listedHere == null)
+    {
+        listedHere = new HashSet<ElementId>();
+        try
+        {
+            listedHere.UnionWith(new FilteredElementCollector(doc, view.Id).WhereElementIsNotElementType().ToElementIds());
+        }
+        catch (Exception) { viewNotListed = true; }
+    }
+    if (viewNotListed || lookedFor.Document == null || !lookedFor.Document.Equals(doc)) return -1;
+    if (listedHere.Contains(lookedFor.Id)) return 1;
+    var piecesOfIt = new List<ElementId>();
+    var asWall = lookedFor as Wall;
+    if (asWall != null)
+    {
+        try { if (asWall.IsStackedWall) piecesOfIt.AddRange(asWall.GetStackedWallMemberIds()); } catch (Exception) { }
+        try
+        {
+            if (asWall.CurtainGrid != null)
+            {
+                piecesOfIt.AddRange(asWall.CurtainGrid.GetPanelIds());
+                piecesOfIt.AddRange(asWall.CurtainGrid.GetMullionIds());
+            }
+        }
+        catch (Exception) { }
+    }
+    if (piecesOfIt.Any(pieceId => listedHere.Contains(pieceId))) return 1;
+    try
+    {
+        if (PartUtils.HasAssociatedParts(doc, lookedFor.Id)
+            && PartUtils.GetAssociatedParts(doc, lookedFor.Id, true, true).Any(partId => listedHere.Contains(partId))) return -1;
+    }
+    catch (Exception) { }
+    return 0;
+};
 
 // ---- WHICH SIDE OF A WALL (version 2, from DIMENSION_WALL_OPENINGS) --------
 // The phase rooms are looked for in: the view's own, so a demolished room in
@@ -351,7 +410,18 @@ if (refusal == null)
         Line wallRun = null;
         if (way == "horizontal") dir = view.RightDirection;
         else if (way == "vertical") dir = view.UpDirection;
-        else if (way == "across") dir = wall != null ? wall.Orientation : XYZ.BasisZ;
+        else if (way == "across")
+        {
+            dir = wall != null ? wall.Orientation : XYZ.BasisZ;
+            // VERSION 4: a straight duct, pipe or tray is measured square to its
+            // run, IN THE VIEW - its width in a plan, its depth in a section
+            // along it. One that runs into the view has no such side, and keeps
+            // up and down: the depth of a duct seen end on, and no riser in a plan.
+            var alongIt = element is MEPCurve ? element.Location as LocationCurve : null;
+            var straight = alongIt != null ? alongIt.Curve as Line : null;
+            if (straight != null && Math.Abs(straight.Direction.DotProduct(normal)) < 0.99)
+                dir = straight.Direction.CrossProduct(normal);
+        }
         else
         {
             var located = element.Location as LocationCurve;
@@ -373,12 +443,13 @@ if (refusal == null)
         if (Math.Abs(dir.DotProduct(normal)) > 0.01)
         {
             noFaces.Add(element.Id);
-            lines.Add(element.Id + ": the asked direction runs into the view, not across it - a wall's layers read in a plan or a section across the wall, a floor's in a section.");
+            lines.Add(element.Id + ": the asked direction runs into the view, not across it - a wall's layers read in a plan or a section across the wall, a floor's in a section, a duct's width in a view it does not run into.");
             continue;
         }
 
         // Every reference, with where it sits along the direction.
         var stations = new List<KeyValuePair<double, Reference>>();
+        var round = false;
         var curtain = wall != null ? wall.CurtainGrid : null;
         try
         {
@@ -403,6 +474,7 @@ if (refusal == null)
                     foreach (Face face in solid.Faces)
                     {
                         var planar = face as PlanarFace;
+                        if (element is MEPCurve && face is CylindricalFace) round = true;
                         if (planar == null || face.Reference == null) continue;
                         if (Math.Abs(planar.FaceNormal.DotProduct(dir)) > 0.99)
                             stations.Add(new KeyValuePair<double, Reference>(planar.Origin.DotProduct(dir), face.Reference));
@@ -425,9 +497,22 @@ if (refusal == null)
         {
             noFaces.Add(element.Id);
             if (wallRun != null) noOpeningFaces.Add(element.Id);
-            lines.Add(element.Id + ": " + kept.Count + " face(s) facing that way - a string needs two.");
+            lines.Add(element.Id + ": " + kept.Count + " face(s) facing that way - a string needs two."
+                + (round ? " It is round, and a round side has no flat face to dimension to: tag its size." : ""));
             continue;
         }
+
+        // DOES THIS VIEW SHOW IT (version 3) - asked of what can be strung,
+        // before anything is drawn for it.
+        var shownState = seenInView(element);
+        if (shownState == 0)
+        {
+            notShown.Add(element.Id);
+            noFaces.Add(element.Id);
+            lines.Add(element.Id + ": not shown in '" + view.Name + "' - on another floor, cut away or hidden - so given no string there.");
+            continue;
+        }
+        if (shownState < 0) shownNotTold.Add(element.Id.ToString());
 
         // The line: through the middle of the element, in the view's plane,
         // moved sideways by the offset - to the named side of a wall when one
@@ -536,9 +621,24 @@ if (refusal == null)
     findings.Add(created.Count + " dimension string(s) drawn " + way + " in \"" + view.Name + "\" and read back; "
         + noFaces.Count + " element(s) offered no string"
         + (segmentsDisagree.Count > 0 ? "; " + segmentsDisagree.Count + " whose segments do not add up" : "")
+        + (notShown.Count > 0 ? "; " + notShown.Count + " not shown in this view, the ids are in notShown" : "")
         + ".");
+    if (shownNotTold.Count > 0)
+        findings.Add("It could NOT BE TOLD whether \"" + view.Name + "\" shows " + string.Join(", ", shownNotTold.Distinct())
+            + " - shown as parts, or Revit would not list what the view shows. Look at the view: where the view does not "
+            + "show it, nobody sees the string either.");
 }
 
-if (refusal != null) lines.Add(refusal);
-var measured = string.Join(" | ", lines);
+// NOT ONE STRING DRAWN IS A REFUSAL, whatever the reason (version 3). A curtain
+// wall asked across has one face that way, and the call read NOTHING CHANGED.
+var measured = string.Join(" | ", refusal == null ? lines : lines.Concat(new[] { refusal }));
 findings.AddRange(lines);
+if (refusal != null) findings.Add(refusal);
+else if (created.Count == 0)
+    refusal = (targets.Count > 0 && notShown.Count == targets.Count
+            ? "None of the " + targets.Count + " element(s) given is shown in '" + view.Name + "'. A dimension there would "
+                + "belong to that view and never be seen. Name the view that shows them."
+            : lines.Count == 0 ? "No element was given to dimension."
+            : "Not one string could be drawn in '" + view.Name + "'. " + string.Join(" ", lines.Take(5))
+                + (lines.Count > 5 ? " And " + (lines.Count - 5) + " more, each with its reason in measured." : ""))
+        + " NOTHING WAS DRAWN.";

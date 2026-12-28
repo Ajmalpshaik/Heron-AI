@@ -6,6 +6,18 @@ positive:
       previewView "View 1" read back; after a save the family browser shows
       that view
 
+  # VERSION 2 (row 5b-2776). Seen on Revit 2024, 2026-12-28.
+  - given: viewName "View 1" where that is the preview view already
+    expect: >
+      NOTHING CHANGED - previewView empty, the finding saying the picture is ALREADY taken from
+      "View 1"
+
+  - given: viewName of another view, twice
+    expect: >
+      previewView names it and the finding says the outcome line says whether it was kept.
+      On Revit 2024 it is ROLLED BACK both times, because Revit counts no element in it
+      (D-160). KEPT, and ALREADY the second time, waits for D-256 (issue #2532)
+
 negative:
   - given: the same command run in a project, not a family
     expect: >

@@ -905,6 +905,46 @@ def undone_later(runs):
           "a stamp it has no words for is not read as an undo")
 
 
+def reason_beside_a_refusal(runs, run):
+    """Row 5b-2836: CENTER_ROOM_TAGS refused a pinned tag twice on Revit 2024; the
+    second reply named its id and folded the sentence that says why."""
+    import heron_fragment_values as VALUES
+    why = "1 tag(s) NOT centred: id 1673182 - it is pinned - unpin it first"
+
+    def twice(provides, refusals=(), items=None):
+        """What the second of two replies saying the same shows, folds and prints."""
+        reply = dict(reply_with(run=run), provides=provides, providesItems=items)
+        batch = runs.Batch()
+        for at in (0.0, 0.2):
+            batch.turn(20.0 + at, 20.1 + at)
+            shown, same = runs.shown_values(dict(reply), "CENTER_ROOM_TAGS", batch, refusals)
+        said = "\n".join(VALUES._provides_lines(shown, None, items, record=run))
+        return shown, same, said
+
+    tag = {"refused": "1 item(s) [1673182]", "findings": "1 item(s) [1 tag(s) NOT centred: id...]",
+           "centred": "0 item(s)", "tolerance": "0.01", "alreadyThere": "0"}
+    shown, same, said = twice(tag, items={"findings": {"1": why}})
+    check(said.count(why) == 1 and "findings" not in same,
+          "a refusal that is a list of ids is printed with its reason when it repeats: left out %r" % same)
+    check(same == ["alreadyThere", "centred", "tolerance"], "and what else repeated is still counted")
+    for name in ("report", "problem", "problems", "notes", "notDone", "leftOut", "whyKept"):
+        shown, same, _ = twice({"refused": "2 item(s) [1, 2]", name: "it is pinned", "moved": "0"})
+        check(name in shown and same == ["moved"], "so is a reason held in `%s`" % name)
+    shown, same, _ = twice({"blocked": "1 item(s) [7]", "findings": "it is pinned"}, ("blocked",))
+    check("findings" in shown, "and beside a refusal the card declares by its role")
+    for nothing in ("0 item(s)", "0", "", "(null)", "0 entry(ies)", "False"):
+        shown, same, _ = twice(dict(tag, refused=nothing))
+        check("findings" in same and list(shown) == ["refused"],
+              "with nothing refused (%r) it folds as before" % nothing)
+    sentence = "The tag is pinned - unpin it first."
+    _, _, said = twice({"refused": sentence, "findings": sentence, "moved": "0"})
+    check(said.count(sentence) == 1, "a card that says why in `refused` says it once")
+    sentence = "The tag of the room is pinned, so it was not moved - unpin it first, or leave it."
+    listed = {"refused": sentence, "findings": "1 item(s) [%s...]" % sentence[:60], "moved": "0"}
+    _, _, said = twice(listed, items={"findings": {"1": sentence}})
+    check(said.count(sentence) == 1 and "printed under refused" in said, "and once where `findings` lists the same sentence: %r" % said)
+
+
 def refusal_role(runs):
     print()
     print("15. A card's own refusals are printed every time (row 5b-1505)")
@@ -932,6 +972,7 @@ def refusal_role(runs):
     shown, same = runs.shown_values(dict(blocked), "MOVE_ELEMENTS", plain)
     check("blocked" in same,
           "a card that has not opted in keeps the reading by name")
+    reason_beside_a_refusal(runs, run)
     sys.path.insert(0, os.path.join(ROOT, "brain"))
     import heron_fragment as HF
     check("refusal" in getattr(HF, "ROLES", ()),

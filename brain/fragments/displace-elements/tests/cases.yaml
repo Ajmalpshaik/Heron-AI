@@ -74,6 +74,11 @@ negative:
   - given: putBack "all" in a view where nothing is displaced
     expect: refused, saying nothing is displaced there
 
+  - given: VERSION 3 (row 5b-2835) - one wall, in a view with fifty hosts in it
+    expect: >
+      the answer names the wall and what hangs on it, and no list of the other
+      hosts of the view. Version 2 printed one line for each
+
 second_route:
   - select a displaced element in the view - Revit offers Edit in the Displacement Set panel
   - move the pointer over it - Revit outlines its real place

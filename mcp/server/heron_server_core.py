@@ -638,6 +638,14 @@ _ANSWERED_BY_REPLY = (ANSWERED, None)
 # nothing to keep anything.
 _ANSWERED_THEN_WORKED = (ANSWERED, None)
 
+# AND OF A KEEP IN WHICH REVIT COUNTED NO CHANGE (row 5b-2833; D-160 item 4: it
+# never carries the plain rollback's words). Nothing stopped it, so "send it
+# again only once what stopped it is fixed" sent a chat looking for a fault that
+# is not there. The word stays ROLLED BACK, as the owner decided (D-160, D-168).
+ROLLED_BACK_NOTHING_TO_KEEP = (
+    "Revit counted no change, so there was nothing to keep; sending it again "
+    "would change nothing again")
+
 # The two labels `_ended` is given that are a word by themselves. "ok" is not
 # one - it is KEPT at one door and ANSWERED at another, and the door says
 # which - and "failed" is four different endings.
@@ -648,7 +656,7 @@ def outcome_line(word, says=None):
     """The line a reply carries `word` on: `outcome: WORD - ` and what the
     word means and what to do next, whole. `says` is the door's own words
     for this ending, where the table's would be untrue of it
-    (ROLLED_BACK_AS_ASKED is the only one)."""
+    (ROLLED_BACK_AS_ASKED and ROLLED_BACK_NOTHING_TO_KEEP)."""
     said = says or _SAYS_NEXT.get(word)
     return OUTCOME_LINE + word + (_OUTCOME_TAIL + said if said else "")
 
@@ -946,8 +954,8 @@ def _outcome(word, answer=None, says=None):
     and the answer handed back unchanged, as `_ended` hands it.
 
     It changes nothing `_ended` says: the activity list's label is its own.
-    `says` replaces what the table's line goes on to say, for the one ending
-    it would be untrue of (ROLLED_BACK_AS_ASKED).
+    `says` replaces what the table's line goes on to say, for the endings it
+    would be untrue of (ROLLED_BACK_AS_ASKED, ROLLED_BACK_NOTHING_TO_KEEP).
     """
     _ctx.how = (word, says) if says else word
     return answer
@@ -1028,6 +1036,20 @@ def _change_outcome(reply):
             return UNKNOWN
         return ROLLED_BACK
     return UNKNOWN
+
+
+def _nothing_to_keep(reply):
+    """
+    ROLLED_BACK_NOTHING_TO_KEEP for a change the add-in answered "unchanged"
+    whose rollback held, or None - then the table's own line stands (row
+    5b-2833). None too where the run did work outside the model
+    (`outsideStands`): the verdict above the line says what still stands, and
+    "sending it again would change nothing" would be untrue of a file.
+    """
+    if (reply.get("verdictKind") == "unchanged" and reply.get("outsideStands") is not True
+            and _change_outcome(reply) == ROLLED_BACK):
+        return ROLLED_BACK_NOTHING_TO_KEEP
+    return None
 
 
 def _said_outcome(tool, reply, label, how):

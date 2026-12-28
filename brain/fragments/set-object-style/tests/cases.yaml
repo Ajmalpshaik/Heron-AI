@@ -15,6 +15,14 @@
 # answer, never typed from memory: templates differ by release and by country.
 
 positive:
+  # VERSION 2 (2026-12-28, row 5b-2645). NOT RUN (Group UY).
+  - given: >
+      version 2 - a project holding two materials both named "Glass"; category
+      "Generic Models" with the material "Glass", then with the id of one of them
+    expect: >
+      the name refused naming both ids, changed 0; the id written and `after`
+      reading Glass. Version 1 took the first of the two and said nothing
+
   - given: category "Walls", projectionWeight 5, everything else left out
     expect: >
       changed 1; before reads Walls' recorded projection weight, after reads

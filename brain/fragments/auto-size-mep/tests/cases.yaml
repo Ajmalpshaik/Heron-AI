@@ -47,7 +47,7 @@ positive:
       sized it is not there
 
   - given: >
-      VERSION 4 (row 5b-2522) - NOT RUN in Revit. An oval duct 350x150 carrying
+      VERSION 5 (row 5b-2522) - NOT RUN in Revit. An oval duct 350x150 carrying
       330.4 L/s, target 5 m/s, width held, sizes every 50; then the same air in an
       oval 300x200 with the height held
     expect: >
@@ -55,9 +55,19 @@ positive:
       version 3 wrote 350x200 and 350x200 - 5.4 m/s in a real oval, over the 5
       asked for. MEASURE_MEP_VELOCITY gives the same two speeds
 
+  # VERSION 4 (2026-12-28, row 5b-2911). Run in part on Revit 2024 - Group VP.
+  - given: a duct in a supply system with two open ends and no equipment
+    expect: >
+      the size version 3 picks, and before it one finding with 2, the ids of the
+      two elements that are open, and that one of them may be the feed
+
 negative:
+  # VERSION 4 (2026-12-28, row 5b-2911). Run in part on Revit 2024 - Group VP.
+  - given: the same system with both ends closed
+    expect: no word about open ends
+
   - given: >
-      VERSION 4 (row 5b-2522) - NOT RUN in Revit. The same air in an oval 250x150
+      VERSION 5 (row 5b-2522) - NOT RUN in Revit. The same air in an oval 250x150
       with the width held; and a duct 350x150 of a RECTANGULAR type
     expect: >
       the oval REFUSED by its id - it needs 318 mm high, more than the side held -

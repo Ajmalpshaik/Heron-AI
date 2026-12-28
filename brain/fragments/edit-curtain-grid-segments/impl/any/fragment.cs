@@ -36,6 +36,9 @@
 // restored one among the existing. One that is not stops the call, and the
 // executor keeps nothing. A segment that takes a mullion with it is counted
 // off the wall before and after, never off what Revit said.
+//
+// VERSION 3 (2026-12-28, row 5b-2723): the refusal of a pinned line says its id.
+// Before, the modeller was told to unpin it and never which element it is.
 
 const double MillimetresPerFoot = 304.8;
 
@@ -456,15 +459,26 @@ if (refused.Length == 0)
     {
         var line = chosen[i];
         var where = string.Format("the {0} line at {1} mm", wayWords[way], sayMm(chosenAt[i] * MillimetresPerFoot));
-        var pinned = false;
-        try { pinned = line.Pinned; } catch (Exception) { pinned = false; }
-        if (pinned)
+        // VERSION 3: every pinned one among the lines asked for, each with its
+        // id - no other tool gave it, so the unpinning told of could not be asked.
+        Func<CurtainGridLine, bool> isPinned = one =>
         {
-            refused = string.Format("{0} of {1} is pinned - the lines a curtain wall type lays out arrive "
-                + "pinned to it. Taking it {2} changes what the type drew on this wall: unpin that line "
-                + "first (SET_PIN_STATE), or change the type's own layout for every wall of it "
-                + "(SET_CURTAIN_WALL_GRID). Nothing was changed", where, label,
-                wholeLine && mode == 0 ? "away" : "apart");
+            try { return one.Pinned; } catch (Exception) { return false; }
+        };
+        if (isPinned(line))
+        {
+            var held = new List<string>();
+            for (var j = 0; j < chosen.Count; j++)
+                if (isPinned(chosen[j]))
+                    held.Add(string.Format("the {0} line at {1} mm (id {2})", wayWords[way],
+                        sayMm(chosenAt[j] * MillimetresPerFoot), chosen[j].Id));
+            refused = string.Format("{0} of {1} {2} pinned - the lines a curtain wall type lays out arrive "
+                + "pinned to it. Taking {3} {4} changes what the type drew on this wall: unpin {5} "
+                + "first (SET_PIN_STATE, by {6}), or change the type's own layout for every wall of it "
+                + "(SET_CURTAIN_WALL_GRID). Nothing was changed", string.Join(", ", held), label,
+                held.Count == 1 ? "is" : "are", held.Count == 1 ? "it" : "them",
+                wholeLine && mode == 0 ? "away" : "apart", held.Count == 1 ? "that line" : "those lines",
+                held.Count == 1 ? "that id" : "those ids");
             break;
         }
 

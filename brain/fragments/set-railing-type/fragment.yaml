@@ -115,6 +115,10 @@ contract:
       optional: true
       absent: ""
   provides:
+    - name: refusal
+      # The card's own no (row 5b-2690): why nothing was changed.
+      role: refusal
+      type: string
     - name: railingType
       # The type changed, for a later step. An object, so a runner cannot read
       # it - `changedTypeId` is what it reads (version 3).

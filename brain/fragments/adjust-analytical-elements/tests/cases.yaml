@@ -33,8 +33,9 @@ positive:
 negative:
   - given: A1 selected - the architectural wall with no analytical element - offset "0,0,-200"
     expect: >
-      adjusted 0; noAnalytical names A1; A1 and every analytical element as
-      they were. Anything moved is the defect. THE FIRST CASE TO RUN
+      adjusted 0; noAnalytical names A1; refused says none of what was handed in
+      has an analytical line or outline (version 4); A1 and every analytical
+      element as they were. Anything moved is the defect. THE FIRST CASE TO RUN
 
   - given: B1 selected, offset "0,0,-200", points "0,0,0; 6000,0,0"
     expect: >
@@ -47,13 +48,28 @@ negative:
       2 were found; nothing changed
 
   - given: >
-      B1's analytical member selected, offset "0,0,-200", on a release where
-      Revit refuses SetCurve (Revit 2024, row 5b-2185 - MG7)
+      a member whose line Revit refuses to change, raising an error and leaving
+      it where it was (row 5b-2185)
     expect: >
       adjusted 0; skipped names the member, says Revit refused to change its
-      line and it is where it was, and gives the kind of error and Revit's own
-      words - never only "A managed exception was thrown by Revit"; a finding
-      says Revit refused every one, so nothing moved
+      line and it reads back where it was, and gives the kind of error and
+      Revit's own words - never only "A managed exception was thrown by Revit";
+      refused says Revit refused every one
+
+  - given: >
+      a member with no beam and its two analytical nodes selected, offset
+      "0,0,-200", on Revit 2024 - where SetCurve raises an internal error and
+      moves the line all the same (row 5b-2185)
+    expect: >
+      adjusted 1, both ends 200 mm lower when read again; report and findings
+      say Revit raised an error and moved it all the same; the nodes are named
+      as nodes that follow their member, not in noAnalytical. "Nothing moved" or
+      "the model is as it was" is the defect
+
+  - given: only the member's two analytical nodes selected, offset "0,0,-200"
+    expect: >
+      adjusted 0; refused says a node follows the member or panel it belongs
+      to; nothing changed
 
 second_route:
   - >

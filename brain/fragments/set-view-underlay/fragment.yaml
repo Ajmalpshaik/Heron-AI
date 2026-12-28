@@ -14,7 +14,12 @@ capability: SET_VIEW_UNDERLAY
 # call. Both may now be left out, `lookingDown` too (down, Revit's own default),
 # and the top level is read back beside the base. The proof below is version 1's.
 # NOT RUN.
-version: 2
+# VERSION 3 (2026-12-28, row 5b-2744): when no view was changed, `refused` says
+# why and the call reads REFUSED.
+# VERSION 4 (2026-12-28, row 5b-2747): a view that has this underlay already is
+# left alone and named. On Revit 2024 version 3, asked twice, read KEPT twice and
+# the second time `changed` 1. Version 4: NOT RUN IN REVIT (Group VH, VH16).
+version: 4
 source: OFFICIAL
 risk: MODIFY
 
@@ -81,6 +86,11 @@ contract:
       # (D-52).
       role: accounting
       type: IList<string>
+    - name: refused
+      # Why no view was changed, in words. Empty when one was, and when one had
+      # this underlay already.
+      role: refusal
+      type: string
     - name: findings
       type: IList<string>
 

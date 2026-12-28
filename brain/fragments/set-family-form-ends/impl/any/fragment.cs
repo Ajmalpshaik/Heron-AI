@@ -601,8 +601,21 @@ Func<List<Tuple<string, double?, double?>>, Tuple<string, string, List<string>>>
         formReport = string.Join("  ||  ", lines);
         findings.Add(changed + " form(s) changed" + (alreadySo > 0 ? ", " + alreadySo + " already so" : "") + ". " + formReport + ".");
         if (changed > 0)
-            findings.Add("The ends are the same in every type of the family. The forms kept their ids and locks, and no reference "
+        {
+            // VERSION 2 (row 5b-2596): one type was read, so one type is spoken for.
+            var typeNow = "";
+            var types = 0;
+            try
+            {
+                types = doc.FamilyManager.Types.Size;
+                typeNow = doc.FamilyManager.CurrentType == null ? "" : doc.FamilyManager.CurrentType.Name ?? "";
+            }
+            catch (Exception) { }
+            findings.Add("Read back in the type that is current" + (typeNow.Trim().Length > 0 ? ", \"" + typeNow + "\"" : "")
+                + (types > 1 ? "; the family's other " + (types - 1) + " type(s) were not looked at" : "")
+                + ". The forms kept their ids and locks, and no reference "
                 + "plane moved" + (tiesUnread ? "" : volumes.Item1) + ".");
+        }
         if (volumes.Item2.Length > 0) findings.Add(volumes.Item2);
         notRead.AddRange(volumes.Item3);
         if (moved.Count > 0)

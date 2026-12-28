@@ -46,6 +46,13 @@ positive:
       placed 0, F1 in notPlaced, report "a spot coordinate is already there in
       this view" - no second spot stacked on the first
 
+  # VERSION 3 (row 5b-2796). tests/test_beam_annotations.py runs it on a
+  # stand-in, where version 2 fails. NOT RUN in Revit.
+  - given: one column standing alone, joined to nothing, the same plan and type
+    expect: >
+      placed 1, at the middle of the column's top - not in notPlaced with
+      Revit's "Spot Dimension does not lie on its reference"
+
 negative:
   # VERSION 2 (row 5b-2544). NOT RUN.
   - given: F1 and a floor F2 of Level 2, view "Level 1", the positive's type

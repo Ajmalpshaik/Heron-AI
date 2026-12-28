@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-DIM-031
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -106,7 +106,15 @@ capability: CREATE_LINEAR_DIMENSION
 # grids in a floor plan only. Version 5 changed impl/, so it was then the
 # record and this card was DRAFT at the time, until version 5 is proved on a
 # real model (D-30).
-version: 5
+#
+# VERSION 6 (2026-12-28, FRAGMENT-ISSUES row 5b-2700) - WHAT THE VIEW DOES NOT
+# SHOW IS NOT DIMENSIONED, and back to DRAFT. Between two walls a floor plan's
+# crop leaves out, version 5 answered KEPT and "read back" over a dimension
+# nobody can see. A wall, a line, a plane, a family or a face's element that is
+# not shown is now in `notShown`, named in `refused`, and nothing is drawn; what
+# cannot be told (inside a link before Revit 2024) is drawn and said. The check
+# of a grid or a level is version 5's, unchanged. NOT RUN in Revit.
+version: 6
 source: OFFICIAL
 risk: MODIFY
 
@@ -143,6 +151,7 @@ purpose: >
 
   **VERSION 5 IS THE ONE TOOL FOR GRIDS AND LEVELS.** A grid or level this view
   does not show, an arc grid, or a grid with a level is refused, nothing drawn.
+  Version 6 refuses anything else the view does not show, the same way.
 
   ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
 
@@ -193,8 +202,19 @@ contract:
       # no. Never a thing it FOUND (D-52).
       role: accounting
       type: string
+    - name: notShown
+      # Version 6. What was named and this view does not show, so nothing was
+      # drawn to it. Given and unusable, never a thing it found (D-52).
+      role: accounting
+      type: IList<ElementId>
     - name: findings
       type: IList<string>
+
+proof-held: >
+  the proof below is version 5's and is kept as the record. Version 6 refuses a
+  dimension between what the view does not show, so its C# moved. It is DRAFT until
+  two walls inside and two walls outside a plan's crop are run in Revit -
+  FRAGMENT-ISSUES row 5b-2700, NEEDS-CHECKING Group VB (D-30).
 
 # WRITTEN ABOVE AN EARLIER PROOF, since replaced by the `proof:` block below -
 # read that block's own date and fingerprint, not this comment, for what ran.
@@ -270,6 +290,9 @@ compatibility-note: >
 # ROUTING - repeated in CREATE_DIMENSION.
 #
 #   "dimension from this to that"    -> here
+#   "dimension between these two walls" -> here, "wall ID exterior | wall ID
+#                                       exterior"; one wall's own faces are
+#                                       DIMENSION_ELEMENT_FACES (row 5b-2701)
 #   "dimension this opening from the level and the grid" -> here, version 3:
 #                                       family and face references
 #   "dimension the opening's width and height in this section" -> here
@@ -346,3 +369,10 @@ utterances:
   - grid to grid dimension
   - add a dimension string across the grid lines
   - dimension the floor to floor heights
+  # ADDED 2026-12-28, row 5b-2701 - this card has taken "wall ID exterior" since
+  # version 2 and no sentence said "wall", so "dimension between these two walls"
+  # reached CREATE_DIMENSION, which reads no wall.
+  - dimension between these two walls
+  - dimension from this wall to that wall
+  - put a dimension between the walls
+  - dimension from the wall to the grid

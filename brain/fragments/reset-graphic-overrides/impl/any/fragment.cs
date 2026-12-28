@@ -87,3 +87,8 @@ else
         else hadNothing++;
     }
 }
+
+// The view's no, in words (version 3, row 5b-2744).
+var refused = !viewRefused ? "" : view == null ? "No view was given, so no override was cleared."
+    : "\"" + view.Name + "\" (" + view.ViewType + ") takes no graphic overrides - its view template may hold them, or "
+      + "the view cannot carry any. Nothing was changed.";

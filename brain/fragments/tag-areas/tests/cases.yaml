@@ -41,6 +41,11 @@ negative:
     expect: >
       tagged 1, on A1; A2 in `notShown`, and findings "1 not shown in this plan".
       A2 alone is REFUSED, "None of the 1 area(s) given is shown", nothing placed
+  # VERSION 3 (row 5b-2509). NOT RUN.
+  - given: A1 with the positive's plan and type, and an area of a linked model
+    expect: >
+      tagged 1, on A1; the other in `notPlaced`, and `notPlacedWhy` says it belongs
+      to another model. Version 2 gave the id and no reason
   - given: >
       the Walls of Level 1 instead - FILTER_ELEMENTS_BY_CATEGORY with
       category=Walls, levelId=Level 1 - with the same plan and the same tag type

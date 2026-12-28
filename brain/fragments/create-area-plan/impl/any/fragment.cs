@@ -9,7 +9,8 @@
 // ONE PER LEVEL AND SCHEME. An area plan already there for this level in this
 // scheme is reported by name and nothing is made.
 //
-// NO BOUNDARY IS DRAWN. CREATE_AREA_BOUNDARY_LINES is that step.
+// NO BOUNDARY IS DRAWN. CREATE_ROOM_SEPARATION_LINES, lineKind area, is that step.
+// VERSION 2 (row 5b-2597): the answer named the two cards merged away on 2026-11-01.
 
 View created = null;
 var existing = "";
@@ -87,8 +88,9 @@ else
                     }
                     findings.Insert(0, "Made the area plan '" + plan.Name + "' for level '" + level.Name
                         + "' in the '" + scheme.Name + "' scheme.");
-                    findings.Add("NO AREA BOUNDARY WAS DRAWN. CREATE_AREA_BOUNDARY_LINES draws them round "
-                        + "the exterior walls; PLACE_AREAS then puts the areas in.");
+                    findings.Add("NO AREA BOUNDARY WAS DRAWN. CREATE_ROOM_SEPARATION_LINES with lineKind area "
+                        + "draws them round the exterior walls; PLACE_ROOMS with placeKind area then puts the "
+                        + "areas in.");
                 }
             }
             catch (Exception ex)

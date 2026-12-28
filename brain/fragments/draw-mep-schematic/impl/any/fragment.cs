@@ -869,14 +869,24 @@ Func<string, double[]> measure = text =>
 
 int[] DX = { 1, 0, -1, 0 };
 int[] DY = { 0, 1, 0, -1 };
+// VERSION 3 (row 5b-2598, issue #2433): what a script leaves at its top is shown in
+// the answer, and `texts` went there with the '\r' a TextNote breaks its lines at.
+// It holds each label as one readable line; what is drawn is kept inside the block.
 var texts = new List<string>();
+Action<string> keepText = null;
+Func<int, string> noteText = null;
+{
+    var asDrawn = new List<string>();
+    keepText = s => { asDrawn.Add(s); texts.Add((s ?? "").Replace("\r", " / ")); };
+    noteText = i => asDrawn[i];
+}
 // An item: { kind, a, b, c, d, e } - kind 0 a line (x1, y1, x2, y2), 1 a circle
 // (cx, cy, r), 2 a text (left, top, width, height, index into `texts`).
 Func<double, double, double, double, double[]> lineItem = (x1, y1, x2, y2) => new[] { 0.0, x1, y1, x2, y2, 0.0 };
 Func<double, double, double, double[]> circleItem = (cx, cy, r) => new[] { 1.0, cx, cy, r, 0.0, 0.0 };
 Func<double, double, double, double, string, double[]> textItem = (left, top, w, h, s) =>
 {
-    texts.Add(s);
+    keepText(s);
     return new[] { 2.0, left, top, w, h, texts.Count - 1.0 };
 };
 Func<List<double[]>, double, double, IEnumerable<double[]>> shifted = (items, ox, oy) =>
@@ -1311,7 +1321,7 @@ if (view != null)
         }
         else if (t[0] == 2.0)
         {
-            var text = texts[(int)t[5]];
+            var text = noteText((int)t[5]);
             try
             {
                 using (var options = new TextNoteOptions(noteType.Id))

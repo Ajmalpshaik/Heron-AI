@@ -30,8 +30,13 @@
 // Annotations works in a plan; any other view is refused BY NAME and nothing is
 // placed.
 //
-// A BEAM ALREADY TAGGED IN THIS VIEW IS LEFT ALONE - no tag and no spot - and
-// named, so running it twice stacks nothing.
+// A BEAM ALREADY TAGGED IN THIS VIEW TAKES NO SECOND TAG, and is named. Its
+// spots are judged on their own (version 2, row 5b-2797): one missing is placed,
+// one already within 1 mm of the point is left, so running it twice stacks
+// nothing.
+//
+// A FACE'S REFERENCE COMES FROM THE FAMILY'S OWN GEOMETRY where Revit hands a
+// beam back as an uncut instance (version 2, row 5b-2796) - see facesOf.
 //
 // THE TYPES ARE THE MODELLER'S OR THE PROJECT'S DEFAULT, AND THE ANSWER SAYS
 // WHICH. A type named that the model has not got: NOTHING IS PLACED and the
@@ -313,34 +318,42 @@ if (refused.Length == 0)
     options.DetailLevel = ViewDetailLevel.Fine;
 
     // EVERY planar face with a reference, from the beam and from inside its
-    // family instance - collected before one is chosen.
-    Func<Element, List<PlanarFace>> facesOf = element =>
+    // family instance - collected before one is chosen - each with WHERE IT
+    // STANDS IN THE MODEL. A beam nothing cuts hands its faces over inside a
+    // GeometryInstance, and they are read from the family's own geometry
+    // (GetSymbolGeometry), as CREATE_LINEAR_DIMENSION reads them: the copy from
+    // GetInstanceGeometry stands in model coordinates, but its references are
+    // ones Revit will not annotate - on 2026-12-28 a beam standing alone gave
+    // "Spot Dimension does not lie on its reference" at both ends, where two
+    // joined beams took all four spots (row 5b-2796). The transform is applied
+    // to the points and the normal only.
+    Func<Element, List<Tuple<PlanarFace, Transform>>> facesOf = element =>
     {
-        var found = new List<PlanarFace>();
+        var found = new List<Tuple<PlanarFace, Transform>>();
         GeometryElement geometry = null;
         try { geometry = element.get_Geometry(options); } catch { geometry = null; }
         if (geometry == null) return found;
-        var solids = new List<Solid>();
+        var solids = new List<Tuple<Solid, Transform>>();
         foreach (GeometryObject top in geometry)
         {
             var solid = top as Solid;
-            if (solid != null) { solids.Add(solid); continue; }
+            if (solid != null) { solids.Add(Tuple.Create(solid, Transform.Identity)); continue; }
             var nested = top as GeometryInstance;
             if (nested == null) continue;
-            foreach (GeometryObject inner in nested.GetInstanceGeometry())
+            foreach (GeometryObject inner in nested.GetSymbolGeometry())
             {
                 var innerSolid = inner as Solid;
-                if (innerSolid != null) solids.Add(innerSolid);
+                if (innerSolid != null) solids.Add(Tuple.Create(innerSolid, nested.Transform));
             }
         }
         foreach (var solid in solids)
         {
-            if (solid.Faces.Size == 0) continue;
-            foreach (Face one in solid.Faces)
+            if (solid.Item1.Faces.Size == 0) continue;
+            foreach (Face one in solid.Item1.Faces)
             {
                 var planar = one as PlanarFace;
                 if (planar == null || one.Reference == null) continue;
-                found.Add(planar);
+                found.Add(Tuple.Create(planar, solid.Item2));
             }
         }
         return found;
@@ -365,6 +378,9 @@ if (refused.Length == 0)
     var pendingSpots = new List<Tuple<SpotDimension, List<string>, int, string, XYZ>>();
     var beamOfSpot = new List<Element>();
     var placedFor = new Dictionary<ElementId, int>();
+    // How much of what was asked each beam had before this ran, out of askedEach.
+    var hadAlready = new Dictionary<ElementId, int>();
+    var askedEach = (wantTag ? 1 : 0) + (wantSpots ? (spotWhere == "both" ? 2 : 1) : 0);
 
     foreach (var element in given)
     {
@@ -402,11 +418,16 @@ if (refused.Length == 0)
             pieces.Add("not shown in \"" + view.Name + "\" - its view range or visibility hides it. Left alone");
             continue;
         }
-        if (hasTag.Contains(element.Id))
+        // THE TAG AND THE SPOTS ARE JUDGED APART (version 2, row 5b-2797): a beam
+        // already tagged takes no second tag, and still gets the spots asked for
+        // that are not there. Version 1 left such a beam with neither, even when
+        // only spots were asked for.
+        var tagHere = wantTag && hasTag.Contains(element.Id);
+        if (tagHere)
         {
             alreadyTagged.Add(element.Id);
-            pieces.Add("already carries a tag in \"" + view.Name + "\" - left alone, no tag and no spot elevation placed");
-            continue;
+            pieces.Add("already carries a tag in \"" + view.Name + "\" - no second one placed");
+            if (!wantSpots) continue;
         }
         var location = beam.Location as LocationCurve;
         var curve = location == null ? null : location.Curve;
@@ -422,8 +443,9 @@ if (refused.Length == 0)
             curve.Evaluate(where == "start" ? inset : where == "end" ? 1.0 - inset : 0.5, true);
 
         placedFor[element.Id] = 0;
+        hadAlready[element.Id] = tagHere ? 1 : 0;
 
-        if (wantTag)
+        if (wantTag && !tagHere)
         {
             IndependentTag tag = null;
             try
@@ -466,7 +488,11 @@ if (refused.Length == 0)
         if (wantSpots)
         {
             var sideFaces = facesOf(beam)
-                .Where(f => wantTop ? f.FaceNormal.Z > 0.7 : f.FaceNormal.Z < -0.7)
+                .Where(f =>
+                {
+                    var facing = f.Item2.OfVector(f.Item1.FaceNormal).Normalize();
+                    return wantTop ? facing.Z > 0.7 : facing.Z < -0.7;
+                })
                 .ToList();
             if (sideFaces.Count == 0)
             {
@@ -484,11 +510,11 @@ if (refused.Length == 0)
                     foreach (var candidate in sideFaces)
                     {
                         IntersectionResult hit = null;
-                        try { hit = candidate.Project(onLine); } catch { hit = null; }
-                        if (hit == null || !candidate.IsInside(hit.UVPoint)) continue;
-                        var p = hit.XYZPoint;
+                        try { hit = candidate.Item1.Project(candidate.Item2.Inverse.OfPoint(onLine)); } catch { hit = null; }
+                        if (hit == null || !candidate.Item1.IsInside(hit.UVPoint)) continue;
+                        var p = candidate.Item2.OfPoint(hit.XYZPoint);
                         if (Math.Abs(p.X - onLine.X) > paperStep || Math.Abs(p.Y - onLine.Y) > paperStep) continue;
-                        if (best == null || (wantTop ? p.Z > bestPoint.Z : p.Z < bestPoint.Z)) { best = candidate; bestPoint = p; }
+                        if (best == null || (wantTop ? p.Z > bestPoint.Z : p.Z < bestPoint.Z)) { best = candidate.Item1; bestPoint = p; }
                     }
                     if (best == null)
                     {
@@ -499,6 +525,7 @@ if (refused.Length == 0)
                     if (spotsThere.Any(q => q.DistanceTo(bestPoint) < OneMillimetre))
                     {
                         spotsAlready++;
+                        hadAlready[element.Id]++;
                         pieces.Add("a spot elevation is already at the " + end + " - left alone");
                         continue;
                     }
@@ -580,7 +607,8 @@ if (refused.Length == 0)
     foreach (var element in given)
     {
         int count;
-        if (placedFor.TryGetValue(element.Id, out count) && count == 0) notAnnotated.Add(element.Id);
+        if (placedFor.TryGetValue(element.Id, out count) && count == 0 && hadAlready[element.Id] < askedEach)
+            notAnnotated.Add(element.Id);
     }
 
     // THE WHOLE ANSWER AS ONE LINE - every count in words.
@@ -590,7 +618,8 @@ if (refused.Length == 0)
         + newSpots.Count + " spot elevation(s) placed" + (wantSpots ? " at " + (spotWhere == "both" ? "both ends" : "the "
             + spotWhere) + ", on the " + faceWhere.ToUpperInvariant() + " face, as '" + typeLabel(chosenSpot) + "' ("
             + spotHow + ")" : " (none asked for)") + ". Not placed: "
-        + alreadyTagged.Count + " beam(s) already tagged here, " + notAnnotated.Count + " element(s) given nothing, "
+        + alreadyTagged.Count + " beam(s) already tagged here, so given no second tag, "
+        + notAnnotated.Count + " element(s) given nothing, "
         + spotsAlready + " spot(s) already there, " + (tagRefusals + spotRefusals) + " refused by Revit, "
         + readWrong + " read back wrong and removed.");
     findings.Add("Starts and ends are 5% of each beam's length in from that end, never more than 300 mm, so nothing "

@@ -82,7 +82,9 @@ contract:
       # ONE STRING since version 2 (row 108): at most one reason fires, and
       # a one-item list was cut to 60 characters in the reply. Null when
       # nothing was refused.
-      role: accounting
+      # `refusal`, not accounting (row 5b-2744, words only: no version and no
+      # proof moved), so the call reads REFUSED.
+      role: refusal
       type: string
 
 # WRITTEN ABOVE AN EARLIER PROOF, since replaced by the `proof:` block below -

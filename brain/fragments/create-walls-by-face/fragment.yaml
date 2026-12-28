@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-ELE-010
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,7 +9,7 @@ semantic-identity: "put a wall by face on every side face of these masses"
 kind: action
 domain: revit.elements
 capability: CREATE_WALLS_BY_FACE
-version: 1
+version: 2
 source: OFFICIAL
 risk: MODIFY
 
@@ -51,9 +51,17 @@ risk: MODIFY
 # face on the mass face, so the massing's outside is the building's - and the
 # answer says that is Heron's default, not Revit's.
 #
-# A MASS ALREADY CARRYING WALLS BY FACE is skipped by name, read off
-# MassInstanceUtils.GetJoinedElementIds, so a second run never doubles the
-# skin. That the list holds walls by face is NEEDS-CHECKING JO11.
+# A FACE ALREADY CARRYING A WALL BY FACE, of any type, is skipped and the wall
+# named, so a second run never doubles the skin; the mass's bare faces still
+# get their walls. VERSION 2 (2026-12-28, row 5b-2743), back to DRAFT, NOT RUN
+# IN REVIT: version 1 read MassInstanceUtils.GetJoinedElementIds, which on
+# Revit 2024 held none of the walls it had just made (NEEDS-CHECKING JO11), and
+# a second run put four more on the first four. The walls are now found where
+# they stand: a wall Revit calls a FaceWall, or whose own Related to Mass is
+# on, with its skin on half the mass face or more. There is no way to ask for
+# a second layer, as CREATE_CURTAIN_SYSTEM has none.
+#
+# A REFUSAL READS AS ONE (row 5b-2744): `refused` holds why nothing was made.
 #
 # READ BACK, ALL OR NOTHING: every wall made is read again - its type and
 # its area; one that fails takes every wall made in the call back out.
@@ -102,16 +110,26 @@ contract:
       role: result
       type: IList<ElementId>
     - name: skipped
-      # Masses that already carried walls by face, or had no face Revit took
-      # (D-52).
+      # Masses whose every face already carried a wall by face, or that had no
+      # face Revit took (D-52).
       role: accounting
       type: int
     - name: report
       # ONE STRING, mass by mass (D-52).
       role: accounting
       type: string
+    - name: refused
+      # Why nothing was made, in words. Empty when a wall was made, or a mass
+      # carries walls of the type asked on every face already.
+      role: refusal
+      type: string
     - name: findings
       type: IList<string>
+
+proof-held: >
+  the proof below is version 1's and is kept as the record. Version 2 moved the
+  C#, so it is DRAFT until NEEDS-CHECKING Group VH is run in Revit (D-30) - row
+  5b-2743.
 
 proof:
   date: '2026-11-02'
@@ -163,9 +181,10 @@ tests: tests/
 compatibility-note: >
   One implementation for every release. FaceWall.Create,
   IsValidFaceReferenceForFaceWall and IsWallTypeValidForFaceWall;
-  MassInstanceUtils.GetJoinedElementIds; and GeometryInstance.GetSymbolGeometry
+  and GeometryInstance.GetSymbolGeometry
   and Transform are present 2020 through 2027 - read with tools/api-surface
-  on 2026-10-28.
+  on 2026-10-28. Version 2 adds BuiltInParameter.RELATED_TO_MASS, Face.Project,
+  Face.IsInside and WallType.Width, present on the same releases.
 
 # ROUTING - the same rows are in the fragments named here.
 #
@@ -182,8 +201,8 @@ compatibility-note: >
 #     system ACROSS every face handed to it, a CurtainSystemType. A count, an
 #     undo and a read-back per face here; per host there.
 #   - THE SAFETY RULE AGAINST A DOUBLED SKIN CANNOT BE HELD FOR BOTH. Here a
-#     mass already carrying walls by face is read (GetJoinedElementIds) and
-#     skipped, so a re-run never doubles the walls. A curtain system has no
+#     face already carrying a wall by face is read (version 2, from where the
+#     wall stands) and skipped, so a re-run never doubles the walls. A curtain system has no
 #     host face Revit's API will read back, so that card can only COUNT one
 #     standing in the outline (alreadyNear). One tool letting the type decide,
 #     as CREATE_FLOOR does, would skip a second run for one type and double it

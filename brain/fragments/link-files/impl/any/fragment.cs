@@ -391,6 +391,12 @@ foreach (var file in files)
         }
         lines.Add(name + ": linked, " + (place == ImportPlacement.Shared ? "by shared coordinates" : "origin to origin") + status + ".");
     }
+    catch (System.Reflection.TargetInvocationException wrapped)
+    {
+        // VERSION 5 (row 5b-2777): a coordination model's options are set by
+        // name, and Revit's reason is inside what that throws.
+        lines.Add(name + ": Revit refused - " + (wrapped.InnerException ?? wrapped).Message);
+    }
     catch (Exception ex)
     {
         lines.Add(name + ": Revit refused - " + ex.Message);

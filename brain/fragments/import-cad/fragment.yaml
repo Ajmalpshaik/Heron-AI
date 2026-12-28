@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-IMP-019
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,7 +9,10 @@ semantic-identity: "import this CAD drawing into this view, as an underlay"
 kind: action
 domain: revit.document
 capability: IMPORT_CAD
-version: 1
+# VERSION 2 (2026-12-28, row 5b-2690), back to DRAFT - a call that imported
+# nothing (no file there) fills `refusal`, so it reads REFUSED. The proof below
+# is version 1's, kept as the record. NOT RUN IN REVIT.
+version: 2
 source: OFFICIAL
 risk: MODIFY
 
@@ -61,6 +64,10 @@ contract:
       source: request
       optional: true
   provides:
+    - name: refusal
+      # The card's own no (row 5b-2690): why nothing was imported.
+      role: refusal
+      type: string
     - name: imported
       role: result
       type: int

@@ -35,10 +35,15 @@ semantic-identity: "optimise the lengths of these fabrication straights - Revit'
 # Optimize Lengths, and nothing else.
 #
 # ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
+#
+# VERSION 2 (2026-12-28, FRAGMENT-ISSUES row 5b-2811): Revit's call is made in a step
+# of its own, rolled back when Revit raises an error, so "Nothing was changed" is
+# so. An error alone does not say it: Revit 2024 raises one from another call and
+# makes the change all the same (row 5b-2185). NOT RUN in Revit.
 kind: action
 domain: revit.mep
 capability: OPTIMIZE_FABRICATION_LENGTHS
-version: 1
+version: 2
 source: OFFICIAL
 risk: MODIFY
 
@@ -59,6 +64,10 @@ contract:
     - name: elements
       type: IList<Element>
   provides:
+    - name: refused
+      # The card's own no (row 5b-2690): why nothing was changed.
+      role: refusal
+      type: string
     - name: optimised
       # The new and changed fabrication parts Revit returned, read back as
       # fabrication parts after a regenerate.

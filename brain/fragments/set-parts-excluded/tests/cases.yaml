@@ -6,6 +6,9 @@ positive:
       changed 2, both reading Excluded, gone from the floor finish schedule
 
 negative:
+  - given: version 2 (row 5b-2744, NOT RUN - Group VH) - one wall, not a part
+    expect: >
+      REFUSED, `refused` reading the wall's id and "not a part"; changed 0
   - given: the same straight after
     expect: >
       changed 0 and alreadyThat 2

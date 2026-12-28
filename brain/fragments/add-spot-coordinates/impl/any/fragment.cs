@@ -35,6 +35,10 @@
 // and a floor under grids alike. One on another floor, cut away or hidden is held
 // in `notShown`: its spot would belong to this view and never be seen. None shown
 // is REFUSED.
+//
+// VERSION 3 (row 5b-2796) - A FAMILY INSTANCE NOTHING CUTS IS READ FROM THE
+// FAMILY'S OWN GEOMETRY - see facesOf. Seen in ADD_BEAM_ANNOTATIONS, whose code
+// read it the same way; not seen in this card.
 
 const double MillimetresPerFoot = 304.8;
 const double OneMillimetre = 1.0 / MillimetresPerFoot;
@@ -245,38 +249,44 @@ if (refused.Length == 0)
     options.DetailLevel = ViewDetailLevel.Fine;
 
     // EVERY planar face with a reference, from the element and from inside its
-    // family instance - collected before one is chosen.
-    Func<Element, List<PlanarFace>> facesOf = element =>
+    // family instance - collected before one is chosen - each with WHERE IT
+    // STANDS IN THE MODEL. An instance nothing cuts is read from the family's own
+    // geometry (version 3, row 5b-2796): the references on the copy
+    // GetInstanceGeometry makes are ones Revit will not annotate. The transform
+    // is applied to the points and the normal only.
+    Func<Element, List<Tuple<PlanarFace, Transform>>> facesOf = element =>
     {
-        var found = new List<PlanarFace>();
+        var found = new List<Tuple<PlanarFace, Transform>>();
         GeometryElement geometry = null;
         try { geometry = element.get_Geometry(options); } catch { geometry = null; }
         if (geometry == null) return found;
-        var solids = new List<Solid>();
+        var solids = new List<Tuple<Solid, Transform>>();
         foreach (GeometryObject top in geometry)
         {
             var solid = top as Solid;
-            if (solid != null) { solids.Add(solid); continue; }
+            if (solid != null) { solids.Add(Tuple.Create(solid, Transform.Identity)); continue; }
             var nested = top as GeometryInstance;
             if (nested == null) continue;
-            foreach (GeometryObject inner in nested.GetInstanceGeometry())
+            foreach (GeometryObject inner in nested.GetSymbolGeometry())
             {
                 var innerSolid = inner as Solid;
-                if (innerSolid != null) solids.Add(innerSolid);
+                if (innerSolid != null) solids.Add(Tuple.Create(innerSolid, nested.Transform));
             }
         }
         foreach (var solid in solids)
         {
-            if (solid.Faces.Size == 0) continue;
-            foreach (Face face in solid.Faces)
+            if (solid.Item1.Faces.Size == 0) continue;
+            foreach (Face face in solid.Item1.Faces)
             {
                 var planar = face as PlanarFace;
                 if (planar == null || face.Reference == null) continue;
-                found.Add(planar);
+                found.Add(Tuple.Create(planar, solid.Item2));
             }
         }
         return found;
     };
+    Func<Tuple<PlanarFace, Transform>, XYZ> normalOf = face =>
+        face.Item2.OfVector(face.Item1.FaceNormal).Normalize();
 
     Func<PlanarFace, UV> middleOf = face =>
     {
@@ -284,15 +294,19 @@ if (refused.Length == 0)
         return box.Min.Add(box.Max).Divide(2.0);
     };
 
+    // The middle of a face, where it is in the model.
+    Func<Tuple<PlanarFace, Transform>, XYZ> middlePointOf = face =>
+        face.Item2.OfPoint(face.Item1.Evaluate(middleOf(face.Item1)));
+
     // POSITIVE test - the normal points at the viewer. Nearest such face wins.
-    Func<List<PlanarFace>, PlanarFace> facingViewer = faces =>
+    Func<List<Tuple<PlanarFace, Transform>>, Tuple<PlanarFace, Transform>> facingViewer = faces =>
     {
-        PlanarFace best = null;
+        Tuple<PlanarFace, Transform> best = null;
         double bestDepth = double.NegativeInfinity;
         foreach (var face in faces)
         {
-            if (face.FaceNormal.DotProduct(toViewer) <= 0.9) continue;
-            var depth = face.Evaluate(middleOf(face)).DotProduct(toViewer);
+            if (normalOf(face).DotProduct(toViewer) <= 0.9) continue;
+            var depth = middlePointOf(face).DotProduct(toViewer);
             if (best == null || depth > bestDepth) { best = face; bestDepth = depth; }
         }
         return best;
@@ -400,7 +414,8 @@ if (refused.Length == 0)
                 continue;
             }
 
-            var face = facingViewer(facesOf(element));
+            var facing = facingViewer(facesOf(element));
+            var face = facing == null ? null : facing.Item1;
             if (face == null)
             {
                 notPlaced.Add(element.Id);
@@ -419,7 +434,7 @@ if (refused.Length == 0)
                         if (line == null) continue;
                         for (var end = 0; end < 2; end++)
                         {
-                            var corner = line.GetEndPoint(end);
+                            var corner = facing.Item2.OfPoint(line.GetEndPoint(end));
                             if (!points.Any(p => p.DistanceTo(corner) < OneMillimetre)) points.Add(corner);
                         }
                     }
@@ -441,7 +456,7 @@ if (refused.Length == 0)
                         + "shape) - ask for its corners instead. Left alone.");
                     continue;
                 }
-                points.Add(face.Evaluate(middle));
+                points.Add(middlePointOf(facing));
             }
 
             var before = placed;
@@ -456,7 +471,7 @@ if (refused.Length == 0)
     else
     {
         // Each host's upward faces, once.
-        var hostFaces = new List<PlanarFace>();
+        var hostFaces = new List<Tuple<PlanarFace, Transform>>();
         foreach (var host in others)
         {
             bool inThisModel = false;
@@ -474,7 +489,7 @@ if (refused.Length == 0)
                 continue;
             }
             foreach (var face in facesOf(host))
-                if (face.FaceNormal.DotProduct(toViewer) > 0.9) hostFaces.Add(face);
+                if (normalOf(face).DotProduct(toViewer) > 0.9) hostFaces.Add(face);
         }
 
         var straight = new List<Grid>();
@@ -513,11 +528,11 @@ if (refused.Length == 0)
                 foreach (var face in hostFaces)
                 {
                     IntersectionResult hit = null;
-                    try { hit = face.Project(new XYZ(x, y, face.Evaluate(middleOf(face)).Z)); } catch { hit = null; }
-                    if (hit == null || !face.IsInside(hit.UVPoint)) continue;
-                    var spot = hit.XYZPoint;
+                    try { hit = face.Item1.Project(face.Item2.Inverse.OfPoint(new XYZ(x, y, middlePointOf(face).Z))); } catch { hit = null; }
+                    if (hit == null || !face.Item1.IsInside(hit.UVPoint)) continue;
+                    var spot = face.Item2.OfPoint(hit.XYZPoint);
                     if (Math.Abs(spot.X - x) > OneMillimetre || Math.Abs(spot.Y - y) > OneMillimetre) continue;
-                    if (onFace == null || spot.Z > onFace.Z) { under = face; onFace = spot; }
+                    if (onFace == null || spot.Z > onFace.Z) { under = face.Item1; onFace = spot; }
                 }
                 if (under == null)
                 {

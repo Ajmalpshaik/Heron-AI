@@ -17,6 +17,10 @@ negative:
   - given: a wall, majorDirection x
     expect: >
       placed 0, skipped - a wall's major direction is horizontal or vertical
+  # VERSION 2 (2026-12-28, row 5b-2695). NOT RUN IN REVIT.
+  - given: any negative above where every host handed in is passed over
+    expect: >
+      the outcome line reads REFUSED and `refused` carries each reason
 
 second_route:
   - select the area reinforcement and read each layer's check box, bar type and spacing in Properties

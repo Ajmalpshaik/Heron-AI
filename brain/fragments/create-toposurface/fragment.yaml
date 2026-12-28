@@ -129,6 +129,9 @@ proof:
   fingerprint: 32b4de6a9990148c
 
 revit: ["2020", "2021", "2022", "2023"]
+# What does this job on the releases above leave out (row 5b-2721), one line,
+# said by the refusal and by the lookup there. Only a tool that does the job.
+other-releases: CREATE_TOPOSOLID makes the ground from the same points, as a toposolid, and EDIT_TOPOSOLID cuts it with a building pad or adds a subregion's area to it as a subdivision
 runtime: [net48]
 tests: tests/
 

@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-DIM-031
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,7 +9,13 @@ semantic-identity: "give each replacement element the tags its old element carri
 kind: action
 domain: revit.annotation
 capability: COPY_TAGS_TO_REPLACEMENTS
-version: 1
+# VERSION 2 (2026-12-28, FRAGMENT-ISSUES row 5b-2771). Which tags are made did
+# not move. Each setting of a new tag is tried by itself, the angle only on a
+# tag Revit lets be turned, and one is named only when it reads back other than
+# the old tag's, in Revit's own words. A pairs file that is not there, or holds
+# nothing to use, reads REFUSED: `refused` is a sentence now, and the ids it
+# listed are in `notCopied`.
+version: 2
 source: OFFICIAL
 risk: MODIFY
 
@@ -23,10 +29,9 @@ purpose: >
 
   IT EXISTS BECAUSE NO RELEASE LETS A TAG BE POINTED AT ANOTHER ELEMENT. On
   2026-10-12, on Revit 2020, three in-place split units were replaced by a
-  loadable family and their 16 tags of "TCM_TG_HVAC Equipment: Equipment Tag",
-  across 9 floor plans and sections, all with leaders, had to be re-made by
-  hand. The only route is a new tag on the new element and the old tag's type
-  put on it.
+  loadable family and their 16 equipment tags, across 9 floor plans and
+  sections, all with leaders, had to be re-made by hand. The only route is a
+  new tag on the new element and the old tag's type put on it.
 
   **TAG_ELEMENTS WAS WEIGHED AND NOT WIDENED.** It places one type, chosen by
   the caller, at each element's own location in ONE view. This takes the view,
@@ -103,12 +108,19 @@ contract:
       # nothing made, and said so (D-52).
       role: accounting
       type: IList<string>
-    - name: refused
+    - name: notCopied
       # Old tags for which no copy was made - several targets, a material tag,
       # the new element not seen in the view, Revit refusing, or a type that
-      # would not hold. Each reason is in `report` (D-52).
+      # would not hold. Each reason is in `report` (D-52). Version 1 called
+      # this list `refused`.
       role: accounting
       type: IList<ElementId>
+    - name: refused
+      # Version 2 (row 5b-2771). Why NOT ONE tag was made, when that was a no:
+      # no file, no pair in it, no new element handed in, or no tag that could
+      # be copied. Empty when all are there already, or the old ones had none.
+      role: accounting
+      type: string
     - name: rowsUnmatched
       # Pairs whose new id is none of the elements handed in (D-52).
       role: accounting
@@ -117,6 +129,12 @@ contract:
       # Lines that are not two different ids, or repeat an old id (D-52).
       role: accounting
       type: int
+
+proof-held: >
+  the proof below is version 1's, on Revit 2020, and is kept as the record.
+  Version 2 sets each part of a tag by itself and says why nothing was made, so
+  its C# moved. It is DRAFT until it is run in Revit, 2022 or later among them -
+  NEEDS-CHECKING Group VD, FRAGMENT-ISSUES row 5b-2771 (D-30).
 
 proof:
   date: '2026-10-22'

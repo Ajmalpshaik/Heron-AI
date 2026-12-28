@@ -1,17 +1,18 @@
 positive:
   - given: >
       9 pipes that FIND_DEAD_ENDS already sorted as genuine accidents, 7 open
-      at one end and 2 open at both, capTypeId InvalidElementId
+      at one end and 2 open at both, capTypeId left out
     expect: >
       capped holds 9 ids and endsCapped is 11, not 9. The number that matters
       is ends - a count of pipes understates the work by half on exactly the
       runs worth looking at
 
-  - given: a resolved cap type id given instead of InvalidElementId
+  # VERSION 2 (2026-12-28, row 5b-2646). NOT RUN (Group UY).
+  - given: version 2 - a cap type named that is not the one in the routing preferences
     expect: >
-      that type is used rather than whatever the pipe's routing preferences
-      would have chosen. Both are legitimate; the id is asked for so the
-      project's own cap is not quietly replaced by a default
+      that type at every end, named in capsPlaced and read back off the caps in
+      Revit. Version 1 handed it to a value that means a PIPE type, and Revit
+      placed the cap of the routing preferences with no word
 
   - given: a set where 4 of the pipes are already terminated at both ends
     expect: >
@@ -25,6 +26,11 @@ positive:
       places no second cap
 
 negative:
+  - given: version 2 - an elbow type given as the cap
+    expect: >
+      refused naming it and the pipe caps the project holds, and nothing placed.
+      Version 1 took it and Revit placed its own cap
+
   - given: >
       a pipe whose type's routing preferences name no cap fitting
     expect: >

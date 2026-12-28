@@ -14,6 +14,12 @@ negative:
       shorter answer than the selection asked about is only visible to whoever
       counts rows, and nobody counts rows
 
+  # VERSION 2 (2026-12-28, row 5b-2694). NOT RUN IN REVIT.
+  - given: one wall alone selected
+    expect: >
+      the outcome line reads REFUSED, `refused` names the wall's id, and nothing
+      changes
+
   - given: one group instance ungrouped where several instances of the same group type are placed
     expect: >
       only THAT instance comes apart; the group type and every other instance

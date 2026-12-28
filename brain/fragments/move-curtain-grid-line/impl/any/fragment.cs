@@ -37,6 +37,9 @@
 // nothing. ASSUMPTION for the proof: that ElementTransformUtils.MoveElement
 // moves an unpinned curtain grid line, and its mullions, as Revit's Move
 // tool does - the read-back is what settles it.
+//
+// VERSION 2 (2026-12-28, row 5b-2723): the refusal of a pinned line says its id.
+// Version 1 told the modeller to unpin it and never which element it is.
 
 const double MillimetresPerFoot = 304.8;
 const double InsideEdgeMm = 100.0;
@@ -438,13 +441,21 @@ if (refused.Length == 0)
                 where, label, sayMm(target * MillimetresPerFoot), wayWords[way], string.Join(", ", inTheWay));
             break;
         }
-        var pinned = false;
-        try { pinned = entry.Item1.Pinned; } catch (Exception) { pinned = false; }
-        if (pinned)
+        // VERSION 2: every pinned one among the lines asked for, each with its
+        // id - no other tool gave it, so the unpinning told of could not be asked.
+        Func<CurtainGridLine, bool> isPinned = line =>
         {
-            refused = string.Format("{0} of {1} is pinned - the lines a curtain wall type lays out arrive pinned "
-                + "to it, at the type's spacing. Unpin that line first (SET_PIN_STATE), or change the type's own "
-                + "layout for every wall of it (SET_CURTAIN_WALL_GRID). Nothing was changed", where, label);
+            try { return line.Pinned; } catch (Exception) { return false; }
+        };
+        if (isPinned(entry.Item1))
+        {
+            var held = lines.Where(l => isPinned(l.Item1)).Select(l => string.Format("the {0} line at {1} mm (id {2})",
+                wayWords[l.Item2], sayMm(l.Item3 * MillimetresPerFoot), l.Item1.Id)).ToList();
+            refused = string.Format("{0} of {1} {2} pinned - the lines a curtain wall type lays out arrive pinned "
+                + "to it, at the type's spacing. Unpin {3} first (SET_PIN_STATE, by {4}), or change the type's own "
+                + "layout for every wall of it (SET_CURTAIN_WALL_GRID). Nothing was changed",
+                string.Join(", ", held), label, held.Count == 1 ? "is" : "are",
+                held.Count == 1 ? "that line" : "those lines", held.Count == 1 ? "that id" : "those ids");
             break;
         }
         targets.Add(target);

@@ -72,6 +72,12 @@ positive:
       closed project
 
 negative:
+  # VERSION 6, added 2026-12-28. NOT RUN IN REVIT.
+  - given: 'documentPath "no-such-model.rvt", which is neither a file nor an open title'
+    expect: >
+      the outcome line reads REFUSED, `activated` false, and `refused` holds the
+      same word as `problem`
+
   - given: >
       version 5 - a title that TWO open documents share (two unsaved
       Project1s cannot be made; use two saved files of one name in two

@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-EXP-018
 heron-step: 14
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -13,7 +13,14 @@ capability: CREATE_LEVELS
 # SKIPPED and the rest made, where version 2 refused the whole call. C# changed,
 # so DRAFT until NEEDS-CHECKING Group QZ is run (D-30); version 2's proof is
 # kept below as the record.
-version: 3
+#
+# VERSION 4 (2026-12-28, FRAGMENT-ISSUES row 5b-2648) - EACH LEVEL HAS ITS OWN
+# REASON. Seen on Revit 2024: a level given no name took Revit's own next one and
+# nothing said so; a level skipped for its height was told as skipped for its name;
+# and the heights already there were printed in feet. `skipped` holds both reasons,
+# `findings` names every level made with its height in millimetres, and
+# `alreadyThere` is in millimetres. Run on Revit 2024 that day (Group UY).
+version: 4
 source: OFFICIAL
 risk: MODIFY
 
@@ -90,13 +97,14 @@ contract:
       role: accounting
       type: IList<ElementId>
     - name: alreadyThere
-      # Elements that were ALREADY in the state asked for, so there was
-      # nothing to do. The evidence it looked, never a change it made
-      # (D-52).
+      # Heights asked for that a level already stands at, in MILLIMETRES
+      # (version 4; feet before). The evidence it looked, never a change it
+      # made (D-52).
       role: accounting
       type: IList<double>
     - name: skipped
       # Version 3 (D-207). One line for each level NOT made because its name
+      # - or, from version 4, its height -
       # was taken - by a level in the project or an earlier one in this call -
       # with its height and the level that holds the name: "Level 2 at
       # 3000 mm - level "Level 2" already has that name; not made. What it
@@ -105,8 +113,8 @@ contract:
       type: IList<string>
     - name: refused
       # Version 2, from CREATE_LEVEL, narrowed by version 3: the sentence
-      # saying NO level was created because every level asked for was skipped
-      # by its name. Null whenever anything was made - a level skipped beside
+      # saying NO level was created because every level asked for was skipped,
+      # each with its own reason (version 4). Null whenever anything was made - a level skipped beside
       # levels made is in `skipped`, not here. Why it declined, never a thing
       # it made (D-52).
       role: accounting
@@ -117,6 +125,15 @@ contract:
       # does NOT do. Never a thing it created (D-52).
       role: accounting
       type: bool
+    - name: findings
+      # Version 4. Each level made: its name, whether anybody gave it, and its
+      # height in millimetres, read back.
+      type: IList<string>
+
+proof-held: >
+  the proof below is version 3's and is kept as the record. Version 4 moved the
+  C#, so it is DRAFT until NEEDS-CHECKING Group UY is run in Revit (D-30) - row
+  5b-2648.
 
 proof:
   date: '2026-11-26'
@@ -156,8 +173,9 @@ tests: tests/
 compatibility-note: >
   One implementation for every release. `Level.Create`, `Level.Name` and
   `Level.ProjectElevation` are unchanged 2020 to 2027. `elevations` arrive in
-  millimetres and are divided by 304.8 in the code (D-71); what comes back -
-  `elevationOf` and `alreadyThere` - stays in Revit's internal feet. No units
+  millimetres and are divided by 304.8 in the code (D-71); `elevationOf` comes
+  back in Revit's internal feet and `alreadyThere`, from version 4, in
+  millimetres. No units
   API is touched, which is what keeps this clear of the 2021 units move. (This
   note said "Elevations arrive and are returned in Revit's internal feet",
   with D-20 keeping the millimetre conversion at the edge, until 2026-09-24,

@@ -26,6 +26,11 @@ positive:
       REMOVE_VIEW_TEMPLATE, which gives up all seven
 
 negative:
+  - given: >
+      version 3 (row 5b-2744, NOT RUN - Group VH) - a real template, and one
+      setting name it does not have
+    expect: >
+      REFUSED, `refused` naming the setting; nowHeld and nowFree empty
   - given: an ordinary view passed in instead of the template
     expect: >
       REFUSED BY NAME, and nothing changed. THIS IS THE FIRST CASE TO RUN. Revit

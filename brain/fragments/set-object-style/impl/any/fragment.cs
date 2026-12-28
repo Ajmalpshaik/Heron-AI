@@ -5,6 +5,10 @@
 // ASSUMES AN OPEN TRANSACTION (Golden Rule 16) and never opens one. One call is
 // one undo entry.
 //
+// VERSION 2 (2026-12-28, FRAGMENT-ISSUES row 5b-2645) - TWO MATERIALS OF ONE NAME:
+// the first was taken with no word. Both are named with their ids, nothing is
+// changed, and the id is taken as the material.
+//
 // MANAGE > OBJECT STYLES, ONE ROW. The row is a category ("Doors") or one of its
 // subcategories ("Ducts > Hidden Lines"), named as Revit names it - LOCALISED,
 // so on a French Revit "Portes", exactly as LIST_CATEGORIES prints the names
@@ -221,15 +225,25 @@ if (refused == null && !kept(material))
     else
     {
         var materials = new FilteredElementCollector(doc).OfClass(typeof(Material)).Cast<Material>().ToList();
-        wantedMaterial = materials.FirstOrDefault(m => m.Name == materialText);
-        if (wantedMaterial == null)
+        var exact = materials.Where(m => m.Name == materialText).ToList();
+        if (exact.Count == 0) exact = materials.Where(m => m.Id.ToString() == materialText).ToList();
+        if (exact.Count == 1) wantedMaterial = exact[0];
+        else if (exact.Count > 1)
+            // VERSION 2: the first of them was taken with no word.
+            refused = exact.Count + " materials are named exactly \"" + materialText + "\", so NOTHING WAS CHANGED: "
+                + string.Join("; ", exact.Select(m => "id " + m.Id + " (class "
+                    + (string.IsNullOrEmpty(m.MaterialClass) ? "none" : m.MaterialClass) + ", colour "
+                    + (m.Color == null || !m.Color.IsValid ? "not read"
+                        : m.Color.Red + "," + m.Color.Green + "," + m.Color.Blue) + ")"))
+                + ". Say which by typing its id as the material, or rename one of them in Revit first.";
+        else
         {
             var same = materials.Where(m => plain(m.Name) == plain(materialText)).ToList();
             if (same.Count == 1) wantedMaterial = same[0];
             else
                 refused = "This model has no material named \"" + materialText + "\", so NOTHING WAS CHANGED. "
                     + "The nearest it has: " + nearest(materialText, materials.Select(m => m.Name).ToList(), 8)
-                    + ". LIST_MATERIALS lists them; CREATE_MATERIAL makes one.";
+                    + ". LIST_MATERIALS lists them; CREATE_STARTER_MATERIALS makes one.";
         }
     }
 }

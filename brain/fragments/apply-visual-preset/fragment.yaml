@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-VIE-013
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,7 +9,14 @@ semantic-identity: "give a view a whole ready-made look in one call - a named vi
 kind: action
 domain: revit.views
 capability: APPLY_VISUAL_PRESET
-version: 5
+version: 6
+# VERSION 6, 2026-12-28 - row 5b-2705, seen on Revit 2024: Clay on a 3D view
+# just made left Silhouettes off - "The silhouette line style id is not a valid
+# line style to apply to the view". Such a view has no silhouette line style and
+# Revit takes no display change without one, so it is given Wide Lines first and
+# a finding says so, as SET_GRAPHIC_DISPLAY_OPTIONS version 3 does. Every preset
+# that writes silhouettes or smooth lines goes through the same step. DRAFT
+# until NEEDS-CHECKING Group VB proves it.
 # VERSION 5, 2026-11-07 - row 5b-1472, found running Group MQ's MQ3 on Test for
 # Issue, Revit 2024: renderFor issue left Render Output at Screen - the branch
 # read PrinterResolution before switching the target to Printer, and Revit
@@ -185,6 +192,12 @@ contract:
       type: string
     - name: findings
       type: IList<string>
+
+proof-held: >
+  the proof below is version 5's and is kept as the record. Version 6 gives a view
+  with no silhouette line style Wide Lines before it writes silhouettes or smooth
+  lines, so its C# moved. It is DRAFT until Clay is put on a 3D view just made, in
+  Revit - FRAGMENT-ISSUES row 5b-2705, NEEDS-CHECKING Group VB (D-30).
 
 proof:
   date: '2026-11-07'

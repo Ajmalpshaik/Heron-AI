@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-SHT-029
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -29,10 +29,15 @@ semantic-identity: "every revision in the project, numeric or alphanumeric, and 
 # end on `expectedLast`, and the revisions only clouds hold. Asked for after
 # FRAGMENT-ISSUES row 5b-1463, where an untick "succeeded" on sheets whose
 # clouds kept the revision printing.
+#
+# VERSION 3, BACK TO DRAFT ON 2026-12-28 - row 5b-2777. A revision whose
+# numbering Revit will not give, or a sequence whose minimum digits it will
+# not, read "unreadable (Exception has been thrown by the target of an
+# invocation)"; now it reads Revit's own reason. Nothing else changed.
 kind: filter
 domain: revit.sheets
 capability: LIST_REVISIONS
-version: 2
+version: 3
 source: OFFICIAL
 risk: READ
 
@@ -143,6 +148,12 @@ contract:
       # internal feet beside it. Project state (D-52).
       role: accounting
       type: string
+
+proof-held: >
+  the proof below is version 2's and is kept as the record. Version 3 only
+  carries Revit's own words out of a value it will not read, so its C# moved;
+  the lists did not. It is DRAFT until it is run in Revit - NEEDS-CHECKING
+  Group VD, FRAGMENT-ISSUES row 5b-2777 (D-30).
 
 proof:
   date: '2026-11-07'

@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-DIM-031
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,7 +9,12 @@ semantic-identity: "dimension the angle between two grids, planes, lines or wall
 kind: action
 domain: revit.annotation
 capability: CREATE_ANGULAR_DIMENSION
-version: 2
+# VERSION 3 (2026-12-28, FRAGMENT-ISSUES row 5b-2700) - AN ARM THE VIEW DOES NOT
+# SHOW IS REFUSED, and back to DRAFT. Two walls, or two grids, that a floor
+# plan's crop leaves out were dimensioned and "read back" where nobody can see
+# it. Such an arm is in `notShown`, named in `refused`, and nothing is drawn.
+# NOT RUN in Revit.
+version: 3
 source: OFFICIAL
 risk: MODIFY
 
@@ -74,8 +79,18 @@ contract:
       # Never a thing it FOUND (D-52).
       role: accounting
       type: string
+    - name: notShown
+      # Version 3. An arm this view does not show, so nothing was drawn (D-52).
+      role: accounting
+      type: IList<ElementId>
     - name: findings
       type: IList<string>
+
+proof-held: >
+  the proof below is version 2's and is kept as the record. Version 3 refuses an
+  arm the view does not show, so its C# moved. It is DRAFT until two walls and two
+  grids inside and outside a plan's crop are run in Revit - FRAGMENT-ISSUES row
+  5b-2700, NEEDS-CHECKING Group VB (D-30).
 
 proof:
   date: '2026-10-03'

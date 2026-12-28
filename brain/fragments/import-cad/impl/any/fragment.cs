@@ -79,3 +79,7 @@ if (refusal == null)
 if (refusal != null) lines.Add(refusal);
 var report = string.Join(" | ", lines);
 findings.AddRange(lines);
+
+// VERSION 2 (row 5b-2690): no drawing came in - a file that is not there, a
+// type it does not import, or Revit's own no - so that is the card's answer.
+if (refusal == null && imported == 0) refusal = "Nothing was imported. " + report;

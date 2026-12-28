@@ -99,7 +99,10 @@ if (problems.Count == 0)
 }
 
 var report = string.Join(" | ", lines);
-if (problems.Count > 0) findings.Add("NOTHING WAS REMOVED: " + string.Join(" ", problems));
+// Why nothing was removed, in words (version 2, row 5b-2744). A level with no
+// mass floor there is no refusal.
+var refused = problems.Count > 0 ? "NOTHING WAS REMOVED: " + string.Join(" ", problems) : "";
+if (problems.Count > 0) findings.Add(refused);
 else
 {
     findings.Add(removed + " mass floor(s) removed and read back; " + notThere + " level(s) had none on that mass.");

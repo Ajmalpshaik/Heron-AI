@@ -80,7 +80,7 @@ purpose: |
   3. Compare what was reached with what the tags and system names say.
      Where they disagree, the walk is the answer and the disagreement is a
      finding, said in full.
-     -> READ_ELEMENT_PARAMETERS (PROVEN) on what was reached, for its
+     -> READ_ELEMENT_PARAMETERS (DRAFT) on what was reached, for its
         System Name or the parameter the tag shows.
   4. Where the answer will be acted on, the modeller looks at the run in
      Revit: what was reached is selected for them.

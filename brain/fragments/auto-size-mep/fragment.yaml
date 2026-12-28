@@ -9,20 +9,28 @@ semantic-identity: "size these ducts from the air they actually carry"
 kind: action
 domain: revit.mep
 capability: AUTO_SIZE_MEP
-version: 4
+version: 5
 source: OFFICIAL
 risk: MODIFY
 
-# VERSION 4 (2026-12-28, FRAGMENT-ISSUES row 5b-2522) - AN OVAL DUCT IS SIZED ON
-# AN OVAL'S AREA. Version 3 divided the area the air needs by the held side
+# VERSION 5 (2026-12-28, FRAGMENT-ISSUES row 5b-2522) - AN OVAL DUCT IS SIZED ON
+# AN OVAL'S AREA. Until now the card divided the area the air needs by the held side
 # whatever the shape, so an oval came out a size too small and its speed read too
 # low. The duct type says the shape, as in MEASURE_MEP_VELOCITY, and a type that
 # will not say it refuses that duct. An oval keeps the way it lies: with its long
 # side held, no size longer than that side is written, and where none up to it is
 # enough the duct is refused by its id; with its short side held, nothing shorter
-# is written. That rule is this card's own. WHAT REVIT ALLOWS AN OVAL TO BE IS NOT
-# KNOWN and is asked in Group VA. Round and rectangular ducts keep every size and
-# word of version 3.
+# is written. That rule is this card's own. Revit 2024 kept an oval 500x400 with
+# its width held (Group VA); what else it allows an oval to be is not known. Round
+# and rectangular ducts keep every size and word of version 4.
+#
+# VERSION 4 (2026-12-28, FRAGMENT-ISSUES row 5b-2911) - OPEN ENDS ARE SAID. Revit
+# lets part of the air in at every open end of a system, so the flow it gives is
+# too low and the size picked from it too small: a 200 L/s diffuser on a branch
+# open at its far end, and the branch read 126.2 L/s (Revit 2024). `findings` now
+# counts the open ends of the systems these ducts are in, before the first
+# write, and names five. Every size is version 3's. Seen on Revit
+# 2024, not a proof: NEEDS-CHECKING Group VP.
 #
 # VERSION 3 (2026-12-27, FRAGMENT-ISSUES row 5b-2521) - A LINED DUCT IS SIZED ON
 # ITS FREE SIZE, and back to DRAFT. The size Revit keeps is the outside of the
@@ -138,10 +146,11 @@ contract:
 
 proof-held: >
   the proof below is version 2's and is kept as the record. Version 3 sizes a
-  lined duct on its free size and version 4 an oval on its own area, so its C#
-  moved twice. It is DRAFT until version 2's cases, a lined duct and an oval are
-  run in Revit on version 4 - FRAGMENT-ISSUES rows 5b-2521 and 5b-2522,
-  NEEDS-CHECKING Groups US and VA (D-30).
+  lined duct on its free size, version 4 says the open ends and version 5 sizes an
+  oval on its own area, so its C# moved three times. It is DRAFT until version 2's
+  cases, a lined duct, an open end and an oval are run in Revit on version 5 -
+  FRAGMENT-ISSUES rows 5b-2521, 5b-2911 and 5b-2522, NEEDS-CHECKING Groups US, VP
+  and VA (D-30).
 
 proof:
   date: '2026-11-26'

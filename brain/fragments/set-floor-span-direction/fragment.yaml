@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-ELE-010
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -58,7 +58,10 @@ semantic-identity: "set the span direction of these structural floors - an angle
 kind: action
 domain: revit.elements
 capability: SET_FLOOR_SPAN_DIRECTION
-version: 2
+# VERSION 3 (2026-12-28, row 5b-2744), back to DRAFT - when no floor could be
+# changed `refused` says why, a floor that is not structural first of all, and
+# the call reads REFUSED. NOT RUN IN REVIT (Group VH).
+version: 3
 source: OFFICIAL
 risk: MODIFY
 
@@ -134,11 +137,17 @@ contract:
       role: accounting
       type: string
     - name: refused
-      # Why nothing was changed at all, in plain words. Empty when it ran.
+      # Why nothing was changed at all, in plain words. Empty when a floor was
+      # changed or already spans that way.
       role: accounting
       type: string
     - name: findings
       type: IList<string>
+
+proof-held: >
+  the proof below is version 2's and is kept as the record. Version 3 moved the
+  C#, so it is DRAFT until NEEDS-CHECKING Group VH is run in Revit (D-30) - row
+  5b-2744.
 
 proof:
   date: '2026-11-14'

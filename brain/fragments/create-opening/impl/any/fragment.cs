@@ -59,6 +59,10 @@
 //   distances are measured round the arc, on the wall's location line, and the
 //   same read-back decides: an opening that does not read as asked is deleted
 //   again. A straight wall's arithmetic is version 6's to the digit. NOT RUN.
+//
+// VERSION 8 (2026-12-28, row 5b-2546): A FLOOR'S OUTLINE MAY BE TYPED CLOSED, its
+// last corner on the first or nearly on it. Version 7 refused both, where a wall
+// took them.
 
 var created = ElementId.InvalidElementId;
 var findings = new List<string>();
@@ -841,29 +845,62 @@ else if (boundary == null || boundary.Count < 3)
 }
 else
 {
-    var profile = new CurveArray();
-    var badPoint = false;
-
-    for (var i = 0; i < boundary.Count; i++)
+    // VERSION 8 (row 5b-2546): AN OUTLINE TYPED CLOSED IS TAKEN. A last corner on the
+    // first is left out; one nearer to it than Revit's shortest line is left out too
+    // and SAID, in CREATE_FAMILY_FORMS' words. Two points in one place anywhere else
+    // are still refused, by number.
+    // ---- RUN ALONE: begin (tests/test_wall_floor_room_tools.py)
+    // Points in feet, null for one not read; Revit's shortest line and how near two
+    // points are one. Gives why it is refused, what is said of the last corner - each
+    // empty when there is nothing to say - and how many corners stay.
+    Func<List<double[]>, double, double, string[]> outlineOf = (points, shortest, onePoint) =>
     {
-        var a = boundary[i];
-        var b = boundary[(i + 1) % boundary.Count];
-        if (a == null || b == null) { badPoint = true; break; }
-        try
+        Func<double, string> size = feet => (feet * 304.8).ToString("0.###", System.Globalization.CultureInfo.InvariantCulture);
+        Func<double[], string> spot = p => size(p[0]) + "," + size(p[1]) + "," + size(p[2]);
+        Func<double[], double[], double> apart = (p, q) => Math.Sqrt((p[0] - q[0]) * (p[0] - q[0])
+            + (p[1] - q[1]) * (p[1] - q[1]) + (p[2] - q[2]) * (p[2] - q[2]));
+        var unread = points.IndexOf(null);
+        if (unread >= 0) return new[] { "Boundary point " + (unread + 1) + " could not be read", "", "0" };
+        var stay = points.Count;
+        var said = "";
+        var gap = apart(points[stay - 1], points[0]);
+        if (gap < shortest)
         {
-            profile.Append(Line.CreateBound(a, b));
+            if (gap > onePoint)
+                said = "The outline's last corner was written at " + spot(points[stay - 1]) + ", " + size(gap)
+                    + " mm from the first corner - too near for a side between them, Revit's shortest being "
+                    + size(shortest) + " mm - so it was taken to the first corner";
+            stay--;
         }
-        catch
+        var why = stay >= 3 ? "" : "The outline has " + stay + " corners once its last one, which is the first again, is "
+            + "left out, and an opening needs at least three";
+        for (var i = 0; i + 1 < stay && why.Length == 0; i++)
+            if (apart(points[i], points[i + 1]) < shortest)
+                why = "Boundary points " + (i + 1) + " and " + (i + 2) + " are in the same place (" + spot(points[i]) + " and "
+                    + spot(points[i + 1]) + "), so one edge of the opening has no length";
+        return new[] { why, said, stay.ToString() };
+    };
+    // ---- RUN ALONE: end
+    var outline = outlineOf(boundary.Select(p => p == null ? null : new[] { p.X, p.Y, p.Z }).ToList(),
+        doc.Application.ShortCurveTolerance, doc.Application.VertexTolerance);
+    var lastEnd = outline[1];
+    var badPoint = outline[0];
+    var corners = boundary.Take(int.Parse(outline[2])).ToList();
+
+    var profile = new CurveArray();
+    for (var i = 0; i < corners.Count && badPoint.Length == 0; i++)
+    {
+        try { profile.Append(Line.CreateBound(corners[i], corners[(i + 1) % corners.Count])); }
+        catch (Exception ex)
         {
-            badPoint = true;
-            break;
+            badPoint = "Revit would not draw the edge from boundary point " + (i + 1) + " to "
+                + ((i + 1) % corners.Count + 1) + " - " + ex.Message;
         }
     }
 
-    if (badPoint)
+    if (badPoint.Length > 0)
     {
-        refused = "Two boundary points are in the same place, so one edge of "
-            + "the opening has no length - nothing was cut";
+        refused = badPoint + " - nothing was cut" + (lastEnd.Length > 0 ? ". " + lastEnd : "");
         findings.Add(refused);
     }
     else
@@ -917,6 +954,7 @@ else
                     "Opening cut through {0}, {1} to the face. The host is now "
                     + "penetrated - check it in a section before relying on it",
                     what, perpendicularFace ? "perpendicular" : "vertical"));
+                if (lastEnd.Length > 0) findings.Add(lastEnd);
             }
         }
         catch (Exception ex)

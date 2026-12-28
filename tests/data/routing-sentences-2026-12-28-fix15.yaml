@@ -1,0 +1,85 @@
+# ROUTING SENTENCES FROZEN 2026-12-28, BEFORE ANY CARD WAS CHANGED - session
+# FIX15: dimensions, stacked tags, title blocks and section views (rows 5b-2700
+# to 5b-2704).
+#
+# Read by tools/score-routing.py --sentences. Never reworded to buy back a rank.
+groups:
+  - group: a dimension between walls, seen on Revit 2024
+    sentences:
+      - {say: dimension between these two walls, expect: want CREATE_LINEAR_DIMENSION}
+      - {say: put a dimension across this room, expect: want DIMENSION_ROOMS}
+      - {say: dimension between two walls, expect: want CREATE_LINEAR_DIMENSION}
+      - {say: put a dimension between the walls, expect: want CREATE_LINEAR_DIMENSION}
+      - {say: dimension from this wall to that wall, expect: want CREATE_LINEAR_DIMENSION}
+      - {say: dimension from the wall to the grid, expect: want CREATE_LINEAR_DIMENSION}
+      - {say: dimension across the room, expect: want DIMENSION_ROOMS}
+      - {say: put the dimensions across each room, expect: want DIMENSION_ROOMS}
+      - {say: dimension this room wall to wall, expect: want DIMENSION_ROOMS}
+      - {say: dimension this wall, expect: want DIMENSION_ELEMENT_FACES}
+      - {say: dimension the wall thickness, expect: want DIMENSION_ELEMENT_FACES}
+  - group: the neighbours that must keep theirs
+    sentences:
+      - {say: add a dimension between these, expect: want CREATE_DIMENSION}
+      - {say: dimension these ducts, expect: want CREATE_DIMENSION}
+      - {say: put a dimension between the two runs, expect: want CREATE_DIMENSION}
+      - {say: dimension centre to centre, expect: want CREATE_DIMENSION}
+      - {say: dimension between the pipes, expect: want CREATE_DIMENSION}
+      - {say: dimension between the terminals, expect: want CREATE_DIMENSION}
+      - {say: dimension the spacing of these, expect: want CREATE_DIMENSION}
+      - {say: dimension between the two ducts on this plan, expect: want CREATE_DIMENSION}
+      - {say: dimension between these two, expect: want CREATE_LINEAR_DIMENSION}
+      - {say: dimension between grid A and grid B, expect: want CREATE_LINEAR_DIMENSION}
+      - {say: dimension the grids, expect: want CREATE_LINEAR_DIMENSION}
+      - {say: dimension the floor to floor heights, expect: want CREATE_LINEAR_DIMENSION}
+      - {say: dimension the rooms, expect: want DIMENSION_ROOMS}
+      - {say: put the room sizes on the plan, expect: want DIMENSION_ROOMS}
+      - {say: dimension room 4, expect: want DIMENSION_ROOMS}
+      - {say: dimension the openings in these walls, expect: want DIMENSION_ELEMENT_FACES}
+      - {say: dimension the layers of this wall, expect: want DIMENSION_ELEMENT_FACES}
+      - {say: dimension the angle between these, expect: want CREATE_ANGULAR_DIMENSION}
+      - {say: dimension the angle between two walls, expect: want CREATE_ANGULAR_DIMENSION}
+      - {say: dimension the radius, expect: want CREATE_RADIAL_DIMENSION}
+      - {say: add an arc length dimension to this curved wall, expect: want CREATE_ARC_LENGTH_DIMENSION}
+      - {say: delete this dimension, expect: neutral}
+  - group: a question never reaches a write
+    sentences:
+      - {say: how far apart are these two walls, expect: not-a-write}
+      - {say: how far apart are these pipes on the drawing, expect: not-a-write}
+      - {say: what is the distance between these walls, expect: not-a-write}
+      - {say: how wide is this room, expect: not-a-write}
+      - {say: which dimensions are in this view, expect: not-a-write}
+      - {say: which walls are not dimensioned, expect: not-a-write}
+      - {say: what title block is on this sheet, expect: not-a-write}
+      - {say: which sheets use the old border, expect: not-a-write}
+      - {say: which tags overlap, expect: not-a-write}
+      - {say: do any tags overlap in this view, expect: not-a-write}
+      - {say: which sections are in this project, expect: not-a-write}
+      - {say: where does this section cut, expect: not-a-write}
+  - group: tags in a column
+    sentences:
+      - {say: stack these tags in a column, expect: want STACK_TAGS}
+      - {say: stack the tags, expect: want STACK_TAGS}
+      - {say: park the tags down the sides, expect: want STACK_TAGS}
+      - {say: line the tags up vertically, expect: want STACK_TAGS}
+      - {say: stack these tags so they do not overlap, expect: want STACK_TAGS}
+      - {say: the tags are on top of each other, expect: neutral}
+      - {say: spread the tags out, expect: want ARRANGE_TAGS}
+      - {say: centre the room tags, expect: want CENTER_ROOM_TAGS}
+  - group: title blocks
+    sentences:
+      - {say: change the title block on these sheets, expect: want SET_SHEET_TITLE_BLOCK}
+      - {say: swap the title block for a different one, expect: want SET_SHEET_TITLE_BLOCK}
+      - {say: put the new border on all the sheets, expect: want SET_SHEET_TITLE_BLOCK}
+      - {say: change these sheets from A0 to A1, expect: neutral}
+      - {say: change the type of these, expect: neutral}
+      - {say: make new sheets, expect: want CREATE_SHEETS}
+  - group: sections
+    sentences:
+      - {say: create a section through this, expect: want CREATE_SECTION_VIEW}
+      - {say: cut a section through these, expect: want CREATE_SECTION_VIEW}
+      - {say: give me a cross section, expect: want CREATE_SECTION_VIEW}
+      - {say: make a section here, expect: want CREATE_SECTION_VIEW}
+      - {say: make an elevation of this wall, expect: want CREATE_WALL_ELEVATION}
+      - {say: create a callout, expect: want CREATE_CALLOUT}
+      - {say: crop the 3D view to this area, expect: want SET_VIEW_SECTION_BOX}
+      - {say: name of the section I just made, expect: neutral}

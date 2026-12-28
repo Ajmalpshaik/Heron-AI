@@ -9,7 +9,9 @@ semantic-identity: "put these in order by where they are - left to right, readin
 kind: filter
 domain: revit.selection
 capability: ORDER_ELEMENTS_BY_POSITION
-version: 2
+# VERSION 3 (2026-12-28, row 5b-2693) - an order it does not know is now declared
+# in `refused`, so the answer reads REFUSED. NOT RUN IN REVIT.
+version: 3
 source: OFFICIAL
 risk: READ
 
@@ -56,6 +58,10 @@ contract:
       type: double
       source: request
   provides:
+    - name: refused
+      # VERSION 3 (row 5b-2693): why nothing was ordered.
+      role: refusal
+      type: string
     - name: elements
       # The same elements, in the order asked - the pipeline's currency, so
       # the next step takes them as they are.

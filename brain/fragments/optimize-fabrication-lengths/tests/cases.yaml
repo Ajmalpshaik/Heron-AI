@@ -34,6 +34,11 @@ negative:
       nothing changed; report "None of the 1 fabrication part(s) given is a
       straight - Optimize Lengths re-cuts straights only ..."
 
+  - given: VERSION 2 (row 5b-2811) - straights that Revit refuses to optimise, all locked
+    expect: >
+      report "Revit refused to optimise the lengths - ... Nothing was changed",
+      and every straight reads the length it had
+
 second_route:
   - >
     Revit's own Modify | Fabrication Parts > Optimize Lengths on a copy of the

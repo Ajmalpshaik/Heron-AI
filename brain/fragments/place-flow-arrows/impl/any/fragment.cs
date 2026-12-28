@@ -403,6 +403,11 @@ if (refused.Length == 0)
             + "the terminals or equipment that give and take the flow. The ids are in noDirection.");
     if (tooVertical.Count > 0)
         findings.Add(tooVertical.Count + " run(s) go straight towards or away from the reader in this view, so they take no arrow.");
+    // VERSION 9 (row 5b-2812): the turn is read back, the drawing in the family is not.
+    if (placed > 0)
+        findings.Add("'" + arrowFamilyName + "' has to be drawn pointing RIGHT in its family: each arrow is turned from there, "
+            + "and Heron cannot see which way it is drawn. Look at one arrow. If it lies across its run, turn the drawing in "
+            + "the family.");
     if (why.Count > 0)
         notPlaced = string.Join("; ", why.Take(20)) + (why.Count > 20 ? "; and " + (why.Count - 20) + " more run(s)" : "");
 }

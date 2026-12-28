@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-DOC-004
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,7 +9,12 @@ semantic-identity: "change a category's or subcategory's own Object Styles - its
 kind: action
 domain: revit.document
 capability: SET_OBJECT_STYLE
-version: 1
+# VERSION 2 (2026-12-28, FRAGMENT-ISSUES row 5b-2645) - TWO MATERIALS OF ONE NAME.
+# The first of them was given to the category with no word that there was another.
+# It is refused now, naming each with its id, class and colour, and `material`
+# takes that id. Read off the code, after SET_ELEMENT_MATERIAL was seen on Revit
+# 2024. NOT RUN in Revit.
+version: 2
 source: OFFICIAL
 # MODIFY, NOT ADMIN - graded as the library grades the writes that touch these
 # same settings. TRANSFER_OBJECT_STYLES_BETWEEN_DOCUMENTS restyles every
@@ -127,7 +132,8 @@ contract:
       source: request
       optional: true
       absent: keep
-    # A material by name - model categories only. Left out, kept.
+    # A material by name - model categories only. When two materials have one
+    # name, the id of the one meant. Left out, kept.
     - name: material
       type: string
       source: request
@@ -154,6 +160,11 @@ contract:
       type: string
     - name: findings
       type: IList<string>
+
+proof-held: >
+  the proof below is version 1's and is kept as the record. Version 2 moved the
+  C#, so it is DRAFT until NEEDS-CHECKING Group UY is run in Revit (D-30) - row
+  5b-2645.
 
 proof:
   date: '2026-11-13'

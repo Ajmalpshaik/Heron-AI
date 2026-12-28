@@ -9,6 +9,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Autodesk.Revit.DB;
+using Autodesk.Revit.UI;
 using Heron.Bridge;
 
 namespace Heron.Revit.Addin
@@ -47,10 +48,58 @@ namespace Heron.Revit.Addin
     /// Snowdon copy, with the owner's yes.
     ///
     /// LIFTED when OS13 shows Revit's rollback brings a deleted link back: a
-    /// decision of its own, then this file goes.
+    /// decision of its own, then this file goes - all but PickedInLinks, which
+    /// only reads what is picked inside a link, for BindNeeds (row 5b-2612).
     /// </summary>
     internal static partial class RevitFragment
     {
+        /// <summary>
+        /// How many elements are picked inside each linked model, by the
+        /// link's name - row 5b-2612. Selection.GetReferences arrived at Revit
+        /// 2023; before it NOTASKED is true when the model has a link at all,
+        /// since the pick might then be in one, and never in a model without.
+        /// Read only to be said: nothing is bound from it. An element picked by
+        /// two of its faces is one.
+        /// </summary>
+        private static IDictionary<string, int> PickedInLinks(UIDocument uidoc, Document doc,
+                                                              out bool notAsked)
+        {
+            var found = new Dictionary<string, int>(StringComparer.Ordinal);
+            notAsked = false;
+            try
+            {
+                // BY NAME, as ZOOM_TO_LINKED_ELEMENTS reaches SetReferences, so
+                // one code stands on every release and check-api-surface stays clean.
+                var ask = uidoc.Selection.GetType().GetMethod("GetReferences", Type.EmptyTypes);
+                if (ask == null)
+                {
+                    notAsked = new FilteredElementCollector(doc).OfClass(typeof(RevitLinkInstance)).Any();
+                    return found;
+                }
+
+                var seen = new HashSet<string>(StringComparer.Ordinal);
+                foreach (var reference in (IEnumerable<Reference>)ask.Invoke(uidoc.Selection, null))
+                {
+                    if (reference == null || reference.LinkedElementId == ElementId.InvalidElementId) continue;
+                    if (!seen.Add(reference.ElementId + "/" + reference.LinkedElementId)) continue;
+
+                    var link = doc.GetElement(reference.ElementId) as RevitLinkInstance;
+                    var linked = link == null ? null : link.GetLinkDocument();
+                    var name = linked != null ? linked.Title
+                             : link != null ? link.Name : "a linked model";
+                    int count;
+                    found[name] = found.TryGetValue(name, out count) ? count + 1 : 1;
+                }
+            }
+            catch (Exception)
+            {
+                // Not known is not none: the words must not say that nothing is picked.
+                notAsked = true;
+                found.Clear();
+            }
+            return found;
+        }
+
         /// <summary>The one card a link removal is routed to (row 5b-1904).</summary>
         private const string DeleteCard = "delete-elements";
 

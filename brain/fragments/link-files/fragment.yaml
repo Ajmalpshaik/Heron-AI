@@ -46,7 +46,11 @@ capability: LINK_FILES
 # no way to link one before 2026. EVERYTHING VERSION 3 DID IS UNCHANGED. NOT
 # RUN IN REVIT. A model from Autodesk Docs is not linked (it needs the
 # account's own ids), and nothing colours one by view.
-version: 4
+#
+# VERSION 5 (2026-12-28, row 5b-2777), STILL DRAFT: a placement Revit will not
+# take for a Navisworks model is answered in Revit's words, never "Exception has
+# been thrown by the target of an invocation". Nothing else changed.
+version: 5
 source: OFFICIAL
 risk: MODIFY
 

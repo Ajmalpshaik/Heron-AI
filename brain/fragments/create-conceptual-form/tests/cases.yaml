@@ -46,7 +46,21 @@ positive:
       other; profiles "a,b,c,d | e,f,g,h", depthMm "", solid true
     expect: a loft between them, its volume read back
 
+  # VERSION 4 (row 5b-2793) - FAILS on version 3, which answered "is not the id
+  # of a line in this family that a form can be built on".
+  - given: >
+      the same four lines, profiles their four PLAIN ELEMENT NUMBERS as the run
+      record prints them, depthMm "50", solid true
+    expect: the same extrusion as with their unique ids
+
 negative:
+  - given: >
+      VERSION 4. profiles with one number nothing in the family has, "1", and
+      one that is a reference plane's
+    expect: >
+      refused - "1" is not the id of anything in this family; the other named
+      as what it is, "not a line that a form can be built on" - nothing made
+
   - given: profiles of three of the four lines (one side missing), depthMm ""
     expect: refused - the profile does not close - nothing made
 

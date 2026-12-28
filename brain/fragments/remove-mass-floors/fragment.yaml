@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-ELE-010
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -16,7 +16,9 @@ semantic-identity: "take the mass floors off these masses at the levels named"
 kind: action
 domain: revit.elements
 capability: REMOVE_MASS_FLOORS
-version: 1
+# VERSION 2 (2026-12-28, row 5b-2744), back to DRAFT - when it did nothing for a
+# reason, `refused` says it and the call reads REFUSED. NOT RUN IN REVIT (Group VH).
+version: 2
 source: OFFICIAL
 # MODIFY, as every delete in this library declares. Article 7 asks for the
 # owner's yes for THIS removal - the levels named are that yes; no find
@@ -85,8 +87,18 @@ contract:
       # ONE STRING, mass by mass, with each Usage removed (D-52).
       role: accounting
       type: string
+    - name: refused
+      # Why nothing was removed, in words. Empty when it ran, a level with no
+      # mass floor there included.
+      role: refusal
+      type: string
     - name: findings
       type: IList<string>
+
+proof-held: >
+  the proof below is version 1's and is kept as the record. Version 2 moved the
+  C#, so it is DRAFT until NEEDS-CHECKING Group VH is run in Revit (D-30) - row
+  5b-2744.
 
 proof:
   date: '2026-11-02'

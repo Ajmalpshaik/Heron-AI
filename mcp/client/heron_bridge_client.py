@@ -2277,6 +2277,31 @@ def fragment_releases(path):
     return None
 
 
+TOOL_NAME = re.compile(r"\b[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+\b")
+
+
+def fragment_elsewhere(path):
+    """What does this card's job on the releases it leaves out, in the card's
+    own words, or None - row 5b-2721.
+
+    One unindented line, read by hand as `revit:` is above:
+    `other-releases: CREATE_TOPOSOLID makes the ground from the points`. It is
+    DECLARED and never worked out: a card's own phrases reach that card first,
+    so the rule by words found nothing for any of the 27 cards that leave a
+    release out, and one that found something would be a guess about another job.
+    The tools are the names in it (TOOL_NAME); the caller checks each has the
+    release that is open.
+    """
+    try:
+        with io.open(path, "r", encoding="utf-8") as fh:
+            for line in fh:
+                if line.startswith("other-releases:"):
+                    return line.split(":", 1)[1].strip().strip("\"'").rstrip(".") or None
+    except (OSError, UnicodeDecodeError):
+        return None
+    return None
+
+
 def excluded_release_refusal(root, name, revit_version):
     """The refusal for sending a fragment to a Revit its own card leaves out, or None.
 
@@ -2334,7 +2359,8 @@ def release_wall(capability, releases, revit_version, newest=None, instead=None,
 
     None when either release cannot be read, as there: it saves a wasted run,
     it is no safety gate. `newest` is `newest_release`; without it the list's
-    own end stands for it. `instead` is the tool that does the job here, if known.
+    own end stands for it. `instead` is what does the job here, in the card's own
+    words (`fragment_elsewhere`), where it declares any.
 
     A REVIT NEWER THAN EVERY CARD IS SENT TO, ALWAYS. Heron supports 2020 to the
     latest and every release after it, and a card written before a release says
@@ -2356,7 +2382,7 @@ def release_wall(capability, releases, revit_version, newest=None, instead=None,
     said = "%s%s %s; this is Revit %s. Nothing was sent." % (
         capability, ", a step of this change," if step else "", where, here)
     if instead:
-        return said + " On Revit %s, %s does this job." % (here, instead)
+        return said + " On Revit %s, %s." % (here, instead)
     return said + " In Revit it is done by hand, where Revit %s has it." % here
 
 

@@ -129,7 +129,10 @@ contract:
       type: string
     - name: templateUsed
       # The full template path a short name resolved to, always reported.
+      # `state` (row 5b-2746, words only): it is found before Revit is asked
+      # for the new file, so it is filled beside Revit's refusal too.
       role: result
+      state: true
       type: string
     - name: openNext
       # Set only when the family was saved but could not be opened because

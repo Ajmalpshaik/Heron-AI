@@ -20,6 +20,11 @@ positive:
 
 negative:
   - given: >
+      version 2 (row 5b-2744, NOT RUN - Group VH) - a model with no design
+      options, one wall, designOptionName "Option 1"
+    expect: >
+      REFUSED, `refused` saying the model has no design options; copied 0
+  - given: >
       the main model active, and a real option named
     expect: >
       REFUSED, NOTHING COPIED, and the exact menu path printed. THIS IS THE CASE

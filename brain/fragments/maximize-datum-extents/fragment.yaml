@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-LVL-027
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,7 +9,18 @@ semantic-identity: "the grids only go half way, make them all reach the same lin
 kind: action
 domain: revit.datums
 capability: MAXIMIZE_DATUM_EXTENTS
-version: 1
+# VERSION 2 (2026-12-28, row 5b-2692), back to DRAFT - seen on Revit 2024: a wall
+# handed in said nothing at all. `refused` is now the sentence why nothing was
+# done, the ids Revit would not maximize are `notMaximized`, and `findings` says
+# what happened. The proof below is version 1's, kept as the record. NOT RUN IN
+# REVIT.
+#
+# VERSION 3 (2026-12-28, rows 5b-2696 and 5b-2509) - a datum already at the extent reads
+# NOTHING CHANGED: the asking is taken back when nothing reads differently, and the
+# lengths and the view overrides are told as what was looked at, not as results. A level
+# is compared where an elevation or a section shows it. Each refusal has its reason.
+# Seen right on Revit 2024 the same day, but for one short in height only: NOT RUN.
+version: 3
 source: OFFICIAL
 risk: MODIFY
 
@@ -60,7 +71,9 @@ contract:
       role: result
       type: int
     - name: lengthsAfter
-      role: result
+      # Read back for every datum asked, changed or not, so never a change by
+      # itself (version 3).
+      role: accounting
       type: IDictionary<ElementId, double>
       # In Revit's internal feet (the grid's Curve.Length), as the C# keeps it; the reply shows it in mm
       # (row 5b-1158, read off the code 2026-12-03).
@@ -74,8 +87,9 @@ contract:
       # Datums whose end is on a view-specific extent, which OVERRIDES the
       # shared one - so this fix changes nothing in exactly the view somebody
       # is looking at, and reads as broken. Found and named rather than left
-      # to be discovered.
-      role: result
+      # to be discovered. Said of an unchanged datum too, so not a result
+      # (version 3).
+      role: accounting
       type: IList<ElementId>
     - name: notADatum
       # Handed in but not a grid or a level, so there was nothing here to act
@@ -83,12 +97,18 @@ contract:
       # found (D-52).
       role: accounting
       type: IList<ElementId>
-    - name: refused
-      # Why it declined, in the user's words - the evidence it looked and
-      # said no. Never a thing it FOUND, so it must not count toward
-      # "did this come back empty" (D-52).
+    - name: notMaximized
+      # Datums Revit would not maximize. The evidence it looked, never a change
+      # it made (D-52).
       role: accounting
       type: IList<ElementId>
+    - name: refused
+      # VERSION 2: why nothing was done, in words; empty when a datum was
+      # stretched or already reached the extent.
+      role: refusal
+      type: string
+    - name: findings
+      type: IList<string>
 
 proof:
   date: '2026-09-09'

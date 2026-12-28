@@ -1,7 +1,8 @@
 // NOT STANDALONE. Assumes `doc`, `view`, `elements` and `tagType` are in
 // scope, and leaves `tagged`, `newTags`, `mismatched`, `alreadyTaggedHere`,
 // `notAreas`, `otherScheme`, `otherLevel`, `unplaced`, `notEnclosed`,
-// `notPlaced`, `notShown`, `typesLoaded`, `refused` and `findings` behind.
+// `notPlaced`, `notPlacedWhy`, `notShown`, `typesLoaded`, `refused` and
+// `findings` behind.
 //
 // ASSUMES AN OPEN TRANSACTION (Golden Rule 16). One area plan of tags is one
 // undo entry, and the caller owns it; nothing here opens or commits one.
@@ -43,6 +44,11 @@
 // lists NO area at all is not taken as hiding them all - TAG_ROOMS' 0 of 7 above -
 // so there every area is tagged as before, but one hidden by hand. None shown is
 // REFUSED.
+//
+// VERSION 3 (2026-12-28, row 5b-2509) - EACH AREA IN `notPlaced` SAYS WHY, in
+// `notPlacedWhy`: the areas with one reason on one line, in Revit's own words where
+// Revit refused. Version 2 gave Revit's first refusal alone, and an area of another
+// model none. What is tagged is unchanged.
 
 var tagged = 0;
 var newTags = new List<ElementId>();
@@ -54,6 +60,7 @@ var otherLevel = new List<ElementId>();
 var unplaced = new List<ElementId>();
 var notEnclosed = new List<ElementId>();
 var notPlaced = new List<ElementId>();
+var notPlacedWhy = new List<string>();
 var notShown = new List<ElementId>();
 var typesLoaded = new List<string>();
 var findings = new List<string>();
@@ -213,6 +220,16 @@ if (refused.Length == 0)
 
     string firstRefusal = null;
 
+    // Grouped by the reason, so forty areas refused for one thing are one line.
+    var reasons = new Dictionary<string, List<ElementId>>();
+    Action<ElementId, string> notTagged = (id, said) =>
+    {
+        notPlaced.Add(id);
+        if (!reasons.ContainsKey(said)) reasons[said] = new List<ElementId>();
+        reasons[said].Add(id);
+    };
+    Func<string, string> words = message => (message ?? "").Split('\n')[0].Trim().TrimEnd('.');
+
     foreach (var element in elements ?? new List<Element>())
     {
         if (element == null) continue;
@@ -230,7 +247,7 @@ if (refused.Length == 0)
         try { inThisModel = area.Document != null && area.Document.Equals(doc); } catch { }
         if (!inThisModel)
         {
-            notPlaced.Add(area.Id);
+            notTagged(area.Id, "it belongs to another model, and an area tag goes on an area of this one");
             continue;
         }
 
@@ -290,6 +307,7 @@ if (refused.Length == 0)
         // AT THE AREA'S OWN POINT. Laying tags out is another job.
         var point = placedAt.Point;
         AreaTag made = null;
+        var why = "";
         try
         {
             made = doc.Create.NewAreaTag(plan, area, new UV(point.X, point.Y));
@@ -297,11 +315,12 @@ if (refused.Length == 0)
         catch (Exception failure)
         {
             if (firstRefusal == null) firstRefusal = failure.Message;
+            why = words(failure.Message);
         }
 
         if (made == null)
         {
-            notPlaced.Add(area.Id);
+            notTagged(area.Id, why.Length > 0 ? "Revit would not tag it: " + why : "Revit made no tag and gave no reason");
             continue;
         }
 
@@ -315,13 +334,15 @@ if (refused.Length == 0)
         catch (Exception failure)
         {
             if (firstRefusal == null) firstRefusal = failure.Message;
+            why = words(failure.Message);
         }
 
         if (made.GetTypeId() != chosenType.Id)
         {
             // Ours, made a moment ago, and of the wrong type - removed.
             try { doc.Delete(made.Id); } catch { }
-            notPlaced.Add(area.Id);
+            notTagged(area.Id, "its tag would not take the type \"" + typeLabel(chosenType) + "\""
+                + (why.Length > 0 ? ": " + why : "") + ", so that tag was removed again");
             continue;
         }
 
@@ -340,6 +361,14 @@ if (refused.Length == 0)
         taggedHere.Add(area.Id);
         tagged++;
     }
+
+    foreach (var reason in reasons.Take(10))
+        notPlacedWhy.Add(reason.Value.Count + " area(s) not tagged - " + reason.Key + ": id "
+            + string.Join(", ", reason.Value.Take(10))
+            + (reason.Value.Count > 10 ? " and " + (reason.Value.Count - 10) + " more" : ""));
+    if (reasons.Count > 10)
+        notPlacedWhy.Add("and " + reasons.Skip(10).Sum(r => r.Value.Count) + " more area(s), for "
+            + (reasons.Count - 10) + " other reason(s)");
 
     // THE WHOLE ANSWER AS ONE LINE - a reply shows a list's first entries and
     // its count, and this line carries every count in words.

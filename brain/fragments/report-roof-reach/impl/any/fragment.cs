@@ -1,6 +1,10 @@
 // NOT STANDALONE. Assumes `doc`, `view3d` and `elements` are in scope; leaves
-// `meets`, `gapMm`, `report` and `findings` behind. Reads only - no
+// `meets`, `gapMm`, `report`, `refused` and `findings` behind. Reads only - no
 // transaction, nothing changed.
+//
+// VERSION 3 (2026-12-28, FRAGMENT-ISSUES row 5b-2773): a call it cannot measure
+// at all - not two roofs, or no 3D view - says so in `refused` too, so it reads
+// as a refusal and not as an answer. The measure did not move.
 //
 // ===========================================================================
 // DOES ONE ROOF REACH THE OTHER - MEASURED WITH RAYS, THE WAY THE EXTEND IS.
@@ -54,6 +58,7 @@ Func<double, string> mm = feet => Math.Round(feet * MillimetresPerFoot).ToString
 var meets = 0;
 var gapMm = "";
 var report = "";
+var refused = "";
 var findings = new List<string>();
 
 var lines = new List<string>();
@@ -133,15 +138,17 @@ foreach (var element in elements ?? new List<Element>())
 
 if (roofs.Count != 2)
 {
-    findings.Insert(0, string.Format("Nothing was measured: this asks whether one roof reaches ANOTHER, "
-        + "so it takes exactly TWO roofs, and {0} were selected{1}", roofs.Count,
-        roofs.Count == 0 ? "" : " - " + string.Join(", ", roofs.Select(r => labelOf(r)))));
+    refused = string.Format("Nothing was measured: this asks whether one roof reaches ANOTHER, "
+        + "so it takes exactly TWO roofs, and {0} roof(s) were selected{1}", roofs.Count,
+        roofs.Count == 0 ? "" : " - " + string.Join(", ", roofs.Select(r => labelOf(r))));
+    findings.Insert(0, refused);
 }
 else if (view3d == null || view3d.IsTemplate)
 {
-    findings.Insert(0, "Nothing was measured: a 3D view to measure in is needed - one that shows both "
+    refused = "Nothing was measured: a 3D view to measure in is needed - one that shows both "
         + "roofs, with no section box cutting them - and " + (view3d == null ? "none was given"
-        : "the view given is a template"));
+        : "the view given is a template");
+    findings.Insert(0, refused);
 }
 else
 {

@@ -12,6 +12,12 @@ positive:
       set-system-type call - and read back as Return Air
 
 negative:
+  - given: >
+      version 2 (row 5b-2744, NOT RUN - Group VH) - one pipe, systemType a duct
+      system type
+    expect: >
+      REFUSED, `refused` saying the type is a duct system type and this is a
+      pipe; changed 0
   - given: two pipes and a pipe fitting, systemType Return Air (a duct system type)
     expect: >
       changed 0. The pipes are in `notChanged` with "a duct system type and

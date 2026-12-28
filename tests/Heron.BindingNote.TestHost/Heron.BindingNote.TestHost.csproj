@@ -37,6 +37,9 @@
   <ItemGroup>
     <Compile Include="..\..\revit\Heron.Revit.Addin\HeronBindingNote.cs"
              Link="HeronBindingNote.cs" />
+    <!-- What a revision is called, and the names a refusal lists (row 5b-2615). -->
+    <Compile Include="..\..\revit\Heron.Revit.Addin\HeronNearNames.cs"
+             Link="HeronNearNames.cs" />
   </ItemGroup>
 
   <!--

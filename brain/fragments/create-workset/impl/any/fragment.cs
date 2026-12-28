@@ -67,3 +67,7 @@ else
         alreadyThere.Count == 0 ? "" : string.Format(". {0} already existed and were left alone: {1}",
             alreadyThere.Count, string.Join(", ", alreadyThere))));
 }
+
+// Why no workset was made, in words (version 2, row 5b-2744) - only when none of
+// the names is there already.
+var refused = createdNames.Count == 0 && alreadyThere.Count == 0 ? string.Join(". ", findings) : "";

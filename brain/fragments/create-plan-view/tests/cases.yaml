@@ -19,6 +19,12 @@ positive:
       Structural Plans, made from that type; refused (null)
 
 negative:
+  # VERSION 4 (2026-12-28, row 5b-2644). NOT RUN (Group UY).
+  - given: version 4 - a floor plan named as another floor plan already is
+    expect: >
+      refused naming that plan and its id, and no new plan in the Project Browser.
+      Version 3 threw "Name must be unique."
+
   # VERSION 2, added 2026-12-03 (row 5b-1532). NOT RUN (Group RV, RV4).
   - given: version 2 - planKind "structural" in a model with NO Structural Plan view type
     expect: >

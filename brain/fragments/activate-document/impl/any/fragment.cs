@@ -544,6 +544,11 @@ else
     }
 }
 
+// VERSION 6 (row 5b-2690): the reason as the card's own no, for the answer's
+// first lines - only where nothing was done. A file written while Revit was
+// asked to switch is something done, so it is not filled then.
+var refused = !activated && !leftBehindWritten ? problem : "";
+
 findings.Insert(0, string.Format("{0}; in front now: {1}",
     activated ? (wasAlready ? "already in front" : "activated") : "NOT activated",
     activeAfter.Length == 0 ? "<unchanged>" : activeAfter));

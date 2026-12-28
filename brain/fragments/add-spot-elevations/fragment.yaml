@@ -14,7 +14,13 @@ capability: ADD_SPOT_ELEVATIONS
 # away or hidden belongs to the view and is never seen. Such an element is in
 # `notShown` and said; none shown is refused, and so are a template and nothing
 # handed in. Which face is taken has not moved. NOT RUN in Revit.
-version: 2
+#
+# VERSION 3 (2026-12-28, row 5b-2796) - A FAMILY INSTANCE NOTHING CUTS IS READ
+# FROM THE FAMILY'S OWN GEOMETRY. The faces came from the copy
+# GetInstanceGeometry makes, the same code ADD_BEAM_ANNOTATIONS had, where
+# Revit 2024 refused a beam standing alone: "Spot Dimension does not lie on its
+# reference". Not seen in this card; NOT RUN in Revit (NEEDS-CHECKING VJ9).
+version: 3
 source: OFFICIAL
 risk: MODIFY
 
@@ -116,7 +122,8 @@ tests: tests/
 
 compatibility-note: >
   One implementation for every release. `Options.ComputeReferences`,
-  `PlanarFace.FaceNormal`, `Face.GetBoundingBox`, `Face.Evaluate` and
+  `PlanarFace.FaceNormal`, `Face.GetBoundingBox`, `Face.Evaluate`,
+  `GeometryInstance.GetSymbolGeometry` and `Transform` (version 3) and
   `Document.Create.NewSpotElevation` are present 2020 through 2027, compiled at
   both ends. Millimetres become feet by dividing by 304.8 as plain arithmetic.
 

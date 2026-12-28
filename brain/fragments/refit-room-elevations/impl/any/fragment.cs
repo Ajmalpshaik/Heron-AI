@@ -179,3 +179,5 @@ findings.Add(refitted + " interior elevation(s) refitted to their room and read 
 if (refitted == 0 && lines.Count == 0)
     findings.Add("No elevation marker stands inside " + (wanted.Count > 0 ? "those rooms" : "any room") + ".");
 findings.AddRange(lines);
+// Why none was refitted, in words (version 4, row 5b-2744).
+var refused = refitted == 0 ? string.Join(" ", findings.Take(6)) : "";

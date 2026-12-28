@@ -58,6 +58,10 @@ var coverFaces = new[]
 
 // Each area reinforcement layer: on/off, bar type, spacing, number of lines.
 // Floors use TOP/BOTTOM, walls FRONT/BACK; the label printed is Revit's own.
+// VERSION 2 (2026-12-28, row 5b-2707): REVIT ANSWERS BOTH NAMES FOR ONE LAYER.
+// On a foundation slab, Revit 2024, each layer that was on read as on by its
+// Top or Bottom name AND by its Exterior or Interior name, so three layers were
+// told as six. The first four are read for a floor, the last four for a wall.
 var layers = new[]
 {
     new[] { BuiltInParameter.REBAR_SYSTEM_ACTIVE_TOP_DIR_1, BuiltInParameter.REBAR_SYSTEM_BAR_TYPE_TOP_DIR_1, BuiltInParameter.REBAR_SYSTEM_SPACING_TOP_DIR_1, BuiltInParameter.REBAR_SYSTEM_NUMBER_OF_LINES_TOP_DIR_1 },
@@ -137,7 +141,15 @@ foreach (var host in elements)
         found++;
         systems++;
         var on = new List<string>();
-        foreach (var layer in layers)
+        // ONE NAME FOR ONE LAYER (version 2): the wall's four for a wall, or a
+        // part made from one; the floor's four for everything else. Where the
+        // element has none of its four, the other four are read.
+        var fromPart = host as Part;
+        var wallHost = host is Wall
+            || (fromPart != null && fromPart.OriginalCategoryId == new ElementId(BuiltInCategory.OST_Walls));
+        var itsLayers = (wallHost ? layers.Skip(4) : layers.Take(4)).ToList();
+        if (itsLayers.All(l => param(area, l[0]) == null)) itsLayers = (wallHost ? layers.Take(4) : layers.Skip(4)).ToList();
+        foreach (var layer in itsLayers)
         {
             var active = param(area, layer[0]);
             if (active == null || active.StorageType != StorageType.Integer || active.AsInteger() != 1) continue;

@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-VIE-013
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,7 +9,10 @@ semantic-identity: "close the view tabs I have finished with, without losing the
 kind: action
 domain: revit.views
 capability: CLOSE_VIEW_TABS
-version: 1
+# VERSION 2 (2026-12-28, row 5b-2744), back to DRAFT - when it closed nothing for
+# a reason, `refused` says it and the call reads REFUSED. NOT RUN IN REVIT
+# (Group VH).
+version: 2
 source: OFFICIAL
 risk: EXECUTE
 
@@ -74,8 +77,18 @@ contract:
       # answer, and judging it as one made every negative case look full.
       role: accounting
       type: int
+    - name: refused
+      # Why no tab was closed, in words. Empty when one was, or a tab named was
+      # closed already.
+      role: refusal
+      type: string
     - name: findings
       type: IList<string>
+
+proof-held: >
+  the proof below is version 1's and is kept as the record. Version 2 moved the
+  C#, so it is DRAFT until NEEDS-CHECKING Group VH is run in Revit (D-30) - row
+  5b-2744.
 
 proof:
   date: '2026-09-08'

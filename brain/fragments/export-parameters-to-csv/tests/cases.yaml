@@ -38,15 +38,32 @@ positive:
       that held one. Version 2 left all 61 blank and called them carrying two
       parameters called Level
 
-negative:
-  # VERSION 3 (row 5b-2027). NOT RUN. The card's D-30 negative: an empty leg.
+  # VERSION 4 (row 5b-2770). NOT RUN in Revit;
+  # tests/test_exports_say_what_was_there.py runs the C# without it.
   - given: >
-      version 3 - the same 61 furniture pieces, `parameterNames=ZZZNOTHINGHERE`
+      version 4 - three walls, `parameterNames=Mark`, exported twice to the same
+      `csvPath`
     expect: >
-      `written` 0 - EMPTY - and findings saying NO VALUE WAS WRITTEN; the
-      column in `notCarried`; `rows` still 61, one per element, as accounting.
-      Version 2's only result was `rows`, 61 in both halves, so no negative
-      could ever come back empty
+      the first: `overwrote` false, nothing about a file that was there. The
+      second: `overwrote` true, and the FIRST line of findings says IT REPLACED
+      the file that was there, with the time it was last changed. The file is
+      written both times
+
+  - given: version 4 - the same walls with "Mark" blank on every one, one export
+    expect: >
+      `written` 0, `fileWritten` the path, "Mark" in `blankEverywhere`. The file
+      is there to be filled in, so the answer is never "nothing changed"
+
+negative:
+  # VERSION 4 (row 5b-2770). NOT RUN in Revit. The card's D-30 negative.
+  - given: >
+      version 4 - the same 61 furniture pieces, `parameterNames=ZZZNOTHINGHERE`,
+      once to a new path and once over a file that is there
+    expect: >
+      REFUSED: `written` 0, `fileWritten` empty, `rows` 0, `refused` saying NO
+      FILE WAS WRITTEN and naming the column. No file at the new path; the one
+      that was there unchanged, its time too. Version 3 wrote the 61 ids alone,
+      over what stood there, and read as nothing changed
 
   # VERSION 2, row 5b-203. NOT RUN - it needs a model that carries a
   # duplicated name.
@@ -71,7 +88,7 @@ negative:
   - given: a value containing a double quote
     expect: the quote doubled inside a quoted field, per CSV, and the row still parsing
 
-  - given: a parameter name that exists on nothing
+  - given: a parameter name that exists on nothing, beside one that is there
     expect: >
       the column present but empty, AND named in the report as empty
       everywhere. A column of blanks and a misspelled parameter look identical

@@ -1,5 +1,5 @@
 // NOT STANDALONE. Assumes `doc`, `elements` and `marginMm` are in scope; leaves
-// `created` and `noGeometry` behind.
+// `created`, `noGeometry`, `refused` and `findings` behind.
 //
 // ASSUMES AN OPEN TRANSACTION (Golden Rule 16) and does not open one.
 //
@@ -35,8 +35,17 @@
 
 var margin = marginMm / 304.8;
 
+// VERSION 2 (2026-12-28, row 5b-2704): the answer NAMES THE SECTION - its name,
+// id, scale and what it cuts across - and says why there is none: no section
+// type in the project, which was silent, or nothing with geometry. When what
+// was given runs more than one way it says whose direction was used.
+
 var noGeometry = new List<ElementId>();
 View created = null;
+string refused = null;
+var findings = new List<string>();
+string runOwner = null;
+var otherWays = new List<ElementId>();
 
 // The extent to cover, in model space. Built from the elements' own bounding
 // boxes rather than from their location points: a duct's location is a line
@@ -71,15 +80,21 @@ foreach (var element in elements)
     // The FIRST location curve found sets the direction. Not an average of all
     // of them: two ducts crossing at right angles average to a diagonal, and a
     // section on a diagonal is square to nothing in the model.
-    if (runDirection == null)
+    var location = element.Location as LocationCurve;
+    if (location != null && location.Curve != null && location.Curve.IsBound)
     {
-        var location = element.Location as LocationCurve;
-        if (location != null && location.Curve != null)
+        var curve = location.Curve;
+        var along = curve.GetEndPoint(1) - curve.GetEndPoint(0);
+        if (along.GetLength() <= 1e-9) continue;
+        along = along.Normalize();
+        if (runDirection == null)
         {
-            var curve = location.Curve;
-            var along = curve.GetEndPoint(1) - curve.GetEndPoint(0);
-            if (along.GetLength() > 1e-9) runDirection = along.Normalize();
+            runDirection = along;
+            runOwner = (element.Category != null ? element.Category.Name : "element") + " " + element.Id;
         }
+        // Said, never averaged (version 2): a run more than about 2.5 degrees
+        // off the first is not cut square by this section.
+        else if (Math.Abs(along.DotProduct(runDirection)) < 0.999) otherWays.Add(element.Id);
     }
 }
 
@@ -152,5 +167,31 @@ if (anyBox)
 
     // No section type means no section, and saying so beats throwing. A project
     // started from a bare template genuinely has none.
-    if (sectionType != null) created = ViewSection.CreateSection(doc, sectionType.Id, extent);
+    if (sectionType == null)
+        refused = "This project has no section view type, so NO SECTION WAS MADE. Draw one section by hand on the View tab, "
+            + "or bring a section type in from another project with Transfer Project Standards, and ask again.";
+    else created = ViewSection.CreateSection(doc, sectionType.Id, extent);
+
+    if (created != null)
+    {
+        // THE VIEW BY NAME (version 2): `created` goes back as an id and the
+        // reply said only what kind of thing it is, so nobody could find it.
+        findings.Add("Section '" + created.Name + "' made, id " + created.Id + ", scale 1:" + created.Scale + ", type '"
+            + sectionType.Name + "'. It is under Sections in the Project Browser");
+        findings.Add(runOwner != null
+            ? "It cuts ACROSS the run of " + runOwner + " - the view looks along it"
+            : "Nothing given has a run of its own, so it looks along the SHORTER side of the set, in "
+                + ((maxX - minX) <= (maxY - minY) ? "X" : "Y") + ", with the longer side across the paper");
+        if (otherWays.Count > 0)
+            findings.Add("Only the direction of " + runOwner + " was used. " + otherWays.Count + " more of what was given run "
+                + "another way and are cut at an angle or seen along their length: " + string.Join(", ", otherWays.Take(10))
+                + (otherWays.Count > 10 ? " and " + (otherWays.Count - 10) + " more" : ""));
+        if (noGeometry.Count > 0)
+            findings.Add(noGeometry.Count + " element(s) have no geometry to size the section by; the ids are in noGeometry");
+    }
 }
+else refused = noGeometry.Count == 0
+    ? "Nothing was given to cut a section through, so NO SECTION WAS MADE."
+    : "Not one of the " + noGeometry.Count + " element(s) given has geometry to cut through, so NO SECTION WAS MADE.";
+
+if (refused != null) findings.Add(refused);

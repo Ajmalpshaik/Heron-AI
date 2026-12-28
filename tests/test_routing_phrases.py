@@ -132,6 +132,10 @@ for _stream in (sys.stdout, sys.stderr):
 
 # (sentence, the capability that must answer it, why it is here)
 CHANGES = [
+    ("Set the airflow of all the diffusers to 200 L/s.", "SET_AIR_TERMINAL_FLOW",
+     "5b-2600: answered FORCE_TAG_LEADER_LSHAPE, 2026-12-28"),
+    ("show only the rows longer than 3 m in this schedule", "SET_SCHEDULE_FILTERS",
+     "5b-2590: answered SET_SCHEDULE_OPTIONS"),
     ("place doors and windows hosted in walls at points", "PLACE_HOSTED_FAMILY",
      "5b-319: asked by a session 2026-10-04, answered REPORT_SPACE_ENVELOPE"),
     ("place a door in this wall", "PLACE_HOSTED_FAMILY",
@@ -388,6 +392,15 @@ CHANGES = [
      "issue #2230: a copy onto levels stays a copy"),
     ("divide this toposolid along this outline", "EDIT_TOPOSOLID",
      "beside CREATE_FLOOR's new line about an outline"),
+    # 5b-2920, 2026-12-28: a view filter on a size. Frozen first in
+    # routing-sentences-2026-12-28-view-filter-values.yaml, declared on no card.
+    ("make a view filter for pipes larger than 100 mm", "CREATE_VIEW_FILTER",
+     "5b-2920: answered REPORT_FILTERABLE_PARAMETERS"),
+    ("make a filter for every pipe size", "CREATE_VIEW_FILTER",
+     "5b-2920: answered EDIT_MEP_SIZES, which changes the sizes themselves"),
+    # Right on main too, and lost to CREATE_VIEW_FILTER by a draft of its words.
+    ("change the filter rule to width greater than 600", "SET_VIEW_FILTER_CATEGORIES",
+     "5b-2921: a filter that is there is changed, not made"),
 ]
 
 _WORDS = "2026-12-26: a read on main b508d5c6, a write once the write beside it was reworded"

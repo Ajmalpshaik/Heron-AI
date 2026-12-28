@@ -195,7 +195,7 @@ purpose: |
      * WHERE THERE IS NO ROOM FOR THE TAGS AT ALL, spreading cannot work and
        the modeller says so. Then, with the tags from a filter run straight
        before it,
-       -> STACK_TAGS (PROVEN) with view gathers them in a column, each still
+       -> STACK_TAGS (DRAFT) with view gathers them in a column, each still
           leadered to its own element: stackAt the point, or layout=edges
           with marginMm to park them down both sides of the view; gapMm
           between them on the paper. It is a different picture, never chosen
@@ -215,7 +215,7 @@ purpose: |
        after it.
   6. DIMENSIONS, each string asked for by the modeller - which runs, in
      which view, how far off.
-     -> CREATE_DIMENSION (PROVEN) draws ONE string through a set of parallel
+     -> CREATE_DIMENSION (DRAFT) draws ONE string through a set of parallel
         straight runs, centre to centre: the runs are the ones selected in
         Revit, or a filter's run straight before it with expect_from; view; and
         offsetMm, MODEL millimetres from the runs - 500 is half a metre
@@ -227,7 +227,7 @@ purpose: |
      * ONE STRING, ONE KIND: runs and fixtures handed in together are
        refused whole and nothing is drawn. Grids and levels handed to it are
        refused whole; a string between grids, or from a grid to a face, is
-       -> CREATE_LINEAR_DIMENSION (PROVEN), a call of its own with its own
+       -> CREATE_LINEAR_DIMENSION (DRAFT), a call of its own with its own
           values.
      * It answers `created`, dimensionedCount - the references the string
        really holds - and notLinear, noReference and `problem` for what it

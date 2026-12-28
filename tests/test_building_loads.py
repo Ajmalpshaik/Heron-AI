@@ -108,6 +108,42 @@ def test_profile_key_strips_the_number():
     assert B.profile_key({"space_type": None, "name": ""}) == "(unnamed)"
 
 
+def test_a_spaces_own_number_comes_off_whole():
+    # Row 5b-2591, seen on Revit 2024: "Office P1" was asked about as "Office P" Spaces
+    # and "Office L1-01" and "Office L2-01" were two kinds, each asked the same questions.
+    for name, number, kind in (("Office P1", "P1", "Office"), ("Office L1-01", "L1-01", "Office"),
+                               ("Office L2-01", "L2-01", "Office"), ("Office S1; S2", "S1; S2", "Office"),
+                               ("Plant Room 2 101", "101", "Plant Room 2"), ("P1", "P1", "(unnamed)"),
+                               ("101", "101", "(unnamed)"),
+                               # no number, or not at the end of the name: the digits, as ever
+                               ("Office 01", None, "Office"), ("Plant Room 2", "", "Plant Room"),
+                               ("Office P1", "P7", "Office P"), ("Office-101", "101", "Office")):
+        said = B.profile_key({"name": name, "number": number})
+        assert said == kind, (name, number, said)
+    assert B.profile_key({"space_type": "Classroom", "name": "Room P1", "number": "P1"}) == "Classroom"
+
+
+def _numbered(one, two):
+    d = two_offices([0.0, 1.0, 0.0])
+    for space, number in zip(d["spaces"], (one, two)):
+        space.update(number=number, name="Office %s" % number, space_type=None)
+    return d
+
+
+def test_two_numbered_offices_are_asked_about_once_and_old_answers_are_found():
+    t = T.read(_numbered("P1", "P2"))
+    asked = [n["for"] for n in B.needs(t, PROJECT, {}) if n["for"] != "project"]
+    assert set(asked) == {"Office"} and len(asked) == len(B.PROFILE_KEYS), asked
+    # answers saved under the old name are found, asked for again by nobody, and used
+    for held, key in (({"Office P": OFFICE}, "Office P"), ({"Office": OFFICE}, "Office"),
+                      ({"Office P": {}, "Office": OFFICE}, "Office"),
+                      ({"Office P": OFFICE, "Office": OFFICE}, "Office")):
+        assert not [n for n in B.needs(t, PROJECT, held) if n["for"] != "project"], held
+        rows = B.run(t, PROJECT, held)["spaces"]
+        assert [r["profile"] for r in rows] == [key, key], (held, rows)
+        assert [r["status"] for r in rows] == ["ok", "ok"], rows
+
+
 def test_needs_asks_for_what_is_missing_and_nothing_else():
     t = T.read(ROOM)
     project = dict(PROJECT)

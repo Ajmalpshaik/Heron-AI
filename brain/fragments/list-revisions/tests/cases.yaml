@@ -61,5 +61,12 @@ negative:
       it is a family and a family holds no revisions - never Revit's "ccda is
       not a project document", which it threw until that day (row 5b-880)
 
+  # VERSION 3 (row 5b-2777). Tried without Revit in
+  # tests/test_revit_reasons_run.py; no way is known to make Revit do it.
+  - given: a revision whose numbering Revit will not give
+    expect: >
+      "unreadable (...)" holding Revit's own reason, never "Exception has been
+      thrown by the target of an invocation"
+
 second_route:
   - Revit's own Revisions dialog with "Show" set, or a Sheet List schedule with a revision column, compared sheet for sheet

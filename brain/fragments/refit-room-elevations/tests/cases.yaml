@@ -19,6 +19,12 @@ positive:
       inside any room"
 
 negative:
+  - given: >
+      version 4 (row 5b-2744, NOT RUN - Group VH) - roomNumbers "999", a number no
+      room has
+    expect: >
+      REFUSED, `refused` saying no elevation marker stands inside those rooms;
+      refitted 0
   - given: roomNumbers 999, a number no room has
     expect: >
       refitted 0 and findings saying no marker stands inside those rooms

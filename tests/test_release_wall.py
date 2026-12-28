@@ -23,7 +23,11 @@ WHAT IT HOLDS, against a stand-in Revit that remembers what it was asked:
      does not have the release and sends nothing, the outcome NOT RUN; one that
      has it, and a release that could not be read, are sent as before;
   3. EVERY STEP a server job runs, though the tool it ends in has the release;
-  4. THE CARD THE RUN WOULD READ is the one asked, a local tool's too (D-248).
+  4. THE CARD THE RUN WOULD READ is the one asked, a local tool's too (D-248);
+  5. WHAT DOES THE JOB THERE (row 5b-2721), over EVERY card that leaves a
+     release out: named where the card declares it, on every release it leaves
+     out, and only a tool in use that has that release and is no riskier; where
+     none is declared, no tool is named.
 
 EXITS 3 when the MCP server will not import here (no MCP SDK), after part 1 has
 run - NOT RUN, which is not a pass.
@@ -107,7 +111,7 @@ def words():
     check("works on Revit 2022 to 2024;" in wall("A_TOOL", ["2022", "2023", "2024"], "2025", "2027"),
           "a list that stops before it: from and to")
     check("works on Revit 2023 only;" in wall("A_TOOL", ["2023"], "2025", "2027"), "one release: only that")
-    said = wall("A_TOOL", ["2025"], "2024", "2025", instead="B_TOOL")
+    said = wall("A_TOOL", ["2025"], "2024", "2025", instead="B_TOOL does this job")
     check("On Revit 2024, B_TOOL does this job." in said and "by hand" not in said,
           "a tool that does the job here is named, and nothing is said of doing it by hand")
     check(wall("A_TOOL", ["2024", "2025"], "2024", "2025") is None
@@ -214,14 +218,72 @@ def doors(server):
         del server.binding.resolve
 
 
+RISKS = ("READ", "ANALYZE", "EXECUTE", "MODIFY", "PUBLISH", "ADMIN")
+
+
+def elsewhere(server):
+    print("5. What does the job on the releases a card leaves out")
+    from heron_mcp_server import _other_release_lines
+    folder = os.path.join(ROOT, "brain", "fragments")
+    every, declared = {}, {}
+    for name in sorted(os.listdir(folder)):
+        path = os.path.join(folder, name, "fragment.yaml")
+        if not os.path.isfile(path):
+            continue
+        text = io.open(path, encoding="utf-8").read()
+        capability, risk, status = (re.search(r"^%s:\s*(\S+)" % field, text, re.M).group(1)
+                                    for field in ("capability", "risk", "heron-status"))
+        if status in ("DEPRECATED", "ARCHIVED"):
+            continue
+        every[capability] = (risk, bridge.fragment_releases(path) or [])
+        line = re.search(r"^other-releases:\s*(.+)$", text, re.M)
+        if line:
+            declared[capability] = line.group(1).strip()
+    known = sorted(set(year for _risk, years in every.values() for year in years))
+    short = dict((c, [y for y in known if y not in years]) for c, (_r, years) in every.items()
+                 if set(known) - set(years))
+    print("  %d cards leave out one of %s to %s, %d of them say what does the job there"
+          % (len(short), known[0], known[-1], len(declared)))
+    check("CREATE_TOPOSURFACE" in declared and "CREATE_TOPOSOLID" in declared,
+          "the two terrain cards name each other")
+    for capability, words in sorted(declared.items()):
+        names = re.findall(r"\b[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+\b", words)
+        wrong = ["%s on %s" % (name, year) for name in names for year in short.get(capability, [])
+                 if name not in every or year not in every[name][1]
+                 or RISKS.index(every[name][0]) > RISKS.index(every[capability][0])]
+        check(capability in short and names and capability not in names and not wrong,
+              "%s names %s, in use, no riskier and declared for every release it leaves out%s"
+              % (capability, " and ".join(names), "" if not wrong else " - not: " + ", ".join(wrong)))
+    spoken, silent = [], []
+    for capability, missing in sorted(short.items()):
+        for year in missing:
+            said = str(server._release_refusal(year, capability) or "")
+            if capability in declared:
+                if ("On Revit %s, %s" % (year, declared[capability]) not in said or "by hand" in said):
+                    spoken.append("%s on %s" % (capability, year))
+            elif "In Revit it is done by hand" not in said or "On Revit" in said:
+                silent.append("%s on %s" % (capability, year))
+    check(not spoken, "every declared one is said in the refusal, on every release left out%s"
+          % ("" if not spoken else " - not: " + ", ".join(spoken)))
+    check(not silent, "and for every other card no tool is named%s"
+          % ("" if not silent else " - not: " + ", ".join(silent)))
+    for capability, year in (("CREATE_TOPOSURFACE", "2024"), ("ATTACH_WALLS", "2024")):
+        line = " ".join(_other_release_lines({"revit": year, "other_release": {
+            "capability": capability, "provider": "x", "revit": every[capability][1]}}))
+        check(("CREATE_TOPOSOLID" in line and "by hand" not in line) == (capability in declared)
+              and "NOT ON REVIT 2024" in line,
+              "the lookup's line on %s says the same: %r" % (capability, line[-90:]))
+
+
 def main():
     words()
     try:
         import heron_mcp_server as server
     except (ImportError, SystemExit) as why:
-        print("COULD NOT RUN parts 2 to 4 - the MCP server does not import here: %s" % why)
+        print("COULD NOT RUN parts 2 to 5 - the MCP server does not import here: %s" % why)
         return 1 if FAILURES else 3
     doors(server)
+    elsewhere(server)
     print("")
     if FAILURES:
         print("%d FAILED" % len(FAILURES))

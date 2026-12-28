@@ -1,5 +1,5 @@
 // NOT STANDALONE. Assumes `doc`, `view`, `arc` and `isDiameter` are in scope;
-// leaves `created`, `measured`, `refused` and `findings`.
+// leaves `created`, `measured`, `notShown`, `refused` and `findings`.
 //
 // ASSUMES AN OPEN TRANSACTION (Golden Rule 16).
 //
@@ -19,9 +19,13 @@
 // a reference for without a mouse. An arc edge of a solid still has to be picked.
 //
 // READ BACK: the radius or diameter Revit measured is read off the dimension.
+//
+// VERSION 3 (row 5b-2700): an arc this view does not show is refused before
+// anything is drawn, and its id is in `notShown`.
 
 var created = ElementId.InvalidElementId;
 var measured = "";
+var notShown = new List<ElementId>();
 string refused = null;
 var findings = new List<string>();
 
@@ -64,6 +68,25 @@ else
 {
     problem = "\"" + text + "\" is not an arc this can dimension. Say grid NAME for an arc grid, or line ID for an "
         + "arc model or detail line.";
+}
+
+// DOES THIS VIEW SHOW THE ARC (version 3). Asked before anything is drawn. A
+// view that would not list what it shows is not read as hiding it: the
+// dimension is drawn and the answer says it could not be told.
+var shownNotTold = false;
+if (view != null && !view.IsTemplate && !doc.IsFamilyDocument && arcReference != null)
+{
+    try
+    {
+        var arcId = arcReference.ElementId;
+        if (!new FilteredElementCollector(doc, view.Id).WhereElementIsNotElementType().ToElementIds().Contains(arcId))
+        {
+            notShown.Add(arcId);
+            problem = "Not shown in '" + view.Name + "': " + text + " - on another floor, cut away or hidden. A dimension "
+                + "there would belong to that view and never be seen. Name the view that shows it.";
+        }
+    }
+    catch (Exception) { shownNotTold = true; }
 }
 
 if (view == null)
@@ -115,6 +138,9 @@ else
             isDiameter ? "diameter" : "radius", made.Value.Value * 304.8);
         findings.Add(string.Format("{0} dimension drawn on '{1}' on {2}, reading {3} - read back.",
             isDiameter ? "Diameter" : "Radial", view.Name, text, measured));
+        if (shownNotTold)
+            findings.Add("It could NOT BE TOLD whether '" + view.Name + "' shows " + text + " - Revit would not list what "
+                + "the view shows. Look at the view.");
     }
 }
 

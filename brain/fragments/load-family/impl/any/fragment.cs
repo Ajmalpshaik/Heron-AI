@@ -49,6 +49,12 @@
 // empty template - and report success (row 5b-360). Open and saved is fine:
 // then the file and the window agree.
 //
+// VERSION 5, 2026-12-28 - THE RELEASE IS READ, NOT GUESSED (row 5b-2595). A load
+// Revit declined was put down to "a family saved by a NEWER Revit", whatever the
+// reason was. BasicFileInfo names the release a file was saved in without
+// opening it: a newer one is refused before the load, naming both, and any other
+// failure says it is not the release.
+//
 // VERSION 4, 2026-11-23 - MATERIALS ARE COMPARED BY ELEMENT ID, NEVER BY NAME.
 // Versions 1 to 3 keyed the before-reading on the material's name, believing
 // names unique in a document. They are not: a project upgraded and copied
@@ -150,7 +156,27 @@ if (refused == null)
 
     var where = doc.IsFamilyDocument ? "this family" : "the project";
 
-    if (doc.IsFamilyDocument && doc.OwnerFamily != null
+    // VERSION 5 (row 5b-2595): WHICH REVIT THE FILE WAS SAVED IN, from the file
+    // itself and without opening it. Null when the file would not say.
+    bool? savedLater = null;
+    var savedIn = "a Revit release the file does not name";
+    var thisRevit = doc.Application.VersionNumber;
+    try
+    {
+        var info = BasicFileInfo.Extract(path);
+        savedLater = info.IsSavedInLaterVersion;
+        if (!string.IsNullOrEmpty(info.Format)) savedIn = "Revit " + info.Format;
+    }
+    catch (Exception) { savedLater = null; }
+
+    if (savedLater == true)
+    {
+        refused = string.Format(
+            "\"{0}\" was saved in {1}, which is NEWER than this Revit {2}, and no Revit "
+            + "opens a family from a newer one. Nothing was loaded. Load it in that "
+            + "release, or ask for the family saved in Revit {2} or older", path, savedIn, thisRevit);
+    }
+    else if (doc.IsFamilyDocument && doc.OwnerFamily != null
         && string.Equals(doc.OwnerFamily.Name, familyName, StringComparison.OrdinalIgnoreCase)
         && existing == null)
     {
@@ -236,9 +262,17 @@ if (refused == null)
             }
             else
             {
+                // VERSION 5: the file says which release it was saved in, so
+                // the release is looked at and never offered as a guess.
                 refused = string.Format(
-                    "Revit did not load \"{0}\". The usual reason is a family saved by a "
-                    + "NEWER Revit than this one, which Revit itself refuses", path);
+                    "Revit did not load \"{0}\" and gave no reason. {1}", path,
+                    savedLater == null
+                        ? "Which Revit it was saved in could not be read either, which happens "
+                          + "with a file from a much newer Revit and with a very old one. Open the "
+                          + "file in Revit by itself: what Revit says there is the reason"
+                        : string.Format("It is NOT the release: the file was saved in {0}, and "
+                          + "this is Revit {1}. Open the file in Revit by itself: what Revit "
+                          + "says there is the reason", savedIn, thisRevit));
             }
         }
         else

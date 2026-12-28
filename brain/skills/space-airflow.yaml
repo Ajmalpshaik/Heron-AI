@@ -112,7 +112,7 @@ purpose: |
      -> SET_PARAMETER_VALUES_BY_ID (DRAFT) writes Design Cooling Load,
         Design Heating Load and Specified Supply Airflow on each calculated
         Space - refused whole if any Space changed since it was read.
-     -> SET_AIR_TERMINAL_FLOW (PROVEN) then splits each Space's flow across
+     -> SET_AIR_TERMINAL_FLOW (DRAFT) then splits each Space's flow across
         its diffusers.
      * The values Finalize writes are in the model's own display units - W
        or Btu/h, L/s or CFM - read from the take-off, and a unit Heron does
@@ -124,7 +124,7 @@ purpose: |
         actual airflow - and for each figure whether Revit calculated it or
         somebody typed it in, which is the difference between a design
         figure and a guess.
-     -> FILTER_ELEMENTS_BY_ID (PROVEN) and READ_ELEMENT_PARAMETERS (PROVEN)
+     -> FILTER_ELEMENTS_BY_ID (PROVEN) and READ_ELEMENT_PARAMETERS (DRAFT)
         on the diffusers, for each one's flow as written.
      * A Space whose figures do not read back as written is said before
        anybody sizes a duct from it.

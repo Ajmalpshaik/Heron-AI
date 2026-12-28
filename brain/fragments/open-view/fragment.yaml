@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-VIE-013
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -15,7 +15,9 @@ capability: OPEN_VIEW
 # binder does for every other card's view since row 5b-1468. Version 3 took
 # only the enum's spelling. The input keeps its name, `viewName`, so no caller
 # breaks.
-version: 4
+# VERSION 5 (2026-12-28, row 5b-2744), back to DRAFT - when no view was opened,
+# `refused` says why and the call reads REFUSED. NOT RUN IN REVIT (Group VH).
+version: 5
 source: OFFICIAL
 risk: EXECUTE
 
@@ -122,8 +124,18 @@ contract:
       # rather than the answer (D-52).
       role: accounting
       type: IList<string>
+    - name: refused
+      # Why no view was opened, in words. Empty when one was, or is on screen
+      # already.
+      role: refusal
+      type: string
     - name: findings
       type: IList<string>
+
+proof-held: >
+  the proof below is version 4's and is kept as the record. Version 5 moved the
+  C#, so it is DRAFT until NEEDS-CHECKING Group VH is run in Revit (D-30) - row
+  5b-2744.
 
 # VERSION 2'S PROOF, signed 2026-10-13. Its positive was a sheet asked for with
 # ANOTHER view in front, so RequestViewChange ran. Version 1's proof (2026-09-08,

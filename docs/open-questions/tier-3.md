@@ -2041,7 +2041,7 @@ No option is recommended here: the session that found this was asked to record t
 
 **Tracked as GitHub issue [#2136](https://github.com/Ajmalpshaik/Heron-AI/issues/2136) since 2026-12-22** - the owner answers there.
 
-**Where it comes from.** The overnight check of the whole of Heron, 2026-12-21 and 2026-12-22. [row 5b-2336](../fragment-issues/row-5b-2336.md): opening a family for editing, upgrading family files and exporting families all replace a file of the same name and do not say so. Saving a family under a new name when it already has a file is the other half, on [row 5b-2230](../fragment-issues/row-5b-2230.md), where it is refused.
+**Where it comes from.** The overnight check of the whole of Heron, 2026-12-21 and 2026-12-22. [row 5b-2336](../fragment-issues/row-5b-2336.md): opening a family for editing, upgrading family files and exporting families all replace a file of the same name and do not say so. Saving a family under a new name when it already has a file is the other half, on [row 5b-2230](../fragment-issues/row-5b-2230.md), where it is refused. The exports of parameters, pictures, FBX and Navisworks files are asked about with Q-140 below.
 
 **The question, in a modeller's words: What should happen when the file is already there?**
 
@@ -2193,6 +2193,8 @@ No option is recommended here: the session that found this was asked to record t
 **Tracked as GitHub issue [#2361](https://github.com/Ajmalpshaik/Heron-AI/issues/2361) since 2026-12-27** - the owner answers there.
 
 **Where it comes from.** [Row 5b-2420](../fragment-issues/row-5b-2420.md), [#2351](https://github.com/Ajmalpshaik/Heron-AI/issues/2351): Export Families and Upgrade Family Files replaced family files that already stood in the folder and did not say so. They still replace them, and now name every one. The question covers both tools.
+
+**Four more since 2026-12-28** ([row 5b-2770](../fragment-issues/row-5b-2770.md)): [`EXPORT_PARAMETERS_TO_CSV`](../../brain/fragments/export-parameters-to-csv/fragment.yaml), [`EXPORT_VIEW_IMAGE`](../../brain/fragments/export-view-image/fragment.yaml), [`EXPORT_VIEWS_TO_FBX`](../../brain/fragments/export-views-to-fbx/fragment.yaml) and [`EXPORT_MODEL_TO_NWC`](../../brain/fragments/export-model-to-nwc/fragment.yaml) also replace a file of the same name. They now say so first, with the time it was last changed. The answer is wanted for them too: a CSV may be one somebody has filled in.
 
 **The question, in a modeller's words: when you export or upgrade families into the same folder a second time, should the new files take the place of the old ones, or should the old ones stay until you say *replace them*?**
 

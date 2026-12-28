@@ -94,7 +94,17 @@ if (refusal == null)
             }
             catch (Exception ex)
             {
-                lines.Add(label + ": Revit refused the elbow - " + ex.Message);
+                // VERSION 4 (row 5b-2832): an end can HAVE a bubble and not show it here;
+                // why it did not on Revit 2024 was not seen. Revit refuses, in a programmer's words.
+                bool shown = true;
+                try { shown = datum.IsBubbleVisibleInView(end, view); } catch { }
+                if (!shown)
+                {
+                    noBubble++;
+                    lines.Add(label + ": its " + (end == DatumEnds.End0 ? "start" : "end") + " shows no bubble in \""
+                        + view.Name + "\", so that end takes no elbow.");
+                }
+                else lines.Add(label + ": Revit refused the elbow - " + ex.Message);
             }
         }
         // VERSION 2 (row 5b-2341): with no bubble at either end it was left out

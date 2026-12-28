@@ -68,10 +68,13 @@ namespace Heron.Revit.Addin
     ///   framed all the same (row 5b-1311, NEEDS-CHECKING Group IO). Every
     ///   connector not among the ids framed is hidden, element by element:
     ///   their symbols drew past the section box and the picture was fitted
-    ///   to them (row 5b-1327). See Prepare. And since 2026-11-21 any other
+    ///   to them (row 5b-1327). See Connectors. And since 2026-11-21 any other
     ///   model element not asked for whose extent reaches out of the section
     ///   box is hidden and named too - a context slab crossing it was the
-    ///   frame, not the parts (row 5b-1890). See HideReachingOut.
+    ///   frame, not the parts (row 5b-1890). See ReachingOut. Both are hidden
+    ///   TEMPORARILY, the one way Revit hides anything in a family, and said
+    ///   to be hidden only once the view no longer lists them (row 5b-2610).
+    ///   See HideInFamily.
     ///
     ///   THE LONGEST SIDE IS THE WIDTH ASKED (row 5b-1890, 2026-11-21): a
     ///   picture that comes back taller than that is taken again fitted on its
@@ -488,6 +491,11 @@ namespace Heron.Revit.Addin
                         }
                     }
 
+                    // A family's, read off the copy AS IT IS EXPORTED: what was
+                    // hidden is said only once the committed copy leaves it out.
+                    step = "reading what the copy still shows";
+                    if (past.AfterCommit != null) past.AfterCommit();
+
                     step = "picturing the cropped copy";
                     return Exported(doc, copy, width, clamped, "region",
                                     string.Join("; ", left.ToArray()), null, shown,
@@ -604,6 +612,9 @@ namespace Heron.Revit.Addin
             internal double CropWide;
             internal double CropHigh;
 
+            /// <summary>What is told only of the committed copy, in a family; null in a project.</summary>
+            internal Action AfterCommit;
+
             /// <summary>Null when Revit will not say, which counts as shared.</summary>
             private static bool? Workshared(Document doc)
             {
@@ -643,6 +654,11 @@ namespace Heron.Revit.Addin
         /// in the first picture, and only if that is stretched does ClearLinked
         /// hide the categories - measured, not assumed.
         ///
+        /// A FAMILY'S CONNECTORS NOT ASKED FOR GO TOO (row 5b-2610). Their
+        /// category is a model one, so the crop was trusted to cut them, and it
+        /// does not: on Revit 2024 three connector symbols filled the picture of
+        /// a small part framed in Front. See Connectors.
+        ///
         /// ON THE COPY ONLY, inside the group that is rolled back, so the view
         /// the modeller looks at keeps its grids, its crop and its template.
         /// Never run in Revit: NEEDS-CHECKING Group OD.
@@ -671,6 +687,7 @@ namespace Heron.Revit.Addin
             foreach (var element in shown)
             {
                 if (element is RevitLinkInstance) { past.Linked = true; continue; }
+                if (element is ConnectorElement) continue;
                 Category category = null;
                 try { category = element.Category; }
                 catch (Autodesk.Revit.Exceptions.InvalidOperationException) { category = null; }
@@ -736,13 +753,41 @@ namespace Heron.Revit.Addin
             var able = new List<ElementId>();
             foreach (var element in hide) if (element.CanBeHidden(copy)) able.Add(element.Id);
             var gone = new HashSet<string>(StringComparer.Ordinal);
-            foreach (var id in Hide(copy, able)) gone.Add(id.ToString());
-            foreach (var element in hide)
+            Action tell = () =>
             {
-                var id = element.Id.ToString();
-                if (!gone.Contains(id)) Put(past.Still, element);
-                else if (!beside.Contains(id)) Put(crossing.Contains(id) ? past.Crossing : past.Hidden, element);
+                foreach (var element in hide)
+                {
+                    var id = element.Id.ToString();
+                    if (!gone.Contains(id)) Put(past.Still, element);
+                    else if (!beside.Contains(id)) Put(crossing.Contains(id) ? past.Crossing : past.Hidden, element);
+                }
+            };
+            if (!doc.IsFamilyDocument)
+            {
+                foreach (var id in Hide(able, copy.HideElements)) gone.Add(id.ToString());
+                tell();
+                return;
             }
+
+            // IN A FAMILY nothing is told until the copy is committed: each of
+            // these was in SHOWN, so one no longer listed there is truly gone.
+            var before = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var element in shown) before.Add(element.Id.ToString());
+            var askedIds = new List<ElementId>();
+            foreach (var element in asked) askedIds.Add(element.Id);
+            var connectors = Connectors(doc, copy, askedIds, able);
+            HideInFamily(doc, copy, able);
+            past.AfterCommit = () =>
+            {
+                var now = Shown(doc, copy);
+                foreach (var element in hide)
+                    if (!now.Contains(element.Id.ToString())) gone.Add(element.Id.ToString());
+                tell();
+                List<string> notDrawn, still, unlisted;
+                HeronPicture.Judge(connectors, before, now, out notDrawn, out still, out unlisted);
+                foreach (var id in still) past.Still.Put("Connectors", id);
+                past.Also.AddRange(HeronPicture.ConnectorWords(notDrawn, unlisted));
+            };
         }
 
         /// <summary>
@@ -1183,6 +1228,11 @@ namespace Heron.Revit.Addin
                     View3D view;
                     string hidden = null;
                     string crossing = null;
+                    // A family's: what is to be hidden, and what the view listed
+                    // before it was - so what is said of it can be read back.
+                    Dictionary<string, string> reaching = null;
+                    List<string> connectors = null;
+                    HashSet<string> before = null;
                     var fitScale = 0;
                     using (var transaction = new Transaction(doc, Label))
                     {
@@ -1193,7 +1243,7 @@ namespace Heron.Revit.Addin
                         transaction.SetFailureHandlingOptions(options);
 
                         view = View3D.CreateIsometric(doc, threeD.Id);
-                        Prepare(doc, view, section, inFrame);
+                        Prepare(doc, view, section);
 
                         // ROW 5b-2099. The side asked for, or Revit's own
                         // isometric; and in a family a scale fitted to the
@@ -1216,10 +1266,15 @@ namespace Heron.Revit.Addin
                         else
                         {
                             // IN A FAMILY, WHAT REACHES OUT OF THE BOX (row
-                            // 5b-1890): a context slab crossing it was the
-                            // frame, not the parts asked for. Hidden and named.
-                            crossing = HideReachingOut(doc, view, section, framed, notes);
-                            if (crossing != null) doc.Regenerate();
+                            // 5b-1890) - a context slab crossing it was the
+                            // frame, not the parts asked for - and every
+                            // connector not asked for (row 5b-1327). Hidden
+                            // together, in one go (row 5b-2610).
+                            before = Shown(doc, view);
+                            var ids = new List<ElementId>();
+                            reaching = ReachingOut(doc, view, section, framed, ids);
+                            connectors = Connectors(doc, view, inFrame, ids);
+                            HideInFamily(doc, view, ids);
                         }
 
                         // COMMITTED INSIDE THE GROUP, so Revit has drawn the
@@ -1233,6 +1288,13 @@ namespace Heron.Revit.Addin
                                 + Undone(after));
                         }
                     }
+
+                    // READ OFF THE COMMITTED VIEW, the one that is exported: what
+                    // it no longer lists is named as hidden, and what it still
+                    // does as still drawn - never what Heron only asked for.
+                    if (before != null)
+                        crossing = HeronPicture.Settled(reaching, connectors, before,
+                                                        Shown(doc, view), notes);
 
                     return Exported(doc, view, width, clamped, "elements",
                                     string.Join("; ", left.ToArray()), hidden, shown,
@@ -1414,35 +1476,9 @@ namespace Heron.Revit.Addin
         /// or a style it will not set, costs that one setting and never the
         /// picture.
         ///
-        /// IN A FAMILY, EVERY CONNECTOR NOT ASKED FOR IS HIDDEN, BY ELEMENT AND
-        /// NOT BY CATEGORY (row 5b-1327). Seen on Revit 2020 on 2026-10-22: a CCTV
-        /// family's three electrical connectors drew their symbols at the same
-        /// pixels in every picture, outside a section box that could not hold
-        /// them, and FitToPage fitted the picture to them, so the form asked
-        /// for came out small. A connector in ASKED stays - hiding the thing
-        /// being framed would picture an empty box - and the others still go,
-        /// so they cannot pull the fit out again. A connector id left out of
-        /// the frame (no extent) is hidden like the rest, and named in leftOut.
-        ///
-        /// BY ELEMENT, BECAUSE REVIT REFUSES THE CATEGORY - measured on Revit
-        /// 2020 on 2026-10-23 (NEEDS-CHECKING IV0), in that CCTV family: the
-        /// connectors' category, "Connector Element", is a MODEL category that
-        /// doc.Settings.Categories has not got, Category.GetCategory returns
-        /// null for it, and View.CanCategoryBeHidden says false - so the loop
-        /// below never meets it, and naming it outright was skipped (IV2, the
-        /// circles still there). Element.CanBeHidden said true for each of the
-        /// three. ConnectorElement occurs in families only, so a project has
-        /// none to hide.
-        ///
-        /// NOTHING ELSE IN A FAMILY IS HIDDEN WITH THEM. A reference line is a
-        /// ModelCurve (IsReferenceLine) - model geometry, which the section
-        /// box cuts as it cuts a form. A light source is an element of
-        /// OST_LightingFixtureSource, and nothing in the API or in any picture
-        /// says it draws past the box. Hiding either would be a guess; one
-        /// seen doing what the connectors did is a row of its own.
+        /// A family's connectors are not hidden here: see Connectors.
         /// </summary>
-        private static void Prepare(Document doc, View3D view, BoundingBoxXYZ section,
-                                    ICollection<ElementId> asked)
+        private static void Prepare(Document doc, View3D view, BoundingBoxXYZ section)
         {
             view.ViewTemplateId = ElementId.InvalidElementId;
             view.SetSectionBox(section);
@@ -1477,25 +1513,52 @@ namespace Heron.Revit.Addin
                 catch (Autodesk.Revit.Exceptions.ArgumentException) { }
                 catch (Autodesk.Revit.Exceptions.InvalidOperationException) { }
             }
+        }
 
-            if (!doc.IsFamilyDocument) return;
-
-            var connectors = new List<ElementId>();
+        /// <summary>
+        /// A family's connectors that are not among ASKED, by id; each one Revit
+        /// lets be hidden in VIEW is added to IDS. The hide is HideInFamily's.
+        ///
+        /// IN A FAMILY, EVERY CONNECTOR NOT ASKED FOR IS HIDDEN, BY ELEMENT AND
+        /// NOT BY CATEGORY (row 5b-1327). Seen on Revit 2020 on 2026-10-22: a CCTV
+        /// family's three electrical connectors drew their symbols at the same
+        /// pixels in every picture, outside a section box that could not hold
+        /// them, and FitToPage fitted the picture to them, so the form asked
+        /// for came out small. A connector in ASKED stays - hiding the thing
+        /// being framed would picture an empty box - and the others still go,
+        /// so they cannot pull the fit out again. A connector id left out of
+        /// the frame (no extent) is hidden like the rest, and named in leftOut.
+        ///
+        /// BY ELEMENT, BECAUSE REVIT REFUSES THE CATEGORY - measured on Revit
+        /// 2020 on 2026-10-23 (NEEDS-CHECKING IV0), in that CCTV family: the
+        /// connectors' category, "Connector Element", is a MODEL category that
+        /// doc.Settings.Categories has not got, Category.GetCategory returns
+        /// null for it, and View.CanCategoryBeHidden says false - so the loop
+        /// in Prepare never meets it, and naming it outright was skipped (IV2, the
+        /// circles still there). Element.CanBeHidden said true for each of the
+        /// three. ConnectorElement occurs in families only, so a project has
+        /// none to hide.
+        ///
+        /// NOTHING ELSE IN A FAMILY IS HIDDEN WITH THEM. A reference line is a
+        /// ModelCurve (IsReferenceLine) - model geometry, which the section
+        /// box cuts as it cuts a form. A light source is an element of
+        /// OST_LightingFixtureSource, and nothing in the API or in any picture
+        /// says it draws past the box. Hiding either would be a guess; one
+        /// seen doing what the connectors did is a row of its own.
+        /// </summary>
+        private static List<string> Connectors(Document doc, View view, ICollection<ElementId> asked,
+                                               List<ElementId> ids)
+        {
+            var connectors = new List<string>();
             foreach (var connector in new FilteredElementCollector(doc).OfClass(typeof(ConnectorElement)))
             {
                 if (asked.Contains(connector.Id)) continue;
-                if (connector.CanBeHidden(view)) connectors.Add(connector.Id);
+                connectors.Add(connector.Id.ToString());
+                // Not guarded: the API documents it throwing only for a null
+                // view, and a throw would end the capture with its reason.
+                if (connector.CanBeHidden(view)) ids.Add(connector.Id);
             }
-            if (connectors.Count == 0) return;
-
-            // ONE CALL FOR ALL OF THEM, AND ON ITS OWN: if Revit refuses it,
-            // the connectors stay and the picture is still taken - the same
-            // rule as a category above. CanBeHidden above is not guarded: the
-            // API documents it throwing only for a null view, and a throw
-            // there would end the capture with its reason, never silently.
-            try { view.HideElements(connectors); }
-            catch (Autodesk.Revit.Exceptions.ArgumentException) { }
-            catch (Autodesk.Revit.Exceptions.InvalidOperationException) { }
+            return connectors;
         }
 
         /// <summary>
@@ -1635,17 +1698,18 @@ namespace Heron.Revit.Addin
         }
 
         /// <summary>
-        /// IN A FAMILY, hide in VIEW every model element that was not asked for
-        /// and whose extent reaches out past a face of the section box, and
-        /// answer what was hidden - "id (Category)", "; " between, a form at
-        /// the family's own subcategory named "form" - or null for nothing.
+        /// IN A FAMILY, every model element VIEW lists that was not asked for
+        /// and whose extent reaches out past a face of the section box, by id:
+        /// "id (Category)", a form at the family's own subcategory named
+        /// "form". Each one Revit lets be hidden is added to IDS; the hide is
+        /// HideInFamily's, and what is said of it HeronPicture.Settled's.
         ///
         /// WHY (row 5b-1890, issue #1051 item A5). Seen 2026-11-19 on Revit
         /// 2020: given `elements=` for a hanger's small parts, the frame zoomed
         /// out to a context slab crossing the section box, and the parts could
         /// not be shown close up. The connectors' symbols did the same (row
-        /// 5b-1327) and Prepare hides every connector not asked for; this is
-        /// the same move for the rest of the family's model elements.
+        /// 5b-1327), and every connector not asked for is hidden; this is the
+        /// same move for the rest of the family's model elements.
         ///
         /// ONLY WHAT REACHES OUT. An element lying wholly inside the box stays
         /// - it is the parts' context, and the box was drawn round them. An id
@@ -1659,23 +1723,20 @@ namespace Heron.Revit.Addin
         /// out is not measured (NEEDS-CHECKING Group PM).
         ///
         /// FROM THE VIEW'S OWN COLLECTOR, crossed with the box, so an element
-        /// the view does not show is never named. Connectors are Prepare's; a
+        /// the view does not show is never named. Connectors are listed apart; a
         /// category that is not a model one is hidden by category already.
         ///
-        /// ONE REVIT WILL NOT HIDE COSTS ITSELF AND IS SAID (issue #2208). One
-        /// refused element used to leave every one of them in the picture, and
-        /// the answer said nothing - so the whole family came back under the
-        /// words for a few parts. The rest are hidden now, and each still drawn
-        /// is named in NOTES.
+        /// ONE REVIT WILL NOT HIDE COSTS ITSELF AND IS SAID (issue #2208): the
+        /// rest are hidden, and each still drawn is named in the reply.
         /// </summary>
-        private static string HideReachingOut(Document doc, View3D view, BoundingBoxXYZ section,
-                                              List<Element> framed, List<string> notes)
+        private static Dictionary<string, string> ReachingOut(Document doc, View3D view,
+                                                              BoundingBoxXYZ section,
+                                                              List<Element> framed, List<ElementId> ids)
         {
             var inBox = new BoundingBoxIntersectsFilter(new Outline(section.Min, section.Max));
             var boxLow = new[] { section.Min.X, section.Min.Y, section.Min.Z };
             var boxHigh = new[] { section.Max.X, section.Max.Y, section.Max.Z };
 
-            var ids = new List<ElementId>();
             var names = new Dictionary<string, string>(StringComparer.Ordinal);
             foreach (var element in new FilteredElementCollector(doc, view.Id)
                          .WhereElementIsNotElementType().WherePasses(inBox))
@@ -1700,34 +1761,23 @@ namespace Heron.Revit.Addin
                     + (category == null ? "form" : category.Name) + ")";
                 if (element.CanBeHidden(view)) ids.Add(element.Id);
             }
-            if (names.Count == 0) return null;
-
-            var named = new List<string>();
-            foreach (var id in Hide(view, ids))
-            {
-                named.Add(names[id.ToString()]);
-                names.Remove(id.ToString());
-            }
-            if (names.Count > 0)
-                notes.Add("Not asked for and still drawn, as Revit would not hide them, so the picture "
-                        + "may show more than was asked for: "
-                        + string.Join("; ", new List<string>(names.Values).ToArray()) + ".");
-            return named.Count == 0 ? null : string.Join("; ", named.ToArray());
+            return names;
         }
 
         /// <summary>
-        /// Hide IDS in VIEW - a view Heron made for this picture, never one of
-        /// the modeller's - and answer the ones hidden. In one call; Revit takes
-        /// or refuses a list whole, so a refused list is tried one by one, and
-        /// an element refused then costs itself, never the picture.
+        /// Hide IDS with CALL - one of the two hides of a view Heron made for this
+        /// picture, never one of the modeller's - and answer the ones Revit TOOK.
+        /// In one call; Revit takes or refuses a list whole, so a refused list is
+        /// tried one by one, and an element refused then costs itself, never the
+        /// picture. In a family "took" is not "hid": see HideInFamily.
         /// </summary>
-        private static List<ElementId> Hide(View view, List<ElementId> ids)
+        private static List<ElementId> Hide(List<ElementId> ids, Action<ICollection<ElementId>> call)
         {
             var hidden = new List<ElementId>();
             if (ids.Count == 0) return hidden;
             try
             {
-                view.HideElements(ids);
+                call(ids);
                 return ids;
             }
             catch (Autodesk.Revit.Exceptions.ArgumentException) { }
@@ -1737,13 +1787,61 @@ namespace Heron.Revit.Addin
             {
                 try
                 {
-                    view.HideElements(new List<ElementId> { id });
+                    call(new List<ElementId> { id });
                     hidden.Add(id);
                 }
                 catch (Autodesk.Revit.Exceptions.ArgumentException) { }
                 catch (Autodesk.Revit.Exceptions.InvalidOperationException) { }
             }
             return hidden;
+        }
+
+        /// <summary>
+        /// Hide IDS in VIEW - Heron's own, in a FAMILY - and draw it again.
+        ///
+        /// TEMPORARILY, BECAUSE THAT IS THE ONLY HIDE A FAMILY HAS (row 5b-2610).
+        /// RevitAPI.xml of 2024, 2026 and 2027 says of View.HideElements that
+        /// "elements cannot be hidden in Revit family documents (but they can be
+        /// hidden temporarily ...)", and Element.CanBeHidden the same. Seen on
+        /// Revit 2024 on 2026-12-28: HideElements throws nothing and hides
+        /// nothing there, so Heron named parts as hidden that were drawn.
+        ///
+        /// THE LASTING HIDE IS STILL TRIED FOR WHAT IS LEFT. The 2020 file has no
+        /// such sentence, and on Revit 2020 it did take a family's connectors out
+        /// of the picture (NEEDS-CHECKING IV2, 2026-10-23). On 2024 it is a call
+        /// that does nothing, made only when something is still listed.
+        ///
+        /// NOTHING IS ANSWERED, on purpose: Element.IsHidden is about the lasting
+        /// hide only, so what is gone is read off the view once it is committed.
+        /// The mode is this view's own, set inside the group that is rolled back.
+        ///
+        /// REVIT'S COLOURED FRAME round a view in this mode is part of its window.
+        /// The API's documentation does not say whether an exported picture has
+        /// it; in pictures of a view in that mode, seen 2026-11-26 on Revit 2020
+        /// (NEEDS-CHECKING QI1), it was not there.
+        ///
+        /// Never run in Revit as it stands: NEEDS-CHECKING Group UW.
+        /// </summary>
+        private static void HideInFamily(Document doc, View view, List<ElementId> ids)
+        {
+            if (ids.Count == 0) return;
+            Hide(ids, view.HideElementsTemporary);
+            doc.Regenerate();
+
+            var shown = Shown(doc, view);
+            var rest = ids.FindAll(id => shown.Contains(id.ToString()));
+            if (rest.Count == 0) return;
+            Hide(rest, view.HideElements);
+            doc.Regenerate();
+        }
+
+        /// <summary>The ids of what VIEW shows, as its own collector lists them.</summary>
+        private static HashSet<string> Shown(Document doc, View view)
+        {
+            var ids = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var element in new FilteredElementCollector(doc, view.Id).WhereElementIsNotElementType())
+                ids.Add(element.Id.ToString());
+            return ids;
         }
 
         // -------------------------------------------------- the export itself

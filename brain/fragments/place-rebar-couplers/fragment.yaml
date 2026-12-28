@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-ELE-010
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -34,12 +34,24 @@ semantic-identity: "put rebar couplers on the ends of these bars, or join two ba
 # bars meet at is named and left, never paired by a rule Heron chose.
 #
 # SKIPPED, NEVER DOUBLED: an end that already has a coupler is left as it was
-# and named in `alreadyCoupled`. EVERY REFUSAL IS REVIT'S, IN REVIT'S WORDS,
-# per bar end: the eight RebarCouplerError values - a hook on that end, an end
-# treatment that does not suit the coupler, bars not touching, not in line, not
+# and named in `alreadyCoupled`. EVERY REFUSAL IS REVIT'S, IN PLAIN WORDS,
+# per bar end: the RebarCouplerError values every release has - a hook on that
+# end, a coupler type for another bar size, bars not touching, not in line, not
 # parallel, sets laid out differently. "Include end treatments in Rebar Shape
 # definition" (Structural Settings) being on is read and named beside every
 # refusal; Heron never changes that project setting.
+#
+# VERSION 2 (2026-12-28), back to DRAFT, NOT RUN IN REVIT. Seen on Revit 2024:
+#   - row 5b-2740: once a bar takes a coupler Revit may turn it round, and its
+#     Start and End change places. The coupler asked on the End was made there
+#     and said to be missing, and the next call for the End capped the Start. An
+#     end is now a PLACE, remembered before anything is made; a coupler counts
+#     where it stands, and one that lands on the other end is taken back out.
+#   - row 5b-2741: a coupler for another bar size, refused on every bar, read
+#     KEPT with one coupler type changed. It is REFUSED, with the sizes the
+#     loaded types are for, and no type is left switched on.
+#   - row 5b-2742: a coupler family in the model with no types in it is named,
+#     and LOAD_FAMILY with reload=true as the way out.
 #
 # RISK MODIFY. It adds couplers and deletes nothing, so Article 7's
 # confirmation does not arise.
@@ -48,7 +60,7 @@ semantic-identity: "put rebar couplers on the ends of these bars, or join two ba
 kind: action
 domain: revit.elements
 capability: PLACE_REBAR_COUPLERS
-version: 1
+version: 2
 source: OFFICIAL
 risk: MODIFY
 
@@ -89,7 +101,8 @@ contract:
       optional: true
   provides:
     - name: placed
-      # Couplers made and read back on every bar end they were asked for.
+      # Couplers made and read back standing at every bar end they were asked
+      # for. One made and not read back so is named by its id in `skipped`.
       role: result
       type: IList<ElementId>
     - name: alreadyCoupled
@@ -111,11 +124,17 @@ contract:
       role: accounting
       type: string
     - name: refused
-      # Why nothing was made at all, in plain words. Empty when it ran.
+      # Why nothing was made at all, in plain words - every bar end refused by
+      # Revit included. Empty when a coupler was made or was there already.
       role: accounting
       type: string
     - name: findings
       type: IList<string>
+
+proof-held: >
+  the proof below is version 1's and is kept as the record. Version 2 moved the
+  C#, so it is DRAFT until NEEDS-CHECKING Group VH is run in Revit (D-30) - rows
+  5b-2740, 5b-2741 and 5b-2742.
 
 proof:
   date: '2026-11-14'
@@ -171,8 +190,12 @@ compatibility-note: >
   GetCouplerQuantity; RebarReinforcementData.Create(ElementId, int); the
   RebarCouplerError values ValidationSuccessfuly, IncorrectInputData,
   DifferentLayout, BarsNotTouching, IncorrectEndTreatmentHook,
-  IncorrectEndTreatmentCoupler, BarSegementsAreNotParallel and
-  BarSegmentsAreNotOnSameLine; Rebar.GetCouplerId(int), NumberOfBarPositions,
+  IncorrectEndTreatmentCoupler, BarSegementsAreNotParallel,
+  BarSegmentsAreNotOnSameLine, InconsistentShape, InvalidDiameter,
+  CurvesOtherThanLine, BarSegmentSmallerThanEngagement and
+  VaryingDistanceBetweenDistributionsBars - the values for arcs and cranks came
+  later and are given by their own names; RebarCoupler.GetPointsForPlacement;
+  Rebar.GetCouplerId(int), NumberOfBarPositions,
   DoesBarExistAtPosition; ReinforcementSettings.RebarShapeDefinesEndTreatments;
   BuiltInCategory.OST_Coupler; FamilySymbol.FamilyName, IsActive and Activate;
   SubTransaction's Start, Commit, RollBack, HasStarted and HasEnded are present

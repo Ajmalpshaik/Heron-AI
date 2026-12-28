@@ -27,6 +27,9 @@ positive:
       finds none of the four overridden
 
 negative:
+  - given: version 3 (row 5b-2744, NOT RUN - Group VH) - a schedule as the view
+    expect: >
+      REFUSED, `refused` naming the schedule; cleared 0 and viewRefused true
   - given: >
       elements that never had an override
     expect: >

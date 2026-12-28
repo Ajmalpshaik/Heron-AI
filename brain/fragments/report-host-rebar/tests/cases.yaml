@@ -6,6 +6,13 @@ positive:
       rebarSets 2 or more, bars counted as each set's quantity, hostsWithRebar
       1, withoutRebar 1, and `report` giving the column's bar type, count,
       spacing and hooks exactly as Revit's Properties palette shows each set
+  # VERSION 2 (row 5b-2707). NOT RUN.
+  - given: >
+      VERSION 2. a foundation slab with an area reinforcement of three layers on,
+      then a structural wall with one
+    expect: >
+      the slab's three layers once each in Top and Bottom words, no Exterior or
+      Interior; the wall's in Exterior and Interior words. `bars` as version 1
 
 negative:
   - given: two steel columns, or two walls of a non-structural wall type

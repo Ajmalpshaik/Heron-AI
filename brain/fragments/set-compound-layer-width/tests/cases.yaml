@@ -1,4 +1,12 @@
 positive:
+  # VERSION 4 (2026-12-28, row 5b-2645). NOT RUN (Group UY).
+  - given: >
+      version 4 - a project holding two materials both named "Glass"; the material
+      "Glass", then the id of one of them, on layer 0 of a duplicated wall type
+    expect: >
+      the name refused, naming both ids with class and colour, nothing changed;
+      the id written, and that very material read back on the layer
+
   - given: >
       a basic wall type with a named insulation layer, its index read from
       REPORT_COMPOUND_STRUCTURE, and a new thickness of 150 mm, on Revit 2024
@@ -29,6 +37,12 @@ positive:
     expect: >
       matches false, differences naming both materials, nothing changed. The same
       with the material it does hold: matches true
+
+  # VERSION 5 (2026-12-28, row 5b-2655). NOT RUN (Group UY, UY14).
+  - given: version 5, checkOnly true with a width the layer does not hold, then the same without it
+    expect: >
+      the check answers NOTHING CHANGED, layersChanged 0, with what differs said; the
+      real call answers KEPT, layersChanged 1. Version 4 answered KEPT for both
 
   - given: >
       VERSION 3, row 5b-1469 (issue #799 item 9, Villa 1, Revit 2024): a basic

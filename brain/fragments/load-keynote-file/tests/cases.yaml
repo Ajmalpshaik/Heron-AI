@@ -35,7 +35,22 @@ positive:
       loadResult "loaded" and NO line "Revit reports the file as ..., not the
       path typed" - the same file, spelled with the other slash (row 5b-1738)
 
+  # VERSION 3 (2026-12-28, row 5b-2745). NOT RUN IN REVIT (Group VH).
+  - given: >
+      version 3 - three good lines, key, tab, text, saved with Windows line
+      ends, on a model with Revit's own keynote file
+    expect: >
+      loaded, entriesAfter 3, and the first finding opens with "FEWER KEYNOTES
+      THAN BEFORE" and both counts
+
 negative:
+  - given: >
+      version 3 - the same three lines saved with LF line ends only
+    expect: >
+      REFUSED - loadedFile empty; the first lines Revit could not read, that the
+      lines end in LF only and Revit wants Windows line ends, and that the
+      model's own keynotes were put back, with their count. fileAfter and
+      entriesAfter as before. Version 2 said "loaded" with 0 entries
   - given: >
       THE FIRST CASE TO RUN. filePath the full path of a file that does not
       exist (keynotes-missing.txt), pathType empty

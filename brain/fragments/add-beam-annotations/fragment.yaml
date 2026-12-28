@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-DIM-031
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -59,9 +59,10 @@ semantic-identity: "annotate each beam in this plan in one go: a beam tag at its
 # upper face. A beam with no such face - one sloped more than 45 degrees -
 # is named and gets no spot, never a spot on some other face.
 #
-# A BEAM ALREADY TAGGED IN THIS PLAN IS LEFT ALONE, no tag and no spot, and
-# named in `alreadyTagged` - so a re-run stacks nothing. A spot elevation
-# already within 1 mm of the point is left alone too.
+# A BEAM ALREADY TAGGED IN THIS PLAN TAKES NO SECOND TAG and is named in
+# `alreadyTagged`. Its spots are judged apart from the tag (version 2): each one
+# missing is placed, and one already within 1 mm of the point is left alone - so
+# a re-run stacks nothing.
 #
 # EVERYTHING PLACED IS READ BACK: each tag's type (IndependentTag.Create does
 # not reliably honour the type it is given - TAG_ELEMENTS_IN_VIEW measured
@@ -77,7 +78,20 @@ semantic-identity: "annotate each beam in this plan in one go: a beam tag at its
 kind: action
 domain: revit.annotation
 capability: ADD_BEAM_ANNOTATIONS
-version: 1
+# VERSION 2 (2026-12-28) - two faults seen on Revit 2024.
+#   Row 5b-2796: on a beam STANDING ALONE both spots were refused, "Spot
+# Dimension does not lie on its reference", at Coarse, Medium and Fine, where
+# two joined beams took all four. Revit hands an uncut beam over as an instance,
+# and version 1 read its faces from the copy GetInstanceGeometry makes, whose
+# references Revit will not annotate; the faces are read from the family's own
+# geometry now, with the instance's transform for the points - the way
+# CREATE_LINEAR_DIMENSION reads them. That this is the cause is read from the
+# code and that card, and has not been seen in Revit.
+#   Row 5b-2797: a beam already tagged got no spots either, even with tagAt
+# "none". The tag and the spots are judged apart.
+# DRAFT: the proof below is version 1's, kept as its record (NEEDS-CHECKING VJ7
+# and VJ8).
+version: 2
 source: OFFICIAL
 risk: MODIFY
 
@@ -85,9 +99,9 @@ purpose: >
   Revit's Annotate > Beam Annotations: on each beam handed in, in one plan, a
   beam tag at its start, middle or end, and spot elevations on its top (top of
   steel) or bottom at one or both ends, of the tag and spot types named or the
-  project's defaults. Beams already tagged in that plan are left alone and
-  named. Says per beam what it placed - the tag, each spot and the level it
-  shows - and why it left anything else.
+  project's defaults. Beams already tagged in that plan are named and take no
+  second tag, only the spots they miss. Says per beam what it placed - the
+  tag, each spot and the level it shows - and why it left anything else.
 
 contract:
   needs:
@@ -148,14 +162,14 @@ contract:
       role: result
       type: IList<ElementId>
     - name: alreadyTagged
-      # Beams that already carry a tag in this plan - left alone, no tag and
-      # no spot (D-52).
+      # With a tag asked for: beams that already carry one in this plan, given
+      # no second (D-52). Their spots are placed all the same (version 2).
       role: accounting
       type: IList<ElementId>
     - name: notAnnotated
       # Elements handed in that got nothing - not a beam, not shown in the
       # plan, of another model, no line, or every placement refused or read
-      # back wrong (D-52).
+      # back wrong (D-52). A beam that had all that was asked for is not here.
       role: accounting
       type: IList<ElementId>
     - name: typesLoaded
@@ -853,6 +867,7 @@ compatibility-note: >
   DimensionStyleType.SpotElevation, Dimension.ValueString and Origin,
   FamilyInstance.StructuralType, LocationCurve.Curve, Curve.Evaluate(double,
   bool) and Length, Face.Project, Face.IsInside(UV), IntersectionResult,
+  GeometryInstance.GetSymbolGeometry and Transform (version 2),
   PlanarFace.FaceNormal, Element.ChangeTypeId, View.Scale and
   GetCategoryHidden, and BuiltInCategory OST_StructuralFraming,
   OST_StructuralFramingTags, OST_MultiCategoryTags and OST_SpotElevations are

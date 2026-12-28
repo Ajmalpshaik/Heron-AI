@@ -83,6 +83,10 @@ contract:
       optional: true
       absent: '0'
   provides:
+    - name: refused
+      # The card's own no (row 5b-2690): why nothing was changed.
+      role: refusal
+      type: string
     - name: flexDucts
       # The new flex ducts, one per duct converted, each read back joined at
       # both ends, at the rigid duct's size and on its system.

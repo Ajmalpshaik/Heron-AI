@@ -241,7 +241,7 @@ purpose: |
      lines, a tee's run and branch. Each end gets a reference plane, labelled
      by its centre-to-end length - but an ELBOW'S SECOND END, which turns with
      Angle, is a reference line (Stage 3 item 2), never a plane.
-     -> CREATE_REFERENCE_PLANES (PROVEN); SET_FAMILY_PLANE_REFERENCE (PROVEN),
+     -> CREATE_REFERENCE_PLANES (DRAFT); SET_FAMILY_PLANE_REFERENCE (PROVEN),
         Heron's default gray for every plane the build adds;
         LABEL_FAMILY_DIMENSION (DRAFT).
   STAGE 3 - GEOMETRY CREATION
@@ -415,7 +415,7 @@ purpose: |
         and smallest size step.
   STAGE 12 - PROJECT TESTING
   1. Load it into a scratch test project.
-     -> LOAD_FAMILY (PROVEN), with the saved .rfa's path.
+     -> LOAD_FAMILY (DRAFT), with the saved .rfa's path.
   2. Put it in the pipe or duct type's routing preferences.
      -> REPORT_ROUTING_PREFERENCES (DRAFT, a read)
         on the type FIRST: find the rule in the fitting's group whose size
@@ -437,7 +437,7 @@ purpose: |
         preference picks the fitting, so a joint fitted with another family,
         or not fitted, says the fitting was not offered at that size. Or the
         modeller draws the run by hand.
-     -> FIND_DEAD_ENDS (PROVEN) on the run names any end the fitting left
+     -> FIND_DEAD_ENDS (DRAFT) on the run names any end the fitting left
         open, and REPORT_CONNECTORS (DRAFT) on a placed fitting shows its
         sizes taken from the run.
   4. A project already holding many fittings.
@@ -454,7 +454,7 @@ purpose: |
 
   STAGE 13 - FINAL SAVE AND DELIVERY
   family-creation Stage 13 holds, its SAVE RULE above all: SAVE_DOCUMENT
-  (PROVEN, Publish), then the file's time checked - and saved BEFORE Stage
+  (DRAFT, Publish), then the file's time checked - and saved BEFORE Stage
   12's load, which reads the file. Many types: REPORT_FAMILY_TYPE_CATALOG
   (DRAFT).
 

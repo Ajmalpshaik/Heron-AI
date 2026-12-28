@@ -1,5 +1,10 @@
 // NOT STANDALONE. Assumes `doc`, `view`, `elements` and `mode` are in scope;
-// leaves `changed`, `findings` and `notDatums` behind.
+// leaves `changed`, `findings`, `notDatums` and `refused` behind.
+//
+// VERSION 2 (2026-12-28, row 5b-2691) - `refused` holds why NOTHING was done:
+// a mode that is not one, a view that takes no bubble, nothing handed in that
+// is a grid or a level, or every bubble call failing. It stays empty when a
+// bubble moved or one was already as asked.
 //
 // ASSUMES AN OPEN TRANSACTION (Golden Rule 16).
 //
@@ -28,6 +33,11 @@
 var changed = 0;
 var findings = new List<string>();
 var notDatums = new List<ElementId>();
+var refused = "";
+var alreadySo = 0;
+var partly = false;
+var failures = new List<string>();
+var notDatumNames = new List<string>();
 
 var how = (mode ?? "").Trim().ToLower();
 var known = how == "flip" || how == "end0" || how == "end1" || how == "both" || how == "none";
@@ -43,14 +53,16 @@ var viewTakesBubbles = view.ViewType == ViewType.FloorPlan
 
 if (!known)
 {
-    findings.Add(string.Format("'{0}' is not a mode this understands - ask for \"flip\", \"end0\", "
+    refused = string.Format("'{0}' is not a mode this understands - ask for \"flip\", \"end0\", "
         + "\"end1\", \"both\" or \"none\". Showing and hiding are opposite instructions and neither is "
-        + "a safe default", mode));
+        + "a safe default", mode);
+    findings.Add(refused);
 }
 else if (!viewTakesBubbles)
 {
-    findings.Add(string.Format("'{0}' is a {1}, where a bubble means nothing. Bubbles live in plans, "
-        + "sections and elevations", view.Name, view.ViewType));
+    refused = string.Format("'{0}' is a {1}, where a bubble means nothing. Bubbles live in plans, "
+        + "sections and elevations", view.Name, view.ViewType);
+    findings.Add(refused);
 }
 else
 {
@@ -59,12 +71,22 @@ else
         if (element == null) continue;
 
         var datum = element as DatumPlane;
-        if (datum == null) { notDatums.Add(element.Id); continue; }
+        if (datum == null)
+        {
+            notDatums.Add(element.Id);
+            notDatumNames.Add((element.Category == null ? element.GetType().Name : element.Category.Name)
+                + " " + element.Id);
+            continue;
+        }
 
+        var at0 = false;
+        var at1 = false;
+        var wasRead = false;
         try
         {
-            var at0 = datum.IsBubbleVisibleInView(DatumEnds.End0, view);
-            var at1 = datum.IsBubbleVisibleInView(DatumEnds.End1, view);
+            at0 = datum.IsBubbleVisibleInView(DatumEnds.End0, view);
+            at1 = datum.IsBubbleVisibleInView(DatumEnds.End1, view);
+            wasRead = true;
 
             bool want0, want1;
 
@@ -80,7 +102,7 @@ else
                 else { want0 = at1; want1 = at0; }
             }
 
-            if (want0 == at0 && want1 == at1) continue;
+            if (want0 == at0 && want1 == at1) { alreadySo++; continue; }
 
             if (want0) datum.ShowBubbleInView(DatumEnds.End0, view);
             else datum.HideBubbleInView(DatumEnds.End0, view);
@@ -93,17 +115,50 @@ else
             var now1 = datum.IsBubbleVisibleInView(DatumEnds.End1, view);
 
             if (now0 == want0 && now1 == want1) changed++;
-            else findings.Add(string.Format("{0} '{1}': the calls were accepted and the bubbles did not "
-                + "move - a view template usually controls this", element.Id, element.Name));
+            else
+            {
+                failures.Add(string.Format("{0} '{1}': the calls were accepted and the bubbles did not "
+                    + "move - a view template usually controls this", element.Id, element.Name));
+                findings.Add(failures[failures.Count - 1]);
+                if (now0 != at0 || now1 != at1) partly = true;
+            }
         }
         catch (Exception ex)
         {
-            findings.Add(string.Format("{0}: {1}", element.Id, ex.Message));
+            failures.Add(string.Format("{0}: {1}", element.Id, ex.Message));
+            findings.Add(failures[failures.Count - 1]);
+            // One end may have moved before the other call failed. An end that
+            // cannot be read now is not counted as unchanged.
+            if (wasRead)
+            {
+                try
+                {
+                    if (datum.IsBubbleVisibleInView(DatumEnds.End0, view) != at0
+                        || datum.IsBubbleVisibleInView(DatumEnds.End1, view) != at1) partly = true;
+                }
+                catch (Exception) { partly = true; }
+            }
         }
     }
 
-    findings.Add(string.Format(
-        "{0} datum(s) changed in '{1}' only - bubbles are per view, so no other drawing moved. If half "
-        + "of a flipped batch went the way you wanted and half did not, those grids were drawn in "
-        + "opposite directions: name the end instead of flipping", changed, view.Name));
+    var others = notDatumNames.Count == 0 ? "" : string.Format("{0} element(s) given are not a grid or a "
+        + "level, so they have no bubble: {1}{2}", notDatumNames.Count,
+        string.Join(", ", notDatumNames.Take(10)), notDatumNames.Count > 10 ? ", ..." : "");
+
+    if (changed == 0 && alreadySo == 0 && !partly)
+    {
+        refused = failures.Count > 0 ? "Nothing was changed: " + failures[0]
+            : others.Length > 0 ? "Nothing was changed - select grids or levels. " + others
+            : "Nothing was changed: no grid or level was handed in";
+        findings.Add(refused);
+    }
+    else
+    {
+        if (others.Length > 0) findings.Add(others);
+        if (alreadySo > 0) findings.Add(alreadySo + " datum(s) already had their bubbles that way");
+        findings.Add(string.Format(
+            "{0} datum(s) changed in '{1}' only - bubbles are per view, so no other drawing moved. If half "
+            + "of a flipped batch went the way you wanted and half did not, those grids were drawn in "
+            + "opposite directions: name the end instead of flipping", changed, view.Name));
+    }
 }

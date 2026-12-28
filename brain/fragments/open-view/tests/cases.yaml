@@ -41,6 +41,11 @@ positive:
       the kind only in the enum's spelling, "FloorPlan"
 
 negative:
+  - given: >
+      version 5 (row 5b-2744, NOT RUN - Group VH) - viewName "no such view"
+    expect: >
+      REFUSED, `refused` saying the project has no view of that name; opened
+      false
   - given: the name of a VIEW TEMPLATE
     expect: >
       REFUSED, naming the template as the reason, and "NOTHING HAS BEEN SENT TO

@@ -79,3 +79,8 @@ else
         isolated = ids.Count;
     }
 }
+
+// The view's no, in words (version 2, row 5b-2744).
+var refused = !viewRefused ? "" : view == null ? "No view was given, so nothing was isolated."
+    : "\"" + view.Name + "\" (" + view.ViewType + ") cannot isolate elements, so nothing was changed. "
+      + "Ask in a plan, section, elevation or 3D view.";

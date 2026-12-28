@@ -76,6 +76,23 @@ positive:
       system's two face blocks after it - and the totals and the across line
       count all three grids' panels and sizes together
 
+  # VERSION 4 (2026-12-28, row 5b-2723). FAILS on version 3, which gave the two
+  # counts and nothing of which lines they are. NOT RUN.
+  - given: >
+      VERSION 4 - a straight curtain wall 9000 mm long with the type's own lines
+      every 1500 mm and one horizontal line added by hand at 1100 mm
+    expect: >
+      under "grid: 5 vertical line(s), 1 horizontal line(s)" two more lines -
+      "vertical, mm from the wall's start: 1500 (id N, pinned), 3000 (id N,
+      pinned), ..." in order, and "horizontal, mm above the wall's base: 1100
+      (id N)" with no "pinned". MOVE_CURTAIN_GRID_LINE takes 1100 as lineAt and
+      moves that one
+
+  - given: VERSION 4 - a curved curtain wall, and a curtain system
+    expect: >
+      each line's id, and pinned where it is, with no distance and one line that
+      says a distance is measured on a straight curtain wall only. NOT RUN
+
 negative:
   - given: >
       VERSION 3 - THE D-30 NEGATIVE FOR A CURTAIN SYSTEM (Group QU, QT2). The
@@ -91,7 +108,8 @@ negative:
     expect: >
       findings word for word as version 2 wrote them - the opening line still
       "N curtain wall(s): ...", the last line still "Across the N curtain
-      wall(s): ..." - and curtainSystemsFound 0
+      wall(s): ..." - and curtainSystemsFound 0. VERSION 4 adds the lines under
+      each wall's grid count and changes no other word
 
   - given: a curtain wall with one panel deleted
     expect: >

@@ -41,6 +41,10 @@ contract:
       # The two stair runs, selected - Tab onto a run inside the stair.
       type: IList<Element>
   provides:
+    - name: refused
+      # The card's own no (row 5b-2690): why nothing was changed.
+      role: refusal
+      type: string
     - name: landings
       role: result
       type: IList<ElementId>
@@ -49,7 +53,10 @@ contract:
       role: result
       type: ElementId
     - name: risersBefore
+      # What the stair held, read whether or not a landing was made (row
+      # 5b-2690), so it does not stand in the way of a refusal.
       role: result
+      state: true
       type: int
     - name: risersAfter
       role: result

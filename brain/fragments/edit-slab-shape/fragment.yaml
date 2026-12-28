@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-ELE-010
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,7 +9,10 @@ semantic-identity: "edit the shape of this floor, roof or terrain - add points, 
 kind: action
 domain: revit.geometry
 capability: EDIT_SLAB_SHAPE
-version: 1
+# VERSION 2 (2026-12-28, row 5b-2690), back to DRAFT - a call that shape-edited
+# no element (a wall selected) fills `refusal`, so it reads REFUSED. The proof
+# below is version 1's, kept as the record. NOT RUN IN REVIT.
+version: 2
 source: OFFICIAL
 risk: MODIFY
 
@@ -68,6 +71,10 @@ contract:
       optional: true
       absent: ""
   provides:
+    - name: refusal
+      # The card's own no (row 5b-2690): why nothing was changed.
+      role: refusal
+      type: string
     - name: edited
       role: result
       type: int

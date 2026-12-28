@@ -68,7 +68,17 @@ capability: SET_FAMILY_TYPE_VALUES
 # that writes a text into every type at once looks for a formula left behind the same
 # way. What is written is unchanged. Run once on Revit 2024 the same day (Group UH, UH26):
 # refused by name, and one text into both of two types. Not proved.
-version: 9
+#
+# VERSION 10 (2026-12-28, row 5b-2578, issue #2466) - WHAT USES A VALUE WRITTEN HERE
+# IS WORKED OUT AGAIN, AND SAID. Revit 2024, Group UU, UU25: with "all", a text a
+# size_lookup takes its table's name from went in, and the size stayed the old
+# table's with nothing said. Each formula that uses a value written here, directly or
+# through another parameter, is now entered again as it was, read back in every type
+# written, and named with what it gives. And a text that names no size table the
+# family holds is refused before anything is written, naming the ones it does hold -
+# Revit takes it, calls the formula invalid and leaves the old size standing. With no
+# formula using what is written, nothing is different. Run on Revit 2024, 2026-12-28.
+version: 10
 source: OFFICIAL
 risk: MODIFY
 
@@ -264,8 +274,10 @@ proof-held: >
   the proof below is version 8's and is kept as the record. Version 9 asks the
   formula itself whether a parameter has one, so its C# moved. A parameter with
   a formula refused by name, and one text written into every type, ran once on Revit
-  2024 (Group UH, UH26); it is DRAFT until they are proved and signed - row 5b-2414
-  (D-30).
+  2024 (Group UH, UH26). Version 10 works out again what uses a value written here,
+  so its C# moved once more. It is DRAFT until those two, a size looked up through a
+  text written into every type, and a text that names no size table are proved and
+  signed - rows 5b-2414 and 5b-2578 (D-30).
 
 proof:
   date: '2026-12-02'
@@ -405,6 +417,11 @@ compatibility-note: >
   is rolled back and the types are made current in turn. Lengths, angles,
   numbers, integers, yes/no, materials and every other measured kind - and
   text into only some types - always make each type current in turn.
+
+  VERSION 10 (2026-12-28): `FamilySizeTableManager.GetFamilySizeTableManager`,
+  `GetAllSizeTableNames`, `GetSizeTable` and `GetColumnHeader` read the same 2020
+  through 2027. A formula entered again with `SetFormula(p, p.Formula)` was seen to
+  be worked out again on Revit 2024 (2026-12-28); other releases are not yet run.
 
 # ROUTING - see SET_FAMILY_SETTINGS for the whole family-building table.
 #

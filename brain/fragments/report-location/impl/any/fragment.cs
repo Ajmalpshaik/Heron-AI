@@ -70,6 +70,11 @@
 // is asked for its end points - so one circle in a selection ended the whole
 // answer. It is now reported by the centre of its box, as anything else with no
 // position of its own is.
+//
+// VERSION 7 (2026-12-28, row 5b-2882) - A LINKED MODEL HAS A PLACE. Seen on Revit
+// 2024: a link answered "no position and no bounding box". It is reported by its own
+// transform - where the origin of the linked model sits here, and how far it is
+// turned - and named as that. Everything else reads as version 6 read it.
 
 const double MillimetresPerFoot = 304.8;
 // Revit's own documented limit for model geometry from the internal origin:
@@ -189,6 +194,7 @@ else
     var boxes = 0;
     // VERSION 5 (row 5b-1733).
     var tagHeads = 0;
+    var links = 0;   // VERSION 7
 
     foreach (var element in elements)
     {
@@ -275,6 +281,22 @@ else
             continue;
         }
 
+        // VERSION 7 (row 5b-2882): A LINKED MODEL IS WHERE ITS OWN ORIGIN IS.
+        if (element is RevitLinkInstance)
+        {
+            Transform placedBy = null;
+            try { placedBy = ((RevitLinkInstance)element).GetTotalTransform(); } catch { placedBy = null; }
+            if (placedBy != null)
+            {
+                links++;
+                var turn = Math.Atan2(placedBy.BasisX.Y, placedBy.BasisX.X) * 180.0 / Math.PI;
+                measure(element.Id, placedBy.Origin);
+                locations.Add(string.Format("id {0}: a LINKED MODEL - the ORIGIN OF ITS OWN MODEL is at {1}{2}, "
+                    + "turned {3:0.#} degrees", element.Id, asMm(placedBy.Origin), sharedPart(placedBy.Origin), turn));
+                continue;
+            }
+        }
+
         var box = element.get_BoundingBox(null);
         if (box != null)
         {
@@ -313,6 +335,9 @@ else
     findings.Add(string.Format("{0} element(s): {1} at a point, {2} running between two, {5} tag(s) by "
         + "their head, {3} reported by the centre of a bounding box, and {4} with no position at all",
         elements.Count, points, runs, boxes, withoutLocation, tagHeads));
+    if (links > 0)
+        findings.Add(string.Format("{0} linked model(s) by the origin of their own model - where that model's "
+            + "internal origin sits in this one, not the middle of the building in it", links));
 
     if (runs > 0)
         findings.Add("An element that RUNS has no single position. Both ends are given because the "

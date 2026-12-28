@@ -32,6 +32,31 @@ negative:
     expect: >
       `viewRefused` true, nothing attempted, no exception
 
+  # VERSION 2 (2026-12-28, row 5b-2509). FAILS on version 1, which gave ids or
+  # "viewRefused True" and no reason. NOT RUN.
+  - given: >
+      VERSION 2 - a sheet as the view, handed its title block and a duct; then the
+      duct alone; then a schedule as the view
+    expect: >
+      the title block hidden, `refusedWhy` one line with the duct's id - "not drawn
+      on this sheet" - and `problem` empty. The duct alone - hidden 0 and `problem`
+      says nothing was hidden. The schedule - `problem` with its name and kind
+
+  - given: >
+      VERSION 2 - two floors in a plan, the same hide TWICE; once with permanent
+      false, once with permanent true
+    expect: >
+      the second call each time - hidden 0, `refusedWhy` says "hidden in this view
+      already" with both ids, `problem` empty, and Revit reports no change - NOTHING
+      CHANGED, not KEPT and not REFUSED. FAILED on Revit 2024, 2026-12-28, where
+      `CanBeHidden` answered true for a hidden element; repaired, and run again
+      that day on both roads as written here
+
+  - given: >
+      VERSION 2 - a floor hidden with permanent false, then again with permanent true
+    expect: >
+      hidden 1 - hiding for good what was hidden for now is a real change. NOT RUN
+
   - given: >
       a permanent hide that was NOT asked for
     expect: >

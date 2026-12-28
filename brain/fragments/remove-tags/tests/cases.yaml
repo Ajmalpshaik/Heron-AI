@@ -19,6 +19,10 @@ positive:
     expect: refused, with the reason
 
 negative:
+  - given: version 3 (row 5b-2744, NOT RUN - Group VH) - one duct, no tag
+    expect: >
+      REFUSED, `refused` saying the duct is not a tag; removed 0, the duct still
+      there
   - given: >
       a set gathered by category that contains the DUCTS as well as their tags
     expect: >

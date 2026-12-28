@@ -502,7 +502,32 @@ if (refused == null)
                 var model = view.GetViewDisplayModel();
                 if (key == "Silhouettes") model.EnableSilhouettes = want == "on";
                 else model.SmoothEdges = want == "on";
+                // A VIEW WITH NO SILHOUETTE LINE STYLE (version 6, row 5b-2705 -
+                // row 5b-1279's step in SET_GRAPHIC_DISPLAY_OPTIONS). Revit takes
+                // no display change on a view whose silhouette style is none: a
+                // 3D view just made, Revit 2024, 2026-12-28, refused Clay's
+                // silhouettes with "The silhouette line style id is not a valid
+                // line style to apply to the view." So it is given Wide Lines,
+                // Revit's own. Said only once Revit has taken it.
+                var gaveLineStyle = false;
+                if (!(doc.GetElement(model.SilhouetteEdgesGStyleId) is GraphicsStyle))
+                {
+                    var lineStyles = Category.GetCategory(doc, BuiltInCategory.OST_Lines);
+                    GraphicsStyle wideLines = null;
+                    if (lineStyles != null)
+                        foreach (Category sub in lineStyles.SubCategories)
+                            if (sub.Name.Trim('<', '>') == "Wide Lines") wideLines = sub.GetGraphicsStyle(GraphicsStyleType.Projection);
+                    if (wideLines != null)
+                    {
+                        model.SilhouetteEdgesGStyleId = wideLines.Id;
+                        gaveLineStyle = true;
+                    }
+                }
                 view.SetViewDisplayModel(model);
+                if (gaveLineStyle)
+                    findings.Add("'" + view.Name + "' had no silhouette line style, and Revit takes no display change without one - "
+                        + "it was given Wide Lines; silhouettes " + (key == "Silhouettes" ? "are now " : "stay ")
+                        + (model.EnableSilhouettes ? "on" : "off"));
             });
         else if (key == "Sketchy Lines")
             attempt(key, () =>

@@ -2,17 +2,14 @@
 // `maxExtendMm` and `extend` are in scope; leaves `extended`, `extendedRoof`,
 // `needMm`, `report`, `refused` and `findings` behind.
 //
-// RUNS WITH NO TRANSACTION OPEN, INSIDE HERON'S GROUP (D-112) - since
-// version 2. A roof by footprint's edges are its sketch, edited only inside a
-// SketchEditScope, which "can only be started when there is no transaction
-// active" (RevitAPI.xml, SketchEditScope.Start). So the card declares the
-// ambient `editScopeFailures` need and opens its own transactions - one for a
-// roof by extrusion's Extrusion Start or End, an edit scope and one inside it
-// for a footprint's end line - each handed that need, so Revit's words reach
-// the answer, and the group still makes the whole job one undo that rolls
-// back on a preview. Lengths are internal FEET inside; the one length a caller
-// types, maxExtendMm, arrives in millimetres and is divided by 304.8 here,
-// once (D-71).
+// RUNS WITH NO TRANSACTION OPEN, INSIDE HERON'S GROUP (D-112). It declares the
+// ambient `editScopeFailures` need and opens its own transactions, because a
+// try Revit refuses at the COMMIT has to be taken back and the next one made
+// in the same run. Each transaction is handed that need, so Revit's words
+// reach the answer, and Heron's group still makes the whole job one undo that
+// rolls back on a preview. Lengths are internal FEET inside; the one length a
+// caller types, maxExtendMm, arrives in millimetres and is divided by 304.8
+// here, once (D-71).
 //
 // ===========================================================================
 // REVIT'S API HAS NO JOIN/UNJOIN ROOF, SO THIS MEASURES AND EXTENDS INSTEAD.
@@ -25,25 +22,35 @@
 //   ROOF BY EXTRUSION  its extent is its "Extrusion Start" and "Extrusion End"
 //                      (EXTRUSION_START_PARAM, EXTRUSION_END_PARAM) on every
 //                      release - so its end CAN be moved, and this moves it.
-//   ROOF BY FOOTPRINT  its edges are its sketch. From 2022 the sketch is found
-//                      among the roof's dependents and edited in a
-//                      SketchEditScope: the GABLE END line facing the other
-//                      roof - one that does not define slope - is moved out
-//                      by the distance, and the two lines beside it are
-//                      lengthened to the new corners, each by
-//                      CurveElement.SetGeometryCurve, so every line keeps its
-//                      own slope settings (version 2, row 5b-1930, issue
-//                      #1143). On 2020 and 2021 there is no SketchEditScope,
-//                      and the answer says so, naming the release.
+//   ROOF BY FOOTPRINT  its edges are its sketch. The GABLE END line facing the
+//                      other roof - one that does not define slope - is moved
+//                      out by the distance, and the two lines beside it are
+//                      lengthened to the new corners, ALL THREE IN ONE
+//                      transaction so the loop is closed when Revit looks at
+//                      it. The lines are changed, never made again, so each
+//                      keeps its own slope settings.
 //
-// NOTHING ABOUT THE FOOTPRINT WAY HAS BEEN SEEN IN REVIT. Whether Revit lets
-// an add-in edit a roof's sketch, whether SetGeometryCurve moves a footprint
-// line in edit mode, and whether the roof is rebuilt from it are all read
-// back, not assumed: the end has to have moved by the distance, the other end
-// not at all, and every footprint line has to keep the Defines Slope and
-// Slope it had - or this THROWS, and the whole call is rolled back. The first
-// Revit run of this is the look row 5b-1930 asked for (NEEDS-CHECKING Group
-// OY, OY6 to OY8).
+// NO SKETCH EDIT MODE (version 3, row 5b-1930). Version 2 opened a
+// SketchEditScope, and Revit 2024 refused it: IsSketchEditingSupported is
+// false for a footprint roof's sketch (2026-12-28). The same day the end line
+// alone, moved in an ordinary transaction, was taken by Revit up to the
+// commit and refused there with "Base sketch for roof is invalid" - its
+// corners stood open. So the three lines are set together. Nothing used here
+// is newer than 2020, so 2020 and 2021 have it too.
+//
+// A SIDE LINE IS SET TWICE, AND THAT IS NOT A MISTAKE. Measured on Revit 2024,
+// 2026-12-28: a footprint line given a curve along its OWN direction is ignored
+// in silence - by SetGeometryCurve, its joins set aside or not, and by
+// LocationCurve.Curve - so lengthening the two side lines left them as they
+// were, and the commit was refused. A line that is not along itself is taken.
+// So each side line's moved end is first stood a little ASIDE, then put where
+// it belongs. All three are read back before the commit, and one that did not
+// go is named.
+//
+// AND READ BACK AFTER THE COMMIT: the end has to have moved by the distance,
+// the other end not at all, and every footprint line has to keep the Defines
+// Slope and Slope it had, or the group takes it all back (NEEDS-CHECKING Group
+// OY, OY6).
 //
 // WHICH WAY START AND END GO. NewExtrusionRoof's reference says both are
 // "measured from refPlane in the direction of the plane normal" - but the
@@ -95,15 +102,6 @@ var lines = new List<string>();
 Func<Element, string> labelOf = e => string.Format("{0} {1} '{2}'",
     e is ExtrusionRoof ? "roof by extrusion" : (e is FootPrintRoof ? "roof by footprint" : "roof"),
     e.Id, e.Name);
-#if REVIT2020 || REVIT2021
-const bool footprintsEditable = false;
-#else
-const bool footprintsEditable = true;
-#endif
-var noFootprint = string.Format("Revit {0}'s API has no sketch editing for an add-in (SketchEditScope "
-    + "came in 2022), so this tool cannot extend a roof by footprint on this release. Join it by hand: "
-    + "Modify > Join/Unjoin Roof, then pick the edge of the roof to extend and the face it is to meet",
-    release);
 
 // THE ADD-IN'S FAILURE DISCIPLINE ON EACH OF THIS CARD'S OWN TRANSACTIONS.
 Action<Transaction> discipline = t =>
@@ -175,7 +173,7 @@ Func<RoofBase, ReferenceWithContext, XYZ, XYZ, bool> onUpperFace = (other, hit, 
 };
 
 // EACH FOOTPRINT LINE'S DEFINES SLOPE AND SLOPE, by its id - read before the
-// sketch is edited and again after, and they must agree.
+// lines are moved and again after, and they must agree.
 Func<FootPrintRoof, Dictionary<string, string>> slopesOf = roof =>
 {
     var held = new Dictionary<string, string>();
@@ -209,11 +207,6 @@ else if (roofs.Count != 2)
         + "{0} roof(s) were handed in{1}. Nothing was changed", roofs.Count,
         roofs.Count == 0 ? "" : ": " + string.Join(", ", roofs.Select(r => labelOf(r))));
 }
-else if (!footprintsEditable && !roofs.Any(r => r is ExtrusionRoof))
-{
-    refused = string.Format("Both roofs are roofs by footprint, and {0}. Nothing was changed: {1}",
-        noFootprint, string.Join(", ", roofs.Select(r => labelOf(r))));
-}
 else
 {
     var wanted = (extend ?? "").Trim();
@@ -221,9 +214,6 @@ else
     if (wanted.Length > 0 && named == null)
         refused = string.Format("extend names roof {0}, and the two roofs handed in are {1}. Nothing "
             + "was changed", wanted, string.Join(", ", roofs.Select(r => labelOf(r))));
-    else if (named != null && named is FootPrintRoof && !footprintsEditable)
-        refused = string.Format("extend names {0}, and {1}. Nothing was changed", labelOf(named),
-            noFootprint);
     else if (named != null && !(named is ExtrusionRoof) && !(named is FootPrintRoof))
         refused = string.Format("extend names {0}, which is neither a roof by extrusion nor a roof by "
             + "footprint. Nothing was changed", labelOf(named));
@@ -287,7 +277,7 @@ else
             foreach (var sign in new[] { 1.0, -1.0 })
                 measure(roof, other, normal.Multiply(sign), null, points);
         }
-        else if (asFootprint != null && footprintsEditable)
+        else if (asFootprint != null)
         {
             // A GABLE END: a straight footprint line that defines no slope, and
             // is the outermost line of its loop in the direction it faces.
@@ -325,12 +315,9 @@ else
     else if (tries.Count == 0)
     {
         refused = string.Format("NOTHING MET: no ray from an end this tool can move met the upper face "
-            + "of the other roof in the 3D view '{0}'{1}. Is the other roof showing in that view - not "
-            + "hidden, not cut away by a section box - and does the end face it? Nothing was changed",
-            view3d.Name, footprintsEditable ? " (a roof by footprint is measured from its gable ends - "
-            + "lines that define no slope)" : "");
-        if (!footprintsEditable && roofs.Any(r => r is FootPrintRoof))
-            findings.Add(noFootprint);
+            + "of the other roof in the 3D view '{0}' (a roof by footprint is measured from its gable ends - "
+            + "lines that define no slope). Is the other roof showing in that view - not hidden, not cut "
+            + "away by a section box - and does the end face it? Nothing was changed", view3d.Name);
     }
     else if (tries.Count > 1)
     {
@@ -466,10 +453,9 @@ else
                     }
                 }
             }
-#if !REVIT2020 && !REVIT2021
             else
             {
-                // ---- A ROOF BY FOOTPRINT: its gable-end line, in sketch edit mode --
+                // ---- A ROOF BY FOOTPRINT: its gable-end line and the two beside it --
                 var footprint = (FootPrintRoof)roof;
                 var line = (Line)edge.GeometryCurve;
                 var shift = toward.Multiply(distance);
@@ -488,12 +474,6 @@ else
                     }
                 var square = beside.Count == 2 && beside.All(b => b.Item1.GeometryCurve is Line
                     && Math.Abs(((Line)b.Item1.GeometryCurve).Direction.DotProduct(toward)) >= 0.9999);
-                Sketch sketch = null;
-                foreach (var id in footprint.GetDependentElements(new ElementClassFilter(typeof(Sketch))))
-                {
-                    sketch = doc.GetElement(id) as Sketch;
-                    if (sketch != null) break;
-                }
                 if (!square)
                 {
                     refused = string.Format("{0}'s end line {1} does not have two straight lines beside it "
@@ -501,98 +481,112 @@ else
                         + "only its length. Nothing was changed - join it by hand: Modify > Join/Unjoin "
                         + "Roof", labelOf(roof), edge.Id);
                 }
-                else if (sketch == null)
-                {
-                    refused = string.Format("Revit gave no sketch for {0}, so its footprint could not be "
-                        + "edited. Nothing was changed - join it by hand: Modify > Join/Unjoin Roof",
-                        labelOf(roof));
-                }
                 else
                 {
+                    // WHERE THE THREE LINES GO, worked out before any of them is
+                    // touched: the end line, then each side line with its moved
+                    // end stood ASIDE and with it where it belongs. Aside is along
+                    // the end line, a tenth of its length and at most a foot, and
+                    // the same way for both, so the two cross nothing.
+                    var aside = (p1 - p0).Normalize().Multiply(Math.Min(1.0, p0.DistanceTo(p1) / 10));
+                    var targets = new List<Tuple<ElementId, Line, Line>>
+                    {
+                        Tuple.Create(edge.Id, (Line)null, Line.CreateBound(p0 + shift, p1 + shift))
+                    };
+                    foreach (var b in beside)
+                    {
+                        var c = b.Item1.GeometryCurve;
+                        var endMoved = b.Item2;
+                        var fixedEnd = c.GetEndPoint(1 - endMoved);
+                        var movedEnd = c.GetEndPoint(endMoved) + shift;
+                        Func<XYZ, Line> upTo = at => endMoved == 1
+                            ? Line.CreateBound(fixedEnd, at) : Line.CreateBound(at, fixedEnd);
+                        targets.Add(Tuple.Create(b.Item1.Id, upTo(movedEnd + aside), upTo(movedEnd)));
+                    }
+                    Action<ElementId, Line> set = (id, to) =>
+                        ((CurveElement)doc.GetElement(id)).SetGeometryCurve(to, true);
+                    Func<XYZ, XYZ, bool> same = (a, b) => a.DistanceTo(b) <= oneMillimetre;
+                    Func<ElementId, Line, bool> stands = (id, to) =>
+                    {
+                        var now = ((CurveElement)doc.GetElement(id)).GeometryCurve;
+                        XYZ n0 = now.GetEndPoint(0), n1 = now.GetEndPoint(1), t0 = to.GetEndPoint(0), t1 = to.GetEndPoint(1);
+                        return same(n0, t0) && same(n1, t1) || same(n0, t1) && same(n1, t0);
+                    };
+
                     var slopesBefore = slopesOf(footprint);
                     string failed = null;
-                    using (var scope = new SketchEditScope(doc, "Heron: extend the roof by footprint"))
+                    // A GROUP, INSIDE HERON'S: Revit rebuilds the roof and looks at
+                    // its sketch at the COMMIT, so the last read-back comes after
+                    // it - and a group can still take a commit back.
+                    using (var trial = new TransactionGroup(doc, "Heron: extend the roof by footprint"))
                     {
-                        if (!scope.IsPermitted)
-                            failed = "Revit will not open the roof's sketch for editing at this moment - "
-                                + "another edit mode is active, or a transaction is open around this "
-                                + "fragment (D-112)";
-                        else if (!scope.IsSketchEditingSupported(sketch.Id))
-                            failed = "Revit says this roof's sketch cannot be edited from an add-in";
-                        else
+                        trial.Start();
+                        using (var draw = new Transaction(doc, "Heron: move the roof's end line"))
                         {
+                            draw.Start();
+                            discipline(draw);
                             try
                             {
-                                scope.Start(sketch.Id);
-                                using (var draw = new Transaction(doc, "Heron: move the roof's end line"))
-                                {
-                                    draw.Start();
-                                    discipline(draw);
-                                    try
-                                    {
-                                        ((CurveElement)doc.GetElement(edge.Id)).SetGeometryCurve(
-                                            Line.CreateBound(p0 + shift, p1 + shift), true);
-                                        foreach (var b in beside)
-                                        {
-                                            var c = (Line)b.Item1.GeometryCurve;
-                                            var fixedEnd = c.GetEndPoint(1 - b.Item2);
-                                            var movedEnd = c.GetEndPoint(b.Item2) + shift;
-                                            ((CurveElement)doc.GetElement(b.Item1.Id)).SetGeometryCurve(
-                                                b.Item2 == 1 ? Line.CreateBound(fixedEnd, movedEnd)
-                                                             : Line.CreateBound(movedEnd, fixedEnd), true);
-                                        }
-                                    }
-                                    catch (Exception notMoved)
-                                    {
-                                        failed = "Revit refused the moved line - " + notMoved.Message;
-                                    }
-                                    if (failed != null) draw.RollBack();
-                                    else if (draw.Commit() != TransactionStatus.Committed)
-                                        failed = "Revit would not keep the moved line" + revitSaid();
-                                }
-                                if (failed == null) scope.Commit(editScopeFailures);
+                                foreach (var to in targets) set(to.Item1, to.Item2 ?? to.Item3);
+                                foreach (var to in targets.Skip(1)) set(to.Item1, to.Item3);
+                                doc.Regenerate();
+                                var stayed = targets.Where(to => !stands(to.Item1, to.Item3)).ToList();
+                                if (stayed.Count > 0)
+                                    failed = "Revit did not put footprint line " + string.Join(" and ",
+                                        stayed.Select(to => to.Item1.ToString())) + " where it was asked, so the "
+                                        + "roof's outline would stand open";
                             }
-                            catch (Exception notEdited)
+                            catch (Exception notMoved)
                             {
-                                if (failed == null)
-                                    failed = "Revit would not finish the sketch - " + notEdited.Message
-                                        + revitSaid();
+                                failed = "Revit refused the moved lines - "
+                                    + (notMoved.Message ?? "").Replace("\r", "").Replace("\n", " ").Trim().TrimEnd('.');
                             }
-                            if (scope.IsActive) scope.Cancel();
+                            if (failed != null) draw.RollBack();
+                            else if (draw.Commit() != TransactionStatus.Committed)
+                                failed = "Revit would not keep the moved lines" + revitSaid();
                         }
+                        if (failed == null)
+                        {
+                            // READ BACK - the end moved by the distance, the other
+                            // end not at all, and every line's slope as it was.
+                            var again = doc.GetElement(roof.Id) as FootPrintRoof;
+                            var after = again == null ? new List<XYZ>() : pointsOf(again);
+                            var hereAfter = after.Count == 0 ? double.NaN : after.Max(p => p.DotProduct(toward));
+                            var backAfter = after.Count == 0 ? double.NaN : after.Max(p => p.DotProduct(toward.Negate()));
+                            var slopesAfter = again == null ? new Dictionary<string, string>() : slopesOf(again);
+                            var changedSlopes = slopesBefore.Where(kv => !slopesAfter.ContainsKey(kv.Key)
+                                    || slopesAfter[kv.Key] != kv.Value)
+                                .Select(kv => string.Format("footprint line {0} was {1} and reads {2}", kv.Key, kv.Value,
+                                    slopesAfter.ContainsKey(kv.Key) ? slopesAfter[kv.Key] : "nothing - it has gone"))
+                                .Concat(slopesAfter.Keys.Where(k => !slopesBefore.ContainsKey(k))
+                                    .Select(k => "footprint line " + k + " is new")).ToList();
+                            if (!near(hereAfter, hereBefore + distance) || !near(backAfter, backBefore)
+                                || changedSlopes.Count > 0)
+                                failed = string.Format("Revit kept the lines, and read back the end moved {0} mm "
+                                    + "and its other end {1} mm, where {2} mm and 0 were asked{3}",
+                                    double.IsNaN(hereAfter) ? "?" : mm(hereAfter - hereBefore),
+                                    double.IsNaN(backAfter) ? "?" : mm(backAfter - backBefore), mm(distance),
+                                    changedSlopes.Count == 0 ? "" : ", and a slope changed: "
+                                        + string.Join(", ", changedSlopes));
+                            else if (trial.Assimilate() != TransactionStatus.Committed)
+                                failed = "Revit would not keep the moved lines" + revitSaid();
+                            else
+                                movedWhat = string.Format("{0}'s end line {1} moved {2} mm out, with the two lines "
+                                    + "beside it lengthened to meet it, and its end moved {3} mm toward {4}; every "
+                                    + "footprint line kept its slope", labelOf(roof), edge.Id, mm(distance),
+                                    mm(hereAfter - hereBefore), labelOf(other));
+                        }
+                        if (movedWhat == null && trial.GetStatus() == TransactionStatus.Started
+                            && trial.RollBack() != TransactionStatus.RolledBack)
+                            throw new InvalidOperationException(labelOf(roof) + "'s moved end line could not "
+                                + "be taken back, so NOTHING from this call was kept");
                     }
-                    if (failed != null)
-                    {
-                        refused = string.Format("{0}: {1}. Nothing was changed - join it by hand: Modify > "
-                            + "Join/Unjoin Roof", labelOf(roof), failed);
-                    }
-                    else
-                    {
-                        // READ BACK - the end moved by the distance, the other end not
-                        // at all, and every line's slope as it was. Anything else is
-                        // THROWN, so the group rolls the whole call back.
-                        var again = doc.GetElement(roof.Id) as FootPrintRoof;
-                        var after = again == null ? new List<XYZ>() : pointsOf(again);
-                        var hereAfter = after.Count == 0 ? double.NaN : after.Max(p => p.DotProduct(toward));
-                        var backAfter = after.Count == 0 ? double.NaN : after.Max(p => p.DotProduct(toward.Negate()));
-                        var slopesAfter = again == null ? new Dictionary<string, string>() : slopesOf(again);
-                        var slopesKept = slopesBefore.Count == slopesAfter.Count
-                            && slopesBefore.All(kv => slopesAfter.ContainsKey(kv.Key) && slopesAfter[kv.Key] == kv.Value);
-                        if (!near(hereAfter, hereBefore + distance) || !near(backAfter, backBefore) || !slopesKept)
-                            throw new InvalidOperationException(string.Format("{0}'s sketch was edited, and "
-                                + "read back the end moved {1} mm and its other end {2} mm, where {3} mm and 0 "
-                                + "were asked{4} - so NOTHING from this call was kept", labelOf(roof),
-                                double.IsNaN(hereAfter) ? "?" : mm(hereAfter - hereBefore),
-                                double.IsNaN(backAfter) ? "?" : mm(backAfter - backBefore), mm(distance),
-                                slopesKept ? "" : ", and a footprint line's Defines Slope or Slope changed"));
-                        movedWhat = string.Format("{0}'s end line {1} moved {2} mm out, with the two lines "
-                            + "beside it lengthened to meet it, and its end moved {3} mm toward {4}; every "
-                            + "footprint line kept its slope", labelOf(roof), edge.Id, mm(distance),
-                            mm(hereAfter - hereBefore), labelOf(other));
-                    }
+                    if (movedWhat == null)
+                        refused = string.Format("{0} has to extend {1} mm, and {2}. It was taken back. Nothing "
+                            + "was changed - join it by hand: Modify > Join/Unjoin Roof", labelOf(roof),
+                            mm(distance), failed.TrimEnd('.'));
                 }
             }
-#endif
 
             if (movedWhat != null)
             {
@@ -625,6 +619,6 @@ else
 {
     findings.Insert(0, "Nothing was changed - see refused for why");
     findings.Add(string.Format("Revit {0}'s API has no Join/Unjoin Roof; this tool extends a roof by "
-        + "extrusion's end{1} to meet another roof's upper face, measured by rays, and nothing else",
-        release, footprintsEditable ? ", or a roof by footprint's gable end," : ""));
+        + "extrusion's end, or a roof by footprint's gable end, to meet another roof's upper face, "
+        + "measured by rays, and nothing else", release));
 }

@@ -14,7 +14,8 @@ positive:
 negative:
   - given: two walls, mode points
     expect: >
-      nothing changed - each named as having no shape editing
+      nothing changed - each named as having no shape editing. Since version 2
+      (2026-12-28, NOT RUN IN REVIT) the outcome line reads REFUSED
 
 second_route:
   - Revit's Modify Sub Elements on the same floor, reading each point's height

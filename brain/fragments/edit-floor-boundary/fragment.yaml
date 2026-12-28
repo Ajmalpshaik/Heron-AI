@@ -9,7 +9,7 @@ semantic-identity: "change the outline of an existing floor or ceiling - edit it
 kind: action
 domain: revit.geometry
 capability: EDIT_FLOOR_BOUNDARY
-version: 3
+version: 4
 source: OFFICIAL
 risk: MODIFY
 
@@ -31,6 +31,14 @@ risk: MODIFY
 # VERSION 3, 2026-12-28, row 5b-2576: Revit's own Automatic Sketch Dimensions are
 # not counted as dimensions lost. Revit makes and removes them with the sketch; a
 # circle edited to a square named one as gone. NOT RUN in Revit.
+#
+# VERSION 4, 2026-12-28, row 5b-2576: a floor somebody has dimensioned takes a new
+# outline. Version 3 deleted every old line, and with one dimension across two
+# edges Revit put the whole job back (Revit 2024). Now an edge that did not change
+# is not touched, a straight edge with a new place is moved and stays the same
+# line, and only the rest is deleted or drawn. A dimension that would not survive
+# is named, and refused, before a line is touched. The move was seen to work on
+# Revit 2024 with one side of a square floor; version 4 itself is NOT RUN there.
 
 purpose: >
   Gives a floor or a ceiling that is already in the model a new outline - Edit
@@ -46,12 +54,14 @@ purpose: >
   or is under 300 mm both ways, as one typed in metres is;
   one that would leave something hanging on it outside; a floor that slopes or
   has shape points; one that is pinned, in a group, held by another user or in a
-  design option not being edited; and a roof.
+  design option not being edited; a dimension on an edge that would go or turn, or
+  a locked one whose edges would move apart; and a roof.
 
-  Read back after Revit closes the sketch. Anything wrong and the whole call is
-  put back. Dimensions and tags on the old edges go with them, and are counted.
-  A span direction that changed is said. The new edges follow no wall, even where
-  the old ones were made with Pick Walls.
+  An edge that does not change is not touched. A straight edge that moves stays the
+  same line, so a dimension on it stays and reads the new size. Only the other
+  edges are drawn new, and those follow no wall, even where the old ones were made
+  with Pick Walls. Read back after Revit closes the sketch; anything wrong and the
+  whole call is put back. A span direction that changed is said.
 
   Revit 2022 and later: Revit 2020 and 2021 have no sketch editing for an
   add-in, so there it is Edit Boundary by hand. Version 1 was tried in part on
@@ -116,8 +126,8 @@ compatibility-note: >
   `SketchEditScope` and `Sketch.GetAllElements` are all marked "since 2022" in
   RevitAPI.xml, and 2020 and 2021 have nothing in their place. One path for every
   release it claims, compiled on each. No ElementId is built from a number. The
-  steps are SHAPE_WALL_TOPS_TO_ROOF's, proved on a wall in Revit 2024; on a floor
-  or ceiling they have not been seen to run.
+  way into the sketch is SHAPE_WALL_TOPS_TO_ROOF's, proved on a wall in Revit 2024;
+  on a floor it was seen in part there, on a ceiling never.
 
 # ROUTING
 #

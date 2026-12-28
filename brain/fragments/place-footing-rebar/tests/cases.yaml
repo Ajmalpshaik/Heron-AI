@@ -6,6 +6,11 @@ positive:
       placed 2 sets, the bars along the 2000 mm length lowest, each set's count
       what 150 mm or closer gives across the other side less cover, the bottom
       layer 75 mm above the underside in a section
+  # VERSION 3 (2026-12-28, row 5b-2850). Run on Revit 2024: Group VL.
+  - given: the same kind of footing, empty; all four layers 16mm @ 150, outerLayer length, barHook a loaded standard hook, cover 75
+    expect: >
+      the bottom bars' hooks turned up and the top bars' turned down, at BOTH
+      ends of each bar; the answer says the hooks of 4 sets were read back
 
 negative:
   - given: the same footing straight after, the same values
@@ -17,6 +22,15 @@ negative:
   - given: a foundation slab (a floor), the same values
     expect: >
       placed 0, skipped naming PLACE_AREA_REINFORCEMENT
+  # VERSION 2 (2026-12-28, row 5b-2695). NOT RUN IN REVIT.
+  - given: any negative above where every host handed in is passed over
+    expect: >
+      the outcome line reads REFUSED and `refused` carries each reason
+  # VERSION 3 (2026-12-28, row 5b-2853). NOT RUN IN REVIT.
+  - given: a footing in which Revit refuses one of the bars asked
+    expect: >
+      placed 0 in it, Revit's reason named, "nothing is left in it" - no bar of
+      it in the footing and no new rebar shape in the model
 
 second_route:
   - a section through the footing at Detail Level Fine, and each set's Quantity and Bar Spacing in Properties

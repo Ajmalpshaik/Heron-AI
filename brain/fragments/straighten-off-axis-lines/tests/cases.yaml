@@ -14,6 +14,12 @@ positive:
       where it was
 
 negative:
+  - given: >
+      version 2 (row 5b-2744, NOT RUN - Group VH) - one wall alone, drawn at 30
+      degrees
+    expect: >
+      REFUSED, `refused` saying it is more than the limit off its axis;
+      straightened 0
   - given: a wall drawn deliberately at 30 degrees, and one exactly east-west
     expect: >
       straightened 0. The 30-degree wall in `tooFarOff`, untouched; the

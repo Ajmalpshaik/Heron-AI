@@ -1284,6 +1284,10 @@ read as success, and *"never ran"* said of an answer that was lost.
   - **A dry run that held carries its own words after the word**, `ROLLED_BACK_AS_ASKED` beside the
     table: *asked as a dry run ... Revit's Heron said the rollback held*. The table's line ends *"once
     what stopped it is fixed"*, and nothing stopped a dry run.
+  - **So does a keep Revit counted no change in** (`unchanged`, D-160 item 4; since 2026-12-28,
+    [row 5b-2833](fragment-issues/row-5b-2833.md)), `ROLLED_BACK_NOTHING_TO_KEEP`: *there was nothing to
+    keep; sending it again would change nothing again*. The word stays `ROLLED BACK`. Not where the run
+    left something outside the model.
   - **So does an Admin or Publish job refused after its code ran** (since 2026-11-21,
     [row 5b-1933](fragment-issues/row-5b-1933.md)). Heron's clock, a stop, a Revit dialog, the run guard
     or a throw can end one part way: its group in the model is rolled back, or - [D-192](decisions/D-192.md) -

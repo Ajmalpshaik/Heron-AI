@@ -67,7 +67,7 @@ purpose: |
 
   STAGE 2 - READ THE SIZE
   2. Read the value grouped by, off every element found.
-     -> READ_ELEMENT_PARAMETERS (PROVEN), expect_from naming the find, with
+     -> READ_ELEMENT_PARAMETERS (DRAFT), expect_from naming the find, with
         `parameterName` the value asked for. `blank` (carries it, holds
         nothing), `absent` (does not carry it) and `ambiguous` (carries two
         of that name - not read) are three different answers, each counted

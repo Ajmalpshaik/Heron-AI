@@ -30,7 +30,17 @@ negative:
       the category names in `refused`, nothing changed, and NO exception. "That
       view has a template" is an answer somebody can act on. VERSION 3 (row
       5b-2509, NOT RUN): each with Revit's own reason and the template's NAME -
-      version 2 gave the category's name alone, and FAILS this
+      version 2 gave the category's name alone, and FAILS this. VERSION 4 (row
+      5b-2871, seen on Revit 2024, 2026-12-28): and it says the template holds V/G Overrides Model or
+      Annotation, whichever tab the category is on
+
+  - given: >
+      VERSION 4 (row 5b-2871). A view whose template has the Include box of V/G
+      Overrides Annotation unticked, and an annotation category
+    expect: >
+      switched, changed 1 - the template leaves it to the view. If Revit refuses it
+      for any other reason, `refused` says the template leaves that tab to the view
+      and is not the reason - version 3 said it "is the usual reason"
 
   - given: >
       VERSION 2 (row 5b-2338). A category Revit accepts the switch for and does

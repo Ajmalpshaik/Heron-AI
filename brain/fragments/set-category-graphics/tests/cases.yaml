@@ -73,13 +73,27 @@ negative:
       what was read back, e.g. "Ducts: not kept - surface colour asked
       255,0,0, read back none"
 
-  - given: a view whose TEMPLATE controls graphics
+  - given: >
+      VERSION 4 (row 5b-2790). Walls, projection-line-colour=255,0,0, on a view
+      whose TEMPLATE holds V/G Overrides Model
     expect: >
-      the category names in `refused`, nothing changed, no exception. "That view
-      has a template" is an answer somebody can act on
+      `overridden` 0 and `refused` one sentence: "Walls: Revit did not take the
+      override in view '<view>' - "<Revit's words>". The view follows view
+      template '<template>', which holds this category's graphics: take the
+      template off this view (REMOVE_VIEW_TEMPLATE), or set the override on the
+      template itself, which changes every view that follows it". Nothing
+      changed, no exception. Version 3 answered the one word "Walls".
+      tests/test_category_graphics_says_why.py runs it on a stand-in
+
+  - given: >
+      VERSION 4. a refusal on a view whose template leaves V/G Overrides Model
+      out of what it controls, or on a view with no template
+    expect: Revit's own words, and no template blamed
 
   - given: a category that cannot be controlled in this view
-    expect: its NAME in `notControllable` - by name, never as a count
+    expect: >
+      its NAME in `notControllable`, with the reason beside it - by name, never
+      as a count
 
   - given: VERSION 3. a model whose solid fill pattern has been PURGED, solidFill true
     expect: >

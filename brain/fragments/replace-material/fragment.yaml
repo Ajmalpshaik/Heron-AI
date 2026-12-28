@@ -13,9 +13,13 @@ capability: REPLACE_MATERIAL
 # changed on - version 1 counted every type it looked at, and said a type was
 # edited when nothing was - and a wall, floor, roof or ceiling type's own
 # material parameters are swapped beside its layers, as the purpose always said.
-version: 7
+version: 8
 source: OFFICIAL
 risk: MODIFY
+
+# VERSION 8 (2026-12-28, row 5b-2593) - a type whose layers are By Category is named,
+# with how many of them: they hold no material, so nothing on them could be replaced.
+# Seen on Revit 2024: the answer said "0 layer(s)" and no more. Only what is said.
 
 # VERSION 7 (2026-12-27, row 5b-2458) - ONE LAYER'S MATERIAL AT A TIME, and nothing
 # else moves. Versions 1 to 5 handed the layers back with `SetLayers`, which Revit's

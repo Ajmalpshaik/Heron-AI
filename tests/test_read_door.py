@@ -1314,6 +1314,82 @@ def main():
         check(any("not printed again" in line and "copied" in line for line in whole_word),
               "while the same short values standing whole in a sentence are found there")
 
+        # AND ONLY WHERE NOTHING IS LOST BY IT (row 5b-2720). Seen on Revit 2024:
+        # SELECT_UNENCLOSED_ROOMS found 15 of 42 rooms, printed all 42 as
+        # `candidates`, and said the 15 "are printed under candidates" - so which
+        # 15 was the one thing the reply did not say. Each case below fails on the
+        # rule as it was, but for the three marked KEPT.
+        def numbered(lines):
+            return dict((str(at + 1), line) for at, line in enumerate(lines))
+
+        def summed(lines):
+            cut = [one if len(one) <= 60 else one[:60] + "..." for one in lines[:3]]
+            return "%d item(s) [%s%s]" % (len(lines), ", ".join(cut), ", ..." if len(lines) > 3 else "")
+
+        def under(name, given):
+            """The lines printed below the value called `name`."""
+            at = [i for i, line in enumerate(given) if line.split()[:1] == [name]]
+            if not at:
+                return []
+            found = []
+            for line in given[at[0] + 1:]:
+                if not line.startswith("    "):
+                    break
+                found.append(line.strip())
+            return found
+
+        def reply(texts, lists):
+            values = dict(texts)
+            values.update((name, summed(lines)) for name, lines in lists.items())
+            return with_items(values, dict((name, numbered(lines)) for name, lines in lists.items()))
+
+        rooms = ["Room %d" % at for at in range(101, 143)]
+        open_ones = [rooms[at] for at in (0, 3, 4, 5, 9, 12, 17, 20, 21, 22, 30, 33, 35, 38, 41)]
+        got = under("elements", reply({}, {"candidates": rooms, "elements": open_ones}))
+        check(got == ["%d. %s" % (at + 1, one) for at, one in enumerate(open_ones)],
+              "15 rooms out of 42 are printed by name, not said to be among the 42: %s" % got[:2])
+        got = under("elements", reply({}, {"candidates": rooms, "elements": list(rooms)}))
+        check(len(got) == 1 and "42 line(s)" in got[0] and "candidates" in got[0]
+              and "not printed again" in got[0],
+              "KEPT: a list that is the same list is still left out: %s" % got)
+        said = ["Duct %d - it is pinned, so it was not moved and it stays at 2700 mm" % at
+                for at in range(400, 412)]
+        got = under("why", reply({}, {"findings": ["12 were looked at"] + said, "why": said[4:9]}))
+        check(len(got) == 1 and "numbers 6-10 under findings" in got[0],
+              "five sentences out of thirteen are given by their numbers there: %s" % got)
+        got = under("why", reply({}, {"findings": said, "why": [said[7], said[1], said[2], said[10]]}))
+        check(len(got) == 1 and "numbers 8, 2, 3 and 11 under findings" in got[0],
+              "in the list's own order, and only runs of three are folded: %s" % got)
+        got = under("why", reply({}, {"findings": said + [said[2]], "why": said[1:6]}))
+        check(len(got) == 5 and got[0] == "1. " + said[1],
+              "a line that stands there twice has no one number, so all are printed: %s" % got[:1])
+        got = under("why", reply({"report": "Left: " + "; ".join(said[:5]) + "."}, {"why": said[:5]}))
+        check(len(got) == 1 and "printed under report - not printed again" in got[0],
+              "KEPT: a sentence that holds exactly these stands for them: %s" % got)
+        got = under("why", reply({"report": "; ".join(said) + "."}, {"why": said[:5]}))
+        check(len(got) == 1 and "from its start to \"Duct 404" in got[0],
+              "a text that holds more says where these start and end in it: %s" % got)
+        got = under("levels", reply({"note": "Looked at 1, 2, 3, 4, 5 and 6"},
+                                    {"levels": ["2", "3", "4", "5"]}))
+        check(got == ["1. 2", "2. 3", "3. 4", "4. 5"],
+              "four levels out of six named in a sentence are printed: %s" % got)
+        got = under("levels", reply({"note": "1 of 4 done, 2 are left and 3 failed"},
+                                    {"levels": ["1", "2", "3", "4"]}))
+        check(got == ["1. 1", "2. 2", "3. 3", "4. 4"],
+              "a sentence that only happens to hold the same numbers is not a list: %s" % got)
+        # AS THE DOORS HAND A REPLY OVER, each line break written out as two characters.
+        got = under("rows", reply({"formList": "\\n".join(said)}, {"rows": said}))
+        check(len(got) == 1 and "printed under formList - not printed again" in got[0],
+              "lines joined into one text are found there with their breaks written out: %s" % got[:1])
+        got = under("refused", reply({}, {"findings": said, "refused": said[3:5]}))
+        check(len(got) == 1 and "printed under findings" in got[0],
+              "KEPT: two sentences whose starts stand on the list's own line are not printed twice: %s" % got)
+        twins_of = ["The same first sixty characters stand at the start of both of these: %s" % one
+                    for one in ("wall", "door", "roof", "floor")]
+        got = under("refused", reply({}, {"findings": twins_of, "refused": twins_of[1:3]}))
+        check(len(got) == 1 and "numbers 2 and 3 under findings" in got[0],
+              "two whose shown starts are alike are given by number: %s" % got)
+
         # WHAT CREATE_FAMILY_EXTRUSION LEFT on 2026-10-09, cut to one of each
         # shape: 29% of a 107-form family's replies were helpers like these,
         # carried by every later turn. 5b-407. The values beside them are

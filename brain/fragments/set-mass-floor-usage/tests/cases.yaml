@@ -13,6 +13,11 @@ second_route:
   - one Ctrl+Z puts every Usage back in a single step (Golden Rule 16)
 
 negative:
+  - given: >
+      version 2 (row 5b-2744, NOT RUN - Group VH) - the mass, usage "Level
+      99=Office", a level the model does not have
+    expect: >
+      REFUSED, `refused` naming Level 99 and the levels there are; changed 0
   - given: the same straight after, the same usage
     expect: >
       changed 0 and alreadySo 4 - nothing written twice

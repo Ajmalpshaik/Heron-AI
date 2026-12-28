@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-VIE-013
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,7 +9,11 @@ semantic-identity: "give every system its own colour in this view"
 kind: action
 domain: revit.views
 capability: COLOR_BY_PARAMETER
-version: 2
+# VERSION 3 (2026-12-28, row 5b-2509) - an element left uncoloured says why, in the
+# new `refusedWhy`, in Revit's own words where Revit refused it; and where the view
+# took no colour at all `refused` says so, with no legend. What is coloured is
+# unchanged. NOT RUN.
+version: 3
 source: OFFICIAL
 risk: MODIFY
 
@@ -99,14 +103,25 @@ contract:
       # Why it declined, in the user's words - the evidence it looked and
       # said no. Never a thing it FOUND, so it must not count toward
       # "did this come back empty" (D-52).
-      role: accounting
+      role: refusal
       type: string
+    - name: refusedWhy
+      # VERSION 3. One line for each reason, with the ids in `skipped` and
+      # `ambiguous` it is for, and insulation Revit would not colour.
+      role: refusal
+      type: IList<string>
     - name: wrapsFollowed
       # Insulation and lining coloured with the run they wrap. Without them a
       # coloured duct sits inside a jacket of another colour, so these are
       # part of what it drew - the same output HIGHLIGHT_VS_REST gives.
       role: result
       type: int
+
+proof-held: >
+  the proof below is version 2's and is kept as the record. Version 3 says why an
+  element was left uncoloured, so the C# moved. It is DRAFT until ducts are
+  coloured, and a view that takes no colour is named with that reason, in Revit -
+  FRAGMENT-ISSUES row 5b-2509, issue #2424 (D-30).
 
 proof:
   date: '2026-10-18'

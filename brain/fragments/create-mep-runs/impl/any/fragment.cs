@@ -1,10 +1,16 @@
 // NOT STANDALONE. Assumes `doc`, `systemType`, `ductType`, `level`, `runs`,
 // `maxLengthMm`, `runKind` and `joinEnds` are in scope; leaves `elements`,
 // `runsDrawn`, `segments`, `sized`, `lengthMm`, `joined`, `joints`,
-// `endsOpen`, `systemsRemoved`, `flexEnds`, `transitions` and `summary`
-// behind.
+// `endsOpen`, `systemsRemoved`, `flexEnds`, `flexLengths`, `transitions`,
+// `refusal` and `summary` behind.
 //
 // ASSUMES AN OPEN TRANSACTION (Golden Rule 16) and does not open one.
+//
+// VERSION 10 (2026-12-28, row 5b-2820) - A RUN THAT CANNOT BE DRAWN IS REFUSED IN
+// WORDS. A flex past `maxLengthMm`, a size not listed, a run that will not read: each
+// was thrown, so Revit 2024 answered ROLLED BACK, as if something had gone wrong half
+// way. Nothing was ever drawn, so it is said in `refusal`. A fault met WHILE drawing is
+// still thrown: that one must take the whole job back.
 //
 // DUCT OR PIPE (version 2, 2026-11-01). CREATE_PIPE, which drew straight pipe
 // between consecutive points, is DEPRECATED and merged into this card, the way
@@ -392,6 +398,20 @@ Func<List<double>, double, string, List<string>, string> traySays = (sizes, aske
         : trays.Count + " cable tray piece(s) have a " + name + " of " + sizeText(asked) + " mm, which Revit keeps, but "
             + hasNoSize("Cable Tray Settings > Size", sizes, asked) + ": " + who;
 };
+// VERSION 9: what is said of one flex - Revit's Length (NaN, not read), the length along
+// its points and the limit, all in mm - and of the limit, from every one of those lines.
+Func<double, double, double, string> flexLengthSaid = (own, along, limit) => (double.IsNaN(own)
+        ? "Revit's Length was NOT READ, " : "Revit's Length " + Math.Round(own) + " mm, ")
+    + Math.Round(along) + " mm along its points"
+    + (Math.Abs(own - along) > 0.1 * along ? " - THE FLEX IS FOLDED or does not follow its points, look at it" : "")
+    + (limit > 0 && own > limit + 1.0 ? " - OVER the " + Math.Round(limit) + " mm limit" : "");
+Func<List<string>, double, string> flexLimitSaid = (lines, limit) =>
+{
+    var over = lines.Count(line => line.Contains(" - OVER the "));
+    var unread = lines.Count(line => line.Contains("NOT READ"));
+    return (over > 0 ? over + " run(s) are OVER the " : unread > 0 ? unread + " run(s) could not be checked against the "
+        : "every run is within the ") + Math.Round(limit) + " mm limit by Revit's own Length";
+};
 // ---- RUN ALONE: end
 
 // What the summary says about the sizes, one sentence each.
@@ -477,11 +497,15 @@ if ((isConduit || isPipe) && runDiameter.Any(d => d > 0))
     }
 }
 
+// VERSION 10 (row 5b-2820): said, not thrown. Nothing has been drawn yet, so with no
+// run left there is nothing below to do and nothing for Revit to roll back.
+var refusal = "";
 if (problems.Count > 0)
 {
-    throw new InvalidOperationException(string.Format(
-        "{0} problem(s) reading the runs, so nothing was drawn: {1}",
-        problems.Count, string.Join(" | ", problems)));
+    refusal = string.Format("{0} problem(s) reading the runs, so nothing was drawn: {1}",
+        problems.Count, string.Join(" | ", problems));
+    runPoints.Clear();
+    problems.Clear();
 }
 
 // Which parameter takes each part of a size, for what is drawn.
@@ -500,6 +524,7 @@ var pendingLabel = new List<string>();
 
 // VERSION 6: which way each flex end points, and where that came from.
 var flexEnds = new List<string>();
+var flexLengths = new List<string>();
 var flexAimed = new List<object[]>();
 
 // VERSION 6: the open end connector of something already in the model that a
@@ -542,6 +567,26 @@ Func<XYZ, Connector> openEndAt = at =>
         catch { }
     }
     return found;
+};
+
+// VERSION 9: does this point lie on that element - at one of its connectors, joined or
+// not, or on its line - within the same 2 mm? Not told is no.
+Func<Element, XYZ, bool> liesOn = (owner, at) =>
+{
+    var reachFt = 2.0 / mmPerFoot;
+    try
+    {
+        var asCurve = owner as MEPCurve;
+        var asInstance = owner as FamilyInstance;
+        var manager = asCurve != null ? asCurve.ConnectorManager
+            : asInstance != null && asInstance.MEPModel != null ? asInstance.MEPModel.ConnectorManager : null;
+        if (manager != null)
+            foreach (Connector c in manager.Connectors)
+                if (c.ConnectorType == ConnectorType.End && c.Origin.DistanceTo(at) <= reachFt) return true;
+        var line = owner.Location as LocationCurve;
+        return line != null && line.Curve != null && line.Curve.Distance(at) <= reachFt;
+    }
+    catch { return false; }
 };
 
 Func<XYZ, string> facingText = v => "("
@@ -587,14 +632,21 @@ for (var r = 0; r < runPoints.Count; r++)
         var startFrom = "its first segment";
         var endFrom = "its last segment";
 
+        // VERSION 9 (row 5b-2816): never at an element the run's OTHER end lies on too.
+        // The same run asked for twice lay on the first flex at both ends, was aimed back
+        // out of it at each, and folded on itself.
         var startMeets = openEndAt(points[0]);
-        if (startMeets != null)
+        var endMeets = openEndAt(points[points.Count - 1]);
+        if (startMeets != null && liesOn(startMeets.Owner, points[points.Count - 1]))
+            startFrom += " - not from " + startMeets.Owner.Id + ", which its other end lies on too";
+        else if (startMeets != null)
         {
             startAim = startMeets.CoordinateSystem.BasisZ.Normalize();
             startFrom = "the open end of " + startMeets.Owner.Id + " it starts on";
         }
-        var endMeets = openEndAt(points[points.Count - 1]);
-        if (endMeets != null)
+        if (endMeets != null && liesOn(endMeets.Owner, points[0]))
+            endFrom += " - not from " + endMeets.Owner.Id + ", which its other end lies on too";
+        else if (endMeets != null)
         {
             endAim = endMeets.CoordinateSystem.BasisZ.Normalize().Negate();
             endFrom = "the open end of " + endMeets.Owner.Id + " it lands on";
@@ -618,7 +670,8 @@ for (var r = 0; r < runPoints.Count; r++)
         {
             made.Add(new KeyValuePair<string, MEPCurve>(label, flex));
             flexAimed.Add(new object[] { label, flex, points[0], points[points.Count - 1],
-                startAim, endAim, startFrom, endFrom });
+                startAim, endAim, startFrom, endFrom,
+                Enumerable.Range(1, points.Count - 1).Sum(i => points[i].DistanceTo(points[i - 1])) * mmPerFoot });
         }
     }
     else
@@ -780,7 +833,7 @@ if (problems.Count > 0)
 
 // VERSION 4 - JOIN EACH RUN'S FIRST AND LAST POINT TO AN OPEN CONNECTOR IT
 // LANDS ON, when asked. See the header for the four tests and the fixed gap.
-if (joinEnds)
+if (joinEnds && refusal.Length == 0)
 {
     doc.Regenerate();
 
@@ -1212,9 +1265,31 @@ if (flexAimed.Count > 0)
     }
 }
 
-summary = string.Format(
+// VERSION 9 (row 5b-2816) - EACH FLEX'S OWN LENGTH, READ FROM REVIT beside the length
+// along the points. The limit was judged on the points before anything was made; what
+// was made is judged on what Revit says. A flex more than a tenth from its points has
+// folded back on itself or was drawn short, and it is said, never refused.
+foreach (var aimed in flexAimed)
+{
+    var alongMm = (double)aimed[8];
+    var ownMm = double.NaN;
+    try
+    {
+        var own = ((MEPCurve)aimed[1]).get_Parameter(BuiltInParameter.CURVE_ELEM_LENGTH);
+        if (own != null && own.StorageType == StorageType.Double) ownMm = own.AsDouble() * mmPerFoot;
+    }
+    catch { }
+    flexLengths.Add((string)aimed[0] + " (" + ((MEPCurve)aimed[1]).Id + ") " + flexLengthSaid(ownMm, alongMm, maxLengthMm));
+}
+Func<string, int> flexesSaying = words => flexLengths.Count(line => line.Contains(words));
+Func<string> limitSaid = () => isFlex && maxLengthMm > 0 ? "; " + flexLimitSaid(flexLengths, maxLengthMm) : "";
+
+if (refusal.Length == 0) summary = string.Format(
     "{0} run(s) drawn as {1} {3} piece(s), {4} mm along the points given; {2} sized as asked. ",
     runsDrawn, segments, sized, drawn, Math.Round(lengthMm).ToString(invariant))
+    + (flexesSaying("IS FOLDED") > 0 ? "LOOK AT " + flexesSaying("IS FOLDED") + " FLEX(ES) BEFORE USING THEM: Revit's own "
+        + "Length is more than a tenth from the length along the points. " : "")
+    + (flexLengths.Count > 0 ? "Lengths: " + string.Join("; ", flexLengths) + ". " : "")
     + (joinEnds
         ? joined + " run end(s) joined to an open connector they land on"
           + (joints.Count > 0 ? ": " + string.Join("; ", joints) : "")
@@ -1237,6 +1312,6 @@ summary = string.Format(
               ? "Both ends of each flex were joined here; TRACE_CONNECTIVITY proves it"
               : "CONNECT_OPEN_ENDS joins a flex end left open to its " + (isFlexDuct ? "diffuser or branch" : "sprinkler or tee")
                 + ", and TRACE_CONNECTIVITY proves it")
-          + (maxLengthMm > 0 ? "; every run is within the " + Math.Round(maxLengthMm).ToString(invariant) + " mm limit" : "")
+          + limitSaid()
         : "FIT_MEP_JOINTS puts the fittings in and can take these " + drawn + " pieces straight from here")
     + (sizeNotes.Count > 0 ? ". SIZES: " + string.Join("; ", sizeNotes) : "");

@@ -92,7 +92,7 @@ purpose: |
      the wall, against what the spacing should give. A 9000 mm wall at a
      1500 mm fixed distance has five vertical lines inside it. The calls not
      failing is not the proof; the lines on the wall are.
-     -> REPORT_CURTAIN_ELEMENTS (PROVEN); then a picture of the
+     -> REPORT_CURTAIN_ELEMENTS (DRAFT); then a picture of the
         wall with revit_view_image, which changes nothing.
 
   ON THIS WALL ONLY, after step 5 - the type is not touched by any of these:
@@ -108,7 +108,7 @@ purpose: |
     put back - Revit's Add/Remove Segments.
     -> EDIT_CURTAIN_GRID_SEGMENTS (DRAFT).
   - A grid line moved, or the one a mullion sits on, along the wall or up it.
-    -> MOVE_CURTAIN_GRID_LINE (PROVEN).
+    -> MOVE_CURTAIN_GRID_LINE (DRAFT).
   - Make Continuous or Break at Join on the mullions picked.
     -> SET_MULLION_JOIN (PROVEN).
   - A curtain wall drawn inside a basic wall that must cut it - Automatically

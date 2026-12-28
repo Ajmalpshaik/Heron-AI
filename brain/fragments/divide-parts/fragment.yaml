@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-ELE-010
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,7 +9,11 @@ semantic-identity: "divide these parts along the grids or levels"
 kind: action
 domain: revit.elements
 capability: DIVIDE_PARTS
-version: 4
+# VERSION 5 (2026-12-28, row 5b-2690) - THE CONTRACT ONLY, and back to DRAFT:
+# `refusal` is declared, so a refused division reads REFUSED. No C# changed. The
+# proof below is version 4's, kept as the record; the contract is in its
+# fingerprint, so it no longer covers the card (D-30). NOT RUN IN REVIT.
+version: 5
 source: OFFICIAL
 risk: MODIFY
 
@@ -91,6 +95,10 @@ contract:
       type: string
       source: request
   provides:
+    - name: refusal
+      # The card's own no (row 5b-2690): why nothing was divided.
+      role: refusal
+      type: string
     # Version 3: only the parts handed in whose element gained parts.
     - name: divided
       role: result

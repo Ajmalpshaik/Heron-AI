@@ -1,5 +1,8 @@
 // NOT STANDALONE. Assumes `doc` and `elements` are in scope; leaves `elements`,
-// `ungrouped` and `notGroups` behind.
+// `ungrouped`, `notGroups` and `refused` behind.
+//
+// VERSION 2 (row 5b-2694) - NOTHING UNGROUPED IS SAID IN WORDS, in `refused`.
+// Version 1 answered a wall with its id in a list and nothing else.
 //
 // ASSUMES AN OPEN TRANSACTION (Golden Rule 16).
 //
@@ -62,3 +65,11 @@ foreach (var element in elements)
 }
 
 elements = released;
+
+string refused = null;
+if (ungrouped == 0)
+    refused = notGroups.Count == 0
+        ? "NOTHING WAS UNGROUPED. No element was handed in - select a group."
+        : "NOTHING WAS UNGROUPED. " + notGroups.Count + " element(s) given are not a group, or did not come "
+            + "apart: " + string.Join(", ", notGroups.Take(10).Select(id => id.ToString()))
+            + (notGroups.Count > 10 ? " and more" : "") + ".";

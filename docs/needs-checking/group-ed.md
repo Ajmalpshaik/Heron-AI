@@ -92,4 +92,7 @@ is PROVEN at version 6 on Revit 2024 (Snowdon Towers Sample Architectural); `rep
   categories."* **Pass:** filters in the dialog's order, Enable Filter on every row, and the heading naming
   the template where the template owns filters or V/G. **Fail:** a template-owned view not named so.
 - **ED6 - a look only.** "Heron VG Study Test", Level 1, the link's Display Settings By Host View: do the
-  LINKED walls draw grey and halftone? Write yes or no on ED6 and row 5b-480.
+  LINKED walls draw grey and halftone? Write yes or no on ED6 and row 5b-480. **Mostly answered by
+  [PF4](group-pf.md) on Revit 2024, 2026-12-28:** a category override made in the host did act on a link shown
+  By Host View - its walls turned red - so the heading stands and the card's comment is corrected. Whether
+  halftone goes the same way was not looked at.

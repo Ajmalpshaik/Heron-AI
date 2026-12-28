@@ -9,9 +9,14 @@ semantic-identity: "the elements that sit on one named workset"
 kind: filter
 domain: revit.selection
 capability: SELECT_BY_WORKSET
-version: 2
+version: 3
 source: OFFICIAL
 risk: READ
+
+# VERSION 3 (2026-12-28) - THE REFUSAL IS IN `refused`. FRAGMENT-ISSUES row
+# 5b-2880: on Revit 2024 a model with no worksets was refused in words under an
+# answer that opened ANSWERED. No name given and a workset that is not there are
+# the same. What is found has not changed.
 
 # VERSION 2 (2026-12-26) - AN ELEMENT THAT WOULD NOT SAY ITS WORKSET IS NAMED.
 # FRAGMENT-ISSUES row 5b-2342, issue #2122: version 1 left it out in silence, as
@@ -71,6 +76,11 @@ contract:
       # not in `elements`, and they may belong there (D-64).
       role: accounting
       type: IList<ElementId>
+    - name: refused
+      # VERSION 3. Why nothing was looked for: no worksets in this model, no name
+      # given, or no workset of that name - with the names there are.
+      role: refusal
+      type: string
     - name: findings
       type: IList<string>
 

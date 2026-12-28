@@ -90,7 +90,7 @@ purpose: |
      * Ask the modeller ONCE to save it - Ctrl+S, in a folder and under a
        name of their own - and start when it has a file. Asked for by the
        modeller, with the Publish switch on, Heron saves it:
-       -> SAVE_DOCUMENT (PROVEN), to its own file, or - never saved yet - as
+       -> SAVE_DOCUMENT (DRAFT), to its own file, or - never saved yet - as
           the full path the modeller types (saveAsPath); Heron never picks a
           name or a folder, and a save cannot be undone. Its proof saved
           another open document, not the model in front, so the file's time
@@ -145,7 +145,7 @@ purpose: |
      * Name the plan with its view type - "FloorPlan: Level 1" - whenever a
        ceiling plan has the same name: "Level 1" alone could be either.
   6. THE DOOR TAG FAMILY, only when no door tag is loaded.
-     -> LOAD_FAMILY (PROVEN) from the path the modeller gives, in the
+     -> LOAD_FAMILY (DRAFT) from the path the modeller gives, in the
         library of the release in use. Heron never picks the file.
   7. DOOR TAGS, one level at a time.
      -> FILTER_ELEMENTS_BY_CATEGORY (DRAFT) with category=Doors and that
@@ -162,14 +162,14 @@ purpose: |
   8. DIMENSIONS, on each plan.
      -> DIMENSION_ROOMS (DRAFT) on that level's rooms with
         measureTo=inside, and
-     -> DIMENSION_ELEMENT_FACES (PROVEN) on that level's walls with
+     -> DIMENSION_ELEMENT_FACES (DRAFT) on that level's walls with
         direction=along, withOverall=true and side=right, each at the
         offsetMm the modeller gives. side=right is the side the strings were
         drawn on in the first set; side=outside puts them away from the
         rooms.
      * One element in a section or elevation - an opening from its level and
        grid, its own width and height:
-       -> CREATE_LINEAR_DIMENSION (PROVEN), "face ID top" and "family ID
+       -> CREATE_LINEAR_DIMENSION (DRAFT), "face ID top" and "family ID
           Left" among its references.
      * An element in a LINKED model - a builders-work opening in a
        structural or electrical link, tagged in this model's plans - is the
@@ -198,13 +198,13 @@ purpose: |
 
   STAGE 4 - ONE LOOK FOR EVERY PLAN, only when the modeller asks for a look
   11. PRESENTATION GRAPHICS, on ONE plan only.
-      -> SET_CATEGORY_GRAPHICS (PROVEN) with solidFill=true for the
+      -> SET_CATEGORY_GRAPHICS (DRAFT) with solidFill=true for the
          categories cut or seen as solid colour - walls, floors, mullions -
          and with solidFill left out for the lines and colours of the rest -
          panels, railings, doors, stairs, dimensions, tags. Then
       -> CREATE_VIEW_TEMPLATE_FROM_VIEW (PROVEN) from that plan under the
          template name the modeller gives, and
-      -> APPLY_VIEW_TEMPLATE (PROVEN) to the other plans - one look, set
+      -> APPLY_VIEW_TEMPLATE (DRAFT) to the other plans - one look, set
          once.
 
   STAGE 5 - VERIFY - THE CHECK IS THE PROOF
@@ -216,7 +216,7 @@ purpose: |
         block, nothing over the title block's text, tags and dimension
         strings not running through each other.
       * To put a sheet on screen for the modeller:
-        -> OPEN_VIEW (PROVEN) through revit_show, with the sheet's NAME - or
+        -> OPEN_VIEW (DRAFT) through revit_show, with the sheet's NAME - or
            "DrawingSheet: <name>" when a plan shares it, which is how its
            refusal starts - never its number. It runs with no transaction
            open since its version 2 (row 5b-456).

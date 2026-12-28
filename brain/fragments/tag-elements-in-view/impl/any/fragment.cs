@@ -5,6 +5,15 @@
 // `unplaced`, `notEnclosed`, `otherLevel`, `notReached`, `notShown`, `refused`
 // and `findings` behind.
 //
+// VERSION 13 (2026-12-28, row 5b-2935) - A TAG THAT PRINTS NOTHING IS SAID. Seen on
+// Revit 2024: the project's own duct tag printed "?" on the sheet, because what it
+// prints was blank on the ducts, and the answer said only that they were tagged.
+//
+// VERSION 11 (2026-12-28, row 5b-2579) - A ROOM, SPACE OR ZONE HIDDEN IN THE VIEW
+// is left out and named in `notShown` too. Seen on Revit 2024: of two rooms, one
+// hidden with Hide in View > Elements, version 10 said 2 placed and Revit drew one.
+// One outside the view's crop is still tagged.
+//
 // VERSION 10 (2026-12-27, row 5b-2542) - ONLY WHAT THE VIEW SHOWS IS TAGGED.
 // Handed all 1,063 ducts of a model for one plan, version 9 placed and kept 19
 // tags on ducts of other floors: tags that belong to the plan, that nobody can
@@ -117,8 +126,12 @@ var notTagged = new List<ElementId>();
 // reason written in REPORT_MODEL_GEOMETRY; unchecked, so its wrap cannot turn the
 // difference negative.
 const long MostMs = 30000;
-var started = Environment.TickCount;
-Func<long> elapsedMs = () => (long)unchecked((uint)(Environment.TickCount - started));
+// The start stays inside: left at the top it was printed in the answer (row 5b-2883).
+Func<long> elapsedMs;
+{
+    var started = Environment.TickCount;
+    elapsedMs = () => (long)unchecked((uint)(Environment.TickCount - started));
+}
 var notReached = new List<ElementId>();
 var notShown = new List<ElementId>();
 
@@ -408,6 +421,7 @@ var notEnclosed = new List<ElementId>();
 var otherLevel = new List<ElementId>();
 var findings = new List<string>();
 int spatialHanded = 0;
+int spatialHidden = 0;
 int spatialTagged = 0;
 string firstSpatialRefusal = null;
 var spatialCategoriesUsed = new HashSet<ElementId>();
@@ -597,6 +611,18 @@ foreach (var element in refused == "" ? inOrder : new List<Element>())
             because(where + ": \"" + view.Name + "\" is " + (view.IsTemplate ? "a view template"
                   : "not a plan of one level") + " - a " + kindWord + " tag goes in the floor or "
                   + "ceiling plan of its own level");
+            continue;
+        }
+
+        // VERSION 11 (row 5b-2579): HIDDEN BY ELEMENT IN THIS VIEW. Revit made the
+        // tag and did not draw it, and it was counted as placed. The view is asked
+        // about this one element; a category turned off is not this question.
+        bool hiddenHere = false;
+        try { hiddenHere = element.IsHidden(view); } catch { }
+        if (hiddenHere)
+        {
+            notShown.Add(element.Id);
+            spatialHidden++;
             continue;
         }
 
@@ -1198,6 +1224,49 @@ if (allMs > 10000)
         + "out in another type", (allMs + 500) / 1000, (readMs + 500) / 1000,
         spatialTagged > 0 ? " and tagging rooms, spaces and zones" : "", (placedMs - readMs + 500) / 1000,
         madeHere.Count, (allMs - placedMs + 500) / 1000, wrongType.Count));
+
+// VERSION 13 (row 5b-2935): WHAT EACH TAG PLACED HERE PRINTS. Read once, after the
+// tags are drawn up: before that a new tag gives no text whatever its element holds.
+// A tag whose element holds no value for what the type prints shows "?" or nothing.
+if (newTags.Count > 0)
+{
+    var blankOf = new Dictionary<string, int>();
+    var textNotRead = 0;
+    var drawnUp = elapsedMs() <= MostMs + 10000;
+    try { if (drawnUp) doc.Regenerate(); } catch (Exception) { drawnUp = false; }
+    foreach (var tagId in newTags)
+    {
+        string prints = null;
+        ElementType tagType = null;
+        if (drawnUp)
+        {
+            try
+            {
+                var tagMade = doc.GetElement(tagId);
+                tagType = doc.GetElement(tagMade.GetTypeId()) as ElementType;
+                var asIndependent = tagMade as IndependentTag;
+                var asSpatial = tagMade as SpatialElementTag;
+                prints = asIndependent != null ? asIndependent.TagText ?? "" : asSpatial != null ? asSpatial.TagText ?? "" : null;
+            }
+            catch (Exception) { prints = null; }
+        }
+        if (prints == null) { textNotRead++; continue; }
+        if (prints.Any(letter => letter != '?' && !char.IsWhiteSpace(letter))) continue;
+        var ofElement = madeHere.Where(m => m.Item1.Id == tagId).Select(m => m.Item3.Category.Name).FirstOrDefault();
+        var blankKey = "'" + typeLabel(tagType) + "'" + (ofElement == null ? "" : " on " + ofElement);
+        int blankBefore;
+        blankOf.TryGetValue(blankKey, out blankBefore);
+        blankOf[blankKey] = blankBefore + 1;
+    }
+    if (blankOf.Count > 0)
+        findings.Add("PRINTS NOTHING, or only a question mark: " + blankOf.Values.Sum() + " of the " + newTags.Count
+            + " tag(s) placed - " + string.Join(", ", blankOf.Select(b => b.Value + " of type " + b.Key))
+            + ". What that type prints is empty on those elements, or the type holds no text at all. The tags are kept: fill the value in, or give another tag type");
+    if (textNotRead > 0)
+        findings.Add("What they print was NOT READ for " + textNotRead + " of the " + newTags.Count + " tag(s) placed - "
+            + (drawnUp ? "Revit gives no text for them" : "the time was up, or Revit would not draw them up")
+            + ". Look at them in the view");
+}
 }
 
 // THE TWO ANSWERS A PERSON CAN ACT ON. Why each untagged element is untagged,
@@ -1236,7 +1305,9 @@ if (spatialHanded > 0)
     findings.Add(spatialTagged + " room, space or zone tag(s) placed in \"" + view.Name
         + "\". Of the " + spatialHanded + " handed in, not tagged: " + unplaced.Count
         + " not placed (or a zone holding no spaces), " + notEnclosed.Count + " not enclosed, "
-        + otherLevel.Count + " on another level, " + mismatched.Count + " read back on the wrong "
+        + otherLevel.Count + " on another level, "
+        + (spatialHidden > 0 ? spatialHidden + " hidden in this view (named in notShown), " : "")
+        + mismatched.Count + " read back on the wrong "
         + "one and removed; the rest are in notTagged with why, or skipped as already tagged"
         + (notReached.Count > 0 ? ", or in notReached because the time ran out." : "."));
 

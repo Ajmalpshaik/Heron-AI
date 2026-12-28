@@ -1,6 +1,14 @@
 // NOT STANDALONE. Assumes `doc`, `elevations` and `names` are in scope, and
 // leaves `created`, `namedAs`, `elevationOf`, `nameRefused`, `alreadyThere`,
-// `skipped`, `refused` and `noViewsMade` behind.
+// `skipped`, `refused`, `noViewsMade` and `findings` behind.
+//
+// VERSION 4 (2026-12-28, FRAGMENT-ISSUES row 5b-2648) - EACH LEVEL HAS ITS OWN
+// REASON, AND ITS HEIGHT IN MILLIMETRES. Seen on Revit 2024: with two heights and
+// one name the second level took Revit's own next name and no sentence said so;
+// a level skipped for its HEIGHT was told as skipped for its name; and
+// `alreadyThere` was printed in feet. `skipped` holds both kinds with the level in
+// the way, `findings` says what each level made is called, who named it and how
+// high it stands, and `alreadyThere` is in millimetres.
 //
 // VERSION 3 (2026-11-26, D-207, row 5b-1879 item 4) - A NAME ALREADY TAKEN IS
 // SKIPPED, THE REST ARE MADE, AND THE ANSWER SAYS WHICH AND WHY. The owner's
@@ -13,7 +21,7 @@
 // refused the whole call on one clash. A skipped level is still never made
 // first and named after, which is the reason version 2 checked first.
 // `refused` now says only that NOTHING was made because every level asked for
-// was skipped by its name; null whenever anything was made.
+// was skipped; null whenever anything was made.
 //
 // VERSION 2 (2026-11-01) - CREATE_LEVEL MERGED IN, AND THE THREE RULES IT HAD
 // THAT VERSION 1 LACKED:
@@ -77,17 +85,22 @@
 // bare double - nothing in a contract says which doubles are lengths - so the
 // conversion belongs here, once, before the value is used for anything.
 const double MillimetresPerFoot = 304.8;
+// `elevations` is left as it was typed (version 4): the reply prints it back.
 var askedMm = elevations == null ? new List<double>() : elevations.ToList();
-elevations = askedMm.Select(v => v / MillimetresPerFoot).ToList();
+var heights = askedMm.Select(v => v / MillimetresPerFoot).ToList();
 
 var created = new List<ElementId>();
 var namedAs = new Dictionary<ElementId, string>();
 var elevationOf = new Dictionary<ElementId, double>();
 var nameRefused = new List<ElementId>();
+// In MILLIMETRES (version 4), as they were asked for.
 var alreadyThere = new List<double>();
-// Version 3 (D-207): each level not made because its name was taken, with why.
+// Each level not made, with its own reason: the name taken (version 3, D-207)
+// or the height (version 4).
 var skipped = new List<string>();
 string refused = null;
+// Version 4: every level made, its name and its height in millimetres.
+var findings = new List<string>();
 // Always true, and there to be said out loud (version 2, from CREATE_LEVEL).
 var noViewsMade = true;
 
@@ -109,23 +122,31 @@ foreach (var level in new FilteredElementCollector(doc).OfClass(typeof(Level)).C
 // the project or by an earlier name in this same call - ignoring capitals.
 var planned = new List<int>();
 var plannedNames = new List<string>();
-var clashes = new List<string>();
 
-for (int i = 0; i < elevations.Count; i++)
+for (int i = 0; i < heights.Count; i++)
 {
-    double wanted = elevations[i];
+    double wanted = heights[i];
 
-    bool taken = false;
-    foreach (var height in existing)
+    string standsThere = null;
+    for (int e = 0; e < existing.Count && standsThere == null; e++)
     {
-        if (Math.Abs(height - wanted) <= SameHeight) { taken = true; break; }
+        if (Math.Abs(existing[e] - wanted) <= SameHeight) standsThere = "level \"" + existingNames[e] + "\"";
     }
     // A height asked for twice in one call is a level made once.
     foreach (var j in planned)
     {
-        if (Math.Abs(elevations[j] - wanted) <= SameHeight) { taken = true; break; }
+        if (standsThere == null && Math.Abs(heights[j] - wanted) <= SameHeight)
+            standsThere = "another level in this same request";
     }
-    if (taken) { alreadyThere.Add(wanted); continue; }
+    if (standsThere != null)
+    {
+        alreadyThere.Add(askedMm[i]);
+        skipped.Add(string.Format("{0} at {1} mm - {2} already stands at that height; not made",
+            names == null || i >= names.Count || string.IsNullOrWhiteSpace(names[i])
+                ? "A level" : "\"" + names[i].Trim() + "\"",
+            Math.Round(askedMm[i], 1), standsThere));
+        continue;
+    }
 
     planned.Add(i);
 
@@ -149,22 +170,22 @@ for (int i = 0; i < elevations.Count; i++)
         // SKIPPED, NEVER MADE (version 3, D-207): the level is taken out of the
         // plan, so its height does not block a later level asked at it either.
         planned.RemoveAt(planned.Count - 1);
-        clashes.Add(string.Format("\"{0}\" at {1} mm - {2} already has that name; not made",
+        skipped.Add(string.Format("\"{0}\" at {1} mm - {2} already has that name; not made",
             name, Math.Round(askedMm[i], 1), holder));
         continue;
     }
     plannedNames.Add(name);
 }
 
-skipped.AddRange(clashes);
-if (clashes.Count > 0 && planned.Count == 0)
+if (skipped.Count > 0 && planned.Count == 0)
 {
-    // EVERY LEVEL ASKED FOR WAS SKIPPED BY ITS NAME (version 3) - so nothing is
-    // made, and the answer says so rather than reading as a change.
+    // EVERY LEVEL ASKED FOR WAS SKIPPED - so nothing is made, and the answer
+    // gives each its own reason: its height, or its name (version 4; version 3
+    // said "because its name is taken" of all of them).
     refused = string.Format(
-        "NO LEVEL WAS CREATED: every level asked for was skipped because its name is taken - {0}. "
-        + "Revit refuses a duplicate level name, ignoring capitals. Choose free names and ask again.",
-        string.Join("; ", clashes));
+        "NO LEVEL WAS CREATED: every level asked for was skipped - {0}. "
+        + "Two levels cannot have one name, capitals or not, and a second level at one height is not made here.",
+        string.Join("; ", skipped));
 }
 else
 {
@@ -172,7 +193,7 @@ else
 
     foreach (var i in planned)
     {
-        double wanted = elevations[i];
+        double wanted = heights[i];
 
         // A LEVEL REVIT WILL NOT MAKE IS RECORDED, NEVER DROPPED (version 2).
         // Version 1 swallowed the throw here and went on to the next height.
@@ -192,14 +213,25 @@ else
         }
 
         created.Add(level.Id);
-        existing.Add(wanted);
 
         // Read back the height rather than echoing what was asked for.
-        try { elevationOf[level.Id] = level.ProjectElevation; } catch { }
+        var standsAt = "a height that could not be read back";
+        try
+        {
+            elevationOf[level.Id] = level.ProjectElevation;
+            standsAt = Math.Round(level.ProjectElevation * MillimetresPerFoot, 1) + " mm";
+        }
+        catch { }
 
         if (names == null || i >= names.Count || string.IsNullOrWhiteSpace(names[i]))
         {
-            try { namedAs[level.Id] = level.Name; } catch { }
+            // A NAME NOBODY GAVE IS SAID (version 4): Revit counts on from the
+            // last name it holds, which looks like one that was asked for.
+            string own = null;
+            try { own = level.Name; } catch { }
+            if (own != null) namedAs[level.Id] = own;
+            findings.Add("Made a level at " + standsAt + " with NO NAME GIVEN for it, so Revit called it "
+                + (own == null ? "something that could not be read back" : "\"" + own + "\"") + ".");
             continue;
         }
 
@@ -214,7 +246,15 @@ else
         try { actual = level.Name; } catch { }
         if (actual != null) namedAs[level.Id] = actual;
         if (actual != name) nameRefused.Add(level.Id);
+        findings.Add(actual == name
+            ? "Made \"" + name + "\" at " + standsAt + "."
+            : "Made a level at " + standsAt + ", but Revit would not take the name \"" + name + "\": it is called "
+                + (actual == null ? "something that could not be read back" : "\"" + actual + "\"") + ".");
     }
+
+    if (names != null && names.Count > askedMm.Count)
+        findings.Add((names.Count - askedMm.Count) + " name(s) had no height beside them and were not used: "
+            + string.Join(", ", names.Skip(askedMm.Count).Select(each => "\"" + each + "\"")) + ".");
 
     if (declined.Count > 0)
     {

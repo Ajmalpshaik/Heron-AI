@@ -39,8 +39,23 @@ negative:
       back as asked still fails the whole call, naming what it read and what
       was asked, and nothing is kept
 
+  # VERSION 4 (row 5b-2794) - FAILS on version 3, which answered "No face of
+  # this form faces front". tests/test_conceptual_form_ids.py runs it on a
+  # stand-in.
   - given: face "front" again on the same form
-    expect: refused - that face is already divided, naming its surface - nothing changed
+    expect: >
+      refused "Nothing was divided. The front face of this form is already
+      divided - surface <number> (<unique id>). Its grid and its pattern are
+      changed by SET_DIVIDED_SURFACE_LAYOUT, not by dividing it again." -
+      nothing changed
+
+  # VERSION 4 (row 5b-2793).
+  - given: >
+      form the plain element number of the form as Revit shows it, face "back";
+      then form "1", an id nothing in the family has
+    expect: >
+      the first divides the face, as with the unique id; the second refused, "1"
+      is not the id of a form in this family - nothing changed
 
   - given: >
       VERSION 3 (row 5b-1989). The same mass, a face not yet divided, uGrid

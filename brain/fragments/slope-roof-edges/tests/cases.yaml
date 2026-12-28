@@ -97,6 +97,21 @@ positive:
       a lean-to: sloped 1, upright 3, the one edge at 15.00 degrees. On version
       1 there was no way to slope one edge
 
+  # VERSION 3 - WHICH EDGE IS EDGE 1 (row 5b-2792). FAILS on version 2, whose
+  # readBack gave "edge 1, 10000 mm, eave: ..." and no corners.
+
+  - given: >
+      VERSION 3. The 10000 x 6000 rectangle, first roofShape edges with
+      edgeNumbers left out, then edgeNumbers the number the list gives the side
+      from (0, 0) to (10000, 0) mm, pitchDegrees 15
+    expect: >
+      the list first, nothing changed, each edge with its number, length and
+      two corners; then sloped 1, readBack "edge N, 10000 mm, from (0, 0) to
+      (10000, 0) mm, eave: Defines Slope on at 15.00 degrees ..." and the other
+      10000 mm side, told apart by its corners, upright. In the view the side
+      that rises from the south is the one named
+      (tests/test_roof_edges_say_where.py runs it on a stand-in)
+
 negative:
   - given: >
       the same arrangement and the SAME request - roofShape gable, pitchDegrees

@@ -1,7 +1,11 @@
 // NOT STANDALONE. Assumes `views` and `templateId` are in scope; leaves
-// `applied`, `alreadyOnIt` and `refused` behind.
+// `applied`, `alreadyOnIt`, `refused` and `refusedWhy` behind.
 //
 // ASSUMES AN OPEN TRANSACTION (Golden Rule 16).
+//
+// VERSION 2 (2026-12-28, row 5b-2509) - EACH REFUSED VIEW SAYS WHY, in
+// `refusedWhy`: the views with one reason on one line, in Revit's own words where
+// Revit refused. Version 1 gave the ids alone. What is applied is unchanged.
 //
 // WHAT THIS DOES TO WORK THAT IS ALREADY ON THE VIEW. A template locks every
 // setting it controls. Hand-applied graphic overrides are not deleted - they
@@ -22,6 +26,16 @@
 var applied = 0;
 var alreadyOnIt = 0;
 var refused = new List<ElementId>();
+var refusedWhy = new List<string>();
+
+// Grouped by the reason, so forty views refused for one thing are one line.
+var reasons = new Dictionary<string, List<ElementId>>();
+Action<ElementId, string> refuse = (id, said) =>
+{
+    refused.Add(id);
+    if (!reasons.ContainsKey(said)) reasons[said] = new List<ElementId>();
+    reasons[said].Add(id);
+};
 
 foreach (var view in views)
 {
@@ -29,7 +43,7 @@ foreach (var view in views)
 
     if (view.IsTemplate)
     {
-        refused.Add(view.Id);
+        refuse(view.Id, "a view template itself, and a template is not applied to a template");
         continue;
     }
 
@@ -43,12 +57,23 @@ foreach (var view in views)
     {
         view.ViewTemplateId = templateId;
     }
-    catch (Exception)
+    catch (Exception failure)
     {
-        refused.Add(view.Id);
+        var fits = true;
+        try { fits = view.IsValidViewTemplate(templateId); } catch (Exception) { }
+        refuse(view.Id, (fits ? "" : "this template is not one that a view of the kind " + view.ViewType
+            + " can take - ") + "Revit refused it: " + (failure.Message ?? "").Split('\n')[0].Trim().TrimEnd('.'));
         continue;
     }
 
     if (view.ViewTemplateId == templateId) applied++;
-    else refused.Add(view.Id);
+    else refuse(view.Id, "Revit took the template and the view does not have it when it is read back");
 }
+
+foreach (var reason in reasons.Take(10))
+    refusedWhy.Add(string.Format("{0} view(s) not given the template - {1}: id {2}{3}", reason.Value.Count, reason.Key,
+        string.Join(", ", reason.Value.Take(10)),
+        reason.Value.Count > 10 ? " and " + (reason.Value.Count - 10) + " more" : ""));
+if (reasons.Count > 10)
+    refusedWhy.Add(string.Format("and {0} more view(s), for {1} other reason(s)",
+        reasons.Skip(10).Sum(r => r.Value.Count), reasons.Count - 10));

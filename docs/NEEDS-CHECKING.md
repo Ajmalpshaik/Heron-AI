@@ -2139,13 +2139,89 @@ Step 6 is finished, and not before. At that point:
 
 **Its own file:** [`needs-checking/group-us.md`](needs-checking/group-us.md)
 
+## Group VB - dimensions, stacked tags, title blocks and view tools that do what they say, repaired on 2026-12-28 - PARTLY RUN ON REVIT 2024 (2026-12-28)
+
+**Its own file:** [`needs-checking/group-vb.md`](needs-checking/group-vb.md)
+
 ## Group UT - moves, turns and refusals that are read back and say why, repaired on 2026-12-28 - PARTLY RUN ON REVIT 2024 (2026-12-28)
 
 **Its own file:** [`needs-checking/group-ut.md`](needs-checking/group-ut.md)
 
+## Group VH - couplers, walls by face, keynotes, and refusals that read as refused, repaired on 2026-12-28 - PARTLY RUN ON REVIT 2024 (2026-12-28)
+
+**Its own file:** [`needs-checking/group-vh.md`](needs-checking/group-vh.md)
+
+## Group VD - exports that replace a file, copied tags, previews, and answers that say what was read, repaired on 2026-12-28 - PARTLY RUN ON REVIT 2024 (2026-12-28)
+
+**Its own file:** [`needs-checking/group-vd.md`](needs-checking/group-vd.md)
+
 ## Group UU - what was not done is told as not done, with the real reason, repaired on 2026-12-28 - PARTLY RUN ON REVIT 2024 (2026-12-28)
 
 **Its own file:** [`needs-checking/group-uu.md`](needs-checking/group-uu.md)
+
+## Group VC - lists that say which ones, and reasons that are told, repaired on 2026-12-28 - PARTLY RUN ON REVIT 2024 (2026-12-28)
+
+**Its own file:** [`needs-checking/group-vc.md`](needs-checking/group-vc.md)
+
+## Group UV - schedule filters by type, level and number, and answers that say what is so, repaired on 2026-12-28 - PARTLY RUN ON REVIT 2024 (2026-12-28)
+
+**Its own file:** [`needs-checking/group-uv.md`](needs-checking/group-uv.md)
+
+## Group VF - an error from Revit is not proof that nothing moved, and eight smaller answers, repaired on 2026-12-28 - PARTLY RUN ON REVIT 2024 (2026-12-28)
+
+**Its own file:** [`needs-checking/group-vf.md`](needs-checking/group-vf.md)
+
+## Group VJ - refusals that give the reason, element numbers taken as ids, and spots on a beam that stands alone, repaired on 2026-12-28 - PARTLY RUN ON REVIT 2024 (2026-12-28)
+
+**Its own file:** [`needs-checking/group-vj.md`](needs-checking/group-vj.md)
+
+## Group UZ - a tool that refuses says REFUSED, repaired on 2026-12-28 - PARTLY RUN ON REVIT 2024 (2026-12-28)
+
+**Its own file:** [`needs-checking/group-uz.md`](needs-checking/group-uz.md)
+
+## Group VL - rebar hooks at both ends, and round columns, repaired on 2026-12-28 - PARTLY RUN ON REVIT 2024 (2026-12-28)
+
+**Its own file:** [`needs-checking/group-vl.md`](needs-checking/group-vl.md)
+
+## Group UW - a picture of a family's parts shows only those parts, and a pick inside a link is named - BUILT, NOT RUN IN REVIT (2026-12-28)
+
+**Its own file:** [`needs-checking/group-uw.md`](needs-checking/group-uw.md)
+
+## Group VO - the ceiling under a valve, what a 3D view hides, and the level of a valve, repaired on 2026-12-28 - PARTLY RUN ON REVIT 2024 (2026-12-28)
+
+**Its own file:** [`needs-checking/group-vo.md`](needs-checking/group-vo.md)
+
+## Group VM - what uses a value is worked out again, and a refusal says what is known - PARTLY RUN ON REVIT 2024 (2026-12-28)
+
+**Its own file:** [`needs-checking/group-vm.md`](needs-checking/group-vm.md)
+
+## Group VQ - a view filter on a size, a number, a level or a yes/no, and numbers that are there already - PARTLY RUN ON REVIT 2024 (2026-12-28)
+
+**Its own file:** [`needs-checking/group-vq.md`](needs-checking/group-vq.md)
+
+## Group VN - a no that reads as a no, links that have a place, and a room's own height, repaired on 2026-12-28 - PARTLY RUN ON REVIT 2024 (2026-12-28)
+
+**Its own file:** [`needs-checking/group-vn.md`](needs-checking/group-vn.md)
+
+## Group VR - a door in the middle of a wall, open ends that are named, insulation that is no joint, a door from its point alone, a level for each piece, and a tag that prints nothing, repaired on 2026-12-28 - PARTLY RUN ON REVIT 2024 (2026-12-28)
+
+**Its own file:** [`needs-checking/group-vr.md`](needs-checking/group-vr.md)
+
+## Group VK - a floor's outline that keeps its dimensions, hidden rooms, and answers that say why once, repaired on 2026-12-28 - PARTLY RUN ON REVIT 2024 (2026-12-28)
+
+**Its own file:** [`needs-checking/group-vk.md`](needs-checking/group-vk.md)
+
+## Group UX - an accessory with side ports stands right or is refused, repaired on 2026-12-28 - PARTLY RUN ON REVIT 2024 (2026-12-28)
+
+**Its own file:** [`needs-checking/group-ux.md`](needs-checking/group-ux.md)
+
+## Group UY - everyday tools say what they really did, repaired on 2026-12-28 - PARTLY RUN ON REVIT 2024 (2026-12-28)
+
+**Its own file:** [`needs-checking/group-uy.md`](needs-checking/group-uy.md)
+
+## Group VP - which way it measured, open ends told, a square crop, a PDF for each sheet, and across a duct, repaired on 2026-12-28 - PARTLY RUN ON REVIT 2024 (2026-12-28)
+
+**Its own file:** [`needs-checking/group-vp.md`](needs-checking/group-vp.md)
 
 ## Group VA - reports and sizes that were wrong, repaired on 2026-12-28 - PARTLY RUN ON REVIT 2024 (2026-12-28)
 

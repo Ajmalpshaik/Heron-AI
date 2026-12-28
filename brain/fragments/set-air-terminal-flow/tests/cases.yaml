@@ -33,6 +33,14 @@ negative:
       named in `noFlowParameter` and left at its flow - there is no parameter
       its flow is tied to
 
+  # VERSION 2 (row 5b-2509). NOT RUN IN REVIT.
+  - given: >
+      an air terminal whose connector takes its flow from a parameter that is
+      read-only, among others that take theirs
+    expect: >
+      the others changed; its id in `refused`, and `refusedWhy` names the parameter
+      and says it is read-only. Version 1 gave the id and no reason
+
 second_route:
   - >
       Revit's own Properties palette: select a diffuser and read Flow under

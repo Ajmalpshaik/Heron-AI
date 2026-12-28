@@ -34,7 +34,8 @@
 const double MmPerFoot = 304.8;
 var ordered = new List<Element>();
 var findings = new List<string>();
-string refusal = null;
+// VERSION 3 (row 5b-2693): named `refused`, the name a READ's answer is read by.
+string refused = null;
 
 var how = (order ?? "").Trim().ToLowerInvariant();
 var band = (rowMm > 0 ? rowMm : 1000.0) / MmPerFoot;
@@ -50,17 +51,17 @@ if (how.StartsWith("along"))
             else { var curveElement = candidate as CurveElement; if (curveElement != null) path = curveElement.GeometryCurve; }
             break;
         }
-    if (path == null) refusal = "\"" + idText + "\" is not a line or curve in this model to order along.";
+    if (path == null) refused ="\"" + idText + "\" is not a line or curve in this model to order along.";
 }
 else if (how != "left to right" && how != "right to left" && how != "top to bottom" && how != "bottom to top"
     && how != "reading" && how != "columns" && how != "clockwise" && how != "anticlockwise" && how != "level")
-    refusal = "\"" + order + "\" is not an order this knows - left to right, right to left, top to bottom, bottom to top, "
+    refused = "\"" + order + "\" is not an order this knows - left to right, right to left, top to bottom, bottom to top, "
         + "reading, columns, clockwise, anticlockwise, along <id> or level.";
 
 // Each element with where it is and, for "level", how high its level is.
 var placedAt = new List<Tuple<Element, XYZ, double>>();
 var noPlace = new List<ElementId>();
-if (refusal == null)
+if (refused == null)
 {
     foreach (var element in elements)
     {
@@ -139,7 +140,7 @@ if (refusal == null)
 }
 
 var sequence = string.Join(", ", ordered.Take(200).Select(e => e.Id.ToString()));
-if (refusal != null) findings.Add(refusal + " Nothing was ordered.");
+if (refused != null) findings.Add(refused + " Nothing was ordered.");
 else
 {
     findings.Add(ordered.Count + " element(s) put in order (" + how + ") and handed on in it"

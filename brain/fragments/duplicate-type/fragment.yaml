@@ -9,7 +9,10 @@ semantic-identity: "make a new type as a copy of the type these use, under a new
 kind: action
 domain: revit.elements
 capability: DUPLICATE_TYPE
-version: 3
+# VERSION 4 (2026-12-28, row 5b-2690) - WHY NOTHING WAS MADE IS DECLARED, in
+# `refused`, so the answer reads REFUSED and not NOTHING CHANGED. No other
+# change. NOT RUN IN REVIT.
+version: 4
 source: OFFICIAL
 risk: MODIFY
 
@@ -109,6 +112,10 @@ contract:
       optional: true
       absent: none
   provides:
+    - name: refused
+      # VERSION 4 (row 5b-2690): why no type was made.
+      role: refusal
+      type: string
     - name: findings
       type: IList<string>
     - name: createdTypeId

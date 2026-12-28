@@ -147,7 +147,7 @@ purpose: |
   family-creation Stage 2 holds. A host adds:
   1. Measure every size from the template's HOST FACE or its centre planes,
      never from the edge of a form.
-     -> CREATE_REFERENCE_PLANES (PROVEN); SET_FAMILY_PLANE_REFERENCE (PROVEN),
+     -> CREATE_REFERENCE_PLANES (DRAFT); SET_FAMILY_PLANE_REFERENCE (PROVEN),
         with Heron's default gray for the planes the build adds;
         LABEL_FAMILY_DIMENSION (DRAFT).
   2. A part that swings about a pivot, on a reference line's own planes.
@@ -267,11 +267,11 @@ purpose: |
   STAGE 12 - PROJECT TESTING
   family-creation Stage 12 holds. A hosted family lives with its HOST, so:
   1. Load it into a scratch test project.
-     -> LOAD_FAMILY (PROVEN), with the saved .rfa's path.
+     -> LOAD_FAMILY (DRAFT), with the saved .rfa's path.
   2. Place it on TWO hosts of DIFFERENT THICKNESS - two walls, or two
      ceilings.
      -> PLACE_HOSTED_FAMILY (DRAFT) into a wall, floor, ceiling or roof;
-        PLACE_FAMILY_ON_FACE (PROVEN) for a face-based one, searchLinks on for
+        PLACE_FAMILY_ON_FACE (DRAFT) for a face-based one, searchLinks on for
         a linked face; or the modeller places it by hand.
   3. Check the cut and the side on each host.
      -> revit_view_image of each: the body on its side, the opening through
@@ -282,7 +282,7 @@ purpose: |
 
   STAGE 13 - FINAL SAVE AND DELIVERY
   family-creation Stage 13 holds, its SAVE RULE above all: saved by
-  SAVE_DOCUMENT (PROVEN, Publish), its file time checked, never called saved
+  SAVE_DOCUMENT (DRAFT, Publish), its file time checked, never called saved
   without it. A type catalogue where the family has many types:
   REPORT_FAMILY_TYPE_CATALOG (DRAFT).
 

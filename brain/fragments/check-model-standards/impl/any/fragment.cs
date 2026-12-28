@@ -47,6 +47,11 @@
 // LookupParameter returns one of them at random (FRAGMENT-ISSUES row 5b-203, D-54
 // s3), so a value read that way is no evidence of anything. Such an element is
 // counted as NOT READ, apart from blank, filled and absent.
+//
+// VERSION 3 (2026-12-28, FRAGMENT-ISSUES row 5b-2774). A PATTERN WRITTEN AS A
+// REGULAR EXPRESSION IS SAID TO BE ONE. `level=^L\d+` failed every level, with
+// no word that its signs were read as plain text. One line names them now; what
+// is matched, and every count, is version 2's.
 
 var findings = new List<string>();
 var failures = 0;
@@ -573,6 +578,32 @@ if (unknownKeys.Count > 0)
     findings.Add("  NOT USED: " + string.Join(", ", unknownKeys.ToArray()) + ". The keys this reads "
         + "are view, sheet, level, workset, system, type, room, value:<parameter> and placeholder");
 }
+
+// The signs of a regular expression in a pattern, as a person would point at them.
+// A lone dot is not one: "M-1.01" is a sheet number.
+Func<string, string> regexSignsIn = pattern =>
+{
+    var signs = new List<string>();
+    if (pattern.StartsWith("^")) signs.Add("^");
+    if (pattern.EndsWith("$")) signs.Add("$");
+    if (pattern.IndexOf('\\') >= 0) signs.Add("\\");
+    if (pattern.IndexOf('[') >= 0 && pattern.IndexOf(']') >= 0) signs.Add("[ ]");
+    if (pattern.IndexOf('(') >= 0 && pattern.IndexOf('|') >= 0 && pattern.IndexOf(')') >= 0) signs.Add("( | )");
+    if (pattern.IndexOf('+') >= 0) signs.Add("+");
+    if (pattern.IndexOf(".*", StringComparison.Ordinal) >= 0) signs.Add("the . of .*");
+    return string.Join(" ", signs.ToArray());
+};
+var asRegex = new List<string>();
+foreach (var rule in rules.Concat(valuePatterns.Select(p =>
+    new KeyValuePair<string, string>("value:" + p.Key, p.Value))))
+{
+    var signs = regexSignsIn(rule.Value);
+    if (signs.Length > 0) asRegex.Add(rule.Key + "='" + rule.Value + "' (" + signs + ")");
+}
+if (asRegex.Count > 0)
+    findings.Insert(0, "ONLY * IS A WILDCARD HERE, and these signs were read as plain text: "
+        + string.Join(", ", asRegex.ToArray()) + ". If they were meant as a regular expression, the "
+        + "failures counted for them are the pattern's and not the model's - write it with * alone, as L*");
 
 if (totalNotRead > 0)
     findings.Insert(0, totalNotRead + " parameter read(s) were NOT MADE because two parameters share "

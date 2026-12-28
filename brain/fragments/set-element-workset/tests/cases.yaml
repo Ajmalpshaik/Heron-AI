@@ -21,5 +21,12 @@ negative:
       no workset to set, and reporting zero moved with no reason reads as the
       tool having failed
 
+  # VERSION 2 (2026-12-28, row 5b-2509). FAILS on version 1, which gave the same ids
+  # and no reason in both of the two cases above. NOT RUN.
+  - given: VERSION 2 - the two cases above again
+    expect: >
+      the 11 elements - one line of `refusedWhy` with who holds them. The model that
+      is not workshared - one line that says so
+
 second_route:
   - Revit's Worksets dialog, or the Workset row in the Properties palette for one element

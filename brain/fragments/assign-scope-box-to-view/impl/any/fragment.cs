@@ -17,7 +17,9 @@
 // as the set needs - which is where the repeated work is.
 //
 // CLEARING IS THE SAME OPERATION. An empty name writes InvalidElementId, which
-// is what "None" holds in the properties palette.
+// is what "None" holds in the properties palette. VERSION 3 (2026-12-28,
+// FRAGMENT-ISSUES row 5b-2775): a name no scope box has - "none" was typed - is
+// refused as before, and the refusal says that an empty name takes it off.
 //
 // THE VALUE IS WRITTEN AS AN ElementId, NEVER AS A NUMBER. The type went 64-bit
 // at 2024 and reading one as an integer was removed by 2026; an id compared to
@@ -54,9 +56,11 @@ if (!clearing && scopeBox == null)
 
     refused.Add(available.Count == 0
         ? string.Format("no scope box called '{0}', and this model has NONE at all. Revit exposes no "
-            + "way to create one from code - draw it once by hand under the View tab, then run this",
+            + "way to create one from code - draw it once by hand under the View tab, then run this. "
+            + "To take a scope box off, leave the name EMPTY",
             scopeBoxName)
-        : string.Format("no scope box called '{0}'. This model has: {1}",
+        : string.Format("no scope box called '{0}'. This model has: {1}. To take the scope box off "
+            + "instead, leave the name EMPTY",
             scopeBoxName, string.Join(", ", available)));
 }
 else

@@ -27,7 +27,7 @@ if (elements == null || elements.Count == 0)
 else
 {
     var notTags = new List<string>();
-    var refused = new List<string>();
+    var notDeleted = new List<string>();
 
     foreach (var element in elements)
     {
@@ -47,7 +47,7 @@ else
         }
         catch (Exception ex)
         {
-            refused.Add(string.Format("id {0}: {1}", element.Id, ex.Message));
+            notDeleted.Add(string.Format("id {0}: {1}", element.Id, ex.Message));
         }
     }
 
@@ -56,7 +56,7 @@ else
         removed, elements.Count, notTags.Count));
 
     foreach (var wrong in notTags) findings.Add("Not a tag, left alone: " + wrong);
-    foreach (var failure in refused) findings.Add("Refused: " + failure);
+    foreach (var failure in notDeleted) findings.Add("Refused: " + failure);
 
     if (notTags.Count > 0)
         findings.Add("Those are named rather than counted because a set that contains model elements "
@@ -67,3 +67,6 @@ else
         findings.Add("The tagged elements themselves are untouched. A tag is view-specific, so the "
             + "same element tagged in another view still has that tag");
 }
+
+// Why no tag was removed, in words (version 3, row 5b-2744).
+var refused = removed == 0 ? string.Join(". ", findings.Take(6)) : "";

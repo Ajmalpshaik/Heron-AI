@@ -30,6 +30,12 @@ negative:
       the DPIs Revit offers named in findings, and the output not counted
   - given: nothing asked at all
     expect: refused, "Nothing was asked for", nothing changed
+  # VERSION 3 (row 5b-2777). Tried without Revit in
+  # tests/test_revit_reasons_run.py; no way is known to make Revit do it.
+  - given: a light group whose name Revit will not give
+    expect: >
+      Revit's own reason in the line, never "Exception has been thrown by the
+      target of an invocation"
 
 second_route:
   - the Rendering dialog (View Control Bar teapot) on the same view, read before and after

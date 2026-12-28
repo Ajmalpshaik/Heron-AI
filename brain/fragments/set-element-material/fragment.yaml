@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-ELE-010
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,9 +9,15 @@ semantic-identity: "give these elements a material - on the element, its type or
 kind: action
 domain: revit.elements
 capability: SET_ELEMENT_MATERIAL
-version: 2
+version: 3
 source: OFFICIAL
 risk: MODIFY
+
+# VERSION 3 (2026-12-28, FRAGMENT-ISSUES row 5b-2645) - TWO MATERIALS OF ONE NAME.
+# Seen on Revit 2024: a project with two materials both named Glass was told that
+# none is named so exactly and to type it as Revit spells it, which no one can. The
+# refusal names each with its id, class, colour and how many types hold it, and
+# `material` takes that id. A name is still tried first. NOT RUN in Revit.
 
 # VERSION 2 (2026-11-26, row 5b-2035, issue #1380) - ONE SENTENCE. Its refusal
 # in a family said a form's material is SET_FAMILY_FORM_MATERIAL - a card
@@ -65,7 +71,8 @@ contract:
       type: Document
     - name: elements
       type: IList<Element>
-    # A material's name as the project holds it, or "<By Category>".
+    # A material's name as the project holds it, or "<By Category>". When two
+    # materials have one name, the id of the one meant.
     - name: material
       type: string
       source: request
@@ -100,6 +107,11 @@ contract:
       type: string
     - name: findings
       type: IList<string>
+
+proof-held: >
+  the proof below is version 2's and is kept as the record. Version 3 moved the
+  C#, so it is DRAFT until NEEDS-CHECKING Group UY is run in Revit (D-30) - row
+  5b-2645.
 
 proof:
   date: '2026-11-26'

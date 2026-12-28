@@ -69,7 +69,10 @@ Func<object, string, object[], object> call = (target, name, args) =>
         throw new InvalidOperationException(ex.InnerException != null ? ex.InnerException.Message : ex.Message);
     }
 };
-Func<object, string, object> property = (target, name) => target.GetType().GetProperty(name).GetValue(target);
+// VERSION 3 (row 5b-2777): read through `call`, so a value Revit will not give
+// keeps Revit's reason too. It was read by GetValue, which answers any refusal
+// with "Exception has been thrown by the target of an invocation".
+Func<object, string, object> property = (target, name) => call(target, "get_" + name, new object[0]);
 
 // Revit's words for each setting, beside its API value.
 var qualityWords = new Dictionary<string, RenderingQuality>

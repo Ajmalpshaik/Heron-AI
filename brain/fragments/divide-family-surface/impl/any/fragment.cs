@@ -48,6 +48,12 @@
 // whole call instead of being refused. Whether GetValidTypes reads the same
 // inside the SubTransaction, and the rollback leaves the form's face as it
 // was, is NEEDS-CHECKING Group PY's to see in Revit.
+//
+// VERSION 4 (2026-12-28, rows 5b-2793 and 5b-2794): the form is named by its
+// UniqueId OR by its plain element number, and a face that is already divided
+// is said to be - with its surface and the tool that changes it - where
+// version 3 said the form had no face that way. "largest" still takes the
+// largest face not yet divided, and now says those words.
 
 var findings = new List<string>();
 var surfaceId = "";
@@ -118,10 +124,16 @@ else
         problems.Add("This family is not a mass, an adaptive component or a pattern-based panel - Revit divides "
             + "surfaces only in those (REPORT_FAMILY_TEMPLATE says which this is).");
 
-    host = doc.GetElement((form ?? "").Trim());
+    // THE FORM BY EITHER ID (version 4, row 5b-2793): its UniqueId, or the plain
+    // number Revit shows and Heron's run record prints. The number is compared
+    // with what each form's id prints, so no id is built from a number.
+    var formWord = (form ?? "").Trim();
+    try { host = doc.GetElement(formWord); } catch (Exception) { host = null; }
+    if (host == null)
+        host = new FilteredElementCollector(doc).OfClass(typeof(Form)).FirstOrDefault(f => f.Id.ToString() == formWord);
     if (host == null || !(host is Form))
-        problems.Add("\"" + (form ?? "").Trim() + "\" is not the id of a form in this family - CREATE_CONCEPTUAL_FORM gives "
-            + "one back.");
+        problems.Add("\"" + formWord + "\" is not the id of a form in this family - CREATE_CONCEPTUAL_FORM gives "
+            + "one back, and Revit's own element number is taken too.");
 
     uAsked = gridOf(uGrid, "U");
     vAsked = gridOf(vGrid, "V");
@@ -131,6 +143,21 @@ else
     if (host is Form)
     {
         var faces = new List<Tuple<Face, XYZ>>();
+        // THE FACES ALREADY DIVIDED (version 4, row 5b-2794). Revit's own test
+        // says no to one, so version 3 dropped it here and then answered "No
+        // face of this form faces top" about a form with a divided top. Each is
+        // kept with its surface and which way it faces - null where Revit will
+        // not say, and then the answer says that.
+        var taken = new List<Tuple<DividedSurface, XYZ>>();
+        Func<Face, XYZ> facingOf = f =>
+        {
+            try
+            {
+                var box = f.GetBoundingBox();
+                return f.ComputeNormal(new UV((box.Min.U + box.Max.U) / 2, (box.Min.V + box.Max.V) / 2));
+            }
+            catch (Exception) { return null; }
+        };
         var geometry = host.get_Geometry(new Options { ComputeReferences = true });
         if (geometry != null)
             foreach (GeometryObject piece in geometry)
@@ -139,14 +166,23 @@ else
                 if (body == null) continue;
                 foreach (Face f in body.Faces)
                 {
-                    if (f.Reference == null || !DividedSurface.CanBeDivided(doc, f.Reference)) continue;
-                    var box = f.GetBoundingBox();
-                    var middle = new UV((box.Min.U + box.Max.U) / 2, (box.Min.V + box.Max.V) / 2);
-                    XYZ normal = null;
-                    try { normal = f.ComputeNormal(middle); } catch (Exception) { }
-                    faces.Add(Tuple.Create(f, normal));
+                    if (f.Reference == null) continue;
+                    if (DividedSurface.CanBeDivided(doc, f.Reference)) { faces.Add(Tuple.Create(f, facingOf(f))); continue; }
+                    DividedSurface on = null;
+                    try { on = DividedSurface.GetDividedSurfaceForReference(doc, f.Reference); } catch (Exception) { }
+                    if (on != null) taken.Add(Tuple.Create(on, facingOf(f)));
                 }
             }
+        // And one whose face the form no longer shows: found from the surface.
+        foreach (DividedSurface on in new FilteredElementCollector(doc).OfClass(typeof(DividedSurface)))
+        {
+            if (on.Host == null || on.Host.Id != host.Id || taken.Any(t => t.Item1.Id == on.Id)) continue;
+            Face under = null;
+            try { under = host.GetGeometryObjectFromReference(on.HostReference) as Face; } catch (Exception) { }
+            taken.Add(Tuple.Create(on, under == null ? null : facingOf(under)));
+        }
+        Func<DividedSurface, string> surfaceWords = s => "surface " + s.Id + " (" + s.UniqueId + ")";
+        const string changeIt = "Its grid and its pattern are changed by SET_DIVIDED_SURFACE_LAYOUT, not by dividing it again.";
         var said = squash(face);
         if (said.Length == 0) said = "largest";
         var ways = new Dictionary<string, XYZ>
@@ -164,22 +200,31 @@ else
             problems.Add("\"" + face + "\" is not a face - top, bottom, front, back, left, right or largest.");
             fits = new List<Tuple<Face, XYZ>>();
         }
-        if (faces.Count == 0)
+        Func<XYZ, string> wayWords = n => "(" + Math.Round(n.X, 2).ToString(invariant) + ", "
+            + Math.Round(n.Y, 2).ToString(invariant) + ", " + Math.Round(n.Z, 2).ToString(invariant) + ")";
+        var takenThere = said == "largest" ? taken : !ways.ContainsKey(said) ? new List<Tuple<DividedSurface, XYZ>>()
+            : taken.Where(t => t.Item2 != null && t.Item2.DotProduct(ways[said]) > 0.7).ToList();
+        if (fits.Count == 0 && takenThere.Count > 0)
+            problems.Add((said == "largest" ? "Every face of this form that can be divided is already divided - "
+                    : "The " + said + " face of this form is already divided - ")
+                + string.Join(", ", takenThere.Select(t => surfaceWords(t.Item1))) + ". " + changeIt);
+        else if (faces.Count == 0 && taken.Count == 0)
             problems.Add("No face of this form can be divided, by Revit's own test.");
         else if (fits.Count == 0 && problems.Count == 0)
-            problems.Add("No face of this form faces " + said + " - its faces that can be divided face "
-                + string.Join(", ", faces.Where(f => f.Item2 != null).Select(f => "(" + Math.Round(f.Item2.X, 2)
-                    .ToString(invariant) + ", " + Math.Round(f.Item2.Y, 2).ToString(invariant) + ", "
-                    + Math.Round(f.Item2.Z, 2).ToString(invariant) + ")").Distinct()) + ".");
+            problems.Add("No face of this form faces " + said + (faces.Count == 0 ? "" : " - its faces that can be divided face "
+                + string.Join(", ", faces.Where(f => f.Item2 != null).Select(f => wayWords(f.Item2)).Distinct()))
+                + (taken.Count == 0 ? "" : ". Already divided: " + string.Join(", ", taken.Select(t => surfaceWords(t.Item1)
+                    + (t.Item2 == null ? ", whose facing Revit would not give" : ", facing " + wayWords(t.Item2)))))
+                + ".");
         else if (fits.Count == 1)
         {
             chosenFace = fits[0].Item1.Reference;
-            faceWords = (said == "largest" ? "its largest face" : "its " + said + " face") + ", "
+            faceWords = (said == "largest" ? "its largest face" : "its " + said + " face")
+                + (takenThere.Count > 0 ? " not yet divided" : "") + ", "
                 + Math.Round(fits[0].Item1.Area * 0.09290304, 3).ToString(invariant) + " m2";
             var already = DividedSurface.GetDividedSurfaceForReference(doc, chosenFace);
             if (already != null)
-                problems.Add("That face is already divided - surface " + already.UniqueId + ". Its grid is changed in "
-                    + "its Properties, not by dividing it again.");
+                problems.Add("That face is already divided - " + surfaceWords(already) + ". " + changeIt);
         }
     }
 

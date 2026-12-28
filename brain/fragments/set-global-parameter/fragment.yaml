@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-PAR-011
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,7 +9,11 @@ semantic-identity: "change the global parameter that drives the model"
 kind: action
 domain: revit.parameters
 capability: SET_GLOBAL_PARAMETER
-version: 1
+# VERSION 2 (2026-12-28, row 5b-2722) - Both values as Revit shows them in this
+# project's units, and what the global drives counted, none included. Version 1
+# answered a typed 1500 mm with "4.9212598425196852 (internal units)" and said
+# everything labelled by it had moved, of a global that labels nothing. NOT RUN.
+version: 2
 source: OFFICIAL
 risk: MODIFY
 # A settings change: after it runs from the chat, the Companion page offers its values
@@ -37,8 +41,8 @@ purpose: >
   length, a number, a string or an element id, and the value handed in carries
   its own type - the same choice OVERRIDE_GRAPHICS_IN_VIEW makes with its
   settings object, and for the same reason: it keeps one implementation working
-  on eight releases without a units API anywhere near it. A length arrives in
-  Revit's internal feet, converted at the edge (D-20).
+  on eight releases. A length arrives in Revit's internal feet, converted at the
+  edge (D-20), and is said back in the project's own units.
 
   **TWO KINDS OF GLOBAL CANNOT BE SET AT ALL, AND BOTH LOOK ORDINARY.** One
   driven by a FORMULA takes its value from the formula, so a write is refused. A
@@ -87,8 +91,26 @@ contract:
       # the fragment is what moved.
       role: result
       type: string
+    - name: drives
+      # VERSION 2. What follows this global, counted from Revit's three lists -
+      # dimensions labelled by it, elements with a parameter tied to it, other
+      # globals whose formula reads it - each count said, 0 included. Empty when
+      # nothing was written. What moves is these, never a thing this made (D-52).
+      role: accounting
+      type: string
+    - name: refused
+      # VERSION 2. Why nothing was written, in words. Empty when it was.
+      role: refusal
+      type: string
     - name: findings
       type: IList<string>
+
+proof-held: >
+  the proof below is version 1's and is kept as the record. Version 2 says both
+  values in the project's units and counts what the global drives, so its C#
+  moved. It is DRAFT until a length with nothing labelled, a length labelling a
+  dimension, a plain number, a Yes/No and a reporting global are run in Revit -
+  FRAGMENT-ISSUES row 5b-2722 (D-30).
 
 proof:
   date: '2026-11-02'
@@ -121,9 +143,15 @@ compatibility-note: >
   `GlobalParameter.GetFormula` and the `ParameterValue` subclasses are unchanged
   2020 to 2027.
 
-  The value carries its own type in, so no units API is touched and nothing here
-  meets the 2021 move to ForgeTypeId. The parameter is found by name through
-  Revit's own lookup rather than by an id read as a number.
+  The value carries its own type in, so no units API is touched on the way in. The
+  parameter is found by name through Revit's own lookup rather than by an id read
+  as a number.
+
+  VERSION 2 shows a value through `UnitFormatUtils.Format`, which takes a UnitType
+  up to 2021 and a ForgeTypeId from 2022 - the split REPORT_GLOBAL_PARAMETERS
+  already makes. `FormatValueOptions.AppendUnitSymbol`, `GetLabeledDimensions`,
+  `GetAffectedElements` and `GetAffectedGlobalParameters` read the same in the
+  2020 and 2027 RevitAPI.xml.
 
 # ROUTING - repeated in REPORT_GLOBAL_PARAMETERS and WRITE_ELEMENT_PARAMETERS.
 #

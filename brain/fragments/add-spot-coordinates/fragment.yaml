@@ -81,7 +81,13 @@ capability: ADD_SPOT_COORDINATES
 # away or hidden belongs to the view and is never seen; a floor the plan does not
 # show is not used under a grid intersection either. Such an element is in
 # `notShown` and said; none shown is refused. NOT RUN in Revit.
-version: 2
+#
+# VERSION 3 (2026-12-28, row 5b-2796) - A FAMILY INSTANCE NOTHING CUTS IS READ
+# FROM THE FAMILY'S OWN GEOMETRY. The faces came from the copy
+# GetInstanceGeometry makes, the same code ADD_BEAM_ANNOTATIONS had, where
+# Revit 2024 refused a beam standing alone: "Spot Dimension does not lie on its
+# reference". Not seen in this card; NOT RUN in Revit (NEEDS-CHECKING VJ9).
+version: 3
 source: OFFICIAL
 risk: MODIFY
 
@@ -244,7 +250,8 @@ compatibility-note: >
   DimensionStyleType.SpotCoordinate, BuiltInCategory.OST_SpotCoordinates,
   View3D.IsLocked and IsPerspective, View.ViewDirection, RightDirection and
   UpDirection, Grid.Curve, Face.Project, Face.IsInside(UV), Face.EdgeLoops,
-  Edge.AsCurve, PlanarFace.FaceNormal and IntersectionResult.UVPoint and
+  Edge.AsCurve, PlanarFace.FaceNormal, GeometryInstance.GetSymbolGeometry and
+  Transform (version 3) and IntersectionResult.UVPoint and
   XYZPoint are present with these signatures 2020 through 2027 -
   tools/api-surface --members on 2026-11-01. Only the ViewType values present
   in all eight releases are named. Millimetres become feet by dividing by 304.8

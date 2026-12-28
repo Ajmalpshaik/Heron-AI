@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-VIE-013
 heron-step: 14
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -21,7 +21,10 @@ capability: OVERRIDE_GRAPHICS_IN_VIEW
 # proof below was version 1's and no longer described the code; the card was
 # DRAFT at the time, until version 2 is proved. HIGHLIGHT_VS_REST was NOT
 # merged - see the ROUTING note at the foot of this card.
-version: 2
+# VERSION 3 (2026-12-28, row 5b-2509) - every element in `skipped` says why, in
+# `refused`, the ones with one reason on one line, and insulation Revit would not
+# give the look to is named. What is set is unchanged. NOT RUN.
+version: 3
 source: OFFICIAL
 risk: MODIFY
 
@@ -37,8 +40,9 @@ purpose: >
 
   **A whole linked model, too** (version 2, from SET_LINK_GRAPHICS). A link
   is one element in the host, so one override on it greys or fades
-  everything inside it - and a CATEGORY override in the host never reaches
-  inside a link, which is why a greyout on a linked job appears to do
+  everything inside it. A CATEGORY override in the host reaches a link shown
+  By Host View, and not one shown By Linked View or Custom with its own
+  categories - where a greyout by category appears to do
   nothing. Asked for links only, anything else handed in is counted and left
   alone; each link's override is read back and named by its file. A view
   template is refused, and a view following one is warned that the template
@@ -93,7 +97,8 @@ contract:
       # words - a template, a view that takes no override, Revit's own refusal
       # for one element - and the warning that a view template may win. The
       # evidence it looked and said no, never a thing it FOUND (D-52).
-      role: accounting
+      # VERSION 3: one line for each reason, with the ids in `skipped` it is for.
+      role: refusal
       type: IList<string>
     - name: appliedTo
       # VERSION 2, from SET_LINK_GRAPHICS. Each LINK overridden, by its file
@@ -101,6 +106,12 @@ contract:
       # "'Arch.rvt' in 'M1': halftone True, transparency 80%".
       role: result
       type: IList<string>
+
+proof-held: >
+  the proof below is version 2's and is kept as the record. Version 3 says why
+  each element was left, so the C# moved. It is DRAFT until an override is set, and
+  a duct handed in where links were asked for is named with that reason, in Revit -
+  FRAGMENT-ISSUES row 5b-2509, issue #2424 (D-30).
 
 proof:
   date: '2026-11-02'
@@ -236,10 +247,11 @@ compatibility-note: >
 #                                        into this card on 2026-11-01: a link is
 #                                        ONE element in the host, so one
 #                                        override on it covers everything
-#                                        inside - and a CATEGORY override in the
-#                                        host reaches into a link not at all,
-#                                        which is why a grayout on a linked job
-#                                        appears to do nothing. LIST_LINKED_
+#                                        inside. A CATEGORY override in the
+#                                        host reaches a link shown By Host View
+#                                        (Revit 2024, row 5b-2791), not one shown
+#                                        By Linked View or Custom with its own
+#                                        categories. LIST_LINKED_
 #                                        MODELS finds the links; this names them
 #                                        by file and says when a view template
 #                                        is overruling the result

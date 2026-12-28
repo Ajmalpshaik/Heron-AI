@@ -88,6 +88,10 @@ contract:
       optional: true
       absent: 0
   provides:
+    - name: refused
+      # The card's own no (row 5b-2690): why nothing was reloaded.
+      role: refusal
+      type: string
     - name: reloaded
       # Images Revit reloaded and that read back loaded - asked, never assumed
       # from the call returning.

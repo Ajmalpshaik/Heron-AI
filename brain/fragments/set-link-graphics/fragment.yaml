@@ -44,11 +44,13 @@ purpose: >
   architectural or structural link is pushed into the background behind the MEP
   work.
 
-  IT EXISTS BECAUSE A CATEGORY OVERRIDE IN THE HOST DOES NOT REACH INSIDE A
-  LINK, AND SAYS NOTHING WHEN IT DOESN'T. On a real coordination job the walls
-  and floors arrive as a LINK. `SET_CATEGORY_GRAPHICS` on the host document then
-  greys nothing, reports success, and leaves the view looking untouched -
-  because nothing was wrong. The host genuinely has no walls. That is the
+  IT EXISTS BECAUSE A CATEGORY OVERRIDE IN THE HOST REACHES A LINK ONLY WHILE
+  THE LINK IS SHOWN BY HOST VIEW, AND SAYS NOTHING WHEN IT DOES NOT. On a real
+  coordination job the walls and floors arrive as a LINK. With the link By
+  Linked View, or Custom with its own model categories, `SET_CATEGORY_GRAPHICS`
+  on the host document greys nothing, reports success, and leaves the view
+  looking untouched - because nothing was wrong. (By Host View it does reach
+  the link's walls: seen on Revit 2024, 2026-12-28.) That is the
   quietest failure in the whole graphics story, and it is why this is a separate
   fragment rather than a flag on that one.
 

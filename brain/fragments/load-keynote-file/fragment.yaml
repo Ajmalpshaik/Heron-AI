@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-DIM-031
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -55,10 +55,17 @@ semantic-identity: "load or reload the keynote file the keynote tags read from, 
 # done; `loadResult` stays as accounting. Row 5b-1738: the "not the path
 # typed" line compares full paths, not spellings. Never proven, so no proof is
 # made stale; field report #854 (Revit 2024) asked for it proved.
+#
+# VERSION 3, 2026-12-28 - row 5b-2745, back to DRAFT, NOT RUN IN REVIT. Seen on
+# Revit 2024: a file with LF line ends was "loaded" with no entry read, and the
+# model's keynotes were changed for an empty table. A file that gives no
+# keynote is now put back out in the same change and refused, with the first
+# lines Revit could not read and the line ends named; a load that leaves fewer
+# entries than before says both counts first.
 kind: action
 domain: revit.annotation
 capability: LOAD_KEYNOTE_FILE
-version: 2
+version: 3
 source: OFFICIAL
 risk: MODIFY
 
@@ -127,11 +134,17 @@ contract:
     - name: refused
       # Why it declined, in words: a path not whole, no file at it, a path
       # type it does not set, a relative path for an unsaved model, Revit's
-      # refusal or a failed load. Never a thing it found (D-52).
+      # refusal, a failed load, or a file that gives no keynote at all. Never
+      # a thing it found (D-52).
       role: accounting
       type: IList<string>
     - name: findings
       type: IList<string>
+
+proof-held: >
+  the proof below is version 2's and is kept as the record. Version 3 moved the
+  C#, so it is DRAFT until NEEDS-CHECKING Group VH is run in Revit (D-30) - row
+  5b-2745.
 
 proof:
   date: '2026-11-16'

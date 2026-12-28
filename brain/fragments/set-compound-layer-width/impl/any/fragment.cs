@@ -1,9 +1,15 @@
 // NOT STANDALONE. Assumes `doc`, `hostType`, `layerIndex`, `widthMm`,
 // `material`, `layerFunction` and `checkOnly` are in scope; leaves `applied`,
-// `wasMm`, `wasLayer`, `buildUp`, `matches`, `differences`, `refused` and
+// `layersChanged`, `wasMm`, `wasLayer`, `buildUp`, `matches`, `differences`, `refused` and
 // `findings`.
 //
 // ASSUMES AN OPEN TRANSACTION (Golden Rule 16).
+//
+// VERSION 4 (2026-12-28, FRAGMENT-ISSUES row 5b-2645) - TWO MATERIALS OF ONE NAME
+// were told as "none exactly". Both are named with their ids, and the id is taken.
+//
+// VERSION 5 (2026-12-28, row 5b-2655): `layersChanged` says what was DONE. What was
+// only read no longer counts as done, so a check reads NOTHING CHANGED, not KEPT.
 //
 // VERSION 2 (2026-10-13): ONE LAYER'S WIDTH, MATERIAL AND FUNCTION - any of the
 // three - and a read and a check. Version 1 changed the width and nothing else,
@@ -30,8 +36,8 @@
 // name, or the same name in another case when only one matches. A name that is
 // not there refuses the whole call, naming the closest that are - Revit's own
 // SetMaterialId does not check that an id is a material at all, so this is
-// the only check there is. No material is ever made here; CREATE_MATERIAL is
-// that job. "<By Category>" or "none" clears it.
+// the only check there is. No material is ever made here;
+// CREATE_STARTER_MATERIALS is that job. "<By Category>" or "none" clears it.
 //
 // NOTHING IS WRITTEN UNTIL EVERYTHING ASKED HAS BEEN CHECKED, so a refusal
 // leaves the type exactly as it was. Revit's own IsValid is then asked about
@@ -57,6 +63,7 @@
 const double MillimetresPerFoot = 304.8;
 
 var applied = false;
+var layersChanged = 0;
 var wasMm = 0.0;
 string wasLayer = null;
 string buildUp = null;
@@ -360,11 +367,23 @@ if (refused == null && materialAsked.Length > 0)
         else if (exact.Count == 0 && anyCase.Count == 1) materialWanted = anyCase[0].Id;
         else if (anyCase.Count > 1)
         {
-            refused = string.Format(
-                "'{0}' matches {1} materials when case is ignored - {2} - and none exactly. "
-                + "Type one as Revit spells it", materialAsked, anyCase.Count,
-                string.Join(", ", anyCase.Select(each => "'" + each.Name + "'")));
+            // VERSION 4: two materials can have one name, and then no spelling
+            // tells them apart - the id does.
+            var alike = exact.Count > 1 ? exact : anyCase;
+            Func<Material, string> apart = each => string.Format("id {0} '{1}' (class {2}, colour {3})",
+                each.Id, each.Name, string.IsNullOrEmpty(each.MaterialClass) ? "none" : each.MaterialClass,
+                each.Color == null || !each.Color.IsValid ? "not read"
+                    : each.Color.Red + "," + each.Color.Green + "," + each.Color.Blue);
+            refused = string.Format("{0}: {1}. Say which by typing its id as the material{2}. Nothing was changed",
+                exact.Count > 1
+                    ? string.Format("{0} materials are named exactly '{1}'", exact.Count, materialAsked)
+                    : string.Format("No material is named exactly '{0}', and {1} are when capitals are ignored",
+                        materialAsked, anyCase.Count),
+                string.Join("; ", alike.Select(apart)),
+                exact.Count > 1 ? ", or rename one of them in Revit first" : ", or its name with its own capitals");
         }
+        else if (all.Any(each => each.Id.ToString() == materialAsked))
+            materialWanted = all.First(each => each.Id.ToString() == materialAsked).Id;
         else
         {
             var askedWords = wordsOf(materialAsked);
@@ -378,7 +397,7 @@ if (refused == null && materialAsked.Length > 0)
             refused = string.Format(
                 "There is no material '{0}' in this project, and none is made here. The "
                 + "closest of the {1} it has: {2} - LIST_MATERIALS names every one. "
-                + "CREATE_MATERIAL makes one; '<By Category>' clears the layer's material. "
+                + "CREATE_STARTER_MATERIALS makes one; '<By Category>' clears the layer's material. "
                 + "Nothing was changed",
                 materialAsked, all.Count, string.Join(", ", closest));
         }
@@ -473,6 +492,7 @@ if (refused == null)
                 if (stuck.Count == 0)
                 {
                     applied = true;
+                    layersChanged = 1;
                     buildUp = wholeBuildUp(after, target);
                 }
                 else

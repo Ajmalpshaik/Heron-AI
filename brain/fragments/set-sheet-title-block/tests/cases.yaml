@@ -7,11 +7,13 @@ positive:
       Checked by opening a sheet, not from the return value
 
   - given: >
-      a sheet on an old family and a target in a different family
+      VERSION 3 (row 5b-2703), NOT RUN. A sheet on an old family, a value typed
+      into its title block, and a target in a different family
     expect: >
-      the new title block on the sheet, and that sheet NAMED IN replaced with
-      the old one's family and type. The naming is the point - it is the list of
-      sheets somebody has to go and look at
+      the title block's element id UNCHANGED, the sheet NAMED IN familyChanged
+      with the old and the new family and type, replaced empty, and a finding
+      naming the typed value where the new family has no parameter for it.
+      Version 2 deleted the title block and placed another
 
   - given: a mixed set, some sheets same-family and some not
     expect: >
@@ -20,13 +22,14 @@ positive:
 
   - given: >
       three or more sheets, every one on title block family A, and a target
-      type in family B - a cross-family replace past the first sheet
+      type in family B - a change of family past the first sheet
     expect: >
-      every sheet on the new type and every one NAMED IN replaced, refused
-      empty. Version 1 threw "The referenced object is not valid" on the
-      second sheet, because it read the first sheet's title block after
-      deleting it (row 5b-1343). Revit's delete question comes first and names
-      what goes with each old title block (D-142)
+      every sheet on the new type and every one NAMED IN familyChanged (in
+      replaced on version 2), refused empty. Version 1 threw "The referenced
+      object is not valid" on the second sheet, because it read the first
+      sheet's title block after deleting it (row 5b-1343). Where Revit deletes
+      anything with the change, its delete question comes first (D-142) and a
+      finding counts what is gone from the sheet
 
 negative:
   - given: >
@@ -54,9 +57,9 @@ negative:
   - given: >
       the same sheet handed in twice, on family A, with a target in family B
     expect: >
-      the first pass replaces it and is named in replaced; the second reads
-      the sheet again, finds the new type and counts it in alreadyCarried.
-      Never a throw from the title block the first pass deleted
+      the first pass changes it and is named in familyChanged; the second finds
+      the new type and counts it in alreadyCarried. Never a throw from a title
+      block the first pass deleted
 
   - given: a sheet with no title block on it at all
     expect: >
@@ -69,13 +72,13 @@ negative:
       a sheet ALREADY carrying the exact type being asked for - the ordinary
       case when a project has one title block loaded
     expect: >
-      swappedInPlace 0 and alreadyCarried 1. The assignment still runs and
-      still succeeds; it changes nothing, and counting it reports "1 sheet
-      updated" to somebody whose drawing set is untouched
+      swappedInPlace 0 and alreadyCarried 1, and since version 3 nothing is
+      written. Counting it would report "1 sheet updated" to somebody whose
+      drawing set is untouched
 
 second_route: >
   Revit's own route - select the title block on a sheet and change its Type in
-  the Properties palette, which is the same-family swap; or delete it and drag a
+  the Properties palette, of the same family or another; or delete it and drag a
   new one in from the Project Browser, which is the replace. Doing both by hand
   on one sheet each is how the two counts are checked, and it is also how the
   lost instance values are seen.

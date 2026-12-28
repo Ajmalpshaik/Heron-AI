@@ -1,8 +1,14 @@
 // NOT STANDALONE. Assumes `doc`, `view`, `elements`, `parameterName` and
 // `colourBand` are in scope; leaves `coloured`, `legend`, `noValue`, `skipped`,
-// `ambiguous`, `refused` and `wrapsFollowed` behind.
+// `ambiguous`, `refused`, `refusedWhy` and `wrapsFollowed` behind.
 //
 // ASSUMES AN OPEN TRANSACTION (Golden Rule 16).
+//
+// VERSION 3 (2026-12-28, row 5b-2509) - EVERY ELEMENT LEFT UNCOLOURED SAYS WHY, in
+// `refusedWhy`, in Revit's own words where Revit refused it. Version 2 gave the
+// ids in `skipped` and no reason. And where the view took NO colour at all
+// `refused` says so, with no legend: version 2 left a legend of colours that were
+// on nothing. What is coloured is unchanged.
 //
 // ===========================================================================
 // A PARAMETER NOBODY CARRIES IS REFUSED. IT IS NOT COLOURED.
@@ -86,7 +92,16 @@ var noValue = new List<ElementId>();
 var skipped = new List<ElementId>();
 var ambiguous = new List<ElementId>();
 string refused = null;
+var refusedWhy = new List<string>();
 var wrapsFollowed = 0;
+
+// Grouped by the reason, so forty elements left for one thing are one line.
+var reasons = new Dictionary<string, List<ElementId>>();
+Action<ElementId, string> leave = (id, said) =>
+{
+    if (!reasons.ContainsKey(said)) reasons[said] = new List<ElementId>();
+    reasons[said].Add(id);
+};
 
 // What was handed in, so a wrap whose run is also here can follow the run.
 var handedIds = new HashSet<ElementId>();
@@ -178,7 +193,13 @@ foreach (var element in elements)
     var twice = false;
     try { twice = element.GetParameters(parameterName).Count > 1; }
     catch { twice = false; }
-    if (twice) { ambiguous.Add(element.Id); continue; }
+    if (twice)
+    {
+        ambiguous.Add(element.Id);
+        leave(element.Id, "it carries two or more parameters called '" + parameterName
+            + "', and Revit would pick one of them at random");
+        continue;
+    }
 
     // ASKED SEPARATELY FROM THE VALUE, and that separation is the whole fix.
     // `valueOf` answers "" for a parameter that is absent and for one that is
@@ -264,6 +285,7 @@ if (refused != null)
     // would otherwise read as a finding on a run that did no work.
     grouped.Clear();
     noValue.Clear();
+    reasons.Clear();        // `refused` says it for all of them
 }
 
 // Sorted, so the mapping does not depend on the order elements arrived in.
@@ -272,7 +294,8 @@ var step = names.Count > 0 ? 360.0 / names.Count : 0.0;
 
 // The same colour calls for a run and for its wraps, starting from the
 // element's OWN current overrides so whatever else it had is kept. False when
-// the view will not take the override.
+// the view will not take the override, with the reason in `paintWhy`.
+var paintWhy = "";
 Func<ElementId, Color, bool> paint = (id, colour) =>
 {
     try
@@ -292,8 +315,15 @@ Func<ElementId, Color, bool> paint = (id, colour) =>
         view.SetElementOverrides(id, overrides);
         return true;
     }
-    catch
+    catch (Exception failure)
     {
+        paintWhy = "Revit refused the colour: " + (failure.Message ?? "").Split('\n')[0].Trim().TrimEnd('.');
+        try
+        {
+            if (!view.AreGraphicsOverridesAllowed())
+                paintWhy = "'" + view.Name + "' is a view of the kind " + view.ViewType + ", which takes no colour of its own";
+        }
+        catch (Exception) { }
         return false;
     }
 };
@@ -314,6 +344,7 @@ Func<ElementId, List<ElementId>> wrapsOf = id =>
 // view has nothing to override, and counting it would pad the report.
 HashSet<ElementId> shownInView = null;
 var wrapsPainted = new HashSet<ElementId>();
+var wrapsRefused = new Dictionary<ElementId, string>();
 
 for (var i = 0; i < names.Count; i++)
 {
@@ -328,6 +359,7 @@ for (var i = 0; i < names.Count; i++)
             // template-controlled view is the usual cause. Named, never
             // counted as coloured.
             skipped.Add(element.Id);
+            leave(element.Id, paintWhy);
             continue;
         }
         painted++;
@@ -355,6 +387,7 @@ for (var i = 0; i < names.Count; i++)
                 wrapsPainted.Add(wrapId);
                 wrapsFollowed++;
             }
+            else wrapsRefused[wrapId] = paintWhy;
         }
     }
 
@@ -369,8 +402,33 @@ if (refused == null)
     foreach (var element in elements)
     {
         if (element == null || !followsItsRun(element)) continue;
-        if (!wrapsPainted.Contains(element.Id) && !skipped.Contains(element.Id)) skipped.Add(element.Id);
+        if (!wrapsPainted.Contains(element.Id) && !skipped.Contains(element.Id))
+        {
+            skipped.Add(element.Id);
+            if (!wrapsRefused.ContainsKey(element.Id))
+                leave(element.Id, "it is insulation or lining, and the run it wraps was not coloured");
+        }
     }
+    foreach (var wrap in wrapsRefused)
+        if (!wrapsPainted.Contains(wrap.Key))
+            leave(wrap.Key, "it is insulation or lining whose run was coloured - " + wrap.Value);
+}
+
+foreach (var reason in reasons.Take(10))
+    refusedWhy.Add(string.Format("{0} element(s) not coloured - {1}: id {2}{3}", reason.Value.Count, reason.Key,
+        string.Join(", ", reason.Value.Take(10)),
+        reason.Value.Count > 10 ? " and " + (reason.Value.Count - 10) + " more" : ""));
+if (reasons.Count > 10)
+    refusedWhy.Add(string.Format("and {0} more element(s), for {1} other reason(s)",
+        reasons.Skip(10).Sum(r => r.Value.Count), reasons.Count - 10));
+
+// NOT ONE TOOK ITS COLOUR: the legend's colours are on nothing, so there is none.
+if (refused == null && coloured == 0 && skipped.Count > 0)
+{
+    refused = string.Format("NOTHING WAS COLOURED - not one of the {0} element(s) handed in took a colour in this view, "
+        + "and refusedWhy says why", handedIds.Count);
+    legend.Clear();
+    noValue.Clear();
 }
 
 if (refused == null && wrapsFollowed > 0)

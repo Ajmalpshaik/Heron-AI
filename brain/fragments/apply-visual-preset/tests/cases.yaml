@@ -63,6 +63,13 @@ positive:
       Render Output read back as 300 DPI and counted changed, with nothing
       "not taken". Version 4 left it at Screen: "not taken: Render Output
       (reads Screen) - Revit: The resolution target is not printer."
+  - given: >
+      VERSION 6, row 5b-2705, NOT RUN: a 3D view just made by CREATE_3D_VIEW,
+      preset Clay
+    expect: >
+      every setting read back, Silhouettes on, nothing "not taken", and a finding
+      "had no silhouette line style, and Revit takes no display change without
+      one - it was given Wide Lines". Version 5 left Silhouettes off
 
 negative:
   - given: the schedule "Heron Render Schedule", preset Exterior Day

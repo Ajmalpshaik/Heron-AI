@@ -111,3 +111,7 @@ else
         }
     }
 }
+
+// Why nothing was created, in words (version 2, row 5b-2744). One of that name
+// that is there already is handed back, and is no refusal.
+var refused = !created && parameterId == ElementId.InvalidElementId ? string.Join(" ", findings) : "";

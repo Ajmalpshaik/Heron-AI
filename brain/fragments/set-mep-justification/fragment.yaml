@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-SYS-030
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -22,7 +22,9 @@ capability: SET_MEP_JUSTIFICATION
 # `unchanged`. Whether changing it moves a run already drawn - Revit's
 # Justification Editor is what lines drawn runs up - is NEEDS-CHECKING Group
 # OR's OR1.
-version: 2
+# VERSION 3 (2026-12-28, row 5b-2744), back to DRAFT - when it set nothing for a
+# reason, `refused` says it and the call reads REFUSED. NOT RUN IN REVIT (Group VH).
+version: 3
 source: OFFICIAL
 risk: MODIFY
 
@@ -89,8 +91,18 @@ contract:
       # count of what it was GIVEN and could not set (D-52).
       role: accounting
       type: int
+    - name: refused
+      # Why no run was set, in words. Empty when one was, or was set that way
+      # already.
+      role: refusal
+      type: string
     - name: findings
       type: IList<string>
+
+proof-held: >
+  the proof below is version 2's and is kept as the record. Version 3 moved the
+  C#, so it is DRAFT until NEEDS-CHECKING Group VH is run in Revit (D-30) - row
+  5b-2744.
 
 proof:
   date: '2026-11-26'

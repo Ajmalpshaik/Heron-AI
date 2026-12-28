@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-ELE-010
 heron-step: 14
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -29,7 +29,12 @@ capability: REPORT_CURTAIN_ELEMENTS
 # a run on curtain walls alone answers word for word as version 2 did.
 # impl/ moved, so the card is DRAFT again: version 2's proof below is kept as the
 # record until NEEDS-CHECKING Group QU proves version 3 and the owner signs.
-version: 3
+#
+# VERSION 4 (2026-12-28, row 5b-2723) - Under the count of grid lines each line is
+# given: its id, whether it is pinned, and on a straight curtain wall how far in
+# mm it is from the wall's start or base, as MOVE_CURTAIN_GRID_LINE counts it.
+# That tool refuses a pinned line, and no tool gave the line's id. NOT RUN.
+version: 4
 source: OFFICIAL
 risk: READ
 
@@ -138,6 +143,12 @@ contract:
       # EMPTY cell is not here: it is counted in emptyCells.
       role: accounting
       type: IList<string>
+
+proof-held: >
+  the proof below is version 3's and is kept as the record. Version 4 adds each
+  grid line's id, pin and place under the count, so its C# moved. It is DRAFT
+  until a straight curtain wall with a pinned line, a curved one and a curtain
+  system are read in Revit - FRAGMENT-ISSUES row 5b-2723 (D-30).
 
 proof:
   date: '2026-11-26'

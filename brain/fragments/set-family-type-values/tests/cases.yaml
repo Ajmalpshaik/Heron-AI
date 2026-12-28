@@ -261,3 +261,42 @@ negative_held_precision:
     expect: >
       Width reads 600 mm exactly as version 7 read it, and Nominal Air Flow reads
       94.4 L/s with no rounded clause
+
+# VERSION 10 (row 5b-2578, issue #2466) - WHAT USES A VALUE WRITTEN HERE IS WORKED
+# OUT AGAIN. Run on Revit 2024, 2026-12-28 (Group VM); tests/test_type_values_work_out_their_users.py runs
+# them on a make-believe family. The first case fails on version 9: Revit 2024 kept
+# the old table's size and nothing was said (Group UU, UU25). The arrangement: a
+# family with two types, two size tables "Sizes A" and "Sizes B" that give another
+# size for the same diameter, a Text parameter "Table Name" holding Sizes A, the
+# length "Body Length" = size_lookup(Table Name, "BL", 10 mm, Diameter), and the length
+# "Overall Length" = Body Length + 20 mm.
+positive_worked_out:
+  - given: typeName "all", values "Table Name=Sizes B"
+    expect: >
+      route "no type made current"; Body Length and Overall Length read the size of
+      Sizes B in both types, their formulas as they were, and one finding says "Also
+      worked out again, because they use it" with what each gives
+
+  - given: typeName one type, values "Table Name=Sizes B"
+    expect: >
+      the same two read the new size in that type, and the same finding names them;
+      the other type keeps Table Name and its sizes
+
+  - given: typeName "all", values "Description=Test" - nothing uses it
+    expect: written as version 9 wrote it, and nothing said of any formula
+
+negative_worked_out:
+  - given: typeName "all", then one type, values "Table Name=No Such Table"
+    expect: >
+      REFUSED before anything is written: "This family holds no size table called
+      "No Such Table" - it holds Sizes A, Sizes B", and the formula that uses it by
+      name. Table Name still reads Sizes A, and Body Length its size. Version 9 wrote
+      it and left the old size standing, saying nothing
+
+  - given: the same with values "Table Name=" - a blank names no table
+    expect: refused the same way, nothing written
+
+  - given: >
+      typeName "all", values "Table Name=Sizes C", a table with no column BL
+    expect: >
+      refused, naming the columns Sizes C has, nothing written

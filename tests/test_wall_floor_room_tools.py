@@ -152,6 +152,52 @@ case("create-opening", "double startX = 13, startY = 7, centreX = 3, centreY = 7
      "0.000/0.000 3.000/0.000 12.000/0.000 25.000/0.000",
      "create-opening, a curved wall: a distance put on the curve reads back as that distance")
 
+def says(*words):
+    return lambda got: all(word in got for word in words)
+
+
+# CREATE_OPENING, a floor's outline (row 5b-2546). In feet, with Revit 2024's own two
+# tolerances: 0.78 mm for a line and 0.16 mm for one point.
+for corners, answer, shows in [
+        ("0,0 1000,0 1000,1000 0,1000", "//4", "four corners are four"),
+        ("0,0 1000,0 1000,1000 0,1000 0,0", "//4", "a last corner on the first is dropped in silence"),
+        ("0,0 1000,0 1000,1000 0,1000 0.1,0", "//4", "and so is one 0.1 mm off, one point to Revit"),
+        ("0,0 1000,0 1000,1000 0,1000 0.5,0", says("/The outline's last corner was written at 0.5,0,0, 0.5 mm from the first corner",
+                                                   "so it was taken to the first corner/4"), "one 0.5 mm off is dropped and said"),
+        ("0,0 1000,0 1000,1000 0,1000 0.9,0", "//5", "one 0.9 mm off is a corner of its own"),
+        ("0,0 1000,0 1000,0 0,1000", says("Boundary points 2 and 3 are in the same place (1000,0,0 and 1000,0,0)", "/4"),
+         "two in one place in the middle are refused, and which two is said"),
+        ("0,0 1000,0 0.5,0", says("has 2 corners", "/The outline's last corner"), "two corners left are refused, and why there are two"),
+        ("0,0 ? 1000,1000", says("Boundary point 2 could not be read"), "a point not read is named")]:
+    case("create-opening", "double startX = 10, startY = 0, centreX = 0, centreY = 0, radius = 10, turn = 1, length = 20;",
+         'string.Join("/", outlineOf(%s.Split(\' \').Select(p => p == "?" ? null : (p + ",0").Split(\',\')'
+         '.Select(v => double.Parse(v, inv) / 304.8).ToArray()).ToList(), 0.00256026455729167, 0.0005233832795))' % quoted(corners),
+         answer, "create-opening, a floor: " + shows)
+
+for own, along, limit, answer, shows in [
+        ("4240", 4236, 5000, "Revit's Length 4240 mm, 4236 mm along its points", "a flex that follows its points: the two lengths, no more"),
+        ("5028", 4236, 5000, says("Revit's Length 5028 mm, 4236 mm along its points", "THE FLEX IS FOLDED", "OVER the 5000 mm limit"),
+         "a folded one, over the limit by its own length"),
+        ("127", 3000, 5000, lambda got: "THE FLEX IS FOLDED" in got and "OVER" not in got, "a stub of a straight run is said too"),
+        ("4500", 4236, 0, "Revit's Length 4500 mm, 4236 mm along its points", "less than a tenth apart, and no limit given"),
+        ("double.NaN", 4236, 5000, "Revit's Length was NOT READ, 4236 mm along its points", "a Length not read is said")]:
+    case("create-mep-runs", "", "flexLengthSaid(%s, %d, %d)" % (own, along, limit), answer, "create-mep-runs, a flex: " + shows)
+for owns, answer, shows in [
+        ("4240, 4240", "every run is within the 5000 mm limit by Revit's own Length", "both within"),
+        ("4240, 5028", "1 run(s) are OVER the 5000 mm limit by Revit's own Length", "one over"),
+        ("4240, double.NaN", "1 run(s) could not be checked against the 5000 mm limit by Revit's own Length", "one not read")]:
+    case("create-mep-runs", "", "flexLimitSaid(new[] { %s }.Select(own => flexLengthSaid(own, 4236, 5000)).ToList(), 5000)" % owns,
+         answer, "create-mep-runs, the limit: " + shows)
+
+case("place-hosted-family", "", "stillWrong(true, 1, 0, 0)",
+     "0 with the wrong To Room, 1 with no room at the point given for it", "place-hosted-family: a window is not said to swing")
+case("place-hosted-family", "", "stillWrong(false, 1, 2, 3)", "1 swinging into the wrong room, 2 hinged at the wrong jamb, "
+     "3 with the wrong To Room", "place-hosted-family: a door's words are as before")
+case("place-hosted-family", "", 'windowRooms(new List<string> { "point 2 - To Room is \'Hall\', not \'Office\'" })',
+     "A window's To Room is asked for with toRoomAt, and is not as asked on 1: point 2 - To Room is 'Hall', not 'Office'",
+     "place-hosted-family: a window whose To Room is another is named in one line")
+case("place-hosted-family", "", "windowRooms(new List<string>())", "", "place-hosted-family: and none is no line")
+
 for typed, answer, shows in [
         ("", "", "left out asks for nothing"),
         ("none", "", "none asks for nothing"),
@@ -394,10 +440,6 @@ def profile_of(typed):
             % (", ".join(ends), ", ".join(mids)))
 
 
-def says(*words):
-    return lambda got: all(word in got for word in words)
-
-
 for typed, wanted, shows in [
         ("0,0; 6000,2000; 6000,0; 0,2000", says("crosses itself", "edge 1, from 0,0 to 6000,2000", "edge 3, from 6000,0 to 0,2000"),
          "edges 1 and 3 cross, and both are named"),
@@ -491,6 +533,20 @@ def as_text():
           "the id is matched as text; none is built from a number (D-05)")
     check("has not been checked" not in cs.replace("\"\n            + \"", ""),
           "a wall along an arc is no longer refused unchecked")
+
+    before(cs, "var outline = outlineOf(", "doc.Create.NewOpening(host, profile", "a floor's outline is read before it is cut")
+
+    print("CREATE_MEP_RUNS and PLACE_HOSTED_FAMILY (rows 5b-2816, 5b-2814)")
+    held_back("create-mep-runs", 9)
+    cs = code("create-mep-runs")
+    before(cs, "if (startMeets != null && liesOn(startMeets.Owner, points[points.Count - 1]))",
+           "startAim = startMeets.CoordinateSystem.BasisZ", "a flex end is not aimed at what the run's last end lies on too")
+    before(cs, "if (endMeets != null && liesOn(endMeets.Owner, points[0]))",
+           "endAim = endMeets.CoordinateSystem.BasisZ", "nor its last end at what its first lies on")
+    before(cs, "BuiltInParameter.CURVE_ELEM_LENGTH", "flexLengths.Add(", "Revit's own Length is read before it is said")
+    held_back("place-hosted-family", 9)
+    cs = code("place-hosted-family")
+    check("stillWrong(isWindow, wrongRoom.Count" in cs and "findings.Add(windowRooms(" in cs, "the window's words are the ones given")
 
     print("CREATE_EXTRUSION_ROOF and CREATE_EDGE_SWEEPS")
     held_back("create-extrusion-roof", 3)

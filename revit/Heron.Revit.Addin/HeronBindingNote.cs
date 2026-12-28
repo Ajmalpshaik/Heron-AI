@@ -1036,6 +1036,87 @@ namespace Heron.Revit.Addin
         }
 
         /// <summary>
+        /// A value's refusal with the INPUT it is about in front - row 5b-2614.
+        ///
+        /// A tool that takes two lists of points was answered "No points were
+        /// given" with its `points` typed in full: `toRoomAt` was the empty
+        /// one, and nothing said so. Points, lines, numbers, colours,
+        /// categories and names each word their own refusal, and most of them
+        /// never knew which input they were reading, so the name is put in
+        /// here, once, for every type. PROBLEM is kept word for word behind
+        /// it, and one that already names the input in quotes is left alone.
+        /// CARDSOWN is a value the card itself gave for one left out.
+        /// </summary>
+        internal static string WhichInput(string need, string given, bool cardsOwn, string problem)
+        {
+            if (string.IsNullOrEmpty(problem)) return problem;
+            if (problem.IndexOf("'" + need + "'", System.StringComparison.Ordinal) >= 0) return problem;
+            if (cardsOwn)
+                return "'" + need + "' was left out, and this tool's own default for it cannot be used: " + problem;
+            return "'" + need + "'" + ((given ?? "").Trim().Length == 0 ? " was given empty: " : ": ") + problem;
+        }
+
+        /// <summary>
+        /// Why a list of elements was not filled when Revit's selection gave
+        /// none of THIS model's elements - row 5b-2612.
+        ///
+        /// It said "Nothing is selected in Revit" of a door picked inside a
+        /// link, which the modeller sees highlighted: Selection.GetElementIds
+        /// leaves such a pick out. INLINKS is how many are picked in each
+        /// linked model, by its name. COULDNOTASK is a model with links on a
+        /// Revit that cannot say (2020 to 2022 have no Selection.GetReferences):
+        /// the words then claim nothing about the links. Neither, and nothing
+        /// is selected: the old words, letter for letter.
+        /// </summary>
+        internal static string NothingToTake(IDictionary<string, int> inLinks, bool couldNotAsk)
+        {
+            const string noEarlier = "no earlier fragment in this session left a value of that name.";
+            const string whatToDo = "SELECT_FROM_LINK lists what is in a link by category, for the "
+                + "reading tools that take it, COPY_FROM_LINK brings a copy into this model, and what "
+                + "is in the linked model itself is changed with that model open.";
+
+            if (inLinks != null && inLinks.Count > 0)
+            {
+                return "What is selected in Revit is inside a linked model, not in this one: "
+                     + InLinks(inLinks) + ". This tool takes from the selection only what is in this "
+                     + "model itself, and " + noEarlier + " " + whatToDo;
+            }
+
+            if (couldNotAsk)
+            {
+                return "Revit gives Heron nothing selected in this model itself, and cannot tell it "
+                     + "whether something inside a linked model is, and " + noEarlier
+                     + " If you picked something inside a link: " + whatToDo;
+            }
+
+            return "Nothing is selected in Revit, and " + noEarlier;
+        }
+
+        /// <summary>
+        /// The binding note's line for what the selection holds inside linked
+        /// models, beside what NEED was given from it - or was not, for a card
+        /// that runs without one (row 5b-2612). Null when it holds none.
+        /// </summary>
+        internal static string LinkedLeftOut(string need, IDictionary<string, int> inLinks)
+        {
+            if (inLinks == null || inLinks.Count == 0) return null;
+            return need + " - left out of the selection, as inside a linked model and not in this one: "
+                 + InLinks(inLinks);
+        }
+
+        /// <summary>"1 element in 'Architecture', 3 elements in 'Structure'", by name.</summary>
+        private static string InLinks(IDictionary<string, int> inLinks)
+        {
+            var names = new List<string>(inLinks.Keys);
+            names.Sort(System.StringComparer.OrdinalIgnoreCase);
+            var said = new List<string>();
+            foreach (var name in names)
+                said.Add(inLinks[name] + (inLinks[name] == 1 ? " element" : " elements")
+                         + " in '" + name + "'");
+            return string.Join(", ", said.ToArray());
+        }
+
+        /// <summary>
         /// A comma list split into its items, in the order typed - or null,
         /// with the reason in PROBLEM. RevitFragment.Parts asks this for every
         /// list the binder takes.

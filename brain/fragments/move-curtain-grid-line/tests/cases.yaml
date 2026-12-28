@@ -71,6 +71,15 @@ negative:
       instead, the ASSUMPTION that a type's lines read pinned did not hold: a
       FINDING, recorded
 
+  # VERSION 2 (2026-12-28, row 5b-2723). FAILS on version 1, which gave no id. NOT RUN.
+  - given: >
+      VERSION 2 - the pinned line above; then the id it says handed to
+      SET_PIN_STATE, pinned false, and the same move again
+    expect: >
+      refused "the vertical line at 3000 mm (id N) of curtain wall ... is pinned
+      ... Unpin that line first (SET_PIN_STATE, by that id)"; N the id Revit's
+      Select by ID gives for that line. After it is unpinned the move runs
+
   - given: >
       a corner or end mullion of the second positive's wall selected - one on
       the wall's border; move "100"

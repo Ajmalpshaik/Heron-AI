@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-ELE-010
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -54,7 +54,11 @@ semantic-identity: "is there a gap between two roofs: how far the end of one roo
 kind: action
 domain: revit.elements
 capability: REPORT_ROOF_REACH
-version: 2
+# VERSION 3 (2026-12-28, FRAGMENT-ISSUES row 5b-2773). Handed one wall it said
+# nothing was measured and the outcome line read ANSWERED. What it cannot measure
+# at all - not two roofs, or no 3D view - is in `refused` now. "No end faces the
+# other roof" is measured, and stays an answer.
+version: 3
 source: OFFICIAL
 risk: READ
 
@@ -102,11 +106,22 @@ contract:
       # when there is one.
       role: accounting
       type: string
+    - name: refused
+      # Version 3. Why nothing could be measured: not two roofs, or no 3D view
+      # to measure in. Empty when the rays were cast, whatever they met.
+      role: accounting
+      type: string
     - name: findings
       # The answer first - YES, NO with the gap, or NOT MEASURED and why -
       # then each pair of solids Revit would not intersect, counted, and
       # whatever was left out.
       type: IList<string>
+
+proof-held: >
+  the proof below is version 2's and is kept as the record. Version 3 says in
+  `refused` why nothing could be measured, so its C# moved; the measure did not.
+  It is DRAFT until it is run in Revit - NEEDS-CHECKING Group VD, FRAGMENT-ISSUES
+  row 5b-2773 (D-30).
 
 proof:
   date: '2026-12-05'

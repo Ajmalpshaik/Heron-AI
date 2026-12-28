@@ -37,7 +37,11 @@ capability: CREATE_SHEETS
 # numbers with no title block read "nothing changed" with the reason elsewhere.
 # A title block refusal names the title blocks the project has. What is made,
 # and how, is version 7's. DRAFT until NEEDS-CHECKING Group UR is run.
-version: 8
+# VERSION 9 (2026-12-28, row 5b-2772): a preview reads NOTHING CHANGED. `preview`
+# is what would be made, and counted as a result it made a call that kept no
+# sheet answer KEPT. It is told as before, and the C# did not move. DRAFT until
+# NEEDS-CHECKING Group VD is run as well.
+version: 9
 source: OFFICIAL
 risk: MODIFY
 
@@ -242,8 +246,9 @@ contract:
     - name: preview
       # Version 4, from CREATE_SHEETS_FROM_TABLE. previewOnly only: ONE
       # string, a line per row or number - made or not and why, its title
-      # block, and (a table) every value it would get. Empty otherwise.
-      role: result
+      # block, and (a table) every value it would get. Empty otherwise. Nothing
+      # in it was made - so accounting since version 9 (D-52).
+      role: accounting
       type: string
     - name: numberTaken
       # Numbers already in the register, checked BEFORE anything is created so

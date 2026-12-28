@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-ELE-010
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,7 +9,7 @@ semantic-identity: "slope the edges of this roof to make it a gable, a hip, or s
 kind: action
 domain: revit.elements
 capability: SLOPE_ROOF_EDGES
-version: 2
+version: 3
 source: OFFICIAL
 risk: MODIFY
 
@@ -25,6 +25,15 @@ risk: MODIFY
 # ends. Gable and hip are unchanged. Version 1 was PROVEN on 2026-10-18 (the
 # proof block below, kept as the record of what it proved); its C# moved, so
 # it is DRAFT again until NEEDS-CHECKING Group OE is run (D-30).
+#
+# VERSION 3 (2026-12-28, row 5b-2792) - WHICH EDGE IS EDGE 1. The numbers are
+# this card's own, not the order the corners were typed in, and the answer
+# after the write gave only each edge's length, so two sides of one length
+# could not be told apart. readBack, and the finding for `edges`, now give each
+# edge's two corners in millimetres, as the list before the write did; and
+# edgeNumbers says to list first. What is written to the roof is version 2's
+# exactly. DRAFT again: the proof below is version 2's, kept as its record
+# (NEEDS-CHECKING VJ3).
 
 purpose: >
   Slopes the edges of a footprint roof that is already in the model, so a flat
@@ -115,10 +124,13 @@ contract:
     - name: pitchDegrees
       type: double
       source: request
-    # VERSION 2. The edges to slope with roofShape `edges`, by their number as
-    # readBack lists them - "1, 3". Every other edge stands upright. Left out
-    # with `edges`, nothing is changed and every edge is listed with its
-    # number; given with gable or hip, refused.
+    # LIST THE EDGES FIRST: ask with roofShape `edges` and this left out -
+    # nothing is changed and every edge comes back with its number, length and
+    # two corners in millimetres. The numbers are the tool's own, counted along
+    # the footprint as Revit returns it, NOT the order the corners were typed
+    # in: edge 1 can be the second side typed. Then name the ones to slope -
+    # "1, 3" - and every other edge stands upright. Given with gable or hip,
+    # refused.
     - name: edgeNumbers
       type: string
       source: request
@@ -142,7 +154,8 @@ contract:
       role: result
       type: IList<string>
     - name: readBack
-      # EVERY EDGE AS REVIT HOLDS IT after the write: its length, whether it is
+      # EVERY EDGE AS REVIT HOLDS IT after the write: its number, its length,
+      # its two corners in millimetres (version 3), whether it is
       # an eave or a gable end, Defines Slope with the slope in degrees and the
       # raw rise-over-run beside it, and what it was before. A STRING, because
       # a reply cuts a list to three items of sixty characters, and this is the

@@ -102,6 +102,13 @@ negative:
   - given: paths scan.rcp named a second time, after the positive
     expect: linked 0 and alreadyLinked naming scan.rcp - one point cloud, not two
 
+  # VERSION 5 (row 5b-2777). Tried without Revit in
+  # tests/test_revit_reasons_run.py; no way is known to make Revit do it.
+  - given: Revit 2026 or later, a .nwc whose placement Revit will not take
+    expect: >
+      linked 0 and Revit's own reason after "Revit refused - ", never
+      "Exception has been thrown by the target of an invocation"
+
 second_route:
   - >
     VERSION 3: Insert > Link Revit, by hand, on the same file in a copy of the

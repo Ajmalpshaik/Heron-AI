@@ -18,6 +18,9 @@ positive:
     expect: the view returns to normal with nothing saved into it
 
 negative:
+  - given: version 2 (row 5b-2744, NOT RUN - Group VH) - a schedule as the view
+    expect: >
+      REFUSED, `refused` naming the schedule; isolated 0 and viewRefused true
   - given: a SCHEDULE or a sheet as the view
     expect: >
       `viewRefused` TRUE, nothing attempted, no exception. Asking to isolate in

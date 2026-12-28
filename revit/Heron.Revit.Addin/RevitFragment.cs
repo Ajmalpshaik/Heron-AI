@@ -5910,6 +5910,11 @@ namespace Heron.Revit.Addin
             // its ids then looked up there by number. Document.Equals is what
             // InDocument already asks, 2020 to 2027.
             IList<ElementId> selected = null;
+            // AND WHAT IS PICKED INSIDE A LINK, which GetElementIds leaves out
+            // (row 5b-2612). Only ever SAID, never bound: those ids belong to
+            // another document.
+            IDictionary<string, int> pickedInLinks = null;
+            var linksNotAsked = false;
             if (uidoc != null)
             {
                 try
@@ -5919,6 +5924,7 @@ namespace Heron.Revit.Addin
                     {
                         var ids = uidoc.Selection.GetElementIds();
                         if (ids != null && ids.Count > 0) selected = new List<ElementId>(ids);
+                        pickedInLinks = PickedInLinks(uidoc, active, out linksNotAsked);
                     }
                 }
                 catch { selected = null; }
@@ -6243,7 +6249,11 @@ namespace Heron.Revit.Addin
                         ? double.NaN
                         : FromRequest(givenText, type, name, target, selected,
                                       reading, out problem, takesSubcategories);
-                    if (problem != null) return Json.Error("bad_request_value", problem);
+                    if (problem != null)
+                    {
+                        return Json.Error("bad_request_value",
+                            HeronBindingNote.WhichInput(name, givenText, defaulted != null, problem));
+                    }
 
                     // D-145: A VALUE THAT IS THE CALLER'S ANSWER TO ONE REVIT
                     // DIALOG - `dialog:` beside it on the card. HeronDialogRule
@@ -6334,6 +6344,8 @@ namespace Heron.Revit.Addin
                 {
                     value = selected;
                     origin = "from the selection";
+                    var leftOut = HeronBindingNote.LinkedLeftOut(name, pickedInLinks);
+                    if (leftOut != null) how.Add(leftOut);
                     if (typesMade > 0)
                         how.Add(HeronBindingNote.SelectionOverTypes(name,
                             HeronBindingNote.LeftBy(chain.MadeBy, "created", chain.By), typesMade));
@@ -6394,6 +6406,13 @@ namespace Heron.Revit.Addin
                         globals.__heron.Remove(name);   // an earlier step's of the same name
                         lines.Append(HeronBindingNote.Line(type, name, emptyWord));
                         how.Add(name + " not given - none (optional)");
+                        // Row 5b-2612: the card runs without it, so the pick the
+                        // modeller sees highlighted is named here or nowhere.
+                        if (selected == null && selectable == 1 && IsElementList(type))
+                        {
+                            var unused = HeronBindingNote.LinkedLeftOut(name, pickedInLinks);
+                            if (unused != null) how.Add(unused);
+                        }
                         continue;
                     }
 
@@ -6520,8 +6539,7 @@ namespace Heron.Revit.Addin
             if (unmet.Count > 0)
             {
                 var why = selected == null
-                    ? "Nothing is selected in Revit, and no earlier fragment in this " +
-                      "session left a value of that name."
+                    ? HeronBindingNote.NothingToTake(pickedInLinks, linksNotAsked)
                     : (selectable > 1
                         ? "There is a selection, but this fragment needs " + selectable +
                           " separate sets of elements and one selection cannot say which " +
@@ -6874,20 +6892,28 @@ namespace Heron.Revit.Addin
         /// Every view carrying one name. Name throws on a handful of view
         /// kinds rather than returning empty, and one unreadable name must
         /// not stop the search for a view sitting right there.
+        ///
+        /// ONLY3D is OneView's: 3D views that can be worked in, no template.
         /// </summary>
-        private static List<View> ViewsNamed(Document doc, string text)
+        private static List<View> ViewsNamed(Document doc, string text, bool only3D = false)
         {
             var found = new List<View>();
             foreach (var element in new FilteredElementCollector(doc).OfClass(typeof(View)))
             {
                 var candidate = element as View;
-                if (candidate == null) continue;
+                if (candidate == null || (only3D && !IsWorking3D(candidate))) continue;
                 string readable;
                 try { readable = candidate.Name; } catch { continue; }
                 if (string.Equals(readable, text, StringComparison.Ordinal))
                     found.Add(candidate);
             }
             return found;
+        }
+
+        /// <summary>A 3D view, and not a view template of one.</summary>
+        private static bool IsWorking3D(View view)
+        {
+            return view is View3D && !view.IsTemplate;
         }
 
         /// <summary>
@@ -7011,12 +7037,18 @@ namespace Heron.Revit.Addin
         /// (row 5b-2015), read only when no view carries the text as its name -
         /// so every name that worked before reaches exactly what it reached.
         /// Sheets that share a name are listed by number in the refusal.
+        ///
+        /// ONLY3D IS THE SAME ROAD FOR A NEED OF TYPE View3D (row 5b-2616).
+        /// Such a need took the plain name alone, while "ThreeD: 3D Ortho" is
+        /// how Heron itself writes that view. Only 3D views are looked among,
+        /// so a floor plan of the same name never makes one of them unclear;
+        /// what the text names instead is said in the refusal.
         /// </summary>
-        private static object OneView(Document doc, string text, out string problem)
+        private static object OneView(Document doc, string text, out string problem, bool only3D = false)
         {
             problem = null;
 
-            var found = ViewsNamed(doc, text);
+            var found = ViewsNamed(doc, text, only3D);
             if (found.Count == 1) return found[0];
 
             var mark = text.IndexOf(':');
@@ -7027,12 +7059,17 @@ namespace Heron.Revit.Addin
                 if (rest.Length > 0)
                 {
                     var narrowed = new List<View>();
-                    foreach (var candidate in ViewsNamed(doc, rest))
+                    foreach (var candidate in ViewsNamed(doc, rest, only3D))
                     {
                         if (TypeWordNames(candidate.ViewType, kind))
                             narrowed.Add(candidate);
                     }
                     if (narrowed.Count == 1) return narrowed[0];
+                    if (narrowed.Count > 1 && only3D)
+                    {
+                        problem = Several3D(doc, rest, narrowed);
+                        return null;
+                    }
                     if (narrowed.Count > 1)
                     {
                         // Row 5b-2015: sheets sharing a name are told apart by
@@ -7056,8 +7093,14 @@ namespace Heron.Revit.Addin
                 // Row 5b-2015: no view by that name - a sheet's number, or a
                 // view's element id. Text that is both, for two different
                 // views, is refused rather than read as either.
-                var sheet = SheetNumbered(doc, text);
                 var byId = ViewWithId(doc, text);
+                if (only3D)
+                {
+                    if (byId != null && IsWorking3D(byId)) return byId;
+                    problem = Not3D(doc, text);
+                    return null;
+                }
+                var sheet = SheetNumbered(doc, text);
                 if (sheet != null && byId != null && !sheet.Id.Equals(byId.Id))
                 {
                     problem = "\"" + text + "\" is the number of " + ViewLabel(sheet)
@@ -7074,6 +7117,12 @@ namespace Heron.Revit.Addin
                         + "included. Two views may share a name, and then it is written "
                         + "\"FloorPlan: L2\"; a sheet can be named by its number - \"A101\" "
                         + "or \"Sheet A101 - Plans\" - and any view by its element id.";
+                return null;
+            }
+
+            if (only3D)
+            {
+                problem = Several3D(doc, text, found);
                 return null;
             }
 
@@ -7096,6 +7145,39 @@ namespace Heron.Revit.Addin
                           : "")
                     + ". Say which: " + string.Join(", or ", choices.ToArray()) + ".";
             return null;
+        }
+
+        /// <summary>3D views of one name: only the element id says which.</summary>
+        private static string Several3D(Document doc, string name, List<View> views)
+        {
+            return views.Count + " 3D views in " + doc.Title + " are called \"" + name
+                 + "\", so the name does not say which one is meant. Give the element id of the "
+                 + "one you mean: " + string.Join(", or ", views.Select(view => view.Id.ToString()).ToArray())
+                 + ".";
+        }
+
+        /// <summary>
+        /// Why TEXT reached no 3D view: what it names instead, or that nothing
+        /// has the name - and the 3D views there are (row 5b-2616).
+        /// </summary>
+        private static string Not3D(Document doc, string text)
+        {
+            string ignored;
+            var other = OneView(doc, text, out ignored) as View;
+            var names = new List<string>();
+            foreach (var element in new FilteredElementCollector(doc).OfClass(typeof(View)))
+            {
+                var view = element as View;
+                if (view == null || !IsWorking3D(view)) continue;
+                try { names.Add(view.Name); } catch { continue; }
+            }
+
+            var why = other == null
+                ? "No 3D view called \"" + text + "\" in " + doc.Title + "."
+                : "\"" + text + "\" is " + (other.IsTemplate ? "a view template" : ViewLabel(other)) + " in "
+                  + doc.Title + ", not a 3D view, and this needs one.";
+            return why + " Name it as the Project Browser does, capitals included, as \"ThreeD: \" and "
+                 + "that name, or by its element id." + HeronNearNames.There(text, names);
         }
 
         /// <summary>
@@ -8166,6 +8248,32 @@ namespace Heron.Revit.Addin
         }
 
         /// <summary>
+        /// Every name ElementsNamed would match in that class, for a refusal's
+        /// list (row 5b-2615): a type as "Family: Type", which always says
+        /// which one. Read only once nothing matched, and it binds nothing.
+        /// </summary>
+        private static List<string> NamesOf(Document doc, Type wanted)
+        {
+            var collector = typeof(ElementType).IsAssignableFrom(wanted)
+                ? new FilteredElementCollector(doc).WhereElementIsElementType()
+                : new FilteredElementCollector(doc).WhereElementIsNotElementType();
+
+            var names = new List<string>();
+            foreach (var element in collector)
+            {
+                if (element == null || !wanted.IsInstanceOfType(element)) continue;
+                try
+                {
+                    var type = element as ElementType;
+                    var family = type == null ? null : type.FamilyName;
+                    names.Add(string.IsNullOrEmpty(family) ? element.Name : family + ": " + element.Name);
+                }
+                catch { continue; }
+            }
+            return names;
+        }
+
+        /// <summary>
         /// One element of a named class, or a refusal that says how to name it.
         ///
         /// `kind` is what to call it in the message - "wall type", "phase" - and
@@ -8192,7 +8300,8 @@ namespace Heron.Revit.Addin
                               ? " - the Properties palette writes it \"Basic Wall: Generic "
                                 + "- 200mm\", and either that or just \"Generic - 200mm\" "
                                 + "works when the short name is unique."
-                              : ".");
+                              : ".")
+                        + HeronNearNames.There(text, NamesOf(doc, wanted));
                 return null;
             }
 
@@ -8603,7 +8712,7 @@ namespace Heron.Revit.Addin
             }
             else if (name == "revisionId" || name == "revisionIds")
             {
-                wanted = typeof(Revision); kind = "revision";
+                return OneRevision(doc, text, out problem);
             }
             else if (name == "textTypeId")
             {
@@ -8666,6 +8775,59 @@ namespace Heron.Revit.Addin
         }
 
         /// <summary>
+        /// One revision, by any of the words a modeller has for it, or null and
+        /// why - row 5b-2615. It was looked up by Revision.Name alone, which is
+        /// "Seq. 4 - For issue": the description, the number and the date were
+        /// each refused.
+        ///
+        /// THE FULL NAME, LETTER FOR LETTER, IS STILL ASKED FIRST, so what
+        /// bound before binds as it did whatever another revision is called.
+        /// The words are HeronNearNames.RevisionsSaid's.
+        /// </summary>
+        private static ElementId OneRevision(Document doc, string text, out string problem)
+        {
+            problem = null;
+            var exact = ElementsNamed(doc, typeof(Revision), text);
+            if (exact.Count == 1) return exact[0].Id;
+
+            var ids = new List<ElementId>();
+            var rows = new List<HeronNearNames.RevisionRow>();
+            foreach (var id in Revision.GetAllRevisionIds(doc))
+            {
+                var revision = doc.GetElement(id) as Revision;
+                if (revision == null) continue;
+                var row = new HeronNearNames.RevisionRow
+                {
+                    Sequence = revision.SequenceNumber,
+                    Name = revision.Name,
+                    Description = revision.Description,
+                    Date = revision.RevisionDate,
+                    Id = id.ToString()
+                };
+                // It throws under Per Sheet numbering, where one has no number of its own.
+                try { row.Printed = revision.RevisionNumber; } catch { row.Printed = null; }
+                ids.Add(id);
+                rows.Add(row);
+            }
+
+            var hits = HeronNearNames.RevisionsSaid(text, rows);
+            if (hits.Count == 1) return ids[hits[0]];
+
+            if (hits.Count == 0)
+            {
+                problem = "No revision called \"" + text + "\" in " + doc.Title + ". Say its sequence, like "
+                        + "\"Seq. 4\", its description, its date or its full name."
+                        + HeronNearNames.There(text, rows.Select(row => row.Label));
+                return null;
+            }
+
+            problem = "\"" + text + "\" is " + hits.Count + " revisions in " + doc.Title + ": "
+                    + string.Join("; ", hits.Select(hit => rows[hit].Label).ToArray())
+                    + ". Say its sequence, like \"Seq. " + rows[hits[0]].Sequence + "\".";
+            return null;
+        }
+
+        /// <summary>
         /// Does this need-name mean a TYPE to build with, rather than one
         /// particular element in the model?
         ///
@@ -8696,7 +8858,8 @@ namespace Heron.Revit.Addin
             if (found.Count == 0)
             {
                 problem = "No level called \"" + text + "\" in " + doc.Title
-                        + ". The name has to match the Project Browser exactly.";
+                        + ". The name has to match the Project Browser exactly."
+                        + HeronNearNames.There(text, NamesOf(doc, typeof(Level)));
                 return null;
             }
             problem = found.Count + " levels in " + doc.Title + " are called \"" + text
@@ -9473,7 +9636,7 @@ namespace Heron.Revit.Addin
             // fragments that ask for one cast a ray through it, and a floor plan
             // handed to `ReferenceIntersector` is a run that cannot work.
             if (wanted == "View3D")
-                return OneOfClass(doc, typeof(View3D), "3D view", text, out problem);
+                return OneView(doc, text, out problem, only3D: true);
 
             if (wanted == "Material")
                 return OneOfClass(doc, typeof(Material), "material", text, out problem);

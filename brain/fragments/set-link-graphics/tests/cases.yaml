@@ -25,7 +25,9 @@ positive:
 negative:
   - given: >
       the same greying attempted with SET_CATEGORY_GRAPHICS on the host, in a
-      model whose walls are all inside a link
+      model whose walls are all inside a link shown By Linked View, or Custom
+      with its own model categories. (By Host View the override does reach the
+      link's walls: Revit 2024, 2026-12-28, NEEDS-CHECKING PF4)
     expect: >
       NOTHING GREYED AND NO ERROR. THIS IS THE FIRST CASE TO RUN, and it is the
       reason this fragment exists - the host has no walls, so the category

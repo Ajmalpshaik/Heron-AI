@@ -11,6 +11,11 @@ positive:
       smallest gap wins and the third end stays open and is reported
 
 negative:
+  - given: >
+      version 3 (row 5b-2744, NOT RUN - Group VH) - two pipes with open ends 500 mm
+      apart, maxGapMm 1
+    expect: >
+      REFUSED, `refused` saying no two ends stand within 1 mm; connected 0
   - given: two pipes CROSSING at the same height, connectors within the gap allowed
     expect: >
       NOT joined, and named in `notPaired` as not facing each other. This is the

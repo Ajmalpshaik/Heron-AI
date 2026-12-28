@@ -15,7 +15,10 @@ capability: CONNECT_OPEN_ENDS
 # must now face each other to within 10 degrees, and a pair refused for it says
 # the angle. The C# moved, so DRAFT until it is run again (D-30); version 1's
 # proof below is kept as the record.
-version: 2
+# VERSION 3 (2026-12-28, row 5b-2744): when open ends were found and none could be
+# joined, `refused` says why and the call reads REFUSED. NOT RUN IN REVIT (Group
+# VH).
+version: 3
 source: OFFICIAL
 risk: MODIFY
 
@@ -69,6 +72,11 @@ contract:
     - name: connected
       role: result
       type: int
+    - name: refused
+      # Why nothing was joined, in words. Empty when something was, or no end was
+      # open.
+      role: refusal
+      type: string
     - name: findings
       type: IList<string>
     - name: openEnds

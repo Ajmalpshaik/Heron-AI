@@ -100,6 +100,10 @@ contract:
       optional: true
       absent: keep
   provides:
+    - name: refusal
+      # The card's own no (row 5b-2690): why nothing was changed.
+      role: refusal
+      type: string
     - name: changed
       # Labels that read back as asked. Tracks the request (D-53).
       role: result

@@ -1,6 +1,6 @@
 // NOT STANDALONE. Assumes `doc`, `elements`, `newTypeName` and `typeName` are
-// in scope; leaves `findings`, `createdTypeId`, `sourceTypeName` and `noType`
-// behind.
+// in scope; leaves `findings`, `createdTypeId`, `sourceTypeName`, `noType`
+// and `refused` behind.
 //
 // VERSION 2 (2026-11-16, FRAGMENT-ISSUES row 5b-1705) - A TYPE IS DUPLICATED
 // FROM THE TYPE ITSELF. Version 1 asked each element handed in for its type,
@@ -49,6 +49,10 @@ var sourceTypeName = "";
 var noType = new List<ElementId>();
 
 var sources = new List<ElementType>();
+
+// VERSION 4 (row 5b-2690): why no type was made, filled only when none was, so
+// the answer's first lines read REFUSED.
+var refused = "";
 
 // VERSION 2: the type typed by name, when one is. Everything from here to the
 // last finding sits in one block, so its working values - the name typed, the
@@ -202,21 +206,24 @@ foreach (var element in (byName ? new List<Element>() : handedIn))
 
 if (refusal != null)
 {
-    findings.Add(refusal);
+    refused = refusal;
+    findings.Add(refused);
 }
 else if (sources.Count == 0)
 {
-    findings.Add(handedIn.Count == 0
+    refused = handedIn.Count == 0
         ? "Nothing was selected and no type was named, so there is nothing to duplicate. Select an element "
           + "or a type, or name the type as \"Family: Type\""
-        : "Nothing in the selection resolves to a type, so there is nothing to duplicate");
+        : "Nothing in the selection resolves to a type, so there is nothing to duplicate";
+    findings.Add(refused);
 }
 else if (sources.Count > 1)
 {
-    findings.Add(string.Format(
+    refused = string.Format(
         "The selection sits on {0} different types, and one name cannot serve them all - Revit needs type "
         + "names to be unique. NOTHING was created. The types are: {1}",
-        sources.Count, string.Join(", ", sources.Select(t => "'" + t.Name + "'"))));
+        sources.Count, string.Join(", ", sources.Select(t => "'" + t.Name + "'")));
+    findings.Add(refused);
 }
 else
 {
@@ -228,7 +235,8 @@ else
         var made = source.Duplicate(newTypeName);
         if (made == null)
         {
-            findings.Add(string.Format("Duplicating '{0}' returned nothing and no type was made", sourceTypeName));
+            refused = string.Format("Duplicating '{0}' returned nothing and no type was made", sourceTypeName);
+            findings.Add(refused);
         }
         else
         {
@@ -251,8 +259,10 @@ else
     {
         // A name already in use is the usual cause, and it is a question for
         // the user rather than something to work around by inventing a name.
-        findings.Add(string.Format("Could not duplicate '{0}' as '{1}': {2}",
-            sourceTypeName, newTypeName, ex.Message));
+        var why = string.Format("Could not duplicate '{0}' as '{1}': {2}",
+            sourceTypeName, newTypeName, ex.Message);
+        findings.Add(why);
+        if (createdTypeId == ElementId.InvalidElementId) refused = why;
     }
 }
 

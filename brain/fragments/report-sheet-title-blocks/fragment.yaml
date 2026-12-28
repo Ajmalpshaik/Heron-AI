@@ -19,8 +19,8 @@ purpose: >
 
   IT EXISTS AS THE CALL TO MAKE BEFORE `SET_SHEET_TITLE_BLOCK`, because that
   fragment behaves in two entirely different ways depending on the answer. A
-  target in the SAME family as what is already there is a safe swap; a different
-  family means the old title block is deleted and everything held on it is lost.
+  target in the SAME family as what is already there is a safe swap; with a
+  different family, a value held on the old title block can be lost.
   This is what tells you which of the two a drawing set is about to get - and on
   a real set it is usually both, because sheets accumulate borders from whichever
   template they were made in.
@@ -109,8 +109,9 @@ compatibility-note: >
 #   "change the title block"              -> SET_SHEET_TITLE_BLOCK, and this is
 #                                            the call to make first: it says
 #                                            whether that will be a safe
-#                                            same-family swap or a replace that
-#                                            loses what was on the old instance
+#                                            same-family swap or another family,
+#                                            which may have no place for a value
+#                                            typed into the old one
 #   "list the sheets"                     -> FIND_SHEETS - sheet numbers and
 #                                            names, nothing about what they are
 #                                            drawn on

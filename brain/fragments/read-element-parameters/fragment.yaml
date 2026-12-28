@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-CMP-021
 heron-step: 14
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -54,7 +54,15 @@ capability: READ_ELEMENT_PARAMETERS
 # other name reads exactly as version 7 read it. Written here and not in
 # `purpose`: the purpose is routing text. DRAFT until the version 8 cases are
 # run (D-30); a read, so it still answers through revit_read and says DRAFT.
-version: 8
+#
+# Version 9 (2026-12-28; FRAGMENT-ISSUES row 5b-2834) changed impl/: PAST 50 VALUES
+# `findings` COUNTS THEM and `values` alone says which element holds which, and the
+# card is back to DRAFT. Version 8 was PROVEN on 2026-11-24 (the proof block below,
+# kept as the record of what it proved). On 3,056 pipe fittings of Revit 2024 one
+# answer said every value twice and "instance" 3,056 times, 162,871 characters. Up
+# to 50 values it answers as version 8 did, word for word; what it reads did not
+# change. DRAFT until the version 9 cases are run (D-30); a read still answers.
+version: 9
 source: OFFICIAL
 risk: READ
 
@@ -194,7 +202,9 @@ contract:
       # Whether each value came off the instance or off its type. "THEY SHARE
       # ONE VALUE" AND "THEY EACH CARRY THE SAME VALUE" ARE DIFFERENT FINDINGS
       # WITH DIFFERENT FIXES, and this is what tells them apart. "note" for a
-      # text note's own wording (version 3), "level" for the Level case.
+      # text note's own wording (version 3), "level" for the Level case. Version 9:
+      # left EMPTY past 50 values that all came from one place - `findings` says
+      # which, once.
       role: result
       type: IDictionary<ElementId, string>
     - name: noteWording
@@ -211,6 +221,8 @@ contract:
       # characters) and where it came from - "14194: Yes (instance)" - every
       # one (version 6, 5b-1341), then the blank and the absent ids. It
       # survives the cut a dictionary takes on its way to a chat (5b-1325).
+      # Past 50 values (version 9, 5b-2834): each different value and how many
+      # hold it, the 20 most common, in place of a line for each element.
       type: string
 
 proof:

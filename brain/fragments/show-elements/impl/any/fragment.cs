@@ -71,3 +71,8 @@ else
         shown = ids.Count;
     }
 }
+
+// The view's no, in words (version 2, row 5b-2744).
+var refused = !viewRefused ? "" : view == null ? "No view was given, so nothing was shown again."
+    : "\"" + view.Name + "\" (" + view.ViewType + ") has no temporary hide or isolate, so there is none to take off "
+      + "and nothing was changed.";
