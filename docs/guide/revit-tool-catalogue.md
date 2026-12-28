@@ -6,7 +6,7 @@
 
 **Every tool Heron has for Revit, by job** - what each one does, how you reach it, what it needs, what you get, and on which Revit releases it is built and proved. It is written by a script from Heron's own tool cards, so no count or status on these pages is typed by a person.
 
-Heron holds **655 live tools**: **249 are proved**, and 406 are not proved yet but run in a chat as a proved one does - a status is a label (D-249). 138 retired tools are left out - each one's card names the tool that replaced it.
+Heron holds **655 live tools**: **245 are proved**, and 410 are not proved yet but run in a chat as a proved one does - a status is a label (D-249). 138 retired tools are left out - each one's card names the tool that replaced it.
 
 ## How you reach a tool
 
@@ -66,8 +66,8 @@ Heron starts with every switch off, so it only reads until you turn **Changes** 
 | [Geometry and placement](tool-catalogue/geometry.md) | 36 | 7 | 29 | 0 |
 | [Levels and grids](tool-catalogue/datums.md) | 10 | 4 | 6 | 0 |
 | [MEP - ducts, pipes, systems and equipment](tool-catalogue/mep.md) | 90 | 29 | 61 | 0 |
-| [Model checks](tool-catalogue/model-checks.md) | 30 | 12 | 18 | 0 |
-| [Model elements and types](tool-catalogue/elements.md) | 130 | 55 | 75 | 0 |
+| [Model checks](tool-catalogue/model-checks.md) | 30 | 11 | 19 | 0 |
+| [Model elements and types](tool-catalogue/elements.md) | 130 | 54 | 76 | 0 |
 | [Parameters](tool-catalogue/parameters.md) | 19 | 5 | 14 | 0 |
 | [Phases](tool-catalogue/phases.md) | 3 | 1 | 2 | 0 |
 | [Reports](tool-catalogue/reports.md) | 11 | 6 | 5 | 0 |
@@ -75,7 +75,7 @@ Heron starts with every switch off, so it only reads until you turn **Changes** 
 | [Schedules](tool-catalogue/schedules.md) | 12 | 8 | 4 | 0 |
 | [Sheets and title blocks](tool-catalogue/sheets.md) | 30 | 20 | 10 | 0 |
 | [The project and its settings](tool-catalogue/project.md) | 46 | 16 | 30 | 0 |
-| [Views and visibility](tool-catalogue/views.md) | 95 | 30 | 65 | 0 |
+| [Views and visibility](tool-catalogue/views.md) | 95 | 28 | 67 | 0 |
 
 ## Keeping this page true
 

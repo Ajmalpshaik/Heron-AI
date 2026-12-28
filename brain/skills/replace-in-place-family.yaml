@@ -249,7 +249,7 @@ purpose: |
         type, points= in millimetres in the model's own coordinates (Z is the
         height in the model, not above the level) and level=. It reads each
         one back.
-     -> A FACE: PLACE_FAMILY_ON_FACE (PROVEN), pointsMm= a point just off the
+     -> A FACE: PLACE_FAMILY_ON_FACE (DRAFT), pointsMm= a point just off the
         face, ray= towards it, view3D= a 3D view, and searchLinks=true when
         the face is in a linked model.
      -> A WALL, FLOOR, CEILING OR ROOF: PLACE_HOSTED_FAMILY (DRAFT), at each

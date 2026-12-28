@@ -1,6 +1,15 @@
 // NOT STANDALONE. Assumes `doc`, `elements`, `exportFolder` and
 // `combinedFileName` are in scope, and leaves `exported`, `notExported`,
-// `folderProblem` and `exportProblem` behind.
+// `folderProblem`, `exportProblem`, `overwrote`, `findings` and `refused` behind.
+//
+// VERSION 4 (2026-12-28, row 5b-2914) - A FILE FOR EACH SHEET. `combinedFileName`
+// left out, empty or "none" is one PDF for each sheet, "number - name", by Revit's
+// own naming rule. A character Windows does not take in a file name becomes a
+// dash; what Revit makes of one in the rule is not known, so such a sheet goes out
+// alone, under a name given to it. What was written is read off the folder: a
+// sheet with no file is named, and so is a file that was there before and is
+// written over - as before, in both ways of exporting. A name given is one file
+// for all the sheets, as version 3.
 //
 // VERSION 2 (2026-12-21) - AN OLD PDF IS NOT A NEW EXPORT. Version 1 counted
 // any file of that name as exported, so the PDF of the last issue came back as
@@ -29,9 +38,12 @@ var exported = new List<string>();
 var notExported = new List<ElementId>();
 string folderProblem = "";
 string exportProblem = "";
+var overwrote = new List<string>();
+var findings = new List<string>();
 
 var folder = (exportFolder ?? "").Trim();
 var name = (combinedFileName ?? "").Trim();
+var each = name.Length == 0 || name.Equals("none", StringComparison.OrdinalIgnoreCase);
 // VERSION 2: Revit adds the ".pdf" itself.
 if (name.EndsWith(".pdf", StringComparison.OrdinalIgnoreCase))
     name = name.Substring(0, name.Length - 4).Trim();
@@ -48,7 +60,7 @@ foreach (var element in elements)
 }
 
 if (folder.Length == 0) folderProblem = "no export folder was given";
-else if (name.Length == 0) folderProblem = "no file name was given";
+else if (!each && name.Length == 0) folderProblem = "no file name was given";
 
 if (folderProblem.Length == 0)
 {
@@ -63,9 +75,115 @@ if (folderProblem.Length == 0)
     }
 }
 
+Func<string, DateTime, string> replacedFile = (file, last) => "'" + System.IO.Path.GetFileName(file) + "', last changed "
+    + last.ToLocalTime().ToString("yyyy-MM-dd HH:mm", System.Globalization.CultureInfo.InvariantCulture);
+
 if (folderProblem.Length > 0)
 {
     foreach (var sheet in sheets) notExported.Add(sheet.Id);
+}
+else if (each && sheets.Count > 0)
+{
+    // ---- version 4: one file for each sheet ----------------------------------
+    // Written out, and not asked of Path: these nine are what Windows refuses.
+    const string notInAName = "\\/:*?\"<>|";
+    var problems = new List<string>();
+    var nameOf = new Dictionary<ElementId, string>();
+    var taken = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+    var byRule = new List<ElementId>();
+    var alone = new List<ViewSheet>();
+    foreach (var sheet in sheets)
+    {
+        if (nameOf.ContainsKey(sheet.Id)) continue;
+        var asDrawn = sheet.SheetNumber + " - " + sheet.Name;
+        var clean = new string(asDrawn.Select(c => notInAName.IndexOf(c) >= 0 || char.IsControl(c) ? '-' : c).ToArray()).Trim();
+        nameOf[sheet.Id] = clean;
+        // Two sheets that come to one name: the second would write over the first.
+        if (!taken.Add(clean))
+        {
+            notExported.Add(sheet.Id);
+            problems.Add("'" + asDrawn + "' comes to the same file name as another sheet, '" + clean + "', and was left out");
+        }
+        else if (clean == asDrawn) byRule.Add(sheet.Id);
+        else alone.Add(sheet);
+    }
+
+    // The folder before, and what is new or changed in it after: the evidence.
+    var before = new Dictionary<string, DateTime>(StringComparer.OrdinalIgnoreCase);
+    Func<List<System.IO.FileInfo>> pdfsThere = () => new System.IO.DirectoryInfo(folder).GetFiles("*.pdf").ToList();
+    try { foreach (var file in pdfsThere()) before[file.Name] = file.LastWriteTimeUtc; }
+    catch (Exception ex) { problems.Add("The folder could not be read before the export: " + ex.Message); }
+
+    if (byRule.Count > 0)
+    {
+        try
+        {
+            var options = new PDFExportOptions();
+            options.Combine = false;
+            // One sheet that fails does not keep the rest back; it is named below.
+            options.StopOnError = false;
+            var rule = new List<TableCellCombinedParameterData>();
+            foreach (var which in new[] { BuiltInParameter.SHEET_NUMBER, BuiltInParameter.SHEET_NAME })
+            {
+                var part = TableCellCombinedParameterData.Create();
+                part.CategoryId = new ElementId(BuiltInCategory.OST_Sheets);
+                part.ParamId = new ElementId(which);
+                part.Prefix = "";
+                part.Suffix = "";
+                part.Separator = which == BuiltInParameter.SHEET_NUMBER ? " - " : "";
+                rule.Add(part);
+            }
+            options.SetNamingRule(rule);
+            if (!doc.Export(folder, byRule, options)) problems.Add("Revit answered no to the export, and gave no reason");
+        }
+        catch (Exception ex) { problems.Add("Revit refused the export: " + ex.Message); }
+    }
+    foreach (var sheet in alone)
+    {
+        try
+        {
+            var options = new PDFExportOptions();
+            options.Combine = true;
+            options.FileName = nameOf[sheet.Id];
+            doc.Export(folder, new List<ElementId> { sheet.Id }, options);
+        }
+        catch (Exception ex) { problems.Add("Revit refused '" + nameOf[sheet.Id] + "': " + ex.Message); }
+    }
+
+    var written = new List<System.IO.FileInfo>();
+    try
+    {
+        written = pdfsThere().Where(f => !before.ContainsKey(f.Name) || before[f.Name] != f.LastWriteTimeUtc)
+            .OrderBy(f => f.Name).ToList();
+    }
+    catch (Exception ex) { problems.Add("The folder could not be read after the export: " + ex.Message); }
+    foreach (var file in written)
+    {
+        exported.Add(file.FullName);
+        if (before.ContainsKey(file.Name)) overwrote.Add(replacedFile(file.Name, before[file.Name]));
+    }
+
+    // A run of spaces in a sheet's name is one space here: a file is not lost over it.
+    Func<string, string> plainly = text => string.Join(" ", text.Split(new[] { ' ', '\t' }, StringSplitOptions.RemoveEmptyEntries));
+    var got = new HashSet<string>(written.Select(f => plainly(System.IO.Path.GetFileNameWithoutExtension(f.Name))),
+        StringComparer.OrdinalIgnoreCase);
+    var without = byRule.Concat(alone.Select(s => s.Id)).Where(id => !got.Contains(plainly(nameOf[id]))).ToList();
+    notExported.AddRange(without);
+    if (without.Count > 0)
+    {
+        var stillOld = without.Where(id => before.ContainsKey(nameOf[id] + ".pdf")).ToList();
+        problems.Add("No new file for " + without.Count + " sheet(s): '"
+            + string.Join("', '", without.Select(id => nameOf[id]).ToArray()) + "'");
+        if (stillOld.Count > 0)
+            problems.Add(stillOld.Count + " of them still has the OLD file there, not rewritten: '"
+                + string.Join("', '", stillOld.Select(id => nameOf[id]).ToArray()) + "'. Close it if it is open, and export again");
+        var others = written.Count - (byRule.Count + alone.Count - without.Count);
+        if (others > 0)
+            problems.Add(others + " file(s) came with other names than the sheets' own. They are in the list: look at them");
+    }
+    exportProblem = string.Join(". ", problems.ToArray());
+    findings.Add(string.Format("One PDF for each sheet: {0} of {1} sheet(s) have a file",
+        byRule.Count + alone.Count - without.Count, nameOf.Count));
 }
 else if (sheets.Count > 0)
 {
@@ -101,6 +219,7 @@ else if (sheets.Count > 0)
         && (!wasThere || System.IO.File.GetLastWriteTimeUtc(expected) != writtenBefore))
     {
         exported.Add(expected);
+        if (wasThere) overwrote.Add(replacedFile(expected, writtenBefore));
     }
     else
     {
@@ -113,6 +232,10 @@ else if (sheets.Count > 0)
         foreach (var sheet in sheets) notExported.Add(sheet.Id);
     }
 }
+
+if (overwrote.Count > 0)
+    findings.Insert(0, "REPLACED " + overwrote.Count + " file(s) that were there: " + string.Join("; ", overwrote.ToArray())
+        + ". What they held is gone");
 
 // Why no PDF was written, in words (version 3, row 5b-2744).
 var refused = exported.Count > 0 ? "" : folderProblem.Length > 0 ? "Nothing was exported: " + folderProblem + "."

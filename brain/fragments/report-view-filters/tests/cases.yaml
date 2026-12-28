@@ -248,6 +248,14 @@ negative:
       the first says once "detail=brief leaves out the count ... answers in about a
       second"; the second does not say it. NOT RUN
 
+  - given: >
+      VERSION 12 (row 5b-2922). a view with a filter on ducts wider than 300 mm, one
+      on a yes/no parameter and one on a width no element in the model has
+    expect: >
+      "Width is greater than 300 mm" and "equals 'Yes'", where version 11 gave
+      0.984252 (Revit's internal units - feet for a length) and 1. The third keeps
+      the internal number and says it is one. NOT RUN
+
 second_route:
   - Revit's own Manage then Filters for the list, and one view's Visibility/Graphics for the usage
   - and that view's Filters tab, top to bottom, for the priority order and each tick

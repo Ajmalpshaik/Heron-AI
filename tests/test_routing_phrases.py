@@ -392,6 +392,15 @@ CHANGES = [
      "issue #2230: a copy onto levels stays a copy"),
     ("divide this toposolid along this outline", "EDIT_TOPOSOLID",
      "beside CREATE_FLOOR's new line about an outline"),
+    # 5b-2920, 2026-12-28: a view filter on a size. Frozen first in
+    # routing-sentences-2026-12-28-view-filter-values.yaml, declared on no card.
+    ("make a view filter for pipes larger than 100 mm", "CREATE_VIEW_FILTER",
+     "5b-2920: answered REPORT_FILTERABLE_PARAMETERS"),
+    ("make a filter for every pipe size", "CREATE_VIEW_FILTER",
+     "5b-2920: answered EDIT_MEP_SIZES, which changes the sizes themselves"),
+    # Right on main too, and lost to CREATE_VIEW_FILTER by a draft of its words.
+    ("change the filter rule to width greater than 600", "SET_VIEW_FILTER_CATEGORIES",
+     "5b-2921: a filter that is there is changed, not made"),
 ]
 
 _WORDS = "2026-12-26: a read on main b508d5c6, a write once the write beside it was reworded"

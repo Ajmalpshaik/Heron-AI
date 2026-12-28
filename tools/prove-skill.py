@@ -579,23 +579,24 @@ def job_file(plan, by_slug, chain_supply, threshold_ordinal,
         for capability, frag in plan.already:
             add("#   ALREADY  %-30s %s" % (frag.slug, frag.status))
         add("#")
-        for line in GJ.wrap(
-                "THE COMPOSITION IS WHAT IS STILL OWED, AND THIS FILE DOES NOT "
-                "RUN ONE: batch-prove proves fragments one at a time. The "
-                "composition runs through tools/run-skill.py, from a skill plan "
-                "job (tools/jobs/skills/count-elements-plan.yaml is one) - every "
-                "step in order on one chain, changes rolled back, a positive and "
-                "a negative leg, judged by brain/heron_plan_proof.py into a "
-                "draft a person signs. FRAGMENT-ISSUES row 141.", 78, "# "):
-            add(line)
-        add("#")
-        add("#     python mcp/client/heron_bridge_client.py prove \\")
-        add("#         %s \\" % " \\\n#         ".join(
-            f.slug for f in plan.steps))
-        add("#         %s" % " ".join(
-            "--set %s=%s" % (name, GJ.FILL_IN.replace(" ", "-"))
-            for name in GJ.SHARED_INPUTS))
-        add("#")
+    # Said whatever the steps' status: with none PROVEN it is owed all the same.
+    for line in GJ.wrap(
+            "THE COMPOSITION IS WHAT IS STILL OWED, AND THIS FILE DOES NOT "
+            "RUN ONE: batch-prove proves fragments one at a time. The "
+            "composition runs through tools/run-skill.py, from a skill plan "
+            "job (tools/jobs/skills/count-elements-plan.yaml is one) - every "
+            "step in order on one chain, changes rolled back, a positive and "
+            "a negative leg, judged by brain/heron_plan_proof.py into a "
+            "draft a person signs. FRAGMENT-ISSUES row 141.", 78, "# "):
+        add(line)
+    add("#")
+    add("#     python mcp/client/heron_bridge_client.py prove \\")
+    add("#         %s \\" % " \\\n#         ".join(
+        f.slug for f in plan.steps))
+    add("#         %s" % " ".join(
+        "--set %s=%s" % (name, GJ.FILL_IN.replace(" ", "-"))
+        for name in GJ.SHARED_INPUTS))
+    add("#")
     for line in GJ.wrap(
             "`write: true` is not typed here by hand - it is the fragment's "
             "own `risk:` against the risk %s carries in the operation "

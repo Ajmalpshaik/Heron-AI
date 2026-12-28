@@ -1,6 +1,17 @@
 // NOT STANDALONE. Assumes `view`, `elements`, `marginMm`, `boundary`, `corners`
 // and `joinToleranceMm` are in scope; leaves `applied`, `enclosed`,
-// `noGeometry`, `viewRefused`, `worstGap` and `refused` behind.
+// `noGeometry`, `viewRefused`, `worstGap`, `refused` and `findings` behind.
+//
+// VERSION 6 (2026-12-28, rows 5b-2913 and 5b-2545) - A SQUARE OUTLINE IS THE PLAIN
+// CROP RECTANGLE. Four corners square to the view went down the shape road and
+// Revit held them as a sketched shape, so nothing could work a model position out
+// of a picture of that view (Revit 2024). Now an outline whose every side runs
+// along one of the four sides of its own extent, in the view's right and up, is
+// written as the crop box, as the road for elements does: an earlier shape is
+// taken off first, the view depth is left, and the box is read back. A turned
+// outline, any other shape, and any shape on a split crop stay shapes. `findings`
+// says which of the two was set, and carries a bridged gap, which `refused` held
+// although nothing was refused - at 0 mm too.
 //
 // VERSION 5 (row 5b-2570) - A DRAFTING VIEW AND A LEGEND ARE REFUSED, on both
 // roads. Revit prints them, so `CanBePrinted` let them through, and it takes the
@@ -44,10 +55,9 @@
 //   loop was then refused: a view with cropping off came back cropped to its
 //   old box, work gone from the drawing under an answer saying nothing was done.
 //
-// `refused` says, in words, why nothing was done on either road, and a
-// repaired shape's bridged gap. With no `boundary` the rectangle road runs
-// exactly as version 1, and a call that gives neither elements nor a loop is
-// refused.
+// `refused` says, in words, why nothing was done on either road. With no
+// `boundary` the rectangle road runs exactly as version 1, and a call that gives
+// neither elements nor a loop is refused.
 //
 // ASSUMES AN OPEN TRANSACTION (Golden Rule 16).
 //
@@ -78,6 +88,7 @@ var noGeometry = new List<ElementId>();
 var viewRefused = false;
 var worstGap = 0.0;
 var refused = new List<string>();
+var findings = new List<string>();
 
 const double MillimetresPerFoot = 304.8;
 
@@ -261,20 +272,87 @@ else if (shapeAsked)
                         }
                         else
                         {
-                            manager.SetCropShape(loop);
+                            // VERSION 6: IS IT THE VIEW'S OWN RECTANGLE? Read in the
+                            // crop box's frame - its X is right on screen and its Y up.
+                            // Revit has just said the loop does not cross itself, so one
+                            // whose every side lies on a side of its extent IS that
+                            // rectangle, whatever points stand on the way. Within 1 mm,
+                            // for corners worked out in a turned view and typed round.
+                            var plain = manager.Split ? null : view.CropBox;
+                            double left = 0, right = 0, bottom = 0, top = 0;
+                            if (plain != null)
+                            {
+                                var near = 1.0 / MillimetresPerFoot;
+                                var toView = plain.Transform.Inverse;
+                                var starts = chain.Select(c => toView.OfPoint(c.GetEndPoint(0))).ToList();
+                                var finishes = chain.Select(c => toView.OfPoint(c.GetEndPoint(1))).ToList();
+                                left = starts.Min(p => p.X); right = starts.Max(p => p.X);
+                                bottom = starts.Min(p => p.Y); top = starts.Max(p => p.Y);
+                                var square = right - left > 4 * near && top - bottom > 4 * near;
+                                for (var i = 0; i < chain.Count && square; i++)
+                                {
+                                    XYZ a = starts[i], b = finishes[i];
+                                    square = (Math.Abs(a.X - left) <= near && Math.Abs(b.X - left) <= near)
+                                        || (Math.Abs(a.X - right) <= near && Math.Abs(b.X - right) <= near)
+                                        || (Math.Abs(a.Y - bottom) <= near && Math.Abs(b.Y - bottom) <= near)
+                                        || (Math.Abs(a.Y - top) <= near && Math.Abs(b.Y - top) <= near);
+                                }
+                                if (!square) plain = null;
+                            }
 
-                            // A shaped crop on a view with cropping off changes
-                            // nothing anybody can see.
-                            var cropOn = view.get_Parameter(BuiltInParameter.VIEWER_CROP_REGION);
-                            var cropVisible = view.get_Parameter(BuiltInParameter.VIEWER_CROP_REGION_VISIBLE);
-                            if (cropOn != null && !cropOn.IsReadOnly) cropOn.Set(1);
-                            if (cropVisible != null && !cropVisible.IsReadOnly) cropVisible.Set(1);
-                            applied = true;
+                            if (plain != null)
+                            {
+                                // The road for elements says why: the box's own frame,
+                                // its Z left alone, and a shape taken off first.
+                                plain.Min = new XYZ(left, bottom, plain.Min.Z);
+                                plain.Max = new XYZ(right, top, plain.Max.Z);
+                                var hadShape = manager.ShapeSet;
+                                if (hadShape) manager.RemoveCropRegionShape();
+                                view.CropBox = plain;
+                                view.Document.Regenerate();
 
-                            if (worstGap > 0)
-                                refused.Add(string.Format("the shape was repaired - the worst gap bridged was {0:0.##} "
-                                    + "mm. Check the crop against what was drawn if that sounds larger than a "
-                                    + "rounding error", worstGap * MillimetresPerFoot));
+                                // THE READ-BACK: a view held to a crop from elsewhere
+                                // takes the box without a word.
+                                var now = view.CropBox;
+                                var asAsked = 1.0 / MillimetresPerFoot;
+                                applied = now != null && !view.GetCropRegionShapeManager().ShapeSet
+                                    && Math.Abs(now.Min.X - left) <= asAsked && Math.Abs(now.Max.X - right) <= asAsked
+                                    && Math.Abs(now.Min.Y - bottom) <= asAsked && Math.Abs(now.Max.Y - top) <= asAsked;
+                                if (applied)
+                                    findings.Add(string.Format(System.Globalization.CultureInfo.InvariantCulture,
+                                        "The outline is square to the view, so the crop is its plain rectangle, {0:0.#} x {1:0.#} mm{2}",
+                                        (right - left) * MillimetresPerFoot, (top - bottom) * MillimetresPerFoot,
+                                        hadShape ? ". The earlier shaped crop was taken off" : ""));
+                                else
+                                {
+                                    viewRefused = true;
+                                    refused.Add(string.Format("'{0}' did not take the rectangle - its crop reads something else "
+                                        + "afterwards, as where a scope box sets it. The crop was left as it was", view.Name));
+                                }
+                            }
+                            else
+                            {
+                                manager.SetCropShape(loop);
+                                applied = true;
+                                findings.Add(string.Format("The crop is SHAPED, {0} sides", chain.Count));
+                            }
+
+                            if (applied)
+                            {
+                                // A crop on a view with cropping off changes
+                                // nothing anybody can see.
+                                var cropOn = view.get_Parameter(BuiltInParameter.VIEWER_CROP_REGION);
+                                var cropVisible = view.get_Parameter(BuiltInParameter.VIEWER_CROP_REGION_VISIBLE);
+                                if (cropOn != null && !cropOn.IsReadOnly) cropOn.Set(1);
+                                if (cropVisible != null && !cropVisible.IsReadOnly) cropVisible.Set(1);
+
+                                // Only a gap there was, and never as a refusal (row 5b-2545).
+                                if (worstGap * MillimetresPerFoot >= 0.01)
+                                    findings.Add(string.Format(System.Globalization.CultureInfo.InvariantCulture,
+                                        "The outline did not quite close: the widest gap bridged was {0:0.##} mm. Check the "
+                                        + "crop against what was drawn if that sounds larger than a rounding error",
+                                        worstGap * MillimetresPerFoot));
+                            }
                         }
                     }
                     catch (Exception ex)
