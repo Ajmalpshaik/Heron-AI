@@ -2246,3 +2246,7 @@ Step 6 is finished, and not before. At that point:
 ## Group VU - the whole offset, a dry run that is refused, line styles by the name you see, and a sheet that is not there, repaired on 2026-12-28 - PARTLY RUN ON REVIT 2024 (2026-12-28)
 
 **Its own file:** [`needs-checking/group-vu.md`](needs-checking/group-vu.md)
+
+## Group VX - a zone that needs a space, a storey that is not a slab, tags already in the middle, and a filter for a name to come, repaired on 2026-12-28 - PARTLY RUN ON REVIT 2024 (2026-12-28)
+
+**Its own file:** [`needs-checking/group-vx.md`](needs-checking/group-vx.md)

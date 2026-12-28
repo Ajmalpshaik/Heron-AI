@@ -158,8 +158,14 @@ Func<string> whyNot = () =>
     if ((isDuct && ((Duct)run).IsPlaceholder) || (isPipe && ((Pipe)run).IsPlaceholder))
         return string.Format("{0} is a placeholder. Convert it to a real {1} first.", run.Id, kind.ToLowerInvariant());
     // The group is asked first: Revit reads what is in a group as pinned too.
-    if (run.GroupId != ElementId.InvalidElementId)
-        return string.Format("{0} is in a group. Change it in Edit Group. Nothing was changed.", run.Id);
+    if (run.GroupId != null && run.GroupId != ElementId.InvalidElementId)
+    {
+        // Version 4 (row 5b-3054): which group, in the words SPLIT_MEP_RUN uses.
+        var itsGroup = doc.GetElement(run.GroupId);
+        return string.Format("{0} {1} was not offset, and nothing on it was changed: it is in the group '{2}' (id {3}), and a cut "
+            + "from outside changes this copy of the group alone. Offset it by hand in Edit Group in Revit, or Ungroup it first and "
+            + "ask again.", kind, run.Id, itsGroup == null ? "(name not read)" : itsGroup.Name, run.GroupId);
+    }
     if (run.Pinned) return string.Format("{0} is pinned. Unpin it and ask again. Nothing was changed.", run.Id);
     if (run.DesignOption != null && run.DesignOption.Id != DesignOption.GetActiveDesignOptionId(doc))
         return string.Format("{0} is in the design option \"{1}\", which is not the one being edited.", run.Id, run.DesignOption.Name);

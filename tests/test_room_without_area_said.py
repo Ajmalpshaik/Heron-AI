@@ -69,7 +69,9 @@ namespace HeronRoom.Stand
         public static bool operator ==(ElementId a, ElementId b) { return ReferenceEquals(a, b) || (!ReferenceEquals(a, null) && a.Equals(b)); }
         public static bool operator !=(ElementId a, ElementId b) { return !(a == b); }
     }
-    public class XYZ { public double X, Y, Z; public XYZ(double x, double y, double z) { X = x; Y = y; Z = z; } }
+    public class XYZ { public double X, Y, Z; public XYZ(double x, double y, double z) { X = x; Y = y; Z = z; }
+        public static XYZ operator +(XYZ a, XYZ b) { return new XYZ(a.X + b.X, a.Y + b.Y, a.Z + b.Z); }
+        public static XYZ operator *(XYZ a, double by) { return new XYZ(a.X * by, a.Y * by, a.Z * by); } }
     public class BoundingBoxXYZ { public XYZ Min, Max; }
     public class Curve { public bool IsBound; public XYZ Evaluate(double at, bool normal) { return null; } }
     public class Arc : Curve { public XYZ Center; }
@@ -96,7 +98,7 @@ namespace HeronRoom.Stand
     }
     public class Phase : Element { }
     public class Wall : Element { }
-    public class Level : Element { public double ProjectElevation; }
+    public class Level : Element { public string Name; public double ProjectElevation; }
     public class FamilyInstance : Element
     {
         public Element Host;

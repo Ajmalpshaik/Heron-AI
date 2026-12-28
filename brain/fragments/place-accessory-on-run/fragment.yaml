@@ -105,7 +105,10 @@ capability: PLACE_ACCESSORY_ON_RUN
 # `atPoints` (new) says which accessory stands at which point. A call with no duct or
 # pipe in it says what it was handed. Run on Revit 2024 the same day, on a level duct
 # and a sloped pipe (Group VV); not a proof.
-version: 10
+# VERSION 11 (2026-12-28) - row 5b-3054. A run in a model group is refused before the
+# cut, with the group's name, as SPLIT_MEP_RUN refuses it: a cut from outside changes
+# one copy of the group alone. NOT RUN in Revit (Group VX).
+version: 11
 source: OFFICIAL
 risk: MODIFY
 

@@ -22,7 +22,12 @@ capability: CENTER_ROOM_TAGS
 # VERSION 3 (2026-12-28, rows 5b-2459 and 5b-2509) - A REFUSED TAG SAYS WHY, in the
 # new `findings`, and a tag counts where it is read back at the middle of its room.
 # Version 2 gave the ids alone, and counted a tag wherever Revit left it. NOT RUN.
-version: 3
+# VERSION 4 (2026-12-28, rows 5b-3053 and 5b-2410) - ONLY A TAG THAT MOVED IS CENTRED.
+# Version 3 said "centred 4" and KEPT over four tags that were at the middle already
+# (Revit 2024). They are left alone and named in `alreadyInTheMiddle`, and a run that
+# moves none reads NOTHING CHANGED. The refused ones are told by reason, each with its
+# count, so none of 131 is without one; version 3 gave ten and "and 121 more".
+version: 4
 source: OFFICIAL
 risk: MODIFY
 
@@ -55,6 +60,10 @@ purpose: >
   **THE HEAD IS WHAT MOVES.** Setting the tag's location does not move a room
   tag; its head position is the property that does. Every tag is read back
   after the move and reported at where it actually landed.
+
+  **A TAG THAT IS AT THE MIDDLE ALREADY IS NOT MOVED OR COUNTED.** Within 1 mm,
+  measured on the paper of its own view, it is left alone and named by itself,
+  pinned or not.
 
   ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16), so a
   whole plan's worth of tags is one undo entry.
@@ -98,16 +107,23 @@ contract:
       # "did this come back empty" (D-52).
       role: accounting
       type: IList<ElementId>
-    # VERSION 3. The reason for each id in `refused`.
+    # VERSION 3. The reason for each id in `refused`; since version 4 one line a
+    # reason, with how many tags it holds.
     - name: findings
       role: accounting
       type: IList<string>
+    - name: alreadyInTheMiddle
+      # VERSION 4. Tags that stood within 1 mm of the middle before anything was
+      # moved, and were left alone. Never a tag it centred (D-52).
+      role: accounting
+      type: IList<ElementId>
 
 proof-held: >
-  the proof below is version 1's and is kept as the record. Versions 2 and 3
+  the proof below is version 1's and is kept as the record. Versions 2, 3 and 4
   moved the C#. It is DRAFT until tags are centred, one of them pinned and one on
-  a room in an unloaded link, in Revit - FRAGMENT-ISSUES rows 5b-2459 and
-  5b-2509, issues #2391 and #2424 (D-30).
+  a room in an unloaded link, and centred a second time, in Revit -
+  FRAGMENT-ISSUES rows 5b-2459, 5b-2509 and 5b-3053, issues #2391, #2424 and
+  #2692 (D-30).
 
 proof:
   date: '2026-10-18'

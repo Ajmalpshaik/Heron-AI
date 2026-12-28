@@ -107,17 +107,33 @@ negative:
       not an answer. A takeoff wanting length per room needs a different
       question, and this fragment does not pretend to answer it
 
-  - given: an element with neither a location point nor a location curve
+  - given: an element with neither a location point, a location curve nor an extent
     expect: >
       it is in noPoint, NOT silently treated as outside. Assuming outside drops
       it from the schedule with nothing to show it was ever considered
 
   - given: >
-      version 6 (NOT RUN) - a room of 3400 with a ceiling at 2700, a second level
-      just above its own, one air terminal at 3000 and one at 3600
+      version 7 (row 5b-3085) - a floor drawn at the room's own level, and one drawn
+      1000 above it
     expect: >
-      the one at 3000 is inside and named in `inCeilingVoid`, the one at 3600 is
-      in `outside`
+      the first is `outside`, for the slab hangs below its level, and findings says 1 is
+      below the room's floor; the second is in the room. findings says both were judged
+      by the middle of their extent. COUNT_BY_SPATIAL_CONTAINER and
+      CHECK_ROOM_MEP_COMPLETENESS give the same room and the same words. NOT RUN
+
+  - given: >
+      version 7 (NOT RUN) - a room of 3400 with a ceiling at 2700, a second level
+      19 mm above its own and the next at 5000, one air terminal at 3000, one at
+      3600 and one at 5500
+    expect: >
+      the first two are inside and named in `inCeilingVoid`; the one at 5500 is in
+      `outside` and in `aboveStorey`. `findings` names the level at 5000 as the
+      storey above and the 19 mm one as passed by. FAILS on version 6, which put the
+      one at 3600 `outside` with no word
+
+  - given: version 7 (NOT RUN) - the same room with no second level just above its own
+    expect: >
+      the same elements inside and outside as version 6 gave
 
 second_route:
   - Revit's own room-aware schedule, or tagging the elements by room and reading the tags

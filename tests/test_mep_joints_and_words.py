@@ -127,11 +127,11 @@ def hvac_zone():
     code = code_of(slug)
     at_least(slug, 3)
     check("findings" in outputs(slug), "%s: `findings` is declared" % slug)
-    check('GetProperty("IsDefaultZone")' in code and "!isTheDefaultZone(existing)" in code,
+    check('GetProperty("IsDefaultZone")' in code and "!isTheDefaultZone(before)" in code,
           "%s: the project's Default zone is not another zone" % slug)
     check('refused.Add(string.Format("{0} space(s)' not in code
-          and len(re.findall(r'findings\.(?:Add|Insert)\((?:0, )?string\.Format\("\{0\} space\(s\)', code))
-          == code.count('string.Format("{0} space(s)') >= 2,
+          and code.count('string.Format("{0} space(s)') >= 2
+          and not [said for said in re.findall(r"refused\.Add\((?:[^;\"]|\"[^\"]*\")*;", code) if "{0} space(s)" in said],
           "%s: what was done is never in `refused`" % slug)
     check("removed HVAC zone creation from the API" not in code,
           "%s: it does not say Revit has no call left - 2027 has another" % slug)
@@ -149,6 +149,9 @@ def hvac_zone():
     given = re.search(r"- name: zoneType\n(?:      .*\n)+", text_of(slug, "fragment.yaml"))
     check(given and "optional: true" in given.group(0) and 'absent: ""' in given.group(0),
           "%s: zoneType may be left out - Revit 2020 to 2026 needs none" % slug)
+    # Version 5 (row 5b-3055): how it behaves is run in tests/test_tags_zones_and_templates_run.py.
+    at_least(slug, 5)
+    check("made.AddSpaces(going)" in route, "%s: Revit 2027 adds to a zone that is there by its own call" % slug)
 
 
 def system_type():

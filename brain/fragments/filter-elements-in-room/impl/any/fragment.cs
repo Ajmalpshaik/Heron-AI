@@ -1,6 +1,6 @@
 // NOT STANDALONE. Assumes `room` and `elements` are in scope; leaves
-// `elements`, `outside`, `noPoint`, `doorsAndWindows`, `inCeilingVoid` and
-// `findings` behind.
+// `elements`, `outside`, `noPoint`, `doorsAndWindows`, `inCeilingVoid`,
+// `aboveStorey` (version 7) and `findings` behind.
 //
 // READ ONLY. Opens no transaction and needs none.
 //
@@ -11,7 +11,8 @@
 // somebody counts on site.
 //
 // ONE POINT PER ELEMENT, AND THAT IS A REAL LIMIT. A point-based element uses
-// its point; a curve-based one uses its MIDPOINT. A duct crossing three rooms
+// its point; a curve-based one uses its MIDPOINT; one with neither the middle of its
+// extent (version 7). A duct crossing three rooms
 // belongs to whichever contains its midpoint. Deciding how much of a run must
 // be inside to count is a question about the JOB - a takeoff wants length per
 // room, a terminal count wants the point - so this reports the point test and
@@ -71,6 +72,19 @@
 // device above that ceiling was outside a room whose own height reaches it. The top is
 // now the largest of three: the storey, the box, and the room's or space's own
 // Unbounded Height from its own base.
+//
+// VERSION 7 (2026-12-28, row 5b-3056): A LEVEL LOWER THAN HALF THE ROOM'S OWN HEIGHT IS
+// NOT THE STOREY ABOVE IT. One 19 mm above the room's own level was taken as that, so
+// the storey ended at the room's own height and a device over it was `outside` with no
+// word. The next level that is at least half as high up as the room itself is taken
+// now, `findings` names it and the ones passed by, and `aboveStorey` names what stands
+// over the room and above that top. A model without such a level answers as before.
+// AND ONE PLACE FOR ONE ELEMENT IN THE THREE ROOM CARDS (row 5b-3085): an element with
+// no point and no line is where the middle of its extent is, in the room or outside, as
+// COUNT_BY_SPATIAL_CONTAINER counts it, and `findings` says how many. All of them were
+// in `noPoint`; only one with no extent either is there now. The room's own floor slab
+// hangs under its level, so it is outside, and what is in plan of the room and below
+// its floor is counted in `findings`.
 
 var inside = new List<Element>();
 var outside = new List<ElementId>();
@@ -150,45 +164,105 @@ if (floorKnown && noArea)
             + "outside for that reason. Ask about the other room, or delete or move this one.");
 }
 double storeyTop = -1.0;      // a height above floorZ; -1: no top
+// VERSION 7: which level that top is, in words - always where a nearer one was passed
+// by, else only when asked. And what stands over the room and above that top.
+Func<bool, string> storeyWords = asked => "";
+var aboveStorey = new List<ElementId>();
 try
 {
     var ownLevel = room.Level;
     if (ownLevel == null && floorKnown) voidNotRead.Add("level");
     if (ownLevel != null)
     {
-        var every = new List<double>();
-        var storeys = new List<double>();
+        var every = new List<Tuple<double, string>>();
+        var storeys = new List<Tuple<double, string>>();
         foreach (var level in new FilteredElementCollector(room.Document).OfClass(typeof(Level)).Cast<Level>())
         {
-            every.Add(level.ProjectElevation);
+            var here = Tuple.Create(level.ProjectElevation, level.Name);
+            every.Add(here);
             // One level's tick refused leaves the storey unknown: the catch below.
             var flag = level.get_Parameter(BuiltInParameter.LEVEL_IS_BUILDING_STORY);
-            if (flag != null && flag.HasValue && flag.AsInteger() == 1) storeys.Add(level.ProjectElevation);
+            if (flag != null && flag.HasValue && flag.AsInteger() == 1) storeys.Add(here);
         }
         var at = ownLevel.ProjectElevation;
-        var next = double.MaxValue;
-        foreach (var e in storeys.Count > 0 ? storeys : every)
-            if (e > at + tolerance && e < next) next = e;
-        if (next != double.MaxValue)
+        // The height the room itself was given, above its level: its own numbers, or its
+        // box where Revit gives none. 0 where neither can be read, and no level is passed by.
+        var ownTop = roomBox != null ? roomBox.Max.Z - at : 0.0;
+        try
         {
-            storeyTop = next - at;
+            var ownRoom = room as Room;
+            var ownSpace = room as Space;
+            var ownHeight = ownRoom != null ? ownRoom.UnboundedHeight : ownSpace != null ? ownSpace.UnboundedHeight : 0.0;
+            if (ownHeight > 0) ownTop = (ownRoom != null ? ownRoom.BaseOffset : ownSpace.BaseOffset) + ownHeight;
+        }
+        catch (Exception) { }
+        // VERSION 7: a level lower than half that height is not the storey above.
+        var above = (storeys.Count > 0 ? storeys : every).Where(e => e.Item1 > at + tolerance).OrderBy(e => e.Item1).ToList();
+        var tooLow = above.Where(e => e.Item1 - at < ownTop / 2.0).ToList();
+        var next = above.FirstOrDefault(e => e.Item1 - at >= ownTop / 2.0);
+        if (next != null)
+        {
+            storeyTop = next.Item1 - at;
             if (roomBox != null) storeyTop = Math.Max(storeyTop, roomBox.Max.Z - floorZ);
             // VERSION 6: and the top of the height the room itself was given.
-            try
-            {
-                var ownRoom = room as Room;
-                var ownSpace = room as Space;
-                var ownHeight = ownRoom != null ? ownRoom.UnboundedHeight : ownSpace != null ? ownSpace.UnboundedHeight : 0.0;
-                if (ownHeight > 0)
-                    storeyTop = Math.Max(storeyTop, at + (ownRoom != null ? ownRoom.BaseOffset : ownSpace.BaseOffset)
-                        + ownHeight - floorZ);
-            }
-            catch (Exception) { }
+            storeyTop = Math.Max(storeyTop, at + ownTop - floorZ);
         }
+        var said = (next == null
+                ? "No storey level stands above the level '" + ownLevel.Name + "', so nothing over this room is too high for it"
+                : string.Format("The storey above the level '{0}' is taken as the level '{1}', {2:0} mm up",
+                        ownLevel.Name, next.Item2, 304.8 * (next.Item1 - at))
+                    + (storeyTop > next.Item1 - at + tolerance
+                        ? string.Format(", and this room itself reaches {0:0} mm over its floor", 304.8 * storeyTop) : ""))
+            + (tooLow.Count == 0 ? "" : ". Lower than half the room's own height, so not the storey above: "
+                + string.Join(", ", tooLow.Select(e => string.Format("'{0}' ({1:0} mm up)", e.Item2, 304.8 * (e.Item1 - at)))));
+        storeyWords = asked => asked || tooLow.Count > 0 ? said : "";
     }
 }
-catch (Exception) { storeyTop = -1.0; voidNotRead.Add("storey levels"); }
+catch (Exception) { storeyTop = -1.0; storeyWords = asked => ""; voidNotRead.Add("storey levels"); }
 var leftUnknown = 0;
+
+// WHERE AN ELEMENT STANDS (row 5b-3085), the same in COUNT_BY_SPATIAL_CONTAINER,
+// FILTER_ELEMENTS_IN_ROOM and CHECK_ROOM_MEP_COMPLETENESS: its point; else the middle
+// of its line, or the centre of a full circle; else the middle of its extent, which
+// Item2 says. Item1 null: no place at all.
+Func<Element, Tuple<XYZ, bool>> standsAt = element =>
+{
+    var atPoint = element.Location as LocationPoint;
+    if (atPoint != null && atPoint.Point != null) return Tuple.Create(atPoint.Point, false);
+    var atCurve = element.Location as LocationCurve;
+    if (atCurve != null && atCurve.Curve != null)
+    {
+        if (atCurve.Curve.IsBound) return Tuple.Create(atCurve.Curve.Evaluate(0.5, true), false);
+        if (atCurve.Curve is Arc) return Tuple.Create(((Arc)atCurve.Curve).Center, false);
+        if (atCurve.Curve is Ellipse) return Tuple.Create(((Ellipse)atCurve.Curve).Center, false);
+    }
+    BoundingBoxXYZ extent = null;
+    try { extent = element.get_BoundingBox(null); } catch (Exception) { extent = null; }
+    return Tuple.Create(extent == null ? null : (extent.Min + extent.Max) * 0.5, extent != null);
+};
+// How many were judged by the middle of their extent, and how many lie under the room's
+// floor - counted in a block of their own, for a counter at the top of the script is printed.
+Action<bool> byExtent = null;
+Action underFloor = null;
+Func<List<string>> judgedSo = null;
+{
+    var under = 0;
+    var extentIn = 0;
+    var extentOut = 0;
+    byExtent = isIn => { if (isIn) extentIn++; else extentOut++; };
+    underFloor = () => under++;
+    judgedSo = () =>
+    {
+        var lines = new List<string>();
+        if (under > 0)
+            lines.Add(string.Format("{0} element(s) are in plan only of this room, below the room's floor: they are in "
+                + "`outside`.", under));
+        if (extentIn + extentOut > 0)
+            lines.Add(string.Format("{0} element(s) have no point and no line of their own - a floor, a ceiling - and are "
+                + "judged by the middle of their extent: {1} in the room, {2} outside.", extentIn + extentOut, extentIn, extentOut));
+        return lines;
+    };
+}
 
 var doorsCategory = new ElementId(BuiltInCategory.OST_Doors);
 var windowsCategory = new ElementId(BuiltInCategory.OST_Windows);
@@ -256,23 +330,8 @@ foreach (var element in elements)
         }
     }
 
-    XYZ point = null;
-
-    var atPoint = element.Location as LocationPoint;
-    if (atPoint != null)
-    {
-        point = atPoint.Point;
-    }
-    else
-    {
-        var atCurve = element.Location as LocationCurve;
-        if (atCurve != null && atCurve.Curve != null)
-        {
-            if (atCurve.Curve.IsBound) point = atCurve.Curve.Evaluate(0.5, true);
-            else if (atCurve.Curve is Arc) point = ((Arc)atCurve.Curve).Center;
-            else if (atCurve.Curve is Ellipse) point = ((Ellipse)atCurve.Curve).Center;
-        }
-    }
+    var stands = standsAt(element);
+    var point = stands.Item1;
 
     if (point == null || (asRoom == null && asSpace == null))
     {
@@ -309,7 +368,14 @@ foreach (var element in elements)
     if (!within && floorKnown)
     {
         var above = point.Z - floorZ;
-        if (above >= -tolerance && (storeyTop < 0 || above < storeyTop - tolerance))
+        // VERSION 7: one over the room and too high for its storey is outside as before,
+        // and is named as that in `aboveStorey`.
+        var tooHigh = storeyTop >= 0 && above >= storeyTop - tolerance;
+        // And one under its floor, as the room's own floor slab is, is outside and counted -
+        // asked only inside the room's box in plan, for a set may be a whole building.
+        var tooLow = above < -tolerance;
+        if (!tooLow || roomBox != null && point.X >= roomBox.Min.X - tolerance && point.X <= roomBox.Max.X + tolerance
+            && point.Y >= roomBox.Min.Y - tolerance && point.Y <= roomBox.Max.Y + tolerance)
         {
             var inPlan = false;
             try
@@ -325,8 +391,10 @@ foreach (var element in elements)
                     inPlan = asRoom != null ? asRoom.IsPointInRoom(atFloor) : asSpace.IsPointInSpace(atFloor);
                 }
             }
-            catch (Exception) { noPoint.Add(element.Id); continue; }
-            if (inPlan)
+            catch (Exception) { if (tooHigh || tooLow) inPlan = false; else { noPoint.Add(element.Id); continue; } }
+            if (inPlan && tooLow) underFloor();
+            else if (inPlan && tooHigh) aboveStorey.Add(element.Id);
+            else if (inPlan)
             {
                 within = true;
                 inCeilingVoid.Add(element.Id);
@@ -334,6 +402,9 @@ foreach (var element in elements)
         }
     }
 
+    // One with an extent alone - a floor, a ceiling - is where its middle is, in or out, as
+    // in the other two room cards, and `findings` says how many were judged that way.
+    if (stands.Item2) byExtent(within);
     if (within) inside.Add(element);
     else outside.Add(element.Id);
     if (byPointBecause != null)
@@ -345,5 +416,12 @@ if (leftUnknown > 0)
     findings.Add(string.Format("Revit would NOT give this room's {0}, so where its storey ends is not known. "
         + "{1} element(s) outside the room's own volume may be in the ceiling void above it: they are in `noPoint`, "
         + "neither inside nor outside.", string.Join(" and ", voidNotRead.ToArray()), leftUnknown));
+// VERSION 7: which level the storey was taken to end at, wherever that decided something.
+if (storeyWords(inCeilingVoid.Count + aboveStorey.Count > 0).Length > 0)
+    findings.Add(storeyWords(true) + ".");
+if (aboveStorey.Count > 0)
+    findings.Add(string.Format("{0} element(s) stand over this room and ABOVE its storey: they are in `outside` for "
+        + "their height alone, and named in `aboveStorey`.", aboveStorey.Count));
+findings.AddRange(judgedSo());
 
 elements = inside;

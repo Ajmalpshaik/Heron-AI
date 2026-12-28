@@ -9,9 +9,12 @@ semantic-identity: "how long each of these is and the total length - ducts, pipe
 kind: action
 domain: revit.mep
 capability: MEASURE_RUN_QUANTITIES
-version: 3
+version: 4
 source: OFFICIAL
 risk: READ
+
+# VERSION 4 (2026-12-28, row 5b-3072) - the lists of words `measure` is read by are no
+# longer printed in the answer. What is measured, and every number, is version 3's.
 
 # VERSION 3 (2026-12-28, row 5b-3015) - METRES FOR EACH SIZE, IN ONE CALL, AND THE
 # UNIT SAID. On Revit 2024 "how many metres of pipe of each size" took three cards and
