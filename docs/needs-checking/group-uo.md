@@ -26,7 +26,7 @@ For UO1, UO2 and UO9 use a copy of Revit's own HVAC sample.
 | **UO3** | **A mesh sheet in a slab that never held one.** `PLACE_FABRIC_SHEET` ([row 5b-2482](../fragment-issues/row-5b-2482.md)), a new structural slab for each call: the middle of a large one; 500 mm from an edge; a point far outside, and then a good point in the same slab; the middle of a slab shorter than the sheet. Repeat the last | Placed at the first call, centred on the point. Near the edge and in the short slab: *CUT BY THE EDGE OF THE HOST* with the size left, and nothing in `readBackWrong`. **Must refuse** the point outside, with nothing changed. The repeat: already there, by its id |
 | **UO4** | **Along a line.** `PLACE_LINE_BASED_FAMILY` ([row 5b-2483](../fragment-issues/row-5b-2483.md)): a beam with and without `structuralType`; a line-based generic model on a level, from a line at another height, and from a line that rises; a line-based detail item with and without a view; a family that is placed at a point | Placed with both ends on the line, on the level or in the view. **Must refuse,** with nothing changed: the beam with no `structuralType`, the line that rises, the detail item with no view, the family of another kind, which names the tool for it |
 | **UO5** | **Three points or two.** `PLACE_ADAPTIVE_COMPONENTS` ([row 5b-2484](../fragment-issues/row-5b-2484.md)), a family of three points: three good ones; two; three in one place; three of which two meet | One placed. **Must refuse** the second and the third with nothing changed. The last is placed, and it says which two meet |
-| **UO6** | **Nothing placed, nothing changed** ([row 5b-2486](../fragment-issues/row-5b-2486.md)). A type only just loaded and never used, for each: `PLACE_HOSTED_FAMILY`, a door at a point far from any wall, then on a wall; `PLACE_ACCESSORY_ON_RUN`, a damper on a duct with a tap at that place, then on a plain duct | The first call of each places nothing, says why, and Revit's Undo list has nothing new. The second places it as before |
+| ~~**UO6**~~ | **Nothing placed, nothing changed** ([row 5b-2486](../fragment-issues/row-5b-2486.md)). A type only just loaded and never used, for each: `PLACE_HOSTED_FAMILY`, a door at a point far from any wall, then on a wall; `PLACE_ACCESSORY_ON_RUN`, a damper on a duct with a tap at that place, then on a plain duct | The first call of each places nothing, says why, and Revit's Undo list has nothing new. The second places it as before |
 | **UO7** | **Symbols and arrows** ([row 5b-2486](../fragment-issues/row-5b-2486.md)). A type only just loaded, for each: `PLACE_FLOW_ARROWS` on walls, on ducts with no flow, then on a duct with flow, and on one whose far end is open ([row 5b-2487](../fragment-issues/row-5b-2487.md)), then the same call again in the same view ([row 5b-2489](../fragment-issues/row-5b-2489.md)); `PLACE_REINFORCEMENT_SYMBOLS` on a wall, then on an area reinforcement; `PLACE_SPAN_DIRECTION_SYMBOLS` on a floor that is not structural, then on one that is | As UO6. The ducts with no flow are said in words, with what to do. The second call of the arrows places none, says how many are already there, and changes nothing |
 | ~~**UO8**~~ | **One floor, not two.** `CREATE_FROM_ROOM_BOUNDARIES` (issue #2395): a room, the same call again, then with `evenIfThere=true`; two rooms of which one is done; a ceiling at 2700, the same type at 2400, then 2700 again; a room half over a floor drawn by hand | One floor. **Must refuse** the second call, naming the room and the floor's id, with nothing changed. With `evenIfThere` a second is built. Only the room that has none gets one. Another height is built |
 | **UO9** | **Every view's filters, without the wait.** `revit_read` `REPORT_VIEW_FILTERS` (issue #2195) on a model just opened: `viewName=*` with `detail=brief`; one view by its name; `viewName=*` with `detail=full` | The first is quick and says once that what each filter catches is not counted. The second counts. The third ends by itself: past 20 seconds the views that are left say *catches not counted, time*, and a finding names them |
@@ -74,3 +74,30 @@ Nothing is signed or promoted. A row not named here did not run.
 | ID | Result | Left |
 |---|---|---|
 | UO9 | The call issue #2195 was opened for - `viewName=*`, `onlyCategory=Grids`, `detail=brief` - answers in **0.7 seconds**; it took 16. The long answer did not say that `detail=brief` is the quick way ([row 5b-2815](../fragment-issues/row-5b-2815.md), repaired the same day in version 11, look VF13) | |
+
+### Run on Revit 2024, 2026-12-28, the night run
+
+Main `a633f7717`, scratch models and Revit's own samples. Nothing is signed or
+promoted. A row not named here did not run.
+
+| ID | Result | Left |
+|---|---|---|
+| UO6 | **PASS**, complete, a door type loaded and never used: far from a wall nothing is placed and Revit counts no change; on the wall 1. A damper at a tap is refused, naming it; on a plain duct it is placed | - |
+
+### Run on Revit 2024, 2026-12-28, thirteenth batch
+
+Scratch models and copies of Revit's own samples. Each row names its commit. Nothing is signed
+or promoted. A row not named here did not run.
+
+| ID | Result | Left |
+|---|---|---|
+| UO7 | **Part, PASS** (main `a633f7717`; the reinforcement symbol's commit is not named). `PLACE_FLOW_ARROWS`, a type loaded and never used: a wall *takes no flow arrow*; a duct with no flow is said in words with what to do, nothing changed; a duct the plan does not show REFUSED; ducts with 235 L/s, both ends joined and one with an open far end ([row 5b-2487](../fragment-issues/row-5b-2487.md)): 3 arrows each; both again: none placed, *6 already there*, nothing changed ([row 5b-2489](../fragment-issues/row-5b-2489.md)). A 762 mm duct at 2000 spacing is *too short*, and a duct whose branches do not settle the way is said, with none drawn. A reinforcement symbol was placed on an area reinforcement, and a second call placed none | `PLACE_SPAN_DIRECTION_SYMBOLS`, NOT RUN: it needs Revit 2025 or later; the one arrow that a single known end gave, against the system |
+
+### Run on Revit 2024, 2026-12-28, fifteenth batch
+
+Scratch models and copies of Revit's own samples. Each row names its commit. Nothing is signed
+or promoted. A row not named here did not run.
+
+| ID | Result | Left |
+|---|---|---|
+| UO7 | **Part, PASS**, the reinforcement symbol (main `f1b95dd09`): on a wall none, named as not area, path or fabric reinforcement (the outcome reads NOTHING CHANGED); an area reinforcement in a floor plan that does not show it REFUSED; in a structural plan KEPT with a type named; again NOTHING CHANGED, already shows one; the floor that holds it named as not reinforcement | `PLACE_SPAN_DIRECTION_SYMBOLS`, which needs Revit 2025 or later; the one arrow that a single known end gave, against the system |
