@@ -178,6 +178,20 @@ var absentOnType = 0;
 // The working values live inside the closure below, so none of them prints as
 // an answer (the lesson of ROTATE_ELEMENTS' row 5b-1708): what is left at the
 // top is three functions.
+//
+// ONE NAME IN PROPERTIES IS ONE PARAMETER (version 13, row 5b-2962). Asked for
+// "Middle Elevation" of a duct, Revit hands back the very same parameter twice;
+// for a door's "Level" it adds one Properties does not show. Each is taken once,
+// by its id, and where there are several the ones Properties shows are the ones
+// meant. Two that are both shown are still two, and still refused (D-54 s3).
+Func<Element, string, IList<Parameter>> calledAs = (element, name) =>
+{
+    var all = element.GetParameters(name).GroupBy(p => p.Id).Select(hit => hit.First()).ToList();
+    if (all.Count < 2) return all;
+    var shown = element.GetOrderedParameters().Where(p => p.Definition != null && p.Definition.Name == name)
+        .GroupBy(p => p.Id).Select(hit => hit.First()).ToList();
+    return shown.Count > 0 ? shown : all;
+};
 Func<Element, Parameter> parameterOn = null;
 Action<Element> noteClash = null;
 Func<string> clashFinding = null;
@@ -205,8 +219,9 @@ Func<bool, string> bracesFinding = null;
     parameterOn = e =>
     {
         if (e == null) return null;
-        var whole = e.LookupParameter(parameterName);
-        if (whole != null || builtIn == BuiltInParameter.INVALID) return whole;
+        var whole = calledAs(e, parameterName);
+        if (whole.Count > 1) return null;   // which is a guess (D-54 s3)
+        if (whole.Count == 1 || builtIn == BuiltInParameter.INVALID) return whole.FirstOrDefault();
         Parameter only = null;
         foreach (Parameter one in e.Parameters)
         {
@@ -223,7 +238,7 @@ Func<bool, string> bracesFinding = null;
     var ways = new List<string>();
     noteClash = e =>
     {
-        foreach (var one in e.GetParameters(parameterName))
+        foreach (var one in calledAs(e, parameterName))
         {
             var definition = one.Definition as InternalDefinition;
             string way;
@@ -1009,8 +1024,9 @@ foreach (var element in elements)
     // first one encountered", which Autodesk's own reference says "is determined
     // at random" - and the read-back below looks the name up the same way, so it
     // would confirm whichever one was written. D-54 s3: a name that matches twice
-    // is refused, never chosen from. FRAGMENT-ISSUES 5b-203.
-    if (element.GetParameters(parameterName).Count > 1)
+    // is refused, never chosen from. FRAGMENT-ISSUES 5b-203. What counts as two
+    // is `calledAs`' to say.
+    if (calledAs(element, parameterName).Count > 1)
     {
         ambiguous.Add(element.Id);
         // VERSION 7: say how each can be named, so the refusal is a way out.
@@ -1027,7 +1043,7 @@ foreach (var element in elements)
             // On the TYPE rather than the instance - a different, wider act.
             Element elementType = null;
             try { elementType = doc.GetElement(element.GetTypeId()); } catch { elementType = null; }
-            if (elementType != null && parameterOn(elementType) != null)
+            if (elementType != null && (parameterOn(elementType) != null || calledAs(elementType, parameterName).Count > 1))
             {
                 clearOnType++;
                 refused.Add(element.Id);
@@ -1082,7 +1098,7 @@ foreach (var element in elements)
         Element typeOfThis = null;
         try { typeOfThis = doc.GetElement(element.GetTypeId()); }
         catch (Exception) { typeOfThis = null; }
-        if (typeOfThis != null && parameterOn(typeOfThis) != null) absentOnType++;
+        if (typeOfThis != null && (parameterOn(typeOfThis) != null || calledAs(typeOfThis, parameterName).Count > 1)) absentOnType++;
         continue;
     }
 
@@ -1435,4 +1451,10 @@ if (clear && !clearAndValue)
         + "things in a schedule - blank means nobody has said, 0 means somebody said none",
         cleared, alreadyEmpty.Count));
 }
+
+// VERSION 13 (row 5b-2963): NOTHING AT ALL WAS DONE, AND NOT ONE ELEMENT HELD
+// WHAT WAS ASKED: that is a no, and the reply read NOTHING CHANGED because
+// `refused` was empty. The ones left out stay in their own lists as well.
+if (written + cleared + snapped.Count + unverified.Count + alreadyThat.Count + alreadyEmpty.Count == 0)
+    refused.AddRange(ambiguous.Concat(absent).Concat(readOnly).Where(id => !refused.Contains(id)).ToList());
 }

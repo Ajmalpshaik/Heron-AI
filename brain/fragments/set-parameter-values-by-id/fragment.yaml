@@ -281,6 +281,12 @@ capability: SET_PARAMETER_VALUES_BY_ID
 # segment, a rebar cover or hook and the others Properties lists are taken too.
 # "None" empties one Revit lets be empty; a blank is refused, so a value left
 # out by mistake empties nothing. A blank CSV cell is what it was: text only.
+# And one name in Properties is one parameter (row 5b-2962): a duct's Middle
+# Elevation, which Revit hands back twice, was refused as two. And a file or a
+# table turned down whole says so in `refused`, so the reply reads REFUSED and no
+# longer NOTHING CHANGED; a value that stood already is not in `written` but
+# counted in `alreadySo`, so the same file sent again says nothing changed (row
+# 5b-2963). Both NOT RUN.
 version: 15
 source: OFFICIAL
 risk: MODIFY
@@ -423,9 +429,15 @@ contract:
       absent: none
       dialog: TaskDialog_Confirm_Level_Rename
   provides:
-    # Rows written AND read back.
+    # Rows written AND read back, and changed by it - one that already held what
+    # was asked is in `alreadySo` (version 15).
     - name: written
       role: result
+      type: int
+    # Values - by key, rows - that already held what was asked. Nothing changed
+    # there, so never part of `written` (D-52).
+    - name: alreadySo
+      role: accounting
       type: int
     # The whole answer as one JSON string, format 1 - applied or not, the stale
     # rows with why, and the value Revit holds for each written row. By key it
@@ -447,10 +459,12 @@ contract:
     - name: stale
       role: accounting
       type: IList<string>
-    # By key only: each row not written, as "<key>: why" - no element or
+    # By key: each row not written, as "<key>: why" - no element or
     # several hold that key, the key is given twice, the parameter cannot be
     # written, or Revit would not take the value. The other rows were written.
-    # Always empty for id rows. Turned down, never found (D-52).
+    # For id rows and a CSV (version 15): one sentence when the whole table was
+    # turned down, with how many and the first few; `stale` has every one.
+    # Turned down, never found (D-52).
     - name: refused
       role: accounting
       type: IList<string>
@@ -476,7 +490,8 @@ contract:
       type: int
     - name: cellsCleared
       # Text values emptied because their cell was blank and blankCells was
-      # clear - also in `written`. Zero when nothing was written.
+      # clear - also in `written`. One that was empty already is not counted.
+      # Zero when nothing was written.
       role: result
       type: int
     - name: valuesRejected
@@ -487,7 +502,7 @@ contract:
       role: accounting
       type: int
     - name: rowFindings
-      # Every stale and refused row as ONE string joined by " | ", shown whole
+      # Every stale and refused ROW as ONE string joined by " | ", shown whole
       # where a list is cut to three items (IMPORT_PARAMETER_VALUES' 5b-439).
       # Empty on a clean run (D-52) - but for rows given by id alone (version
       # 13), where a run that wrote says what each id named: its category, its

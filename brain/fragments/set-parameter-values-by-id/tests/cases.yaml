@@ -39,6 +39,21 @@ negative_by_bare_name:
   - given: a demolished wall's id, Phase Demolished and a blank value
     expect: nothing written, the wall still demolished in that phase, and the reason says to type None
 
+# VERSION 15 (rows 5b-2962 and 5b-2963). NOT RUN. Each FAILS on version 14.
+positive_one_name:
+  - given: two ducts' ids, Middle Elevation and 3100
+    expect: written 2, and Properties shows 3100 on both - Revit hands that parameter back twice
+  - given: a structural column's id, Base Offset and 150
+    expect: written 1, on the Base Offset that Properties shows
+  - given: a CSV that wrote its cells, sent again as it is
+    expect: "written 0, alreadySo counts every cell, and findings say they already held it"
+
+negative_one_name:
+  - given: one duct accessory that shows Pressure Drop twice, its id, Pressure Drop and a value
+    expect: nothing written, and each of the two is named the way that reaches it
+  - given: a CSV with an id this model does not have, or the same id on two lines
+    expect: "the reply reads REFUSED; `refused` counts them and names the first, `stale` has every one"
+
 positive_by_key:
   - given: >
       key=Number|in=Rooms;1|Name=Lift Lobby;2|Name=Staircase 1;...;13|Name=Lift 10,

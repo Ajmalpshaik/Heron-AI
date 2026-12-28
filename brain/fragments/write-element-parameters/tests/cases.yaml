@@ -239,6 +239,19 @@ negative_by_bare_name:
   - given: one wall demolished in a phase, Phase Demolished and no value, clear left out
     expect: "written 0, the wall still demolished in that phase, and the reason says to type None or use clear"
 
+# VERSION 13 (rows 5b-2962 and 5b-2963). NOT RUN. Each FAILS on version 12.
+positive_one_name:
+  - given: two ducts, Middle Elevation and 3100
+    expect: "written 2, `ambiguous` empty, and Properties shows 3100 on both"
+  - given: one air terminal, Flow and 150 L/s; one structural column, Base Offset and 150
+    expect: "written 1 each, on the one Properties shows"
+
+negative_one_name:
+  - given: one duct accessory that shows Pressure Drop twice, Pressure Drop and a value
+    expect: "written 0, the reply reads REFUSED, and findings name each of the two the way that reaches it"
+  - given: three walls, Area and 10
+    expect: "written 0, the three in `readOnly` and in `refused`, and the reply reads REFUSED"
+
 positive_by_name:
   - given: >
       a column type (M_Round Column : 305mm Diameter, Material <By Category>),

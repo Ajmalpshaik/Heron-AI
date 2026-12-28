@@ -29,6 +29,11 @@ capability: WRITE_ELEMENT_PARAMETERS
 # it is equal but for rounding noise, or when Revit shows it as it did right
 # after the write; a size moved to another in its list is still named. Run in part
 # on Revit 2024: NEEDS-CHECKING Group VS.
+# And one name in Properties is one parameter (row 5b-2962): a duct's Middle
+# Elevation, which Revit hands back twice, was refused as two on every duct, pipe,
+# tray and conduit. Two that Properties shows are still refused, each way to name
+# them given. And when nothing at all could be written, the reply is REFUSED and
+# no longer NOTHING CHANGED (row 5b-2963). Both NOT RUN.
 version: 13
 source: OFFICIAL
 risk: MODIFY
@@ -242,7 +247,9 @@ contract:
       type: IList<ElementId>
     - name: ambiguous
       # Elements carrying TWO OR MORE parameters by this name, where Revit's
-      # lookup would pick one at random. Nothing is written to them: which one
+      # lookup would pick one at random. The same one handed back twice is one,
+      # and where Properties shows one of several it is that one (version 13).
+      # Nothing is written to them: which one
       # was meant is the modeller's to say, not this fragment's to guess
       # (D-54 s3, FRAGMENT-ISSUES 5b-203). Turned down, never found (D-52).
       role: accounting
@@ -250,7 +257,9 @@ contract:
     - name: refused
       # Why it declined, in the user's words - the evidence it looked and
       # said no. Never a thing it FOUND, so it must not count toward
-      # "did this come back empty" (D-52).
+      # "did this come back empty" (D-52). When nothing at all was written and
+      # no element held the value already, the ones in `ambiguous`, `absent` and
+      # `readOnly` are here too, so the reply reads REFUSED (version 13).
       role: accounting
       type: IList<ElementId>
     - name: alreadyThat

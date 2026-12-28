@@ -88,6 +88,9 @@ namespace HeronNames.Stand
     public class InternalDefinition : Definition { public BuiltInParameter BuiltInParameter = BuiltInParameter.INVALID; }
     public class Parameter
     {
+        // `Shown` is whether Properties shows it; `Twice` is Revit handing the very same one back twice.
+        static long _made = 5000;
+        public ElementId Id = new ElementId(++_made); public bool Shown = true, Twice;
         public Element Element; public Definition Definition; public StorageType StorageType;
         public bool IsReadOnly, IsShared; public Guid GUID;
         public string Text; public double Number; public ElementId Held = ElementId.InvalidElementId;
@@ -101,6 +104,7 @@ namespace HeronNames.Stand
         public ElementId AsElementId() { return Held; }
         public string AsValueString()
         {
+            if (StorageType == StorageType.String) return null;
             if (StorageType == StorageType.ElementId) { var e = Element.Document.GetElement(Held); return e == null ? "" : e.Name; }
             return Math.Round(Number / Unit, Decimals).ToString("F" + Decimals, Plain) + Suffix;
         }
@@ -125,10 +129,13 @@ namespace HeronNames.Stand
     public class Element
     {
         public ElementId Id; public Document Document; public string Name = ""; public Category Category; public bool IsValidObject = true;
+        public string UniqueId { get { return "u-" + Id; } }
+        public ElementId GroupId = ElementId.InvalidElementId;
         public ElementId TypeId = ElementId.InvalidElementId; public List<Parameter> Parameters = new List<Parameter>();
         public ElementId GetTypeId() { return TypeId; }
         public Parameter LookupParameter(string name) { return Parameters.FirstOrDefault(p => p.Definition.Name == name); }
-        public IList<Parameter> GetParameters(string name) { return Parameters.Where(p => p.Definition.Name == name).ToList(); }
+        public IList<Parameter> GetParameters(string name) { return Parameters.Where(p => p.Definition.Name == name).SelectMany(p => p.Twice ? new[] { p, p } : new[] { p }).ToList(); }
+        public IList<Parameter> GetOrderedParameters() { return Parameters.Where(p => p.Shown).ToList(); }
     }
     public class ElementType : Element { public string FamilyName = ""; }
     public class FamilySymbol : ElementType { }
