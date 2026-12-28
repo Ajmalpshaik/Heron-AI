@@ -93,7 +93,8 @@ capability: PLACE_ACCESSORY_ON_RUN
 # at or below the point - at the height version 8 put it, read back and moved if it
 # is off. One that will not stand there on a level is placed as version 8 did.
 # `onLevel` (new) names the level, or says NO LEVEL and why. Run on Revit 2024 on
-# 2026-12-28 (Group VO); a schedule by level and Revit 2020 are owed.
+# 2026-12-28 (Group VO); a family whose origin planes were moved, a schedule by
+# level and Revit 2020 are owed.
 version: 9
 source: OFFICIAL
 risk: MODIFY

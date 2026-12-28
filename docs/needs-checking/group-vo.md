@@ -46,7 +46,7 @@ change through `revit_change`, one Undo after each. Revit 2024 first, then 2020.
 | **VO16** | *Must be refused:* **a family that is not face-based** | REFUSED, with its placement type |
 | **VO17** | **`PROBE_AROUND_ELEMENTS` in a cropped view,** the element outside the crop | *NOT proof that nothing is there*, and that the crop is ON |
 | | *On its level* - `PLACE_ACCESSORY_ON_RUN`, `positionAlong=0.5`; read Level and the height back from the valve | |
-| **VO18** | **A level pipe of the upper level** | Joined both ends, where version 8 put it. Level is the pipe's, and `onLevel` names it |
+| **VO18** | **A level pipe of the upper level** | Joined both ends, where version 8 put it. Level is the pipe's, and `onLevel` names it. Then a valve family whose origin planes were moved: its insertion point on the pipe |
 | **VO19** | **A riser,** a valve with its ends one above the other; then, *must be refused*, one with its ends side by side | As VO18. Then REFUSED, the riser whole |
 | **VO20** | **A sloped pipe** | As VO18 |
 | **VO21** | **A pipe of the level at 0 that hangs at 6600** | Level is the one at 0, 6600 above it |
@@ -64,6 +64,8 @@ change through `revit_change`, one Undo after each. Revit 2024 first, then 2020.
 By the parent session through Heron, on a scratch copy of a sample project of 13,900 elements. What ran of VO1 to VO10 and VO18 to VO25 was at 39cdbee76,
 what ran of VO11 to VO17 and VO26 at acdd744ff. **Revit 2020: NOT RUN.** Nothing was signed. The C# behind VO24 and
 VO25 moved after they ran: a name that is nowhere is now refused. Only VO26 was run on that.
+The C# of `PLACE_ACCESSORY_ON_RUN` moved after VO18 to VO22 too: it reads the insertion point back, not the transform's origin, which stood
+852 mm away in one family of the model. **Those five are not yet run on it.**
 
 | ID | Result |
 |---|---|
@@ -84,8 +86,8 @@ VO25 moved after they ran: a name that is nowhere is now refused. Only VO26 was 
 | VO15 | **PASS** |
 | VO16 | **PASS** |
 | VO17 | **PASS** |
-| VO18 | **PASS.** To the millimetre where version 8 put it; version 8 gave no level |
-| VO19 | **PASS,** both |
+| VO18 | **PASS.** To the millimetre where version 8 put it; version 8 gave no level. The family with moved planes: NOT RUN |
+| VO19 | **PASS,** both. Joined, on its level; where it stood against version 8 was not read |
 | VO20 | **PASS** |
 | VO21 | **PASS** |
 | VO22 | **PASS** |

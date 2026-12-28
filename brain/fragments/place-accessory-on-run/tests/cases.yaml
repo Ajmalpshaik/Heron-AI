@@ -1,7 +1,9 @@
 # D-30: the negative case is what catches "succeeded and did nothing".
 
 positive:
-  # VERSION 9 (2026-12-28, row 5b-2905). RAN on Revit 2024 - Group VO.
+  # VERSION 9 (2026-12-28, row 5b-2905). RAN on Revit 2024 - Group VO - before the
+  # height was read at the insertion point. A family whose origin planes were moved
+  # must land there too: its transform's origin is off the run, and that is right.
   - given: >
       version 9 - a valve onto a level pipe, a riser and a sloped pipe of the
       level at 3600, and onto a pipe of the level at 0 that hangs at 6600
