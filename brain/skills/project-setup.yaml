@@ -188,7 +188,7 @@ purpose: |
   1. The worksets, with names exactly as the project names them - a workset
      is seen by everybody on the job, so the names are read back to the
      modeller before the call.
-     -> CREATE_WORKSET (PROVEN, Admin) with worksetNames.
+     -> CREATE_WORKSET (DRAFT, Admin) with worksetNames.
      * One already there is reported, never made twice.
      * On a model that is not workshared it makes nothing and says so - see
        section 2.

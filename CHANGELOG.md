@@ -21,6 +21,20 @@ DRAFT again until it is proved again; it still runs in a chat, saying DRAFT
 ([D-249](docs/decisions/D-249.md)). What was found and not repaired is in rows 5b-2328 to 5b-2352, each with
 its issue.
 
+### Couplers, walls by face and refusals that read as refused, 28 December 2026 (not run in Revit)
+
+The checks owed are [Group VH](docs/needs-checking/group-vh.md).
+
+- **Place Rebar Couplers** puts the coupler on the end you ask for and never calls one that stands missing. It refuses a coupler made
+  for another bar size, and says so when the coupler family in the model has no types (rows 5b-2740 to 5b-2742).
+- **Create Walls By Face** never puts a second wall on a face that carries one, and names the wall that is there (row 5b-2743).
+- **Load Keynote File** refuses a file that Revit reads no keynote from and leaves the model's own keynotes as they were. When the new
+  file holds fewer keynotes, it says both counts first (row 5b-2745).
+- **Set View Template Control**, **Set Mass Floor Usage**, **Set Viewport Title Line**, **Set Reference Plane Length**, **Set Floor Span
+  Direction**, **Place Structural Loads** and the other tools named in row 5b-2744 read REFUSED, with the reason, when they could do
+  nothing. Before, they read NOTHING CHANGED or KEPT.
+- **Manage Export Setups** and four more no longer read KEPT beside a refusal (row 5b-2746).
+
 ### A heat map that runs, and an earlier tool's answer used as asked, 27 December 2026 (partly run on Revit 2024)
 
 The checks owed are [Group UN](docs/needs-checking/group-un.md).

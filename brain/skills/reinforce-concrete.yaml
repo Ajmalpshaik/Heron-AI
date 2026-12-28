@@ -187,7 +187,7 @@ purpose: |
      -> PLACE_REBAR (PROVEN).
   8. Couplers, when the spec gives them - capping a bar's end, or joining
      two bars that meet end to end - in the coupler type the modeller names.
-     -> PLACE_REBAR_COUPLERS (PROVEN).
+     -> PLACE_REBAR_COUPLERS (DRAFT).
   A card runs through revit_change, DRAFT or PROVEN (D-249), and Revit asks
   Keep or Discard when the owner's Ask to Keep switch is on. While Revit's
   Keep or Discard box is open no chat tool reaches Revit - the modeller looks
