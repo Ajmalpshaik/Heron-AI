@@ -404,6 +404,7 @@ namespace HeronStands
                             : card == "annotation" ? Cards.Annotation(doc, given, Mm(4000, 700, 0), way)
                             : card == "mirror" ? Cards.Mirror(doc, given, Mm(0, 0, 0), way == "nowhere" ? Mm(0, 0, 900) : Mm(0, 1000, 0), way == "copy")
                             : card == "number" ? Cards.Number(doc, given, way, "D-", 1, new List<string>(), 0)
+                            : card == "number twice" ? new[] { 1, 2 }.Select(n => Cards.Number(doc, given, way, "D-", 1, new List<string>(), 0)).ToList().Last()
                             : Cards.Switch((View)given[0], new List<Category> { way == "sub" ? new Category { Id = new ElementId(700), Name = "Rise", Parent = new Category { Id = new ElementId(-31), Name = "Ducts" } }
                                 : way == "import" ? new Category { Id = new ElementId(701), Name = "plan.dwg" }
                                 : new Category { Id = new ElementId(-30), Name = "Duct Tags", CategoryType = CategoryType.Annotation } }, false);
@@ -453,6 +454,8 @@ CASES = {
     "number, one that keeps its own": (["number", "4", "Mark"], 0, "4", "Revit was given 'D-1' and it reads ''", "", True),
     "number, two of the name": (["number", "5,6", "Mark"], 1, "5", "two parameters called 'Mark'", "", True),
     "number, all": (["number", "1,6", "Mark"], 2, "", "", "", True),
+    # Row 5b-2923: the same call sent again writes nothing, and says so.
+    "number, twice the same": (["number twice", "1,6", "Mark"], 0, "", "2 had the number asked for already", "", True),
     "switch off, a view with a template": (["switch", "51", ""], 0, "", "view template 'Coordination'", "", True),
     # Row 5b-2871: the template is the reason only when it holds that tab, and Revit's own words come first.
     "switch off, its template holds that tab": (["switch", "51", ""], 0, "", "the template holds V/G Overrides Annotation: switch it in the template", "", True),
@@ -521,7 +524,7 @@ WRITTEN = {
 
 
 def main():
-    print("An element counts where it stands (rows 5b-2459, 5b-2448, 5b-2449, 5b-2509 and 5b-2871)")
+    print("An element counts where it stands (rows 5b-2459, 5b-2448, 5b-2449, 5b-2509, 5b-2871 and 5b-2923)")
     for card in sorted(WRITTEN):
         missing = [words for words in WRITTEN[card] if words not in code(card)]
         check(not missing, "%s: reads back, and says why - missing %r" % (card, missing))

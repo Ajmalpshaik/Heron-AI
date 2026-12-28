@@ -90,6 +90,21 @@ negative:
       NOTHING changed; refused says "has no value" and "is blank" take nothing
       after them. changed 0
 
+  # VERSION 4 (2026-12-28, row 5b-2921). Each FAILS on version 3, which built a text
+  # rule. Held against stand-ins by tests/test_view_filter_values.py; NOT RUN in
+  # Revit (NEEDS-CHECKING Group VQ).
+  - given: >
+      VERSION 4. a ducts filter whose rule is Width equals 300 mm, parameterName
+      blank, matchValue "> 400", then the same again
+    expect: >
+      changed 1, readBack "Width is greater than 400 mm" and the ducts wider than
+      that; the second time changed 0 and the filter already so
+
+  - given: VERSION 4, NEGATIVE. the same filter, matchValue "wide", then "contains 3"
+    expect: >
+      NOTHING changed; the first says Revit does not read 'wide' as a number and how
+      this project writes one, the second that contains is for text
+
 second_route:
   - Revit's own Manage, Filters dialog - the filter's name, the categories ticked and its rule, read on screen
   - REPORT_VIEW_FILTERS on a view carrying the renamed filter - the new name, the same overrides

@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-VIE-013
 heron-step: 16
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -60,7 +60,16 @@ capability: CREATE_VIEW_FILTER
 # template with APPLY_VIEW_FILTER, or untick V/G Overrides Filters there
 # first. Read from the template's own include list, as REORDER_VIEW_FILTERS
 # reads it.
-version: 6
+#
+# VERSION 7 (2026-12-28, row 5b-2920): the rule is of the kind the parameter HOLDS.
+# Every rule before was a text rule, and on Revit 2024 "Ducts, Width, 300" was made
+# and caught none of the two ducts 300 wide. A number is read in the project's
+# units, a level or a type by its name, a yes/no as yes or no; greater and less than
+# are operators; a value of the wrong kind is refused with nothing made. Text is as
+# version 6 read it, save that a value opening with "is greater than" or "is less
+# than" is that rule now, as the Filters dialog has it. DRAFT until NEEDS-CHECKING
+# Group VQ runs. NOT RUN.
+version: 7
 source: OFFICIAL
 risk: MODIFY
 
@@ -145,6 +154,12 @@ contract:
     # not "equals": equals, does not equal, contains, does not contain, begins
     # with, does not begin with, ends with, does not end with ("does not
     # contain Level 1"). "equals contains" matches the word itself.
+    # A SIZE OR A NUMBER is read as the project shows it, unit or none - "300",
+    # "300 mm" - and takes "is greater than", "is greater than or equal to", "is
+    # less than", "is less than or equal to", or > >= < <= != ("> 600"); never
+    # contains, begins with or ends with. A level, phase, workset, material, type
+    # or system type by its whole name - "Level 2", "Round Duct: Standard" - and a
+    # yes/no as yes or no. What the parameter cannot hold is refused.
     # "has no value" - or "is blank" - ALONE catches the elements whose
     # parameter is empty; a value left blank is refused.
     #
@@ -158,7 +173,8 @@ contract:
     # Left out it reads `none`, for perValue, which reads the values off the
     # elements; without perValue the call is then refused: type a value, or
     # "equals none" to match the word none.
-    # HISTORY. Operators are version 3's; "has no value" and one value per name
+    # HISTORY. Numbers, names and yes/no are version 7's, where every value was
+    # text before. Operators are version 3's; "has no value" and one value per name
     # are version 4's, so an empty parameter is only ever asked for in words.
     # TEXT, divided by the card and not the binder, whose lists split at every
     # comma (until 2026-12-01, when the binder kept a quoted comma too - row
@@ -170,7 +186,8 @@ contract:
       optional: true
       absent: none
     # More rules beside the first, "Name = value; Name contains text", with =,
-    # != or any of the operators above - "Comments has no value" too. For ONE
+    # !=, >, >=, <, <= or any of the operators above - "Width >= 600; Height < 300",
+    # "Comments has no value" too. For ONE
     # filter only: beside several names, or perValue, it is refused. Left out
     # it reads `none`, and an EMPTY value is the same: the one rule alone.
     # HISTORY. Version 2; refused beside several names since version 4; optional
@@ -205,9 +222,10 @@ contract:
       type: IList<Element>
       optional: true
     # true makes ONE FILTER PER DISTINCT VALUE of `parameterName` across
-    # `elements`. Left out it is false: the filters are the ones typed in
-    # filterName and matchValue.
-    # HISTORY. VERSION 5; false is as version 4 made them.
+    # `elements` - a duct width or a level as well as a text. Left out it is
+    # false: the filters are the ones typed in filterName and matchValue.
+    # HISTORY. VERSION 5; false is as version 4 made them. Numbers and names
+    # since version 7.
     - name: perValue
       type: bool
       source: request
@@ -280,6 +298,12 @@ contract:
       # check 6 holds it).
       role: accounting
       type: IList<string>
+
+proof-held: >
+  the proof below is version 6's, on a text parameter, kept as the record. Version 7
+  builds a number, a name or a yes/no rule where the parameter holds one, so the C#
+  moved. It is DRAFT until a width catches its ducts and a word for a width is
+  refused, in Revit - FRAGMENT-ISSUES row 5b-2920, NEEDS-CHECKING Group VQ (D-30).
 
 proof:
   date: '2026-11-24'
@@ -400,7 +424,14 @@ compatibility-note: >
 
   Version 2 put a REQUIREMENT on the executor - define the `REVIT20xx` symbol
   MSBuild defines, or the `#else` branch is taken and this breaks on 2020 to
-  2022. Version 3 has no `#if` and puts none.
+  2022. Versions 3 to 6 have no `#if` and put none.
+
+  Version 7 has `#if REVIT2020 || REVIT2021` in six places: there a unit is a
+  `UnitType` and a definition says `ParameterType`; from 2022 both are a
+  `ForgeTypeId`. The add-in passes the symbols since 2026-10-09. The number, whole
+  number and element rules - (ElementId, double, double), (ElementId, int) and
+  (ElementId, ElementId) for equals, does not equal, greater, greater or equal, less
+  and less or equal - are unchanged 2020 to 2027 and called by name.
 
 # WHY THE CONTRAST BELOW IS IN A COMMENT. `purpose` is indexed, and the first
 # draft explained this fragment by describing what OVERRIDE_GRAPHICS_IN_VIEW

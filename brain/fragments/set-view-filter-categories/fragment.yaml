@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-VIE-013
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -21,7 +21,14 @@ capability: SET_VIEW_FILTER_CATEGORIES
 # the parameter, as CREATE_VIEW_FILTER has taken it since 2026-11-01. Version 2
 # read it as text to match with equals. Version 2's proof below is kept as the
 # record; its C# moved, so it is DRAFT until NEEDS-CHECKING Group PE runs (D-30).
-version: 3
+#
+# VERSION 4 (2026-12-28, row 5b-2921): a new rule is of the kind the parameter
+# HOLDS, read as CREATE_VIEW_FILTER version 7 reads it - a size in the project's
+# units, a level by its name, yes or no, greater and less than. Version 3 made
+# every rule a text rule, which catches nothing on a width. A rule on a number is
+# read back as the project shows it. DRAFT until NEEDS-CHECKING Group VQ runs.
+# NOT RUN.
+version: 4
 source: OFFICIAL
 risk: MODIFY
 # A settings change: after it runs from the chat, the Companion page offers its values
@@ -98,6 +105,9 @@ contract:
       # takes it: equals, does not equal, contains, does not contain, begins
       # with, does not begin with, ends with, does not end with ("does not
       # contain ABC_MEC"). None means equals. BLANK keeps the rule as it is.
+      # On a size or a number: the number as the project shows it, "300" or
+      # "300 mm", with "is greater than", "is less than", > >= < <= in front if
+      # wanted. A level, a type or a workset by its name; a yes/no as yes or no.
       # "has no value" or "is blank" alone - no text after it - catches the
       # elements whose parameter holds no value. The new rule REPLACES every
       # condition the filter had, AND or OR. With parameterName blank the
@@ -147,6 +157,12 @@ contract:
       # "did this come back empty" (D-52).
       role: accounting
       type: string
+
+proof-held: >
+  the proof below is version 3's, on text parameters, kept as the record. Version 4
+  builds a number, a name or a yes/no rule where the parameter holds one, so the C#
+  moved. It is DRAFT until a filter is given a width and a word for a width is
+  refused, in Revit - FRAGMENT-ISSUES row 5b-2921, NEEDS-CHECKING Group VQ (D-30).
 
 proof:
   date: '2026-11-26'
@@ -293,6 +309,12 @@ compatibility-note: >
   kept in step with CREATE_VIEW_FILTER by hand: the operator words,
   their factory methods, the parameter matched by label or built-in name,
   and the read-back's rule words.
+
+  Version 4 has CREATE_VIEW_FILTER version 7's reading of a value, the same text in
+  both - tests/test_view_filter_values.py fails when they differ - with its
+  `#if REVIT2020 || REVIT2021` for units and definitions, which are a `UnitType`
+  and a `ParameterType` there and a `ForgeTypeId` from 2022. The number, whole
+  number and element rules are unchanged 2020 to 2027.
 
 # ROUTING - the same rows are in CREATE_VIEW_FILTER, which
 # CREATE_VIEW_FILTERS_BY_RULE was merged into on 2026-11-01.

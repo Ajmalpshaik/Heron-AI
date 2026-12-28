@@ -235,5 +235,48 @@ negative:
   - given: VERSION 5. a value name already a filter
     expect: skipped and named in alreadyExists, never overwritten, the rest made
 
+  # VERSION 7 (2026-12-28, row 5b-2920). Each FAILS on version 6, which built a text
+  # rule for all of them. tests/test_view_filter_values.py holds them against
+  # stand-ins; NOT RUN in Revit (NEEDS-CHECKING Group VQ).
+  - given: VERSION 7. Ducts, Width, "300", in a millimetre project with two ducts 300 wide
+    expect: >
+      the filter made, "Width equals 300 mm", catching the 2 - the same with "300
+      mm" - and a duct 300.5 wide not caught, though the project shows it as 300 or
+      301. "> 250", "is greater than 250" and ">=250" each a greater-than rule
+
+  - given: VERSION 7, NEGATIVE. Width with "contains 30", then with "wide"
+    expect: >
+      nothing made. The first says Width holds a number and what a number takes; the
+      second that Revit does not read 'wide' as one, and how this project writes one
+
+  - given: VERSION 7. Reference Level "Level 2", then "is above Level 1", then "Level 99"
+    expect: >
+      the ducts on Level 2; the ducts on every level higher than Level 1 by
+      elevation; then nothing made, and the levels there are
+
+  - given: VERSION 7. a yes/no parameter with "yes", "true" and "1", then "maybe"
+    expect: the ticked ones each time, read back as 'Yes'; then nothing made
+
+  - given: VERSION 7. perValue true on Width, the ducts of three widths selected
+    expect: >
+      three filters named by the width as the project shows it, each catching the
+      ducts it came from. Two widths that show the same but are not the same number
+      are two filters, named with more digits; two a rounding apart are one
+
+  - given: VERSION 7. Width "> 600" on Ducts in a template that holds no duct
+    expect: >
+      the filter made, read back "Width is greater than 600 mm" with the project's
+      unit, and no schedule left in the project
+
+  - given: VERSION 7. Width "450" where no duct is 450
+    expect: >
+      kept, and the read-back opens with "CATCHES NOTHING TODAY" and the widths
+      there are
+
+  - given: VERSION 7. text as it was - Mark "> 5", Mark "100", Size "contains 300"
+    expect: >
+      Mark equals '> 5', Mark equals '100' and Size contains '300', as version 6
+      read them - what the parameter holds decides, never what the value looks like
+
 second_route:
   - Revit's own View > Filters dialog with the same categories and rule, compared for which elements change colour

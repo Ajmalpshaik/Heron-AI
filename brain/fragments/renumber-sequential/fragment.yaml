@@ -27,7 +27,11 @@ capability: RENUMBER_SEQUENTIAL
 #
 # VERSION 5 (2026-12-28, row 5b-2509, issue #2424): each element not numbered says
 # why, in the new `findings`. Version 4 gave the ids alone. NOT RUN.
-version: 5
+#
+# VERSION 6 (2026-12-28, row 5b-2923): an element that has its number already is
+# not written again and is counted in the new `alreadySo`. Version 5 counted it as
+# numbered, so the same call sent twice read as a change both times. NOT RUN.
+version: 6
 source: OFFICIAL
 risk: MODIFY
 
@@ -124,15 +128,22 @@ contract:
       role: accounting
       type: string
     - name: findings
-      # VERSION 5. Why each id in `refused` and `ambiguous` got no number.
+      # VERSION 5. Why each id in `refused` and `ambiguous` got no number, and
+      # how many had theirs already.
       role: accounting
       type: IList<string>
+    - name: alreadySo
+      # VERSION 6. How many had the number asked for already, so nothing was
+      # written on them. Nothing it did (D-52).
+      role: accounting
+      type: int
 
 proof-held: >
   the proof below is kept as the record. Version 4 names a number another element
-  holds and version 5 says why one was not numbered, so the C# moved. It is DRAFT
-  until a set is numbered, and one with no such parameter is named with the
-  reason, in Revit - FRAGMENT-ISSUES row 5b-2509, issue #2424 (D-30).
+  holds, version 5 says why one was not numbered and version 6 leaves a number that
+  is there already, so the C# moved. It is DRAFT until a set is numbered, numbered
+  again the same way, and one with no such parameter is named with the reason, in
+  Revit - FRAGMENT-ISSUES rows 5b-2509 (issue #2424) and 5b-2923 (D-30).
 
 # VERSION 2's PROOF, KEPT AS THE RECORD - version 3 changed impl/ (see the
 # note at `version:`).

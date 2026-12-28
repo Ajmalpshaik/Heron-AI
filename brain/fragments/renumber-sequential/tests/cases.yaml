@@ -4,9 +4,11 @@ positive:
 
   - given: the same 8 doors renumbered a second time with the same inputs
     expect: >
-      renumbered is 8 and collisions is EMPTY - an element is not a clash with
-      the number it already holds, and refusing here would block the commonest
-      batch of all, re-running a numbering that is already right
+      renumbered is 0, alreadySo is 8 and the outcome NOTHING CHANGED (version 6;
+      version 5 wrote all 8 again and said 8), and collisions is EMPTY - an
+      element is not a clash with the number it already holds, and refusing here
+      would block the commonest batch of all, re-running a numbering that is
+      already right
 
 negative:
   - given: 8 doors, prefix "D-", startAt 1, and the model already has a door D-3 elsewhere that is NOT in the batch
@@ -76,7 +78,7 @@ negative:
       VERSION 4 - NEGATIVE. The 8 doors already right, D-1 to D-8, no other door
       with one of those numbers, and a WINDOW with Mark D-3
     expect: >
-      renumbered 8, collisions empty, heldElsewhere EMPTY - the batch is not a
+      renumbered 0 and alreadySo 8 (version 6), collisions empty, heldElsewhere EMPTY - the batch is not a
       clash with itself, and a window's number is not a door's
 
   # VERSION 5 (2026-12-28, row 5b-2509). FAILS on version 4, which gave the ids and

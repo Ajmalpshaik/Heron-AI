@@ -4,6 +4,29 @@
 // `createdIds`, `readBack`, `alreadyExists`, `cannotFilter`, `refused`,
 // `valuesFound`, `droppedCategories` and `leftOut` behind.
 //
+// VERSION 7 (2026-12-28, row 5b-2920) - THE RULE FOLLOWS WHAT THE PARAMETER
+// HOLDS. Until then every rule was a TEXT rule, and a text rule on a size
+// catches nothing: Ducts, Width, 300 was KEPT with two such ducts in the model
+// and none of them in it. Now a number is read in the project's unit or the one
+// written ("300", "300 mm", "1' 0""), a yes/no takes yes or no, a level, a type,
+// a phase or a workset is found by its name, and the rule Revit gets is a
+// number, a whole number or an element. WHAT IS NOT ONE IS REFUSED before
+// anything is made. A TEXT parameter is as it was, "Mark equals 100" too: the
+// parameter decides and never the look of the value.
+//
+//   THE ORDER OPERATORS - is greater than, is greater than or equal to, is less
+//   than, is less than or equal to, and > >= < <= - on numbers and levels. On
+//   text the dialog's four words work as they do in the dialog, by the letters;
+//   a value that merely starts with > stays the text to match, as it was.
+//
+//   ONE FILTER PER VALUE goes by the held number, not by what shows. Two values
+//   a rounding apart are one filter; two that only SHOW the same (300.2 and
+//   300.4) are two, each named with the number it holds.
+//
+//   A NEW FILTER THAT CATCHES NOTHING while its categories have elements is
+//   said first in `readBack`, with what the parameter reads there. It is kept: a
+//   filter for later is a real job.
+//
 // VERSION 5 (2026-11-01) - CREATE_VIEW_FILTERS_BY_VALUE MERGED IN, on the
 // owner's instruction ("make sure there is no duplicate tools"). ONE FILTER PER
 // DISTINCT VALUE, THE VALUES READ OFF THE ELEMENTS - "a filter per system",
@@ -237,7 +260,9 @@ else
     var inQuotes = false;
     foreach (var character in valueText)
     {
-        if (character == '"') inQuotes = !inQuotes;
+        // A quote right after a digit is an inch mark, 1' 0", and opens nothing
+        // (version 7).
+        if (character == '"' && (inQuotes || piece.Length == 0 || !char.IsDigit(piece[piece.Length - 1]))) inQuotes = !inQuotes;
         if (character == ',' && !inQuotes)
         {
             if (piece.ToString().Trim().Length > 0) values.Add(piece.ToString().Trim());
@@ -288,11 +313,20 @@ var operatorMethods = new Dictionary<string, string>(StringComparer.OrdinalIgnor
     { "equals", "CreateEqualsRule" },
     { "!=", "CreateNotEqualsRule" },
     { "=", "CreateEqualsRule" },
+    // VERSION 7. The four that compare order; on text they go by the letters.
+    { "is greater than or equal to", "CreateGreaterOrEqualRule" },
+    { "is less than or equal to", "CreateLessOrEqualRule" },
+    { "is greater than", "CreateGreaterRule" },
+    { "is less than", "CreateLessRule" },
 };
 
-// Each value's operator, read off its front. No operator is equals.
+// Each value's operator, read off its front. No operator is equals. The ones
+// that compare order are read further down, once the parameter is known: on a
+// text parameter "> 5" is the text to match (version 7).
 var operators = new List<string>();
 var texts = new List<string>();
+var typedValues = new List<object>();
+var noOperator = new List<bool>();
 var bareOperator = "";
 var noTextWithText = "";
 foreach (var value in values)
@@ -323,6 +357,8 @@ foreach (var value in values)
     }
     operators.Add(valueOperator);
     texts.Add(ruleText);
+    typedValues.Add(null);
+    noOperator.Add(ruleText == value);
 }
 
 // The categories, once each, with the name Revit shows for them (version 4:
@@ -721,12 +757,642 @@ Func<ElementId, string, string, FilterRule> textRule = (pid, op, ruleValue) =>
     }
 };
 
+var lookIn = categoryList;
+
+// ==== WHAT A PARAMETER HOLDS, AND A TYPED VALUE TURNED INTO IT ===============
+// (row 5b-2920.) THE SAME TEXT STANDS IN CREATE_VIEW_FILTER AND
+// SET_VIEW_FILTER_CATEGORIES: a fragment cannot call another one's code.
+// tests/test_view_filter_values.py fails when the two differ. It reads `doc`,
+// `lookIn` (the filter's categories), `labelOf`, `builtInNameOf`,
+// `noTextOperators`, `textRule` and `factoryProblem`.
+//
+// Until this every rule was a TEXT rule, and a text rule on a duct's Width
+// catches nothing whatever is typed. The parameter now says what it holds: what
+// the elements hold first, then the parameter's own definition, then Revit's
+// table for a built-in one - so a model with no such element is answered too.
+
+var invariant = System.Globalization.CultureInfo.InvariantCulture;
+var valueNotes = new List<string>();
+
+var orderForms = new[]
+{
+    // The Filters dialog's four, which a text parameter takes too, then other
+    // ways of saying them, which on text stay the text to match.
+    new[] { "is greater than or equal to", "is greater than or equal to" },
+    new[] { "is less than or equal to", "is less than or equal to" },
+    new[] { "is greater than", "is greater than" }, new[] { "is less than", "is less than" },
+    new[] { "greater than or equal to", "is greater than or equal to" },
+    new[] { "less than or equal to", "is less than or equal to" },
+    new[] { "greater than", "is greater than" }, new[] { "less than", "is less than" },
+    new[] { "is more than", "is greater than" }, new[] { "more than", "is greater than" },
+    new[] { "is at least", "is greater than or equal to" }, new[] { "at least", "is greater than or equal to" },
+    new[] { "is at most", "is less than or equal to" }, new[] { "at most", "is less than or equal to" },
+    new[] { "is at or above", "is greater than or equal to" }, new[] { "is at or below", "is less than or equal to" },
+    new[] { "is above", "is greater than" }, new[] { "is below", "is less than" },
+    new[] { ">=", "is greater than or equal to" }, new[] { "<=", "is less than or equal to" },
+    new[] { "!=", "does not equal" }, new[] { ">", "is greater than" }, new[] { "<", "is less than" },
+    new[] { "=", "equals" },
+};
+Func<string, bool> comparesOrder = op => op.StartsWith("is greater", StringComparison.Ordinal)
+    || op.StartsWith("is less", StringComparison.Ordinal);
+
+// The parameter on one element, by its id and never by a name.
+Func<ElementId, Func<Element, Parameter>> readerOf = pid =>
+{
+    BuiltInParameter builtIn;
+    var isBuiltIn = Enum.TryParse(builtInNameOf(pid), out builtIn);
+    Definition own = null;
+    if (!isBuiltIn)
+    {
+        var asElement = doc.GetElement(pid) as ParameterElement;
+        own = asElement == null ? null : asElement.GetDefinition();
+    }
+    return holder =>
+    {
+        if (holder == null) return null;
+        try { return isBuiltIn ? holder.get_Parameter(builtIn) : own == null ? null : holder.get_Parameter(own); }
+        catch (Exception) { return null; }
+    };
+};
+
+// What a definition says it holds. "" is "it does not say".
+Func<Definition, string> kindFrom = definition =>
+{
+    if (definition == null) return "";
+    try
+    {
+#if REVIT2020 || REVIT2021
+        switch (definition.ParameterType)
+        {
+            case ParameterType.Invalid: return "";
+            case ParameterType.Text: case ParameterType.URL: case ParameterType.MultilineText: return "text";
+            case ParameterType.YesNo: return "yes or no";
+            case ParameterType.Integer: case ParameterType.NumberOfPoles: return "a whole number";
+            case ParameterType.Material: case ParameterType.Image: case ParameterType.FamilyType:
+            case ParameterType.LoadClassification: return "an element";
+            default: return "a number";
+        }
+#else
+        var spec = definition.GetDataType();
+        if (spec == null || spec.Empty()) return "";
+        if (spec == SpecTypeId.String.Text || spec == SpecTypeId.String.MultilineText || spec == SpecTypeId.String.Url) return "text";
+        if (spec == SpecTypeId.Boolean.YesNo) return "yes or no";
+        if (spec == SpecTypeId.Int.Integer || spec == SpecTypeId.Int.NumberOfPoles) return "a whole number";
+        return UnitUtils.IsMeasurableSpec(spec) ? "a number" : "an element";
+#endif
+    }
+    catch (Exception) { return ""; }
+};
+
+// What the elements of the filter's categories hold in one parameter: the kind,
+// a definition that has the unit, and each value once with the words Revit
+// shows. Instances first; the types only add what is held the same way. Kept,
+// because one call asks more than once.
+var heldAlready = new Dictionary<ElementId, Tuple<string, Definition, Dictionary<ElementId, string>, Dictionary<int, string>, Dictionary<double, string>>>();
+Func<ElementId, Tuple<string, Definition, Dictionary<ElementId, string>, Dictionary<int, string>, Dictionary<double, string>>> heldBy = pid =>
+{
+    if (heldAlready.ContainsKey(pid)) return heldAlready[pid];
+    var kind = "";
+    Definition says = null;
+    var ids = new Dictionary<ElementId, string>();
+    var wholes = new Dictionary<int, string>();
+    var numbers = new Dictionary<double, string>();
+    var reader = readerOf(pid);
+    foreach (var types in new[] { false, true })
+    {
+        if (kind == "text" || lookIn.Count == 0) break;
+        var some = new FilteredElementCollector(doc).WherePasses(new ElementMulticategoryFilter(new List<ElementId>(lookIn)));
+        foreach (var sample in types ? some.WhereElementIsElementType() : some.WhereElementIsNotElementType())
+        {
+            try
+            {
+                var on = reader(sample);
+                if (on == null && !types)
+                {
+                    var typeId = sample.GetTypeId();
+                    if (typeId != null && typeId != ElementId.InvalidElementId) on = reader(doc.GetElement(typeId));
+                }
+                if (on == null || on.StorageType == StorageType.None) continue;
+                var sort = on.StorageType == StorageType.String ? "text" : on.StorageType == StorageType.ElementId ? "an element"
+                    : on.StorageType == StorageType.Double ? "a number" : kindFrom(on.Definition) == "yes or no" ? "yes or no" : "a whole number";
+                if (types && kind.Length > 0 && sort != kind) continue;
+                kind = sort;
+                if (says == null) says = on.Definition;
+                if (kind == "text") break;
+                if (kind == "an element")
+                {
+                    var id = on.AsElementId();
+                    if (id == null || id == ElementId.InvalidElementId || ids.ContainsKey(id)) continue;
+                    var words = on.AsValueString();
+                    if (string.IsNullOrEmpty(words))
+                    {
+                        var target = doc.GetElement(id);
+                        words = target == null ? "" : target.Name ?? "";
+                    }
+                    ids[id] = words;
+                }
+                else if (!on.HasValue) continue;
+                else if (kind == "a number") { if (!numbers.ContainsKey(on.AsDouble())) numbers[on.AsDouble()] = on.AsValueString() ?? ""; }
+                else if (!wholes.ContainsKey(on.AsInteger())) wholes[on.AsInteger()] = on.AsValueString() ?? "";
+            }
+            catch (Exception) { }
+        }
+    }
+    BuiltInParameter known;
+    if (Enum.TryParse(builtInNameOf(pid), out known))
+    {
+        if (kind.Length == 0)
+        {
+            try
+            {
+                var stores = doc.get_TypeOfStorage(known);
+                kind = stores == StorageType.String ? "text" : stores == StorageType.ElementId ? "an element"
+                    : stores == StorageType.Integer ? "a whole number" : stores == StorageType.Double ? "a number" : "";
+            }
+            catch (Exception) { }
+        }
+        if (known == BuiltInParameter.ELEM_PARTITION_PARAM) kind = "a workset";
+    }
+    else if (kind.Length == 0)
+    {
+        var asElement = doc.GetElement(pid) as ParameterElement;
+        says = asElement == null ? null : asElement.GetDefinition();
+        kind = kindFrom(says);
+    }
+    // Nobody can say: a text rule, as every version before this one built.
+    if (kind.Length == 0) kind = "text";
+    return heldAlready[pid] = Tuple.Create(kind, says, ids, wholes, numbers);
+};
+
+// THE UNIT A NUMBER IS READ IN. Item1 is whether it is known, Item2 the unit -
+// null for a plain number. No Revit release tells a built-in parameter's unit
+// without something that holds it, so with nothing in the model a schedule is
+// made for one of the categories, its field asked, and all of it rolled back
+// inside this call: a template with no duct in it can still get its filter.
+var unitAlready = new Dictionary<ElementId, Tuple<bool, object>>();
+Func<ElementId, Tuple<bool, object>> unitOf = pid =>
+{
+    if (unitAlready.ContainsKey(pid)) return unitAlready[pid];
+    var known = false;
+    object unit = null;
+    var says = heldBy(pid).Item2;
+    if (says != null)
+    {
+        try
+        {
+#if REVIT2020 || REVIT2021
+            if (says.UnitType != UnitType.UT_Undefined) unit = says.UnitType;
+#else
+            if (UnitUtils.IsMeasurableSpec(says.GetDataType())) unit = says.GetDataType();
+#endif
+            known = true;
+        }
+        catch (Exception) { }
+    }
+    foreach (var categoryId in lookIn)
+    {
+        if (known) break;
+        using (var trial = new SubTransaction(doc))
+        {
+            trial.Start();
+            try
+            {
+                var table = ViewSchedule.CreateSchedule(doc, categoryId).Definition;
+                foreach (var offered in table.GetSchedulableFields())
+                {
+                    if (offered.ParameterId != pid) continue;
+                    var field = table.AddField(offered);
+#if REVIT2020 || REVIT2021
+                    if (field.UnitType != UnitType.UT_Undefined) unit = field.UnitType;
+#else
+                    if (UnitUtils.IsMeasurableSpec(field.GetSpecTypeId())) unit = field.GetSpecTypeId();
+#endif
+                    known = true;
+                    break;
+                }
+            }
+            catch (Exception) { }
+            finally { trial.RollBack(); }
+        }
+    }
+    return unitAlready[pid] = Tuple.Create(known, unit);
+};
+
+// A held number as the project shows it - `fully`, to a millionth. The unit is
+// written out where the project's format prints none.
+Func<ElementId, double, bool, string> printed = (pid, number, fully) =>
+{
+    var unit = unitOf(pid).Item2;
+    if (!unitOf(pid).Item1) return number.ToString("R", invariant) + " (Revit internal units, not converted)";
+    if (unit == null) return number.ToString(fully ? "R" : "0.######", invariant);
+    try
+    {
+#if REVIT2020 || REVIT2021
+        var format = new FormatOptions(doc.GetUnits().GetFormatOptions((UnitType)unit));
+#else
+        var format = new FormatOptions(doc.GetUnits().GetFormatOptions((ForgeTypeId)unit));
+#endif
+        format.UseDefault = false;
+        if (fully)
+        {
+            try { format.Accuracy = 0.000001; } catch (Exception) { }
+            try { format.SuppressTrailingZeros = true; } catch (Exception) { }
+        }
+        var options = new FormatValueOptions();
+        options.SetFormatOptions(format);
+#if REVIT2020 || REVIT2021
+        var words = UnitFormatUtils.Format(doc.GetUnits(), (UnitType)unit, number, false, false, options);
+        if (words.Length > 0 && char.IsDigit(words[words.Length - 1]))
+            words += " " + LabelUtils.GetLabelFor(format.DisplayUnits).ToLowerInvariant();
+#else
+        var words = UnitFormatUtils.Format(doc.GetUnits(), (ForgeTypeId)unit, number, false, options);
+        if (words.Length > 0 && char.IsDigit(words[words.Length - 1]))
+            words += " " + LabelUtils.GetLabelForUnit(format.GetUnitTypeId()).ToLowerInvariant();
+#endif
+        return words;
+    }
+    catch (Exception) { return number.ToString("R", invariant) + " (Revit internal units, not converted)"; }
+};
+Func<ElementId, double, string> numberWords = (pid, number) =>
+{
+    var shown = printed(pid, number, false);
+    var full = printed(pid, number, true);
+    return shown == full ? shown : full + " (the project shows " + shown + ")";
+};
+
+// HOW NEAR IS THE SAME NUMBER. Revit's own dialog forgives about a millionth of
+// a foot; the same is taken here, and less for a number smaller than one, so a
+// very small quantity is not swallowed whole. 300 mm is caught, 300.5 mm not.
+Func<double, double> nearTo = number => Math.Max(1e-9, Math.Min(1e-6, Math.Abs(number) * 1e-6));
+
+// The names worth offering for one that was not found: those sharing a word
+// with it, else the first of them all.
+Func<string, IEnumerable<string>, string> nearNames = (said, all) =>
+{
+    var every = all.Where(n => !string.IsNullOrEmpty(n)).Distinct().OrderBy(n => n, StringComparer.OrdinalIgnoreCase).ToList();
+    if (every.Count == 0) return "(none)";
+    var words = said.Split(new[] { ' ', '-', '_', ':', ',' }, StringSplitOptions.RemoveEmptyEntries);
+    var near = every.Where(n => words.Any(w => w.Length > 1 && n.IndexOf(w, StringComparison.OrdinalIgnoreCase) >= 0)).ToList();
+    var offered = near.Count > 0 ? near : every;
+    return string.Join(", ", offered.Take(20)) + (offered.Count > 20 ? ", ..." : "");
+};
+
+// The one element a name means, among what the parameter holds and the others
+// of that kind - a level with nothing on it, a type nobody has placed. Item2 is
+// why not.
+Func<ElementId, string, Tuple<ElementId, string>> elementCalled = (pid, said) =>
+{
+    var parameter = builtInNameOf(pid);
+    var family = parameter == "ELEM_FAMILY_PARAM";
+    var shown = new Dictionary<ElementId, string>(heldBy(pid).Item3);
+    Func<Element, string> nameIn = one =>
+    {
+        var type = one as ElementType;
+        return type != null && family ? type.FamilyName ?? ""
+            : type != null && parameter == "ELEM_FAMILY_AND_TYPE_PARAM" ? type.FamilyName + ": " + type.Name : one.Name ?? "";
+    };
+    var others = new List<Element>();
+    try
+    {
+        var classes = new List<Type>();
+        foreach (var id in shown.Keys)
+        {
+            var one = doc.GetElement(id);
+            if (one != null && !(one is ElementType && !(one is MEPSystemType)) && !classes.Contains(one.GetType())) classes.Add(one.GetType());
+        }
+        var ofTypes = parameter == "ELEM_TYPE_PARAM" || parameter == "SYMBOL_ID_PARAM" || family || parameter == "ELEM_FAMILY_AND_TYPE_PARAM";
+        if (ofTypes)
+            others.AddRange(new FilteredElementCollector(doc).WherePasses(new ElementMulticategoryFilter(new List<ElementId>(lookIn))).WhereElementIsElementType());
+        else if (classes.Count == 0)
+        {
+            if (parameter.Contains("LEVEL") || parameter.Contains("CONSTRAINT")) classes.Add(typeof(Level));
+            else if (parameter.Contains("PHASE")) classes.Add(typeof(Phase));
+            else if (parameter.Contains("MATERIAL")) classes.Add(typeof(Material));
+            else if (parameter.Contains("SYSTEM_TYPE")) { classes.Add(typeof(MechanicalSystemType)); classes.Add(typeof(PipingSystemType)); }
+        }
+        foreach (var one in classes) others.AddRange(new FilteredElementCollector(doc).OfClass(one));
+    }
+    catch (Exception) { }
+    foreach (var other in others) if (!shown.ContainsKey(other.Id)) shown[other.Id] = nameIn(other);
+
+    Func<ElementId, string> fullName = id =>
+    {
+        var type = doc.GetElement(id) as ElementType;
+        return type == null ? shown[id] : type.FamilyName + ": " + type.Name;
+    };
+    foreach (var way in new Func<ElementId, string>[] { id => shown[id], fullName })
+        foreach (var compare in new[] { StringComparison.Ordinal, StringComparison.OrdinalIgnoreCase })
+        {
+            var found = shown.Keys.Where(id => string.Equals((way(id) ?? "").Trim(), said.Trim(), compare)).ToList();
+            if (found.Count == 0) continue;
+            if (found.Count == 1) return Tuple.Create(found[0], (string)null);
+            return Tuple.Create((ElementId)null, string.Format("{0} of them are called '{1}', so which was meant cannot be "
+                + "told: {2}. {3}", found.Count, said.Trim(), string.Join(", ", found.Select(fullName).Take(20)),
+                family ? "Test 'Family Name' instead, which is text and takes the family once"
+                    : "Give it as family: type"));
+        }
+    return Tuple.Create((ElementId)null, string.Format("nothing it can hold is called '{0}'. {1}: {2}", said.Trim(),
+        shown.Count == 0 ? "This model has" : "There are", nearNames(said, shown.Values)));
+};
+
+// A whole number: the number, yes or no, or the word Revit shows for it - a
+// workset, a wall's Function. Item2 is why not.
+Func<ElementId, string, Tuple<int?, string>> wholeCalled = (pid, said) =>
+{
+    var held = heldBy(pid);
+    var words = new Dictionary<int, string>(held.Item4);
+    if (held.Item1 == "a workset")
+    {
+        words.Clear();
+        try
+        {
+            foreach (var workset in new FilteredWorksetCollector(doc).OfKind(WorksetKind.UserWorkset))
+                words[workset.Id.IntegerValue] = workset.Name;
+        }
+        catch (Exception) { }
+    }
+    var typedWord = said.Trim();
+    foreach (var compare in new[] { StringComparison.Ordinal, StringComparison.OrdinalIgnoreCase })
+        foreach (var pair in words)
+            if (pair.Value.Length > 0 && string.Equals(pair.Value.Trim(), typedWord, compare)) return Tuple.Create((int?)pair.Key, (string)null);
+    if (held.Item1 == "a workset")
+        return Tuple.Create((int?)null, words.Count == 0 ? "this model has no worksets"
+            : string.Format("no workset is called '{0}'. There are: {1}", typedWord, nearNames(typedWord, words.Values)));
+
+    var low = typedWord.ToLowerInvariant();
+    if (held.Item1 == "yes or no" || words.Count == 0)
+    {
+        if (low == "yes" || low == "true" || low == "ticked" || low == "on") return Tuple.Create((int?)1, (string)null);
+        if (low == "no" || low == "false" || low == "unticked" || low == "off") return Tuple.Create((int?)0, (string)null);
+    }
+    int number;
+    var isWhole = int.TryParse(typedWord, System.Globalization.NumberStyles.AllowLeadingSign, invariant, out number);
+    if (held.Item1 == "yes or no")
+        return isWhole && (number == 0 || number == 1) ? Tuple.Create((int?)number, (string)null)
+            : Tuple.Create((int?)null, string.Format("it holds yes or no, and '{0}' is neither", typedWord));
+    // The number behind a word is Revit's own, so where words show, a word is asked for.
+    var worded = words.Where(pair => pair.Value.Length > 0 && pair.Value.Trim() != pair.Key.ToString(invariant)).Select(pair => pair.Value).ToList();
+    if (worded.Count > 0)
+        return Tuple.Create((int?)null, string.Format("nothing there reads '{0}'. It shows: {1}", typedWord, nearNames(typedWord, worded)));
+    return isWhole ? Tuple.Create((int?)number, (string)null)
+        : Tuple.Create((int?)null, string.Format("it holds whole numbers, and '{0}' is not one", typedWord));
+};
+
+// A rule on a value of the kind the parameter holds: a double, an int or an id.
+Func<ElementId, string, object, FilterRule> typedRule = (pid, op, value) =>
+{
+    factoryProblem = null;
+    try
+    {
+        if (value is double)
+        {
+            var number = (double)value;
+            var near = nearTo(number);
+            switch (op)
+            {
+                case "equals": return ParameterFilterRuleFactory.CreateEqualsRule(pid, number, near);
+                case "does not equal": return ParameterFilterRuleFactory.CreateNotEqualsRule(pid, number, near);
+                case "is greater than": return ParameterFilterRuleFactory.CreateGreaterRule(pid, number, near);
+                case "is greater than or equal to": return ParameterFilterRuleFactory.CreateGreaterOrEqualRule(pid, number, near);
+                case "is less than": return ParameterFilterRuleFactory.CreateLessRule(pid, number, near);
+                case "is less than or equal to": return ParameterFilterRuleFactory.CreateLessOrEqualRule(pid, number, near);
+            }
+        }
+        else if (value is int)
+        {
+            var whole = (int)value;
+            switch (op)
+            {
+                case "equals": return ParameterFilterRuleFactory.CreateEqualsRule(pid, whole);
+                case "does not equal": return ParameterFilterRuleFactory.CreateNotEqualsRule(pid, whole);
+                case "is greater than": return ParameterFilterRuleFactory.CreateGreaterRule(pid, whole);
+                case "is greater than or equal to": return ParameterFilterRuleFactory.CreateGreaterOrEqualRule(pid, whole);
+                case "is less than": return ParameterFilterRuleFactory.CreateLessRule(pid, whole);
+                case "is less than or equal to": return ParameterFilterRuleFactory.CreateLessOrEqualRule(pid, whole);
+            }
+        }
+        else
+        {
+            var id = (ElementId)value;
+            switch (op)
+            {
+                case "equals": return ParameterFilterRuleFactory.CreateEqualsRule(pid, id);
+                case "does not equal": return ParameterFilterRuleFactory.CreateNotEqualsRule(pid, id);
+                case "is greater than": return ParameterFilterRuleFactory.CreateGreaterRule(pid, id);
+                case "is greater than or equal to": return ParameterFilterRuleFactory.CreateGreaterOrEqualRule(pid, id);
+                case "is less than": return ParameterFilterRuleFactory.CreateLessRule(pid, id);
+                case "is less than or equal to": return ParameterFilterRuleFactory.CreateLessOrEqualRule(pid, id);
+            }
+        }
+        factoryProblem = "Revit has no rule '" + op + "' for this";
+    }
+    catch (Exception ex) { factoryProblem = "Revit would not build the rule '" + op + "': " + ex.Message; }
+    return null;
+};
+
+// The operator in front of a value nothing else claimed: Item1 the operator in
+// the dialog's words, Item2 what follows. Null is none. On TEXT only the
+// dialog's own four are read: "> 5" there is still the text to match.
+Func<ElementId, string, Tuple<string, string>> orderIn = (pid, said) =>
+{
+    var onText = heldBy(pid).Item1 == "text";
+    foreach (var form in orderForms)
+    {
+        if (onText && form[0] != form[1] || !said.StartsWith(form[0], StringComparison.OrdinalIgnoreCase)) continue;
+        var after = said.Substring(form[0].Length);
+        if (char.IsLetter(form[0][0]) && after.Length > 0 && !char.IsWhiteSpace(after[0])) continue;
+        return Tuple.Create(form[1], after.Trim());
+    }
+    return null;
+};
+
+// A typed value as a rule of the kind the parameter holds. Null is no, and
+// factoryProblem says why.
+Func<ElementId, string, string, FilterRule> ruleFor = (pid, op, said) =>
+{
+    foreach (var form in orderForms) if (form[0] == op) { op = form[1]; break; }
+    var held = heldBy(pid);
+    var kind = held.Item1;
+    if (noTextOperators.Contains(op)) return textRule(pid, op, said);
+    if (kind == "text")
+    {
+        if (comparesOrder(op))
+            valueNotes.Add(string.Format("'{0}' holds text, so '{1}' goes by the letters and not by the amount - as text, "
+                + "10 comes before 9", labelOf(pid), op));
+        return textRule(pid, op, said);
+    }
+
+    var where = "'" + labelOf(pid) + "' holds " + kind;
+    var part = op != "equals" && op != "does not equal" && !comparesOrder(op);
+    if (part && kind == "an element")
+    {
+        // PART OF A NAME, on a parameter that holds a type, a level or the like.
+        // Whether Revit reads the name behind it is asked of Revit: the same
+        // words the other way up, on elements known to show them.
+        var plain = op.Replace("does not contain", "contains").Replace("does not begin", "begins").Replace("does not end", "ends");
+        var shows = held.Item3.Values.Where(w => plain == "contains" ? w.IndexOf(said, StringComparison.OrdinalIgnoreCase) >= 0
+            : plain == "begins with" ? w.StartsWith(said, StringComparison.OrdinalIgnoreCase) : w.EndsWith(said, StringComparison.OrdinalIgnoreCase)).ToList();
+        var positive = textRule(pid, plain, said);
+        var catches = false;
+        try
+        {
+            catches = positive != null && new FilteredElementCollector(doc).WherePasses(new ElementMulticategoryFilter(new List<ElementId>(lookIn)))
+                .WhereElementIsNotElementType().WherePasses(new ElementParameterFilter(positive)).GetElementCount() > 0;
+        }
+        catch (Exception) { }
+        if (catches) return textRule(pid, op, said);
+        factoryProblem = string.Format("{0} - a type, a level or the like - and Revit filters it by the whole name, never by "
+            + "part of one, so '{1}' would catch nothing. Use equals or does not equal with the whole name. {2}", where, op,
+            held.Item3.Count == 0 ? "Nothing in these categories holds one now" : "It holds: " + nearNames(said, shows.Count > 0 ? shows : held.Item3.Values.ToList()));
+        return null;
+    }
+    if (part)
+    {
+        factoryProblem = string.Format("{0}, and '{1}' is for text. It takes equals, does not equal{2} or has no value", where, op,
+            kind == "a number" || kind == "a whole number"
+                ? ", is greater than, is greater than or equal to, is less than, is less than or equal to" : "");
+        return null;
+    }
+    if (comparesOrder(op) && (kind == "yes or no" || kind == "a workset"))
+    {
+        factoryProblem = string.Format("{0}, so '{1}' means nothing there. It takes equals, does not equal or has no value", where, op);
+        return null;
+    }
+
+    if (kind == "an element")
+    {
+        var called = elementCalled(pid, said);
+        if (called.Item1 == null) { factoryProblem = "'" + labelOf(pid) + "' - " + called.Item2; return null; }
+        if (comparesOrder(op) && !(doc.GetElement(called.Item1) is Level))
+        {
+            factoryProblem = string.Format("'{0}' does not hold a level, and only levels are above or below one another. "
+                + "It takes equals, does not equal or has no value", labelOf(pid));
+            return null;
+        }
+        return typedRule(pid, op, called.Item1);
+    }
+    if (kind != "a number")
+    {
+        var whole = wholeCalled(pid, said);
+        if (whole.Item1 == null) { factoryProblem = "'" + labelOf(pid) + "' - " + whole.Item2; return null; }
+        return typedRule(pid, op, whole.Item1.Value);
+    }
+
+    var unit = unitOf(pid);
+    if (!unit.Item1)
+    {
+        factoryProblem = string.Format("{0}, nothing in this model has one yet, and Revit would not say which unit it is in - "
+            + "so '{1}' cannot be read. Make the filter once the model has such an element", where, said);
+        return null;
+    }
+    var number = 0.0;
+    var read = false;
+    try
+    {
+        read = unit.Item2 == null
+            ? double.TryParse(said, System.Globalization.NumberStyles.Float, invariant, out number)
+#if REVIT2020 || REVIT2021
+            : UnitFormatUtils.TryParse(doc.GetUnits(), (UnitType)unit.Item2, said, out number);
+#else
+            : UnitFormatUtils.TryParse(doc.GetUnits(), (ForgeTypeId)unit.Item2, said, out number);
+#endif
+    }
+    catch (Exception) { read = false; }
+    if (!read || double.IsNaN(number) || double.IsInfinity(number))
+    {
+        factoryProblem = string.Format("{0}, and Revit does not read '{1}' as one. Give the number in the unit the project "
+            + "shows, or with its unit - this project writes one as {2}", where, said, printed(pid, 1.0, false));
+        return null;
+    }
+    // A value that only SHOWS the same is another number to Revit, and is said.
+    if (!comparesOrder(op))
+    {
+        var shownAs = printed(pid, number, false);
+        var alike = held.Item5.Keys.Where(h => Math.Abs(h - number) > nearTo(number) && printed(pid, h, false) == shownAs).ToList();
+        if (alike.Count > 0)
+            valueNotes.Add(string.Format("{0} other value(s) of '{1}' also show as {2} but are not exactly that number ({3}), and "
+                + "'{4}' goes by the number, not by what shows", alike.Count, labelOf(pid), shownAs,
+                string.Join(", ", alike.Take(3).Select(h => printed(pid, h, true))), op));
+    }
+    return typedRule(pid, op, number);
+};
+
+// A rule Revit holds on a number, a whole number or an element, in the Filters
+// dialog's words after the parameter's name. Null for a rule of another kind.
+Func<FilterRule, bool, string> typedWords = (rule, inverted) =>
+{
+    var numeric = rule as FilterNumericValueRule;
+    if (numeric == null) return null;
+    var evaluator = numeric.GetEvaluator();
+    var verb = evaluator == null ? "?" : evaluator.GetType().Name;
+    verb = verb == "FilterNumericEquals" ? (inverted ? "does not equal" : "equals")
+        : (inverted ? "NOT " : "") + (verb == "FilterNumericGreater" ? "is greater than"
+            : verb == "FilterNumericGreaterOrEqual" ? "is greater than or equal to"
+            : verb == "FilterNumericLess" ? "is less than"
+            : verb == "FilterNumericLessOrEqual" ? "is less than or equal to" : verb);
+    var pid = rule.GetRuleParameter();
+    var asDouble = rule as FilterDoubleRule;
+    if (asDouble != null) return verb + " " + numberWords(pid, asDouble.RuleValue);
+    var asId = rule as FilterElementIdRule;
+    if (asId != null)
+    {
+        var target = doc.GetElement(asId.RuleValue);
+        return verb + " '" + (target == null ? "(id " + asId.RuleValue + ")" : target.Name) + "'";
+    }
+    var asWhole = rule as FilterIntegerRule;
+    if (asWhole == null) return null;
+    var held = heldBy(pid);
+    var word = held.Item4.ContainsKey(asWhole.RuleValue) ? held.Item4[asWhole.RuleValue] : "";
+    if (held.Item1 == "yes or no") word = asWhole.RuleValue == 0 ? "No" : "Yes";
+    if (held.Item1 == "a workset")
+        try
+        {
+            foreach (var workset in new FilteredWorksetCollector(doc).OfKind(WorksetKind.UserWorkset))
+                if (workset.Id.IntegerValue == asWhole.RuleValue) word = workset.Name;
+        }
+        catch (Exception) { }
+    var plainNumber = asWhole.RuleValue.ToString(invariant);
+    return verb + " " + (word.Length > 0 && word != plainNumber ? "'" + word + "'" : plainNumber);
+};
+
+// What to say of a filter that catches nothing while its categories have
+// elements: a wrong value reads just like a filter made for later. "" is nothing.
+Func<string, ElementId, string> caughtNothing = (filterCalled, pid) =>
+{
+    var there = new FilteredElementCollector(doc).WherePasses(new ElementMulticategoryFilter(new List<ElementId>(lookIn)))
+        .WhereElementIsNotElementType().GetElementCount();
+    if (there == 0) return "";
+    var held = pid == null ? null : heldBy(pid);
+    var reads = held == null ? new List<string>()
+        : held.Item1 == "a number" ? held.Item5.Keys.OrderBy(h => h).Select(h => printed(pid, h, false)).Distinct().ToList()
+        : held.Item3.Values.Concat(held.Item4.Values).Where(w => w.Length > 0).Distinct().OrderBy(w => w, StringComparer.OrdinalIgnoreCase).ToList();
+    return string.Format("'{0}' CATCHES NOTHING TODAY, though this model has {1} element(s) in its categories. Right for a filter "
+        + "made for later; if not, check the value{2}", filterCalled, there, reads.Count == 0 ? ""
+            : " - '" + labelOf(pid) + "' there reads " + string.Join(", ", reads.Take(8)) + (reads.Count > 8 ? ", ..." : ""));
+};
+// ==== END OF WHAT A PARAMETER HOLDS ==========================================
+
 ElementId firstParameter = null;
 string ruleProblem = null;
 if (refused == null)
 {
     firstParameter = parameterCalled(wanted);
     if (firstParameter == null) ruleProblem = parameterProblem;
+}
+
+// The operators that compare order, now that the parameter is known (version 7).
+if (refused == null && ruleProblem == null)
+{
+    for (var index = 0; index < values.Count && ruleProblem == null; index++)
+    {
+        var order = noOperator[index] ? orderIn(firstParameter, values[index]) : null;
+        if (order == null) continue;
+        operators[index] = order.Item1;
+        texts[index] = unquoted(order.Item2);
+        if (texts[index].Length == 0)
+            ruleProblem = string.Format("'{0}' is an operator with nothing after it - write what it should compare with, "
+                + "\"{0} 300\"", values[index]);
+    }
 }
 
 // ---- ONE FILTER PER VALUE: THE VALUES, READ OFF THE ELEMENTS (version 5) ----
@@ -754,6 +1420,9 @@ if (perValue && refused == null && ruleProblem == null && firstParameter != null
 
     var kept = new HashSet<ElementId>(categoryList);
     var byValue = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+    // VERSION 7: a number, a yes/no or an element is told apart by what is HELD.
+    var asText = heldBy(firstParameter).Item1 == "text";
+    var byHeld = new Dictionary<object, string>();
     var hasBlank = false;
     int outside = 0, twice = 0, without = 0;
     foreach (var element in handed)
@@ -776,6 +1445,23 @@ if (perValue && refused == null && ruleProblem == null && firstParameter != null
         try { text = parameter.StorageType == StorageType.String ? parameter.AsString() ?? "" : parameter.AsValueString() ?? ""; }
         catch { text = ""; }
         text = text.Trim();
+        if (!asText)
+        {
+            object one = null;
+            if (parameter.StorageType == StorageType.Double) { if (parameter.HasValue) one = parameter.AsDouble(); }
+            else if (parameter.StorageType == StorageType.Integer) { if (parameter.HasValue) one = parameter.AsInteger(); }
+            else if (parameter.StorageType == StorageType.ElementId && parameter.AsElementId() != ElementId.InvalidElementId)
+            {
+                one = parameter.AsElementId();
+                var target = doc.GetElement(parameter.AsElementId());
+                if (text.Length == 0 && target != null) text = target.Name ?? "";
+            }
+            if (one == null) { hasBlank = true; continue; }
+            if (text.Length == 0)
+                text = one is double ? printed(firstParameter, (double)one, false) : one is int ? ((int)one).ToString(invariant) : "id " + one;
+            if (!byHeld.ContainsKey(one)) byHeld[one] = text;
+            continue;
+        }
         if (text.Length == 0) { hasBlank = true; continue; }
         if (!byValue.ContainsKey(text)) byValue[text] = text;
     }
@@ -800,6 +1486,41 @@ if (perValue && refused == null && ruleProblem == null && firstParameter != null
         values.Add(value);
         operators.Add("equals");
         texts.Add(value);
+        typedValues.Add(null);
+    }
+
+    // The held values, one filter each (version 7). Numbers go from the smallest
+    // up, and one within the rule's own nearness of the last is that one again, so
+    // no element falls between two filters or into both.
+    var apart = new List<KeyValuePair<object, string>>();
+    foreach (var one in byHeld.Where(v => v.Key is double).OrderBy(v => (double)v.Key)
+        .Concat(byHeld.Where(v => !(v.Key is double)).OrderBy(v => v.Value, StringComparer.OrdinalIgnoreCase)))
+    {
+        if (one.Key is double && apart.Count > 0 && Math.Abs((double)one.Key - (double)apart[apart.Count - 1].Key)
+            <= nearTo((double)apart[apart.Count - 1].Key)) continue;
+        apart.Add(one);
+    }
+    foreach (var one in apart)
+    {
+        // Two that show the same are named by more: the number held, the family.
+        var called = one.Value;
+        if (apart.Count(v => string.Equals(v.Value, called, StringComparison.OrdinalIgnoreCase)) > 1)
+        {
+            var type = one.Key is ElementId ? doc.GetElement((ElementId)one.Key) as ElementType : null;
+            if (type != null) called = type.FamilyName + " - " + called;
+            else if (one.Key is double)
+            {
+                var exactly = printed(firstParameter, (double)one.Key, true);
+                called = apart.Count(v => v.Key is double && printed(firstParameter, (double)v.Key, true) == exactly) == 1 ? exactly
+                    : called + " (" + ((double)one.Key).ToString("0.########", invariant) + " in Revit's own unit)";
+            }
+        }
+        valuesFound.Add(called);
+        names.Add(prefix + (one.Key is ElementId ? called.Replace(": ", " - ") : called));
+        values.Add(called);
+        operators.Add("equals");
+        texts.Add(called);
+        typedValues.Add(one.Key);
     }
     if (hasBlank)
     {
@@ -809,6 +1530,7 @@ if (perValue && refused == null && ruleProblem == null && firstParameter != null
         values.Add("has no value");
         operators.Add("has no value");
         texts.Add("");
+        typedValues.Add(null);
     }
 
     if (names.Count == 0)
@@ -844,7 +1566,8 @@ if (refused == null && ruleProblem == null && how != "" && how != "and" && how !
     ruleProblem = "\"" + combine + "\" is not and or or";
 if (refused == null && ruleProblem == null && !string.IsNullOrWhiteSpace(moreRules))
 {
-    var moreOperators = operatorWords.Concat(new[] { "!=", "=" }).ToArray();
+    var moreOperators = operatorWords.Concat(new[] { "!=", "=", ">=", "<=", ">", "<", "is greater than or equal to",
+        "is less than or equal to", "is greater than", "is less than" }).ToArray();
     foreach (var ruleText in moreRules.Split(';'))
     {
         if (ruleText.Trim() == "") continue;
@@ -860,7 +1583,7 @@ if (refused == null && ruleProblem == null && !string.IsNullOrWhiteSpace(moreRul
                 at = position;
             }
         }
-        if (op == null) { ruleProblem = "\"" + ruleText.Trim() + "\" has no operator (=, !=, " + string.Join(", ", operatorWords) + ")"; break; }
+        if (op == null) { ruleProblem = "\"" + ruleText.Trim() + "\" has no operator (=, !=, >, >=, <, <=, " + string.Join(", ", operatorWords) + ")"; break; }
         var extraName = ruleText.Substring(0, at).Trim();
         var extraValue = unquoted(ruleText.Substring(at + op.Length).Trim());
         if (noTextOperators.Contains(op) && extraValue.Length > 0)
@@ -870,7 +1593,7 @@ if (refused == null && ruleProblem == null && !string.IsNullOrWhiteSpace(moreRul
         }
         var pid = parameterCalled(extraName);
         if (pid == null) { ruleProblem = parameterProblem; break; }
-        var extraRule = textRule(pid, op, extraValue);
+        var extraRule = ruleFor(pid, op, extraValue);
         if (extraRule == null) { ruleProblem = factoryProblem; break; }
         extra.Add(extraRule);
     }
@@ -906,7 +1629,8 @@ if (refused == null && ruleProblem == null)
             continue;
         }
 
-        var rule = textRule(firstParameter, operators[index], texts[index]);
+        var rule = typedValues[index] != null ? typedRule(firstParameter, operators[index], typedValues[index])
+            : ruleFor(firstParameter, operators[index], texts[index]);
         if (rule == null) { ruleProblem = factoryProblem; break; }
 
         ElementFilter test;
@@ -920,8 +1644,7 @@ if (refused == null && ruleProblem == null)
                 : new ElementParameterFilter(all);
         }
 
-        // Revit's own test, before anything exists: a text rule on a parameter
-        // that holds a number is the usual reason it says no.
+        // Revit's own test, before anything exists.
         var acceptable = false;
         var why = "";
         try
@@ -933,8 +1656,7 @@ if (refused == null && ruleProblem == null)
         if (!acceptable)
         {
             ruleProblem = string.Format("Revit says the rule '{0}' {1} '{2}' cannot be used on these "
-                + "categories{3}. A text rule on a parameter that holds a number is the usual reason",
-                wanted, operators[index], texts[index], why);
+                + "categories{3}", wanted, operators[index], texts[index], why);
             break;
         }
 
@@ -1071,7 +1793,10 @@ if (refused == null)
                     else if (verb == "FilterStringContains") verb = inverted ? "does not contain" : "contains";
                     else if (verb == "FilterStringBeginsWith") verb = inverted ? "does not begin with" : "begins with";
                     else if (verb == "FilterStringEndsWith") verb = inverted ? "does not end with" : "ends with";
-                    else if (inverted) verb = "NOT " + verb;
+                    else verb = (inverted ? "NOT " : "") + (verb == "FilterStringGreater" ? "is greater than"
+                        : verb == "FilterStringGreaterOrEqual" ? "is greater than or equal to"
+                        : verb == "FilterStringLess" ? "is less than"
+                        : verb == "FilterStringLessOrEqual" ? "is less than or equal to" : verb);
                     heldRules.Add(string.Format("{0} {1} '{2}'", parameterText, verb, heldText.RuleString));
                 }
                 else if (heldRule is HasNoValueFilterRule)
@@ -1086,8 +1811,12 @@ if (refused == null)
                 }
                 else
                 {
-                    heldRules.Add(string.Format("{0} ({1}{2})", parameterText, inverted ? "NOT " : "",
-                        heldRule.GetType().Name));
+                    // A number, a whole number or an element, in the project's own
+                    // words and unit (version 7).
+                    string typedSaid = null;
+                    try { typedSaid = typedWords(heldRule, inverted); } catch { }
+                    heldRules.Add(typedSaid != null ? parameterText + " " + typedSaid
+                        : string.Format("{0} ({1}{2})", parameterText, inverted ? "NOT " : "", heldRule.GetType().Name));
                 }
             }
         }
@@ -1107,6 +1836,8 @@ if (refused == null)
                 total += count;
                 if (count > 0) perCategory.Add(string.Format("{0} {1}", categoryName[categoryId], count));
             }
+            var empty = total == 0 ? caughtNothing(names[index], firstParameter) : "";
+            if (empty.Length > 0) valueNotes.Insert(0, empty);
         }
 
         // Where it is, read back from the view rather than assumed.
@@ -1136,7 +1867,7 @@ if (refused == null)
 
     if (lines.Count > 0)
     {
-        readBack = string.Join(" | ", lines)
+        readBack = string.Join(" | ", valueNotes.Distinct().Concat(lines))
             + (view == null ? " | none of them is on a view yet - APPLY_VIEW_FILTER puts one on a view" : "");
     }
 

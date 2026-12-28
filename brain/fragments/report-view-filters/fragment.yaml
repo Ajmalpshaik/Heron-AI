@@ -78,7 +78,13 @@ capability: REPORT_VIEW_FILTERS
 # VERSION 11 (2026-12-28, row 5b-2815): "*" without detail=brief says once that brief
 # leaves the count out and answers in about a second. On 37 views version 10 took 16.8
 # seconds, and 0.7 in brief (Revit 2024). Nothing else moved. NOT RUN.
-version: 11
+#
+# VERSION 12 (2026-12-28, row 5b-2922): a rule on a number says it as the project
+# shows it, "Width is greater than 300 mm", where it gave Revit's internal feet; a
+# yes/no reads 'Yes', and a workset or a wall's Function its word. Where nothing in
+# the model has the parameter the internal number stays, and is said to be one. NOT
+# RUN.
+version: 12
 source: OFFICIAL
 risk: READ
 

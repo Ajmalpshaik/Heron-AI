@@ -329,7 +329,7 @@ Takes one project parameter out of the project by its exact name, as the Remove 
 
 ### Renumber sequential
 
-**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is kept as the record. Version 4 names a number another element holds and version 5 says why one was not numbered, so the C# moved. It is DRAFT until a set is numbered, and one with no such parameter is named with the reason, in Revit - FRAGMENT-ISSUES row 5b-2509, issue #2424 (D-30).
+**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is kept as the record. Version 4 names a number another element holds, version 5 says why one was not numbered and version 6 leaves a number that is there already, so the C# moved. It is DRAFT until a set is numbered, numbered again the same way, and one with no such parameter is named with the reason, in Revit - FRAGMENT-ISSUES rows 5b-2509 (issue #2424) and 5b-2923 (D-30).
 
 **What it does:** number these elements one after another, in the order given.
 
