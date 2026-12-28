@@ -289,6 +289,13 @@ negative:
       than a tenth from 4236 mm, "THE FLEX IS FOLDED", and OVER the limit where it
       is past 5000 mm
 
+  # VERSION 10 (2026-12-28, row 5b-2820). FAILS on version 9, which threw and read
+  # ROLLED BACK. NOT RUN.
+  - given: VERSION 10 - a flex duct along points 4236 mm long, maxLengthMm 2000, joinEnds true
+    expect: >
+      REFUSED, with the length, the limit and the run's name in `refusal`; `elements`
+      empty, `summary` empty, and nothing counted as changed by Revit
+
 second_route:
   - CREATE_DUCT once per run followed by SET_MEP_SIZE per size, over the same points - the ducts are the same, segment for segment. CREATE_DUCT is DEPRECATED since 2026-11-01 and offered by nothing, so this route is Revit's own Duct tool over the same points
   - select the new duct in Revit and read Length in the properties palette - it must match the distance between the points asked for
