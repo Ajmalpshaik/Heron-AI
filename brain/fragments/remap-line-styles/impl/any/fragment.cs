@@ -45,25 +45,85 @@ foreach (var element in new FilteredElementCollector(doc).OfClass(typeof(Graphic
     styles.Add(style);
 }
 
-GraphicsStyle fromStyle = null;
-GraphicsStyle toStyle = null;
-foreach (var style in styles)
+// VERSION 2 (row 5b-2993): A NAME AS THE MODELLER SEES IT. Revit calls the styles
+// it ships "<Thin Lines>" here and shows "Thin Lines" in many of its own lists.
+// The exact name wins; else capitals and a pair of < > around the whole name are
+// left aside, and a name that then fits two styles is refused with both.
+Func<string, string> bare = text =>
 {
-    if (style.Name == fromStyleName) fromStyle = style;
-    if (style.Name == toStyleName) toStyle = style;
+    var t = (text ?? "").Trim();
+    return t.Length > 2 && t[0] == '<' && t[t.Length - 1] == '>' ? t.Substring(1, t.Length - 2).Trim() : t;
+};
+// THE NAME IS THE CATEGORY'S. The style object of "<Stair/Ramp Sketch: Riser>" calls
+// itself "Riser>" (Revit 2024). That short one is still taken when it is typed.
+Func<GraphicsStyle, string> named = s =>
+{
+    string whole = null;
+    try { whole = s.GraphicsStyleCategory.Name; } catch { }
+    return string.IsNullOrEmpty(whole) ? s.Name : whole;
+};
+var styleNames = styles.Select(named).Distinct().OrderBy(n => bare(n), StringComparer.OrdinalIgnoreCase)
+    .ThenBy(n => n, StringComparer.Ordinal).ToList();
+var unknownName = false;
+Func<string, string> nameOf = asked =>
+{
+    var said = (asked ?? "").Trim();
+    if (styleNames.Contains(said)) return said;
+    var fits = styleNames.Where(n => string.Equals(bare(n), bare(said), StringComparison.OrdinalIgnoreCase)).ToList();
+    if (fits.Count == 0)
+        fits = styles.Where(s => string.Equals(s.Name, said, StringComparison.OrdinalIgnoreCase)).Select(named).Distinct().ToList();
+    if (fits.Count == 1) return fits[0];
+    if (fits.Count > 1)
+        refused.Add("\"" + said + "\" fits " + fits.Count + " line styles here: \"" + string.Join("\", \"", fits)
+            + "\". NOTHING WAS MOVED. Give the one you mean exactly as it is written here.");
+    else
+    {
+        unknownName = true;
+        refused.Add("No line style here is called \"" + said + "\". NOTHING WAS MOVED.");
+    }
+    return null;
+};
+var fromName = nameOf(fromStyleName);
+// The same unknown name twice is said once.
+var toName = fromName == null && bare(fromStyleName) == bare(toStyleName) ? null : nameOf(toStyleName);
+
+// Revit can hold several style objects under one name ("<Lines>" came four times
+// on one model). Lines are moved off every one of them; the style to move TO is the
+// one the Lines category itself gives.
+var fromIds = new List<ElementId>();
+GraphicsStyle toStyle = null;
+if (fromName != null) fromIds = styles.Where(s => named(s) == fromName).Select(s => s.Id).ToList();
+if (toName != null)
+{
+    foreach (Category sub in linesCategory.SubCategories)
+    {
+        if (sub == null || sub.Name != toName) continue;
+        try { toStyle = sub.GetGraphicsStyle(GraphicsStyleType.Projection); } catch { }
+        break;
+    }
+    if (toStyle == null) toStyle = styles.First(s => named(s) == toName);
 }
 
-if (fromStyle == null || toStyle == null)
+if (fromName == null || toName == null)
 {
-    var names = new List<string>();
-    foreach (var style in styles) names.Add(style.Name);
-    names.Sort();
-    refused.Add(string.Format("line style '{0}' not found. This project has: {1}",
-        fromStyle == null ? fromStyleName : toStyleName, string.Join(", ", names)));
+    // Every name once and whole: a new line of the reply before one could be cut.
+    if (unknownName && styleNames.Count == 0) refused.Add("This project's line styles could not be read.");
+    else if (unknownName)
+    {
+        var line = "This project's line styles: ";
+        var empty = true;
+        foreach (var name in styleNames)
+        {
+            if (!empty && line.Length + name.Length > 1500) { refused.Add(line); line = "More line styles: "; empty = true; }
+            line += (empty ? "\"" : ", \"") + name + "\"";
+            empty = false;
+        }
+        refused.Add(line);
+    }
 }
-else if (fromStyle.Id == toStyle.Id)
+else if (fromName == toName)
 {
-    refused.Add(string.Format("'{0}' is both the from and the to style - nothing to move", fromStyleName));
+    refused.Add(string.Format("'{0}' is both the from and the to style - nothing to move", fromName));
 }
 else
 {
@@ -78,7 +138,7 @@ else
         GraphicsStyle style = null;
         try { style = curve.LineStyle as GraphicsStyle; }
         catch { continue; }
-        if (style == null || style.Id != fromStyle.Id) continue;
+        if (style == null || !fromIds.Contains(style.Id)) continue;
 
         var isSketch = false;
         try
@@ -141,7 +201,7 @@ else
             if (valid != null && !valid.Contains(toStyle.Id))
             {
                 refused.Add(string.Format("'{0}' is not a valid border style for a filled region - "
-                    + "{1} region(s) left alone", toStyle.Name, regions.Count));
+                    + "{1} region(s) left alone", toName, regions.Count));
             }
             else
             {
@@ -161,6 +221,6 @@ else
     {
         refused.Add(string.Format("no line in THIS document uses '{0}'. If it still will not purge it "
             + "is referenced inside a loaded family, which this cannot reach, or set as a subcategory "
-            + "default in Object Styles", fromStyle.Name));
+            + "default in Object Styles", fromName));
     }
 }

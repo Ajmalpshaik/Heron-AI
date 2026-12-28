@@ -2,8 +2,8 @@
 // `timeLimitSeconds` are in scope, and leaves `viewsOnSheet`, `viewCount`,
 // `schedulesOnSheet`, `scheduleCount`, `offTitleBlock`, `offTitleBlockCount`,
 // `overlaps`, `overlapCount`, `sheetRead`, `sheetsRead`, `sheetsNotRead`,
-// `notRead`, `revisionSchedules`, `notChecked`, `sheetProblem`, `viewProblem`
-// and `findings` behind.
+// `notRead`, `revisionSchedules`, `notChecked`, `sheetProblem`, `viewProblem`,
+// `refused` and `findings` behind.
 //
 // READ ONLY. Opens no transaction and needs none.
 //
@@ -124,6 +124,9 @@ var revisionSchedules = 0;
 var notChecked = "";
 var sheetProblem = "";
 var viewProblem = "";
+// VERSION 5. Set where the thing asked about is not in the model, so the answer is a
+// no. A sheet or a view that is there and has nothing to give is an answer: empty.
+var refused = "";
 
 var wantedNumber = (sheetNumber ?? "").Trim();
 var wantedView = (viewName ?? "").Trim();
@@ -134,8 +137,9 @@ var everyView = wantedView.Length == 0
 if (wantedNumber.Length == 0)
 {
     sheetProblem = "no sheet number was given";
-    findings.Add("No sheet number was given, so no sheet was read. Name the sheet by its number "
-        + "- for example M-101 - or say all for every sheet. FIND_SHEETS lists every sheet's number.");
+    refused = "No sheet number was given, so no sheet was read. Name the sheet by its number "
+        + "- for example M-101 - or say all for every sheet. FIND_SHEETS lists every sheet's number.";
+    findings.Add(refused);
 }
 else
 {
@@ -168,11 +172,45 @@ else
         sheetProblem = everySheet
             ? "the model has no sheets"
             : "no sheet numbered '" + wantedNumber + "'";
-        findings.Add(everySheet
-            ? doc.Title + " has no sheets, so nothing was read."
-            : "There is no sheet numbered '" + wantedNumber + "' in " + doc.Title
-              + ", so nothing was read. FIND_SHEETS lists every sheet's number, or finds "
-              + "one by part of its number or its name.");
+        if (everySheet) findings.Add(doc.Title + " has no sheets, so nothing was read.");
+        else
+        {
+            // VERSION 5 (row 5b-2995): a no, with the numbers nearest to the one typed.
+            // Spaces, dashes and the like are left out of the measure, so M101 finds
+            // M-101 first; then the fewest letters to change.
+            Func<string, string> plain = text =>
+                new string((text ?? "").Where(char.IsLetterOrDigit).ToArray()).ToUpperInvariant();
+            Func<string, string, int> changes = (from, to) =>
+            {
+                var above = Enumerable.Range(0, to.Length + 1).ToArray();
+                for (var i = 1; i <= from.Length; i++)
+                {
+                    var row = new int[to.Length + 1];
+                    row[0] = i;
+                    for (var j = 1; j <= to.Length; j++)
+                        row[j] = Math.Min(Math.Min(row[j - 1], above[j]) + 1,
+                                          above[j - 1] + (from[i - 1] == to[j - 1] ? 0 : 1));
+                    above = row;
+                }
+                return above[to.Length];
+            };
+            var typed = plain(wantedNumber);
+            var nearest = new FilteredElementCollector(doc)
+                .OfClass(typeof(ViewSheet))
+                .Cast<ViewSheet>()
+                .Where(s => s != null && !s.IsTemplate)
+                .OrderBy(s => changes(typed, plain(s.SheetNumber)))
+                .ThenBy(s => s.SheetNumber, StringComparer.OrdinalIgnoreCase)
+                .Take(5)
+                .Select(s => s.SheetNumber + " - " + s.Name)
+                .ToList();
+            refused = "There is no sheet numbered '" + wantedNumber + "' in " + doc.Title + ", so nothing was read. "
+                + (nearest.Count == 0
+                    ? "It has no sheets at all."
+                    : "The nearest numbers are: " + string.Join(", ", nearest.ToArray())
+                      + ". FIND_SHEETS lists every sheet's number, or finds one by part of its number or its name.");
+            findings.Add(refused);
+        }
     }
     else if (readable.Count == 0)
     {
@@ -590,6 +628,7 @@ else
                     : "");
             findings.Add("Nothing named '" + wantedView + "' is on "
                 + (several ? "any sheet read" : "sheet " + sheetRead) + ": " + viewProblem + ".");
+            if (!inModel) refused = findings[findings.Count - 1];
         }
         else if (!everyView)
         {

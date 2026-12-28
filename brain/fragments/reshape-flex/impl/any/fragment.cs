@@ -86,13 +86,16 @@ Func<MEPCurve, XYZ, Connector> endNear = (curve, at) =>
 };
 
 // What an end connector is joined to: the other element's connector, or null.
+// VERSION 3 (2026-12-28, row 5b-2977): THE INSULATION ON A FLEX IS NOT WHAT IT IS JOINED
+// TO. It is an MEPCurve and answers in AllRefs with a Reference connector that has no
+// position, so version 2 could aim an insulated flex at its own insulation.
 Func<Connector, ElementId, Connector> partnerOf = (c, self) =>
 {
     if (c == null || !c.IsConnected) return null;
     foreach (Connector other in c.AllRefs)
     {
         if (other == null || other.Owner == null || other.Owner.Id == self) continue;
-        if (other.ConnectorType == ConnectorType.Logical) continue;
+        if ((other.ConnectorType & ConnectorType.Physical) == 0 || other.Owner is InsulationLiningBase) continue;
         if (!(other.Owner is MEPCurve) && !(other.Owner is FamilyInstance)) continue;
         return other;
     }

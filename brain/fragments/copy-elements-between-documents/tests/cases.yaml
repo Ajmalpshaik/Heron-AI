@@ -25,6 +25,15 @@ positive:
       the two copies 20 m north of where the link shows them - the link's
       transform first, then the offset
 
+  # VERSION 5 (2026-12-28, row 5b-2976). NOT RUN IN REVIT - Group VT. FAILS on version 4.
+  - given: >
+      VERSION 5 - one pipe of a joined run on "Hydronic Supply" in the other project, copied
+      by its id into a project that has a type of that name; then into one that has none
+    expect: >
+      the first copy's System Type reads Hydronic Supply and the report says it was set
+      back; the second is copied, and the report says this model has no pipe system type
+      'Hydronic Supply', with the id
+
   # VERSION 3, added 2026-11-01 with the merge of COPY_LABELS_FROM_FAMILY. NONE
   # OF THESE HAS BEEN RUN. Each FAILS on version 2, which left every label out
   # as view-specific. Arranged as NEEDS-CHECKING Group IJ names, on SCRATCH

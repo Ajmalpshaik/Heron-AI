@@ -9,10 +9,18 @@ semantic-identity: "what is on each sheet and where - its viewports, legends and
 kind: action
 domain: revit.sheets
 capability: LIST_VIEWS_ON_SHEET
-version: 4
+version: 5
 source: OFFICIAL
 risk: READ
 
+# VERSION 5, 2026-12-28, FRAGMENT-ISSUES ROW 5b-2995 - A SHEET THAT IS NOT THERE IS A
+# NO. A number no sheet has answered ANSWERED with nothing on it. `refused` is new and
+# says it, with the five nearest numbers, so the answer ends REFUSED; a blank number
+# and a view that is not in the model the same. A sheet or a view that is there and
+# has nothing to give is still an answer. Tested on Revit 2024 by the parent session
+# the same day (Group VU); an empty sheet was not. The purpose keeps its words: saying
+# "the nearest ones" there took a change request from CENTER_VIEWPORTS_ON_SHEETS.
+#
 # VERSION 4, 2026-12-28, FRAGMENT-ISSUES ROW 5b-2883 - ITS CLOCK IS NOT PRINTED. The
 # answer carried a line "started", its own working number. What is read is unchanged.
 # Seen right on Revit 2024 the same day.
@@ -250,6 +258,12 @@ contract:
       # VERSION 2. Why a view asked for by name came back with no row - not
       # in the model, or on none of the sheets read - with the names on
       # those sheets that hold the text typed. A refusal (D-52).
+      role: accounting
+      type: string
+    - name: refused
+      # VERSION 5. Why nothing could be answered, in plain words: no number given,
+      # no sheet with that number (with the nearest ones), or no view or schedule
+      # of that name in the model. Empty when it ran (D-52).
       role: accounting
       type: string
     - name: findings

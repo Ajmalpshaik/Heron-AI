@@ -21,6 +21,22 @@ DRAFT again until it is proved again; it still runs in a chat, saying DRAFT
 ([D-249](docs/decisions/D-249.md)). What was found and not repaired is in rows 5b-2328 to 5b-2352, each with
 its issue.
 
+### The whole offset, a dry run that is refused, and line styles by the name you see, 28 December 2026 (partly run on Revit 2024)
+
+Each tool named here is DRAFT and says so when it runs. What was tested on Revit 2024, and the checks owed, are in
+[Group VU](docs/needs-checking/group-vu.md).
+
+- **Offset MEP Section** makes the whole offset in one step: four elbows, insulation and lining, up, down or to a side, on ducts,
+  pipes, cable trays and conduits. Too short for its elbows, it says the shortest that works (row 5b-2990).
+- **A tool sends a chat only to a next tool that takes what it left.** Offset MEP Section and the sprinkler method named a result Heron
+  then refused (row 5b-2991).
+- **A dry run the tool refused** reads REFUSED, no longer ROLLED BACK with how to keep it. One with nothing to change says so (row 5b-2992).
+- **Remap Line Styles**, **Create Line Style**, **Draw Family Detail Lines**, **Draw Family Symbolic Lines** and **Set Family Form
+  Subcategory** find a style by the name you see, with or without its brackets, capitals no matter (row 5b-2993).
+- **A duct or pipe too short for its new size:** Heron says what Revit's *opposite direction* means and what to do, whichever tool
+  asked (row 5b-2994).
+- **List Views On Sheet** refuses a sheet number that is not in the model and names the nearest (row 5b-2995).
+
 ### A door in the middle of a wall, open ends that are named, and a level for each piece, 28 December 2026 (partly run on Revit 2024)
 
 The checks owed are [Group VR](docs/needs-checking/group-vr.md). Each tool named here is DRAFT and says so when it runs.
@@ -118,6 +134,24 @@ Each tool named here is DRAFT and says so when it runs. The checks owed are [Gro
 - **Measure MEP Slope** no longer lists a right slope as too flat, says each slope and which way it falls, and runs without a minimum (row 5b-2954).
 - **Set MEP Slope** takes *1%*, *1:100* or *100*, and refuses 0.01 (row 5b-2955).
 - **Connect Air Terminals** hands the new pipes to the next step and not the heads, and says that arms to a drain are level (rows 5b-2956, 5b-2958).
+
+### A hole and a sleeve are sized for the slant, and copies keep their system, 28 December 2026 (partly run on Revit 2024)
+
+Each tool named here is DRAFT and says so when it runs. The checks owed are [Group VT](docs/needs-checking/group-vt.md).
+
+- **Propose MEP Openings** sizes the hole for the angle a duct, pipe, tray or riser crosses at, says so when a run goes through an
+  opening that is there already, and no longer names walls the run is nowhere near (row 5b-2970).
+- **Audit MEP Openings** says OK only when the run fits the hole, with what is left at the smallest side (row 5b-2971).
+- **Check Sleeve Size** counts the slant too, and reads a sleeve's size from its type as well as from the placed one (rows 5b-2972 and
+  5b-2978).
+- **Override Graphics in View** names what the view does not show now, so a look that cannot be seen is told (row 5b-2973).
+- **Place Rooms** with no phase named lists the phases. A model with one phase has it taken and said (row 5b-2974).
+- **Copy Elements**, **Mirror Elements** as a copy, **Create Similar** and **Copy Elements Between Documents** keep the system of a
+  copied pipe or duct. Revit leaves one copied alone on *Undefined*, and several joined ones too (row 5b-2976).
+- **Copy Elements**, **Mirror Elements** as a copy and **Copy Elements Between Documents** say which copies are left with open ends
+  (row 5b-2975).
+- **Set MEP System Type** gives a type to joined pipes or ducts that have no system. Hand in the whole joined run (row 5b-2979).
+- **Reshape Flex** never takes insulation for what the flex is joined to (row 5b-2977).
 
 ### What uses a value is worked out again, and a refusal says what is known, 28 December 2026 (partly run on Revit 2024)
 

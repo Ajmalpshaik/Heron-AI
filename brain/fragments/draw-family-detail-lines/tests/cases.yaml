@@ -128,6 +128,10 @@ negative:
       refused as having 2 sides, and after it that the last end was taken to the
       first corner; nothing drawn
 
+  # VERSION 6 (2026-12-28, row 5b-2993). NOT RUN in any Revit.
+  - given: VERSION 6 - in a project, subcategory "Thin Lines", which Revit's API calls "<Thin Lines>"
+    expect: the lines drawn on "<Thin Lines>" and read back on it; version 5 refused the name
+
 second_route:
   - >
       In the Family Editor, select a line: Properties shows it as a Line with

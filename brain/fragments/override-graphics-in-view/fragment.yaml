@@ -24,7 +24,9 @@ capability: OVERRIDE_GRAPHICS_IN_VIEW
 # VERSION 3 (2026-12-28, row 5b-2509) - every element in `skipped` says why, in
 # `refused`, the ones with one reason on one line, and insulation Revit would not
 # give the look to is named. What is set is unchanged. NOT RUN.
-version: 3
+# VERSION 4 (2026-12-28, row 5b-2973) - elements given the look that the view does
+# not show now are named on one line in `refused`. What is set is unchanged. NOT RUN.
+version: 4
 source: OFFICIAL
 risk: MODIFY
 
@@ -98,6 +100,7 @@ contract:
       # for one element - and the warning that a view template may win. The
       # evidence it looked and said no, never a thing it FOUND (D-52).
       # VERSION 3: one line for each reason, with the ids in `skipped` it is for.
+      # VERSION 4: and one for elements that took the look and are not on screen.
       role: refusal
       type: IList<string>
     - name: appliedTo
@@ -111,7 +114,8 @@ proof-held: >
   the proof below is version 2's and is kept as the record. Version 3 says why
   each element was left, so the C# moved. It is DRAFT until an override is set, and
   a duct handed in where links were asked for is named with that reason, in Revit -
-  FRAGMENT-ISSUES row 5b-2509, issue #2424 (D-30).
+  FRAGMENT-ISSUES row 5b-2509, issue #2424 (D-30). Version 4 also names elements
+  the view does not show, row 5b-2973.
 
 proof:
   date: '2026-11-02'

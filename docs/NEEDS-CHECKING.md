@@ -2183,6 +2183,10 @@ Step 6 is finished, and not before. At that point:
 
 **Its own file:** [`needs-checking/group-vl.md`](needs-checking/group-vl.md)
 
+## Group VT - a hole and a sleeve sized for the slant, and copies that keep their system, repaired on 2026-12-28 - PARTLY RUN ON REVIT 2024 (2026-12-28)
+
+**Its own file:** [`needs-checking/group-vt.md`](needs-checking/group-vt.md)
+
 ## Group UW - a picture of a family's parts shows only those parts, and a pick inside a link is named - BUILT, NOT RUN IN REVIT (2026-12-28)
 
 **Its own file:** [`needs-checking/group-uw.md`](needs-checking/group-uw.md)
@@ -2226,3 +2230,7 @@ Step 6 is finished, and not before. At that point:
 ## Group VP - which way it measured, open ends told, a square crop, a PDF for each sheet, and across a duct, repaired on 2026-12-28 - PARTLY RUN ON REVIT 2024 (2026-12-28)
 
 **Its own file:** [`needs-checking/group-vp.md`](needs-checking/group-vp.md)
+
+## Group VU - the whole offset, a dry run that is refused, line styles by the name you see, and a sheet that is not there, repaired on 2026-12-28 - PARTLY RUN ON REVIT 2024 (2026-12-28)
+
+**Its own file:** [`needs-checking/group-vu.md`](needs-checking/group-vu.md)

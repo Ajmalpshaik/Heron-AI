@@ -1,20 +1,42 @@
+# VERSION 3 (2026-12-28, row 5b-2990). Run on Revit 2024 on 2026-12-28, each result
+# read back - NEEDS-CHECKING Group VU says which, and what is still NOT RUN: a lining,
+# a tag, a pinned run, a type with no elbow rule, a shared model, and any other
+# release. No proof is signed. tests/test_offset_is_whole.py runs the arithmetic and
+# the order on a stand-in, which is not evidence of what Revit does.
 positive:
   - given: >
-      one straight DN100 pipe 6000 mm long at 3000 mm, startMm 2000, endMm
-      3500, offsetMm 400, angleDegrees 90
+      one straight DN100 pipe 6000 mm long at 3000 mm, joined at both ends,
+      startMm 2000, endMm 3500, offsetMm 400, angleDegrees 90
     expect: >
-      five pieces in `runs`: the start piece ending at 2000 mm, a 400 mm leg
-      straight up, the stretch at 3400 mm from 2000 to 3500 mm along, a 400 mm
-      leg down, the end piece from 3500 mm - each leg DN100 on the pipe's
-      system. The pipe's two far ends exactly where they were. FIT_MEP_JOINTS
-      on `runs` then fits four elbows
+      five pieces in `runs` and in `elements`, four in `elbows`: the stretch at
+      3400 mm between corners 2000 and 3500 mm along, a leg at each end, each
+      piece DN100 on the pipe's system and shorter by what its elbows take. The
+      pipe's two far ends exactly where they were, joined to what they were
 
-  - given: a 400x200 duct, offsetMm -300, angleDegrees 45
+  - given: a 400x200 insulated and lined duct, offsetMm -500, angleDegrees 45
     expect: >
-      each leg running 300 mm along as it drops 300 mm, the stretch shortened
-      by 600 mm, legs 400x200
+      the legs not twisted against the run, and its insulation and lining, by
+      type and thickness, on all five pieces and all four elbows
+
+  - given: a cable tray, then a conduit, joined at both ends, angleDegrees 45
+    expect: >
+      five pieces and four elbows; the first piece keeps the run's id, and the
+      far end is joined again to what it was
+
+  - given: a vertical pipe with direction east
+    expect: the stretch moved east by the offset, five pieces and four elbows
+
+  - given: the same pipe with makeElbows false
+    expect: five pieces, `elbows` empty, four open corners, and the reply saying so
 
 negative:
+  # THE CASE THAT MATTERS: Revit takes an elbow on a leg too short for it and
+  # refuses the whole job at the very end, without saying why.
+  - given: the same pipe with offsetMm 30 - too short for two elbows
+    expect: >
+      refused before the run is touched, with the shortest offset that works;
+      `runs`, `elements` and `elbows` empty, 0 modified. That offset then works
+
   # VERSION 2 (2026-12-28, row 5b-2459). FAILS on version 1, which reported the
   # stretch moved from the call alone, and left the first break in. NOT RUN.
   - given: a run whose stretch Revit takes the move of and leaves where it was, or that it will not break a second time
@@ -23,24 +45,28 @@ negative:
   - given: >
       the same pipe with startMm 2000 and endMm 7000 - past its end
     expect: >
-      NOTHING CHANGED - refused with the run's length stated, `runs` empty.
-      THIS IS THE CASE THAT MATTERS: a stretch that is not on the run is
-      never guessed onto it
+      NOTHING CHANGED - refused with the run's length stated, `runs` empty: a
+      stretch that is not on the run is never guessed onto it
 
   - given: a stretch with a branch tapped into it
     expect: >
       refused before any break, the branch named; nothing changed
 
-  - given: a vertical riser, a cable tray, or 30 degrees
+  - given: a run whose type has no Elbows rule
+    expect: refused by the type's name before any break; nothing changed
+
+  - given: a run that is pinned, in a group, or held by somebody else
     expect: each refused by name; nothing changed
 
+  - given: a vertical riser with no direction
+    expect: refused, asking for north, south, east or west; nothing changed
+
   - given: any run at all
-    expect: NO ELBOW MADE AND NO TRANSACTION OPENED
+    expect: NO TRANSACTION OPENED
 
 second_route:
   - >
     a section through the stretch: the far ends unmoved and still connected,
     the stretch moved by exactly the offset
   - >
-    after FIT_MEP_JOINTS, TRACE_CONNECTIVITY from the start piece reaches the
-    end piece - one run again
+    TRACE_CONNECTIVITY from the start piece reaches the end piece - one run again
