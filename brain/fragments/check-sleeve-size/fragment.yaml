@@ -29,8 +29,8 @@ capability: CHECK_SLEEVE_SIZE
 # cable tray, then 2 levels as the negative - signed under proof.releases.
 # VERSION 5 (2026-12-28, row 5b-2972): a service that crosses its sleeve on a
 # slant is sized across the sleeve and down its length: 150 at 30 degrees off a
-# 200 long sleeve needs 289, where version 4 said 150. Along the sleeve, the
-# numbers are version 4's. NOT RUN.
+# 200 long sleeve needs 289, where version 4 said 150. The answer says the angle
+# and the length of sleeve it took. Along the sleeve, the numbers are version 4's.
 # And row 5b-2978: the sleeve's size is read from its TYPE too, name by name after the
 # placed one, and said "Width on its type". Version 4 asked only the placed one, so two
 # common opening families read unreadable in Revit 2024 on 2026-12-28. A sleeve with none
