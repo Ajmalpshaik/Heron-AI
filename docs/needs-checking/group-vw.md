@@ -60,10 +60,10 @@ By the parent session through Heron, in a scratch project, at 8e47b09f9. Nothing
 | VW3 | **PASS** |
 | VW4 | **PASS** |
 | VW5 | **PASS** |
-| VW6 | **PASS** for `COLOR_BY_PARAMETER`. `SHOW_ANALYSIS_HEATMAP`: NOT RUN, it takes no dry run |
+| VW6 | **PASS** for `COLOR_BY_PARAMETER`. `SHOW_ANALYSIS_HEATMAP`: **in part.** Flow is read from the diffusers, `noValue` 0 and nothing left out for its name. Nothing was painted: one plan does not show them, the other *draws it with no face to paint*, and both answered REFUSED with that reason, which is right. Painting itself: NOT RUN |
 | VW7 | **PASS** |
 | VW8 | **PASS** |
-| VW9 | **PASS** for `FIND_CLASHES`. `CHECK_MODEL_STANDARDS`: NOT RUN |
+| VW9 | **PASS,** both. `CHECK_MODEL_STANDARDS`: 235 filled, not one told NOT READ |
 | VW10 | **PASS,** both |
 | VW11 | **PASS.** 48300 Pa, the family's own, and 100 Pa, Revit's |
 | VW12 | **PASS** |
@@ -71,6 +71,6 @@ By the parent session through Heron, in a scratch project, at 8e47b09f9. Nothing
 | VW14 | **PASS** |
 | VW15 | **PASS** |
 | VW16 | **PASS** |
-| VW17 | NOT RUN |
+| VW17 | **PASS** as a dry run: from 3, four rooms numbered |
 | VW18 | **PASS** |
 | VW19 to VW21 | NOT RUN |
