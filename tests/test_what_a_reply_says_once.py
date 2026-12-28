@@ -54,12 +54,12 @@ class BindingMap { public bool Contains(Definition one) { return false; } }
 class Document { public BindingMap ParameterBindings = new BindingMap(); public Element GetElement(ElementId id) { return null; } public void Regenerate() { } }
 class Category { public string Name; }
 class View { public string Name = "Level 1"; }
-enum StorageType { ElementId, String }
+enum StorageType { ElementId, String, Double }
 enum BuiltInParameter { INVALID, FAMILY_LEVEL_PARAM, SCHEDULE_LEVEL_PARAM, LEVEL_PARAM, INSTANCE_REFERENCE_LEVEL_PARAM, RBS_START_LEVEL_PARAM }
 class InternalDefinition : Definition { public BuiltInParameter BuiltInParameter; }
 class Parameter { static int made; public ElementId Id = new ElementId { N = ++made }; public Definition Definition = new InternalDefinition();
     public Element Element; public bool IsShared; public Guid GUID; public string Text; public StorageType StorageType = StorageType.String;
-    public string AsValueString() { return null; } public string AsString() { return Text; }
+    public string AsValueString() { return null; } public string AsString() { return Text; } public double AsDouble() { return 0; }
     public ElementId AsElementId() { return ElementId.InvalidElementId; } }
 class Element { public ElementId Id; public Category Category; public Document Document = new Document(); public bool IsValidObject = true;
     public ElementId LevelId = ElementId.InvalidElementId; public string Name; public string Held; public bool Lacks;

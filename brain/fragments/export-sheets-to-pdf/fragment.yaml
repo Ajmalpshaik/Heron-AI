@@ -26,7 +26,10 @@ capability: EXPORT_SHEETS_TO_PDF
 # file is read off the folder, a sheet with none is named, and so is a file that
 # was there before and is written over - with a name given too, which else is
 # version 3. Seen on Revit 2024, not a proof (Group VP).
-version: 4
+# VERSION 5 (2026-12-28, row 5b-3144): the optional `fileNaming` names the files of a
+# file for each sheet, by the same naming rule. The owner's words are in
+# EXPORT_VIEWS_TO_DWG. Left out, version 4's names. NOT RUN.
+version: 5
 source: OFFICIAL
 risk: PUBLISH
 
@@ -65,6 +68,15 @@ contract:
     # The name of ONE file for all the sheets. Left out, or "none": a file for each
     # sheet, "number - name" (version 4).
     - name: combinedFileName
+      type: string
+      source: request
+      optional: true
+      absent: ""
+    # How each sheet's own file is named: "number - name", "name - number",
+    # "name" or "number". Left out, "number - name"; with one combined file it does not
+    # apply. ASK THE MODELLER ONCE, before the export, which one, "number - name"
+    # offered first, when they have not said.
+    - name: fileNaming
       type: string
       source: request
       optional: true

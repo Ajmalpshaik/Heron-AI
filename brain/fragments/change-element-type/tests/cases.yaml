@@ -10,6 +10,15 @@ positive:
       its new one. Version 3 threw on the first, because the old element is no longer
       valid. NOT RUN
 
+  - given: >
+      VERSION 5 (row 5b-3143). NOT RUN. One straight duct joined at both ends, and a duct
+      type of another shape
+    expect: >
+      changed 1, and a finding naming the 2 joined ends that no longer fit, the ids on
+      both sides and the sizes, and that Revit puts a transition there when the change is
+      kept. The `changed:` line then counts 2 more Duct Fittings. Version 4 said only the
+      type changed
+
 negative:
   - given: 60 terminals of which 58 are ALREADY the target type
     expect: >

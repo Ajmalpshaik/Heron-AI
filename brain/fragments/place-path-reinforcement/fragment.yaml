@@ -9,9 +9,20 @@ semantic-identity: "lay bars across a path on this slab or wall"
 kind: action
 domain: revit.elements
 capability: PLACE_PATH_REINFORCEMENT
-version: 2
+version: 3
 source: OFFICIAL
 risk: MODIFY
+
+# VERSION 3 (2026-12-28, row 5b-3131) - THE BARS STAND IN THE SLAB, OR NOTHING IS
+# KEPT. Seen on Revit 2024: a line along a slab's edge drawn left to right laid
+# every bar OUTSIDE the slab, and the reply said "placed and read it back". The
+# bars' own lengths are measured in the host's solid now. Wholly outside with
+# `flip` left out: laid to the line's other side, and said. Wholly outside on both
+# sides, or with flip true asked for: refused, nothing kept. The same line on the
+# same face and side a second time is refused too, as the area and column cards
+# refuse it. All of that is worked out BEFORE a strip is made: tried on Revit 2024 the
+# same day, a strip made and deleted for a refusal left its slab counted as changed.
+# On a wall, whose own side was not seen, part of it is still read off the made bars.
 
 # VERSION 2 (2026-12-26) - When no value of Face reads as the face asked, the
 # value Revit set is put back, as the finding always said; version 1 left the
@@ -32,8 +43,9 @@ risk: MODIFY
 #   bars                   "<bar type> @ <spacing in mm>" - "12mm @ 200"
 #   barLength              millimetres, each bar
 #   face                   a slab's top or bottom, a wall's exterior or interior
-#   flip                   which side of the path the bars run to - left out:
-#                          Revit's own side; the answer and the view show it
+#   flip                   true: the other side of the path from Revit's own.
+#                          Left out: Revit's own side, or the other one when
+#                          every bar would stand outside the host there
 #   hook                   a hook at both ends of every bar, or left out: none
 #   pathReinforcementType  by name, or left out: the only one loaded (Revit's
 #                          default is made if there is none, and said)
@@ -110,8 +122,9 @@ contract:
 
 proof-held: >
   the proof below is version 1's and is kept as the record. Version 2 puts Face
-  back when it cannot be set as asked, so its C# moved. It is DRAFT until a path
-  with a face given and one refused are run in Revit (D-30).
+  back when it cannot be set as asked, so its C# moved. Version 3 measures the bars
+  in the host. It is DRAFT until a path with a face given, one drawn the wrong way
+  along an edge, one off the slab and one refused are run in Revit (D-30).
 
 proof:
   date: '2026-10-22'

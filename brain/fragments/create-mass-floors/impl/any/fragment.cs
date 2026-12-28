@@ -35,6 +35,12 @@ foreach (var name in wanted)
 var massCategory = new ElementId(BuiltInCategory.OST_Mass);
 foreach (var element in elements)
 {
+    // VERSION 3 (row 5b-3134): a mass type has the mass category too, and no floors.
+    if (element is ElementType)
+    {
+        lines.Add("\"" + element.Name + "\" (" + element.Id + ") is a type and not a placed mass - hand in the one that stands in the model.");
+        continue;
+    }
     if (element == null || element.Category == null || element.Category.Id != massCategory)
     {
         if (element != null) lines.Add(element.Id + ": not a mass.");

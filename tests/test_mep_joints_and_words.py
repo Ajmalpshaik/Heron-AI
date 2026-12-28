@@ -196,7 +196,7 @@ def slope():
           and "double.IsNaN(maxEndMoveMm)" in code,
           "%s: a ratio not above 0, and a limit that is no number, are refused" % slug)
     check(in_order(code, "foreach (var element in elements) { if (!asked) break;",
-                   "location.Curve = Line.CreateBound(fixedEnd, target);"),
+                   "location.Curve = fixedEnd == a ? Line.CreateBound(a, target) : Line.CreateBound(target, b);"),
           "%s: and nothing is moved when one of them is" % slug)
     check('if (anchor.Length == 0) { anchor = "low";' in code,
           "%s: an empty value still holds the lower end" % slug)

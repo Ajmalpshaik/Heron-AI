@@ -6,7 +6,7 @@
 
 **Every tool Heron has for Revit, by job** - what each one does, how you reach it, what it needs, what you get, and on which Revit releases it is built and proved. It is written by a script from Heron's own tool cards, so no count or status on these pages is typed by a person.
 
-Heron holds **655 live tools**: **218 are proved**, and 437 are not proved yet but run in a chat as a proved one does - a status is a label (D-249). 138 retired tools are left out - each one's card names the tool that replaced it.
+Heron holds **655 live tools**: **213 are proved**, and 442 are not proved yet but run in a chat as a proved one does - a status is a label (D-249). 138 retired tools are left out - each one's card names the tool that replaced it.
 
 ## How you reach a tool
 
@@ -62,12 +62,12 @@ Heron starts with every switch off, so it only reads until you turn **Changes** 
 | [Annotation - tags, dimensions and text](tool-catalogue/annotation.md) | 36 | 9 | 27 | 0 |
 | [Export and print](tool-catalogue/export.md) | 11 | 3 | 8 | 0 |
 | [Families](tool-catalogue/families.md) | 60 | 20 | 40 | 0 |
-| [Finding and selecting](tool-catalogue/selection.md) | 26 | 13 | 13 | 0 |
-| [Geometry and placement](tool-catalogue/geometry.md) | 36 | 7 | 29 | 0 |
+| [Finding and selecting](tool-catalogue/selection.md) | 26 | 12 | 14 | 0 |
+| [Geometry and placement](tool-catalogue/geometry.md) | 36 | 6 | 30 | 0 |
 | [Levels and grids](tool-catalogue/datums.md) | 10 | 4 | 6 | 0 |
-| [MEP - ducts, pipes, systems and equipment](tool-catalogue/mep.md) | 90 | 22 | 68 | 0 |
+| [MEP - ducts, pipes, systems and equipment](tool-catalogue/mep.md) | 90 | 20 | 70 | 0 |
 | [Model checks](tool-catalogue/model-checks.md) | 30 | 8 | 22 | 0 |
-| [Model elements and types](tool-catalogue/elements.md) | 130 | 49 | 81 | 0 |
+| [Model elements and types](tool-catalogue/elements.md) | 130 | 48 | 82 | 0 |
 | [Parameters](tool-catalogue/parameters.md) | 19 | 4 | 15 | 0 |
 | [Phases](tool-catalogue/phases.md) | 3 | 1 | 2 | 0 |
 | [Reports](tool-catalogue/reports.md) | 11 | 5 | 6 | 0 |

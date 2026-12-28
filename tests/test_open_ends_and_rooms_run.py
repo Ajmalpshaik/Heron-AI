@@ -61,7 +61,7 @@ namespace HeronOpenEnds.Stand
     using System.Linq;
 
     public enum BuiltInCategory { OST_DuctTerminal = -10, OST_PlumbingFixtures, OST_MechanicalEquipment, OST_Sprinklers, OST_PlumbingEquipment, OST_PipeCurves, OST_PipeFitting, OST_Lines }
-    public enum BuiltInParameter { CURVE_ELEM_LENGTH, RBS_START_LEVEL_PARAM, FAMILY_LEVEL_PARAM }
+    public enum BuiltInParameter { CURVE_ELEM_LENGTH, RBS_START_LEVEL_PARAM, FAMILY_LEVEL_PARAM, VIEW_PHASE }
     public class ElementId
     {
         public static readonly ElementId InvalidElementId = new ElementId(-1);
@@ -83,6 +83,7 @@ namespace HeronOpenEnds.Stand
         public double DistanceTo(XYZ o) { return (this - o).GetLength(); }
         public XYZ Normalize() { return this * (1.0 / GetLength()); }
         public static XYZ operator -(XYZ a, XYZ b) { return new XYZ(a.X - b.X, a.Y - b.Y, a.Z - b.Z); }
+        public static XYZ operator +(XYZ a, XYZ b) { return new XYZ(a.X + b.X, a.Y + b.Y, a.Z + b.Z); }
         public static XYZ operator *(XYZ a, double by) { return new XYZ(a.X * by, a.Y * by, a.Z * by); }
     }
     public class Category { public ElementId Id; public string Name; }
@@ -130,6 +131,9 @@ namespace HeronOpenEnds.Stand
         public bool DrawnUp;
         public void Regenerate() { DrawnUp = true; }
         public Units GetUnits() { return Units; }
+        public Func<XYZ, Room> Where = point => null;
+        public Room GetRoomAtPoint(XYZ point) { return Where(point); }
+        public Room GetRoomAtPoint(XYZ point, Phase phase) { return Where(point); }
         public Element GetElement(ElementId id) { Element found; return Model.TryGetValue(id.ToString(), out found) ? found : null; }
         public Creation Create { get { return new Creation { Document = this }; } }
         public T Add<T>(T one, long id) where T : Element { one.Document = this; one.Id = new ElementId(id); Model[one.Id.ToString()] = one; return one; }
@@ -248,14 +252,14 @@ namespace HeronOpenEnds.Stand
         public static IList<Reference> GetSideFaces(Wall wall, ShellLayerType side) { return new List<Reference> { side == ShellLayerType.Exterior ? wall.Outer : wall.Inner }; }
     }
     public class ReferenceArray { public List<Reference> All = new List<Reference>(); public void Append(Reference one) { All.Add(one); } }
-    public class Dimension : Element { public double? Value; }
+    public class Dimension : Element { public double? Value; public Line At; }
     public class Creation
     {
         public Document Document;
         public Dimension NewDimension(View view, Line line, ReferenceArray two)
         {
             var a = two.All[0].Face; var b = two.All[1].Face;
-            return Document.Add(new Dimension { Value = Math.Abs((a.Origin - b.Origin).DotProduct(a.FaceNormal)) }, 800 + Document.Model.Count);
+            return Document.Add(new Dimension { At = line, Value = Math.Abs((a.Origin - b.Origin).DotProduct(a.FaceNormal)) }, 800 + Document.Model.Count);
         }
     }
 }
@@ -297,12 +301,15 @@ namespace HeronOpenEnds
 
     public static class Rooms
     {
-        public static object Run(Document doc, View view, IList<Element> elements, string measureTo, double offsetMm)
+        public static object Run(Document doc, View view, IList<Element> elements, string measureTo, double offsetMm, string stringSide)
         {
 #line 1 "dimension-rooms/fragment.cs"
 %(rooms)s
 #line default
             return new { created = created.Select(i => i.ToString()), notARoom = notARoom.Select(i => i.ToString()), made = values.Values.Select(v => Math.Round(v * 304.8)).ToList(), missing = noReference.Count, problem,
+                         // Where each string starts, in mm, and which rooms are no rectangle.
+                         at = created.Select(i => ((Dimension)doc.GetElement(i)).At.From).Select(f => Math.Round(f.X * 304.8) + "," + Math.Round(f.Y * 304.8)).ToList(),
+                         odd = notRectangular.Count,
                          disagreed = disagreed.Count, findings = %(rooms_new)s };
         }
     }
@@ -406,7 +413,7 @@ namespace HeronOpenEnds
         }
 
         // A room 6000 by 4000 inside four walls 200 thick; the door is in the left one.
-        private static object RoomsOne(string kind, string measureTo)
+        private static object RoomsOne(string kind, string measureTo, string stringSide)
         {
             const double F = 304.8;
             var doc = new Document();
@@ -424,9 +431,28 @@ namespace HeronOpenEnds
             var loop = new List<BoundarySegment>();
             var corners = new[] { new XYZ(0, 0, 0), new XYZ(6000 / F, 0, 0), new XYZ(6000 / F, 4000 / F, 0), new XYZ(0, 4000 / F, 0) };
             var outward = new[] { new XYZ(0, -1, 0), new XYZ(1, 0, 0), new XYZ(0, 1, 0), new XYZ(-1, 0, 0) };
-            for (var i = 0; i < 4; i++)
+            // The bottom side in two pieces: a wall meets it from outside (row 5b-3136).
+            if (kind == "split")
             {
-                var a = corners[i]; var b = corners[(i + 1) % 4];
+                corners = new[] { corners[0], new XYZ(2500 / F, 0, 0), corners[1], corners[2], corners[3] };
+                outward = new[] { outward[0], outward[0], outward[1], outward[2], outward[3] };
+            }
+            // An L: the corner at the top right is cut out.
+            if (kind == "ell")
+            {
+                corners = new[] { corners[0], corners[1], new XYZ(6000 / F, 2000 / F, 0), new XYZ(3000 / F, 2000 / F, 0), new XYZ(3000 / F, 4000 / F, 0), corners[3] };
+                outward = new[] { outward[0], outward[1], outward[2], outward[1], outward[2], outward[3] };
+            }
+            // Another room behind the wall on the left.
+            if (kind == "next")
+            {
+                var beside = doc.Add(new Room { Name = "Store" }, 6);
+                doc.Where = p => p.X < -200 / F && p.X > -3000 / F && p.Y > 0 && p.Y < 4000 / F ? beside
+                    : p.X > 0 && p.X < 6000 / F && p.Y > 0 && p.Y < 4000 / F ? room : null;
+            }
+            for (var i = 0; i < corners.Length; i++)
+            {
+                var a = corners[i]; var b = corners[(i + 1) % corners.Length];
                 var long_ = a.DistanceTo(b); var along = (b - a).Normalize();
                 Element there;
                 if (kind == "line" && i == 3) there = doc.Add(new Element { Category = new Category { Id = new ElementId(BuiltInCategory.OST_Lines), Name = "Room Separation" } }, 43);
@@ -440,7 +466,7 @@ namespace HeronOpenEnds
                 loop.Add(new BoundarySegment { Curve = Line.CreateBound(a, b), ElementId = there.Id });
             }
             room.Loops.Add(loop);
-            return Rooms.Run(doc, view, asked, measureTo, 500);
+            return Rooms.Run(doc, view, asked, measureTo, 500, stringSide);
         }
 
         private static object LeftOne(string kind)
@@ -477,7 +503,7 @@ namespace HeronOpenEnds
                     try
                     {
                         said = words[0] == "ends" ? EndsOne(words[1]) : words[0] == "joints" ? JointsOne(words[1] == "inches")
-                            : words[0] == "rooms" ? RoomsOne(words[1], words[2])
+                            : words[0] == "rooms" ? RoomsOne(words[1], words[2], words.Count > 3 ? words[3] : "")
                             : words[0] == "tags" ? PrintedOne(words[1]) : LeftOne(words[1]);
                     }
                     catch (Exception failure) { said = new { threw = failure.ToString() }; }
@@ -495,7 +521,9 @@ CASES = [["ends", "serves"], ["ends", "loose"], ["ends", "chain"], ["ends", "cap
          ["rooms", "line", "finish"],
          ["left", "east"], ["left", "west"], ["left", "none"], ["left", "outside"], ["left", "rooms"], ["left", "both"],
          ["tags", "blank"], ["tags", "filled"], ["tags", "throws"], ["tags", "late"],
-         ["rooms", "pipes", "finish"], ["rooms", "mixed", "finish"], ["rooms", "pipes", "centreline"]]
+         ["rooms", "pipes", "finish"], ["rooms", "mixed", "finish"], ["rooms", "pipes", "centreline"],
+         ["rooms", "next", "finish"], ["rooms", "next", "finish", "outside"], ["rooms", "plain", "finish", "inside"],
+         ["rooms", "plain", "finish", "middle"], ["rooms", "split", "finish"], ["rooms", "ell", "finish"]]
 
 
 def code(card):
@@ -585,7 +613,8 @@ def main():
         return " ".join(answer.get("findings") or [])
 
     serves, loose, chain, cap, wire, stub, in_mm, in_inches, plain, outside, door, door_out, line, \
-        east, west, none, from_out, rooms, both, blank, filled, throws, late, pipes, mixed, bad_word = said
+        east, west, none, from_out, rooms, both, blank, filled, throws, late, pipes, mixed, bad_word, \
+        beside, outside_said, inside_said, bad_side, split, ell = said
 
     print("\n1. Open ends (rows 5b-2931, 5b-2634)")
     check(serves["openOnServed"] == ["11"] and serves["dead"] == [] and serves["served"] == [] and serves["openEndCount"] == 1
@@ -624,6 +653,18 @@ def main():
     check(mixed["made"] == [6000, 4000] and mixed["problem"] is None and mixed["findings"] == ["Left out, not a room: 2 Pipes, 1 Walls and 1 element(s) of no category."],
           "a room among them: it is dimensioned, and the rest are named")
     check("is not inside, outside or centre" in (bad_word["problem"] or ""), "a word it does not know is still said first")
+
+    print("\n3c. Not through the room next door (row 5b-3136)")
+    check(plain["at"] == ["0,-500", "-500,0"], "no neighbour: both strings outside the room, as before")
+    check(beside["at"] == ["0,-500", "500,0"] and beside["made"] == [6000, 4000]
+          and "Drawn INSIDE room(s) 5" in told(beside) and "through room(s) 6" in told(beside),
+          "a room on the left: that string is inside this room, and both rooms are named")
+    check(outside_said["at"] == ["0,-500", "-500,0"] and "Drawn INSIDE" not in told(outside_said), "stringSide outside: outside, neighbour or not")
+    check(inside_said["at"] == ["0,500", "500,0"], "stringSide inside: both inside")
+    check(bad_side["made"] == [] and "stringSide \"middle\" is not inside or outside" in (bad_side["problem"] or ""),
+          "a side it does not know: refused, nothing drawn")
+    check(split["odd"] == 0 and split["findings"] == [], "a rectangle whose wall is cut in two is a rectangle")
+    check(ell["odd"] == 1 and "are not plain rectangles" in told(ell) and "NOT dimensioned" not in told(ell), "an L has its sentence")
 
     print("\n4. What Revit chose for a door is said (row 5b-2933)")
     check((east["said"] or "").startswith("To Room 'Office', From Room 'Corridor', swings into 'Office', hinged on the left"),

@@ -11,7 +11,9 @@ domain: revit.elements
 capability: CREATE_MASS_FLOORS
 # VERSION 2 (2026-12-28, row 5b-2744), back to DRAFT - when it did nothing for a
 # reason, `refused` says it and the call reads REFUSED. NOT RUN IN REVIT (Group VH).
-version: 2
+# VERSION 3 (2026-12-28, row 5b-3134): a mass TYPE has the mass category too, and
+# is named as a type instead of being asked for floors. NOT RUN IN REVIT.
+version: 3
 source: OFFICIAL
 risk: MODIFY
 

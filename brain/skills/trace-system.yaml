@@ -68,7 +68,7 @@ purpose: |
   STAGE 2 - WALK THE SYSTEM
   2. Walk outward from that element, along the declared connections AND by
      geometry.
-     -> TRACE_CONNECTIVITY (PROVEN), with `start` the element and the
+     -> TRACE_CONNECTIVITY (DRAFT), with `start` the element and the
         tolerance the modeller gave: `reached` is what it really reaches,
         `openEnds` where it stops, and `joinedByGeometry` how often the
         connector's own flag said "not connected" while the ends touch.

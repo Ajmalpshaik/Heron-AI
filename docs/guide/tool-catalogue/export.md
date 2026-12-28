@@ -183,7 +183,7 @@ Exports views to a CAD or 3D file in the format named - STEP, STL, OBJ or SAT fr
 |---|---|
 | **Kind** | Changes the model and writes files outside it (`PUBLISH`) |
 | **Reached by** | asking in a Claude chat |
-| **You say** | **views** - comma separated, resolved BY NAME in Revit; a name matching twice is refused, a name holding a comma in double quotes - "Smith, John", Level 2; one such name alone in two pairs - ""Smith, John""<br>**format** - text<br>**folder** - text<br>**file name** - text; optional<br>**setup name** - text; optional<br>**units** - text; optional<br>**overwrite** - yes or no - true or false; optional, left out means *false* |
+| **You say** | **views** - comma separated, resolved BY NAME in Revit; a name matching twice is refused, a name holding a comma in double quotes - "Smith, John", Level 2; one such name alone in two pairs - ""Smith, John""<br>**format** - text<br>**folder** - text<br>**file name** - text; optional<br>**setup name** - text; optional<br>**units** - text; optional<br>**overwrite** - yes or no - true or false; optional, left out means *false*<br>**file naming** - text; optional |
 | **You get** | created, findings |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | none |
@@ -212,7 +212,7 @@ Exports a set of views or sheets to DWG, one file each, into a folder. **The fir
 |---|---|
 | **Kind** | Changes the model and writes files outside it (`PUBLISH`) |
 | **Reached by** | asking in a Claude chat |
-| **You say** | **views** - comma separated, resolved BY NAME in Revit; a name matching twice is refused, a name holding a comma in double quotes - "Smith, John", Level 2; one such name alone in two pairs - ""Smith, John""<br>**folder** - text<br>**setup name** - text |
+| **You say** | **views** - comma separated, resolved BY NAME in Revit; a name matching twice is refused, a name holding a comma in double quotes - "Smith, John", Level 2; one such name alone in two pairs - ""Smith, John""<br>**folder** - text<br>**setup name** - text<br>**file naming** - text; optional |
 | **You get** | created |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | none |

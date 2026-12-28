@@ -444,6 +444,16 @@ positive_version_14:
       changed 3, `ambiguous` empty, each number with T- before it. Version 13 left
       all three out: Revit gives a second one that Properties does not show
 
+negative_version_15:
+  # Row 5b-3147. NOT RUN.
+  - given: one text note reading "8 bar", field Text, mode replace, text "10 bar"
+    expect: >
+      changed 0, and `findings` "Nothing was changed: none of the 1 element(s) whose Text was
+      read holds '10 bar'". Version 14 said nothing
+
+  - given: the same with no element handed in
+    expect: REFUSED, `refused` saying no element was handed in and to select them first
+
 negative_version_14:
   - given: >
       elements whose field Properties shows TWICE (row 5b-203), and nothing else

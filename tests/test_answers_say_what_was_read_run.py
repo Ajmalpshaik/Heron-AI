@@ -63,12 +63,13 @@ namespace HeronSaid.Stand
     public class Definition { public string Name = ""; }
     public class InternalDefinition : Definition { public BuiltInParameter BuiltInParameter; }
     public class BindingMap { public bool Contains(Definition one) { return false; } }
+    public enum StorageType { None, Integer, Double, String, ElementId }
     public class Parameter
     {
         // What a card asks to tell two parameters of one name apart (row 5b-3030).
         private static long _made; public ElementId Id = new ElementId(++_made); public bool IsShared; public Guid GUID; public Element Element; public Definition Definition = new InternalDefinition();
         public bool IsReadOnly = false, HasValue = true; public ElementId Held;
-        public string AsString() { return ""; } public string AsValueString() { return ""; }
+        public string AsString() { return ""; } public string AsValueString() { return ""; } public double AsDouble() { return 0; } public StorageType StorageType { get { return StorageType.String; } }
         public bool Set(ElementId id) { Held = id; return true; }
     }
     public class Element

@@ -160,6 +160,32 @@ Func<Element, XYZ, bool> endIsConnected = (e, point) =>
     return false;
 };
 
+// VERSION 4 (row 5b-3132): the run whose SIDE this point stands on - an arm's end on
+// its main - or null. The end of another run, a riser under the arm, is not one.
+var levelMm = 0.1;
+Func<Element, XYZ, ElementId> standsOn = (e, point) =>
+{
+    var reach = new XYZ(5.0 / mmPerFoot, 5.0 / mmPerFoot, 5.0 / mmPerFoot);
+    var beside = new FilteredElementCollector(doc)
+        .WherePasses(new BoundingBoxIntersectsFilter(new Outline(point - reach, point + reach))).OfType<MEPCurve>().ToList();
+    foreach (var other in beside)
+    {
+        if (other.Id == e.Id) continue;
+        var place = other.Location as LocationCurve;
+        if (place == null || place.Curve == null) continue;
+        var half = 0.0;
+        foreach (Connector c in other.ConnectorManager.Connectors)
+            if (c.ConnectorType == ConnectorType.End)
+                half = Math.Max(half, c.Shape == ConnectorProfileType.Round ? c.Radius : Math.Max(c.Width, c.Height) / 2.0);
+        var foot = place.Curve.Project(point);
+        if (foot == null || foot.XYZPoint.DistanceTo(point) > half + 1.0 / mmPerFoot) continue;
+        if (foot.XYZPoint.DistanceTo(place.Curve.GetEndPoint(0)) > reach.X
+            && foot.XYZPoint.DistanceTo(place.Curve.GetEndPoint(1)) > reach.X) return other.Id;
+    }
+    return null;
+};
+Func<XYZ, string> at = p => string.Format(plain, "({0:0}, {1:0}, {2:0.#}) mm", p.X * mmPerFoot, p.Y * mmPerFoot, p.Z * mmPerFoot);
+
 foreach (var element in elements)
 {
     if (!asked) break;
@@ -200,7 +226,50 @@ foreach (var element in elements)
     }
 
     XYZ fixedEnd, movingEnd;
-    if (anchor == "start") { fixedEnd = a; movingEnd = b; }
+    var heldWhy = "";
+    if (rise * mmPerFoot < levelMm && (anchor == "low" || anchor == "high"))
+    {
+        // VERSION 4 (row 5b-3132): a level run has no lower end. Version 3 held its
+        // first one and said nothing, so an arm drawn level was sloped back to the drain.
+        var aJoined = endIsConnected(element, a);
+        var bJoined = endIsConnected(element, b);
+        var holdA = aJoined;
+        // An arm joined to its riser and only STANDING on its drain: the drain is the low
+        // side, and holding the riser made the arm fall away from it. Asked to fall AWAY
+        // from the held end it may be a vent, so which end is held is asked.
+        var drainOn = aJoined == bJoined ? null : standsOn(element, aJoined ? b : a);
+        if (drainOn != null && fallAwayFromAnchor)
+        {
+            refused.Add(string.Format("{0}: it is level, so neither end is {1}, and its {2} is joined while its {3} stands on run {4}. "
+                + "Say anchorEnd=start to hold {5} or anchorEnd=end to hold {6}; it falls away from the one held. It was not sloped",
+                element.Id, anchor == "low" ? "the lower" : "the higher", aJoined ? "start" : "end", aJoined ? "end" : "start",
+                drainOn, at(a), at(b)));
+            continue;
+        }
+        if (drainOn != null)
+        {
+            holdA = bJoined;
+            heldWhy = "it stands on run " + drainOn + ", which is the low side; the end that is joined is the one that moved";
+        }
+        else if (aJoined != bJoined) heldWhy = "it is the end that is joined";
+        else if (!aJoined)
+        {
+            var aOn = standsOn(element, a);
+            var bOn = standsOn(element, b);
+            if ((aOn == null) == (bOn == null))
+            {
+                refused.Add(string.Format("{0}: it is level, so neither end is {1}, and {2}. Say anchorEnd=start to hold {3} "
+                    + "or anchorEnd=end to hold {4}. It was not sloped", element.Id, anchor == "low" ? "the lower" : "the higher",
+                    aOn == null ? "neither is joined or stands on another run" : "both stand on another run", at(a), at(b)));
+                continue;
+            }
+            holdA = aOn != null;
+            heldWhy = "it stands on run " + (aOn ?? bOn);
+        }
+        fixedEnd = holdA ? a : b;
+        movingEnd = holdA ? b : a;
+    }
+    else if (anchor == "start") { fixedEnd = a; movingEnd = b; }
     else if (anchor == "end") { fixedEnd = b; movingEnd = a; }
     else if (anchor == "high") { if (a.Z >= b.Z) { fixedEnd = a; movingEnd = b; } else { fixedEnd = b; movingEnd = a; } }
     else { if (a.Z <= b.Z) { fixedEnd = a; movingEnd = b; } else { fixedEnd = b; movingEnd = a; } }
@@ -234,7 +303,9 @@ foreach (var element in elements)
     try
     {
         step.Start();
-        location.Curve = Line.CreateBound(fixedEnd, target);
+        // Drawn the way it was (version 4): held at its end, version 3 wrote it end to
+        // start, so "end" meant the other end the next time.
+        location.Curve = fixedEnd == a ? Line.CreateBound(a, target) : Line.CreateBound(target, b);
 
         // READ IT BACK. This is the whole fragment.
         var after = (element.Location as LocationCurve);
@@ -275,8 +346,11 @@ foreach (var element in elements)
         catch (Exception) { }
 
         findings.Add(string.Format(
-            "{0}  - run {1:0} mm, end moved {2:0} mm, Revit now reads {3}{4}",
+            "{0}  - run {1:0} mm, end moved {2:0} mm, Revit now reads {3}. Its {4} stayed, at {5}{6}; it falls from {7} to {8}{9}",
             element.Id, run * mmPerFoot, moved * mmPerFoot, reads,
+            fixedEnd == a ? "start" : "end", at(fixedEnd),
+            heldWhy.Length == 0 ? "" : ", because the run was level and " + heldWhy,
+            at(fallAwayFromAnchor ? fixedEnd : target), at(fallAwayFromAnchor ? target : fixedEnd),
             movingConnected ? "  [SOMETHING WAS CONNECTED to the end that moved - check that joint]" : ""));
     }
     catch (Exception ex)
@@ -292,4 +366,4 @@ foreach (var element in elements)
 if (slopeText.Length > 0 && sloped > 0)
     findings.Insert(0, string.Format(plain, "'{0}' is a fall of 1 in {1:0.###}, which is {2:0.###} %", slopeText, ratio, 100.0 / ratio));
 if (endNotNamed && sloped > 0)
-    findings.Insert(0, "No end to hold was named, so the lower end of each run was held");
+    findings.Insert(0, "No end to hold was named, so the lower end of each run was held - of a level run, the end named in its line");

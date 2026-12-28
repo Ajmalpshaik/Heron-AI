@@ -415,7 +415,7 @@ Exports sheets to PDF, one file for each sheet or one combined file, and reports
 | **Kind** | Changes the model and writes files outside it (`PUBLISH`) |
 | **Reached by** | asking in a Claude chat |
 | **Works on** | what is selected in Revit: elements |
-| **You say** | **export folder** - text<br>**combined file name** - text; optional |
+| **You say** | **export folder** - text<br>**combined file name** - text; optional<br>**file naming** - text; optional |
 | **You get** | exported |
 | **Built for Revit** | 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | none |

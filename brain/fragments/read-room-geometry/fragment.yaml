@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-RM-028
 heron-step: 14
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,9 +9,14 @@ semantic-identity: "the shape, area and height of one room or space"
 kind: action
 domain: revit.geometry
 capability: READ_ROOM_GEOMETRY
-version: 3
+version: 4
 source: OFFICIAL
 risk: READ
+
+# VERSION 4 (2026-12-28, row 5b-3140) - THE CORNERS AS TEXT. The answer printed
+# "holds code rather than data" for `boundary`, so nobody could read the corners a
+# layout needs. `corners` gives them, x,y in mm, one line for the outline and one for
+# each hole. Everything else is as version 3. DRAFT until it is run in Revit (D-30).
 
 # VERSION 3 (2026-11-20, WN-3 - work note FRAGMENT-REVIEW-PLAN-CHATGPT-2026-09-07
 # C07, GitHub issue #1005) - EACH HOLE KEPT AS ITS OWN LOOP, and back to DRAFT.
@@ -87,6 +92,11 @@ contract:
     - name: holeLoops
       role: result
       type: IList<IList<Curve>>
+    # VERSION 4: the same loops to READ - one line for the outline, one per hole,
+    # each corner as x,y in mm. Empty when the room is not enclosed.
+    - name: corners
+      role: result
+      type: IList<string>
     - name: area
       role: result
       type: double
@@ -111,6 +121,11 @@ contract:
       # different answers.
       role: result
       type: bool
+
+proof-held: >
+  the proof below is version 3's and is kept as the record. Version 4 adds `corners`,
+  so its C# moved. It is DRAFT until a room with a hole is read in Revit and its
+  corners measured on the plan (D-30, row 5b-3140).
 
 proof:
   date: '2026-12-03'

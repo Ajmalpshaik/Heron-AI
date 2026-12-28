@@ -1,4 +1,8 @@
 positive:
+  # VERSION 5 (D-164, row 5b-3130). NOT RUN in Revit.
+  - given: requiredOn Ducts, requiredParameters "Category"
+    expect: every duct filled, none NOT READ - the two of that name are Revit's own and read alike
+
   - given: a view pattern of "MEP-*" and twelve views called "Copy of Copy of Level 1"
     expect: >
       all twelve reported, each named, with the pattern quoted beside it. Quoting
@@ -132,7 +136,7 @@ negative:
   - given: >
       requiredOn Walls, a curtain wall type, requiredParameters
       "Interior Type" (shown twice on the type, under Vertical and Horizontal
-      Mullions)
+      Mullions, and holding two DIFFERENT mullions there)
     expect: >
       that wall counted NOT READ because two parameters share the name, not
       filled and not blank (row 5b-203)

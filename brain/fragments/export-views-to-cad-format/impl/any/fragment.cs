@@ -1,5 +1,5 @@
 // NOT STANDALONE. Assumes `doc`, `views`, `format`, `folder`, `fileName`,
-// `setupName`, `units` and `overwrite` are in scope; leaves `created`,
+// `setupName`, `units`, `overwrite` and `fileNaming` are in scope; leaves `created`,
 // `overwrote`, `notExported`, `alsoWritten`, `refused` and `findings` behind.
 //
 // ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
@@ -107,6 +107,13 @@ if (refused == null)
     }
 }
 
+// VERSION 2 (2026-12-28, row 5b-3144): how a sheet's own file is named.
+var naming = (fileNaming ?? "").Replace(" ", "").ToLowerInvariant();
+if (naming.Length == 0) naming = "number-name";
+if (refused == null && !new[] { "number-name", "name-number", "name", "number" }.Contains(naming))
+    refused = "\"" + fileNaming.Trim() + "\" is no way to name the files. Give fileNaming as \"number - name\" (what it is left out), "
+        + "\"name - number\", \"name\" or \"number\".";
+
 // Millimetres and metres are not a detail: an STL carries no unit at all, so
 // the program that opens it takes the numbers as they are.
 var unit = ExportUnit.Default;
@@ -182,7 +189,9 @@ if (refused == null)
     Func<View, string> own = view =>
     {
         var sheet = view as ViewSheet;
-        return clean(sheet == null ? view.Name : sheet.SheetNumber + " - " + sheet.Name);
+        // VERSION 2: a sheet's as `fileNaming` says.
+        return clean(sheet == null || naming == "name" ? view.Name : naming == "number" ? sheet.SheetNumber
+            : naming == "name-number" ? sheet.Name + " - " + sheet.SheetNumber : sheet.SheetNumber + " - " + sheet.Name);
     };
 
     if (together)
@@ -198,6 +207,9 @@ if (refused == null)
             var stem = named.Length == 0 ? own(view) : usable.Count == 1 ? named : named + " - " + own(view);
             var first = stem;
             for (var n = 2; !taken.Add(stem); n++) stem = first + " (" + n + ")";
+            var alike = view as ViewSheet;
+            if (alike != null && stem != first)
+                findings.Add("Another drawing here comes to \"" + first + "\" too, so the file of sheet " + alike.SheetNumber + " is \"" + stem + "\".");
             stems.Add(stem);
             sets.Add(new List<View> { view });
         }
@@ -280,6 +292,10 @@ if (refused == null)
         return false;
     };
 
+    // One sheet's file as it is on the disk, when its name came from the sheet.
+    string shown = null;
+    var fromTheSheet = named.Length == 0 || (!together && usable.Count > 1);
+
     for (var i = 0; i < stems.Count; i++)
     {
         var who = sets[i].Count == 1 ? "\"" + sets[i][0].Name + "\"" : sets[i].Count + " views";
@@ -312,6 +328,7 @@ if (refused == null)
         foreach (var file in mine)
         {
             created.Add(file);
+            if (shown == null && fromTheSheet && sets[i][0] is ViewSheet) shown = System.IO.Path.GetFileName(file);
             if (before.ContainsKey(file)) overwrote.Add(file);
             long size = 0;
             try { size = new System.IO.FileInfo(file).Length; } catch (System.IO.IOException) { }
@@ -326,6 +343,14 @@ if (refused == null)
         refused = "Nothing was exported. " + string.Join(" ", notExported.Take(5).ToArray());
     else
     {
+        var namingAsked = (fileNaming ?? "").Trim().Length > 0;
+        if (shown != null)
+            findings.Add("Each sheet's file is named \"" + naming.Replace("-", " - ") + "\"" + (named.Length > 0 ? " after \"" + named + "\"" : "")
+                + ", as \"" + shown + "\"" + (namingAsked ? "." : ": nobody chose, so this is the default. fileNaming takes "
+                    + "\"name - number\", \"name\" or \"number\" too."));
+        else if (namingAsked)
+            findings.Add(fromTheSheet ? "fileNaming names the files of sheets, and no sheet was exported. A view's file has the view's name."
+                : "fileNaming does not apply: there is one file, and it has the name given, \"" + named + "\".");
         if (solid)
             findings.Add("The file holds what the 3D view shows and no more - anything hidden, filtered out or outside its section "
                 + "box is not in it.");

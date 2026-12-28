@@ -124,7 +124,7 @@ purpose: |
 
   STAGE 3 - PLACE THE DAMPERS
   7. See that the damper type is in the model.
-     -> SELECT_TYPES (PROVEN), on Duct Accessories, by the family and type
+     -> SELECT_TYPES (DRAFT), on Duct Accessories, by the family and type
         name given. Not there: LOAD_FAMILY (DRAFT) with the file the
         modeller names - never one picked for him.
   8. Take each crossing's centre off the list - the X, Y, Z in mm that step 2
@@ -161,7 +161,7 @@ purpose: |
          two ends is at the crossing's centre from step 2, or off it by what
          the modeller asked; both ends are joined, at the duct's size.
   11. Sweep the ducts for loose ends.
-      -> SELECT_BY_CONNECTION_STATUS (PROVEN), on Ducts, Duct Fittings and
+      -> SELECT_BY_CONNECTION_STATUS (DRAFT), on Ducts, Duct Fittings and
          Duct Accessories, `wantOpenEnds` true. A loose end that was not there before this job is
          the damper's.
   12. Join an end left free, then sweep again.

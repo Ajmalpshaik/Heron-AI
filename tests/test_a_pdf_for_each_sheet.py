@@ -120,7 +120,7 @@ namespace HeronPdf
 
     public static class Pdf
     {
-        public static Dictionary<string, object> Run(Document doc, IList<Element> elements, string exportFolder, string combinedFileName)
+        public static Dictionary<string, object> Run(Document doc, IList<Element> elements, string exportFolder, string combinedFileName, string fileNaming)
         {
 #line 1 "export-sheets-to-pdf/fragment.cs"
 %(pdf)s
@@ -144,7 +144,7 @@ namespace HeronPdf
                         : new ViewSheet { Id = new ElementId(++id), SheetNumber = number, Name = sheet[1].GetString(),
                                           IsPlaceholder = sheet[1].GetString() == "placeholder" });
                 }
-                var said = Pdf.Run(doc, doc.Model, one.GetProperty("folder").GetString(), one.GetProperty("name").GetString());
+                var said = Pdf.Run(doc, doc.Model, one.GetProperty("folder").GetString(), one.GetProperty("name").GetString(), one.GetProperty("naming").GetString());
                 said["calls"] = doc.Calls;
                 Console.WriteLine(JsonSerializer.Serialize(said));
             }
@@ -155,6 +155,7 @@ namespace HeronPdf
 """
 
 THREE = [["A101", "Ground Floor"], ["A102", "First Floor"], ["A103", "Roof"]]
+NAMINGS = ["number - name", "name - number", "name", "number", "date"]
 OF_THREE = ["A101 - Ground Floor.pdf", "A102 - First Floor.pdf", "A103 - Roof.pdf"]
 
 
@@ -169,14 +170,14 @@ def body(bench):
 def _body(bench, base):
     cases = []
 
-    def case(folder, sheets, name="", does="", there=()):
+    def case(folder, sheets, name="", does="", there=(), naming=""):
         where = os.path.join(base, folder)
         os.makedirs(where)
         for old in there:
             with open(os.path.join(where, old), "w") as handle:
                 handle.write("old")
             os.utime(os.path.join(where, old), (1700000000, 1700000000))
-        cases.append({"folder": where, "sheets": sheets, "name": name, "does": does})
+        cases.append({"folder": where, "sheets": sheets, "name": name, "does": does, "naming": naming})
         return where
 
     case("each", THREE)
@@ -193,11 +194,17 @@ def _body(bench, base):
     case("empty-name", THREE, ".pdf")
     case("mixed", [["A101", "Ground Floor"], ["wall", ""], ["A102", "placeholder"]])
     case("bad", THREE, "Set A|B")
+    for word in NAMINGS:
+        case("as " + word, THREE, naming=word)
+    case("two plans", [["A101", "Plans"], ["A102", "Plans"]], naming="name")
+    case("one and named", THREE, "Tender set", naming="name")
+    case("slash named", [["A/102", "Plan \"B\""]], naming="name - number")
 
     said = bench.run(HARNESS, {"pdf": PDF}, cases)
     if not check(said is not None, "the card's C# builds and answers every case (%s)" % bench.tfm):
         return
-    (each, none, one, dotted, one_over, each_over, slashed, same, skipped, otherwise, threw, no_name, mixed, bad) = said
+    (each, none, one, dotted, one_over, each_over, slashed, same, skipped, otherwise, threw, no_name, mixed, bad) = said[:14]
+    ways, (plans, named_one, slash_named) = dict(zip(NAMINGS, said[14:])), said[14 + len(NAMINGS):]
 
     def files(answer):
         return sorted(os.path.basename(path) for path in answer.get("exported") or [])
@@ -241,6 +248,20 @@ def _body(bench, base):
     check(files(each_over) == OF_THREE, "and it is written over, as before")
     check(each.get("overwrote") == [] and "REPLACED" not in words(each) and "REPLACED" not in words(one), "into an empty folder: no word of it")
 
+    print("\n5. How the files are named (row 5b-3144)")
+    check("\"number - name\", as \"A101 - Ground Floor.pdf\": nobody chose" in words(each), "left out: the default, said with one file", each)
+    for way, wanted in (("number - name", OF_THREE), ("name - number", ["First Floor - A102.pdf", "Ground Floor - A101.pdf", "Roof - A103.pdf"]),
+                        ("name", ["First Floor.pdf", "Ground Floor.pdf", "Roof.pdf"]), ("number", ["A101.pdf", "A102.pdf", "A103.pdf"])):
+        check(files(ways[way]) == wanted and ways[way]["notExported"] == [] and ways[way]["calls"] == 1
+              and "is named \"%s\", as " % way in words(ways[way]) and "nobody chose" not in words(ways[way]), "%s: %s, by Revit's rule, and said" % (way, wanted[0]), ways[way])
+    check(files(slash_named) == ["Plan -B- - A-102.pdf"], "a character Windows does not take, there too", slash_named)
+    check(ways["date"]["exported"] == [] and ways["date"]["calls"] == 0 and bench.word(PDF, ways["date"]) == RUN.REFUSED
+          and all("\"%s\"" % way in ways["date"]["refused"] for way in NAMINGS[:4]), "a word it does not know: REFUSED with the four", ways["date"])
+    check(files(plans) == ["Plans.pdf"] and plans["notExported"] == ["102"] and "Sheet A102" in words(plans) and "keeps the two apart" in words(plans),
+          "two sheets of one name: the second is told by its number", plans)
+    check(files(named_one) == ["Tender set.pdf"] and "does not apply" in words(named_one), "one file for all: its own name, and fileNaming does not apply", named_one)
+    check("does not apply" not in words(one), "one file, nobody chose: no word of it", one)
+
 
 if __name__ == "__main__":
-    sys.exit(RUN.suite("One PDF for each sheet, or one for them all (row 5b-2914)", body))
+    sys.exit(RUN.suite("One PDF for each sheet, or one for them all (rows 5b-2914 and 5b-3144)", body))

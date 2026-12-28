@@ -17,7 +17,11 @@ capability: CHECK_MODEL_STANDARDS
 # ONE PARAMETER. A duct's Middle Elevation was NOT READ: Revit gives that one
 # parameter back twice. A name Properties really shows twice is still not read,
 # and the line says how one alone is named. Run on Revit 2024 the same day (Group VW).
-version: 4
+#
+# Version 5 (2026-12-28, FRAGMENT-ISSUES row 5b-3130, D-164): Category is read. Two or more
+# of one name that are all Revit's own and all read the same are one value; every other
+# name shown twice is NOT READ, as before. Not tested in Revit.
+version: 5
 source: OFFICIAL
 risk: READ
 

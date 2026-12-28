@@ -1,6 +1,10 @@
-// NOT STANDALONE. Assumes `doc`, `views`, `folder` and `setupName` are in
-// scope; leaves `created`, `refused`, `wouldOverwrite` and `notExported`
-// behind.
+// NOT STANDALONE. Assumes `doc`, `views`, `folder`, `setupName` and
+// `fileNaming` are in scope; leaves `created`, `refused`, `wouldOverwrite`,
+// `notExported` and `findings` behind.
+//
+// VERSION 3 (2026-12-28, row 5b-3144) - A SHEET'S FILE IS "number - name", as its
+// PDF is, or what `fileNaming` says. It was the sheet's name alone unless two
+// clashed; "name" is that still. A view's file keeps the view's name.
 //
 // VERSION 2 (2026-12-21) - EVERY VIEW GETS ITS OWN FILE, AND EVERY FILE IS
 // LOOKED FOR. Version 1 named a file from the view's name alone, so two sheets
@@ -34,10 +38,13 @@
 var created = new List<string>();
 var wouldOverwrite = new List<string>();
 var notExported = new List<string>();
+var findings = new List<string>();
 string refused = null;
 
 var target = (folder ?? "").Trim();
 var setup = (setupName ?? "").Trim();
+var naming = (fileNaming ?? "").Replace(" ", "").ToLowerInvariant();
+if (naming.Length == 0) naming = "number-name";
 
 if (views == null || views.Count == 0)
 {
@@ -63,15 +70,25 @@ else if (setup.Length == 0)
             + "perfectly and fails the recipient's CAD standard, which is the worst "
             + "kind of wrong because nothing looks broken";
 }
+else if (!new[] { "number-name", "name-number", "name", "number" }.Contains(naming))
+{
+    refused = "\"" + fileNaming.Trim() + "\" is no way to name the files. Give fileNaming as \"number - name\" (what it is "
+            + "left out), \"name - number\", \"name\" or \"number\"";
+}
 else
 {
     var settings = ExportDWGSettings.FindByName(doc, setup);
 
     if (settings == null)
     {
+        // VERSION 3: the setups there are, so the right one can be named at once.
+        string there = null;
+        try { there = string.Join(", ", ExportDWGSettings.ListNames(doc).Select(n => "\"" + n + "\"").ToArray()); }
+        catch (Exception) { there = null; }
         refused = string.Format(
-            "this project has no DWG export setup called \"{0}\". That is a refusal "
-            + "rather than a fall back to the defaults, deliberately", setup);
+            "this project has no DWG export setup called \"{0}\". {1}. That is a refusal "
+            + "rather than a fall back to the defaults, deliberately", setup,
+            there == null ? "Which it has could not be read" : there.Length == 0 ? "It has none" : "It has " + there);
     }
     else
     {
@@ -94,6 +111,10 @@ else
             StringComparer.OrdinalIgnoreCase);
         var taken = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         var done = new HashSet<ElementId>();
+        // VERSION 3: one sheet's file, to show, and the names two sheets share.
+        string shown = null;
+        var sheetsOut = 0;
+        var shared = new SortedSet<string>(StringComparer.OrdinalIgnoreCase);
 
         foreach (var view in views)
         {
@@ -104,9 +125,14 @@ else
             // names. It is a prediction, not a guarantee - which is why the
             // report says "would overwrite" rather than "overwrote".
             var stem = asFileName(view.Name);
-            if (repeats.Contains(stem))
+            var sheet = view as ViewSheet;
+            if (sheet != null && naming != "name")
+                stem = asFileName(naming == "number" ? sheet.SheetNumber
+                    : naming == "name-number" ? view.Name + " - " + sheet.SheetNumber
+                    : sheet.SheetNumber + " - " + view.Name);
+            else if (repeats.Contains(stem))
             {
-                var sheet = view as ViewSheet;
+                if (sheet != null) shared.Add(stem);
                 stem = sheet != null
                     ? asFileName(sheet.SheetNumber + " - " + view.Name)
                     : asFileName(view.Name + " - " + view.ViewType);
@@ -136,13 +162,30 @@ else
             var fresh = System.IO.File.Exists(full)
                 && (!wasThere || System.IO.File.GetLastWriteTimeUtc(full) != writtenBefore);
 
-            if (fresh) { created.Add(full); continue; }
+            if (fresh)
+            {
+                created.Add(full);
+                if (sheet != null) sheetsOut++;
+                // Never one that was told apart: it is not named as asked.
+                if (sheet != null && shown == null && !shared.Contains(asFileName(view.Name))) shown = stem + ".dwg";
+                continue;
+            }
             notExported.Add(string.Format("'{0}' - {1}", view.Name,
                 why != null ? "Revit refused it: " + why
                 : wasThere ? "the file at " + full + " is still the OLD one, it was not rewritten. Is it open in another program?"
                 : said ? "Revit said it was exported and there is no file at " + full
                 : "Revit exported nothing and gave no reason. A schedule or a view template cannot go to DWG"));
         }
+
+        if (shown != null)
+            findings.Add("Each sheet's file is named \"" + naming.Replace("-", " - ") + "\", as \"" + shown + "\""
+                + ((fileNaming ?? "").Trim().Length > 0 ? "." : ": nobody chose, so this is the default. fileNaming takes "
+                    + "\"name - number\", \"name\" or \"number\" too."));
+        else if ((fileNaming ?? "").Trim().Length > 0 && created.Count > 0 && sheetsOut == 0)
+            findings.Add("fileNaming names the files of sheets, and no sheet was exported. A view's file has the view's name.");
+        if (shared.Count > 0)
+            findings.Add("More than one drawing here is called \"" + string.Join("\", \"", shared.ToArray())
+                + "\", so those sheets' files have the number in front.");
 
         if (created.Count == 0)
         {

@@ -34,7 +34,16 @@ positive:
       two files, each named by its sheet's number and name; no extra file per
       viewport beside them; the answer says Revit's own settings were used
 
+  - given: >
+      NOT RUN. the same with fileNaming "name - number", then "name", then "number"
+      (version 2, row 5b-3144)
+    expect: >
+      "Plans - A101.dgn", "Plans.dgn", "A101.dgn", and the answer names the way
+
 negative:
+  - given: NOT RUN. fileNaming "date"
+    expect: refused, with the four it takes; nothing written
+
   - given: >
       NOT RUN. the first case again, overwrite left out
     expect: >
