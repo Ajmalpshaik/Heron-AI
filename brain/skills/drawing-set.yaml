@@ -198,7 +198,7 @@ purpose: |
 
   STAGE 4 - ONE LOOK FOR EVERY PLAN, only when the modeller asks for a look
   11. PRESENTATION GRAPHICS, on ONE plan only.
-      -> SET_CATEGORY_GRAPHICS (PROVEN) with solidFill=true for the
+      -> SET_CATEGORY_GRAPHICS (DRAFT) with solidFill=true for the
          categories cut or seen as solid colour - walls, floors, mullions -
          and with solidFill left out for the lines and colours of the rest -
          panels, railings, doors, stairs, dimensions, tags. Then

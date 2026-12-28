@@ -192,7 +192,7 @@ purpose: |
      -> CREATE_FLOOR (DRAFT - step 1) with a roof type.
   3. Where it is pitched, the pitch MEASURED in a section through the roof
      points - never assumed.
-     -> SLOPE_ROOF_EDGES (PROVEN).
+     -> SLOPE_ROOF_EDGES (DRAFT).
   Report: slabs per level, the roof and its pitch.
 
   STAGE 8 - DOORS AND WINDOWS
