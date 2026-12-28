@@ -1,6 +1,16 @@
 # D-30: the negative case is what catches "succeeded and did nothing".
 
 positive:
+  # VERSION 13 (2026-12-28, row 5b-2935). RUN on Revit 2024 (Group VR, VR19, VR20),
+  # with a tag blank on all of them; blank on some only is NOT RUN.
+  - given: >
+      version 13 - ducts in a plan, tagged with a type that prints a parameter which
+      is blank on some of them
+    expect: >
+      KEPT, every one tagged, and `findings` naming how many print nothing, of which
+      tag type and on which category: the number of tags that show "?" or nothing in
+      the view. With the parameter filled in on all: no such line
+
   - given: >
       a mixed set - ducts, pipes and air terminals, none tagged - in one plan
       view, tagTypeHintId = ElementId.InvalidElementId

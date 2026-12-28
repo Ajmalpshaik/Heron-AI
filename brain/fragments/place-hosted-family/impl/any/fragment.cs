@@ -36,6 +36,13 @@
 // and the answer read as if nothing had been asked. Filled only where no instance
 // was placed and none was there already.
 //
+// VERSION 10 (2026-12-28, row 5b-2933) - WHAT IS NOT ASKED MAY BE LEFT OUT.
+// `toRoomAt`, `hingeAt`, `sillHeight` and `rotation` are optional: left out, the
+// instance is kept as Revit places it, and what that is - the To Room and From
+// Room, the way it opens, the jamb it is hinged at - is read back and said, in
+// `findings` and on its line in `hostedIn`. A list given with a count that does not
+// match the points is still refused. A window still faces out.
+//
 // VERSION 6 (issue #2172) - A CURVED WALL IS SAID TO BE CURVED. Only walls with a
 // straight location line are used, and a curved one was dropped without a word,
 // so a point on it answered "no wall there". Nothing is placed into one still;
@@ -162,8 +169,7 @@
 //     and PLACE_FAMILY_ON_FACE places those. A sill height given for one is
 //     refused before anything is placed.
 //   - `toRoomAt` and `hingeAt` are a door's and a window's, and are not read
-//     here. The add-in refuses an empty point list, so a caller sends the
-//     points again.
+//     here. Leave them out.
 //
 // NonStructural is passed deliberately - a door is not a structural member, and
 // PLACE_FAMILY_INSTANCES is where that decision belongs.
@@ -294,6 +300,9 @@ if (symbol != null && symbol.Category != null)
             + "Nothing was placed";
 }
 var inWall = hostKind == FamilyHostingBehavior.Wall;
+// VERSION 10: left out, each binds an empty list, and that is "not asked".
+var hasRooms = toRoomAt != null && toRoomAt.Count > 0;
+var hasHinges = hingeAt != null && hingeAt.Count > 0;
 
 // Where an instance stands, in millimetres, for the read-back lines.
 Func<XYZ, string> mm = at => at == null ? "nowhere"
@@ -333,17 +342,19 @@ else if (hostRefusal != null)
 {
     findings.Add(hostRefusal);
 }
-else if (inWall && (toRoomAt == null || toRoomAt.Count != points.Count))
+else if (inWall && hasRooms && toRoomAt.Count != points.Count)
 {
     findings.Add(string.Format("Every point needs a second point inside the room it should "
-        + "open into - {0} point(s) were given and {1} room point(s). Nothing was placed",
-        points.Count, toRoomAt == null ? 0 : toRoomAt.Count));
+        + "open into - {0} point(s) were given and {1} room point(s). Give one for each, or leave "
+        + "toRoomAt out and each is left as Revit places it. Nothing was placed",
+        points.Count, toRoomAt.Count));
 }
-else if (inWall && (hingeAt == null || hingeAt.Count != points.Count))
+else if (inWall && hasHinges && hingeAt.Count != points.Count)
 {
     findings.Add(string.Format("Every point needs a third point on the side its hinge belongs - "
-        + "{0} point(s) were given and {1} hinge point(s). Nothing was placed",
-        points.Count, hingeAt == null ? 0 : hingeAt.Count));
+        + "{0} point(s) were given and {1} hinge point(s). Give one for each, or leave hingeAt out "
+        + "and each is left as Revit places it. Nothing was placed",
+        points.Count, hingeAt.Count));
 }
 else if (inWall && turns != null && turns.Any(turn => Math.Abs(Math.IEEERemainder(turn, 360.0)) > 1e-9))
 {
@@ -473,11 +484,47 @@ else if (inWall)
         return null;
     };
 
+    // VERSION 10 (row 5b-2933): HOW REVIT LEFT IT, for what was not asked - the
+    // rooms either side, the way it opens and the jamb it is hinged at. Read only.
+    var leftByRevit = new List<string>();
+    Func<Func<Room>, string> roomSaid = asked =>
+    {
+        if (phase == null) return "not read";
+        try { var there = asked(); return there == null ? "no room" : "'" + there.Name + "'"; }
+        catch { return "not read"; }
+    };
+    Func<FamilyInstance, Wall, string> asRevitLeft = (one, wall) =>
+    {
+        var parts = new List<string>();
+        if (!hasRooms)
+        {
+            if (isDoor || isWindow)
+                parts.Add("To Room " + roomSaid(() => one.get_ToRoom(phase)) + ", From Room "
+                    + roomSaid(() => one.get_FromRoom(phase)));
+            if (!isWindow)
+                parts.Add((isDoor ? "swings into " : "faces ") + roomSaid(() => roomFaced(one, wall)));
+        }
+        if (isDoor && !hasHinges)
+        {
+            var hinge = hingeOf(one);
+            var stands = one.Location as LocationPoint;
+            if (hinge == null || stands == null) parts.Add("hinge not read: " + (hingeProblem ?? "where it stands is not read"));
+            else
+            {
+                // Left and right as seen by somebody on the side it swings to.
+                var facing = one.FacingOrientation;
+                var toLeft = (hinge.X - stands.Point.X) * facing.Y - (hinge.Y - stands.Point.Y) * facing.X;
+                parts.Add("hinged on the " + (toLeft > 0 ? "left" : "right") + ", seen from the side it swings to, at " + mm(hinge));
+            }
+        }
+        return string.Join(", ", parts);
+    };
+
     for (var i = 0; i < points.Count; i++)
     {
         var point = points[i];
-        var into = toRoomAt[i];
-        if (point == null || into == null) { failed++; continue; }
+        var into = hasRooms ? toRoomAt[i] : null;
+        if (point == null || (hasRooms && into == null)) { failed++; continue; }
 
         var label = string.Format("point {0} ({1:0}, {2:0})", i + 1,
             point.X * 304.8, point.Y * 304.8);
@@ -744,12 +791,12 @@ else if (inWall)
         Room wanted = null;
         try
         {
-            if (phase != null) wanted = doc.GetRoomAtPoint(new XYZ(into.X, into.Y, z + 1.0), phase);
+            if (phase != null && hasRooms) wanted = doc.GetRoomAtPoint(new XYZ(into.X, into.Y, z + 1.0), phase);
         }
         catch { }
 
         var noRoom = wanted == null;
-        if (noRoom && isWindow)
+        if (hasRooms && noRoom && isWindow)
         {
             // VERSION 9 (row 5b-2814): and which room that is.
             var left = "";
@@ -765,7 +812,7 @@ else if (inWall)
 
         // 1. THE SWING - the facing side. A door's, and the side of the wall
         // any other wall-hosted family sits on; never a window's.
-        if (!isWindow && noRoom)
+        if (hasRooms && !isWindow && noRoom)
         {
             // VERSION 5 (row 5b-294): no room yet - the side the point is on.
             XYZ standing = null;
@@ -807,7 +854,7 @@ else if (inWall)
                 }
             }
         }
-        else if (!isWindow)
+        else if (hasRooms && !isWindow)
         {
             var faced = roomFaced(made, host);
             if ((faced == null || faced.Id != wanted.Id) && made.CanFlipFacing)
@@ -826,7 +873,7 @@ else if (inWall)
         // 2. THE HINGE - the end of the opening named for it. Read off the plan
         // swing arc, whose centre IS the hinge; a flip of the hand moves it to
         // the other jamb and leaves the swing side alone. A door's alone.
-        if (isDoor)
+        if (isDoor && hasHinges)
         {
             var alongWall = ((Line)((LocationCurve)host.Location).Curve).Direction;
             var doorAt = ((LocationPoint)made.Location).Point;
@@ -885,6 +932,13 @@ else if (inWall)
                     + (to == null ? "no room" : "'" + to.Name + "'")
                     + ", not '" + wanted.Name + "'");
         }
+
+        var asItIs = asRevitLeft(made, host);
+        if (asItIs.Length > 0)
+        {
+            leftByRevit.Add(label + " - " + asItIs);
+            hostedIn[hostedIn.Count - 1] += ", as Revit left it: " + asItIs;
+        }
     }
 
     // VERSION 9 (row 5b-2814): A WINDOW HAS NO SWING AND NO HINGE, so none is counted
@@ -916,6 +970,12 @@ else if (inWall)
             + "given, and the To Room was NOT set - there is no room to set it to. Once the rooms are placed, "
             + "run this again with the same values: a door already there is checked and its To Room set",
             noRoomYet.Count));
+
+    if (leftByRevit.Count > 0)
+        findings.Add("NOT ASKED, so as Revit placed it - "
+            + (hasRooms ? "no hinge point" : isDoor && !hasHinges ? "no room point and no hinge point" : "no room point")
+            + " was given: " + string.Join("; ", leftByRevit.Take(10))
+            + (leftByRevit.Count > 10 ? "; and " + (leftByRevit.Count - 10) + " more, each in `hostedIn`" : ""));
 
     if (isWindow && wrongRoom.Count + toRoomWrong.Count > 0)
         findings.Add(windowRooms(wrongRoom.Concat(toRoomWrong).ToList()));
