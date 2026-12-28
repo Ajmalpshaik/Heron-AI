@@ -628,7 +628,9 @@ namespace Heron.Revit.Addin
 
         private static void Put(HeronRegionNotes.Tally tally, Element element)
         {
-            tally.Put(element.Category.Name, element is Grid || element is Level ? element.Name : null);
+            var named = element is Grid || element is Level
+                     || element.Category.Id.Equals(new ElementId(BuiltInCategory.OST_VolumeOfInterest));
+            tally.Put(element.Category.Name, named ? element.Name : null);
         }
 
         /// <summary>
@@ -961,15 +963,19 @@ namespace Heron.Revit.Addin
         /// PICTURE of the 3D view VIEW, or a second one that shows its crop or
         /// its section box and not a speck in a corner - row 5b-3110.
         ///
-        /// WHY. Revit fits an exported picture to all that is drawn. A section
-        /// box cuts the model and not a level's line, so on Revit 2024 a 9 m
-        /// building standing far from the levels' lines came back ten pixels
-        /// long, and a camera's window filled a tenth of its picture.
+        /// WHY. Revit fits an exported picture to all that is drawn, and a
+        /// section box cuts the model but not a SCOPE BOX. Seen on Revit 2024,
+        /// 2026-12-28, on a building standing kilometres from the origin: with
+        /// Levels, Site, Section Boxes and Grids switched off in turn it stayed
+        /// ten pixels long; with Scope Boxes off as well it filled the picture.
+        /// A level's or a grid's line may do the same and is left out alike;
+        /// that was not tried alone. A camera's window filled a tenth of its
+        /// picture, and what stretched that one was not looked at.
         ///
         /// ONLY WHEN THE PICTURE SAYS SO. With a crop on, its shape is held
         /// against the crop's; with a section box alone, it is asked whether the
         /// picture is mostly empty. One that is as it should be is sent as it
-        /// was, level lines and all. One of a view with neither is too: there is
+        /// was, level lines, scope boxes and all. One of a view with neither is too: there is
         /// nothing to say what of it was wanted.
         ///
         /// THEN ONCE MORE, and never a third time: what reaches out is left out
@@ -1010,8 +1016,7 @@ namespace Heron.Revit.Addin
                     catch (Exception ex)
                     {
                         told.NoCopy = ex.Message;
-                        told.LeftOut.Clear();
-                        told.WithLink.Clear();
+                        told.NothingLeftOut();
                     }
                 }
 
@@ -1032,8 +1037,7 @@ namespace Heron.Revit.Addin
                 if (again == null)
                 {
                     // Nothing of the copy is in the picture sent.
-                    told.LeftOut.Clear();
-                    told.WithLink.Clear();
+                    told.NothingLeftOut();
                 }
                 var drawn = again == null ? first : HeronPictureCut.Drawn(again);
                 var right = told.Crop ? HeronPicture.SameShape(sent, wide, high)
@@ -1049,8 +1053,7 @@ namespace Heron.Revit.Addin
             catch (Exception ex)
             {
                 told.NoSecond = ex.Message;
-                told.LeftOut.Clear();
-                told.WithLink.Clear();
+                told.NothingLeftOut();
                 told.Wider = true;
                 notes.AddRange(HeronDrawnPart.Words(told));
                 return picture;
@@ -1110,17 +1113,23 @@ namespace Heron.Revit.Addin
                 }
                 else foreach (var id in Hide(able, copy.HideElements)) gone.Add(id.ToString());
 
+                // THE WHOLE CATEGORY, for one Revit would not hide by itself: with
+                // Scope Boxes switched off the picture was seen to come right, and
+                // hiding one scope box has not been tried.
+                foreach (var past in DrawnPast)
+                {
+                    var left = reaching.FindAll(e => e.Category.Id.Equals(new ElementId(past))
+                                                     && !gone.Contains(e.Id.ToString()));
+                    if (left.Count == 0 || !SwitchedOff(copy, past)) continue;
+                    foreach (var element in left) gone.Add(element.Id.ToString());
+                    told.Whole.Add(left[0].Category.Name);
+                }
+
                 if (linked)
                 {
-                    if (copy.ViewTemplateId != ElementId.InvalidElementId)
-                        copy.ViewTemplateId = ElementId.InvalidElementId;
                     foreach (var datum in new[] { BuiltInCategory.OST_Levels, BuiltInCategory.OST_Grids })
-                    {
-                        var id = new ElementId(datum);
-                        if (copy.GetCategoryHidden(id) || !copy.CanCategoryBeHidden(id)) continue;
-                        copy.SetCategoryHidden(id, true);
-                        told.WithLink.Add(Category.GetCategory(doc, id).Name);
-                    }
+                        if (SwitchedOff(copy, datum))
+                            told.WithLink.Add(Category.GetCategory(doc, new ElementId(datum)).Name);
                 }
 
                 foreach (var element in reaching)
@@ -1135,18 +1144,46 @@ namespace Heron.Revit.Addin
 
                 doc.Regenerate();
                 if (transaction.Commit() == TransactionStatus.Committed) return copy;
-                told.LeftOut.Clear();
-                told.WithLink.Clear();
+                told.NothingLeftOut();
                 told.NoCopy = "Revit would not keep the temporary copy";
                 return null;
             }
         }
 
+        /// <summary>PAST switched off in COPY, Heron's own; false when it was off, or Revit will not.</summary>
+        private static bool SwitchedOff(View3D copy, BuiltInCategory past)
+        {
+            var id = new ElementId(past);
+            if (copy.GetCategoryHidden(id)) return false;
+            // A template can refuse a category; without it the view looks as it did.
+            if (copy.ViewTemplateId != ElementId.InvalidElementId) copy.ViewTemplateId = ElementId.InvalidElementId;
+            if (!copy.CanCategoryBeHidden(id)) return false;
+            copy.SetCategoryHidden(id, true);
+            return true;
+        }
+
+        /// <summary>What Revit may draw past a section box. Scope boxes were seen to.</summary>
+        private static readonly BuiltInCategory[] DrawnPast =
+        {
+            BuiltInCategory.OST_VolumeOfInterest,
+            BuiltInCategory.OST_Levels,
+            BuiltInCategory.OST_Grids,
+            BuiltInCategory.OST_ProjectBasePoint,
+            BuiltInCategory.OST_SharedBasePoint,
+        };
+
         /// <summary>
-        /// What COPY lists that marks a place or a size - a level, a grid, a
-        /// reference plane, a base point, a note, a tag, a dimension - and is not
-        /// known to lie wholly within its crop or section box. The model itself is
-        /// never taken: Revit cuts it.
+        /// What COPY shows that marks a place or a size - a scope box, a level, a
+        /// grid, a reference plane, a base point, a note, a tag, a dimension - and
+        /// is not known to lie wholly within its crop or section box. The model
+        /// itself is never taken: Revit cuts it.
+        ///
+        /// WHAT IS DRAWN PAST THE BOX IS LOOKED FOR IN THE WHOLE MODEL, not in
+        /// what the copy lists: RevitAPI.xml says of an active section box that
+        /// "elements outside the active section box will not be returned" by the
+        /// view's own collector, and it is those that stretch the picture. One
+        /// whose category or self the view hides is passed over. Its extent is
+        /// asked without a view, as one asked in the view may be cut to the box.
         ///
         /// A CROP is asked in its own X and Y, a SECTION BOX in its own axes. A
         /// CAMERA's crop is asked nothing: how far off a thing stands changes where
@@ -1173,6 +1210,15 @@ namespace Heron.Revit.Addin
             var shown = new List<Element>();
             foreach (var element in new FilteredElementCollector(doc, copy.Id)
                                         .WhereElementIsNotElementType()) shown.Add(element);
+            var listed = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var element in shown) listed.Add(element.Id.ToString());
+            foreach (var past in DrawnPast)
+            {
+                if (copy.GetCategoryHidden(new ElementId(past))) continue;
+                foreach (var element in new FilteredElementCollector(doc).OfCategory(past)
+                                            .WhereElementIsNotElementType())
+                    if (!listed.Contains(element.Id.ToString()) && !element.IsHidden(copy)) shown.Add(element);
+            }
 
             var reaching = new List<Element>();
             foreach (var element in shown)
@@ -1189,7 +1235,7 @@ namespace Heron.Revit.Addin
                 if (key == ownBox || (!marksAPlace && category.CategoryType != CategoryType.Annotation)) continue;
                 if (plane != null && !plane.CanBeVisibleInView(copy)) continue;
 
-                var box = toFrame == null ? null : element.get_BoundingBox(copy);
+                var box = toFrame == null ? null : element.get_BoundingBox(marksAPlace ? null : copy);
                 if (box == null)
                 {
                     if (marksAPlace) reaching.Add(element);

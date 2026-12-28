@@ -130,6 +130,17 @@ namespace Heron.Picture.TestHost
             var words = string.Join(" ", HeronDrawnPart.Words(told));
             Check(words.Contains("section box") && words.Contains("Levels Level 1 and Level 2") && !words.Contains("crop"),
                   "a level left out is named, against the section box: " + words);
+            var boxes = new HeronDrawnPart.Told();
+            boxes.LeftOut.Put("Scope Boxes", "Tower A");
+            boxes.LeftOut.Put("Scope Boxes", "Tower B");
+            words = string.Join(" ", HeronDrawnPart.Words(boxes));
+            Check(words.Contains("Scope Boxes Tower A and Tower B") && words.Contains("The view itself is not changed"),
+                  "scope boxes, what stretched the pictures seen, are told by name: " + words);
+            boxes.Whole.Add("Scope Boxes");
+            Check(string.Join(" ", HeronDrawnPart.Words(boxes)).Contains("so none of the Scope Boxes is in this picture"),
+                  "and when all of them had to go, that is said");
+            boxes.NothingLeftOut();
+            Check(HeronDrawnPart.Words(boxes).Count == 0, "a picture sent with everything in it says nothing was left out");
             told.NoBox.Put("Text Notes", null);
             told.Wider = true;
             words = string.Join(" ", HeronDrawnPart.Words(told));

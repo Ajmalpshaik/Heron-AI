@@ -199,9 +199,11 @@ def wiring():
           "which is asked after the commit and before the export")
     check(len(re.findall(r"\.HideElementsTemporary\b", code)) == 1
           and len(re.findall(r"\.HideElements\b", code)) == 4
-          and not re.search(r"ConvertTemporaryHideIsolateToPermanent|\.IsHidden\(", code),
+          and "ConvertTemporaryHideIsolateToPermanent" not in code
+          and len(re.findall(r"\.IsHidden\(", code)) == 1
+          and ".IsHidden(" in NOTE.body_of(code, "static List<Element> Reaching3D("),
           "and nothing else in the file hides an element, or asks IsHidden, which a temporary "
-          "hide never sets")
+          "hide never sets, of anything but what the modeller hid")
 
     check(re.search(r"Margin\(Math\.Max\([^;]*doc\.IsFamilyDocument\)", elements) is not None
           and "Margin(span, doc.IsFamilyDocument)" in NOTE.body_of(code, "static string OfRegion(")
@@ -309,17 +311,29 @@ def wiring():
           and "SetCurveInView" not in reaching and "Shorten(" not in reaching,
           "HeronPicture decides what reaches out of a crop or a section box, and in a 3D view "
           "nothing is shortened")
+    drawn_past = re.search(r"DrawnPast =\s*\{([^}]*)\}", code)
+    check(drawn_past is not None and all("OST_" + name in drawn_past.group(1) for name in
+                                         ("VolumeOfInterest", "Levels", "Grids")),
+          "scope boxes, seen to stretch a picture, are among what is looked for, with levels and grids")
+    wide = reaching.find("new FilteredElementCollector(doc)")
+    check(wide >= 0 and "DrawnPast" in reaching and "copy.GetCategoryHidden(" in reaching
+          and "element.IsHidden(copy)" in reaching,
+          "and in the whole model, as a view with a section box does not list what stands outside it; "
+          "one the view does not show is passed over")
+    check(re.search(r"foreach \(var past in DrawnPast\)[^;]*;[^;]*SwitchedOff\(copy, past\)", leaving) is not None,
+          "one Revit will not hide by itself goes with its category, as was seen to work")
+    check("OST_VolumeOfInterest" in NOTE.body_of(code, "static void Put("), "and a scope box is told by its name")
     check("notes.AddRange(" in whole and "HeronDrawnPart.Words(" in whole,
           "and what was done is told in the reply's own notes")
 
     print("\n2d. the modeller's own view is never set: every write is on what Heron made")
     owned = {"OfRegion": "copy", "OfView": None, "KeepToCrop": "copy", "ClearLinked": "copy", "CropTo": "copy",
-             "LeavingOut": "copy", "Tidied3D": None}
+             "LeavingOut": "copy", "Tidied3D": None, "SwitchedOff": "copy"}
     writes = (r"\b(\w+)\.(?:CropBox|CropBoxActive|Scale|ViewTemplateId|DetailLevel|DisplayStyle)"
               r"\s*=[^=]|\b(\w+)\.(?:HideElements\w*|UnhideElements|SetCategoryHidden|IsolateElements\w*|"
               r"DisableTemporaryViewMode)\b")
     returns = {"CropTo": "void", "KeepToCrop": "void", "ClearLinked": "bool", "LeavingOut": "View3D",
-               "Tidied3D": "byte[]"}
+               "Tidied3D": "byte[]", "SwitchedOff": "bool"}
     for name, made in sorted(owned.items()):
         body = NOTE.body_of(code, "static %s %s(" % (returns.get(name, "string"), name))
         on = set(a or b for a, b in re.findall(writes, body))

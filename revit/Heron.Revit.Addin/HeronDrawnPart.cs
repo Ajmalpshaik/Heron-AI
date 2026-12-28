@@ -19,9 +19,11 @@ namespace Heron.Revit.Addin
     /// it and cuts; RevitCapture takes the pictures.
     ///
     /// WHY (seen on Revit 2024, 2026-12-28, four views). Revit fits an exported
-    /// picture to all that is drawn, and in a 3D view a level's line is drawn
-    /// past the section box. A 9 m building far from the levels' lines came back
-    /// a ten pixel speck in one corner of 1280 x 758; a camera's window came back
+    /// picture to all that is drawn, and a SCOPE BOX is drawn past the section
+    /// box: with Scope Boxes switched off in one of those views, and nothing else
+    /// then, its building went from ten pixels to the whole picture. Whether a
+    /// level's or a grid's line does it alone was not tried. A 9 m building came
+    /// back a speck in one corner of 1280 x 758; a camera's window came back
     /// 405 x 330 px in the corner of 1002 x 1280. The chat is told to LOOK at
     /// such pictures, and there was nothing to see.
     ///
@@ -149,6 +151,8 @@ namespace Heron.Revit.Addin
             internal readonly HeronRegionNotes.Tally NoBox = new HeronRegionNotes.Tally();
             /// <summary>Whole categories, hidden because a linked model is drawn.</summary>
             internal readonly List<string> WithLink = new List<string>();
+            /// <summary>Switched off whole, as Revit would not hide one of them by itself.</summary>
+            internal readonly List<string> Whole = new List<string>();
             /// <summary>Why nothing could be left out, or null.</summary>
             internal string NoCopy;
             /// <summary>Why there is no second picture, or null.</summary>
@@ -156,6 +160,14 @@ namespace Heron.Revit.Addin
             internal bool Cut;
             /// <summary>The picture sent is still not the crop's shape, or still mostly empty.</summary>
             internal bool Wider;
+
+            /// <summary>The picture sent holds all the view shows, whatever was tried.</summary>
+            internal void NothingLeftOut()
+            {
+                LeftOut.Clear();
+                WithLink.Clear();
+                Whole.Clear();
+            }
 
             /// <summary>
             /// Whether a mostly empty picture of a section box may be so because
@@ -179,7 +191,10 @@ namespace Heron.Revit.Addin
             if (told.LeftOut.Count > 0)
                 said.Add("Not drawn in this picture, as they reach past the view's " + edge
                          + " and make the building small in it: " + HeronPicture.Counted(told.LeftOut)
-                         + ". The view itself still shows them.");
+                         + ". The view itself is not changed.");
+            if (told.Whole.Count > 0)
+                said.Add("Revit would not hide those one by one, so none of the " + string.Join(" or ", told.Whole.ToArray())
+                         + " is in this picture.");
             if (told.WithLink.Count > 0)
                 said.Add("Not drawn in this picture at all: " + string.Join(" and ", told.WithLink.ToArray())
                          + ". A linked model's own may run past the view's " + edge

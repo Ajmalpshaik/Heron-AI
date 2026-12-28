@@ -20,9 +20,10 @@
 | ID | Do this | Pass looks like |
 |---|---|---|
 | | *A 3D view's picture* | |
-| **VZ1** | A 3D view with a section box round a small building that stands far from the levels' lines, levels switched on in the view: `revit_view_image` with its name | The building fills the picture. The note names the levels as not drawn. In Revit the view still shows them |
+| **VZ1** | A 3D view with a section box round a building, with Scope Boxes switched on in the view and scope boxes standing far from it: `revit_view_image` with its name | The building fills the picture. The note names each scope box as not drawn, and any level or grid that went too. In Revit the view still shows them |
 | **VZ2** | A camera view: `revit_view_image` with its name. Look at the picture beside the view on the screen | The camera's window fills the picture and nothing of it is missing. **Write down** what the note says: only a cut, or also what was left out. That tells what stretches a camera's picture, which is not known |
 | **VZ3** | A 3D view with its crop on, tight round part of the building, not a camera | The picture has the crop's shape, and nothing past the crop is in it |
-| **VZ4** | *Must stay as it was:* a 3D view whose building already fills the picture, level lines and all | The same picture as before, the levels still drawn, no note |
+| **VZ4** | *Must stay as it was:* a 3D view whose building already fills the picture, level lines and a scope box round it | The same picture as before, the levels and the scope box still drawn, no note |
 | **VZ5** | VZ1 again with a temporary isolate on in the view; and with Heron stopped | A picture both times. The note says why nothing was left out, and that the picture may hold more. The isolate is still on afterwards |
 | **VZ6** | After VZ1 to VZ5: the 3D Views in the Project Browser, and Undo | No new view, and nothing of Heron's to undo |
+| **VZ7** | VZ1 with Scope Boxes off in the view and Levels on, the building far from the levels' lines | The building fills the picture. **Write down** whether the levels are named: that tells whether they stretch a picture alone, which was not tried |
