@@ -66,6 +66,88 @@ namespace Heron.Picture.TestHost
             return "(" + v[0].ToString("0.###") + ", " + v[1].ToString("0.###") + ", " + v[2].ToString("0.###") + ")";
         }
 
+        /// <summary>A white picture of WIDE x HIGH with each box - left, top, width, height - drawn grey.</summary>
+        private static HeronDrawnPart Drawn(int wide, int high, params int[][] boxes)
+        {
+            var part = new HeronDrawnPart(wide, high);
+            for (var y = 0; y < high; y++)
+            {
+                // Read from the middle of a longer strip, as the pictures are.
+                var row = new byte[8 + wide * 4];
+                for (var at = 8; at < row.Length; at++) row[at] = 255;
+                foreach (var box in boxes)
+                {
+                    if (y < box[1] || y >= box[1] + box[3]) continue;
+                    for (var x = box[0]; x < box[0] + box[2]; x++)
+                        row[8 + x * 4] = row[9 + x * 4] = row[10 + x * 4] = 120;
+                }
+                part.Row(row, 8);
+            }
+            return part;
+        }
+
+        private static string Parts(int[] cut) { return cut == null ? "whole" : string.Join(",", cut); }
+
+        /// <summary>How much of a 3D view's picture is drawn, and what is told of it - row 5b-3110.</summary>
+        private static void WhatIsDrawn()
+        {
+            // The two pictures seen on Revit 2024: level lines and a speck, and
+            // a camera's window in the corner.
+            var speck = Drawn(1280, 758, new[] { 4, 16, 58, 2 }, new[] { 4, 20, 58, 2 }, new[] { 1257, 738, 10, 10 });
+            Check(speck.MostlyEmpty, "two lines in one corner and a ten pixel building in the other are mostly empty");
+            Check(speck.Cut() == null && HeronDrawnPart.Bigger(1280, speck) == 1280,
+                  "and nothing can be cut there, as the two lie in opposite corners: what reaches out must go first");
+            var window = Drawn(1002, 1280, new[] { 577, 950, 405, 330 });
+            Check(Parts(window.Cut()) == "569,942,421,338", "a camera's window is cut out with a little paper round it ("
+                  + Parts(window.Cut()) + ")");
+            Check(HeronDrawnPart.Bigger(1280, window) == 3892 && 421 * 3892 / 1280 >= 1280,
+                  "and is asked for so much larger that the cut comes out as wide as was asked");
+            Check(HeronDrawnPart.Bigger(2400, window) == HeronDrawnPart.Most
+                  && HeronDrawnPart.Bigger(1280, Drawn(1280, 1280, new[] { 0, 0, 20, 20 })) == HeronDrawnPart.Most,
+                  "but never past the most asked of Revit");
+
+            var good = Drawn(1280, 900, new[] { 100, 100, 1080, 700 });
+            Check(!good.MostlyEmpty, "a building that fills its picture is not mostly empty");
+            Check(!Drawn(1280, 960, new[] { 400, 300, 480, 360 }).MostlyEmpty,
+                  "nor one that takes a third of it each way");
+            var full = Drawn(1280, 900, new[] { 0, 0, 1280, 900 });
+            Check(full.Cut() == null && full.Share == 1.0, "a view with a sky behind it has no paper to cut");
+            var blank = Drawn(640, 480);
+            Check(blank.Cut() == null && blank.MostlyEmpty && HeronDrawnPart.Bigger(1280, blank) == 1280,
+                  "a picture with nothing in it is not cut, and asked for no larger");
+            Check(HeronDrawnPart.Bigger(1280, null) == 1280, "nor one that was not read");
+            Check(Parts(Drawn(200, 200, new[] { 0, 190, 10, 10 }).Cut()) == "0,186,14,14",
+                  "a cut stops at the picture's own edge");
+            Check(Drawn(7, 5, new[] { 6, 4, 1, 1 }).Share > 0, "a picture smaller than the parts it is judged in is read whole");
+            Check(Near(HeronDrawnPart.Smaller(1280, 1300, 2560), 0.5) && Near(HeronDrawnPart.Smaller(1280, 600, 400), 1.0),
+                  "a cut longer than was asked is made smaller, and one shorter is never blown up");
+
+            var told = new HeronDrawnPart.Told();
+            Check(HeronDrawnPart.Words(told).Count == 0, "nothing done, nothing said");
+            Check(!told.SomethingUnknown, "a long thin thing alone in its section box is no reason to doubt the picture");
+            told.LeftOut.Put("Levels", "Level 1");
+            told.LeftOut.Put("Levels", "Level 2");
+            var words = string.Join(" ", HeronDrawnPart.Words(told));
+            Check(words.Contains("section box") && words.Contains("Levels Level 1 and Level 2") && !words.Contains("crop"),
+                  "a level left out is named, against the section box: " + words);
+            told.NoBox.Put("Text Notes", null);
+            told.Wider = true;
+            words = string.Join(" ", HeronDrawnPart.Words(told));
+            Check(told.SomethingUnknown && words.Contains("still mostly empty") && words.Contains("Text Notes (1)"),
+                  "and a picture that still holds more says so, with what may be to blame");
+
+            var camera = new HeronDrawnPart.Told { Crop = true, Cut = true, Wider = true, NoCopy = "Revit cannot copy the view" };
+            words = string.Join(" ", HeronDrawnPart.Words(camera));
+            Check(words.Contains("may still hold more than the crop, or less") && words.Contains("cut to what is drawn")
+                  && words.Contains("(Revit cannot copy the view)") && !words.Contains("section box"),
+                  "a camera's says the same of its crop: " + words);
+            var link = new HeronDrawnPart.Told { Crop = true };
+            link.WithLink.Add("Levels");
+            link.WithLink.Add("Grids");
+            Check(string.Join(" ", HeronDrawnPart.Words(link)).Contains("Levels and Grids. A linked model's own"),
+                  "with a linked model the two categories go whole, and that is said");
+        }
+
         /// <summary>What the worksets and families reads count by - row 5b-2344.</summary>
         private static void Reads()
         {
@@ -616,6 +698,7 @@ namespace Heron.Picture.TestHost
             KeptToTheCrop();
             OnlyWhatIsGone();
             WhatARegionSays();
+            WhatIsDrawn();
 
             Console.WriteLine();
             if (Failures.Count > 0)

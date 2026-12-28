@@ -198,7 +198,7 @@ def wiring():
           < way.find("return Exported("),
           "which is asked after the commit and before the export")
     check(len(re.findall(r"\.HideElementsTemporary\b", code)) == 1
-          and len(re.findall(r"\.HideElements\b", code)) == 3
+          and len(re.findall(r"\.HideElements\b", code)) == 4
           and not re.search(r"ConvertTemporaryHideIsolateToPermanent|\.IsHidden\(", code),
           "and nothing else in the file hides an element, or asks IsHidden, which a temporary "
           "hide never sets")
@@ -285,12 +285,41 @@ def wiring():
           and code.count("past: past") == 1,
           "and only a region's picture, which is of the copy, is tidied that way")
 
+    print("\n2c'. row 5b-3110: a 3D view's picture is its crop's or its section box's, not a speck")
+    whole = NOTE.body_of(code, "static byte[] Tidied3D(")
+    check(re.search(r"else if \(mode == \"\" && view is View3D\)\s*picture = Tidied3D\(", exported) is not None
+          and 0 <= exported.find("ExportOnce(") < exported.find("Tidied3D(") < exported.find("HeronPicture.Size("),
+          "a named 3D view goes through Tidied3D, after its first export and before its size is read")
+    check(0 <= whole.find("HeronPicture.SameShape(picture,") < whole.find("LeavingOut(")
+          < whole.find("ExportOnce(") < whole.find("HeronPictureCut.Cut("),
+          "one that has its crop's shape is left as it is; else what reaches out is left out of a "
+          "copy, that is pictured, and only then is a picture cut")
+    check(whole.count("ExportOnce(") == 1 and "HeronDrawnPart.Bigger(" in whole,
+          "one more export at most, at a size the rule caps")
+    check(re.search(r"if \(!mayCopy\)", whole) is not None and "HeronStop.IsStopped" in exported,
+          "with Heron stopped, or in a file that cannot be written, no copy is made")
+    leaving = NOTE.body_of(code, "static View3D LeavingOut(")
+    check("IsTemporaryHideIsolateActive()" in whole
+          and 0 <= leaving.find("view.Duplicate(") < leaving.find("Reaching3D(") < leaving.find("Hide(able, copy.HideElements)")
+          < leaving.find("transaction.Commit()"),
+          "the copy is made, judged and hidden in one transaction, and a view under a temporary "
+          "hide is never copied, as its copy would show more")
+    reaching = NOTE.body_of(code, "static List<Element> Reaching3D(")
+    check("HeronPicture.BoxReach(" in reaching and "HeronPicture.ReachesOut(" in reaching
+          and "SetCurveInView" not in reaching and "Shorten(" not in reaching,
+          "HeronPicture decides what reaches out of a crop or a section box, and in a 3D view "
+          "nothing is shortened")
+    check("notes.AddRange(" in whole and "HeronDrawnPart.Words(" in whole,
+          "and what was done is told in the reply's own notes")
+
     print("\n2d. the modeller's own view is never set: every write is on what Heron made")
-    owned = {"OfRegion": "copy", "OfView": None, "KeepToCrop": "copy", "ClearLinked": "copy", "CropTo": "copy"}
+    owned = {"OfRegion": "copy", "OfView": None, "KeepToCrop": "copy", "ClearLinked": "copy", "CropTo": "copy",
+             "LeavingOut": "copy", "Tidied3D": None}
     writes = (r"\b(\w+)\.(?:CropBox|CropBoxActive|Scale|ViewTemplateId|DetailLevel|DisplayStyle)"
               r"\s*=[^=]|\b(\w+)\.(?:HideElements\w*|UnhideElements|SetCategoryHidden|IsolateElements\w*|"
               r"DisableTemporaryViewMode)\b")
-    returns = {"CropTo": "void", "KeepToCrop": "void", "ClearLinked": "bool"}
+    returns = {"CropTo": "void", "KeepToCrop": "void", "ClearLinked": "bool", "LeavingOut": "View3D",
+               "Tidied3D": "byte[]"}
     for name, made in sorted(owned.items()):
         body = NOTE.body_of(code, "static %s %s(" % (returns.get(name, "string"), name))
         on = set(a or b for a, b in re.findall(writes, body))

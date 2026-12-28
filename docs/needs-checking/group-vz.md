@@ -1,0 +1,28 @@
+# Needs checking — Group VZ
+
+> One group of [the register](../NEEDS-CHECKING.md), in its own file so that it can be read
+> alone. **The register's rules, and every group's place in it, are on that page.** A new row
+> for this group goes in this file. [`tools/needs-checking-register.py`](../../tools/needs-checking-register.py)
+> reads it back into the register for every tool that reads the register, so a row here is seen
+> exactly as it was seen there.
+
+## Group VZ - a 3D view's picture that shows the building, a room by its name or its number, a move that never takes the view for a link, a picture round a tag, and the words of a box that stopped a job, repaired on 2026-12-28 - NOT RUN
+
+**Why:** five faults of the add-in itself, seen on Revit 2024 or found by reading: rows [5b-3110](../fragment-issues/row-5b-3110.md),
+[5b-3071](../fragment-issues/row-5b-3071.md), [5b-2613](../fragment-issues/row-5b-2613.md), [5b-2428](../fragment-issues/row-5b-2428.md) and
+[5b-2363](../fragment-issues/row-5b-2363.md). Repaired by a session with no Revit.
+
+**What was checked without Revit:** the add-in compiles for Revit 2020 to 2027, and the rules that need no Revit run in their own test hosts.
+**Nothing here is a proof.**
+
+**Where:** a scratch project, nothing saved, with this add-in installed and Revit started again. Revit 2024 first, then 2020.
+
+| ID | Do this | Pass looks like |
+|---|---|---|
+| | *A 3D view's picture* | |
+| **VZ1** | A 3D view with a section box round a small building that stands far from the levels' lines, levels switched on in the view: `revit_view_image` with its name | The building fills the picture. The note names the levels as not drawn. In Revit the view still shows them |
+| **VZ2** | A camera view: `revit_view_image` with its name. Look at the picture beside the view on the screen | The camera's window fills the picture and nothing of it is missing. **Write down** what the note says: only a cut, or also what was left out. That tells what stretches a camera's picture, which is not known |
+| **VZ3** | A 3D view with its crop on, tight round part of the building, not a camera | The picture has the crop's shape, and nothing past the crop is in it |
+| **VZ4** | *Must stay as it was:* a 3D view whose building already fills the picture, level lines and all | The same picture as before, the levels still drawn, no note |
+| **VZ5** | VZ1 again with a temporary isolate on in the view; and with Heron stopped | A picture both times. The note says why nothing was left out, and that the picture may hold more. The isolate is still on afterwards |
+| **VZ6** | After VZ1 to VZ5: the 3D Views in the Project Browser, and Undo | No new view, and nothing of Heron's to undo |
