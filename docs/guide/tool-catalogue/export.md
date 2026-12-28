@@ -299,7 +299,7 @@ Creates, copies, renames or deletes a saved export setup by name - the DWG/DXF e
 | **Kind** | Changes the model (`MODIFY`) |
 | **Reached by** | asking in a Claude chat |
 | **You say** | **setup name** - text<br>**mode** - text<br>**new name** - text; optional, left out means *none*<br>**kind** - text; optional, left out means *any* |
-| **You get** | done, kind used, now called, setups now |
+| **You get** | done, now called |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | 2020 |
 | **Capability** | `MANAGE_EXPORT_SETUPS` |

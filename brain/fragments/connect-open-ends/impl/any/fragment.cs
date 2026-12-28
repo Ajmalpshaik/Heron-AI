@@ -209,3 +209,13 @@ foreach (var k in order)
         notPaired.Add(string.Format("{0} and {1}: {2}", owners[i].Id, owners[j].Id, ex.Message));
     }
 }
+
+// Why nothing was joined, in words (version 3, row 5b-2744). With no open end
+// among them there was nothing to join, and that is no refusal.
+var refused = "";
+if (connected == 0 && openEnds > 0)
+    refused = "Nothing was joined. " + openEnds + " open end(s) were found, and "
+        + (notPaired.Count == 0 ? "no two of them stand within " + maxGapMm + " mm of each other."
+            : "no two could be joined: " + string.Join("; ", notPaired.Take(5)) + (notPaired.Count > 5 ? "; and " + (notPaired.Count - 5) + " more" : "") + ".");
+else if (connected == 0 && noConnectors.Count > 0 && noConnectors.Count == elements.Count(e => e != null))
+    refused = "Nothing was joined: not one of the " + noConnectors.Count + " element(s) handed in has a connector.";

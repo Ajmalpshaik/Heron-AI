@@ -258,7 +258,7 @@ purpose: |
           Control Bar, and Graphic Display Options > Shadows. Say so; never
           claim them done.
      * When the preview looks right:
-       -> OPEN_VIEW (PROVEN) through revit_show brings the 3D view to the
+       -> OPEN_VIEW (DRAFT) through revit_show brings the 3D view to the
           front, then
        -> OPEN_RENDER_DIALOG (PROVEN) opens Revit's own Render dialog.
      * NO REVIT RELEASE LETS AN ADD-IN RUN THE RENDER.

@@ -216,7 +216,7 @@ purpose: |
   STAGE 4 - SLIGHTLY OFF AXIS
   8. Only when the warnings named it.
      -> READ_MODEL_WARNINGS (DRAFT) with descriptionContains the warning's
-        own words, then STRAIGHTEN_OFF_AXIS_LINES (PROVEN), through
+        own words, then STRAIGHTEN_OFF_AXIS_LINES (DRAFT), through
         revit_change, with the snapDegrees and maxOffDegrees the modeller
         gives, expect_from naming that read. `tooFarOff` and
         `notStraightened` are named, never forced.

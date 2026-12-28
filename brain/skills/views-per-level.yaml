@@ -156,7 +156,7 @@ purpose: |
      -> READ_MODEL_WARNINGS (DRAFT) for anything the views added.
      * revit_view_image of one plan and one dependent, and LOOK: the crop
        held to its scope box, the template's look on it.
-     -> OPEN_VIEW (PROVEN) through revit_show puts one on screen for the
+     -> OPEN_VIEW (DRAFT) through revit_show puts one on screen for the
         modeller to look at.
 
 

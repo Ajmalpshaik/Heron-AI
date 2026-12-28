@@ -216,7 +216,7 @@ purpose: |
         block, nothing over the title block's text, tags and dimension
         strings not running through each other.
       * To put a sheet on screen for the modeller:
-        -> OPEN_VIEW (PROVEN) through revit_show, with the sheet's NAME - or
+        -> OPEN_VIEW (DRAFT) through revit_show, with the sheet's NAME - or
            "DrawingSheet: <name>" when a plan shares it, which is how its
            refusal starts - never its number. It runs with no transaction
            open since its version 2 (row 5b-456).

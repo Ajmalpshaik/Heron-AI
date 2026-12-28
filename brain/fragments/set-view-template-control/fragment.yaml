@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-VIE-013
 heron-step: 14
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,7 +9,10 @@ semantic-identity: "change which settings a view template holds and which it lea
 kind: action
 domain: revit.views
 capability: SET_VIEW_TEMPLATE_CONTROL
-version: 2
+# VERSION 3 (2026-12-28, row 5b-2744), back to DRAFT - a call none of whose
+# names is a setting the template can hold is REFUSED, where it read KEPT with
+# every setting listed. NOT RUN IN REVIT (Group VH).
+version: 3
 source: OFFICIAL
 risk: MODIFY
 
@@ -94,8 +97,9 @@ contract:
       # How many views this template governs, and therefore how many this call
       # just changed. THIS CHANGES THE TEMPLATE, SO IT CHANGES EVERY VIEW
       # FOLLOWING IT - THAT IS THE WHOLE HAZARD and it must be read before the
-      # call, not after.
+      # call, not after. `state`: counted whether or not anything was changed.
       role: result
+      state: true
       type: int
     - name: refused
       # Why it declined, in the user's words - the evidence it looked and
@@ -106,6 +110,11 @@ contract:
       # nothing was refused.
       role: accounting
       type: string
+
+proof-held: >
+  the proof below is version 2's and is kept as the record. Version 3 moved the
+  C#, so it is DRAFT until NEEDS-CHECKING Group VH is run in Revit (D-30) - row
+  5b-2744.
 
 proof:
   date: '2026-11-24'

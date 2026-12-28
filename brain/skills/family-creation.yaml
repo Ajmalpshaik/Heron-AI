@@ -1606,7 +1606,7 @@ purpose: |
        another corner) to see the face that matters - the service face of
        equipment - since Revit's own corner may not show it (row 5b-2099).
      * The modeller's own View 1, in this order, since a call between the
-       select and the zoom clears what the select left: OPEN_VIEW (PROVEN)
+       select and the zoom clears what the select left: OPEN_VIEW (DRAFT)
        viewName=View 1 through revit_show; SET_VIEW_PROPERTIES (PROVEN)
        views=View 1, visualStyle=Shaded with Edges, detailLevel=Fine,
        scale=0 (left as it is) through revit_change, so a part shown only at
@@ -1757,7 +1757,7 @@ purpose: |
         FLIP_ELEMENTS (DRAFT) tries its flip controls;
         REPORT_MIRRORED_INSTANCES (PROVEN) says which are mirrored or flipped.
   5. Check visibility in different views.
-     -> OPEN_VIEW (PROVEN), SET_VIEW_PROPERTIES (PROVEN) detailLevel Coarse,
+     -> OPEN_VIEW (DRAFT), SET_VIEW_PROPERTIES (PROVEN) detailLevel Coarse,
         Medium and Fine, and revit_view_image of a plan, a section or
         elevation the project has, and a 3D view.
   6. Check material appearance.

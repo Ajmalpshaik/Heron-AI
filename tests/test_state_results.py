@@ -222,9 +222,12 @@ def the_library():
 
 # EACH WAS READ IN ITS C# on 2026-12-27: `problem` is filled only where nothing
 # was changed. One more card here is one more to read, not a number to raise.
+# SET_VIEW_SECTION_BOX was read on 2026-12-28 (row 5b-2744): `refusalReasons` is
+# filled for no view, a view that takes no box, or nothing to enclose, and each of
+# those ends before the box is set.
 SAY_NO_IN_PROBLEM = ["ADD_DATUM_LEADERS", "CREATE_FLOOR", "CREATE_PIPE_SEGMENT", "DIMENSION_ROOMS",
-                     "EXPORT_MODEL_TO_NWC", "FLIP_ELEMENTS", "OFFSET_PART_FACES",
-                     "PLACE_HOSTED_FAMILY", "SET_ROUTING_PREFERENCE", "SNAP_TO_GRID",
+                     "EXPORT_MODEL_TO_NWC", "FLIP_ELEMENTS", "OFFSET_PART_FACES", "PLACE_HOSTED_FAMILY",
+                     "SET_ROUTING_PREFERENCE", "SET_VIEW_SECTION_BOX", "SNAP_TO_GRID",
                      "WRITE_FAMILY_SIZE_TABLE"]
 # The same, under the name `refusal`, read on 2026-12-28 (row 5b-2690).
 SAY_NO_IN_REFUSAL = ["ATTACH_COLUMNS", "ATTACH_WALLS", "COPY_ELEMENTS_BETWEEN_DOCUMENTS",
