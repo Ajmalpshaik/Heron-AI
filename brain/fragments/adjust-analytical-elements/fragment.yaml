@@ -54,10 +54,13 @@ semantic-identity: "move or redraw the analytical line of these beams, columns o
 # node handed in is named as one. Offsets still go through SetCurve: whether
 # moving the member as an element drags its beam along is not known. Still
 # DRAFT: a fix is not a proof.
+#
+# VERSION 4 (2026-12-28, row 5b-2185): when nothing handed in has an analytical
+# line or outline to move, that is in `refused`. Version 3 read NOTHING CHANGED.
 kind: action
 domain: revit.elements
 capability: ADJUST_ANALYTICAL_ELEMENTS
-version: 3
+version: 4
 source: OFFICIAL
 risk: MODIFY
 
@@ -120,6 +123,7 @@ contract:
     - name: refused
       # Why it declined the whole run, in Revit words: no offset and no
       # points, both, points for more than one element, only analytical nodes,
+      # nothing with an analytical line or outline (version 4),
       # or Revit refused every one and each reads back where it was. Never a
       # thing done (D-52).
       role: accounting

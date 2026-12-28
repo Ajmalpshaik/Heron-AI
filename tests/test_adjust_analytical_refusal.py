@@ -249,7 +249,7 @@ CASES = {
     "one that moved, one refused": ("2,3", DOWN, [], 1, [MOVED, "Revit refused to change its line"], {"2": 2800, "3": 3000}),
     "a member and its node": ("1,21", DOWN, [], 1, ["1 analytical node(s) were handed in (21). A node follows the member"], {"1": 2800}),
     "a node alone": ("21", DOWN, [], 0, ["Only analytical nodes were handed in"], {}),
-    "a wall": ("22", DOWN, [], 0, ["have no analytical element", "the model is as it was"], {}),
+    "a wall": ("22", DOWN, [], 0, ["None of the 1 element(s) handed in has an analytical line or outline to move", "No analytical element: ", "the model is as it was"], {}),
     "a member asked to stand where it is": ("1", [0, 0, 0], [[0, 0, 3000], [6000, 0, 3000]], 0, ["is there already"], {"1": 3000}),
 }
 
@@ -310,7 +310,7 @@ def main():
         lies = [w for w in ("nothing moved", "the model is as it was", "No analytical line or outline was changed") if w in reply]
         check(stood or not lies, "    and nothing in the reply says nothing changed when something did%s" % (
             "" if stood or not lies else " - it says %r" % lies))
-        check(bool(got["refused"]) == (label in ("a member, an error and it stayed", "a panel, an error and it stayed", "a node alone")),
+        check(bool(got["refused"]) == (label in ("a member, an error and it stayed", "a panel, an error and it stayed", "a node alone", "a wall")),
               "    `refused` is %s" % ("filled" if got["refused"] else "empty"))
         check(got["none"] == ("22" if picked == "22" else ""), "    a node is never listed as having no analytical element")
     print()

@@ -137,6 +137,15 @@ if (ok)
             + "Select one, or move them all by an offset. Nothing was changed.");
         ok = false;
     }
+    // VERSION 4: nothing to move is a refusal, with what each one is.
+    else if (targets.Count == 0)
+    {
+        refused.Add("None of the " + handed.Count + " element(s) handed in has an analytical line or outline to move"
+            + (noAnalytical.Count == 0 ? "" : ". No analytical element: " + string.Join(", ", noAnalytical.Take(10)
+                .Select(id => describe(doc.GetElement(id)))) + (noAnalytical.Count > 10 ? " and " + (noAnalytical.Count - 10) + " more" : ""))
+            + (skipped.Count == 0 ? "" : ". See skipped for the rest") + ". Nothing was changed.");
+        ok = false;
+    }
 }
 
 // ---- Change each one, and read it back -----------------------------------------------------
