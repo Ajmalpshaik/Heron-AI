@@ -45,7 +45,9 @@ positive:
   - given: VERSION 3. four wall tags about 6.5 mm high on paper, gapMm left out
     expect: >
       the four stacked clear of each other, `overlapping` empty, and a finding
-      giving the gap used, a little over 6.5 mm. The same with layout edges
+      giving the gap used, a little over 6.5 mm. The same with layout edges.
+      LOOK AT THE VIEW BEFORE AND AFTER: the first writing of version 3 said
+      "stacked 4" and not one tag had moved
 
 negative:
   - given: VERSION 3. the same four tags with gapMm 5

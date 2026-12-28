@@ -27,8 +27,11 @@ capability: STACK_TAGS
 # and the answer said stacked. What the number does is unchanged. After the move
 # the tags' own boxes are read, leaders off, and two that touch or overlap are in
 # `overlapping` with the smallest gap that clears them. Left out, `gapMm` IS that
-# gap, for both layouts. A refusal of the whole call is also in `problem`. NOT
-# RUN in Revit.
+# gap, for both layouts. A refusal of the whole call is also in `problem`. Run on
+# Revit 2024 the same day, the first writing of it said "stacked 4" and moved
+# nothing: the moves were not regenerated before the boxes were read in a
+# sub-transaction, and its roll back took them back. They are now, and every
+# head is read once more at the end. Not a proof.
 version: 3
 source: OFFICIAL
 risk: MODIFY

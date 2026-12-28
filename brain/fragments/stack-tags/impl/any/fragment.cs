@@ -11,6 +11,11 @@
 // smallest gap that clears them is given. `gapMm` LEFT OUT is that gap: worked
 // out before anything moves, for both layouts, the same for both columns. A
 // refusal of the whole call is in `problem` as well as in `findings`.
+// THE MOVE IS REGENERATED BEFORE THE BOXES ARE READ, and every head is read once
+// more after. The first writing of this version did neither: on Revit 2024 it
+// answered "stacked 4" and not one tag had moved, because the sub-transaction
+// the boxes are read in was rolled back over moves Revit had not yet drawn, and
+// took them back too.
 //
 // VERSION 2 (2026-11-01) - ARRANGE_TAGS_TO_VIEW_EDGES MERGED IN, on the
 // owner's instruction ("make sure there is no duplicate tools"). Both gather
@@ -106,8 +111,11 @@ var gapWorkedOut = double.IsNaN(gapMm);
 double gap = gapWorkedOut ? 0 : gapMm * MmToFeet * scale;
 var overlapping = new List<ElementId>();
 var problem = "";
-// The tags as they stand, top first: one column, or the left and the right.
+// The tags as they stand, top first: one column, or the left and the right -
+// and where each head was sent, for the last reading.
 var placedColumns = new List<List<Element>> { new List<Element>(), new List<Element>() };
+var sentTo = new Dictionary<ElementId, XYZ>();
+var parkedAgainst = "";
 var down = view.UpDirection.Negate();
 
 Func<Element, XYZ> headOf = element =>
@@ -128,6 +136,9 @@ Func<Element, XYZ> headOf = element =>
 Func<IEnumerable<Element>, Dictionary<ElementId, double[]>> measureHeads = asked =>
 {
     var reaches = new Dictionary<ElementId, double[]>();
+    // WHAT WAS MOVED BEFORE THIS IS REGENERATED FIRST. A sub-transaction rolled
+    // back over a move Revit had not regenerated took the move back with it.
+    doc.Regenerate();
     using (var trial = new SubTransaction(doc))
     {
         trial.Start();
@@ -395,6 +406,7 @@ if (edges && layoutProblem.Length == 0)
                 stacked++;
                 perSide[side] = perSide[side] + 1;
                 place++;
+                sentTo[tag.Id] = goal;
                 placedColumns[side == "left" ? 0 : 1].Add(tag);
             }
         };
@@ -405,14 +417,14 @@ if (edges && layoutProblem.Length == 0)
                 gapThatClears(goingRight.OrderByDescending(e => e.Key).Select(e => e.Value).ToList()));
         park(goingLeft, leftEdge - margin, "left");
         park(goingRight, rightEdge + margin, "right");
-        findings.Add(string.Format("{0} tag(s) parked - {1} at the left edge, {2} at the right - against {3}",
-            stacked, perSide["left"], perSide["right"],
-            usedTagExtent ? "the tags' own extent, because the view is not cropped" : "the view's crop"));
+        // How many were parked is said after the last reading of the heads.
+        parkedAgainst = usedTagExtent ? "the tags' own extent, because the view is not cropped" : "the view's crop";
     }
     movable.Clear();
 }
 
-if (gapWorkedOut) gap = gapThatClears(movable.OrderBy(m => m.Key).Select(m => m.Value).ToList());
+// The point road alone: the edges road has its gap, and nothing left to move.
+if (gapWorkedOut && !edges) gap = gapThatClears(movable.OrderBy(m => m.Key).Select(m => m.Value).ToList());
 int index = 0;
 foreach (var entry in movable.OrderBy(m => m.Key))
 {
@@ -468,6 +480,7 @@ foreach (var entry in movable.OrderBy(m => m.Key))
 
     stacked++;
     index++;
+    sentTo[tag.Id] = target;
     placedColumns[0].Add(tag);
 }
 
@@ -477,6 +490,37 @@ foreach (var entry in movable.OrderBy(m => m.Key))
 if (stacked > 0)
 {
     headBoxes = measureHeads(placedColumns.SelectMany(c => c));
+
+    // EVERY HEAD READ ONCE MORE, after the last roll back: a tag that is not
+    // where it was sent is not stacked, whatever was read before. In the plane
+    // of the view and to a millimetre in the model - depth is not seen there.
+    var notThere = new List<string>();
+    for (var side = 0; side < placedColumns.Count; side++)
+        foreach (var tag in placedColumns[side].ToList())
+        {
+            var standsAt = headOf(tag);
+            var off = standsAt == null ? null : standsAt - sentTo[tag.Id];
+            if (off != null && Math.Abs(off.DotProduct(view.UpDirection)) <= MmToFeet
+                && Math.Abs(off.DotProduct(view.RightDirection)) <= MmToFeet) continue;
+            placedColumns[side].Remove(tag);
+            stacked--;
+            if (edges) perSide[side == 0 ? "left" : "right"] = perSide[side == 0 ? "left" : "right"] - 1;
+            if (!refused.Contains(tag.Id)) refused.Add(tag.Id);
+            notThere.Add(tag.Id.ToString());
+        }
+    if (notThere.Count > 0)
+    {
+        var saidLost = notThere.Count + " tag(s) took the move and do NOT stand there when read again, so they are not counted: "
+            + string.Join(", ", notThere.Take(10)) + (notThere.Count > 10 ? " and " + (notThere.Count - 10) + " more" : "");
+        findings.Add(saidLost);
+        if (stacked == 0) problem = saidLost;
+    }
+}
+if (parkedAgainst.Length > 0)
+    findings.Add(string.Format("{0} tag(s) parked - {1} at the left edge, {2} at the right - against {3}",
+        stacked, perSide["left"], perSide["right"], parkedAgainst));
+if (stacked > 0)
+{
     double needed = 0;
     foreach (var column in placedColumns)
         for (var i = 0; i < column.Count; i++)
