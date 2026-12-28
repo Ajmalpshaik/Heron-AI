@@ -72,7 +72,7 @@ VB4   between=grid [name] | grid [name]
 ### Run on Revit 2024, 2026-12-28
 
 By the parent session through Heron, at `aeaddec4b`, on a scratch model, looking at the view before and after. What changed in the
-tools since is under the table, and has not run.
+tools since is under the table, and what ran again is after it.
 
 | ID | Result |
 |---|---|
@@ -103,5 +103,16 @@ tools since is under the table, and has not run.
 
 **Changed after that run:** `STACK_TAGS` regenerates the moves before it reads the boxes, reads every head once more at the end, and keeps the
 gap of the edges road. `CREATE_DIMENSION` asks the view about a wall as about a run. A `between` that did not split says what parts two.
-A revision schedule inside the old title block's own family is said as that. A view named as its own target is told so. **Run VB10, VB11 and
-VB12 again**, and look at the words of VB1 with one thing given, VB14 and VB24.
+A revision schedule inside the old title block's own family is said as that. A view named as its own target is told so. The words of VB14 and
+VB24 are owed a look.
+
+### Run again on Revit 2024, 2026-12-28, after the repair
+
+By the parent session through Heron, at `693507b64`. The tags were checked by the picture of the view.
+
+| ID | Result |
+|---|---|
+| VB4 | One reference given: *1 was given. In between, a bar ...*, nothing drawn |
+| VB10 | **PASS in part.** Two walls the plan shows: KEPT, one dimension, no problem. A plan that shows one of the two: REFUSED, the other in `notShown`, and the call to use given with the wall's id. NOT RUN: a plan that shows neither, sending the call the answer gives, and the two lookups |
+| VB11 | **PASS in part.** With `gapMm=8` the view shows the tags where they are said to be. NOT RUN: `gapMm=5`, which must name the four that touch |
+| VB12 | **PASS.** With no gap given 6.4 mm is said and the four boxes just clear each other. With `layout=edges` four stand at the left edge, evenly 6.4 mm apart |
