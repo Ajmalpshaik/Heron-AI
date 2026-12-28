@@ -22,17 +22,39 @@ So: every live card whose C# declares a text named `refused`, `problem` or
 Run: python tests/test_refusal_declared.py
 """
 
+import argparse
+import ast
 import glob
+import io
 import os
 import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path[:0] = [os.path.join(ROOT, "brain"), os.path.join(ROOT, "mcp", "server")]
+sys.path.insert(0, os.path.join(ROOT, "brain"))
 
 import yaml  # noqa: E402
 
-import heron_server_core as CORE  # noqa: E402
+
+
+# READ out of heron_server_core and not imported, as tests/test_state_results.py
+# does: that file needs the MCP SDK, which CI's sweep does not install.
+def the_rule():
+    path = os.path.join(ROOT, "mcp", "server", "heron_server_core.py")
+    with io.open(path, encoding="utf-8") as handle:
+        tree = ast.parse(handle.read())
+    wanted = ("NOTHING_CHANGED", "REFUSED", "_by_its_results",
+              "_refused_beside_its_state", "_own_no")
+    body = [node for node in tree.body
+            if getattr(node, "name", None) in wanted
+            or (isinstance(node, ast.Assign)
+                and any(getattr(one, "id", None) in wanted for one in node.targets))]
+    names = {"os": os, "sys": sys}
+    exec(compile(ast.Module(body=body, type_ignores=[]), path, "exec"), names)
+    return argparse.Namespace(**dict((n, names[n]) for n in wanted))
+
+
+CORE = the_rule()
 
 # A declaration of a TEXT, never a list or a flag of the same name. The group
 # is the name.
