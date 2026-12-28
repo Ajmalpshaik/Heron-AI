@@ -157,7 +157,7 @@ if (problems.Count > 0)
 else
 {
     findings.Insert(0, "Phase filter \"" + name + "\" made and read back - " + statusReport + ". "
-        + "Put it on a view with SET_VIEW_PHASE.");
+        + "Put it on a view with SET_VIEW_PROPERTIES.");
 }
 
 // Why nothing was made, in words (version 2, row 5b-2744). A filter of that name
