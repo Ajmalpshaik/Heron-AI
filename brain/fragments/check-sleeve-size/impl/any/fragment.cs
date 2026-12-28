@@ -164,7 +164,8 @@ Func<Element, double> serviceSizeOf = element =>
 };
 
 // VERSION 5: how much this service, `size` across with its insulation, takes up
-// across the sleeve, and how many degrees off the sleeve's line it runs. Null when
+// across the sleeve, how many degrees off the sleeve's line it runs, and how long the
+// sleeve was taken - its box along that line, trim and all, not the wall. Null when
 // it runs along it, or when either way cannot be read - then nothing is added.
 Func<Element, Element, BoundingBoxXYZ, double, string, double, double[]> slantOf =
     (sleeve, service, sleeveBox, sleeveSize, sizeName, size) =>
@@ -222,7 +223,7 @@ Func<Element, Element, BoundingBoxXYZ, double, string, double, double[]> slantOf
             reach = size * Math.Abs(width.DotProduct(pull))
                 + (high + size - wide) * Math.Abs(way.CrossProduct(width).DotProduct(pull));
         }
-        return new[] { reach + length * Math.Abs(slope), degrees };
+        return new[] { reach + length * Math.Abs(slope), degrees, length };
     }
     catch (Exception) { return null; }
 };
@@ -515,7 +516,8 @@ foreach (var sleeve in sleeves)
             serviceSize * 304.8,
             insulation > 0 ? string.Format(" + {0:0.#} mm insulation", insulation * 304.8) : " (no insulation)",
             required * 304.8,
-            slant == null ? "" : string.Format(", {0:0} degrees off the sleeve's own line", slant[1]));
+            slant == null ? "" : string.Format(", {0:0} degrees off the sleeve's own line over {1:0.#} mm of sleeve",
+                slant[1], slant[2] * 304.8));
 
         if (slack < 0)
         {

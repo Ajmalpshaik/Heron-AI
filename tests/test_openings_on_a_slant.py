@@ -854,7 +854,7 @@ def kept(label, named, typed, words, without=(), degrees=90, wide=610):
 TYPED = {"Width": [610], "Height": [610]}
 MANY = dict(("Side %d" % i, [10 * i]) for i in range(1, 10))
 kept("a size on the type, square", {}, TYPED, ["(Width on its type = 610 mm)", "needs 152 mm", "ok, 458 mm spare"])
-kept("a size on the type, 25 degrees off", {}, TYPED, ["(Width on its type = 610 mm)", "needs 261 mm", "25 degrees off"], degrees=65)
+kept("a size on the type, 25 degrees off", {}, TYPED, ["(Width on its type = 610 mm)", "needs 261 mm", "25 degrees off the sleeve's own line over 200 mm of sleeve"], degrees=65)
 kept("a Width on both, the placed one wins", {"Width": [160]}, TYPED, ["(Width = 160 mm)", "ok, 8 mm spare"], ["on its type"])
 kept("a Width of 0 on the placed one", {"Width": [0]}, TYPED, ["(Width on its type = 610 mm)"])
 kept("two of one name on the type", {}, {"Width": [610, 300]}, ["TWO OR MORE parameters are named 'Width' on its type", "NOT read"], ["needs"])
