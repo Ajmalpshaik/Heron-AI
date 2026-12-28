@@ -90,17 +90,25 @@ else if (beforeLength.Count == 0)
 var returned = new List<ElementId>();
 if (refused.Length == 0)
 {
-    try
+    // VERSION 2 (row 5b-2811): A STEP OF ITS OWN, rolled back on an error. An error from
+    // Revit is not proof that nothing changed: Revit 2024 raises one from another
+    // call and makes the change all the same (row 5b-2185).
+    using (var step = new SubTransaction(doc))
     {
-        var back = FabricationPart.OptimizeLengths(doc, new HashSet<ElementId>(ids));
-        if (back != null) returned.AddRange(back);
-    }
-    // `catch (Exception)` because Revit's exceptions namespace is not among the
-    // ones the executor imports, as in every other fragment here. Narrow in
-    // REACH: it wraps the one call and nothing else, and says Revit's words.
-    catch (Exception ex)
-    {
-        refused = "Revit refused to optimise the lengths - " + ex.Message + ". Nothing was changed";
+        step.Start();
+        try
+        {
+            var back = FabricationPart.OptimizeLengths(doc, new HashSet<ElementId>(ids));
+            if (back != null) returned.AddRange(back);
+        }
+        // `catch (Exception)` because Revit's exceptions namespace is not among the
+        // ones the executor imports, as in every other fragment here. Narrow in
+        // REACH: it wraps the one call and nothing else, and says Revit's words.
+        catch (Exception ex)
+        {
+            refused = "Revit refused to optimise the lengths - " + ex.Message + ". Nothing was changed";
+        }
+        if (refused.Length > 0) step.RollBack(); else step.Commit();
     }
 }
 

@@ -150,6 +150,19 @@ negative:
       refused as having 2 sides, and after it that the last end was taken to the
       first corner; nothing cut
 
+  # VERSION 8 (2026-12-28, row 5b-2546). NOT RUN on version 8. Version 7 refused the
+  # first two on Revit 2024.
+  - given: VERSION 8 - a floor, boundary "0,0,0; 1000,0,0; 1000,1000,0; 0,1000,0; 0,0,0"
+    expect: one opening, 1000 x 1000 mm, and nothing said about a last corner
+
+  - given: VERSION 8 - the same floor, the last corner 0.5,0,0
+    expect: >
+      one opening, 1000 x 1000 mm, and a finding "last corner was written at
+      0.5,0,0, 0.5 mm from the first corner ... so it was taken to the first corner"
+
+  - given: VERSION 8 - NEGATIVE. The same floor, boundary "0,0,0; 1000,0,0; 1000,0,0; 0,1000,0"
+    expect: refused, "Boundary points 2 and 3 are in the same place", nothing cut
+
 second_route:
   - >
       Version 4: Revit's own Architecture > Opening > Wall drawn by hand beside

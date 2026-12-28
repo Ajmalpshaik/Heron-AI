@@ -9,9 +9,14 @@ semantic-identity: "add the elbow to these grid and level heads in this view"
 kind: action
 domain: revit.datums
 capability: ADD_DATUM_LEADERS
-version: 3
+version: 4
 source: OFFICIAL
 risk: MODIFY
+
+# VERSION 4 (2026-12-28, FRAGMENT-ISSUES row 5b-2832) - an end that has a bubble and
+# does not show it in the view is said in plain words, with the view's name, and
+# counted in `noBubble`. Version 3 gave Revit's own "not visible at the datumEnd of
+# the datum plane" (Revit 2024). Where an elbow is added is unchanged. NOT RUN.
 
 # VERSION 3 (2026-12-28, FRAGMENT-ISSUES row 5b-2571) - `refusal` is declared, so a
 # wrong `ends` word, or only elements that take no elbow, reads REFUSED with its
@@ -77,8 +82,8 @@ contract:
       role: accounting
       type: int
     - name: noBubble
-      # Ends asked for by name that show no bubble in the view, where Revit
-      # allows no elbow (D-52).
+      # Ends that show no bubble in the view, where Revit allows no elbow: those
+      # asked for by name, and any that has one and does not show it (D-52).
       role: accounting
       type: int
     - name: report

@@ -95,7 +95,7 @@ purpose: |
      * A flex duct, an elbow or a tee inside the wall is not a straight duct
        with a crossing on it. Look at the picture of step 5 for those.
   3. Read the rating of each of this model's walls.
-     -> READ_ELEMENT_PARAMETERS (PROVEN), `parameterName` Fire Rating, on the
+     -> READ_ELEMENT_PARAMETERS (DRAFT), `parameterName` Fire Rating, on the
         walls of `hostIds`. It answers a wall's value, blank, or not there.
      * RATED means a value is there and the modeller chose that value. A wall
        that is blank gets NO damper, and is counted and said: blank can mean

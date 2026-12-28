@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-CMP-021
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -20,9 +20,22 @@ capability: SET_COMPOUND_LAYER_WIDTH
 # and "keep" typed for either is read as blank. Version 2 refused a call
 # without them although its own comment said blank leaves each as it is, and
 # refused "keep" as "not a layer function" (Villa 1, Revit 2024).
-version: 3
+version: 5
 source: OFFICIAL
 risk: MODIFY
+
+# VERSION 4 (2026-12-28, FRAGMENT-ISSUES row 5b-2645) - TWO MATERIALS OF ONE NAME.
+# The refusal said "none exactly" of two materials that both have the name asked
+# for, and to type one as Revit spells it. It names each with its id, class and
+# colour, and `material` takes that id. SET_ELEMENT_MATERIAL was seen saying it on
+# Revit 2024; this card held the same lines. A material by its name was KEPT there
+# that day (Group UY); two of one name NOT RUN.
+#
+# VERSION 5 (2026-12-28, FRAGMENT-ISSUES row 5b-2655) - A CHECK READS NOTHING
+# CHANGED. The old width, the build-up and what differs were declared results, so a
+# checkOnly call that wrote nothing answered KEPT, and so did a change Revit
+# refused. They are told as before and no longer counted as done; `layersChanged` is
+# new, and is what was done. NOT RUN in Revit.
 
 purpose: >
   Changes one layer in a wall, floor, roof or ceiling type's build-up - its
@@ -80,7 +93,8 @@ contract:
     - name: material
       # A material's NAME, as the project already holds it. BLANK LEAVES IT AS
       # IT IS; "<By Category>" or "none" clears it. A name the project does
-      # not hold is refused, naming the closest it does. Left out is blank.
+      # not hold is refused, naming the closest it does. When two materials
+      # have one name, the id of the one meant. Left out is blank.
       # HISTORY. Version 2. A name the project does not hold is refused,
       # naming the closest it does - nothing is ever made here. A string and
       # not a Material, because a Material cannot be left blank: an absent or
@@ -114,8 +128,14 @@ contract:
     - name: applied
       role: result
       type: bool
-    - name: wasMm
+    - name: layersChanged
+      # VERSION 5. 1 when the layer was changed and read back, 0 for a read, a
+      # check and a refusal.
       role: result
+      type: int
+    - name: wasMm
+      # Read, not done - so accounting since version 5 (D-52).
+      role: accounting
       type: double
     - name: wasLayer
       # The layer before this call, as one line - function, width, material.
@@ -127,15 +147,16 @@ contract:
       # layerIndex numbers them, the core marked. A string because a list
       # reaches the reply cut to three lines of sixty characters, and the
       # material name is what gets cut. Empty on a refusal.
-      role: result
+      # A read and a check fill it too - accounting since version 5.
+      role: accounting
       type: string
     - name: matches
       # checkOnly: true when the layer already holds every value given.
-      role: result
+      role: accounting
       type: bool
     - name: differences
       # checkOnly: what differs, in words. Empty when it matches.
-      role: result
+      role: accounting
       type: string
     - name: refused
       # Why it declined, in the user's words - evidence it looked and said no.
@@ -144,6 +165,11 @@ contract:
       type: string
     - name: findings
       type: IList<string>
+
+proof-held: >
+  the proof below is version 3's and is kept as the record. Versions 4 and 5 moved the
+  C#, so it is DRAFT until NEEDS-CHECKING Group UY is run in Revit (D-30) - rows
+  5b-2645 and 5b-2655.
 
 proof:
   date: '2026-11-07'

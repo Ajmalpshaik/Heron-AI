@@ -213,7 +213,8 @@ namespace Stand
         public bool CanFilter() { return !Key; }
         public bool CanFilterByValue(ScheduleFieldId id) { return true; }
         public bool CanFilterByValuePresence(ScheduleFieldId id) { return true; }
-        public bool CanFilterBySubstring(ScheduleFieldId id) { return Fields[id.At].Stores == StorageType.String; }
+        // Revit 2024 answers true for the Type column and then takes only a whole type (row 5b-2830).
+        public bool CanFilterBySubstring(ScheduleFieldId id) { return Fields[id.At].Stores == StorageType.String || Fields[id.At].Name == "Type"; }
         public void SetFilters(IList<ScheduleFilter> rules)
         {
             Writes++;
@@ -420,7 +421,10 @@ CASES = {
     "a level with nothing on it": (ask("Level", "equals", "roof"), ["Level|Equal|#22"], None),
     "a level in an empty schedule": (ask("Level", "equals", "Level 2", empty=True), ["Level|Equal|#21"], None),
     "a type order cannot rank": (ask("Type", "is greater than", "Standard"), [], ("cannotFilterBy", "allows only equals and does not equal")),
-    "part of a level's name": (ask("Level", "contains", "2"), [], ("cannotFilterBy", "does not hold text")),
+    "part of a type's name": (ask("Type", "contains", "Generic"), [], ("cannotFilterBy", "'contains' is not possible on this column: Revit filters it by the whole name")),
+    "and the names it does hold": (ask("Type", "begins with", "Generic"), [], ("cannotFilterBy", "It holds: Generic - 200mm, Generic - 300mm")),
+    "even when the word is a whole name": (ask("Type", "does not contain", "Generic - 200mm"), [], ("cannotFilterBy", "Use equals or does not equal")),
+    "part of a level's name":(ask("Level", "contains", "2"), [], ("cannotFilterBy", "does not hold text")),
     "a length in the column's unit": (ask("Length", "is greater than", "1000"), ["Length|GreaterThan|1000mm"],
                                       ("appliedRules", "Length is greater than 1000 millimeters")),
     "a length with its unit": (ask("Length", "is less than or equal to", "900 mm"), ["Length|LessThanOrEqual|900mm"], None),

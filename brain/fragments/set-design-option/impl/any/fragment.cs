@@ -127,3 +127,6 @@ findings.Insert(0, wasPossible
         + "this one, where the deletion is visible and separately refusable"
     : "Nothing was copied into a design option. The reason is below, and it is a reason rather than a "
         + "failure - read it before trying again");
+
+// The reason itself, in words (version 2, row 5b-2744).
+var refused = wasPossible ? "" : string.Join(". ", findings.Skip(1));

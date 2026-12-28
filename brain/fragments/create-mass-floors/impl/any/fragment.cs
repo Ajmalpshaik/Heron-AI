@@ -66,3 +66,7 @@ foreach (var element in elements)
 var report = string.Join(" | ", lines);
 findings.Add(added + " mass floor(s) added and read back; " + alreadyThere + " already there.");
 findings.AddRange(lines);
+// Why no mass floor was added, in words (version 2, row 5b-2744) - only when
+// none was there already.
+var refused = added == 0 && alreadyThere == 0 && lines.Count > 0
+    ? "No mass floor was added. " + string.Join(" ", lines.Take(5)) + (lines.Count > 5 ? " And " + (lines.Count - 5) + " more." : "") : "";

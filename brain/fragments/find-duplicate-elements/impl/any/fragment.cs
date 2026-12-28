@@ -634,8 +634,6 @@ var partLines = new List<string>();
 // ends, what is hosted on it or goes with it when it is deleted, and its tags.
 // Its own nested parts, panels and mullions are itself. A face-based family is
 // not deleted with its host, so the hosts are read too - once, for all.
-Dictionary<ElementId, List<ElementId>> hostedOn = null;
-string hostsRefused = null;
 var toLose = new Dictionary<int, string>();
 // The centre lines Revit draws itself. Each name is in the API of 2020 to 2027.
 var revitsOwnLines = new HashSet<string>(new[]
@@ -681,7 +679,13 @@ Func<int, double> endsOf = index =>
     endsKnown[index] = known;
     return known;
 };
-Func<int, double[]> worthOf = index =>
+Func<int, double[]> worthOf = null;
+{
+// The braces keep `hostedOn` out of the reply: it is every host in the model, and
+// what stands on it (row 5b-2817). The add-in prints what a card leaves at the top.
+Dictionary<ElementId, List<ElementId>> hostedOn = null;
+string hostsRefused = null;
+worthOf = index =>
 {
     var element = candidates[index];
     // Every pair is known by now: `grouped` asks this last.
@@ -740,6 +744,7 @@ Func<int, double[]> worthOf = index =>
         return new[] { joined, double.MaxValue, 0.0 };
     }
 };
+}
 var clustersFound = grouped(kindOf, placeOf, tolerance, (i, j) =>
 {
     var one = readOnce(i);

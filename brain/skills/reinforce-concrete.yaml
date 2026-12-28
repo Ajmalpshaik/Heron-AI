@@ -149,7 +149,7 @@ purpose: |
         run in Revit - Group NP); where its line says that Revit's Heron does
         not say, or could not be read, ask the modeller.
   3. The host's cover, when the spec's cover is not what the host holds.
-     -> REPORT_HOST_REBAR (PROVEN) reads it; SET_REBAR_COVER (PROVEN) sets
+     -> REPORT_HOST_REBAR (DRAFT) reads it; SET_REBAR_COVER (PROVEN) sets
         it.
      * Setting the host keeps its schedule, its tags, every later bar and
        Stage 4's check agreeing with the spec; a placing tool's own `cover`
@@ -163,7 +163,7 @@ purpose: |
   never doubles bars.
   1. Beams - bottom, top and side face bars, stirrups at a spacing, the
      stirrup hook asked, hooks on the main bars if the spec has them.
-     -> PLACE_BEAM_REBAR (PROVEN).
+     -> PLACE_BEAM_REBAR (DRAFT).
   2. Columns - main bars "<count> x <bar type>", the layout for a rectangle
      with more than 4 bars ("3x3" - bars on each face along the width x
      along the depth), ties "<bar type> @ <spacing>" and the tie hook,
@@ -172,11 +172,11 @@ purpose: |
         (D-249).
   3. Footings - pad footings and pile caps: bottom and top layers along the
      length and the width, and WHICH LAYER SITS OUTERMOST, asked.
-     -> PLACE_FOOTING_REBAR (PROVEN).
+     -> PLACE_FOOTING_REBAR (DRAFT).
   4. Slabs, rafts and walls - four layers, top / bottom (on a wall:
      exterior / interior) each major and minor, "none" said for any layer
      not wanted, and the major direction.
-     -> PLACE_AREA_REINFORCEMENT (PROVEN).
+     -> PLACE_AREA_REINFORCEMENT (DRAFT).
   5. A strip of bars along an edge or a line.
      -> PLACE_PATH_REINFORCEMENT (DRAFT).
   6. Welded mesh - the fabric sheet type by its exact name.
@@ -187,7 +187,7 @@ purpose: |
      -> PLACE_REBAR (PROVEN).
   8. Couplers, when the spec gives them - capping a bar's end, or joining
      two bars that meet end to end - in the coupler type the modeller names.
-     -> PLACE_REBAR_COUPLERS (PROVEN).
+     -> PLACE_REBAR_COUPLERS (DRAFT).
   A card runs through revit_change, DRAFT or PROVEN (D-249), and Revit asks
   Keep or Discard when the owner's Ask to Keep switch is on. While Revit's
   Keep or Discard box is open no chat tool reaches Revit - the modeller looks
@@ -229,7 +229,7 @@ purpose: |
      hooks, and each host's cover, read off the model. "Placed 6" from Stage
      3 is not the proof; the bars in the host are (D-30). A count that
      differs from what was placed is said, with both numbers.
-     -> REPORT_HOST_REBAR (PROVEN) on the same hosts.
+     -> REPORT_HOST_REBAR (DRAFT) on the same hosts.
   2. A DOES NOT MEET after Keep is put right by the modeller's choice - one
      Ctrl+Z on the step's own undo entry, then the step again with corrected
      values - never by a second change made to reverse the first.

@@ -142,3 +142,7 @@ else
 
 var report = string.Join(" | ", lines);
 findings.AddRange(lines);
+// Why none was changed, in words (version 2, row 5b-2744) - only when none was
+// that type already.
+var refused = changed == 0 && alreadyThat.Count == 0 && lines.Count > 0
+    ? "No system type was changed. " + string.Join(" ", lines.Take(5)) + (lines.Count > 5 ? " And " + (lines.Count - 5) + " more." : "") : "";

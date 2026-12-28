@@ -13,7 +13,9 @@ capability: HIGHLIGHT_VS_REST
 # elements the view does not draw, it changes nothing and says so - version 1
 # greyed the whole view. The answer also says an override an element already had
 # is replaced. The proof below is version 1's; the C# moved, so DRAFT until run.
-version: 2
+# VERSION 3 (2026-12-28, row 5b-2744): that same "nothing was changed" is in
+# `refused` too, so the call reads REFUSED. NOT RUN IN REVIT (Group VH).
+version: 3
 source: OFFICIAL
 risk: MODIFY
 
@@ -73,6 +75,10 @@ contract:
       # of what it drew.
       role: result
       type: int
+    - name: refused
+      # Why nothing was changed, in words. Empty when the view was coloured.
+      role: refusal
+      type: string
     - name: findings
       type: IList<string>
 

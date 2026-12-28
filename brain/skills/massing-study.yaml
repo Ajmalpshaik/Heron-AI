@@ -109,7 +109,7 @@ purpose: |
   1. Every level the mass floors will be cut at, the ground and each
      storey, BEFORE any mass floor. A mass floor is a level crossing a mass,
      so a level added later is a floor missed.
-     -> CREATE_LEVELS (PROVEN).
+     -> CREATE_LEVELS (DRAFT).
      * A name already taken is skipped and the rest are made (D-207); read
        `skipped` out.
      * Levels at the roof, a parapet or a plant deck are levels too; whether
@@ -136,7 +136,7 @@ purpose: |
 
   STAGE 3 - MASS FLOORS, USAGE AND JOINS
   1. Mass floors on every level each mass reaches.
-     -> CREATE_MASS_FLOORS (PROVEN) with REPORT_MASSES' elements through
+     -> CREATE_MASS_FLOORS (DRAFT) with REPORT_MASSES' elements through
         expect_from, levelNames empty.
      * A level on the TOP face of a mass still gets a mass floor element -
        measured on Revit 2020, 2026-11-01, FRAGMENT-ISSUES 5b-1353 - but
@@ -145,11 +145,11 @@ purpose: |
        releases is not measured. Say it in the count.
   2. A level the study should NOT count - a plant deck, a parapet - taken
      off, naming it; a change the modeller says yes to (Article 7).
-     -> REMOVE_MASS_FLOORS (PROVEN).
+     -> REMOVE_MASS_FLOORS (DRAFT).
   3. The Usage on every mass floor, by bands from Stage 0's table - "Level
      1=Retail; Level 2..Level 6=Office; Level 7..Level 20=Residential". The
      words are the modeller's; Heron keeps no list of uses.
-     -> SET_MASS_FLOOR_USAGE (PROVEN).
+     -> SET_MASS_FLOOR_USAGE (DRAFT).
   4. JOIN WHERE BLOCKS MEET. Every pair of masses that overlap and are NOT
      joined, with the volume they share - both count it in volume and floor
      area until they are joined (Autodesk Help, joining mass instances).
@@ -190,7 +190,7 @@ purpose: |
   Only once the modeller says the scheme is agreed.
   1. Walls on every side face - Wall by Face, Finish Face: Exterior on the
      mass face unless the modeller says otherwise.
-     -> CREATE_WALLS_BY_FACE (PROVEN) with a wall type.
+     -> CREATE_WALLS_BY_FACE (DRAFT) with a wall type.
   2. A glazed block: a curtain system instead - its upright faces, "top" for
      a glazed roof, "sloped" for a folded block's tilted faces, face numbers
      from its reply, or "all but top and underside".

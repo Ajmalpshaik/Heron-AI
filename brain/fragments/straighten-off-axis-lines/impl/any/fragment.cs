@@ -179,3 +179,8 @@ if (straightened > 0)
 
 var report = string.Join(" | ", lines);
 findings.AddRange(lines);
+// Why none was turned, in words (version 2, row 5b-2744) - only when none was on
+// its axis already.
+var refused = straightened == 0 && alreadyOnAxis == 0 && tooFarOff.Count + notStraightened.Count > 0
+    ? "Nothing was straightened. " + (tooFarOff.Count == 0 ? "" : tooFarOff.Count + " element(s) are more than " + limit
+        + " degrees off, the limit asked, and were left as drawn. ") + string.Join(" ", lines.Take(5)) : "";

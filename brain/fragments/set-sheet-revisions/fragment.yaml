@@ -82,6 +82,10 @@ contract:
       optional: true
       absent: none
   provides:
+    - name: refusal
+      # The card's own no (row 5b-2690): why nothing was changed.
+      role: refusal
+      type: string
     - name: sheetsChanged
       role: result
       type: int

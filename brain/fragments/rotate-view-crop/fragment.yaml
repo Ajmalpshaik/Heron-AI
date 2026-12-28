@@ -9,13 +9,18 @@ semantic-identity: "turn a plan view by rotating its crop region, by an angle or
 kind: action
 domain: revit.views
 capability: ROTATE_VIEW_CROP
-version: 2
+version: 3
 source: OFFICIAL
 risk: MODIFY
 
 # VERSION 2 (2026-12-27) - the answer says which way the DRAWING looks turned: the
 # crop turned anti-clockwise by 30 on Revit 2024 and the drawing looked turned
 # clockwise by 30. What turns, and by how much, is version 1's.
+
+# VERSION 3 (2026-12-28, FRAGMENT-ISSUES row 5b-2813) - A CALLOUT'S BOX TURNS WITH IT.
+# Versions 1 and 2 said it might have. Measured on Revit 2024 with version 2: the box
+# in the parent plan turned with the callout. The answer says so, and that the box was
+# not read. What turns has not moved. NOT RUN.
 
 purpose: >
   Rotates the crop region of a plan view, so the plan stands at an angle on the
@@ -77,7 +82,7 @@ contract:
       # One line for each plan: the angle turned, where it stood and where it
       # stands, read back - or that it already stood there. Beside it, how its
       # primary, sister and dependent views stand, as read. For a callout, that
-      # its box in the parent view may have turned too and was not read.
+      # its box in the parent view turns with it (version 3) and was not read.
       role: accounting
       type: IList<string>
     - name: leftOut
@@ -102,8 +107,9 @@ compatibility-note: >
   2024, 2026 and 2027 references. That turning the crop region's element turns
   the view is NOT written in any of them, which is why the view is read back and
   the step undone when it did not. On Revit 2024 (2026-12-27, version 1) it did,
-  and a dependent view and a primary each turned alone. NOT KNOWN: whether a
-  callout's box in its parent view turns with the callout, and any other release.
+  and a dependent view and a primary each turned alone. Also on Revit 2024
+  (2026-12-28, version 2): a callout's box in its parent view turned with the
+  callout. NOT KNOWN: any other release.
 
 # WHY A NEW CARD (issue #2191). Compared with SET_VIEW_CROP, which sizes or shapes
 # one view's crop and says nothing of turning it; SET_CROP_BOX_SETTINGS, which

@@ -116,7 +116,7 @@ purpose: |
   2. PIN it: a cloud that moves after the levels are set moves the whole
      model off the scan.
      -> the modeller selects the cloud in a 3D view and presses PN. Or
-        SET_PIN_STATE (PROVEN) with pinned=true on that selection - its proof
+        SET_PIN_STATE (DRAFT) with pinned=true on that selection - its proof
         did not run on a point cloud, so its `changed` count is read, and an
         element Revit will not pin is named, never passed over.
   3. Not seen? VG, the Point Clouds tab, ticked; ZE in the 3D view.
@@ -155,7 +155,7 @@ purpose: |
   3. Put the heights in ONE TABLE with how each was found - measured, or a
      candidate confirmed in the section - for the modeller's yes; then the
      levels.
-     -> CREATE_LEVELS (PROVEN); a name already taken is skipped
+     -> CREATE_LEVELS (DRAFT); a name already taken is skipped
         and said (D-207).
   Report: each level, its height and how it was found.
 
@@ -192,7 +192,7 @@ purpose: |
      -> CREATE_FLOOR (DRAFT - step 1) with a roof type.
   3. Where it is pitched, the pitch MEASURED in a section through the roof
      points - never assumed.
-     -> SLOPE_ROOF_EDGES (PROVEN).
+     -> SLOPE_ROOF_EDGES (DRAFT).
   Report: slabs per level, the roof and its pitch.
 
   STAGE 8 - DOORS AND WINDOWS

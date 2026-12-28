@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-ELE-010
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -44,7 +44,11 @@ semantic-identity: "put point, line or area loads in a load case - on these beam
 kind: action
 domain: revit.elements
 capability: PLACE_STRUCTURAL_LOADS
-version: 1
+# VERSION 2 (2026-12-28, row 5b-2744), back to DRAFT - when no element handed in
+# has an analytical element, or Revit refuses each, the call reads REFUSED; and
+# the way out is named - CREATE_ANALYTICAL_ELEMENTS from 2023, the element's own
+# tick before. NOT RUN IN REVIT (Group VH).
+version: 2
 source: OFFICIAL
 risk: MODIFY
 
@@ -127,11 +131,17 @@ contract:
       type: IList<string>
     - name: refused
       # Why it declined the whole run, in Revit words: no load case, no end,
-      # a value of 0, a free load on 2024 or later. Never a thing done (D-52).
+      # a value of 0, a free load on 2024 or later, no element with an analytical
+      # element. Never a thing done (D-52).
       role: accounting
       type: IList<string>
     - name: findings
       type: IList<string>
+
+proof-held: >
+  the proof below is version 1's and is kept as the record. Version 2 moved the
+  C#, so it is DRAFT until NEEDS-CHECKING Group VH is run in Revit (D-30) - row
+  5b-2744.
 
 proof:
   date: '2026-11-14'

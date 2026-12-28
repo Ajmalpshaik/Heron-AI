@@ -43,6 +43,12 @@ positive:
 
 negative:
   - given: >
+      version 2 (row 5b-2744, NOT RUN - Group VH) - one beam with no analytical
+      element, kind line, a load case the model has, value 5, on Revit 2023 or
+      later
+    expect: >
+      REFUSED, `refused` naming CREATE_ANALYTICAL_ELEMENTS; placed 0
+  - given: >
       A1 selected - the architectural wall with no analytical element - kind
       area, loadCase "DL1", value 2.5
     expect: >

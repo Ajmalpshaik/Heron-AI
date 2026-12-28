@@ -13,7 +13,9 @@ capability: REFIT_ROOM_ELEVATIONS
 # in the report is the one the view holds, read back, and one that could not be
 # set is said. Version 2 printed the number it had asked for. The proof below is
 # version 2's; the C# moved, so DRAFT until run.
-version: 3
+# VERSION 4 (2026-12-28, row 5b-2744): when none was refitted, `refused` says why
+# and the call reads REFUSED. NOT RUN IN REVIT (Group VH).
+version: 4
 source: OFFICIAL
 risk: MODIFY
 
@@ -70,6 +72,10 @@ contract:
     - name: report
       # ONE STRING, view by view, with each crop and every refusal (D-52).
       role: accounting
+      type: string
+    - name: refused
+      # Why no elevation was refitted, in words. Empty when one was.
+      role: refusal
       type: string
     - name: findings
       type: IList<string>

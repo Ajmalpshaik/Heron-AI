@@ -121,7 +121,7 @@ purpose: |
   7. A grid line taken away, or segments of it taken out or put back.
      -> EDIT_CURTAIN_GRID_SEGMENTS (DRAFT).
      A line moved, or the one a mullion sits on.
-     -> MOVE_CURTAIN_GRID_LINE (PROVEN).
+     -> MOVE_CURTAIN_GRID_LINE (DRAFT).
      Make Continuous or Break at Join on the mullions picked.
      -> SET_MULLION_JOIN (PROVEN).
      * A line the type laid out arrives pinned, and the first two refuse it
@@ -132,7 +132,7 @@ purpose: |
      -> SET_CURTAIN_WALL_EMBED (PROVEN).
   9. Verify - lines each way, mullions and panels by type, measured off the
      wall. The calls not failing is not the proof; the wall is.
-     -> REPORT_CURTAIN_ELEMENTS (PROVEN); revit_view_image.
+     -> REPORT_CURTAIN_ELEMENTS (DRAFT); revit_view_image.
   Report: the type and how many walls it reached, the grid and mullions, the
   panels changed, what was read back.
 
@@ -163,7 +163,7 @@ purpose: |
        curtain system; a panel on a curtain system changed this way has not
        been run in Revit yet.
   4. When the same mass also gives the floors.
-     -> CREATE_MASS_FLOORS (PROVEN).
+     -> CREATE_MASS_FLOORS (DRAFT).
   5. Verify - each face's grid lines, panels and mullions.
      -> CREATE_CURTAIN_SYSTEM's own answer, or, for one made by hand, a
         picture with revit_view_image. REPORT_CURTAIN_ELEMENTS reads curtain
@@ -173,7 +173,7 @@ purpose: |
   STAGE C - PATTERNED SURFACE
   Inside the conceptual mass (or an in-place mass), in this order.
   1. The surface itself, when it is not built.
-     -> CREATE_CONCEPTUAL_FORM (PROVEN), through revit_change; or the modeller
+     -> CREATE_CONCEPTUAL_FORM (DRAFT), through revit_change; or the modeller
         makes the form by hand - select the lines, Create Form - as the
         mass-family-creation method's Stage 0 item 4 says,
         heron_method(job="mass-family-creation"), whose form tool is this same
@@ -187,7 +187,7 @@ purpose: |
   3. The panel into the mass, then the face divided with the U and V
      divisions the modeller gives, and the panel as its pattern - every cell
      takes one.
-     -> LOAD_FAMILY (DRAFT), then DIVIDE_FAMILY_SURFACE (PROVEN).
+     -> LOAD_FAMILY (DRAFT), then DIVIDE_FAMILY_SURFACE (DRAFT).
      * DIVIDE_FAMILY_SURFACE makes the grid centred and unrotated and refuses
        a face already divided.
   4. The grid rotated - 45 degrees for a diamond pattern -, offset, cut at
@@ -204,7 +204,7 @@ purpose: |
         corners are not adaptive points is named, never measured.
   7. In the project: the mass is placed, and mass floors where it gives
      floors.
-     -> CREATE_MASS_FLOORS (PROVEN).
+     -> CREATE_MASS_FLOORS (DRAFT).
   Report: the surface, the divisions and rotation, the panel counts, the
   flatness against the limit.
 
@@ -248,16 +248,16 @@ purpose: |
   1. Read its layers.
      -> REPORT_COMPOUND_STRUCTURE (PROVEN).
   2. Rainscreen or panel joints: parts on the wall.
-     -> CREATE_PARTS (PROVEN).
+     -> CREATE_PARTS (DRAFT).
   3. The parts divided along the grids, levels or reference planes that mark
      the joints - reference planes drawn first where the joints are not on a
      grid or a level.
-     -> DIVIDE_PARTS (PROVEN), through revit_change; or the modeller uses
+     -> DIVIDE_PARTS (DRAFT), through revit_change; or the modeller uses
         Revit's own Divide Parts.
   4. A panel's face thickened or pushed by a distance.
      -> OFFSET_PART_FACES (DRAFT).
      A panel left out.
-     -> SET_PARTS_EXCLUDED (PROVEN).
+     -> SET_PARTS_EXCLUDED (DRAFT).
      Two joined back.
      -> MERGE_PARTS (DRAFT).
   5. A horizontal band, a cornice, a reveal, with the sweep or reveal type

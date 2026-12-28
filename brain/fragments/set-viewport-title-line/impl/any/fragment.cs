@@ -94,3 +94,7 @@ else
 
 var report = string.Join(" | ", lines);
 findings.AddRange(lines);
+// Why no title line was changed, in words (version 2, row 5b-2744) - only when
+// none was that length already.
+var refused = changed == 0 && alreadyThat == 0 && lines.Count > 0
+    ? "No title line was changed. " + string.Join(" ", lines.Take(5)) + (lines.Count > 5 ? " And " + (lines.Count - 5) + " more." : "") : "";

@@ -25,6 +25,11 @@ positive:
 
 negative:
   - given: >
+      version 2 (row 5b-2744, NOT RUN - Group VH) - filterName "Heron VH",
+      newDisplay "Halftone"
+    expect: >
+      REFUSED, `refused` saying Halftone is not one of the three; created 0
+  - given: >
       the same project, filterName "Show Complete", newDisplay "Not Displayed"
     expect: >
       created 0, NOTHING WAS MADE, the finding naming "Show Complete" with its

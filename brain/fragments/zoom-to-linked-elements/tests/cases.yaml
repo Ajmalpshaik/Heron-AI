@@ -25,6 +25,11 @@ positive:
 
 negative:
   - given: >
+      version 2 (row 5b-2744, NOT RUN - Group VH) - linkName "no such link",
+      categories Walls
+    expect: >
+      REFUSED, `refused` naming the links this model has; shown 0
+  - given: >
       the same view, linkName naming the architectural link, categories
       Structural Framing - a link with no beams in it
     expect: >

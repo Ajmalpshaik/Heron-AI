@@ -2,7 +2,23 @@ positive:
   - given: 200 ducts, from "System Name" to a shared text parameter
     expect: copied is 200, the shared parameter reads the system name on each, and a schedule can now group by it
 
+  # VERSION 3 (2026-12-28, row 5b-2647). NOT RUN (Group UY).
+  - given: version 3 - two walls, from "Type Name" to "Comments"
+    expect: >
+      copied 2, Comments reading the wall type's name, and a finding that the value
+      is the TYPE's. Version 2 said the source was empty
+
 negative:
+  - given: version 3 - two walls, from "Length" to "Comments"
+    expect: >
+      refused in a sentence - "Length" holds a measured number, "Comments" holds
+      text - and what does work. Version 2 said typeMismatch true and no more
+
+  - given: version 3 - two walls, from "Base Offset" to "Length"
+    expect: >
+      refused in a sentence saying that nothing was copied and "Length" is
+      read-only. Version 2 gave the ids alone
+
   - given: a from-parameter that is a LENGTH and a to-parameter that is TEXT
     expect: >
       typeMismatch is true and NOTHING is written. A length is stored as feet
@@ -22,7 +38,7 @@ negative:
       A half-converted set has no record of where it stopped
 
   - given: a parameter that Revit accepts and stores something different
-    expect: it is in refused, caught by the read-back rather than by the absence of an exception
+    expect: it is in notCopied and put back, caught by the read-back rather than by the absence of an exception
 
   - given: >
       a destination name two parameters on the element share - a shared text

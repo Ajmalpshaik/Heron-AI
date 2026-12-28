@@ -92,7 +92,7 @@ purpose: |
      not to export, which leave the file with no sign.
      -> For EACH of the two parameters, one chain of its own:
         FILTER_ELEMENTS_BY_CATEGORY (DRAFT), then READ_ELEMENT_PARAMETERS
-        (PROVEN) with `parameterName` that one parameter, then
+        (DRAFT) with `parameterName` that one parameter, then
         GROUP_AND_COUNT (PROVEN) on what was read - each expect_from naming
         the call straight before it, because expect_from names only the one
         call that ran last.
@@ -106,7 +106,7 @@ purpose: |
 
   STAGE 3 - DATA AND SYSTEMS
   6. The parameters the receiving party asked to be filled.
-     -> CHECK_MODEL_STANDARDS (PROVEN), with those as `requiredParameters`
+     -> CHECK_MODEL_STANDARDS (DRAFT), with those as `requiredParameters`
         and `requiredOn` the categories. A section with no rule answers NOT
         CHECKED, never zero.
   7. MEP pieces on no system, and runs cut off from their source - they lose

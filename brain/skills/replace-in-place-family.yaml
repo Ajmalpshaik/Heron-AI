@@ -299,7 +299,7 @@ purpose: |
   7. THEN THE WORKSET AND THE PHASE. A copy and a placement land on the
      ACTIVE workset, not the old one's.
      -> LIST_WORKSETS (PROVEN) gives each workset's id; SET_ELEMENT_WORKSET
-        (PROVEN), worksetId= the old one's workset (or the one they named), on
+        (DRAFT), worksetId= the old one's workset (or the one they named), on
         the new ones that belong there; Stage 8 reads it back. A model that is
         not workshared has none.
      -> SET_ELEMENT_PHASE (DRAFT): Phase Created the old one's, where it
@@ -370,7 +370,7 @@ purpose: |
 
   STAGE 9 - THE TAGS
   1. Copy every tag the old ones carry.
-     -> COPY_TAGS_TO_REPLACEMENTS (PROVEN), csvPath= a CSV of pairs - a header
+     -> COPY_TAGS_TO_REPLACEMENTS (DRAFT), csvPath= a CSV of pairs - a header
         line, then an old id and its new id per line, in the scratch folder as
         at Stage 7 - and the new ones handed in (expect_from=
         "select-by-parameter-value where matchText=<new family>"). On each new

@@ -34,6 +34,16 @@
 // left out and its failure messages - every one is reported in words. On a
 // failure Revit leaves the table unchanged (its own remark on Reload); the
 // file and the entry count are read back after the call either way.
+//
+// VERSION 3, 2026-12-28 - row 5b-2745. A FILE THAT GIVES NO KEYNOTE IS NOT
+// LOADED. Seen on Revit 2024: a file whose lines end in LF alone - as a Mac, a
+// script or a web download writes it - was "loaded" with every line refused,
+// and a table of thousands of keynotes was changed for an empty one. The load
+// now runs in a sub-transaction: when Revit leaves the table with no entry it
+// is put back, the table is read again to see that it is, and the call refuses
+// with the first lines Revit could not read and, where the file has no Windows
+// line end in it, that. A file that loads some lines and not others is kept as
+// before; one that leaves FEWER entries than the model had says that first.
 
 var findings = new List<string>();
 var refused = new List<string>();
@@ -54,11 +64,28 @@ Func<ModelPath, string> readable = path =>
     try { return ModelPathUtils.ConvertModelPathToUserVisiblePath(path) ?? ""; }
     catch { return ""; }
 };
+// A count Revit would not give is not a count of none.
+var counted = true;
 Func<int> countEntries = () =>
 {
     var n = 0;
-    try { foreach (var entry in table.GetKeyBasedTreeEntries()) if (entry != null) n++; } catch { }
+    counted = true;
+    try { foreach (var entry in table.GetKeyBasedTreeEntries()) if (entry != null) n++; } catch { counted = false; }
     return n;
+};
+// True when the file has line ends and not one of them is Windows' own.
+Func<string, bool> lineFeedsOnly = path =>
+{
+    try
+    {
+        using (var stream = new System.IO.FileStream(path, System.IO.FileMode.Open, System.IO.FileAccess.Read, System.IO.FileShare.ReadWrite))
+        using (var reader = new System.IO.StreamReader(stream, true))
+        {
+            var text = reader.ReadToEnd();
+            return text.IndexOf('\n') >= 0 && text.IndexOf('\r') < 0;
+        }
+    }
+    catch { return false; }
 };
 // The file as Keynoting Settings names it: saved path, path type, where it
 // resolves on this PC, Revit's status - and the absolute path and path type
@@ -120,6 +147,9 @@ if (refused.Count == 0)
     ExternalResourceLoadStatus? status = null;
     var target = wanted;
     var reloadInPlace = wanted == "" && asked == null;
+    // What is loaded can be put back until it is seen to hold a keynote.
+    var step = new SubTransaction(doc);
+    step.Start();
 
     if (wanted == "" && asked != null)
     {
@@ -190,6 +220,26 @@ if (refused.Count == 0)
         if (s != ExternalResourceLoadStatus.Success && s != ExternalResourceLoadStatus.ResourceAlreadyCurrent)
             refused.Add("Revit did not load the keynote file: " + loadResult + ".");
     }
+    var gives = countEntries();
+    var empty = status != null && status.Value == ExternalResourceLoadStatus.Success && counted && gives == 0;
+    if (refused.Count > 0 || empty) step.RollBack();
+    else step.Commit();
+    if (empty)
+    {
+        var bad = new List<string>();
+        try { bad = results.GetFileSyntaxErrors().ToList(); } catch { }
+        var from = reloadInPlace ? currentAbsolute : target;
+        var restored = describe() == fileBefore && countEntries() == entriesBefore;
+        loadResult = "nothing " + (reloadInPlace ? "reloaded" : "loaded") + " - the file gives no keynote";
+        refused.Add("\"" + from + "\" gives Revit no keynote at all"
+            + (bad.Count == 0 ? "" : " - it could not read " + bad.Count + " line(s), the first: "
+                + string.Join(" | ", bad.Take(3).Select(one => "\"" + (one ?? "").Trim() + "\"")))
+            + "."
+            + (lineFeedsOnly(from) ? " The lines of this file end in LF only, and Revit wants Windows line ends (CR LF): open it in Notepad,"
+                + " copy everything into a new file, save that, and load it." : " Each line is key, text and parent key, separated by tabs.")
+            + (restored ? " The keynotes the model had were put back: " + entriesBefore + " entries."
+                : " THE KEYNOTES THE MODEL HAD DO NOT READ BACK - press Undo in Revit and check Annotate > Keynoting Settings."));
+    }
     try
     {
         foreach (var file in results.GetFileReadErrors())
@@ -236,7 +286,9 @@ if (loadResult == "" && refused.Count > 0) loadResult = "nothing loaded - " + re
 var loadDone = refused.Count == 0 && (loadResult == "loaded" || loadResult == "reloaded" || loadResult.StartsWith("already current"));
 if (loadDone) loadedFile = fileAfter;
 
-findings.Insert(0, "Keynote file before: " + (fileBefore == "" ? "none" : fileBefore) + ", " + entriesBefore + " entries. After: "
+var fewer = loadDone && counted && entriesAfter < entriesBefore
+    ? "FEWER KEYNOTES THAN BEFORE: " + entriesBefore + " entries before, " + entriesAfter + " now - a keynote on a tag that is not in this file has no text. " : "";
+findings.Insert(0, fewer + "Keynote file before: " + (fileBefore == "" ? "none" : fileBefore) + ", " + entriesBefore + " entries. After: "
     + (fileAfter == "" ? "none" : fileAfter) + ", " + entriesAfter + " entries. " + loadResult + ".");
 // THE SAME FILE BY FULL PATH, NOT BY SPELLING (row 5b-1738): C:/A/b.txt and
 // C:\A\b.txt are one file, and Revit reads a path back with backslashes.

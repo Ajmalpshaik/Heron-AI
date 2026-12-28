@@ -10,6 +10,11 @@ positive:
       more would be claiming work Revit refused
 
 negative:
+  - given: >
+      version 2 (row 5b-2744, NOT RUN - Group VH) - a model that is not
+      workshared, one name
+    expect: >
+      REFUSED, `refused` saying the model is not workshared; createdNames empty
   - given: a model that is NOT workshared
     expect: >
       nothing created and a sentence explaining why, including what enabling

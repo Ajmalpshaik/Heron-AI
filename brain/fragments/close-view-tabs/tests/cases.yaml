@@ -19,6 +19,11 @@ positive:
       allows the same view in two tabs and closing "the view" means both
 
 negative:
+  - given: >
+      version 2 (row 5b-2744, NOT RUN - Group VH) - one tab open, and it is the
+      one named
+    expect: >
+      REFUSED, `refused` saying the tab was kept open on purpose; closed 0
   - given: three tabs open and all three named for closing
     expect: >
       TWO CLOSED, ONE KEPT BACK, and the reason said out loud. THIS IS THE CASE

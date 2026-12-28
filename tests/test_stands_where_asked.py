@@ -511,7 +511,8 @@ WRITTEN = {
     "copy-elements": ["Revit took the move of copy ", " mm from its place round the point. Nothing was kept"],
     "flip-elements": ["Regenerate()", "Not one of them could be flipped, so NOTHING WAS CHANGED"],
     "offset-mep-section": ["Regenerate()", "and it reads back wrong: ", "taken back, so nothing was changed."],
-    "place-flow-arrows": ["arrow(s) read back pointing another way than the flow", "is STILL on the drawing - delete it"],
+    "place-flow-arrows": ["arrow(s) read back pointing another way than the flow", "is STILL on the drawing - delete it",
+                          "if (placed > 0) findings.Add(\"'\" + arrowFamilyName + \"' has to be drawn pointing RIGHT in its family"],  # 5b-2812
     "apply-color-fill-scheme": ["Regenerate()", "; it is NOT at the point asked - Revit took the move and the legend stands "],
     "center-room-tags": ["doc.Regenerate();", "it is pinned - unpin it first", "attempt.RollBack()", "which is not loaded"],
     "force-tag-leader-lshape": ["Revit would not free its leader end", "Revit would not place its leader's end and corner", "NOT bent: "],

@@ -12,9 +12,14 @@ capability: ROTATE_ELEMENTS
 # VERSION 5 (2026-12-28, row 5b-2509, issue #2424) - each element not turned says
 # why. Version 4 said "pinned" for every refusal, whatever Revit had said. A pinned
 # one is looked for first and not tried. NOT RUN.
-version: 5
+version: 7
 source: OFFICIAL
 risk: MODIFY
+
+# VERSION 7 (2026-12-28, row 5b-2811) - A MEMBER OF A GROUP WAS CALLED PINNED. Revit
+# 2024 reads Pinned as true on it, so version 6 sent the modeller to unpin what is
+# not pinned. The group is asked first and named by id, as MOVE_ELEMENTS does. It
+# stays in `refused` and is not tried, as before. Seen right on Revit 2024 the same day.
 
 # VERSION 2 (2026-11-01) - ROTATE_ELEMENTS_ABOUT_AXIS WAS MERGED INTO THIS CARD
 # on the owner's instruction ("make sure there is no duplicate tools"), and is
@@ -66,6 +71,12 @@ risk: MODIFY
 # 2026-11-02 (the proof block below, kept as the record of what it proved); its
 # C# moved, so it was DRAFT again until NEEDS-CHECKING Group OH was run (D-30) -
 # on the owner's word of 2026-11-16 to fix every issue from #852 to #854.
+#
+# VERSION 6 (2026-12-28, FRAGMENT-ISSUES row 5b-2811) - AN ERROR FROM REVIT IS NOT
+# PROOF THAT IT DID NOT TURN. Revit 2024 raises one from another call and makes the
+# change all the same (row 5b-2185); version 5 put every one that raised an error
+# in `refused`, unread. It is read back like the rest now. Read in the code, NOT
+# RUN in Revit.
 
 purpose: >
   Turns every element about a vertical axis - a mis-oriented piece of equipment
@@ -133,8 +144,8 @@ contract:
       role: accounting
       type: IList<ElementId>
     - name: refused
-      # VERSION 2. Elements that were not rotated at all - pinned, with no point
-      # to turn about, or refused by Revit; `findings` says which (VERSION 5). KEPT APART
+      # VERSION 2. Elements that were not rotated at all - pinned, held by a group
+      # (VERSION 7), with no point to turn about, or refused by Revit; `findings` says which (VERSION 5). KEPT APART
       # from `blocked`, which Revit accepted and did not move. Evidence, never
       # a result (D-52).
       role: accounting

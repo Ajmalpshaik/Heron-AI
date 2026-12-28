@@ -1,7 +1,11 @@
 // NOT STANDALONE. Assumes `doc`, `viewFamilyTypeId` and `name` are in scope;
-// leaves `viewId`, `named` and `refused` behind.
+// leaves `viewId`, `named`, `refused` and `refusedWhy` behind.
 //
 // ASSUMES AN OPEN TRANSACTION (Golden Rule 16).
+//
+// VERSION 2 (2026-12-28, row 5b-2509) - A REFUSED VIEW, AND A NAME THAT DID NOT
+// TAKE, SAY WHY, in `refusedWhy`. Version 1 answered "refused True" and "named
+// False" and nothing more. What is made is unchanged.
 //
 // THE NAME IS SET SEPARATELY AND CAN FAIL ON ITS OWN. Revit refuses a view
 // name that is already used, and it throws when it does - which would abandon
@@ -20,6 +24,9 @@
 var viewId = ElementId.InvalidElementId;
 var named = false;
 var refused = false;
+var refusedWhy = new List<string>();
+
+Func<Exception, string> words = failure => (failure.Message ?? "").Split('\n')[0].Trim().TrimEnd('.');
 
 try
 {
@@ -27,6 +34,7 @@ try
     if (view == null)
     {
         refused = true;
+        refusedWhy.Add("no 3D view was made - Revit gave none back and no reason");
     }
     else
     {
@@ -34,21 +42,28 @@ try
 
         if (!string.IsNullOrEmpty(name))
         {
+            // THE VIEW IS FINE whatever happens here, and is reported as
+            // created; only the name did not take. Almost always it is in use.
+            var said = "";
             try
             {
                 view.Name = name;
                 named = view.Name == name;
+                if (!named) said = "Revit took it and the view does not carry it when it is read back";
             }
-            catch (Exception)
+            catch (Exception failure)
             {
-                // Almost always a name already in use. The VIEW IS FINE and is
-                // reported as created; only the name did not take.
                 named = false;
+                said = "Revit refused it: " + words(failure);
             }
+            if (!named)
+                refusedWhy.Add(string.Format("the 3D view was made and is called '{0}', not '{1}' - {2}",
+                    view.Name, name, said));
         }
     }
 }
-catch (Exception)
+catch (Exception failure)
 {
     refused = true;
+    refusedWhy.Add("no 3D view was made - Revit refused it: " + words(failure));
 }

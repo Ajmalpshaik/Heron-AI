@@ -136,7 +136,7 @@ purpose: |
   2. Verify: the link is there and LOADED.
      -> LIST_LINKED_MODELS (DRAFT).
   3. Pin it, when the modeller wants it pinned.
-     -> SET_PIN_STATE (PROVEN) with pinned=true,
+     -> SET_PIN_STATE (DRAFT) with pinned=true,
         expect_from="list-linked-models".
   Report: the link, loaded, pinned or not.
 
@@ -160,7 +160,7 @@ purpose: |
 
   STAGE 4 - LEVELS AND GRIDS
   1. Levels, with elevations in millimetres (D-71) and names, in one call.
-     -> CREATE_LEVELS (PROVEN).
+     -> CREATE_LEVELS (DRAFT).
      * A name already taken is skipped and the rest are made (D-207) - read
        `skipped` out to the modeller, each name and the level that holds it.
      * To match the linked model, its levels give the heights to read from -
@@ -179,7 +179,7 @@ purpose: |
      -> LIST_GRIDS (DRAFT).
   4. Pin the levels and grids, when the modeller wants them pinned.
      -> FILTER_ELEMENTS_BY_CATEGORY (DRAFT) with category=Levels, then
-        category=Grids, each followed by SET_PIN_STATE (PROVEN) with
+        category=Grids, each followed by SET_PIN_STATE (DRAFT) with
         pinned=true, expect_from naming that filter.
   Report: levels and grids made, each beside what was asked; any skipped.
 
@@ -188,7 +188,7 @@ purpose: |
   1. The worksets, with names exactly as the project names them - a workset
      is seen by everybody on the job, so the names are read back to the
      modeller before the call.
-     -> CREATE_WORKSET (PROVEN, Admin) with worksetNames.
+     -> CREATE_WORKSET (DRAFT, Admin) with worksetNames.
      * One already there is reported, never made twice.
      * On a model that is not workshared it makes nothing and says so - see
        section 2.
