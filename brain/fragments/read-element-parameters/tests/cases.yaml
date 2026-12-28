@@ -4,6 +4,16 @@ positive:
   - given: 4 ducts, all with a System Name filled in
     expect: 4 in values, 0 blank, 0 absent
 
+  # VERSION 9 (row 5b-2834). NOT RUN in Revit.
+  - given: 60 or more pipe fittings, reading a parameter they all hold
+    expect: >
+      findings saying how many carry a value, each different value with how many
+      hold it, and "Every one was read from the instance" - no line for each
+      element; every element's value in `values`; resolvedFrom empty
+
+  - given: the same parameter on 50 of them
+    expect: findings with a line for each element, as version 8 wrote it, and resolvedFrom filled
+
   - given: the same 4 ducts, reading Comments which nobody has filled in
     expect: >
       0 in values, 4 BLANK, 0 absent - the parameter exists and is empty, which

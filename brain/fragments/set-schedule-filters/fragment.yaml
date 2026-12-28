@@ -50,7 +50,11 @@ capability: SET_SCHEDULE_FILTERS
 # to DRAFT (issue #2121). Itself and its placement on a sheet, or two
 # placements, were worked through twice: the count said two, and filterAction
 # add put the same rule on the schedule a second time.
-version: 5
+# VERSION 6 (2026-12-28, row 5b-2830): `contains` and the other part-of-a-text match
+# types on a column that holds a type, a level or the like are refused for what they
+# are, with the names the column holds. Version 5 looked the word up as a name, seen
+# on Revit 2024 with "Type | contains | Generic". What it writes did not change.
+version: 6
 source: OFFICIAL
 risk: MODIFY
 

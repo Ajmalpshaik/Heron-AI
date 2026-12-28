@@ -9,9 +9,13 @@ semantic-identity: "make an exploded 3D view by displacing elements, or put disp
 kind: action
 domain: revit.views
 capability: DISPLACE_ELEMENTS
-version: 2
+version: 3
 source: OFFICIAL
 risk: MODIFY
+
+# VERSION 3 (2026-12-28, FRAGMENT-ISSUES row 5b-2835) - the card's own table of what
+# is hosted on what is no longer printed in the reply. On Revit 2024 it put 48 lines
+# there for one wall. What is displaced, and what is said of it, did not change.
 
 # VERSION 2 (2026-12-27) - a door goes up with its wall. Version 1 took along only
 # what Revit names for a displacement, and on Revit 2024 that was nothing: the wall

@@ -1,6 +1,8 @@
 # EDIT_FLOOR_BOUNDARY - written 2026-12-27 with no Revit. Version 1 was run in part
-# on Revit 2024 that day (Group UF); version 3 is NOT RUN. Reading the outline is run by tests/test_wall_floor_room_tools.py; everything below needs a
-# scratch model on Revit 2022 or later.
+# on Revit 2024 that day (Group UF); version 4 is NOT RUN. Reading the outline is run
+# by tests/test_wall_floor_room_tools.py, and the whole card against a stand-in floor by
+# tests/test_floor_outline_keeps_dimensions.py; everything below needs a scratch model
+# on Revit 2022 or later.
 # The floor in most cases: CREATE_FLOOR, 6000 x 4000 from 0,0 on Level 1.
 positive:
   - given: the floor, outline "0,0; 6000,0; 6000,4000; 3000,4000; 3000,3000; 0,3000"
@@ -13,8 +15,22 @@ positive:
     expect: changed 1, the hole unchanged; the same call with holes none fills it
   - given: the floor, outline "circle 3000,2000 1500", holes "circle 3000,2000 300"
     expect: changed 1, area 6.79 m2
+  - given: >
+      VERSION 4 (row 5b-2576) - the floor with ONE dimension across its left and right
+      edges, and outline "0,0; 7000,0; 7000,4000; 0,4000"
+    expect: >
+      changed 1, no box from Revit, area 28 m2. The dimension keeps its id and reads
+      7000. The answer says 1 edge not touched, 3 moved, none drawn new
+  - given: the same floor and dimension, and an L outline "0,0; 6000,0; 6000,4000; 3000,4000; 3000,3000; 0,3000"
+    expect: changed 1, the dimension still there and still 6000; 2 edges drawn new
 
 negative:
+  - given: VERSION 4 - the dimensioned floor, and outline "circle 3000,2000 1500"
+    expect: >
+      changed 0, no box from Revit, the dimension's id named, and what to do; the floor
+      is as it was
+  - given: VERSION 4 - the dimension LOCKED, and one side moved
+    expect: changed 0, the locked dimension's id named, saying to unlock it
   - given: the ceiling with two lights, and an outline that leaves one of them outside
     expect: changed 0, that light named with its id, nothing changed
   - given: outline "0,0; 6000,4000; 6000,0; 0,4000"
@@ -28,11 +44,8 @@ negative:
       changed 1. The span direction is as before, or the answer says it changed,
       from which angle to which
   - given: >
-      VERSION 3 (row 5b-2576) - a floor drawn as a circle, given a square outline; then
-      one with a dimension the modeller drew to its old edge
-    expect: >
-      changed 1 both times. The first names no dimension as gone; the second names
-      that one dimension and no other
+      VERSION 3 (row 5b-2576) - a floor drawn as a circle, given a square outline
+    expect: changed 1, and no dimension is named as gone
   - given: a floor with a slope arrow; and one with a shape point raised 50
     expect: changed 0 both times, saying it slopes
   - given: a roof; a wall; two floors selected; nothing selected
