@@ -50,14 +50,14 @@ negative:
       demolished, whichPhase "not demolished", no phase
     expect: >
       the first changed and its Phase Demolished reads None; the second in `alreadySet`.
-      The same call with a phase given is refused and changes nothing. NOT RUN (Group VV)
+      The same call with a phase given is refused and changes nothing. RAN on Revit 2024 (Group VV)
 
   - given: >
       VERSION 4 (row 5b-3011) - a wall created in New Construction, whichPhase demolished,
       phase Existing
     expect: >
       refused, before Revit is asked - it was created in 'New Construction', which comes
-      after 'Existing', so it cannot be demolished in 'Existing'. NOT RUN (Group VV)
+      after 'Existing', so it cannot be demolished in 'Existing'. RAN on Revit 2024 (Group VV)
 
 second_route:
   - Revit's own Properties palette with the Phase Created and Phase Demolished fields read back on the same elements

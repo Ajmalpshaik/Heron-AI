@@ -29,7 +29,7 @@ positive:
       made one of the four and said nothing of the other three
 
 negative:
-  # VERSION 5 (row 5b-3012). Run against stand-ins (tests/test_open_ends_and_rooms_run.py); in Revit, NOT RUN.
+  # VERSION 5 (row 5b-3012). Run against stand-ins (tests/test_open_ends_and_rooms_run.py), and RAN on Revit 2024 (Group VV).
   - given: VERSION 5. Sixteen pipes and no room, by mistake
     expect: >
       REFUSED, `problem` opening "16 Pipes and no room was handed in, so NOTHING WAS

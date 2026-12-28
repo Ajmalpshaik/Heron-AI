@@ -37,7 +37,7 @@ risk: MODIFY
 # Pipes handed in by mistake read NOTHING CHANGED with no word. With no room among
 # them `problem` now says what they are, by category and count; with rooms among
 # them the rooms are done and the last line of `findings` names the rest. What is
-# drawn has not moved. NOT RUN in Revit.
+# drawn has not moved. Run on Revit 2024 the same day (Group VV); not a proof.
 
 purpose: >
   Draws real Revit dimensions across each room - its overall width and depth,

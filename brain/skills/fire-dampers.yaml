@@ -259,5 +259,6 @@ note: >
   Walked by hand on Revit 2024 on 2026-12-28 in a scratch model, with fractions:
   two rated walls, two dampers, each in the middle of its wall and joined at both
   ends. Rewritten the same day for the points PLACE_ACCESSORY_ON_RUN takes since
-  its version 10 (row 5b-3013): NOT RUN in Revit that way yet - Group VV. What a
-  run must still show: that a wall with no rating is given no damper.
+  its version 10 (row 5b-3013); its placing step ran that way on Revit 2024, two
+  dampers in one call - Group VV. The whole method has not been walked again since.
+  What a run must still show: that a wall with no rating is given no damper.

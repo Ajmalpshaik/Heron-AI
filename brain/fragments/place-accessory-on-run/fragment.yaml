@@ -103,7 +103,8 @@ capability: PLACE_ACCESSORY_ON_RUN
 # run is refused by its number and place and the rest are placed. `positionAlong` may
 # now be left out, and typed it works as it did; both, or neither, is refused.
 # `atPoints` (new) says which accessory stands at which point. A call with no duct or
-# pipe in it says what it was handed. NOT RUN in Revit.
+# pipe in it says what it was handed. Run on Revit 2024 the same day, on a level duct
+# and a sloped pipe (Group VV); not a proof.
 version: 10
 source: OFFICIAL
 risk: MODIFY

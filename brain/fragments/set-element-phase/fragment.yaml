@@ -18,7 +18,8 @@ risk: MODIFY
 # Demolished to None. Version 3 had no way in, and read those words as demolished.
 # And two phases the wrong way round - demolished before it was created - are said in
 # words with both names, before Revit is asked. An old call is as it was, but for "not
-# demolished" with a phase, which is now refused. NOT RUN in Revit.
+# demolished" with a phase, which is now refused. Run on Revit 2024 the same day
+# (Group VV), which takes the same phase for both; not a proof.
 
 # VERSION 3 (2026-12-28, FRAGMENT-ISSUES row 5b-2572) - A kind with no phase of its
 # own, a tag above all, is told as that, by its category. Version 2 said Revit gave

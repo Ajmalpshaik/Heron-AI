@@ -1,7 +1,8 @@
 # D-30: the negative case is what catches "succeeded and did nothing".
 
 positive:
-  # VERSION 10 (row 5b-3013). Run against stand-ins (tests/test_through_pair.py); in Revit, NOT RUN.
+  # VERSION 10 (row 5b-3013). Run against stand-ins (tests/test_through_pair.py). The first and the
+  # third RAN on Revit 2024 (Group VV); two parallel ducts, NOT RUN.
   - given: >
       version 10 - ONE duct through two walls, positionAlong left out, `points` the two
       crossings as PROPOSE_MEP_OPENINGS prints them, the further one first
@@ -146,7 +147,7 @@ positive:
       counts the electrical connector as a third end (read, not seen in Revit)
 
 negative:
-  # VERSION 10 (row 5b-3013). In Revit, NOT RUN.
+  # VERSION 10 (row 5b-3013). RAN on Revit 2024 (Group VV).
   - given: version 10 - one duct and three points, the middle one 700 mm to the side of it
     expect: >
       two dampers placed, and one refusedWhy line for "point 2" with its place, saying it
