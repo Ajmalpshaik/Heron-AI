@@ -4484,8 +4484,9 @@ def revit_show(capability: str = "", values: str = "", expect_from: str = "",
                                                 capability, said_no))
 
     # A SELECTION OR A ZOOM IN A WINDOW NOBODY IS LOOKING AT is true and
-    # invisible - the one way this door can look as if it did nothing.
-    if reply.get("wasActiveDocument") is False:
+    # invisible - the one way this door can look as if it did nothing. Not said of a
+    # switch: the flag was read before the window came to the front (row 5b-2810).
+    if reply.get("wasActiveDocument") is False and not session_switch:
         lines.append("  %s is not the model in front in Revit, so whatever this showed "
                      "is in a window the user is not looking at. Bring %s to the front "
                      "to see it." % (document, document))
