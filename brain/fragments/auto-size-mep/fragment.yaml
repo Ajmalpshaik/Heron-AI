@@ -21,7 +21,7 @@ risk: MODIFY
 # side held, no size longer than that side is written, and where none up to it is
 # enough the duct is refused by its id; with its short side held, nothing shorter
 # is written. That rule is this card's own. WHAT REVIT ALLOWS AN OVAL TO BE IS NOT
-# KNOWN and is asked in Group UX. Round and rectangular ducts keep every size and
+# KNOWN and is asked in Group VA. Round and rectangular ducts keep every size and
 # word of version 3.
 #
 # VERSION 3 (2026-12-27, FRAGMENT-ISSUES row 5b-2521) - A LINED DUCT IS SIZED ON
@@ -141,7 +141,7 @@ proof-held: >
   lined duct on its free size and version 4 an oval on its own area, so its C#
   moved twice. It is DRAFT until version 2's cases, a lined duct and an oval are
   run in Revit on version 4 - FRAGMENT-ISSUES rows 5b-2521 and 5b-2522,
-  NEEDS-CHECKING Groups US and UX (D-30).
+  NEEDS-CHECKING Groups US and VA (D-30).
 
 proof:
   date: '2026-11-26'

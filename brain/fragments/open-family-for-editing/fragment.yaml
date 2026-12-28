@@ -151,7 +151,7 @@ proof-held: >
   the proof below is version 4's and is kept as the record. Version 5 looks in
   the folder first and names the file it replaces, so its C# moved. It is DRAFT
   until version 4's cases and a second opening into the same folder are run in
-  Revit on version 5 - FRAGMENT-ISSUES row 5b-2336, NEEDS-CHECKING Group UX
+  Revit on version 5 - FRAGMENT-ISSUES row 5b-2336, NEEDS-CHECKING Group VA
   (D-30).
 
 proof:

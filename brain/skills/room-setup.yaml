@@ -212,7 +212,7 @@ purpose: |
      -> revit_rooms; SELECT_UNENCLOSED_ROOMS (PROVEN).
   2. Each room's number, name, level and area as a schedule would print
      them.
-     -> REPORT_ROOM_SPACE_DATA (PROVEN), expect_from naming a
+     -> REPORT_ROOM_SPACE_DATA (DRAFT), expect_from naming a
         filter of the rooms.
   3. Two rooms in one enclosed region is a warning Revit raises itself.
      -> READ_MODEL_WARNINGS (DRAFT).

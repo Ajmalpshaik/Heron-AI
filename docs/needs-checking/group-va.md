@@ -1,0 +1,58 @@
+# Needs checking — Group VA
+
+> One group of [the register](../NEEDS-CHECKING.md), in its own file since 2026-12-28 so that it can be read
+> alone. **The register's rules, and every group's place in it, are on that page.** A new row
+> for this group goes in this file. [`tools/needs-checking-register.py`](../../tools/needs-checking-register.py)
+> reads it back into the register for every tool that reads the register, so a row here is seen
+> exactly as it was seen there. Written by
+> [`tools/split-needs-checking.py`](../../tools/split-needs-checking.py).
+
+## Group VA - reports and sizes that were wrong, repaired on 2026-12-28 - NOT RUN
+
+**Tracked as GitHub issue [#2529](https://github.com/Ajmalpshaik/Heron-AI/issues/2529) since 2026-12-28** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+
+**Why:** each tool below gave a wrong answer in quiet words: a neighbour's ceiling height, a family that was never missing, a room
+that was *not there*, a room measured without its curved wall, an oval duct one size too small, a file replaced and not named. All
+were found by reading the code and repaired by a session with no Revit. **Nothing here is a proof.**
+
+**What was checked without Revit:** the cards compile for Revit 2020 to 2027, and the C# of each ran against a stand-in model in the
+suites the rows name. What Revit itself gives has not been seen.
+
+**Where:** a new scratch project in millimetres, **never a real job model**. Revit 2024 first, the last check on Revit 2020.
+*Area and Volume Computations* stays at Revit's own *At wall finish*. Walls are `[a 200 mm wall type]`, such as *Generic - 200mm*.
+
+**How the calls are written:** each line of `values` is one `name=value`, millimetres. `[ ]` is what to fill in from the model. The
+rooms are handed in with a selection, by id or by hand.
+
+| ID | Do this | Pass looks like |
+|---|---|---|
+| | *A room beside a ceiling* ([row 5b-2361](../fragment-issues/row-5b-2361.md), `MEASURE_CEILING_HEIGHT` version 5) | |
+| **VA1** | **Make it.** `CREATE_WALL`, height 3500, `points=-100,-100,0; 10300,-100,0; 10300,4100,0; -100,4100,0; -100,-100,0`; again `points=5100,-100,0; 5100,4100,0`. `PLACE_ROOMS`, `placeKind=rooms`, `points=2500,2000,0; 7700,2000,0`, `names=First,Second`. `SET_ROOM_LIMITS` on both, the same level, `limitOffset=3000`. `CREATE_FLOOR` with a CEILING type, `heightAboveLevel=2700`, `boundary=0,0,0; 5210,0,0; 5210,4000,0; 0,4000,0`. Then `revit_read` `MEASURE_CEILING_HEIGHT` on both rooms | First: 2700 mm. Second: in `noCeiling`, and a finding with its name and id says *NO CEILING of its own*, that the ceiling's id *only touches its edge in plan*, and that it is the room beside's. Version 4 gave Second 2700 too |
+| **VA2** | **The limit below it.** `SET_ROOM_LIMITS` on Second, `limitOffset=2500`; measure Second again. Then the same on First, and measure First | Second as in VA1, and not in `limitBelowCeiling`. First: *NO CEILING MEASURED - it stops at its upper limit, 2500 mm above its floor*, as before |
+| **VA3** | **Further in.** Both limits back to 3000, the ceiling's edge at 5300 in place of 5210 (undo it and make it again) | Both 2700, and a finding says Second's ceiling covers only 2% of it, that most of that ceiling lies outside it, and *it may be the room beside's* |
+| **VA4** | *Must not change:* **a room with its own ceiling**, a ceiling over both rooms, and a room with none. The same call on version 4 and on this one | The same heights. For the ceiling over both, each room's own height in one sentence, as before |
+| **VA5** | **The ceiling in a link.** The model of VA1 with its ceiling, linked into a project that holds only the walls and rooms; `includeLinks=true` | First is measured under the linked ceiling. Second: *no linked ceiling over it*, and that the linked one only touches its edge |
+| | *A routing rule set to None* ([row 5b-2328](../fragment-issues/row-5b-2328.md)) | |
+| **VA6** | **Make it by hand:** two copies of a pipe type that has elbows. In *Routing Preferences* of the first set Elbow to None; in the second add an Elbow row, None, for 65 to 150, under the first row, which is given 15 to 50. Then `revit_read` `REPORT_ROUTING_PREFERENCES` on both | *Elbows rule 0* of the first and *rule 1* of the second read *None - no part is set* and are in `noneRules`, which has two. `missingFamilies` is as many as really are not loaded, 0 here. The first says *no rule here sets a part, so this type places no Elbows at all*. The second is covered *15 to 50 mm* and no further. **Write down** if Revit gives a None row another way: then it still reads as not loaded |
+| **VA7** | **The types of an empty project.** The same report with nothing selected in the model that gave 18 missing families on 2026-12-19, or in any with the *Default* pipe types | Each rule on a *Default* type reads None or not loaded, as its own Routing Preferences window shows. **Write down** how many of the 18 are which |
+| **VA8** | **Copied.** `revit_change` `COPY_ROUTING_PREFERENCES`, `dry_run=true`, on a third pipe type, `sourceTypeName=[the second type of VA6]`, `groups=Elbows` | 1 rule copied, and `skipped` says rule 1 *is set to None* and that *no family is missing* |
+| **VA9** | **A joint that fails on it.** `CREATE_MEP_RUNS`, `ductType=[the first type of VA6]`, `runs=d50: 0,8000,2000; 2000,8000,2000`, and again with `runs=d50: 2000,8000,2000; 2000,10000,2000`; then `FIT_MEP_JOINTS` on the two, `toleranceMm=1` | Refused, nothing kept: *rule 0 None - no part is set*, and that at those sizes Revit inserts nothing. Never *a part not loaded*. If Revit joins them another way, **write down** what it made |
+| **VA10** | *Must not change:* the same two runs on the pipe type with its elbow | One elbow, 1 fitted |
+| | *A room by its name* ([row 5b-2329](../fragment-issues/row-5b-2329.md)) | |
+| **VA11** | **Draw it.** In the plan of VA1 give the rooms the numbers 201 and 202 and the names *Office* and *Store*, put a door in the wall between them and one with the Mark *D-EXIT* in the east wall. `revit_change` `CREATE_PATHS_OF_TRAVEL`, `rooms=office; Store`, `toDoor=D-EXIT` | Two paths, their starts *room 201 "Office"* and *room 202 "Store"*. Version 1 refused both |
+| **VA12** | **Ask for it.** `revit_read` `REPORT_PATHS_OF_TRAVEL` with `room=Office`; then `Office 201`; then `201`; then `Lobby` | The first three give the same paths, and the room reads *room 201 "Office"*, never *"Office 201"*. The last: none starts or ends there |
+| **VA13** | **Must refuse.** `CREATE_PATHS_OF_TRAVEL`, `rooms=Lobby`, `toDoor=D-EXIT` | *No placed room on level ... is numbered or named "Lobby"*, nothing drawn, and the rooms listed as *201 "Office", 202 "Store"* |
+| | *A room with a curved wall* ([row 5b-2330](../fragment-issues/row-5b-2330.md), `REPORT_ROOM_SPACE_DATA` version 3) | |
+| **VA14** | **A half-round end.** `CREATE_WALL`, `points=8000,19900,0; -100,19900,0; -100,24100,0; 8000,24100,0; arc 10100,22000 8000,19900`, a room at `4000,22000,0`; the report on it | 10000 x 4000 mm, rotation 0, area 38.28 m2, `irregular` 4.3. Version 2 gave 8000 x 4000 and an irregular below zero |
+| **VA15** | **A round room.** `CREATE_WALL`, `points=33100,22000,0; arc 30000,25100 26900,22000; arc 30000,18900 33100,22000`, a room at `30000,22000,0` | 6000 x 6000 mm, rotation 0, area 28.27 m2, `irregular` 21.5, and not in `unmeasurable` |
+| **VA16** | *Must not change:* **straight walls.** First and Second of VA1, a room turned 30 degrees and an L-shaped one, on version 2 and on this one | The same length, width, rotation and `irregular` |
+| **VA17** | **The number once.** `identities` of the rooms above; then on a model with Spaces `READ_SPACE_LOADS` on two, and `REPORT_HVAC_ZONES` on a zone that holds them | *201 Office, Level 1*, never *201 Office 201*; the Spaces the same in both |
+| | *An oval duct* ([row 5b-2522](../fragment-issues/row-5b-2522.md), `AUTO_SIZE_MEP` version 4) | |
+| **VA18** | **Width held.** A straight oval duct 350 x 150 on a system, one supply terminal on it with 330.4 L/s. `revit_change` `AUTO_SIZE_MEP` with `dry_run=true`, `targetVelocity=5`, `holdWidth=true`, `roundSizesMm` and `rectSizesMm` 100 to 1200 every 50 | 350 x 250, 4.5 m/s. Version 3 said 350 x 200, where the air goes at 5.4. With another flow: the speed is the flow over the oval's own area, and one size smaller is over 5 |
+| **VA19** | **Height held, and no size that fits.** The same at 300 x 200 with `holdWidth=false`; then a 250 x 150 one with `holdWidth=true`. Then for real on the first | 400 x 200, 4.6 m/s. The second is refused by its id: it *needs 318 mm high*, and nothing is written. **Write down** if Revit refuses 400 x 200 or keeps another size |
+| **VA20** | *Must not change:* a rectangular duct 350 x 150 with the same flow, and a round one | 350 x 200, 4.7 m/s; the round one as version 3 |
+| | *A file that was there* ([row 5b-2336](../fragment-issues/row-5b-2336.md), `OPEN_FAMILY_FOR_EDITING` version 5) | |
+| **VA21** | **Twice into one folder.** `revit_change` `OPEN_FAMILY_FOR_EDITING`, `familyName=[a loaded family]`, `saveFolder=[an empty scratch folder]`; go back to the project, close the family, and the same again | The first: `replaced` empty and no such sentence. The second: *REPLACED a file that already stood in the folder:* and its full path, near the top, and the family is open. It is still replaced: whether it should be is [Q-130](../open-questions/tier-3.md) |
+| **VA22** | **Revit 2020.** VA1, VA6, VA12, VA14 and VA21 again | As on Revit 2024 |
+
+Nothing here signs or promotes anything.
