@@ -1,7 +1,11 @@
 // NOT STANDALONE. Assumes `doc`, `view`, `elements` and `legMm` are in scope,
-// and leaves `bent`, `noLeader`, `notTags` and `refused` behind.
+// and leaves `bent`, `noLeader`, `notTags`, `refused` and `findings` behind.
 //
 // ASSUMES AN OPEN TRANSACTION (Golden Rule 16).
+//
+// VERSION 4 (2026-12-28, row 5b-2509) - EACH REFUSED TAG SAYS WHY, in `findings`,
+// in Revit's own words where Revit refused it. Version 3 gave the ids alone. What
+// is bent, and how, is unchanged.
 //
 // VERSION 3 (2026-12-21) - A TAG BENT BY THE SECOND ROUTE IS COUNTED BENT. When
 // Revit keeps the end elsewhere the corner is rebuilt over it, and version 2
@@ -51,6 +55,15 @@ var endsLeftFree = new List<ElementId>();
 var legWentDiagonal = new List<ElementId>();
 var upTheSheetLeftStraight = new List<ElementId>();
 var refused = new List<ElementId>();
+var findings = new List<string>();
+var why = new List<string>();
+Action<Element, string, Exception> refuse = (tag, said, failure) =>
+{
+    refused.Add(tag.Id);
+    why.Add("id " + tag.Id + " - " + said
+        + (failure == null ? "" : ": " + (failure.Message ?? "").Split('\n')[0].Trim().TrimEnd('.'))
+        + (tag.Pinned ? " (the tag is pinned)" : ""));
+};
 
 int scale = 1;
 try { scale = Math.Max(1, view.Scale); } catch { }
@@ -107,7 +120,11 @@ foreach (var element in elements)
             // Free first, or the elbow below is quietly ignored.
             independent.LeaderEndCondition = LeaderEndCondition.Free;
         }
-        catch { refused.Add(element.Id); continue; }
+        catch (Exception failure)
+        {
+            refuse(element, "Revit would not free its leader end, and an attached leader does not bend", failure);
+            continue;
+        }
 
 #if REVIT2020 || REVIT2021
         try { end = independent.LeaderEnd; } catch { }
@@ -289,7 +306,12 @@ foreach (var element in elements)
             independent.LeaderElbow = elbow;
 #else
             var references = independent.GetTaggedReferences();
-            if (references == null || references.Count == 0) { putBack(); refused.Add(element.Id); continue; }
+            if (references == null || references.Count == 0)
+            {
+                putBack();
+                refuse(element, "it names nothing it tags, so its leader has no end to place", null);
+                continue;
+            }
             // END FIRST, THEN THE CORNER. Moving the start can disturb a
             // corner already set, so the corner is written last and is what
             // the read-back below checks.
@@ -304,7 +326,12 @@ foreach (var element in elements)
         }
         endsMoved++;
     }
-    catch { putBack(); refused.Add(element.Id); continue; }
+    catch (Exception failure)
+    {
+        putBack();
+        refuse(element, "Revit would not place its leader's end and corner", failure);
+        continue;
+    }
 
     // VERSION 3: the corner the read-back at the end is held against.
     var cornerNow = elbow;
@@ -427,5 +454,11 @@ foreach (var element in elements)
     catch { }
 
     if (now != null && now.IsAlmostEqualTo(cornerNow)) bent++;
-    else refused.Add(element.Id);
+    else if (now == null) refuse(element, "Revit took the corner and gives none back when it is read", null);
+    else refuse(element, "Revit took the corner and put it " + Math.Round(now.DistanceTo(cornerNow) * 304.8).ToString("0")
+        + " mm in the model from where it was sent", null);
 }
+
+if (why.Count > 0)
+    findings.Add(refused.Count + " tag(s) NOT bent: " + string.Join("; ", why.Take(10))
+        + (why.Count > 10 ? "; and " + (why.Count - 10) + " more" : ""));

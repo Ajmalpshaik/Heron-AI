@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-VIE-013
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,7 +9,10 @@ semantic-identity: "colour the rooms, spaces or HVAC zones in a plan by one para
 kind: action
 domain: revit.views
 capability: APPLY_COLOR_FILL_SCHEME
-version: 2
+# VERSION 3 (2026-12-28, row 5b-2459) - A LEGEND MOVED IS READ BACK. Version 2 said
+# "it was moved to the point" from the call alone. It is now read after a
+# regeneration, and one that stands elsewhere is said to, with the distance.
+version: 3
 source: OFFICIAL
 risk: MODIFY
 
@@ -226,6 +229,12 @@ contract:
       # must not count toward "did this come back empty" (D-52).
       role: accounting
       type: string
+
+proof-held: >
+  the proof below is version 2's and is kept as the record. Version 3 reads a
+  legend back after it is moved, so its C# moved. It is DRAFT until a scheme with
+  a new legend and one whose legend is moved to a point are run in Revit -
+  FRAGMENT-ISSUES row 5b-2459, issue #2391 (D-30).
 
 proof:
   date: '2026-10-23'

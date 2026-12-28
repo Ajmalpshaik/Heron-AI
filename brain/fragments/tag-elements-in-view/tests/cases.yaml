@@ -94,7 +94,7 @@ positive:
   - given: VERSION 9. NOT RUN. three untagged ducts, tagged with version 8, undone, and tagged with version 9
     expect: the same tag type and the same head points both times, and typeCorrections the same
 
-  - given: VERSION 9. NOT RUN. ducts tagged, Duct Tags then turned off in the view, the same call again
+  - given: VERSION 9. RAN on Revit 2024, 2026-12-27 (Group UR). ducts tagged, Duct Tags then turned off in the view, the same call again
     expect: tagged 0 and every duct in `skipped`. Version 8 put a second tag on each
 
   # VERSION 10 (row 5b-2542) - NEEDS-CHECKING Group UR, UR18.

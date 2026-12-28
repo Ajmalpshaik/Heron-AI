@@ -43,6 +43,14 @@ negative:
       mirrored 6; the duct in `notMirrored` if Revit re-fitted it; the floor in
       `notChecked`. Version 1 said mirrored 8 without looking. NOT RUN
 
+  # VERSION 4 (2026-12-28, row 5b-2509). FAILS on version 3, which gave ids and no
+  # reason, and handed a pinned element to Revit with the others. NOT RUN.
+  - given: VERSION 4 - asCopy false on two free desks and one pinned desk
+    expect: >
+      mirrored 2; the pinned one where it was, in `notMirrored`, and `findings`
+      saying it is pinned. The pinned one alone - `refused` says NOTHING WAS
+      MIRRORED and why
+
 second_route:
   - measure one element's distance to the axis before and after - equal on both sides
   - one Ctrl+Z puts it back in a single step (Golden Rule 16)

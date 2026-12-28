@@ -74,6 +74,29 @@ The checks owed are [Group UK](docs/needs-checking/group-uk.md).
   266,000 characters. A table of .NET type names is not printed (#2387).
 - Revit's reason for a refusal is printed without the code's own tail, *Parameter name: desiredViewId* (#2389).
 
+### Tools that say what really moved, and why an element was left out, 28 December 2026 (partly run on Revit 2024)
+
+Each tool named here is DRAFT and says so when it runs. The checks owed are [Group UT](docs/needs-checking/group-ut.md).
+
+- **Nine tools count an element only where it stands after the change** (offset, align, move annotation, arrange tags, flip, flow
+  arrows, offset a part of a run, copies round a point, a colour legend). One that Revit left behind is named with the reason,
+  and a pinned one is not tried (#2391).
+- **A desk that stays on its level is refused with the right reason**: its Elevation from Level is read-only (#2392).
+- **New conduit and pipe are drawn only at a size their standard has**; another is refused with the nearest sizes named. A cable tray
+  keeps any size, as in Revit, and the reply says when the project does not list it (#2393).
+- **Room tags, L-shaped tag leaders, rotate, mirror, renumber and category visibility say why** an element or category was left out: pinned,
+  no such parameter, or the view template that holds the setting, by its name (#2424).
+- **Energy, mechanical, structural and reinforcement settings are written all together or not at all**, and a refused call reads *REFUSED* (#2453).
+- **A flex of a family with no labelled dimension says that no size could be compared** (`FLEX_FAMILY`). It had said *NOT EVERYTHING
+  HELD* with no trial marked (#2459).
+- **"Copy these ducts 500 mm to the right" now copies them.** It had reached the tool that moves the ducts themselves. The move tool's own words
+  are as they were (#2394).
+- **One wall copied round a point can close into a square or a ring of joined walls** (`COPY_ELEMENTS`). Each copy is now turned before it is brought
+  to its place, also when a copy onto levels is turned (#2483).
+- The summary of a long method says how many of its tools are not PROVEN and names three. Each stage still prints the status of every tool it uses (#2053).
+- **A view copied from another project says how many elements were hidden in it and stayed behind**, and a view name the file has not
+  got is answered with the names it has (#2455).
+
 ### A refusal says why, 27 December 2026 (partly run on Revit 2024)
 
 Found in a run on Revit 2024. Four of these tools were proved and are DRAFT again until they are proved again. The checks owed are
