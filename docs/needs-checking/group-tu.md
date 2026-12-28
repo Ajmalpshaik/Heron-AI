@@ -54,7 +54,7 @@ reported to the one that wrote this page, which had none. A row not named here d
 | TU10 | **Part, PASS.** Two fields: sorted by both. Five fields: refused because one is no column of it, its own sort kept | five that are all columns |
 | TU11 | **Part, PASS.** Listed; A3 landscape saved; the same name again REFUSED | the Print dialog, before and after |
 | TU12 | **Part, PASS**, the first half | a fitting the target refuses |
-| TU13 | **Part, PASS.** Beam spacing 0 REFUSED, 1000 made 3 beams. Pipe sizes *hello*: nothing created; a good one, 18 sizes | the property line (Revit 2027); the valve on a pipe |
+| TU13 | **Part, PASS.** Beam spacing 0 REFUSED, 1000 made 3 beams. Pipe sizes *hello*: nothing created; a good one, 18 sizes | the property line (Revit 2027). The valve on a pipe: PASS on 2026-12-28, UX1 to UX3 in [Group UX](group-ux.md) |
 | TU14 | **PASS**, on a scratch copy of one of Autodesk's samples. By shared coordinates: REFUSED with Revit's reason, nothing left. Origin to origin: linked and read back | - |
 | TU16 | **Part, PASS.** An offset of 300 read back; 0 REFUSED | the heat map |
 | TU17 | **Part, PASS**, from branch `session/FIXREV-20261227` at `82e791a1c`: `UPGRADE_FAMILY_FILES` version 3 as it was then, leaving files unless told: 2 files standing there left and named, sizes and times unchanged; with `overwrite=true`: *REPLACED 2 file(s)*, Revit keeping numbered backups of the old ones. It has since gone back to replacing them unless told not to. At `b2ad1009d`, `EXPORT_FAMILIES` version 4: saved; the same again, *REPLACED 1 file(s)* with its name; with `overwrite=false`, REFUSED. At `545cb0aad`, `UPGRADE_FAMILY_FILES` as it now stands: `overwrite` left out, replaced and named; false, the file untouched and named, NOTHING CHANGED | one file already there beside another that is not, in one upgrade |
@@ -86,7 +86,7 @@ promoted. A row not named here did not run.
 | TU1 | **PASS**, `831bc8597`. B open with unsaved work was compared as it stands, left open, and that was said (22 s, 124 walls added) | - |
 | TU2 | **FAIL** on one part, `831bc8597`: a `Z.rfa` already in the destination was REPLACED (Revit kept `Z.0001.rfa`). The second file of one name was left and named, and a missing destination folder was refused. That is [row 5b-2420](../FRAGMENT-ISSUES.md), repaired in pull request #2360 | the re-test on the repair |
 | TU7 | **PASS** (commit not named): a pipe insulation type on an insulated duct was refused and the old one kept; a good one replaced it. The words hold a literal `\r\n` | - |
-| TU13 | **Part, PASS** (commit not named): a beam system at 0 refused, at 1000 made 3; a segment with *hello* refused with no new schedule left | the property line, the alarm check valve |
+| TU13 | **Part, PASS** (commit not named): a beam system at 0 refused, at 1000 made 3; a segment with *hello* refused with no new schedule left | the property line. The alarm check valve: PASS on 2026-12-28, UX1 to UX3 in [Group UX](group-ux.md) |
 | TU14 | **PASS**, `831bc8597`: by shared coordinates refused with Revit's reason and nothing left; origin to origin linked | - |
 
 ### Later run on Revit 2024, 2026-12-27 (fifth batch)

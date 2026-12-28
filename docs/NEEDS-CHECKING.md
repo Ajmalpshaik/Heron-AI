@@ -2139,6 +2139,6 @@ Step 6 is finished, and not before. At that point:
 
 **Its own file:** [`needs-checking/group-us.md`](needs-checking/group-us.md)
 
-## Group UX - an accessory with side ports stands right or is refused, repaired on 2026-12-28 - NOT RUN
+## Group UX - an accessory with side ports stands right or is refused, repaired on 2026-12-28 - PARTLY RUN ON REVIT 2024 (2026-12-28)
 
 **Its own file:** [`needs-checking/group-ux.md`](needs-checking/group-ux.md)

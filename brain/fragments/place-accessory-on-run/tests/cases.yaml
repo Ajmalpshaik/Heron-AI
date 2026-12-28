@@ -90,7 +90,8 @@ positive:
       Then the same on an insulated round duct with a round damper, and on an
       uninsulated duct (unchanged from version 4)
 
-  # VERSION 8 (2026-12-28), rows 5b-2630 and 5b-2631. NOT RUN. The valve is
+  # VERSION 8 (2026-12-28), rows 5b-2630 and 5b-2631. Run on Revit 2024 the same
+  # day, Group UX, but for the electrical connector. The valve is
   # Revit's own M_Alarm Check Valve: pipe ends of 100 below and above, trim
   # ports of 50 and 32 on its side. The other two of the five runs are in
   # `negative` and just below.
@@ -119,7 +120,7 @@ positive:
       counts the electrical connector as a third end (read, not seen in Revit)
 
 negative:
-  # VERSION 8 (row 5b-2630). NOT RUN.
+  # VERSION 8 (row 5b-2630). Run on Revit 2024, 2026-12-28, Group UX.
   - given: a LEVEL d100 pipe and M_Alarm Check Valve, 100 mm
     expect: >
       the pipe in `refused`, refusedWhy saying the valve's flow is VERTICAL,

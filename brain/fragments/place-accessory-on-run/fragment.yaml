@@ -85,8 +85,8 @@ capability: PLACE_ACCESSORY_ON_RUN
 # line - the largest such pair, or the one the family links between equal ones;
 # the others are named in sidePorts (new). No such pair, or equal ones: refused,
 # uncut. Connectors of another kind, an electrical one, are passed over. The
-# joint sizes are read back and an unequal joint is said to be one. NOT RUN in
-# Revit.
+# joint sizes are read back and an unequal joint is said to be one. Run on Revit
+# 2024 on 2026-12-28 (Group UX); an electrical connector and Revit 2020 are owed.
 version: 8
 source: OFFICIAL
 risk: MODIFY

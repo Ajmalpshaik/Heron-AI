@@ -21,7 +21,7 @@ DRAFT again until it is proved again; it still runs in a chat, saying DRAFT
 ([D-249](docs/decisions/D-249.md)). What was found and not repaired is in rows 5b-2328 to 5b-2352, each with
 its issue.
 
-### An accessory with side ports stands right or is refused, 28 December 2026 (not run in Revit)
+### An accessory with side ports stands right or is refused, 28 December 2026 (partly run on Revit 2024)
 
 The checks owed are [Group UX](docs/needs-checking/group-ux.md).
 
