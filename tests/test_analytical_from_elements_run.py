@@ -358,6 +358,8 @@ CASES = {
     "points and no kind": (of(points="0,0,0;6,0,0"), NO, ["Nothing says what to draw"], [], 0, 0, 0),
     "points, as before, with a beam selected": (of(11, kind="member", points="0,0,0;6,0,0", level="Level 2"), KEPT, ["from (0, 0, 4000) mm to (6000, 0, 4000) mm", "tied to no physical element"], [], 1, 0, 0),
     "three corners, as before": (of(kind="panel", points="0,0,0;6,0,0;6,4,0"), KEPT, ["with 3 corners"], [], 1, 0, 0),
+    "corners typed in metres": (of(kind="panel", points="0,0,0;0.006,0,0;0.006,0.004,0"), NO, ["looks like METRES", "6 m is 6000"], [], 0, 0, 0),
+    "a wall panel standing up, one way over 300 mm": (of(kind="panel", points="0,0,0;0.2,0,0;0.2,0,3;0,0,3"), KEPT, ["with 4 corners"], [], 1, 0, 0),
     "a member and no points, as before": (of(kind="member"), NO, ["exactly two points; 0 were given"], [], 0, 0, 0),
     "a kind it does not know": (of(11, kind="beam"), NO, ["is not a kind of analytical element"], [], 0, 0, 0),
     "a tie alone says why it may be taken back": (["tie", "802", "11"], KEPT, ["Revit does not count a tie alone", "Analyze > Associate", "CREATE_ANALYTICAL_ELEMENTS"], [], 0, 1, 0),

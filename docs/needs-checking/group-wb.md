@@ -32,7 +32,7 @@ and *ANSWERED* are the word the answer opens with. Revit 2024 first, then WB34 t
 | | *`CREATE_ANALYTICAL_ELEMENTS`, version 2, and the two that send there* | |
 | **WB5** | A beam, a column, a straight wall and a floor with a hole, none with an analytical element, selected; `kind` and `points` left out | KEPT, created 4: members on the beam and the column, panels on the wall and the floor's top, one hole. `REPORT_ANALYTICAL_MODEL` shows each tied |
 | **WB6** | *Must be refused:* WB5 again on the same four; then a curtain wall and a duct | REFUSED both times: each of the four has one already; then both named with why |
-| **WB7** | `kind=member` and two typed points | One member, tied to nothing, as version 1 |
+| **WB7** | `kind=member` and two typed points. *Must be refused:* `kind=panel`, `points=0,0,0; 6,0,0; 6,4,0` ([row 5b-2651](../fragment-issues/row-5b-2651.md)) | One member, tied to nothing, as version 1. Then REFUSED: under 300 mm every way, *looks like METRES* |
 | **WB8** | `PLACE_STRUCTURAL_LOADS` 3 on a beam with no analytical member; do what its refusal says; the same load again | REFUSED naming `CREATE_ANALYTICAL_ELEMENTS`, *selected, no points*; then the load is placed |
 | **WB9** | *Must change nothing:* `ASSOCIATE_ANALYTICAL_ELEMENTS` 2 on a beam and a loose member, asked to keep | NOTHING CHANGED, and why: Revit counts no element in a tie alone. The two ways left are named |
 | | *`COPY_FILLED_REGION_TYPE`, version 2* | |

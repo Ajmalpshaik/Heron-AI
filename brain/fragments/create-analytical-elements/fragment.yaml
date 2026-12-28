@@ -211,4 +211,5 @@ utterances:
   - create an analytical panel from these corners on Level 2
   - link these two analytical nodes with an analytical link
   - create the analytical elements of the selected beams and columns
+  - create the analytical model of the selected beams and columns
   - draw the analytical panel of this wall

@@ -440,6 +440,15 @@ else if (ok && isPanel)
             + "\"x,y,z; x,y,z; x,y,z\" in mm, in order round the outline. Nothing was drawn.");
         ok = false;
     }
+    // METRES TYPED FOR MILLIMETRES (row 5b-2651, the limit of EDIT_FLOOR_BOUNDARY): only how
+    // far the whole of it reaches, any way it stands.
+    else if (at.Max(p => p.X) - at.Min(p => p.X) < 299.99 / 304.8 && at.Max(p => p.Y) - at.Min(p => p.Y) < 299.99 / 304.8
+        && at.Max(p => p.Z) - at.Min(p => p.Z) < 299.99 / 304.8)
+    {
+        refused.Add("The whole outline is under 300 mm every way: " + string.Join("; ", at.Select(pt))
+            + ". It looks like METRES, and a point is in MILLIMETRES - 6 m is 6000. Nothing was drawn.");
+        ok = false;
+    }
     else
     {
         CurveLoop outline = new CurveLoop();

@@ -51,6 +51,11 @@ negative:
     expect: >
       REFUSED, created 0; both named with why, and what to do instead
 
+  # Row 5b-2651, added 2026-12-28 for VERSION 2. NOT RUN IN REVIT.
+  - given: kind panel, points "0,0,0; 6,0,0; 6,4,0; 0,4,0" - metres typed for millimetres
+    expect: >
+      REFUSED, created 0; the whole outline is under 300 mm, it looks like METRES
+
   - given: B1 and C1 selected (a beam and a column, not analytical nodes), kind link, type named
     expect: >
       created 0; refused says 2 elements were selected, 0 of them an
