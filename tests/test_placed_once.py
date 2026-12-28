@@ -8,10 +8,10 @@
 # See docs/29-metadata-standard.md
 
 """
-Five cards run whole on a stand-in model: a rebar coupler goes on the PLACE that
+Six cards run whole on a stand-in model: a rebar coupler goes on the PLACE that
 was asked and is named, walls by face are not made a second time, a keynote file
-that gives nothing puts the old one back, and a change that did nothing for a
-reason says so in `refused`.
+that gives nothing puts the old one back, a change that did nothing for a
+reason says so in `refused`, and an underlay that is there already is no change.
 
     python tests/test_placed_once.py            this tree's cards
     python tests/test_placed_once.py FOLDER     another tree's
@@ -28,9 +28,9 @@ keynotes were gone.
 HOW, AND WHAT IT CANNOT SAY
 ---------------------------
 As tests/test_moved_means_moved.py: each card's own C# is compiled against a
-small stand-in whose SubTransaction really puts the model back. It cannot say
-that Revit's own step puts a keynote table back, which way Revit turns a bar's
-centre line, or what a real wall by face reads as: NEEDS-CHECKING Group VH.
+small stand-in whose SubTransaction really puts the model back. It is no
+Revit: what a real bar, wall by face and keynote table do is NEEDS-CHECKING Group
+VH, which says what ran.
 Exits 3 when .NET is absent or cannot build here, which is NOT a pass.
 """
 
@@ -363,6 +363,21 @@ namespace HeronOnce.Stand
 
     // ---- sheets ----
     public class Outline { public XYZ MinimumPoint = new XYZ(0, 0, 0), MaximumPoint = new XYZ(1, 0, 0); }
+    public enum UnderlayOrientation { LookingDown, LookingUp }
+    public class UnderlayLevel : Element { }
+    public class AnyView : Element { }
+    // Counts what it is told to set, so a setting written again is seen.
+    public class ViewPlan : AnyView
+    {
+        public bool IsTemplate, Held; public int Written;
+        ElementId Low = ElementId.InvalidElementId, High = ElementId.InvalidElementId;
+        UnderlayOrientation Way = UnderlayOrientation.LookingDown;
+        public ElementId GetUnderlayBaseLevel() { return Low; }
+        public ElementId GetUnderlayTopLevel() { return High; }
+        public UnderlayOrientation GetUnderlayOrientation() { return Way; }
+        public void SetUnderlayRange(ElementId low, ElementId high) { Written++; if (!Held) { Low = low; High = high; } }
+        public void SetUnderlayOrientation(UnderlayOrientation way) { Written++; if (!Held) Way = way; }
+    }
     public class Viewport : Element
     {
         public string Refuses; double _long = 0.1;
@@ -421,6 +436,13 @@ namespace HeronOnce
 //%tags%
 #line default
             return new Said { Count = removed, No = //%tags-no%, Words = string.Join(" // ", findings) };
+        }
+        public static Said Underlay(Document doc, IList<AnyView> views, UnderlayLevel baseLevel, UnderlayLevel topLevel, bool lookingDown)
+        {
+#line 1 "set-view-underlay/fragment.cs"
+//%underlay%
+#line default
+            return new Said { Count = changed, No = //%underlay-no%, Words = string.Join(" // ", findings) };
         }
     }
 
@@ -541,9 +563,30 @@ namespace HeronOnce
             Tell("tags a duct and a tag", () => Cards.Tags(doc, new List<Element> { duct, tag }), left);
         }
 
+        static void Underlays()
+        {
+            var doc = new Document();
+            var one = doc.Add(new UnderlayLevel { Name = "Level 1" }); var two = doc.Add(new UnderlayLevel { Name = "Level 2" });
+            var plan = doc.Add(new ViewPlan { Name = "Plan A" }); var next = doc.Add(new ViewPlan { Name = "Plan B" });
+            var held = doc.Add(new ViewPlan { Name = "Plan C", Held = true }); var cut = doc.Add(new AnyView { Name = "Section 1" });
+            Func<AnyView[], List<AnyView>> these = some => some.ToList();
+            Func<string> written = () => plan.Written + " " + next.Written;
+            Tell("underlay clear a clear one", () => Cards.Underlay(doc, these(new AnyView[] { plan }), null, null, true), written);
+            Tell("underlay set", () => Cards.Underlay(doc, these(new AnyView[] { plan }), one, two, true), written);
+            Tell("underlay again", () => Cards.Underlay(doc, these(new AnyView[] { plan }), one, two, true), written);
+            Tell("underlay again and a section", () => Cards.Underlay(doc, these(new AnyView[] { plan, cut }), one, two, true), written);
+            Tell("underlay one so, one not", () => Cards.Underlay(doc, these(new AnyView[] { plan, next }), one, two, true), written);
+            Tell("underlay other way", () => Cards.Underlay(doc, these(new AnyView[] { plan }), one, two, false), written);
+            Tell("underlay other top", () => Cards.Underlay(doc, these(new AnyView[] { plan }), one, one, false), written);
+            Tell("underlay off", () => Cards.Underlay(doc, these(new AnyView[] { plan }), null, null, true), written);
+            Tell("underlay a section", () => Cards.Underlay(doc, these(new AnyView[] { cut }), one, two, true), written);
+            Tell("underlay held", () => Cards.Underlay(doc, these(new AnyView[] { held }), one, two, true), written);
+            Tell("underlay half", () => Cards.Underlay(doc, these(new AnyView[] { plan }), one, null, true), written);
+        }
+
         public static int Main(string[] args)
         {
-            Couplers(); Walls(); Keynotes(args[0]); Refusals();
+            Couplers(); Walls(); Keynotes(args[0]); Refusals(); Underlays();
             Console.WriteLine(JsonSerializer.Serialize(Out));
             return 0;
         }
@@ -555,7 +598,8 @@ namespace HeronOnce
 def build_and_run(tfm, work):
     text = STAND_INS + HARNESS
     for key, card in (("couplers", "place-rebar-couplers"), ("walls", "create-walls-by-face"), ("titles", "set-viewport-title-line"),
-                      ("keynotes", "load-keynote-file"), ("tags", "remove-tags")):
+                      ("keynotes", "load-keynote-file"), ("tags", "remove-tags"),
+                      ("underlay", "set-view-underlay")):
         text = text.replace("//%" + key + "-no%", no_of(card)).replace("//%" + key + "%", raw(card))
     with io.open(os.path.join(work, "Program.cs"), "w", encoding="utf-8") as fh:
         fh.write(text)
@@ -648,8 +692,23 @@ def refusals(said):
     check(said["tags a duct and a tag"]["count"] == 1 and not said["tags a duct and a tag"]["no"], "a duct and a tag: the tag went, no refusal")
 
 
+def underlays(said):
+    print("\nAn underlay that is there already is not a change (row 5b-2747)")
+    got = lambda label: said["underlay " + label]
+    for label, stands in (("again", "2 0"), ("again and a section", "2 0"), ("clear a clear one", "0 0")):
+        check(got(label)["count"] == 0 and not got(label)["no"] and got(label)["stands"] == stands and "'Plan A'" in got(label)["words"],
+              "%s: 0 changed, nothing written, the view named, no refusal - %d, written %s" % (label, got(label)["count"], got(label)["stands"]))
+    check(got("set")["count"] == 1 and got("set")["stands"] == "2 0" and not got("set")["no"], "one that was not so is set")
+    check(got("one so, one not")["count"] == 1 and got("one so, one not")["stands"] == "2 2" and "'Plan A'" in got("one so, one not")["words"],
+          "one so and one not: 1 changed, the other named - %d" % got("one so, one not")["count"])
+    for label in ("other way", "other top", "off"):
+        check(got(label)["count"] == 1 and not got(label)["no"], "%s: still a change - %d" % (label, got(label)["count"]))
+    for label, words in (("a section", "not a plan view"), ("held", "a view template usually controls it"), ("half", "BOTH a base level")):
+        check(got(label)["count"] == 0 and words in got(label)["no"], "%s: refused, with the reason" % label)
+
+
 def main():
-    print("Placed once, on the place asked, and a no that says why (rows 5b-2740 to 5b-2745)")
+    print("Placed once, on the place asked, and a no that says why (rows 5b-2740 to 5b-2745, and 5b-2747)")
     tfm = RUNNER._tfm()
     if tfm is None:
         print("  NOT RUN - no framework here that an installed SDK can build AND a runtime can run.")
@@ -670,6 +729,7 @@ def main():
     walls(said)
     keynotes(said)
     refusals(said)
+    underlays(said)
     print()
     if RUNNER.FAILURES:
         print("FAILED - %d check(s):" % len(RUNNER.FAILURES))

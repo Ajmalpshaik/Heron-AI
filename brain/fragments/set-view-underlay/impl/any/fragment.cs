@@ -25,6 +25,7 @@
 // thing did nothing.
 
 var changed = 0;
+var alreadySo = new List<string>();
 var notPlanViews = new List<string>();
 var findings = new List<string>();
 
@@ -54,6 +55,19 @@ else
 
         try
         {
+            // ALREADY SO IS LEFT ALONE (version 4, row 5b-2747). Version 3 wrote the
+            // same underlay again and counted what it read back, so a view that was
+            // as asked read KEPT with `changed` 1. With no base there is no underlay,
+            // whatever the top says.
+            var asAsked = clearing ? plan.GetUnderlayBaseLevel() == ElementId.InvalidElementId
+                : plan.GetUnderlayBaseLevel() == baseLevel.Id && plan.GetUnderlayTopLevel() == topLevel.Id
+                    && plan.GetUnderlayOrientation() == orientation;
+            if (asAsked)
+            {
+                alreadySo.Add("'" + plan.Name + "'");
+                continue;
+            }
+
             if (clearing)
             {
                 plan.SetUnderlayRange(ElementId.InvalidElementId, ElementId.InvalidElementId);
@@ -88,7 +102,12 @@ else
         notPlanViews.Count == 0 ? ""
             : string.Format(". {0} had no underlay to set: {1}", notPlanViews.Count,
                   string.Join("; ", notPlanViews))));
+    if (alreadySo.Count > 0)
+        findings.Insert(0, string.Format("{0} plan view(s) {1} already, and were left alone: {2}{3}",
+            alreadySo.Count, clearing ? "had no underlay" : "had this underlay",
+            string.Join(", ", alreadySo.Take(20)), alreadySo.Count > 20 ? " and " + (alreadySo.Count - 20) + " more" : ""));
 }
 
-// Why no view was changed, in words (version 3, row 5b-2744).
-var refused = changed == 0 ? string.Join(". ", findings.Take(6)) : "";
+// Why no view was changed, in words (version 3, row 5b-2744). A view that was so
+// already is no refusal.
+var refused = changed == 0 && alreadySo.Count == 0 ? string.Join(". ", findings.Take(6)) : "";
