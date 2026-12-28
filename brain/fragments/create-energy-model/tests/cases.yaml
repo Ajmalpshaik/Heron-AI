@@ -44,6 +44,21 @@ negative:
       finding "The energy model has NO analytical spaces" - never a model
       passed as one that worked
 
+  # Row 5b-3150, added 2026-12-28 for VERSION 2. NOT RUN IN REVIT. Never send
+  # evenIfFarApart=true to a model that reaches far: version 1 took 24 GB on one.
+  - given: >
+      a scratch project with one wall at the origin and one 600 m from it,
+      evenIfFarApart left out
+    expect: >
+      refused at once: "reach 60x m from end to end", both walls by name, id and
+      place in metres, evenIfFarApart=true named; no energy model made. Version 1
+      started the run
+
+  - given: the two walls 400 m apart
+    expect: >
+      it runs as before, and the report says "What it is built from reaches 40x m
+      from end to end"
+
   - given: on Revit 2020 or 2021, Energy Settings mode "conceptual masses and building elements"
     expect: refused by name - only building elements on this Revit - nothing made
 

@@ -112,7 +112,10 @@ public static class HeronTold
     public static System.Collections.Generic.Dictionary<string, object> All(params object[] pairs)
     {
         var all = new System.Collections.Generic.Dictionary<string, object>();
-        for (var i = 0; i < pairs.Length; i += 2) all[(string)pairs[i]] = One(pairs[i + 1]);
+        // An id that names nothing is written "(null)" by the add-in, never as its number.
+        for (var i = 0; i < pairs.Length; i += 2)
+            all[(string)pairs[i]] = pairs[i + 1] != null && pairs[i + 1].GetType().Name == "ElementId" && pairs[i + 1].ToString() == "-1"
+                ? null : One(pairs[i + 1]);
         return all;
     }
 }

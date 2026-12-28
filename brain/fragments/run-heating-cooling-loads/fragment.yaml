@@ -41,10 +41,16 @@ semantic-identity: "run Revit's heating and cooling loads analysis on this model
 # #2118: Revit's name for a space has its number in it, so the report said
 # "1 Office 1". It says "1 Office". What is run is the same. Still DRAFT, not run
 # in Revit.
+#
+# VERSION 3 (2026-12-28, row 5b-3150) - IT LOOKS BEFORE IT RUNS, as
+# CREATE_ENERGY_MODEL version 2 does and with the same words: a model whose spaces
+# and what bounds them reach past 500 m from end to end is refused with the distance
+# and the two farthest elements, unless `evenIfFarApart` is given. The energy model
+# was seen to take 24 GB on parts 2.8 km apart; this run was not seen. NOT RUN IN REVIT.
 kind: action
 domain: revit.mep
 capability: RUN_HEATING_COOLING_LOADS
-version: 2
+version: 3
 source: OFFICIAL
 risk: MODIFY
 
@@ -55,7 +61,8 @@ purpose: >
   Loads Report" - and each placed space's calculated heating and cooling
   load is read back afterwards, in watts, with a typed design load named
   where one overrides it. A model with no spaces, or none placed, is refused
-  in plain words; so is a report name a view already has. Settings Revit
+  in plain words; so is a report name a view already has, and a model that
+  reaches past 500 m from end to end, unless that is asked for. Settings Revit
   cannot run with are refused in Revit's own words and nothing is kept. The
   figures are calculated values, never a statement that anything complies.
   Revit 2027 only - no earlier release can run the analysis from outside.
@@ -72,6 +79,14 @@ contract:
       source: request
       optional: true
       absent: ""
+    - name: evenIfFarApart
+      # True to run a model that reaches past 500 m from end to end. Only on the
+      # modeller's own word, after the refusal gave the distance: it can take all of
+      # the PC's memory and cannot be stopped. Left out it is false, and such a model
+      # is refused.
+      type: bool
+      source: request
+      optional: true
   provides:
     - name: reportView
       # The loads report view made. A thing it MADE, so a result (D-52).

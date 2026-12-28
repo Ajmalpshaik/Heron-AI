@@ -77,6 +77,13 @@ negative:
       changes a setting to get past it is a finding for the author, never a
       pass
 
+  # Row 5b-3150, added 2026-12-28 for VERSION 3. NOT RUN IN REVIT, Revit 2027 only.
+  - given: the scratch model with one more wall 600 m from the building, evenIfFarApart left out
+    expect: >
+      refused at once with the distance, the wall and the element farthest from
+      it, and evenIfFarApart=true named; no report view made and no space's loads
+      changed
+
   - given: a family open in front, any values
     expect: refused "The document in front is a family ..."; nothing made
 
