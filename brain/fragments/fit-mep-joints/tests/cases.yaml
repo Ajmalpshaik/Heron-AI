@@ -39,6 +39,15 @@ positive:
     expect: a tap, as in version 4
 
 negative:
+  # VERSION 6 (2026-12-28, row 5b-2328). NOT RUN in Revit - Group VA.
+  - given: >
+      two pipe ends of one size meeting at a right angle, on a pipe type whose
+      only Elbows rule is set to None
+    expect: >
+      THROWS, nothing kept, and the message says "rule 0 None - no part is set"
+      and that Revit inserts nothing at those sizes - with no word of a part
+      that is not loaded, which is what version 5 said
+
   # VERSION 5 (row 5b-2304).
   - given: >
       the same branch with its end 40 mm OUTSIDE the main's side face,

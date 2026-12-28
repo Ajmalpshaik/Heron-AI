@@ -21,7 +21,12 @@ capability: COPY_ROUTING_PREFERENCES
 # rules, so version 2 copied every tee and tap and left the target choosing the
 # other kind. It is copied with the Junctions group and read back; both or
 # neither. Still DRAFT, not run in Revit.
-version: 3
+#
+# VERSION 4 (2026-12-28) - A RULE SET TO NONE IS NAMED AS ONE in `skipped`, not as
+# a family to load. FRAGMENT-ISSUES row 5b-2328, issue #2116. What is copied is
+# version 3's: a None rule holds no part, so it was never carried. Still DRAFT,
+# not run in Revit.
+version: 4
 source: OFFICIAL
 risk: MODIFY
 
@@ -110,9 +115,9 @@ contract:
       role: result
       type: string
     - name: skipped
-      # Source rules NOT copied, named with why - an unloaded family, a part
-      # the target cannot resolve. The evidence it looked, never a rule it
-      # wrote (D-52).
+      # Source rules NOT copied, named with why - an unloaded family, a rule set
+      # to None (version 4), a part the target cannot resolve. The evidence it
+      # looked, never a rule it wrote (D-52).
       role: accounting
       type: IList<string>
     - name: notRoutable

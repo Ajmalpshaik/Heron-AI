@@ -76,6 +76,12 @@ negative:
       that rule in `skipped`, named, and the OTHER rules of the group still
       copied. Carrying the id would write a rule the target cannot use either
 
+  # VERSION 4, added 2026-12-28 (row 5b-2328). NOT RUN - Group VA.
+  - given: a source group whose rule 1 is set to None, rule 0 with a part
+    expect: >
+      rule 0 copied as before, and rule 1 in `skipped` as set to None with "no
+      family is missing". Version 3 said its family was NOT LOADED and to load it
+
   - given: a source group holding no rules at all
     expect: >
       the target's group LEFT ALONE, not emptied. "The source has none" is

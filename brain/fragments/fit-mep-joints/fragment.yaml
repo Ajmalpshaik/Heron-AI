@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-SYS-030
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,9 +9,15 @@ semantic-identity: "put the fitting every joint in these runs calls for, all in 
 kind: action
 domain: revit.mep
 capability: FIT_MEP_JOINTS
-version: 5
+version: 6
 source: OFFICIAL
 risk: MODIFY
+
+# VERSION 6 (2026-12-28) - A RULE SET TO NONE IS NOT A FAMILY THAT IS GONE, and
+# back to DRAFT. FRAGMENT-ISSUES row 5b-2328, issue #2116. A failed joint names
+# the type's routing rules, and a rule somebody set to None was "a part not
+# loaded". It says None now, and that Revit inserts nothing at those sizes. Only
+# the words of a failure changed: what is fitted, and when, is version 5's.
 
 # VERSION 5 (2026-12-20) - A BRANCH ON THE MAIN'S SIDE FACE IS TAPPED, MAIN
 # JOINED OR NOT. Row 5b-2304. On the owner's real model (Revit 2024) a round 200
@@ -167,6 +173,12 @@ contract:
       # thing it found (D-52).
       role: accounting
       type: string
+
+proof-held: >
+  the proof below is version 5's and is kept as the record. Version 6 changed the
+  words of a failed joint, so its C# moved. It is DRAFT until a joint that fails on
+  a type with a None rule, and one that is fitted, are run in Revit on version 6 -
+  FRAGMENT-ISSUES row 5b-2328, NEEDS-CHECKING Group VA (D-30).
 
 proof:
   date: '2026-12-21'

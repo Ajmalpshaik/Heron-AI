@@ -58,6 +58,20 @@ negative:
       count. Same visible symptom as an empty group - no fitting appears - and a
       completely different fix, so they must not read the same
 
+  # VERSION 4 (2026-12-28, row 5b-2328). NOT RUN in Revit - Group VA.
+  - given: >
+      (version 4) a pipe type with an Elbows rule 0 that has a part up to 50 mm
+      and a rule 1 set to None for 50 to 150 mm
+    expect: >
+      rule 1 reads "None - no part is set", is in `noneRules` and NOT in
+      `missingFamilies`, and the covered range stops at 50 mm. Version 3 said a
+      family was not loaded and that 50 to 150 mm was covered
+
+  - given: (version 4) a pipe type whose every Crosses rule is set to None
+    expect: >
+      "no rule here sets a part, so this type places no Crosses at all", 0 rules
+      with a missing family, and the first finding counting the None rules
+
   - given: drawing at 350 mm on a type whose rules stop at 300
     expect: >
       the covered range making that visible BEFORE the run is drawn. Revit gives
