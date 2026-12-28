@@ -34,6 +34,12 @@ positive:
       - the new refusal listing must not change what a good name does
 
 negative:
+  # VERSION 4, added 2026-12-28. NOT RUN IN REVIT.
+  - given: 'typeName "Heron: No Such Type", nothing selected'
+    expect: >
+      the outcome line reads REFUSED, not NOTHING CHANGED, and `refused` says
+      what the model does hold
+
   - given: a selection sitting on THREE different duct types, one newTypeName
     expect: >
       NOTHING created, and the three type names listed. THIS IS THE FIRST CASE

@@ -7,6 +7,12 @@
 // SET_FAMILY_FORM_MATERIAL, merged into LINK_FAMILY_PARAMETER on 2026-11-01
 // and refused since. It now names LINK_FAMILY_PARAMETER. Nothing else changed.
 //
+// VERSION 3 (2026-12-28, FRAGMENT-ISSUES row 5b-2645) - TWO MATERIALS OF ONE NAME.
+// Seen on Revit 2024: a project holding two materials both named Glass was told
+// they match "when case is ignored and none exactly - type it as Revit spells
+// it", which is false and cannot be done. The answer names both with their ids,
+// class, colour and how many types hold each, and the id is taken as the material.
+//
 // ASSUMES AN OPEN TRANSACTION (Golden Rule 16).
 //
 // "MAKE THESE COLUMNS CONCRETE" - THE MATERIAL IS WRITTEN WHERE IT LIVES, found
@@ -43,8 +49,8 @@
 // SET_FAMILY_TYPE_VALUES', and a family document is refused naming them.
 //
 // THE MATERIAL IS BY ITS NAME and must already be there: the exact name, or the
-// same name in another case when only one has it. "<By Category>" or "none"
-// clears it. Nothing is ever made here.
+// same name in another case when only one has it - or its id, for two of one
+// name. "<By Category>" or "none" clears it. Nothing is ever made here.
 //
 // READ BACK, ALL OR NOTHING: after one regeneration every parameter written
 // must hold the material asked; one that does not fails the call.
@@ -74,7 +80,7 @@ var findings = new List<string>();
         refused = "This is a family. In the Family Editor a form's material is LINK_FAMILY_PARAMETER and a family type's Material "
             + "parameter is SET_FAMILY_TYPE_VALUES - nothing was changed";
     else if (elements == null || elements.Count == 0)
-        refused = "No elements were handed in - select them, or pick them with SELECT_BY_CATEGORY_NAME or SELECT_TYPES first. Nothing was changed";
+        refused = "No elements were handed in - select them, or pick them with FILTER_ELEMENTS_BY_CATEGORY or SELECT_TYPES first. Nothing was changed";
     else if (asked.Length == 0)
         refused = "No material was named. Nothing was changed";
     else if (plain == "<by category>" || plain == "by category" || plain == "none")
@@ -83,11 +89,37 @@ var findings = new List<string>();
     {
         var exact = all.Where(each => each.Name == asked).ToList();
         var anyCase = all.Where(each => string.Equals(each.Name, asked, StringComparison.OrdinalIgnoreCase)).ToList();
+        // VERSION 3: an id is an answer too - the only one when two materials
+        // have one name. Compared as text, and only where no name answers.
+        var byId = all.Where(each => each.Id.ToString() == asked).ToList();
         if (exact.Count == 1) wantedId = exact[0].Id;
         else if (exact.Count == 0 && anyCase.Count == 1) wantedId = anyCase[0].Id;
         else if (anyCase.Count > 1)
-            refused = string.Format("'{0}' matches {1} materials when case is ignored and none exactly - type it as Revit spells it. Nothing was changed",
-                asked, anyCase.Count);
+        {
+            // WHAT TELLS THEM APART: the id, the class, the colour, and how many
+            // types hold each - in a parameter or in a layer.
+            var alike = exact.Count > 1 ? exact : anyCase;
+            var typesOf = alike.ToDictionary(each => each.Id, each => 0);
+            foreach (var type in new FilteredElementCollector(doc).WhereElementIsElementType())
+            {
+                var held = new HashSet<ElementId>();
+                foreach (Parameter p in type.Parameters)
+                    if (p.StorageType == StorageType.ElementId) held.Add(p.AsElementId());
+                var layers = type as HostObjAttributes;
+                var build = layers == null ? null : layers.GetCompoundStructure();
+                if (build != null) foreach (var layer in build.GetLayers()) held.Add(layer.MaterialId);
+                foreach (var each in alike) if (held.Contains(each.Id)) typesOf[each.Id]++;
+            }
+            Func<Material, string> apart = each => string.Format("id {0} '{1}' (class {2}, colour {3}, held by {4} type(s))",
+                each.Id, each.Name, string.IsNullOrEmpty(each.MaterialClass) ? "none" : each.MaterialClass,
+                each.Color == null || !each.Color.IsValid ? "not read" : each.Color.Red + "," + each.Color.Green + "," + each.Color.Blue,
+                typesOf[each.Id]);
+            refused = string.Format("{0}: {1}. Say which by typing its id as the material{2}. Nothing was changed",
+                exact.Count > 1 ? string.Format("{0} materials are named exactly '{1}'", exact.Count, asked)
+                    : string.Format("No material is named exactly '{0}', and {1} are when capitals are ignored", asked, anyCase.Count),
+                string.Join("; ", alike.Select(apart)), exact.Count > 1 ? ", or rename one of them in Revit first" : ", or its name with its own capitals");
+        }
+        else if (byId.Count == 1) wantedId = byId[0].Id;
         else
         {
             var words = new HashSet<string>(System.Text.RegularExpressions.Regex.Split(asked.ToLowerInvariant(), "[^a-z0-9]+").Where(w => w.Length > 1));
@@ -99,7 +131,7 @@ var findings = new List<string>();
                 .Where(each => each.score > 0).OrderByDescending(each => each.score).ThenBy(each => each.Name)
                 .Take(8).Select(each => "'" + each.Name + "'").ToList();
             refused = string.Format("There is no material '{0}' in this project, and none is made here - closest: {1}. LIST_MATERIALS names "
-                + "every one; CREATE_MATERIAL or CREATE_STARTER_MATERIALS makes one. Nothing was changed",
+                + "every one; CREATE_STARTER_MATERIALS makes one. Nothing was changed",
                 asked, near.Count == 0 ? "nothing close" : string.Join(", ", near));
         }
     }

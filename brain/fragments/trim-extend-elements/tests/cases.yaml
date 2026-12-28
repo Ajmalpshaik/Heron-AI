@@ -11,13 +11,30 @@ positive:
   - given: two model lines that overrun past each other by 300 mm
     expect: both TRIMMED back to the crossing point - the same operation, the other direction
 
-  - given: two runs at different heights, crossing in plan
+  # VERSION 2 (2026-12-28, row 5b-2643). NOT RUN (Group UY).
+  - given: >
+      version 2 - two model lines or two walls at different heights, crossing in
+      plan
     expect: >
-      each squared off at the plan corner and each keeping its own Z. This is
-      a limit, and the answer has to be the stated one rather than a guess at
-      a 3D corner
+      each squared off at the plan corner, each at its own height, and the answer
+      saying THEY DO NOT TOUCH with both heights and the gap in millimetres. The
+      corner in millimetres, never feet
+
+  - given: version 2 - two sloped pipes whose lines truly meet beyond their ends
+    expect: >
+      both extended to that point, each keeping its slope. Not refused: the
+      heights are read at the corner, not at the ends
 
 negative:
+  - given: >
+      version 2 - two ducts crossing in plan, centre lines at 3000 and 3500 mm
+    expect: >
+      refused, nothing moved, the answer giving 3000, 3500 and 500 mm apart and
+      saying to set one height. Version 1 moved both and called it a solved corner
+
+  - given: version 2 - a pair where Revit takes the new line of one and not the other
+    expect: refused, and the one that took it put back where it was
+
   - given: two model lines that ALREADY share a coincident endpoint
     expect: >
       either a real move, or moved reported as 0 with the silent-no-op sentence.

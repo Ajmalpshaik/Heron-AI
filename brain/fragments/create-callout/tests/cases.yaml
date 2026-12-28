@@ -10,7 +10,22 @@ positive:
       the new view is a SECTION, not a plan. The type is taken from what the
       parent is, because CreateCallout rejects one that does not match
 
+  # VERSION 2 (2026-12-28, row 5b-2644). NOT RUN (Group UY).
+  - given: >
+      version 2 - a callout on a section that looks along Y, corners apart in X and
+      in height
+    expect: >
+      made. Version 1 measured X and Y alone and refused it as having no height
+
 negative:
+  - given: version 2 - a floor plan callout named as a floor plan already is
+    expect: >
+      refused naming that view and its id, and no new view in the Project Browser.
+      Version 1 threw "Name must be unique."
+
+  - given: version 2 - corners "0,0,0" and "3,2,0" on a 1:100 plan
+    expect: refused as less than 1 mm on the sheet, 12 metres is 12000 - nothing made
+
   - given: a 3D view as the parent
     expect: refused, naming plan, section or elevation - rather than an exception about view family types
 
