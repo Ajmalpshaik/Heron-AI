@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-CAT-009
 heron-step: 14
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,7 +9,13 @@ semantic-identity: "move every line off one line style and onto another"
 kind: action
 domain: revit.elements
 capability: REMAP_LINE_STYLES
-version: 1
+# VERSION 2 (2026-12-28, row 5b-2993) - A STYLE BY THE NAME THE MODELLER SEES, and
+# back to DRAFT. Revit's API calls the styles it ships "<Thin Lines>", and version 1
+# refused "Thin Lines". The exact name wins; else capitals and the < > are left
+# aside, and a name that fits two is refused with both. Several style objects can
+# carry one name ("<Lines>" came four times): lines are moved off all of them. An
+# unknown name lists every style once, whole. NOT RUN IN REVIT.
+version: 2
 source: OFFICIAL
 risk: MODIFY
 
@@ -44,6 +50,8 @@ contract:
   needs:
     - name: doc
       type: Document
+    # Both names with or without Revit's own < > around a shipped style, capitals
+    # no matter: "Thin Lines" is "<Thin Lines>". An exact name comes first.
     - name: fromStyleName
       type: string
       source: request
@@ -83,6 +91,11 @@ contract:
       # "did this come back empty" (D-52).
       role: accounting
       type: IList<string>
+
+proof-held: >
+  the proof below is version 1's and is kept as the record. Version 2 finds a style
+  by the name Revit shows as well as its own, so its C# moved. It is DRAFT until that
+  is run in Revit - FRAGMENT-ISSUES row 5b-2993 (D-30).
 
 proof:
   date: '2026-09-08'

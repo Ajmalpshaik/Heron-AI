@@ -136,7 +136,7 @@ purpose: |
   3. Bring the new tag back in front and put the chat on it.
      -> ACTIVATE_DOCUMENT (DRAFT), the tag's file; revit_use_this_model.
   4. Copy the labels in.
-     -> COPY_ELEMENTS_BETWEEN_DOCUMENTS (PROVEN), labels=true - it was
+     -> COPY_ELEMENTS_BETWEEN_DOCUMENTS (DRAFT), labels=true - it was
         COPY_LABELS_FROM_FAMILY until it was merged into it, 2026-11-01 -
         sourceDocumentTitle the seed, the labels wanted by elementIds or
         labelContains, and placeAtMm at the insertion point: "0,0" for a
@@ -177,7 +177,7 @@ purpose: |
   1. The box and lines around the labels - a box, a divider between two
      lines.
      -> DRAW_FAMILY_DETAIL_LINES (DRAFT), a subcategory for each line weight;
-        its colour, weight and pattern CREATE_LINE_STYLE (PROVEN),
+        its colour, weight and pattern CREATE_LINE_STYLE (DRAFT),
         familyCategory true (family-creation Stage 4).
   2. A filled or masked background.
      -> DRAW_FAMILY_FILLED_REGION (DRAFT): a filled region type by name, or

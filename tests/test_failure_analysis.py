@@ -614,6 +614,22 @@ def outside_stands():
           and "Revit itself" not in analyse(dict(refusal, refusedByRevit="yes"), writes=True).reason,
           "one that does not say - an older add-in, or a fault in Heron - reads as before")
 
+    # ROW 5b-2994: Revit's own words for a piece too short to take its new size say
+    # nothing of what to do, whichever tool asked.
+    short = dict(refusal, message="'set-mep-size' ran and Revit refused it. Revit would not let it through: "
+                 "The duct/pipe has been modified to be in the opposite direction causing the connections "
+                 "to be invalid. (element ids 101, 102).")
+    for reply in (dict(short, refusedByRevit=True), short):
+        told = explain(analyse(reply, writes=True))
+        check(told.startswith(short["message"]) and "too short" in told and "without the ones it names" in told
+              and "longer first" in told, "Revit's 'opposite direction' is said in plain words under its own - %r"
+              % told[len(short["message"]):][:90])
+    for name, reply in (("another refusal of Revit's", dict(refusal, refusedByRevit=True)),
+                        ("a tool that only quotes the words",
+                         dict(refusal, message="Nothing was drawn: it would be modified to be in the opposite direction."))):
+        told = explain(analyse(reply, writes=True))
+        check("What that means" not in told, "%s keeps its words alone" % name)
+
     # ISSUE #2266: and `fragment_threw` is what a tool's own refusal answers.
     refusal = {"ok": False, "error": "fragment_threw", "message": "'find-x' refused: 600 mm is too far."}
     for writes in (True, False):

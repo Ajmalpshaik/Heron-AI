@@ -459,6 +459,22 @@ Category wanted = null;
 var wantedName = (subcategory ?? "").Trim();
 var onCategory = squash(wantedName) == "none";
 
+// VERSION 6 (row 5b-2993): A STYLE'S NAME AS THE MODELLER SEES IT. Revit calls
+// the ones it ships "<Thin Lines>" here and shows "Thin Lines" in many of its own
+// lists. The exact name wins; else capitals and a pair of < > are left aside.
+Func<string, string> bare = text =>
+{
+    var t = (text ?? "").Trim();
+    return t.Length > 2 && t[0] == '<' && t[t.Length - 1] == '>' ? t.Substring(1, t.Length - 2).Trim() : t;
+};
+Func<Category, List<Category>> called = parentOf =>
+{
+    var subs = parentOf.SubCategories.Cast<Category>().ToList();
+    var exact = subs.Where(c => c.Name == wantedName).ToList();
+    return exact.Count > 0 ? exact
+        : subs.Where(c => string.Equals(bare(c.Name), bare(wantedName), StringComparison.OrdinalIgnoreCase)).ToList();
+};
+
 // VERSION 2: DETAIL OR MODEL, AND IN A PROJECT. See the header.
 var inProject = !doc.IsFamilyDocument;
 notAFamily = inProject;
@@ -706,10 +722,13 @@ else
                 + "default.");
         else if (!onCategory)
         {
-            if (lines != null)
-                foreach (Category sub in lines.SubCategories)
-                    if (string.Equals(sub.Name, wantedName, StringComparison.OrdinalIgnoreCase)) { wanted = sub; break; }
-            if (wanted == null)
+            var fits = lines == null ? new List<Category>() : called(lines);
+            if (fits.Count == 1) wanted = fits[0];
+            else if (fits.Count > 1)
+                problems.Add("\"" + wantedName + "\" fits " + fits.Count + " line styles of this project: \""
+                    + string.Join("\", \"", fits.Select(c => c.Name)) + "\". Give the one you mean exactly as it is "
+                    + "written here.");
+            else
                 problems.Add("No line style called \"" + wantedName + "\" is in this project - a style is never made "
                     + "here; CREATE_LINE_STYLE makes one. Its line styles include: " + (lines == null ? "none read"
                         : string.Join(", ", lines.SubCategories.Cast<Category>().Select(c => c.Name).OrderBy(n => n)
@@ -722,9 +741,13 @@ else
     else if (onCategory) wanted = category;
     else if (category != null)
     {
-        foreach (Category sub in category.SubCategories)
-            if (string.Equals(sub.Name, wantedName, StringComparison.OrdinalIgnoreCase)) { wanted = sub; break; }
-        if (wanted == null && !category.CanAddSubcategory)
+        var fits = called(category);
+        if (fits.Count == 1) wanted = fits[0];
+        else if (fits.Count > 1)
+            problems.Add("\"" + wantedName + "\" fits " + fits.Count + " subcategories of " + category.Name + ": \""
+                + string.Join("\", \"", fits.Select(c => c.Name)) + "\". Give the one you mean exactly as it is "
+                + "written here.");
+        else if (!category.CanAddSubcategory)
             problems.Add("The family's category, " + category.Name + ", takes no subcategories, so \"" + wantedName
                 + "\" cannot be made in it - name \"none\".");
     }

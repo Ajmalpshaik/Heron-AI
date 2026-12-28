@@ -9,6 +9,13 @@
 # tap; a wall W4 with a door in it, its top attached to a roof.
 
 positive:
+  # VERSION 2 (2026-12-28, row 5b-2976). NOT RUN IN REVIT - Group VT. FAILS on version 1,
+  # which left System Type as one more setting that is not the same.
+  - given: VERSION 2 - one pipe of a joined run on Hydronic Supply, at a free place; then the insulated duct
+    expect: >
+      the new one's System Type is the original's, eachNew says its system was set back,
+      and System Type is not in the list of settings that differ
+
   - given: D1 selected, at="5000,0; 5000,4000"
     expect: >
       two doors of D1's type, one in W1 and one in W2, both opening as D1 does; the

@@ -8,6 +8,11 @@
 // when Revit declined. A break Revit THROWS on is caught for that run alone,
 // where it used to stop the whole call.
 //
+// VERSION 4 (row 5b-2951): AND EVERY RUN SPLIT HAS ONE - which id is which
+// piece, how long each is, and that the halves are joined straight to each
+// other with no coupling. A run in a group is refused before it is touched
+// (row 5b-2964).
+//
 // ASSUMES AN OPEN TRANSACTION (Golden Rule 16) and does not open one.
 //
 // MILLIMETRES TO FEET BY ARITHMETIC (D-20).
@@ -16,9 +21,13 @@
 // derive from MEPCurve and MEPCurve has no break of its own; the break lives on
 // MechanicalUtils for ducts and PlumbingUtils for pipes, with identical
 // signatures and no common ancestor. So the type test is not defensiveness -
-// it is the only way to reach either call. Cable tray and conduit derive from
-// MEPCurve too and have NO break at all, which is why they are named as
-// unsupported rather than attempted.
+// it is the only way to reach either call.
+//
+// CABLE TRAY AND CONDUIT (version 4, row 5b-2960) derive from MEPCurve too and
+// have NO break at all. They are cut the way a modeller without the Split tool
+// would do it: the run is shortened to the point and a copy of it is the other
+// half, which takes over what the far end was joined to. In a step of its own,
+// taken back whole when any part of it fails.
 //
 // THE POINT IS EVALUATED ON THE CURVE, NOT INTERPOLATED BETWEEN ITS ENDS.
 // Evaluate(t, true) walks the curve's own parameterisation, so it is right for
@@ -58,8 +67,56 @@ var refused = new List<ElementId>();
 var notMepCurve = new List<ElementId>();
 var findings = new List<string>();
 
+// Inside a block to the end, so what this works with is not printed in the answer.
+{
+// Which finding is told by where its pieces lie, once every run is cut.
+var saidAfter = new List<Tuple<int, Func<string>>>();
+
 // Feet to the millimetres the modeller typed, to a tenth.
 Func<double, string> asMm = feet => Math.Round(feet * 304.8, 1).ToString(System.Globalization.CultureInfo.InvariantCulture);
+
+// A cable tray or a conduit cut by shortening it and copying it. Item1 is the
+// new half, null when it was not made; Item2 says why.
+Func<MEPCurve, XYZ, Tuple<ElementId, string>> cutByCopy = (run, at) =>
+{
+    var where = run.Location as LocationCurve;
+    var whole = where.Curve as Line;
+    if (whole == null) return Tuple.Create((ElementId)null, "it is not straight, and only a straight one can be cut");
+    using (var step = new SubTransaction(doc))
+    {
+        step.Start();
+        var why = "";
+        try
+        {
+            var farEnd = whole.GetEndPoint(1);
+            Func<MEPCurve, Connector> farOf = one => one.ConnectorManager.Connectors.Cast<Connector>()
+                .Where(c => c.ConnectorType == ConnectorType.End).OrderBy(c => c.Origin.DistanceTo(farEnd)).First();
+            var far = farOf(run);
+            var wasJoinedTo = far.AllRefs.Cast<Connector>().Where(c => c.Owner != null && c.Owner.Id != run.Id
+                && c.ConnectorType != ConnectorType.Logical && !(c.Owner is MEPSystem)).ToList();
+            foreach (var other in wasJoinedTo) far.DisconnectFrom(other);
+            var copy = ElementTransformUtils.CopyElement(doc, run.Id, XYZ.Zero)
+                .Select(id => doc.GetElement(id)).OfType<MEPCurve>().FirstOrDefault();
+            if (copy == null) why = "Revit made no copy of it";
+            else
+            {
+                where.Curve = Line.CreateBound(whole.GetEndPoint(0), at);
+                (copy.Location as LocationCurve).Curve = Line.CreateBound(at, farEnd);
+                doc.Regenerate();
+                foreach (var other in wasJoinedTo) farOf(copy).ConnectTo(other);
+                if (wasJoinedTo.Count == 0 || farOf(copy).IsConnected)
+                {
+                    step.Commit();
+                    return Tuple.Create(copy.Id, "");
+                }
+                why = "what its far end was joined to would not join the new half";
+            }
+        }
+        catch (Exception failure) { why = failure.Message; }
+        if (!step.HasEnded()) step.RollBack();
+        return Tuple.Create((ElementId)null, why);
+    }
+};
 
 foreach (var element in elements)
 {
@@ -67,14 +124,26 @@ foreach (var element in elements)
 
     var isDuct = element is Duct;
     var isPipe = element is Pipe;
+    var isTray = element is CableTray;
 
-    // Cable tray and conduit land here, and so does everything else. They are
-    // MEPCurves that Revit gives no break for, so this is the honest place for
-    // them - not `refused`, which would suggest the split was attempted.
-    // They are said by category at the end: a thousand walls are one sentence.
-    if (!isDuct && !isPipe) { notMepCurve.Add(element.Id); continue; }
+    // Everything else lands here, and is said by category at the end: a
+    // thousand walls are one sentence.
+    if (!isDuct && !isPipe && !isTray && !(element is Conduit)) { notMepCurve.Add(element.Id); continue; }
 
-    var kindName = isDuct ? "Duct" : "Pipe";
+    var kindName = isDuct ? "Duct" : isPipe ? "Pipe" : isTray ? "Cable tray" : "Conduit";
+
+    // A RUN IN A GROUP IS NOT CUT (version 4, row 5b-2964). Revit 2024 lets one
+    // copy of the group be cut and says nothing: the other copies keep the whole
+    // run, and the new piece is outside the group.
+    if (element.GroupId != null && element.GroupId != ElementId.InvalidElementId)
+    {
+        var itsGroup = doc.GetElement(element.GroupId);
+        refused.Add(element.Id);
+        findings.Add(string.Format("{0} {1} was not split, and nothing on it was changed: it is in the group '{2}' (id {3}), and a cut "
+            + "from outside changes this copy of the group alone. Split it by hand in Edit Group in Revit, or Ungroup it first and ask again",
+            kindName, element.Id, itsGroup == null ? "(name not read)" : itsGroup.Name, element.GroupId));
+        continue;
+    }
 
     var location = element.Location as LocationCurve;
     if (location == null || location.Curve == null)
@@ -86,6 +155,8 @@ foreach (var element in elements)
 
     var curve = location.Curve;
     var length = curve.Length;
+    var startWas = curve.GetEndPoint(0);
+    var alongWas = (curve.GetEndPoint(1) - startWas).Normalize();
 
     // Outside the run, or exactly at either end. The tolerance is a
     // millimetre's worth of feet: closer than that to an end and the shorter
@@ -112,14 +183,19 @@ foreach (var element in elements)
     var revitSaid = "";
     try
     {
-        newId = isDuct
-            ? MechanicalUtils.BreakCurve(doc, element.Id, at)
-            : PlumbingUtils.BreakCurve(doc, element.Id, at);
+        if (isDuct) newId = MechanicalUtils.BreakCurve(doc, element.Id, at);
+        else if (isPipe) newId = PlumbingUtils.BreakCurve(doc, element.Id, at);
+        else
+        {
+            var cut = cutByCopy((MEPCurve)element, at);
+            newId = cut.Item1;
+            revitSaid = cut.Item2;
+        }
     }
     catch (Exception notBroken) { revitSaid = notBroken.Message; }
 
-    // InvalidElementId comes back when Revit declined the break - a run inside
-    // a group, one owned by somebody else, one whose connectors will not
+    // InvalidElementId comes back when Revit declined the break - a run owned by
+    // somebody else, one whose connectors will not
     // divide. Recorded rather than reported as a success with a bad id.
     if (newId == null || newId == ElementId.InvalidElementId)
     {
@@ -128,7 +204,7 @@ foreach (var element in elements)
             kindName, element.Id, asMm(length), asMm(distance),
             revitSaid.Length > 0
                 ? "Revit refused it: " + revitSaid
-                : "Revit declined the break and gave no reason. A run inside a group, or one another user owns, is the usual one"));
+                : "Revit declined the break and gave no reason. One that another user owns is the usual one"));
         continue;
     }
 
@@ -175,7 +251,28 @@ foreach (var element in elements)
         if (alreadyJoined) break;
     }
 
-    if (alreadyJoined) { halvesJoined.Add(element.Id); continue; }
+    // VERSION 4 (row 5b-2951): WHICH ID IS WHICH PIECE. Revit keeps the old id on
+    // one part and gives the new id to the other, and not always the same way
+    // round - on Revit 2024 the old id was seen on the part AFTER the point - so
+    // each piece is read back and told by where its middle lies, never by its id.
+    // After every run is cut and the model is worked out once more: before that
+    // Revit 2024 still gave the old half's place as the whole run's, and both
+    // parts were said to be at the start.
+    Func<Element, string> pieceSaid = piece =>
+    {
+        var where = piece == null ? null : piece.Location as LocationCurve;
+        if (where == null || where.Curve == null) return "could not be read back";
+        var middle = (where.Curve.GetEndPoint(0) + where.Curve.GetEndPoint(1)) * 0.5;
+        return "is the part " + ((middle - startWas).DotProduct(alongWas) < (at - startWas).DotProduct(alongWas)
+                ? "at the start" : "at the far end")
+            + ", " + asMm(where.Curve.Length) + " mm long";
+    };
+    Func<string> pieces = () => string.Format("{0} {1} ({2} mm long) was split at {3} mm from its start: {1} {4}, and the new {5} {6}",
+        kindName, element.Id, asMm(length), asMm(distance), pieceSaid(doc.GetElement(element.Id)), newId, pieceSaid(doc.GetElement(newId)));
+    const string JoinedStraight = ". The two are joined straight to each other, with no coupling between them";
+
+    saidAfter.Add(Tuple.Create(findings.Count, pieces));
+    if (alreadyJoined) { halvesJoined.Add(element.Id); findings.Add(JoinedStraight); continue; }
 
     bool nowJoined = false;
     var openBecause = "";
@@ -185,16 +282,19 @@ foreach (var element in elements)
         catch (Exception notJoined) { nowJoined = false; openBecause = ": " + notJoined.Message; }
     }
 
-    if (nowJoined) halvesJoined.Add(element.Id);
+    if (nowJoined) { halvesJoined.Add(element.Id); findings.Add(JoinedStraight); }
     else
     {
         halvesLeftOpen.Add(element.Id);
-        findings.Add(string.Format("{0} {1} was split, and its two halves are NOT joined to each other - the run is open at the cut{2}",
-            kindName, element.Id, openBecause));
+        findings.Add(". The two are NOT joined to each other - the run is open at the cut" + openBecause);
     }
 }
 
-foreach (var kindGiven in elements.Where(e => e != null && !(e is Duct) && !(e is Pipe))
+if (saidAfter.Count > 0) doc.Regenerate();
+foreach (var later in saidAfter) findings[later.Item1] = later.Item2() + findings[later.Item1];
+
+foreach (var kindGiven in elements.Where(e => e != null && !(e is Duct) && !(e is Pipe) && !(e is CableTray) && !(e is Conduit))
     .GroupBy(e => e.Category != null ? e.Category.Name : e.GetType().Name))
-    findings.Add(string.Format("{0} of what was given {1} not a duct or a pipe but {2}: Revit splits ducts and pipes and nothing else",
+    findings.Add(string.Format("{0} of what was given {1} not a duct or a pipe but {2}: only a duct, a pipe, a cable tray or a conduit is split here",
         kindGiven.Count(), kindGiven.Count() == 1 ? "is" : "are", kindGiven.Key));
+}

@@ -93,6 +93,11 @@ purpose: >
   branches take air off it - each duct is sized to its own flow. A trunk that
   should reduce at each takeoff has to be split first.
 
+  **ONE DROP TOO SHORT TAKES THE WHOLE CALL BACK.** It must be longer than its
+  transition. Revit says so only as the call ends - "modified to be in the
+  opposite direction" - and nothing is kept. Leave out what it names, or make
+  that longer first.
+
   ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16). There is
   no dry-run switch: previewing is the host's approval gate.
 

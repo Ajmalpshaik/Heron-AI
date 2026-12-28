@@ -11,7 +11,18 @@ positive:
       changed, through its System Type parameter - FlexDuct has no
       set-system-type call - and read back as Return Air
 
+  # VERSION 3 (row 5b-2979). NOT RUN IN REVIT - Group VT. FAILS on version 2.
+  - given: >
+      a loop of two pipes and two elbows, all of it on System Type Undefined, both
+      pipes handed in with a piping system type
+    expect: >
+      changed 2, both read back on it, every joint closed again where it was, and
+      the answer says that the joints were opened and closed
+
 negative:
+  - given: one pipe of that loop alone
+    expect: >
+      changed 0, nothing opened, and the other pipe named as one to hand in too
   - given: >
       version 2 (row 5b-2744, NOT RUN - Group VH) - one pipe, systemType a duct
       system type
