@@ -8,11 +8,12 @@
 
 ## Group VX - a zone that needs a space, a storey that is not a slab, tags already in the middle, and a filter for a name to come, repaired on 2026-12-28 - PARTLY RUN ON REVIT 2024 (2026-12-28)
 
-**Why:** everyday jobs on Revit 2024 showed an empty zone kept after every wall given to it was refused (row 5b-3055), a device
-above the ceiling told as in no room because a level stood 19 mm above the room's own (row 5b-3056), four tags told as centred that had not
-moved (row 5b-3053, and [row 5b-2410](../fragment-issues/row-5b-2410.md) for tags refused with no reason), a filter for a name to come refused
-(row 5b-3052), and a word a tool does not know read as an answer of none (row 5b-3051). The first run then showed two ducts passed
-over in a room they run through ([row 5b-3085](../fragment-issues/row-5b-3085.md)). All repaired by a session with no Revit.
+**Why:** everyday jobs on Revit 2024 showed an empty zone kept after every wall given to it was refused ([row 5b-3055](../fragment-issues/row-5b-3055.md)), a device
+above the ceiling told as in no room because a level stood 19 mm above the room's own ([row 5b-3056](../fragment-issues/row-5b-3056.md)), four tags told as centred that had not
+moved ([row 5b-3053](../fragment-issues/row-5b-3053.md), and [row 5b-2410](../fragment-issues/row-5b-2410.md) for tags refused with no reason), a filter for a name to come refused
+([row 5b-3052](../fragment-issues/row-5b-3052.md)), and a word a tool does not know read as an answer of none ([row 5b-3051](../fragment-issues/row-5b-3051.md)). The first run then showed two ducts passed
+over in a room they run through ([row 5b-3085](../fragment-issues/row-5b-3085.md)). A run in a model group was cut, or refused with no
+group named ([row 5b-3054](../fragment-issues/row-5b-3054.md)), and a list of words was printed ([row 5b-3072](../fragment-issues/row-5b-3072.md)). All repaired by a session with no Revit.
 
 **What was checked without Revit:** the C# compiles for Revit 2020 to 2027. `tests/test_tags_zones_and_templates_run.py`,
 `tests/test_a_no_reads_as_a_no_run.py` and `tests/test_view_filter_values.py` run the cards' own C# against a stand-in, and fail on the
@@ -52,8 +53,13 @@ and *ANSWERED* are the word the answer opens with. Revit 2024 first, then VX23 t
 | **VX22** | *Must not be skipped:* a mezzanine more than half the room's height up | Taken as the storey above, as before |
 | | *Where an element stands, one rule in the three room cards* | |
 | **VX26** | **`CHECK_ROOM_MEP_COMPLETENESS`, `ruleCategories=Ducts`, `ruleMinimums=2`,** a room two ducts run through | *has: Ducts (2 of 2)*, the number the other two cards give. The same with a pipe and a cable tray |
-| **VX27** | The three cards on the room's floor and ceiling, which have no point and no line | In the room by the middle of the extent, said by `FILTER_ELEMENTS_IN_ROOM`; or in its `noPoint`. The same count in all three |
+| **VX27** | The three cards on a floor drawn at the room's own level | Out of the room in all three, *in plan only of* the room, *below the room's floor*; in `outside` of `FILTER_ELEMENTS_IN_ROOM`, not in `noPoint`. *STOREY* is not said of it |
 | **VX28** | VX26 for a room of a linked model, `includeLinks=true` | The linked room is not short |
+| | *A run in a model group*, a group type placed twice with one duct in it | |
+| **VX29** | *Must be refused:* `PLACE_ACCESSORY_ON_RUN` 11, `positionAlong=0.5`, the grouped duct and one in no group | One damper, on the free duct. `refusedWhy` names the group and its id. The duct in **each** copy as long as it was |
+| **VX30** | *Must be refused:* the same card with a point on the grouped duct | REFUSED, the point and the group named, nothing changed |
+| **VX31** | *Must be refused:* `OFFSET_MEP_SECTION` 4 on the grouped duct | REFUSED with the group's name and id, nothing changed |
+| **VX32** | `MEASURE_RUN_QUANTITIES` 4, `groupBy=Size`, then `measure=area` | The numbers version 3 gave. No `areaWords`, `lengthWords` or `measureWords` in the full reply |
 | | *Other releases* | |
 | **VX23** | Revit 2020: VX1, VX4, VX8, VX13, VX18 and VX26 | As on Revit 2024 |
 | **VX24** | Revit 2027: VX1 to VX7, a zone type named in `zoneType` for a new zone | As on Revit 2024. `addToExisting` needs no zone type |
@@ -61,18 +67,22 @@ and *ANSWERED* are the word the answer opens with. Revit 2024 first, then VX23 t
 
 ### Run on Revit 2024, 2026-12-28
 
-Scratch project, the branch at c81318df6. The two filter tools, the three room tools and the words of the zone tool changed after it.
+Scratch project. First the branch at c81318df6; what it showed was mended and run again at 3045fbdd7.
 
 | Check | Result |
 |---|---|
-| VX1, VX2, VX3, VX4, VX5, VX7 | **PASS.** VX3 said *yes* where Heron takes `true`: the words are mended since |
-| VX6 | **PASS for a new zone:** two spaces *LEFT* another zone. Into a zone that is there: NOT RUN |
-| VX8 | Kept as it was then written, and said it will not catch one made later. **The rule is refused since:** run again |
-| VX9 | With the level *Attic* and a wall on it, *contains Attic* found nothing. *Attic* alone caught that one wall |
+| VX1, VX2, VX4, VX5, VX7 | **PASS** |
+| VX3 | **PASS.** At c81318df6 it said *yes* where Heron takes `true`; at 3045fbdd7 `addToExisting=true` |
+| VX6 | **PASS at 3045fbdd7:** into a new zone and into one that was there, *LEFT zone* each time |
+| VX8 | At c81318df6 kept, and said it would not catch one made later. **PASS at 3045fbdd7:** refused, all four |
+| VX9 | At c81318df6 *contains Attic* found nothing with the level and a wall there. **PASS at 3045fbdd7:** refused; *Attic* alone caught 1 |
+| VX10 | **PASS at 3045fbdd7** for *contains Supply* (247) and *contains Oxygen* (kept, *CATCHES NOTHING TODAY*). *does not contain Oxygen*: NOT RUN |
 | VX11 | **PASS** |
+| VX12 | **PASS at 3045fbdd7** for the walls filter. The duct filter: NOT RUN |
 | VX13, VX14, VX15 | **PASS** |
 | VX17 | **PASS** |
 | VX18, VX19 | **PASS** |
-| VX20 | **PASS for the count.** The element above the storey was told twice: mended since |
-| VX26 | **FAIL at c81318df6:** *short of: Ducts (0 of 2)*, two ducts in the room. Mended since: run again |
-| VX10, VX12, VX16, VX21 to VX25, VX27, VX28 | NOT RUN |
+| VX20 | **PASS.** The element above the storey was told twice at c81318df6, once at 3045fbdd7 |
+| VX26 | FAIL at c81318df6, *short of: Ducts (0 of 2)*. **PASS at 3045fbdd7:** 2 of 2, and 2 of 3 with three asked for; two pipes, 2 of 2; one cable tray, 1 of 1. The other two cards gave the same numbers |
+| VX27 | FAIL at 3045fbdd7: out of the room in all three, told three ways. Mended since: run again |
+| VX16, VX21 to VX25, VX28 to VX32 | NOT RUN |

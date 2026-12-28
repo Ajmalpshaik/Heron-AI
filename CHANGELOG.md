@@ -36,6 +36,9 @@ The checks owed are [Group VX](docs/needs-checking/group-vx.md). Each tool named
   anything (row 5b-3052).
 - **Check Room MEP Completeness** counts a duct, a pipe or a tray in the room its middle is in; it passed over them without a word. The
   three room tools now find where an element stands by one rule, and name what has no place (row 5b-3085).
+- **Place Accessory On Run** leaves a run in a model group whole and names the group; a cut there changes one copy of the group alone.
+  **Offset MEP Section**, which refused it already, names the group too (row 5b-3054).
+- **Measure Run Quantities** no longer prints the lists of words it works with (row 5b-3072).
 - **Select View Templates** refuses a usage it does not know (row 5b-3051).
 
 ### One name in Properties is one parameter, and a number that is taken is said, 28 December 2026 (partly run on Revit 2024)
