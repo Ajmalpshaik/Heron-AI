@@ -32,7 +32,11 @@ capability: CREATE_OPENING
 # typed id, so a run of openings needs no new selection for each; and a wall that
 # follows an arc is cut by the wall's own call and read back, where version 6
 # refused it unchecked. A call without either is as in version 6. NOT RUN.
-version: 7
+# VERSION 8 (2026-12-28, FRAGMENT-ISSUES row 5b-2546): in `boundary`, a last corner
+# on the first is left out, and one nearer than Revit's shortest line is left out and
+# said. Version 7 refused both on a floor (Revit 2024). Two points in one place in
+# the middle are still refused, now by number. NOT RUN.
+version: 8
 source: OFFICIAL
 risk: MODIFY
 

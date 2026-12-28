@@ -27,7 +27,9 @@ positive:
       NOT KNOWN which way these go - the shape is not read. Either the whole
       shape turns with the view, or the view is left out and stands as before.
       WRITE DOWN which, for each. For the callout, LOOK AT its box in the parent
-      view: the answer says that was not read
+      view: it turned with the callout on Revit 2024 (version 2), so version 3 (row
+      5b-2813) says "its box there turns with it" and that the box was not read. A
+      plan that is no callout says nothing of a box
 
   - given: >
       a dependent view, one of two, angle "30"; then its primary view, angle "30";

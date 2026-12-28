@@ -120,3 +120,11 @@ promoted. A row not named here did not run.
 | UG4 | **PASS.** 4 of 6: the plan its template holds is left out, naming the template; after one Undo the filter was gone | - |
 | UG5 | **Part, PASS.** A template and a plan that follows it in one call: nothing put on the view itself, and said | a filter that the template refuses |
 | UG12 | **Part, PASS.** A detail line in a drafting view to model refused, *shows no model*; a model line of Level 2 to detail in the Level 1 plan refused, *is not seen in* | a line inside a link |
+
+### Later run on Revit 2024, 2026-12-28, main `60ce409fc`
+
+Nothing is signed or promoted. A row not named here did not run.
+
+| ID | Result | Left |
+|---|---|---|
+| UG6 | **PASS** for the callout. Its crop was turned, and its box in the parent plan turned with it. The answer said only that it may have ([row 5b-2813](../fragment-issues/row-5b-2813.md), repaired the same day in version 3, look VF12) | an edited shape |
