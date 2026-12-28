@@ -51,7 +51,7 @@ import heron_local_tools as LOCAL                                 # noqa: E402
 import heron_fragment as FRAG                                     # noqa: E402
 import heron_bridge_client as BRIDGE                              # noqa: E402
 
-SAMPLE = "add-beam-annotations"
+SAMPLE = "add-revision-cloud"
 OTHER = "acquire-coordinates"
 
 FAILURES = []

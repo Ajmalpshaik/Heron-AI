@@ -388,7 +388,7 @@ purpose: |
   2. Only when the roof is pitched: a gable slopes the two long eaves and
      leaves the two ends upright, a hip slopes every edge. The pitch is the
      modeller's and is never assumed.
-     -> SLOPE_ROOF_EDGES (PROVEN).
+     -> SLOPE_ROOF_EDGES (DRAFT).
   3. Verify: the roof's size and height are measured back in CREATE_FLOOR's
      answer; a picture of it.
      -> revit_view_image on the 3D view.

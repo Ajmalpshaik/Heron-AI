@@ -34,8 +34,9 @@
 //   EDGES   (version 2, row 5b-1670) the edges the modeller names by number
 //           slope, and every other edge stays upright - any outline, any
 //           number of sides, a lean-to with one. The numbers are the ones the
-//           card's own readBack prints ("edge 1, 6000 mm ..."), counted along
-//           the footprint as Revit returns it. Asked with no numbers, or a
+//           card's own readBack prints ("edge 1, 6000 mm, from (0, 0) to ..."),
+//           counted along the footprint as REVIT returns it - never the order
+//           its corners were typed in. Asked with no numbers, or a
 //           number the roof has not got, it changes nothing and lists every
 //           edge with its number, length and ends, so the next ask can name
 //           them. ONE roof at a time: a number means an edge of one roof.
@@ -273,6 +274,21 @@ else
             continue;
         }
 
+        // WHERE EACH EDGE IS, by its two ends on plan in millimetres (version 3,
+        // row 5b-2792). The numbers count along the footprint as REVIT returns
+        // it, not the order anyone typed the corners in, and two sides of one
+        // length read the same without this - so the answer after the write
+        // says it too, not only the list before it.
+        var where = new string[count];
+        for (var i = 0; i < count; i++)
+        {
+            var start = curves[i].GetEndPoint(0);
+            var end = curves[i].GetEndPoint(1);
+            where[i] = string.Format("from ({0:F0}, {1:F0}) to ({2:F0}, {3:F0}) mm",
+                start.X * MillimetresPerFoot, start.Y * MillimetresPerFoot,
+                end.X * MillimetresPerFoot, end.Y * MillimetresPerFoot);
+        }
+
         // THE PLAN FOR THIS ROOF: which edges slope, and what each one is.
         var slopes = new bool[count];
         var roles = new string[count];
@@ -293,15 +309,8 @@ else
             // changed and every edge is listed so the next ask can name them.
             var listed = new List<string>();
             for (var i = 0; i < count; i++)
-            {
-                var start = curves[i].GetEndPoint(0);
-                var end = curves[i].GetEndPoint(1);
-                listed.Add(string.Format(
-                    "edge {0}, {1:F0} mm{2}, from ({3:F0}, {4:F0}) to ({5:F0}, {6:F0}) mm",
-                    i + 1, lengthMm[i], curves[i] is Line ? "" : ", curved",
-                    start.X * MillimetresPerFoot, start.Y * MillimetresPerFoot,
-                    end.X * MillimetresPerFoot, end.Y * MillimetresPerFoot));
-            }
+                listed.Add(string.Format("edge {0}, {1:F0} mm{2}, {3}",
+                    i + 1, lengthMm[i], curves[i] is Line ? "" : ", curved", where[i]));
 
             var pastLast = new List<int>();
             foreach (var number in chosen)
@@ -598,8 +607,8 @@ else
                     }
 
                     readNow[at] = true;
-                    lines[at] = string.Format("edge {0}, {1:F0} mm, {2}: Defines Slope {3}, was {4}",
-                        at + 1, lengthMm[at], roles[at], holds, before[at]);
+                    lines[at] = string.Format("edge {0}, {1:F0} mm, {2}, {3}: Defines Slope {4}, was {5}",
+                        at + 1, lengthMm[at], where[at], roles[at], holds, before[at]);
 
                     if (slopes[at])
                     {
@@ -675,7 +684,8 @@ else
             findings[findings.Count - 1] = string.Format(
                 "{0}: edge(s) {1} slope at {2:F2} degrees and the other {3} stand upright, read "
                 + "back from Revit. See readBack and measuredMm",
-                label, string.Join(", ", chosen), pitchDegrees, roofUpright);
+                label, string.Join(", ", chosen.Select(n => n + " (" + where[n - 1] + ")")),
+                pitchDegrees, roofUpright);
     }
 }
 

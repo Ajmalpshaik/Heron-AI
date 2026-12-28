@@ -83,7 +83,7 @@ purpose: |
 
   STAGE 1 - THE BACKGROUND, BY CATEGORY
   1. Flatten the background categories to grey.
-     -> SET_CATEGORY_GRAPHICS (PROVEN), with the view, the categories and
+     -> SET_CATEGORY_GRAPHICS (DRAFT), with the view, the categories and
         the overrides the modeller gave - one call.
      * THE BACKGROUND IS DONE BY CATEGORY, NOT ELEMENT BY ELEMENT (since
        2026-08-30). Greying every wall individually gives the right drawing
@@ -91,8 +91,12 @@ purpose: |
        keeps its normal graphics, because nothing ever touched it. A
        category override covers what does not exist yet, and is one setting
        to undo instead of four hundred.
-     * A CATEGORY OVERRIDE IN THE HOST NEVER REACHES INSIDE A LINK. With the
-       architecture linked, the link is greyed as one element:
+     * A CATEGORY OVERRIDE IN THE HOST REACHES A LINK ONLY WHILE THE LINK IS
+       SHOWN By Host View (Visibility/Graphics, Revit Links, its Display
+       Settings) - seen on Revit 2024, 2026-12-28. By Linked View, or Custom
+       with its own model categories, it does not, and nothing says so. With
+       the architecture linked, the link is greyed as one element, whatever
+       its Display Settings:
        -> OVERRIDE_GRAPHICS_IN_VIEW (PROVEN), with linksOnly and the link.
 
   STAGE 2 - THE SERVICES FORWARD

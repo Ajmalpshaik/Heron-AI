@@ -2155,6 +2155,10 @@ Step 6 is finished, and not before. At that point:
 
 **Its own file:** [`needs-checking/group-uv.md`](needs-checking/group-uv.md)
 
+## Group VJ - refusals that give the reason, element numbers taken as ids, and spots on a beam that stands alone, repaired on 2026-12-28 - PARTLY RUN ON REVIT 2024 (2026-12-28)
+
+**Its own file:** [`needs-checking/group-vj.md`](needs-checking/group-vj.md)
+
 ## Group UZ - a tool that refuses says REFUSED, repaired on 2026-12-28 - PARTLY RUN ON REVIT 2024 (2026-12-28)
 
 **Its own file:** [`needs-checking/group-uz.md`](needs-checking/group-uz.md)

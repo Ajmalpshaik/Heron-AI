@@ -111,6 +111,24 @@ The checks owed are [Group UV](docs/needs-checking/group-uv.md).
 - **Update Saved Set** writes nothing, and says so, when the set holds the element already (row 5b-2599).
 - *Set the airflow of all the diffusers to 200 L/s* reaches **Set Air Terminal Flow**, not a tag tool (row 5b-2600).
 
+### Refusals that give the reason, and a roof by footprint that extends, 28 December 2026 (partly run on Revit 2024)
+
+The checks still owed are named in [Group VJ](docs/needs-checking/group-vj.md) and [Group OY](docs/needs-checking/group-oy.md).
+
+- **Extend Roof To Roof** extends a roof by footprint to meet another roof, every slope kept, on every release. Revit 2024 refused
+  the way it used before (row 5b-1930, #1143).
+- **Set Category Graphics** says which view template holds the category graphics and what to do about it, or gives Revit's own words,
+  where it gave the category's name alone (row 5b-2790).
+- **A colour set on a category in the host does reach a link shown By Host View.** The builders work layout and the MEP grayout said
+  it never does (row 5b-2791).
+- **Slope Roof Edges** gives each edge with its two ends in millimetres, and says to list the edges first (row 5b-2792).
+- **Create Conceptual Form** and **Divide Family Surface** take the element number Revit shows, not only the unique id (row 5b-2793).
+  A face that is already divided is said to be, with the tool that changes it (row 5b-2794).
+- **Set Family Light Source** writes only what differs and says when nothing does, and gives the colour filter as red, green and blue
+  (row 5b-2795).
+- **Add Beam Annotations** puts spot elevations on a beam that stands alone, and on a beam that is tagged already. **Add Spot
+  Elevations** and **Add Spot Coordinates** had the first of the two faults as well (rows 5b-2796 and 5b-2797).
+
 ### What was not done is told as not done, 28 December 2026 (partly run on Revit 2024)
 
 The checks owed are [Group UU](docs/needs-checking/group-uu.md).
