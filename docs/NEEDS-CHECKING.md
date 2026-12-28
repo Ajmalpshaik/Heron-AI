@@ -2138,3 +2138,7 @@ Step 6 is finished, and not before. At that point:
 ## Group US - duct, pipe and tray sizes, two reads that stop in time, and a room that is not enclosed, repaired on 2026-12-27 - PARTLY RUN ON REVIT 2024 (2026-12-27)
 
 **Its own file:** [`needs-checking/group-us.md`](needs-checking/group-us.md)
+
+## Group UY - everyday tools say what they really did, repaired on 2026-12-28
+
+**Its own file:** [`needs-checking/group-uy.md`](needs-checking/group-uy.md)
