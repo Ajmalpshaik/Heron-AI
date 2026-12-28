@@ -27,7 +27,7 @@
 // it. It is given the run's own level, or, with none, the nearest one at or below its
 // point, and Revit is asked for the height less that level's own. Where it stands is
 // read back; one that is off is moved, and one that will not stand there on a level
-// is taken back and placed as version 3 did, with NO LEVEL and why in `onLevel`.
+// is placed as version 3 did if that stands nearer, with NO LEVEL and why in `onLevel`.
 //
 // THE SPACING IS NOT STRETCHED TO FIT. A 7.3 m run at 2 m centres takes four
 // and leaves 1.3 m over. Quietly using 1.825 m to come out even is a DIFFERENT
@@ -204,8 +204,8 @@ else
             raise(Enumerable.Range(0, made.Count));
 
             // ---- ON ITS LEVEL AND OFF ITS POINT (version 4) ----------------------
-            // Moved there; one that will not go is taken back and placed as
-            // version 3 did, so a level never costs a piece its place.
+            // Moved there; one that will not go is placed as version 3 did too, and
+            // the nearer is kept, so a level never costs a piece its place.
             Func<List<int>> strays = () => Enumerable.Range(0, made.Count).Where(i => putOn[i] != null
                 && standsAt(i).DistanceTo(askedAt[i]) * MillimetresPerFoot > CloseMm).ToList();
             var astray = strays();
@@ -219,14 +219,11 @@ else
                 doc.Regenerate();
                 astray = strays();
             }
+            var offOnLevel = astray.ToDictionary(i => i, i => standsAt(i).DistanceTo(askedAt[i]));
+            var onItsLevel = astray.ToDictionary(i => i, i => made[i]);
+            var startedAt = astray.ToDictionary(i => i, i => Tuple.Create(firstPoint[i], firstBody[i]));
             foreach (var i in astray)
-            {
-                whyLevel[i] = string.Format("placed on {0} it stands {1:0.#} mm off its point and would not move there",
-                    putOn[i].Name, standsAt(i).DistanceTo(askedAt[i]) * MillimetresPerFoot);
-                doc.Delete(made[i].Id);
                 made[i] = doc.Create.NewFamilyInstance(askedAt[i], symbol, StructuralType.NonStructural);
-                putOn[i] = null;
-            }
             if (astray.Count > 0)
             {
                 doc.Regenerate();
@@ -237,6 +234,26 @@ else
                 }
                 raise(astray);
             }
+            foreach (var i in astray)
+            {
+                // The nearer of the two is kept. A family that stands on the floor
+                // whatever it is asked is on the floor of its own level, not at 0.
+                if (standsAt(i).DistanceTo(askedAt[i]) + CloseMm / MillimetresPerFoot < offOnLevel[i])
+                {
+                    whyLevel[i] = string.Format("placed on {0} it stands {1:0.#} mm off its point and would not move there",
+                        putOn[i].Name, offOnLevel[i] * MillimetresPerFoot);
+                    putOn[i] = null;
+                    doc.Delete(onItsLevel[i].Id);
+                }
+                else
+                {
+                    doc.Delete(made[i].Id);
+                    made[i] = onItsLevel[i];
+                    firstPoint[i] = startedAt[i].Item1;
+                    firstBody[i] = startedAt[i].Item2;
+                }
+            }
+            if (astray.Count > 0) doc.Regenerate();
 
             // ---- READ BACK WHERE EACH ONE STANDS ---------------------------------
             var stands = Enumerable.Range(0, made.Count).Select(i => standsAt(i)).ToList();

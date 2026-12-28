@@ -430,7 +430,7 @@ CASES = [levels([10800, 14400], ["Heron A"]), levels([3600, 14400], ["Heron A", 
          along("desk"), along("diffuser"), along("lifted"), along("column"), along("desk", True), along("lifted", True),
          along("diffuser", level="own"), along("lifted", level="below"), along("column", level="own"),
          along("beside", level="own"), along("stuck", level="own"), along("refusing", level="own"),
-         along("lifted", True, "own")]
+         along("lifted", True, "own"), along("desk", level="own")]
 
 
 def run(tfm, work):
@@ -487,7 +487,7 @@ def main():
     one_name, own_reasons, metres, no_name, spare, \
         kinds, by_type, mark, locked, empty, on_type, snapped, missing, good, \
         desk, diffuser, lifted, column, desk_up, lifted_up, \
-        own, below, rises, beside, stuck, refusing, up_own = said
+        own, below, rises, beside, stuck, refusing, up_own, floor = said
     print("\n1. Levels")
     check(one_name.get("created") == 2 and '"Heron A" at 10800 mm' in told(one_name)
           and "14400 mm with NO NAME GIVEN" in told(one_name), "two heights and one name: the one nobody named is said")
@@ -550,6 +550,9 @@ def main():
           "one Revit will not put on a level is placed as before, with why")
     check(each(lifted, "NO LEVEL - the run has no level of its own and none stands at or below it"), "no level under the run: said")
     check(up_own.get("heights") == [0, 750, 1500, 2250, 3000] and up_own.get("levels") == ["L1"] * 5, "up a riser, each at its own height")
+    check(floor.get("levels") == ["L1"] * 5 and floor.get("heights") == [3600] * 5 and floor.get("left") == 5
+          and "do NOT stand at the run's height: they are at 3600 mm" in told(floor),
+          "one that stands on the floor whatever it is asked is on its own level's floor, not at 0, and told")
     check("By level: 5 on L1" in told(own) and "By level: 5 on NO LEVEL" in told(stuck), "and the summary counts them by level")
     check(not desk_up.get("onLevel"), "nothing placed, no level told")
     print()
