@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-DIM-031
 heron-step: 14
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,7 +9,17 @@ semantic-identity: "put one dimension string through these on this view - parall
 kind: action
 domain: revit.annotation
 capability: CREATE_DIMENSION
-version: 5
+# VERSION 6 (2026-12-28, FRAGMENT-ISSUES rows 5b-2700 and 5b-2701), and back to
+# DRAFT. Two things. What the view does not show is in `notShown` and in
+# `refused` and takes no part in the string: a dimension there is never seen.
+# And WALLS ARE SAID FOR WHAT THEY ARE: two parallel walls were told "fewer than
+# two gave up a centreline parallel to the first ... if these are air
+# terminals". A wall has no centreline this card can hold, so `problem` says so
+# and names the call that does the job, with the walls' own ids -
+# CREATE_LINEAR_DIMENSION between="wall ID exterior | wall ID exterior", or
+# DIMENSION_ELEMENT_FACES for one wall. NOT DONE HERE: dimensioning the walls,
+# which would be a second tool for those two cards' job. NOT RUN in Revit.
+version: 6
 source: OFFICIAL
 risk: MODIFY
 
@@ -114,6 +124,18 @@ contract:
       # The evidence it looked and could not, never a dimension it made (D-52).
       role: accounting
       type: string
+    - name: notShown
+      # Version 6. Elements this view does not show, so left out of the string.
+      # In `refused` too (D-52).
+      role: accounting
+      type: IList<ElementId>
+
+proof-held: >
+  the proof below is version 5's and is kept as the record. Version 6 leaves out
+  what the view does not show and says what a wall needs instead, so its C# moved.
+  It is DRAFT until ducts inside and outside a plan's crop, and two walls, are run
+  in Revit - FRAGMENT-ISSUES rows 5b-2700 and 5b-2701, NEEDS-CHECKING Group VB
+  (D-30).
 
 proof:
   date: '2026-11-02'
@@ -202,6 +224,9 @@ compatibility-note: >
 #   "put the levels on the drawing"  -> ADD_SPOT_ELEVATIONS, which puts level
 #                                       VALUES on; this measures BETWEEN levels
 #   "dimension the layers of this wall" -> DIMENSION_ELEMENT_FACES
+#   "dimension between these two walls" -> CREATE_LINEAR_DIMENSION, "wall ID
+#                                       exterior | wall ID exterior" (row 5b-2701)
+#   "put a dimension across this room" -> DIMENSION_ROOMS (row 5b-2701)
 #   "dimension the rooms"            -> DIMENSION_ROOMS. Not here: a room's
 #                                       boundary offers no reference this holds
 #   "how far apart are they"         -> MEASURE_DISTANCE reports it as a

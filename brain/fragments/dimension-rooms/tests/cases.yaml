@@ -23,6 +23,13 @@ positive:
       dimensions - move a wall and the number follows
 
 negative:
+  # VERSION 3 (row 5b-2700). NOT RUN.
+  - given: VERSION 3. A room of Level 2 with the plan of Level 1 as the view
+    expect: >
+      REFUSED, `problem` naming its walls as not shown, the walls in `notShown`,
+      nothing drawn. In a plan with the Rooms category off and the walls shown,
+      the room IS dimensioned
+
   - given: a wall type whose location line is a finish face, measureTo "centre"
     expect: >
       the room's id in `disagreed`. The reference resolves to the LOCATION

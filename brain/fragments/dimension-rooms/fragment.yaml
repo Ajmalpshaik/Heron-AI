@@ -9,7 +9,7 @@ semantic-identity: "put the room sizes on the plan as real dimensions"
 kind: action
 domain: revit.annotation
 capability: DIMENSION_ROOMS
-version: 2
+version: 3
 source: OFFICIAL
 risk: MODIFY
 
@@ -18,6 +18,12 @@ risk: MODIFY
 # value still mean inside. `problem` is new and says so; `refusedWhy` is new and
 # gives Revit's reason for a room it would not dimension. A room is named once
 # in `noReference` (row 5b-2341).
+#
+# VERSION 3 (2026-12-28, FRAGMENT-ISSUES row 5b-2700) - A ROOM WHOSE WALLS THE
+# VIEW DOES NOT SHOW IS NOT DIMENSIONED. The WALLS are asked for, never the room:
+# some views list no rooms, and the string stands on the walls. Such walls are in
+# `notShown`, their room is in `noReference`, and `refusedWhy` says why; when that
+# was every room, `problem` says it. NOT RUN in Revit.
 
 purpose: >
   Draws real Revit dimensions across each room - its overall width and depth,
@@ -116,11 +122,18 @@ contract:
       # not make - "  ||  " between them. Empty when there is none (D-52).
       role: accounting
       type: string
+    - name: notShown
+      # VERSION 3. Walls of a room that this view does not show, so that room was
+      # not dimensioned there (D-52).
+      role: accounting
+      type: IList<ElementId>
 
 proof-held: >
   the proof below is version 1's and is kept as the record. Version 2 refuses a
-  word it does not know and says why a room was not dimensioned, so its C#
-  moved. It is DRAFT until both are run in Revit (D-30).
+  word it does not know and says why a room was not dimensioned; version 3 leaves
+  out a room whose walls the view does not show. So its C# moved. It is DRAFT until
+  all three are run in Revit - FRAGMENT-ISSUES rows 5b-2341 and 5b-2700,
+  NEEDS-CHECKING Group VB (D-30).
 
 proof:
   date: '2026-09-10'
@@ -169,7 +182,7 @@ compatibility-note: >
 #                                           is what a question wants
 #   "list the rooms and their areas"     -> REPORT_ROOM_SPACE_DATA
 #   "dimension these ducts"              -> CREATE_DIMENSION
-#   "dimension between these"            -> CREATE_DIMENSION, the general one
+#   "dimension between these two walls"  -> CREATE_LINEAR_DIMENSION
 #   "dimension the equipment"            -> CREATE_DIMENSION, axis x or y
 #                                           (DIMENSION_FAMILY_INSTANCES until
 #                                           it was merged there, 2026-11-01)
@@ -183,3 +196,7 @@ utterances:
   - dimension room 4
   - i need the internal room dimensions
   - dimension from the outside of the walls
+  # ADDED 2026-12-28, row 5b-2701: undeclared, these reached CREATE_DIMENSION,
+  # which says itself that it cannot dimension a room.
+  - put a dimension across this room
+  - dimension this room wall to wall

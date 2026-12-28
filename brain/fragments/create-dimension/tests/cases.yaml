@@ -11,6 +11,18 @@ positive:
       angle they sit at in the world
 
 negative:
+  # VERSION 6 (rows 5b-2700 and 5b-2701). NOT RUN.
+  - given: VERSION 6. Two parallel walls handed in on a plan that shows both
+    expect: >
+      NOTHING drawn, both in `refused`, and `problem` saying a wall has no
+      centreline here and naming CREATE_LINEAR_DIMENSION with between="wall A
+      exterior | wall B exterior" in their own ids. No word of air terminals.
+      Pasting that call draws the dimension
+  - given: VERSION 6. Three parallel ducts, one of them hidden in the view
+    expect: >
+      one string through the two shown, `dimensionedCount` 2, the hidden one in
+      `notShown` and `refused`. All three hidden: nothing drawn, REFUSED
+
   - given: two ducts crossing at right angles
     expect: >
       the second is REFUSED and no string joins them. The distance between two
@@ -121,7 +133,7 @@ negative:
     expect: >
       NOTHING drawn, both in `notLinear`, and `problem` saying a room cannot
       be dimensioned here and naming DIMENSION_ROOMS and
-      MEASURE_ROOM_DIMENSIONS. Version 2 put them in notLinear and said only
+      REPORT_ROOM_SPACE_DATA. Version 2 put them in notLinear and said only
       that nothing was a run
 
   - given: >

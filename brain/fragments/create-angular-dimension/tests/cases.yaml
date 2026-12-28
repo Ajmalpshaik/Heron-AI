@@ -8,6 +8,14 @@ positive:
       Proved 2026-10-03 in Project1
 
 negative:
+  # VERSION 3 (row 5b-2700). NOT RUN.
+  - given: >
+      two walls at an angle, then two grids at an angle, in a floor plan whose
+      crop leaves them out
+    expect: >
+      each REFUSED, "Not shown in" naming both arms, both in `notShown`, nothing
+      drawn. Version 2 drew them and answered KEPT
+
   - given: one reference
     expect: refused by name, nothing created
 

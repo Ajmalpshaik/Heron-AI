@@ -1,5 +1,5 @@
 // NOT STANDALONE. Assumes `doc`, `view`, `between`, `lineFrom` and `lineTo` are
-// in scope; leaves `created`, `measured`, `refused` and `findings`.
+// in scope; leaves `created`, `measured`, `notShown`, `refused` and `findings`.
 //
 // ASSUMES AN OPEN TRANSACTION (Golden Rule 16). Lengths are internal FEET.
 //
@@ -119,6 +119,16 @@
 // does not; here, as for every reference on this card, one that cannot be
 // used refuses the string and nothing is drawn - the references are the
 // caller's, and a string through some of them reads as the one asked for.
+//
+// VERSION 6 (2026-12-28, row 5b-2700) - WHAT THE VIEW DOES NOT SHOW IS NOT
+// DIMENSIONED, whatever word names it. Version 5 asked the view about grids
+// and levels only. On Revit 2024, in a plan whose crop left the walls out, a
+// dimension between two of them was drawn, kept and read back, and nobody
+// could see it. Now a plane, a line, a wall, a family and a face are asked
+// too, before anything is drawn: one the view does not show refuses the
+// string, by the rule above, and its id is in `notShown`. Where the view
+// cannot say - an element of a link, a reference plane in a view that lists
+// none - the string is drawn and the answer says it could not be told.
 
 var created = ElementId.InvalidElementId;
 var measured = "";
@@ -240,6 +250,88 @@ Func<Element, bool> shownHere = datum =>
     return shownDatums.Contains(datum.Id);
 };
 
+// VERSION 6: WHAT ELSE THIS VIEW SHOWS, asked once, only when a plane, a line,
+// a wall, a family or a face is named. 1 it is shown, 0 it is not, -1 it
+// cannot be told - and then the dimension is drawn and the answer says so.
+// A stacked wall and a curtain wall are shown when a wall or a panel of theirs
+// is. A wall whose PARTS the view shows cannot be told. A REFERENCE PLANE is
+// hidden when it was hidden by hand or its category is off, or when the view
+// lists other planes and not this one; a view that lists no plane at all is
+// not read as hiding it.
+HashSet<ElementId> listedHere = null;
+var planesListed = false;
+var viewNotListed = false;
+Func<Element, int> seenInView = lookedFor =>
+{
+    if (listedHere == null)
+    {
+        listedHere = new HashSet<ElementId>();
+        try
+        {
+            foreach (var each in new FilteredElementCollector(doc, view.Id).WhereElementIsNotElementType())
+            {
+                listedHere.Add(each.Id);
+                if (each is ReferencePlane) planesListed = true;
+            }
+        }
+        catch (Exception) { viewNotListed = true; }
+    }
+    if (viewNotListed) return -1;
+    if (listedHere.Contains(lookedFor.Id)) return 1;
+    var piecesOfIt = new List<ElementId>();
+    var asWall = lookedFor as Wall;
+    if (asWall != null)
+    {
+        try { if (asWall.IsStackedWall) piecesOfIt.AddRange(asWall.GetStackedWallMemberIds()); } catch (Exception) { }
+        try
+        {
+            if (asWall.CurtainGrid != null)
+            {
+                piecesOfIt.AddRange(asWall.CurtainGrid.GetPanelIds());
+                piecesOfIt.AddRange(asWall.CurtainGrid.GetMullionIds());
+            }
+        }
+        catch (Exception) { }
+    }
+    if (piecesOfIt.Any(pieceId => listedHere.Contains(pieceId))) return 1;
+    try
+    {
+        if (PartUtils.HasAssociatedParts(doc, lookedFor.Id)
+            && PartUtils.GetAssociatedParts(doc, lookedFor.Id, true, true).Any(partId => listedHere.Contains(partId))) return -1;
+    }
+    catch (Exception) { }
+    if (lookedFor is ReferencePlane && !planesListed)
+    {
+        var planeHidden = false;
+        try
+        {
+            planeHidden = lookedFor.IsHidden(view)
+                || (lookedFor.Category != null && view.GetCategoryHidden(lookedFor.Category.Id));
+        }
+        catch (Exception) { planeHidden = false; }
+        if (!planeHidden) return -1;
+    }
+    return 0;
+};
+var notShown = new List<ElementId>();
+var notShownSaid = new List<string>();
+var shownNotTold = new List<string>();
+// The one question the words ask. False: it goes in the refusal, with the rest
+// of what this view does not show, and nothing is drawn.
+Func<Element, string, bool> viewShows = (lookedAt, saidSo) =>
+{
+    if (viaLink != null)
+    {
+        shownNotTold.Add(saidSo + inLink);
+        return true;
+    }
+    var seen = seenInView(lookedAt);
+    if (seen > 0) return true;
+    if (seen < 0) { shownNotTold.Add(saidSo); return true; }
+    if (!notShown.Contains(lookedAt.Id)) { notShown.Add(lookedAt.Id); notShownSaid.Add(saidSo); }
+    return false;
+};
+
 // ONE TYPED REFERENCE, or null with the reason added to `problems`.
 var problems = new List<string>();
 Func<string, Reference> referenceOf = null;
@@ -297,6 +389,7 @@ referenceOf = token =>
         var plane = new FilteredElementCollector(source).OfClass(typeof(ReferencePlane)).Cast<ReferencePlane>()
             .FirstOrDefault(p => string.Equals(p.Name, rest, StringComparison.OrdinalIgnoreCase));
         if (plane == null) { problems.Add("No reference plane is called \"" + rest + "\"" + inLink + "."); return null; }
+        if (!viewShows(plane, "plane " + plane.Name)) return null;
         lastNormal = hostVector(plane.Normal);
         lastPoint = hostPoint(plane.BubbleEnd);
         return plane.GetReference();
@@ -305,6 +398,7 @@ referenceOf = token =>
     {
         var line = byId(rest, typeof(CurveElement)) as CurveElement;
         if (line == null) { problems.Add("No model or detail line has the id \"" + rest + "\"" + inLink + "." + elsewhere(rest)); return null; }
+        if (!viewShows(line, "line " + rest)) return null;
         var reference = line.GeometryCurve == null ? null : line.GeometryCurve.Reference;
         if (reference == null) problems.Add("Line " + rest + " gives Revit no reference to dimension to.");
         var straight = line.GeometryCurve as Line;
@@ -328,6 +422,7 @@ referenceOf = token =>
                 + linkWords + "wall " + parts[0] + " interior\".");
             return null;
         }
+        if (!viewShows(wall, "wall " + parts[0])) return null;
         var faces = HostObjectUtils.GetSideFaces(wall, side == "exterior" ? ShellLayerType.Exterior : ShellLayerType.Interior);
         if (faces == null || faces.Count == 0) { problems.Add("Wall " + parts[0] + " has no " + side + " face Revit can name."); return null; }
         var located = wall.Location as LocationCurve;
@@ -343,6 +438,7 @@ referenceOf = token =>
         var which = cut < 0 ? "" : rest.Substring(cut + 1).Trim();
         var instance = byId(idText, typeof(FamilyInstance)) as FamilyInstance;
         if (instance == null) { problems.Add("No family instance has the id \"" + idText + "\"" + inLink + "." + elsewhere(idText)); return null; }
+        if (!viewShows(instance, "family " + idText)) return null;
 
         // EVERY REFERENCE IT PUBLISHES, with its kind and its name - asked of
         // every kind, so a refusal can list them all.
@@ -436,6 +532,7 @@ referenceOf = token =>
                 + (viaLink == null ? "'" + view.Name + "'" : "link '" + fileOf(viaLink) + "'") + "." + elsewhere(idText));
             return null;
         }
+        if (!viewShows(element, "element " + idText)) return null;
 
         // Inside a link the geometry is read with no view - a view of this
         // model cannot read another document's elements - at this view's
@@ -715,6 +812,11 @@ else
         var reference = referenceOf(token);
         if (reference != null) { array.Append(reference); normals.Add(lastNormal); stations.Add(lastPoint); words.Add(lastWord); saidAs.Add(token); }
     }
+    // VERSION 6: said once for all of them, with what to do.
+    if (notShownSaid.Count > 0)
+        problems.Add(string.Format("Not shown in '{0}': {1} - on another floor, cut away or hidden. A dimension there "
+            + "would belong to that view and never be seen. Name the view that shows {2}.", view.Name,
+            string.Join(", ", notShownSaid), notShownSaid.Count == 1 ? "it" : "them"));
     if (tokens.Count < 2)
         problems.Add(string.Format("A dimension measures BETWEEN things and {0} was given - two is the minimum, "
             + "and three or more make a chained string.", tokens.Count));
@@ -835,6 +937,11 @@ else
             measured = string.Join(" + ", values);
             findings.Add(string.Format("Dimension drawn on '{0}' across {1} reference(s), reading {2} - read back.",
                 view.Name, array.Size, measured));
+            if (shownNotTold.Count > 0)
+                findings.Add(string.Format("It could NOT BE TOLD whether '{0}' shows {1} - an element of a linked model, "
+                    + "a reference plane in a view that lists none, a wall shown as parts, or a view that would not list "
+                    + "what it shows. Look at the view: where the view does not show it, nobody sees the dimension "
+                    + "either.", view.Name, string.Join(", ", shownNotTold)));
             // AND WHICH OF THEM REVIT HOLDS INSIDE A LINK - a reference carried
             // across names the linked element, read back off the dimension.
             if (linkedAsked > 0)
