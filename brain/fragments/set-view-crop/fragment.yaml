@@ -36,7 +36,13 @@ capability: SET_VIEW_CROP
 # VERSION 5 (2026-12-28, FRAGMENT-ISSUES row 5b-2570): a drafting view and a legend
 # are refused, on both roads. Revit prints them, so version 4 let them through and
 # turned cropping on in a view whose Properties have no crop to turn off. NOT RUN.
-version: 5
+# VERSION 6 (2026-12-28, FRAGMENT-ISSUES row 5b-2913): an outline square to the
+# view is written as the view's plain crop rectangle. Kept as a shape, it left a
+# picture of the view with no model position (Revit 2024). Any other outline is a
+# shape as before. New: `findings`, which says which was set, and holds a bridged
+# gap: until now that stood in `refused`, at 0 mm too (row 5b-2545). NOT RUN:
+# NEEDS-CHECKING Group VP.
+version: 6
 source: OFFICIAL
 risk: MODIFY
 
@@ -97,7 +103,8 @@ contract:
     # VERSION 4. A shaped crop, typed: its corners in order, in MILLIMETRES, the
     # last joined to the first - "0,0,0; 9000,0,0; 9000,4000,0; 4000,4000,0;
     # 4000,8000,0; 0,8000,0" is an L. Three at least, straight sides only. Give
-    # this or a handed-on `boundary`, never both.
+    # this or a handed-on `boundary`, never both. Four corners square to the view
+    # make a plain rectangle, not a shape (version 6).
     - name: corners
       type: IList<XYZ>
       source: request
@@ -131,16 +138,21 @@ contract:
     - name: worstGap
       # VERSION 2, from SET_VIEW_CROP_TO_SHAPE. The largest gap bridged to
       # close the loop, in internal FEET - REPORTED SO A SHAPE THAT WAS NEVER
-      # REALLY CLOSED DOES NOT PASS AS ONE THAT WAS; `refused` says it in mm.
+      # REALLY CLOSED DOES NOT PASS AS ONE THAT WAS; `findings` says it in mm.
       role: result
       type: double
       # In Revit's internal feet (XYZ.DistanceTo between curve ends), as the C# keeps it; the reply shows it in mm
       # (row 5b-1158, read off the code 2026-12-03).
       unit: feet
     - name: refused
-      # VERSION 2. Why it declined, in the user's words, on either road - and
-      # a repaired shape's bridged gap. The evidence it looked and said no,
-      # never a thing it FOUND (D-52).
+      # VERSION 2. Why it declined, in the user's words, on either road. The
+      # evidence it looked and said no, never a thing it FOUND (D-52).
+      role: accounting
+      type: IList<string>
+    - name: findings
+      # VERSION 6. For an outline: whether the crop is a plain rectangle or a
+      # shape, an earlier shape taken off, and the gap bridged to close it. How
+      # it was done; `applied` is what was done (D-52).
       role: accounting
       type: IList<string>
 

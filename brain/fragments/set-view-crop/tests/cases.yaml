@@ -25,7 +25,25 @@ positive:
       boundary handed on from READ_ROOM_GEOMETRY and no corners: the crop follows
       the room as before. Then neither, and six elements: the rectangle as before
 
+  # VERSION 6, 2026-12-28 (row 5b-2913). NOT RUN - Group VP.
+  - given: >
+      VERSION 6. a floor plan and corners "2059000,-2000,0; 2072000,-2000,0;
+      2072000,7000,0; 2059000,7000,0", no elements; then the same on a plan that
+      has a shaped crop already
+    expect: >
+      KEPT, `findings` saying plain rectangle, 13000 x 9000 mm, and a picture of
+      the plan that gives model positions. Edit Crop shows no sketch. The second
+      also says the earlier shape was taken off. Version 5 kept a sketched shape
+
 negative:
+  # VERSION 6, 2026-12-28 (rows 5b-2913, 5b-2545). NOT RUN - Group VP.
+  - given: >
+      VERSION 6. the same four corners turned 5 degrees; then an L; then a room's
+      boundary handed on from READ_ROOM_GEOMETRY
+    expect: >
+      a SHAPED crop for the first two, `findings` saying so; for the room, the
+      plain rectangle where the room is one, and `refused` empty - version 5
+      listed a repair of 0 mm there
   - given: >
       VERSION 4. two corners; then the same corner twice in a row; then "0,0,0; 9,0,0;
       9,4,0" in a 1:100 plan, metres typed for millimetres; then corners typed with a
@@ -39,7 +57,7 @@ negative:
 
   - given: VERSION 2. an L whose corner lines miss each other by half a millimetre
     expect: >
-      the crop APPLIED and the bridged gap REPORTED in mm in `refused`. THE
+      the crop APPLIED and the bridged gap REPORTED in mm in `findings`. THE
       FIRST SHAPE CASE TO RUN - repairing silently is how a crop that follows
       a shape nobody drew reaches a sheet
 
