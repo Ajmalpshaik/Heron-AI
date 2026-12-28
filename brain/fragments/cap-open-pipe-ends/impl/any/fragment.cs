@@ -146,6 +146,10 @@ if (refused == null)
         // Outside the try: a regeneration that fails stops the whole call.
         if (why == null) doc.Regenerate();
 
+        // The ends still open once Revit has placed its own, so that a cap which
+        // comes off when it is changed is seen, and never left loose in the model.
+        var openOnRevitsOwn = why == null ? openEndsOf(pipe) : null;
+
         if (why == null && capAsked != null)
         {
             try
@@ -163,8 +167,11 @@ if (refused == null)
 
         // READ BACK: which ends are closed, and by what.
         var openAfter = why == null ? openEndsOf(pipe) : null;
-        if (why == null && openAfter == null)
+        if (why == null && (openAfter == null || openOnRevitsOwn == null))
             why = "the cap was placed but the connectors could not be read again, so whether it took is unknown.";
+        if (why == null && openAfter.Any(end => !openOnRevitsOwn.Contains(end)))
+            why = "the cap came off the pipe when it was changed to \"" + capAsked.FamilyName + ": " + capAsked.Name
+                + "\".";
         var standing = why == null ? fittingsAt(pipe, openBefore) : new List<FamilyInstance>();
         if (why == null && capAsked != null && standing.Any(cap => cap.GetTypeId() != capAsked.Id))
             why = "the cap did not become \"" + capAsked.FamilyName + ": " + capAsked.Name + "\" when read back.";

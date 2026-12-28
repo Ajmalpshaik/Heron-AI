@@ -225,6 +225,9 @@ def a_cap():
     check(in_order(text, "PlaceCapOnOpenEnds(doc, pipe.Id, ElementId.InvalidElementId)", "ChangeTypeId(capAsked.Id)",
                    "cap.GetTypeId() != capAsked.Id", "making.Commit();", "capsPlaced[cap.Id] ="),
           "Revit's cap is changed to the one asked for and read back before it is kept")
+    check(in_order(text, "openOnRevitsOwn = why == null ? openEndsOf(pipe) : null;", "ChangeTypeId(capAsked.Id)",
+                   "openAfter.Any(end => !openOnRevitsOwn.Contains(end))", "making.RollBack();", "making.Commit();"),
+          "a cap that comes off when it is changed is taken back, never left loose")
     given = [need for need in load("cap-open-pipe-ends").needs() if need.get("name") == "capTypeId"][0]
     check(given.get("optional") is True and str(given.get("absent")) == "none", "the cap can be left out")
     check(word("cap-open-pipe-ends", refused=WHY) == "REFUSED", "such a reply reads REFUSED")
