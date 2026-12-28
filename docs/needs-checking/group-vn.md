@@ -64,9 +64,9 @@ second level a few millimetres above the room's own, and four devices and two va
 
 ### Run on Revit 2024, 2026-12-28
 
-By the parent session through Heron, in a scratch project, at 1c94c7858, the devices of VN1 to VN5 being air terminals. Five tools were
-repaired after it, for what it showed: `COUNT_BY_SPATIAL_CONTAINER`, `CHECK_ROOM_MEP_COMPLETENESS`, `COPY_ROUTING_PREFERENCES`,
-`MOVE_ELEMENTS` and `ROTATE_ELEMENTS`. The first four were run again the same day at ef4a6c9c3. Revit 2020 and Revit 2027: NOT RUN.
+By the parent session through Heron, in a scratch project, at 1c94c7858, the devices of VN1 to VN5 being air terminals. After it
+`COUNT_BY_SPATIAL_CONTAINER`, `COPY_ROUTING_PREFERENCES` and `MOVE_ELEMENTS` were repaired for what it showed, and `CHECK_ROOM_MEP_COMPLETENESS`
+and `ROTATE_ELEMENTS` say more than they did. The first four were run again the same day at ef4a6c9c3. Revit 2020 and Revit 2027: NOT RUN.
 
 | ID | Result |
 |---|---|

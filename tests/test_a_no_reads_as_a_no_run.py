@@ -591,6 +591,7 @@ def what_is_true(bench):
     for card, words in (("rotate-elements", "is Instance"), ("report-location", "RevitLinkInstance")):
         text = source(bench, card)
         check(words in text and "GetTotalTransform()" in text, "%s: a link's own transform is read" % card)
+    check("its own origin is at" in source(bench, "rotate-elements"), "rotate-elements: a link with no pivot given is offered its own origin")
     check("ORIGIN OF ITS OWN MODEL" in source(bench, "report-location"), "report-location: and it says whose origin that is")
     for name in ("fragment.yaml", "impl/any/fragment.cs"):
         with io.open(bench.path("override-graphics-in-view", *name.split("/")), encoding="utf-8") as handle:
