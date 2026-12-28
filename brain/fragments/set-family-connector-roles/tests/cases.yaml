@@ -296,6 +296,14 @@ positive:
       asked "Demand", set Fixture Units"; no field reads Demand as if it
       were set. Version 7 printed wantFlowConfiguration Demand alone
 
+  # VERSION 13, row 5b-3159. NOT RUN in any Revit.
+  - given: >
+      Revit's own M_Coupling - Generic, connectors "all", settings
+      "description=Coupling end"
+    expect: >
+      each connector's row reads "(radius <- Nominal Radius)", not "(size driven
+      by no parameter)"
+
   # VERSION 12, row 5b-2251. NOT RUN in any Revit.
   - given: >
       a scratch family with two pipe connectors, 3130 and 3131, both reading

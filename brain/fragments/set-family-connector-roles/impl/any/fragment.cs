@@ -684,8 +684,11 @@ Func<ConnectorElement, string> sizeWords = c =>
     {
         if (c.Shape == ConnectorProfileType.Round)
         {
+            // Revit's own fittings tie the connector's Radius, not its Diameter (row 5b-3159).
             var by = drivenBy(c, BuiltInParameter.CONNECTOR_DIAMETER);
-            return "round " + mm(c.Radius * 2) + " mm" + (by == null ? " (size driven by no parameter)" : " (diameter <- " + by + ")");
+            var byRadius = drivenBy(c, BuiltInParameter.CONNECTOR_RADIUS);
+            return "round " + mm(c.Radius * 2) + " mm" + (by != null ? " (diameter <- " + by + ")"
+                : byRadius != null ? " (radius <- " + byRadius + ")" : " (size driven by no parameter)");
         }
         var w = drivenBy(c, BuiltInParameter.CONNECTOR_WIDTH);
         var h = drivenBy(c, BuiltInParameter.CONNECTOR_HEIGHT);
