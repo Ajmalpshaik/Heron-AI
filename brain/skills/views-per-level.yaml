@@ -108,7 +108,7 @@ purpose: |
   4. THE VIEW TEMPLATE, before any dependent is made: a dependent follows
      its parent - reported, NOT YET MEASURED here (NEEDS REAL REVIT), so
      step 7 reads each dependent's template back.
-     -> APPLY_VIEW_TEMPLATE (PROVEN) with views the new plans, each by its
+     -> APPLY_VIEW_TEMPLATE (DRAFT) with views the new plans, each by its
         name - "FloorPlan: Level 1" when a ceiling plan shares the name - and
         templateId the template by its name.
      * A TEMPLATE LOCKS WHAT IT CONTROLS: overrides made by hand on those

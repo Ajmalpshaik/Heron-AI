@@ -211,7 +211,7 @@ purpose: |
 
   STAGE 3 - THE ONE-OFF, in place of stage 2
   7. THE ONE-OFF, straight after step 3.
-     -> COLOR_BY_PARAMETER (PROVEN) with view, parameterName and colourBand -
+     -> COLOR_BY_PARAMETER (DRAFT) with view, parameterName and colourBand -
         vivid, pastel or neon, asked for - expect_from naming step 3's filter.
         It answers `coloured` and `legend`, one line a value with its colour,
         which is given to the modeller; the blank ones are a group of their

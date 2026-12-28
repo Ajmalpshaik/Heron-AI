@@ -21,6 +21,21 @@ DRAFT again until it is proved again; it still runs in a chat, saying DRAFT
 ([D-249](docs/decisions/D-249.md)). What was found and not repaired is in rows 5b-2328 to 5b-2352, each with
 its issue.
 
+### Lists that say which ones, and reasons that are told, 28 December 2026 (not run in Revit)
+
+The checks owed are [Group VC](docs/needs-checking/group-vc.md).
+
+- **A reply no longer says that a list is printed under another one which holds more than it.** It prints the names, or gives their
+  numbers there: *15 rooms are not enclosed* now says which 15 (row 5b-2720).
+- **Create Toposurface** on Revit 2024 and later names Create Toposolid, and the other way round before 2024. It no longer says that
+  the job is done by hand (row 5b-2721).
+- **Set Global Parameter** says both values as the project shows them, and how many dimensions, elements and other global parameters
+  follow it. With none it says that nothing moved (row 5b-2722).
+- **Move Curtain Grid Line** and **Edit Curtain Grid Segments** give the id of a pinned line they refuse. **Report Curtain Elements**
+  gives every line's id, its distance along the wall or above its base, and which are pinned (row 5b-2723).
+- **Apply View Template**, **Create 3D View**, **Hide Elements**, **Set Pin State**, **Set Element Workset**,
+  **Override Graphics In View** and **Color By Parameter** say why each element or view was left out (row 5b-2509).
+
 ### A heat map that runs, and an earlier tool's answer used as asked, 27 December 2026 (partly run on Revit 2024)
 
 The checks owed are [Group UN](docs/needs-checking/group-un.md).
