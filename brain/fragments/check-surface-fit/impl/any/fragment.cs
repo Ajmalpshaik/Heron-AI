@@ -199,10 +199,10 @@ Func<double, double, double, string, string> howFar = (up, gapMm, touchMm, what)
     return side + " is " + far + (down ? "above " : up > 0.999 ? "below " : "from ") + what;
 };
 // VERSION 5: which 3D view the rays are cast in. One line a view, {1 perspective,
-// 1 a section box is on}; `showsOf` counts how many of the `near` surfaces it
-// shows. The first plain view that shows them all is taken and the search ends;
-// else the one that shows the most, a section box after none and a perspective
-// view, in which a ray meets nothing, last. Answers {the view, how many it shows}.
+// 1 a section box or a crop is on}; `showsOf` counts how many of the `near` surfaces
+// it shows. The first plain view that shows them all is taken and the search ends;
+// else the one that shows the most, a section box or a crop after none and a
+// perspective view, in which a ray meets nothing, last. Answers {the view, how many}.
 Func<IList<double[]>, Func<int, int>, int, Func<bool>, int[]> pickView = (views, showsOf, near, timeUp) =>
 {
     var best = -1;
@@ -216,6 +216,10 @@ Func<IList<double[]>, Func<int, int>, int, Func<bool>, int[]> pickView = (views,
     }
     return new[] { best, Math.Max(most, 0) };
 };
+// Is every one of `points` inside a crop? All in the view's own axes, where a crop
+// is a rectangle across the view: {x, y} against its low and its high corner.
+Func<IList<double[]>, double[], double[], bool> cropHolds = (points, low, high) =>
+    points.All(p => p[0] >= low[0] && p[0] <= high[0] && p[1] >= low[1] && p[1] <= high[1]);
 // ---- RUN ALONE: end
 
 // VERSION 5 (row 5b-2903): A RAY MEETS ONLY WHAT ITS VIEW SHOWS, and the first 3D
@@ -223,6 +227,10 @@ Func<IList<double[]>, Func<int, int>, int, Func<bool>, int[]> pickView = (views,
 // foundations the rays could reach - and the links, when asked for - are looked for
 // in each view first. What the view taken does not show is said, and an element
 // whose rays met nothing is then NOT SURE, never "nothing there".
+//
+// A CROP IS WORSE THAN A HIDDEN CATEGORY: Revit lists what stands outside it as
+// shown in the view, and a ray cast there meets nothing (seen on Revit 2024). So a
+// cropped view shows nothing here unless its crop holds every element checked.
 View3D rayView = null;
 var viewSays = "";
 {
@@ -237,6 +245,7 @@ var viewSays = "";
             BuiltInCategory.OST_StructuralFoundation });
         var checkedIds = new HashSet<ElementId>();
         var ways = new List<Outline>();
+        var starts = new List<XYZ>();
         var far = direction.Normalize().Multiply(maxDistance);
         foreach (var element in elements)
         {
@@ -244,6 +253,9 @@ var viewSays = "";
             checkedIds.Add(element.Id);
             var box = element.get_BoundingBox(null);
             if (box == null) continue;
+            foreach (var x in new[] { box.Min.X, box.Max.X })
+                foreach (var y in new[] { box.Min.Y, box.Max.Y })
+                    foreach (var z in new[] { box.Min.Z, box.Max.Z }) starts.Add(new XYZ(x, y, z));
             ways.Add(new Outline(
                 new XYZ(box.Min.X + Math.Min(0, far.X), box.Min.Y + Math.Min(0, far.Y), box.Min.Z + Math.Min(0, far.Z)),
                 new XYZ(box.Max.X + Math.Max(0, far.X), box.Max.Y + Math.Max(0, far.Y), box.Max.Z + Math.Max(0, far.Z))));
@@ -264,12 +276,24 @@ var viewSays = "";
         var lookFor = new LogicalOrFilter(surfaces, new ElementClassFilter(typeof(RevitLinkInstance)));
         var clock = System.Diagnostics.Stopwatch.StartNew();
         var late = false;
-        var taken = pickView(views.Select(each => new[] { each.IsPerspective ? 1.0 : 0.0, each.IsSectionBoxActive ? 1.0 : 0.0 }).ToList(),
+        Func<View3D, bool> cropMisses = view =>
+        {
+            if (!view.CropBoxActive) return false;
+            try
+            {
+                var crop = view.CropBox;
+                var across = crop.Transform.Inverse;
+                return !cropHolds(starts.Select(p => across.OfPoint(p)).Select(p => new[] { p.X, p.Y }).ToList(),
+                    new[] { crop.Min.X, crop.Min.Y }, new[] { crop.Max.X, crop.Max.Y });
+            }
+            catch (Exception) { return true; }
+        };
+        var taken = pickView(views.Select(each => new[] { each.IsPerspective ? 1.0 : 0.0, each.IsSectionBoxActive || each.CropBoxActive ? 1.0 : 0.0 }).ToList(),
             i =>
             {
                 try { looked[i] = new HashSet<ElementId>(new FilteredElementCollector(doc, views[i].Id).WherePasses(lookFor).ToElementIds()); }
                 catch (Exception) { looked[i] = new HashSet<ElementId>(); }
-                return near.Count(id => looked[i].Contains(id));
+                return cropMisses(views[i]) ? 0 : near.Count(id => looked[i].Contains(id));
             },
             near.Count, () => late = clock.ElapsedMilliseconds > 15000);
         rayView = views[taken[0]];
@@ -281,6 +305,8 @@ var viewSays = "";
                 linkDocs.Count > 0 ? " and links" : "", string.Join(", ", unseen.Take(5).Select(id => id.ToString()).ToArray()),
                 unseen.Count > 5 ? " and " + (unseen.Count - 5) + " more" : "");
         if (rayView.IsSectionBoxActive) viewSays += " Its section box is ON, so nothing outside it is met.";
+        if (rayView.CropBoxActive) viewSays += " Its crop is ON, so a ray outside it meets nothing"
+            + (cropMisses(rayView) ? ", and not every element checked stands inside it." : ".");
         if (late) viewSays += " Not every 3D view was looked at: that stopped after 15 seconds.";
     }
 }

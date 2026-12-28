@@ -31,9 +31,10 @@ capability: CHECK_SURFACE_FIT
 # FOR. A ray meets only what its 3D view shows, and the first one of the model was
 # taken whatever it showed. Now it is one that shows the ceilings, floors, roofs,
 # walls and foundations the rays could reach, no perspective view, one without a
-# section box first. When none shows them all, the summary names the view and how
-# many it does not show, and a unit that met nothing reads NOT SURE. Not tested in
-# Revit.
+# section box or a crop first; a crop that leaves an element out shows it nothing,
+# though Revit lists what is outside it as in the view (seen on Revit 2024). When
+# none shows them all, the summary names the view and what it does not show, and a
+# unit that met nothing reads NOT SURE.
 version: 5
 source: OFFICIAL
 risk: READ

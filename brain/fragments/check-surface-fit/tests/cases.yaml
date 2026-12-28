@@ -74,6 +74,13 @@ negative:
       the same answer as in a model whose first view shows everything, and the
       summary naming the later view
 
+  - given: >
+      VERSION 5 - the same units, the first 3D view with its crop ON and the units
+      outside it, no section box and nothing hidden
+    expect: >
+      another view taken. Where it is the only one, "Its crop is ON" on the summary
+      and the units NOT SURE
+
   - given: VERSION 5 - the same units, floors hidden in every 3D view
     expect: >
       the summary naming the view asked and "does NOT show N of the M"; each unit
