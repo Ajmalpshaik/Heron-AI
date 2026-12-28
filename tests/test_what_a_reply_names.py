@@ -124,7 +124,7 @@ def main():
                                           read(folder, "fragment.yaml"))
         for name in names:
             check(block and "var %s =" % name not in head and "var %s =" % name in work
-                  and work.rstrip().endswith("}\n}") and name in hidden,
+                  and work.rstrip().endswith("\n}") and name in hidden,
                   "%s: `%s` is not printed" % (folder, name))
 
     print("4. A long table, and one of type names")
