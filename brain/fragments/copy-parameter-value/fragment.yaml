@@ -14,7 +14,11 @@ capability: COPY_PARAMETER_VALUE
 # twice. A name Properties really shows twice is still left out, and the finding
 # says how one alone is named, which is taken here too. Run
 # on Revit 2024 the same day (Group VW).
-version: 4
+# VERSION 5 (2026-12-28, row 5b-2654) - AN AREA IS NOT COPIED INTO A LENGTH. Two
+# numbers that share no unit are refused, naming what each measures; the bare number
+# was written and called copied. A length into a duct or pipe size still copies: they
+# share millimetres. Read off the code, NOT RUN in Revit.
+version: 5
 source: OFFICIAL
 risk: MODIFY
 

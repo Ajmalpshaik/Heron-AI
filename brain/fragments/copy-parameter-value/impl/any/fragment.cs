@@ -42,6 +42,10 @@
 // duct's Middle Elevation was left out as two parameters, because Revit gives
 // that one back twice. The block below says which are really two; those are still
 // left out, and the finding says how one alone is named.
+//
+// VERSION 5 (2026-12-28, row 5b-2654): TWO NUMBERS THAT MEASURE DIFFERENT THINGS ARE
+// REFUSED. Both are stored as a bare number, so an area went into a length as if it
+// were feet, and was called copied. See `unitsOf`.
 
 // ---- ONE NAME IN PROPERTIES IS ONE PARAMETER (row 5b-3030) ----
 // Word for word the same in every card that has it;
@@ -143,6 +147,37 @@ Func<StorageType, string> kindOf = kind =>
     : kind == StorageType.ElementId ? "a choice from the project (a level, a type, a material)"
     : "nothing that can be read";
 
+// VERSION 5 (row 5b-2654): the units a number may be shown in. A length, a duct size
+// and a pipe size share millimetres, so they go into each other; an area shares none
+// of them. Empty where Revit gives none, and then nothing is judged by it.
+Func<Parameter, List<string>> unitsOf = parameter =>
+{
+    try
+    {
+#if REVIT2020
+        return UnitUtils.GetValidDisplayUnits(parameter.Definition.UnitType).Select(unit => unit.ToString()).ToList();
+#elif REVIT2021
+        return UnitUtils.GetValidUnits(parameter.Definition.GetSpecTypeId()).Select(unit => unit.TypeId).ToList();
+#else
+        return UnitUtils.GetValidUnits(parameter.Definition.GetDataType()).Select(unit => unit.TypeId).ToList();
+#endif
+    }
+    catch (Exception) { return new List<string>(); }
+};
+// What it measures, in Revit's own word for it: "autodesk.spec.aec:area-2.0.0" is "area".
+Func<Parameter, string> measureOf = parameter =>
+{
+#if REVIT2020
+    var word = parameter.Definition.UnitType.ToString().Replace("UT_", "").Replace('_', ' ');
+#elif REVIT2021
+    var word = parameter.Definition.GetSpecTypeId().TypeId;
+#else
+    var word = parameter.Definition.GetDataType().TypeId;
+#endif
+    word = word.Substring(word.LastIndexOf(':') + 1).Split('-')[0];
+    return string.Concat(word.Select(letter => char.IsUpper(letter) ? " " + char.ToLowerInvariant(letter) : letter.ToString())).Trim();
+};
+
 // The name of a type or a family stands on no parameter that holds a value on
 // some releases, so it is read off the type itself.
 Func<Parameter, Element, string> nameOfType = (parameter, type) =>
@@ -232,6 +267,22 @@ foreach (var element in elements)
             + (to.StorageType == StorageType.String
                 ? ", or write the words you want with WRITE_ELEMENT_PARAMETERS." : ".");
         break;
+    }
+
+    // VERSION 5: AN AREA IS NOT A LENGTH, though both are stored as a number.
+    if (from.StorageType == StorageType.Double)
+    {
+        var fromUnits = unitsOf(from);
+        var toUnits = unitsOf(to);
+        if (fromUnits.Count > 0 && toUnits.Count > 0 && !fromUnits.Intersect(toUnits).Any())
+        {
+            typeMismatch = true;
+            notCopied.Add(element.Id);
+            refused = "NOTHING WAS COPIED: \"" + fromName + "\" is measured as " + measureOf(from) + " and \"" + toName
+                + "\" as " + measureOf(to) + " (seen on id " + element.Id + "). Its bare number would go in as a different "
+                + "size, so choose a parameter that measures the same.";
+            break;
+        }
     }
 
     if (to.IsReadOnly)
