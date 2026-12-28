@@ -2202,3 +2202,7 @@ Step 6 is finished, and not before. At that point:
 ## Group UY - everyday tools say what they really did, repaired on 2026-12-28 - PARTLY RUN ON REVIT 2024 (2026-12-28)
 
 **Its own file:** [`needs-checking/group-uy.md`](needs-checking/group-uy.md)
+
+## Group VP - which way it measured, open ends told, a square crop, a PDF for each sheet, and across a duct, repaired on 2026-12-28 - PARTLY RUN ON REVIT 2024 (2026-12-28)
+
+**Its own file:** [`needs-checking/group-vp.md`](needs-checking/group-vp.md)

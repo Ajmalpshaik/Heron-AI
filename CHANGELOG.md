@@ -21,6 +21,21 @@ DRAFT again until it is proved again; it still runs in a chat, saying DRAFT
 ([D-249](docs/decisions/D-249.md)). What was found and not repaired is in rows 5b-2328 to 5b-2352, each with
 its issue.
 
+### Which way it measured, open ends told, a square crop, and a PDF for each sheet, 28 December 2026 (partly run on Revit 2024)
+
+Each tool named here is DRAFT and says so when it runs. The checks owed are [Group VP](docs/needs-checking/group-vp.md).
+
+- **Find Nearest Elements** says in words which way it measured, reads *surface* as the gap, and refuses a way it does not know.
+  It measured centre to centre under any such word (row 5b-2910).
+- **Measure MEP Velocity**, **Auto Size MEP** and **Auto Size Pipe** say first how many open ends the systems have, and on which
+  elements: Revit's flow is too low while an end is open (row 5b-2911).
+- **Check Minimum Clearance** no longer calls a wall bare of insulation, and puts an assumed thickness on ducts and pipes alone (row 5b-2912).
+- **Set View Crop** given four corners square to the view sets a plain crop rectangle, so a picture of that view gives positions. A
+  small gap it closed is told in its findings, and no longer as a refusal (rows 5b-2913, 5b-2545).
+- **Export Sheets To PDF** writes a file for each sheet, *number - name*, when no file name is given. It names a sheet with no file,
+  and a file it wrote over (row 5b-2914).
+- **Dimension Element Faces** gives a straight duct's or tray's width in a plan with no direction named (row 5b-2915).
+
 ### What uses a value is worked out again, and a refusal says what is known, 28 December 2026 (partly run on Revit 2024)
 
 The checks owed are [Group VM](docs/needs-checking/group-vm.md).

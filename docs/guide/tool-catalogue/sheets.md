@@ -408,14 +408,14 @@ Other ways to ask: *"change the revision numbering prefix"* · *"edit the number
 
 **What it does:** write these sheets out as PDF, and check the file is really there.
 
-Exports sheets to PDF as one combined file, and reports the path that ACTUALLY EXISTS ON DISK afterwards, the same read-back EXPORT_VIEWS_TO_DWG uses and for the same reason. One PDF per sheet is one run for each sheet. ASKING A PRINTER WAS DELIBERATELY NOT RE-AUTHORED, and that is the most important line here. The older way to reach a PDF is to drive a virtual printer through PrintManager. That route submits a real print job, and on a real office machine the installed printer list contains real physical copiers next to the PDF drivers. A wrong driver spends somebody else's paper on a shared device - an outward, unrecoverable side effect nobody asked for. So this fragment uses the export API and nothing else, and its declared release range is narrowed to the releases that carry it rather than widened by a printer fallback. A fragment that refuses an old release is honest; one that quietly prints on a copier is not. RISK IS **PUBLISH**. Nothing in the model changes. Files are written that get issued to other people, and one Ctrl+Z does not un-send a drawing. NO TRANSACTION, AND NONE IS NEEDED - export is document I/O, not a model edit.
+Exports sheets to PDF, one file for each sheet or one combined file, and reports the paths that ACTUALLY EXIST ON DISK afterwards, the same read-back EXPORT_VIEWS_TO_DWG uses and for the same reason. A file name given is one file for all the sheets; none given is a file for each, "number - name". ASKING A PRINTER WAS DELIBERATELY NOT RE-AUTHORED, and that is the most important line here. The older way to reach a PDF is to drive a virtual printer through PrintManager. That route submits a real print job, and on a real office machine the installed printer list contains real physical copiers next to the PDF drivers. A wrong driver spends somebody else's paper on a shared device - an outward, unrecoverable side effect nobody asked for. So this fragment uses the export API and nothing else, and its declared release range is narrowed to the releases that carry it rather than widened by a printer fallback. A fragment that refuses an old release is honest; one that quietly prints on a copier is not. RISK IS **PUBLISH**. Nothing in the model changes. Files are written that get issued to other people, and one Ctrl+Z does not un-send a drawing. NO TRANSACTION, AND NONE IS NEEDED - export is document I/O, not a model edit.
 
 | | |
 |---|---|
 | **Kind** | Changes the model and writes files outside it (`PUBLISH`) |
 | **Reached by** | asking in a Claude chat |
 | **Works on** | what is selected in Revit: elements |
-| **You say** | **export folder** - text<br>**combined file name** - text |
+| **You say** | **export folder** - text<br>**combined file name** - text; optional |
 | **You get** | exported |
 | **Built for Revit** | 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | none |
