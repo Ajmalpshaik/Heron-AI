@@ -1,0 +1,56 @@
+# ROUTING SENTENCES FROZEN 2026-12-28, BEFORE ANY CARD WAS EDITED - session FIX16.
+#
+# Row 5b-2450 left seven copy sentences that reach another tool. The words tried
+# for them come close to those seven, so these are others of the same kind, and
+# the reads that share their words - pipe, wall, selected, up, above, left - and
+# must never be taken for a change.
+#
+#   copy      a copy with a distance and a direction, not one of them in
+#             routing-sentences-2026-12-27-copy-move.yaml
+#   asked     questions with the same words; none may reach a write
+#   move      the originals moved, not copied
+#   beside    changes that share the words and are not a copy by a distance
+#
+# None is taken from a card. Read by tools/score-routing.py --sentences. Never
+# reworded to buy back a rank.
+groups:
+- group: copy
+  expect: want COPY_ELEMENTS
+  sentences:
+  - copy these pipes 450 mm to the right
+  - copy the selected cable tray up 300 mm
+  - copy this wall 4 metres west
+  - make a copy of these ducts 200 mm below
+  - copy the selected columns 6000 mm along Y
+  - duplicate these diffusers 1200 mm to the left
+  - copy this pipe up 150 mm and leave the original where it is
+  - make a copy of the selected doors 900 mm to the right
+- group: asked
+  expect: not-a-write
+  sentences:
+  - which of the selected pipes are above 3000 mm
+  - how far is the selected pipe from the wall on its left
+  - is there a second pipe on top of this one
+  - are any of the selected walls copies of each other
+  - what is the offset of the selected pipes
+  - which level are the selected walls on
+  - how many of the selected ducts go up through the slab
+  - which way do these pipes fall, left or right
+  - what is above the selected ceiling
+  - show me what is selected
+- group: move
+  expect: want MOVE_ELEMENTS
+  sentences:
+  - move these pipes 450 mm to the right
+  - move the selected pipes up 300 mm
+  - move this wall 4 metres west
+- group: beside
+  sentences:
+  - say: run three pipes side by side 200 mm apart
+    expect: want CREATE_PARALLEL_RUNS
+  - say: mirror the selected pipes to the left
+    expect: want MIRROR_ELEMENTS
+  - say: offset the selected pipes 150 mm to the left
+    expect: want OFFSET_ELEMENTS
+  - say: copy the selected walls to Level 2
+    expect: want COPY_ELEMENTS
