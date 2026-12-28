@@ -40,8 +40,8 @@ purpose: >
 
   **AN UNRECOGNISED USAGE MODE RETURNS NOTHING, NOT EVERYTHING.** A typo in the
   mode falling back to "no filter" hands the whole template list to whatever
-  comes next, and what comes next is often a delete. It is refused, in `refused`,
-  with the three it knows.
+  comes next, and what comes next is often a delete. The refusal is reported in
+  `refused`.
 
   **IT DELETES NOTHING AND JUDGES NOTHING.** *"Which definitions is nobody
   using"* as a report is FIND_PURGEABLE_ELEMENTS (FIND_UNUSED_DEFINITIONS

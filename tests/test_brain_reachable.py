@@ -1296,10 +1296,14 @@ def main():
                   "hvac-spaces-and-zones: the spaces are never renamed in "
                   "the first call - the differences are read out and asked "
                   "about first (Article 7)")
-            check("IT ALWAYS MAKES A NEW ZONE" in said
+            check("IT MAKES A NEW ZONE unless addToExisting is true" in said
+                  and "is REFUSED before anything is made" in said
+                  and "ask the modeller: another name, or these spaces into "
+                  "that zone" in said
                   and "`refused` IS READ OUT EVERY TIME" in said,
-                  "hvac-spaces-and-zones: a zone call never adds to a zone "
-                  "that is there, and its refused lines are always read out")
+                  "hvac-spaces-and-zones: a zone call adds to a zone that is "
+                  "there only when the modeller said so (addToExisting, row "
+                  "5b-3055), and its refused lines are always read out")
             check("volumeComputationOff IS NOT THE ANSWER HERE" in said
                   and said.find("REPORT_AREA_VOLUME_COMPUTATIONS answers")
                   < said.find("REPORT_ROOM_SPACE_DATA with expect_from")
