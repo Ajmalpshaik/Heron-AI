@@ -180,7 +180,9 @@ compatibility-note: >
   `BuiltInCategory.OST_DetailComponents`, `FamilyInstance.Symbol`,
   `FamilyInstance.Host`, `Element.LevelId`, `Family.FamilyPlacementType`,
   `FamilyPlacementType.ViewBased` and `View.GenLevel` - checked the same way,
-  2026-11-11.
+  2026-11-11. Version 6's `Dimension.NumberOfSegments`, `Dimension.References`,
+  `Reference.ElementId` and `Reference.ConvertToStableRepresentation` are in the
+  API document of 2020 already.
 
 # ROUTING - see SET_FAMILY_SETTINGS for the whole family-building table.
 #

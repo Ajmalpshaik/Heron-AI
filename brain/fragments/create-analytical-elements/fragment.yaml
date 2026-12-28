@@ -183,6 +183,9 @@ compatibility-note: >
   present 2020-2027 in the same form. The card claims 2023-2027 because a
   member and a panel exist only there; the link alone is not claimed on 2020 to
   2022 until a run there shows what an analytical node is on those releases.
+  Version 2 adds AnalyticalToPhysicalAssociationManager, AnalyticalOpening and the
+  physical elements' own sketch, line and ends: the card compiles on 2023, 2024,
+  2026 and 2027, and none of it has been run.
 
 # ROUTING (2026-11-02) - the same rows are in ADJUST_ANALYTICAL_ELEMENTS,
 # ASSOCIATE_ANALYTICAL_ELEMENTS and REPORT_ANALYTICAL_MODEL.

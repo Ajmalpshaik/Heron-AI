@@ -2215,6 +2215,10 @@ Step 6 is finished, and not before. At that point:
 
 **Its own file:** [`needs-checking/group-vw.md`](needs-checking/group-vw.md)
 
+## Group WB - a run that looks first, an analytical member from its beam, a partition with no name, a stair given whole, and noes that read as a no, repaired on 2026-12-28 - NOT RUN
+
+**Its own file:** [`needs-checking/group-wb.md`](needs-checking/group-wb.md)
+
 ## Group VZ - a 3D view's picture that shows the building, a room by its name or its number, a move that never takes the view for a link, a picture round a tag, and the words of a box that stopped a job, repaired on 2026-12-28 - NOT RUN
 
 **Its own file:** [`needs-checking/group-vz.md`](needs-checking/group-vz.md)

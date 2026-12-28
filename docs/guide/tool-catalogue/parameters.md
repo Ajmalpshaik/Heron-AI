@@ -561,7 +561,7 @@ Other ways to ask: *"set up the same parameters as the other project"* · *"tran
 
 ### Write element parameters
 
-**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: version 9's proof below (2026-12-09, Revit 2024, QY Rig 1209) wrote text on a wall; this card names a text write on title blocks as its positive - the case row 5b-2186 was found on. It no longer matches the code: version 10 (row 5b-2314, colours) changed the C#. Version 10 is owed NEEDS-CHECKING Group TP (TP4-TP6, a colour) and SA11 (5 title blocks, a text parameter, "60") before it is signed and promoted. Version 13 (row 5b-2952, a reference by its bare name) is owed Group VS as well.
+**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: version 9's proof below (2026-12-09, Revit 2024, QY Rig 1209) wrote text on a wall; this card names a text write on title blocks as its positive - the case row 5b-2186 was found on. It no longer matches the code: version 10 (row 5b-2314, colours) changed the C#. Version 10 is owed NEEDS-CHECKING Group TP (TP4-TP6, a colour) and SA11 (5 title blocks, a text parameter, "60") before it is signed and promoted. Version 13 (row 5b-2952, a reference by its bare name) is owed Group VS as well, and version 14 (row 5b-3155) the flow and the view template.
 
 **What it does:** write one parameter value onto these elements.
 

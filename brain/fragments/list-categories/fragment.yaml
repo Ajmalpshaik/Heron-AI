@@ -272,7 +272,9 @@ compatibility-note: >
   for all eight releases on 2026-10-14, each 2020-2027 with one signature; the
   same members CREATE_LINE_STYLE and SET_FAMILY_FORM_SUBCATEGORY already call.
   Version 3 adds no Revit member: narrowing by name and the nearest names are
-  string work on the names version 2 already reads.
+  string work on the names version 2 already reads. Version 5's
+  `GraphicsStyle.GraphicsStyleCategory` and `Category.Parent` are in the API
+  documents of 2020 and 2024, and the card compiles on all it claims.
 
 # ROUTING - repeated in FILTER_ELEMENTS_BY_CATEGORY and REPORT_FILTERABLE_PARAMETERS;
 # the object-style rows in CREATE_LINE_STYLE, SET_FAMILY_FORM_SUBCATEGORY and

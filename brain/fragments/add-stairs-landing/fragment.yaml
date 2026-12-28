@@ -81,7 +81,9 @@ compatibility-note: >
   Cancel, IsPermitted and IsActive; StairsLanding.CanCreateAutomaticLanding,
   CreateAutomaticLanding, Thickness, BaseElevation and GetFootprintBoundary;
   StairsRun.GetStairs, BaseElevation and GetStairsPath; Stairs.GetStairsLandings
-  and ActualRisersNumber. NOT RUN on any Revit.
+  and ActualRisersNumber. Version 2's Stairs.GetStairsRuns and
+  StairsRun.TopElevation are in the API documents of 2020 and 2024. NOT RUN on
+  any Revit.
 
 # ROUTING
 #

@@ -392,7 +392,7 @@ purpose: |
        shared. It changes nothing; tell the modeller the file and the GUIDs,
        then add.
   5. Add required shared parameters from the office file.
-     -> ADD_FAMILY_PARAMETERS (PROVEN, Admin), kind shared.
+     -> ADD_FAMILY_PARAMETERS (DRAFT, Admin), kind shared.
      * Any value a project must TAG or SCHEDULE is a shared parameter. The
        shared file is outside Undo, so every ADD_FAMILY_PARAMETERS call needs
        Admin as well as Changes.
@@ -407,7 +407,7 @@ purpose: |
        does not reach: the Admin switch and the modeller's yes for those
        names.
   6. Add required family parameters.
-     -> ADD_FAMILY_PARAMETERS (PROVEN, Admin).
+     -> ADD_FAMILY_PARAMETERS (DRAFT, Admin).
      * The sizes the family is driven by, as TYPE lengths when they describe
        a catalogue product; a diameter is a length too.
      * ONE TYPE, SIZE AS INSTANCE (section 0 g): a size that follows the
@@ -415,12 +415,12 @@ purpose: |
        neck, a plenum - is an INSTANCE parameter in ONE type, never one type
        per size.
   7. Set correct parameter names and data types.
-     -> ADD_FAMILY_PARAMETERS (PROVEN, Admin) - renameExisting to rename one.
+     -> ADD_FAMILY_PARAMETERS (DRAFT, Admin) - renameExisting to rename one.
   8. Set Type or Instance behaviour.
-     -> ADD_FAMILY_PARAMETERS (PROVEN, Admin) - instance, or switchExisting
+     -> ADD_FAMILY_PARAMETERS (DRAFT, Admin) - instance, or switchExisting
         for one already there.
   9. Set parameter groups.
-     -> ADD_FAMILY_PARAMETERS (PROVEN, Admin) - parameterGroup.
+     -> ADD_FAMILY_PARAMETERS (DRAFT, Admin) - parameterGroup.
   10. Create the first family type.
      -> SET_FAMILY_TYPE_VALUES (DRAFT) - it makes the type if it is new.
   11. Enter all supplied parameter values.
@@ -557,7 +557,7 @@ purpose: |
        planes have (updateExisting true when the family has it already).
        ONLY THE COLOUR CHANGES (part of the default, 2026-11-29): a gray plane
        is drawn dash-dot like a green one, never solid. Read the green
-       planes' pattern first - LIST_CATEGORIES (PROVEN), categories
+       planes' pattern first - LIST_CATEGORIES (DRAFT), categories
        "Reference Planes", its projection line pattern column; Revit 2020's
        Metric Mechanical Equipment template read "Aligning Line" - and give
        that name; never type one from memory. Then, in the same
@@ -882,7 +882,7 @@ purpose: |
   Configure graphics systematically.
   Object Styles
   1. Review the family category's Object Styles.
-     -> LIST_CATEGORIES (PROVEN) - in a family, its own category and its
+     -> LIST_CATEGORIES (DRAFT) - in a family, its own category and its
         subcategories come first, with their line weights, colours and
         patterns.
   2. Configure suitable line weights.
@@ -1198,7 +1198,7 @@ purpose: |
      -> SET_FAMILY_CONNECTOR_ROLES (DRAFT), primary=.
   12. Check connector orientation.
   13. Check connector elevation and alignment.
-     -> REPORT_FAMILY_CONNECTORS (PROVEN): where each sits and points;
+     -> REPORT_FAMILY_CONNECTORS (DRAFT): where each sits and points;
         SET_FAMILY_CONNECTOR_ROLES (DRAFT) flip=true turns one round.
   14. Associate connector dimensions with family parameters where
       appropriate.
@@ -1213,7 +1213,7 @@ purpose: |
   Verify each connector individually: correct location, direction,
   orientation, shape, size, classification, flow settings and connectivity
   behaviour.
-     -> REPORT_FAMILY_CONNECTORS (PROVEN) for each in the family;
+     -> REPORT_FAMILY_CONNECTORS (DRAFT) for each in the family;
         connectivity behaviour in a project, Stage 12. A wrong one:
         REMOVE_FAMILY_CONNECTOR (PROVEN), and make it again.
   Never report connectors as correct merely because they exist.
@@ -1422,7 +1422,7 @@ purpose: |
         Material=<parameter or material> - once per material, naming every
         form that takes it.
   5. Use material parameters where required.
-     -> ADD_FAMILY_PARAMETERS (PROVEN, Admin) a material parameter, then
+     -> ADD_FAMILY_PARAMETERS (DRAFT, Admin) a material parameter, then
         LINK_FAMILY_PARAMETER - when a project must set it per type, the body
         and the neck apart.
      * IN A NESTED PART THE MATERIAL PARAMETER IS INSTANCE: a type material
@@ -1581,7 +1581,7 @@ purpose: |
         dimensions, constraints and locks are shown by Stage 11 too.
   D. Connector verification
   Verify every connector individually.
-     -> REPORT_FAMILY_CONNECTORS (PROVEN), against Stage 7's list.
+     -> REPORT_FAMILY_CONNECTORS (DRAFT), against Stage 7's list.
   E. Visual verification
   1. Generate or inspect a 3D view image.
   2. Inspect the complete family.
@@ -1645,7 +1645,7 @@ purpose: |
 
   F. Before every save - wiring and housekeeping (section 0 n and o)
   1. Every parameter is wired to what it should drive.
-     -> REPORT_FAMILY_CONNECTORS (PROVEN) names the parameter behind each
+     -> REPORT_FAMILY_CONNECTORS (DRAFT) names the parameter behind each
         connector's size, flow and loss ("width <- Supply Air Width", "preset
         flow <- ..."); a value with "no parameter" behind it that a
         parameter holds is LINKED with LINK_FAMILY_PARAMETER (DRAFT) - a
@@ -1708,7 +1708,7 @@ purpose: |
         the geometry back - every solid and every nested family - and puts
         everything back. The connectors at another size:
         SET_FAMILY_TYPE_VALUES (DRAFT) to that size, REPORT_FAMILY_CONNECTORS
-        (PROVEN), then the real values back.
+        (DRAFT), then the real values back.
      * Last, at sizes that are really different and not square - the only
        step that PROVES the family follows. "The calls did not fail" is not
        the proof; the geometry read back at another size is.
@@ -1898,7 +1898,7 @@ purpose: |
   4. Set category and confirm OmniClass.
      -> Stage 1 items 1 to 3 (SET_FAMILY_SETTINGS, PROVEN).
   5. Add only necessary parameters.
-     -> ADD_FAMILY_PARAMETERS (PROVEN, Admin): only the ones a connector is
+     -> ADD_FAMILY_PARAMETERS (DRAFT, Admin): only the ones a connector is
         sized by - a Length, or a Duct Size or Pipe Size parameter - and any
         a project must schedule.
   6. Create the first type and enter supplied values.
