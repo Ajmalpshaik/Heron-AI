@@ -26,7 +26,7 @@ positive:
   - given: >
       VERSION 5. A zone "AHU-1" on Level 1 holding one space, three spaces of that
       level and phase - the one in it, one in the Default zone, one in the zone
-      "AHU-2" - zoneName "ahu-1" and addToExisting yes
+      "AHU-2" - zoneName "ahu-1" and addToExisting true
     expect: >
       KEPT. No new zone; `zone` is AHU-1, added 2, `movedFromAnotherZone` names the
       one that left AHU-2, and `findings` names the one that was in it already.
@@ -42,7 +42,7 @@ negative:
       an empty zone and KEPT it
 
   - given: >
-      VERSION 5. addToExisting yes, with a name no zone has - then the name of a zone
+      VERSION 5. addToExisting true, with a name no zone has - then the name of a zone
       on another level - then the same spaces a second time
     expect: >
       REFUSED naming the zones on the level given; REFUSED saying which level that

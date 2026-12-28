@@ -6,7 +6,7 @@
 // VERSION 5 (2026-12-28, row 5b-3055). NO SPACE TO ADD, NO ZONE. Given walls, version 4
 // refused each one and still kept an empty zone (Revit 2024). What was given is looked
 // at first now, and a zone no space went into is taken back: `zone` is empty and the
-// answer reads REFUSED. AND A ZONE THAT IS THERE CAN TAKE THEM: with `addToExisting` yes
+// answer reads REFUSED. AND A ZONE THAT IS THERE CAN TAKE THEM: with `addToExisting` true
 // the spaces go into the zone of that name on the level and of the phase given; version
 // 4 sent the modeller to Edit Zone. A space in it already is said to be, and one that
 // leaves another zone is named with it, as before. How many went in is read back.
@@ -99,7 +99,7 @@ var findings = new List<string>();
     // THE NAME IS THERE AND WAS NOT ASKED FOR AS SUCH: refused, with the way to use it.
     Action<Element> refuseTheName = there => refused.Add(string.Format("There is already an HVAC zone called '{0}' "
         + "(id {1}{2}), so no zone was made and no space was moved. Nothing was changed. Ask again with a name no zone "
-        + "has, or with addToExisting yes to put these spaces in that zone", there.Name, there.Id,
+        + "has, or with addToExisting=true to put these spaces in that zone", there.Name, there.Id,
         levelNameOf(there).Length > 0 ? ", on " + levelNameOf(there) : ""));
 
     // THE ZONE THAT IS TO TAKE THEM: of that name, on this level and of this phase, and one

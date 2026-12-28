@@ -242,12 +242,12 @@ purpose: |
         one - and that zone's spaces: the ones the modeller has selected in
         Revit, or a whole level's - step 5's filter run again, then
         expect_from naming it. It answers `zone` and `added`.
-     * IT MAKES A NEW ZONE unless addToExisting is yes. A zoneName another
+     * IT MAKES A NEW ZONE unless addToExisting is true. A zoneName another
        zone already has, in any capitals, is REFUSED before anything is
        made: no zone, no space moved, and `refused` names the zone that has
        the name (version 2, row 5b-1654). Say so and ask the modeller: another
        name, or these spaces into that zone - then the same call again with
-       addToExisting yes, for the zone of that name on that level and phase
+       addToExisting=true, for the zone of that name on that level and phase
        (version 5, row 5b-3055). A space Revit turned away is a line
        in `refused` too, with Revit's reason - a phase that is not the
        zone's is the usual one. So `refused` IS READ OUT EVERY TIME, whole,

@@ -40,7 +40,7 @@ purpose: >
   Creates an HVAC Zone on a level and adds existing MEP Spaces to it - the
   grouping layer above Spaces that the load and airflow work depends on.
 
-  **OR ADDS THEM TO A ZONE THAT IS THERE, with `addToExisting` yes:** the one zone
+  **OR ADDS THEM TO A ZONE THAT IS THERE, with `addToExisting` true:** the one zone
   of that name on the level and of the phase given. None, or two, is refused with
   what is there. **No space to add means no zone:** walls and rooms are named, and
   nothing is made.
@@ -91,8 +91,8 @@ contract:
       optional: true
       absent: ""
     - name: addToExisting
-      # VERSION 5. Yes: the spaces go into the zone zoneName names, which must be on
-      # `level` and of `phase`. Left out it is no, and a name a zone has is refused.
+      # VERSION 5. true: the spaces go into the zone zoneName names, which must be on
+      # `level` and of `phase`. Left out it is false, and a name a zone has is refused.
       type: bool
       source: request
       optional: true
@@ -184,7 +184,7 @@ compatibility-note: >
 #   "create an HVAC zone for these spaces" -> here
 #   "group these spaces into a zone"     -> here
 #   "make the zones for this floor"      -> here
-#   "add these spaces to the zone AHU-1" -> here, with addToExisting yes (version 5)
+#   "add these spaces to the zone AHU-1" -> here, with addToExisting true (version 5)
 #   "place spaces in all the rooms"      -> PLACE_ROOMS - it places rooms OR
 #                                          spaces, and the spaces have to exist
 #                                          before any zone can hold them

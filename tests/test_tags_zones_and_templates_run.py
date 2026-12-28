@@ -267,7 +267,7 @@ CASES = {
     "a space of another zone into a new zone": (["zone", "AHU-9", "", "21", "24"], KEPT, ["Space 24 (id 24) LEFT zone 'AHU-2'", "1 space(s) were TAKEN OUT"], [], 6),
     "one space Revit will not take, into a new zone": (["zone", "AHU-9", "", "25"], NO, ["Space 25 (id 25) was rejected - The space is not of the phase", "no zone was made"], [], 5),
     "one space Revit leaves without a word": (["zone", "AHU-9", "", "21", "26"], KEPT, ["'added': 1", "Space 26 (id 26) is NOT in the zone"], [], 6),
-    "a name a zone has": (["zone", "ahu-1", "", "21"], NO, ["already an HVAC zone called 'AHU-1' (id 11, on Level 1)", "addToExisting"], ["Edit Zone"], 5),
+    "a name a zone has": (["zone", "ahu-1", "", "21"], NO, ["already an HVAC zone called 'AHU-1' (id 11, on Level 1)", "addToExisting=true"], ["Edit Zone"], 5),
     "into the zone that is there": (["zone", "ahu-1", "add", "21", "23", "24"], KEPT,
         ["'added': 2", "2 space(s) added to the zone 'AHU-1' that was there (id 11)", "were in the zone 'AHU-1' already and were left there: Space 23 (id 23)", "LEFT zone 'AHU-2'"], [], 5),
     "the same again": (["zone", "AHU-1", "add", "23"], NONE, ["already and were left there"], [], 5),
