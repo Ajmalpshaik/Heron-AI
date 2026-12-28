@@ -356,7 +356,8 @@ if (ok && hosts.Count > 0)
 #if REVIT2020 || REVIT2021 || REVIT2022
         var wayOut = " Tick Enable Analytical Model in their Properties, then place the load.";
 #else
-        var wayOut = " CREATE_ANALYTICAL_ELEMENTS makes one from each beam, column, wall or floor; then place the load.";
+        var wayOut = " Select them and run CREATE_ANALYTICAL_ELEMENTS with no points: it draws the analytical element of each "
+            + "beam, column, wall or floor and ties it to that element. Then place the load.";
 #endif
         findings.Add(noAnalytical.Count + " element(s) have no analytical element, so no load was placed on them - "
             + "never a free load in their place: " + string.Join(", ", noAnalytical.Select(id => describe(doc.GetElement(id)))) + "." + wayOut);

@@ -22,6 +22,12 @@ positive:
       Structural Framing ... (B2) - read back from the model";
       REPORT_ANALYTICAL_MODEL afterwards no longer lists M9 as tied to nothing
 
+  # Row 5b-3151, added 2026-12-28 for VERSION 2. NOT RUN IN REVIT.
+  - given: M9 and B2 selected, asked to keep
+    expect: >
+      NOTHING CHANGED, and a finding says why the tie was taken back and names
+      Analyze > Associate and CREATE_ANALYTICAL_ELEMENTS on B2
+
   - given: M9 and B1 selected, replace true
     expect: >
       associated 1; report names B1 removed first from M1, and M9 now tied to

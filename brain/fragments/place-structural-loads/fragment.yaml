@@ -48,7 +48,12 @@ capability: PLACE_STRUCTURAL_LOADS
 # has an analytical element, or Revit refuses each, the call reads REFUSED; and
 # the way out is named - CREATE_ANALYTICAL_ELEMENTS from 2023, the element's own
 # tick before. NOT RUN IN REVIT (Group VH).
-version: 2
+#
+# VERSION 3 (2026-12-28, row 5b-3151) - THE WAY NAMED IS NOW TRUE. Version 2 said
+# CREATE_ANALYTICAL_ELEMENTS makes one from each beam, column, wall or floor; until
+# its version 2 it drew from typed points only. The words now say how: select them,
+# no points. What is placed is the same. NOT RUN IN REVIT.
+version: 3
 source: OFFICIAL
 risk: MODIFY
 
