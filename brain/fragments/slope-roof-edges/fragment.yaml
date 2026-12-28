@@ -72,7 +72,7 @@ purpose: >
   Anything else is REFUSED with the reason and that roof is not touched - an
   L-shaped outline has six sides and no single pair of eaves, a square has no
   LONG pair, and a curved edge is no eave. Heron does not choose two edges for
-  the modeller; for a square it gives the numbers to ask `edges` with.
+  the modeller.
 
   **HIP: EVERY EDGE SLOPES**, straight or curved, whatever the outline.
 

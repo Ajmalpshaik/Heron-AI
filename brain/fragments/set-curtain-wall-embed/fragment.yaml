@@ -47,11 +47,10 @@ purpose: >
   itself, say - is named in `notCurtain` and left alone.
 
   **WHAT IT CUTS IS READ OFF THE MODEL.** Every wall whose box meets each one
-  picked is asked what it holds inside it, before and after. Revit makes the
-  cut when the change is kept, for one already drawn too, so the answer may say
-  that it is not seen yet: ask the same again and nothing is written, and it
-  says which wall each one cuts. **Unticked, the opening of one already drawn
-  stays**; the answer says so, and that Uncut Geometry in Revit takes it out.
+  picked is asked what it holds inside it, before and after, so the answer
+  lists what it cut before and what it cuts now. Ticking the box affects one
+  already drawn too, once the change is kept; unticking closes nothing, and the
+  answer says both.
 
   `embed` is yes or no. The box is found by Revit's own built-in id, never by
   its name. ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule
