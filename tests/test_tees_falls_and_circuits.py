@@ -24,7 +24,8 @@ piece; a circuit was "numbered <unnamed>"; a fall of 1 in 100 was judged flatter
 than 1 %; "1%" could not be typed, and 0.01 was read as 1 in 0.01 with no word
 on it. Two branches from opposite sides of one main were given a union over that
 main and called fitted; a branch on a cable tray was asked for a tap Revit does
-not have; the two far ends of one run, metres apart, were named as a gap.
+not have; the two far ends of one run, metres apart, were named as a gap. A run in
+a group was cut in one copy of the group and not in the others (row 5b-2964).
 
 HOW IT RUNS WITHOUT REVIT
 -------------------------
@@ -226,11 +227,11 @@ namespace HeronTees.Stand
     public class Conduit : MEPCurve { }
     public static class ElementTransformUtils
     {
-        // A copy lies on the run it was made of and is joined to nothing.
+        // A copy lies on the run it was made of, is joined to nothing and is in no group. Revit 2024 copies and
+        // cuts a run that is in a group and says nothing (row 5b-2964), so nothing here refuses it either.
         public static ICollection<ElementId> CopyElement(Document doc, ElementId id, XYZ by)
         {
             var old = (MEPCurve)doc.GetElement(id);
-            if (old.GroupId != ElementId.InvalidElementId) throw new InvalidOperationException("The element is in a group.");
             var line = ((LocationCurve)old.Location).Curve;
             return new List<ElementId> { doc.RunOf((MEPCurve)Activator.CreateInstance(old.GetType()), doc.Next(), line.GetEndPoint(0), line.GetEndPoint(1), old.TypeId).Id };
         }
@@ -520,6 +521,7 @@ namespace HeronTees
             doc.Add(new ElementId(4L), new CableTrayType { Name = "Ladder", FamilyName = "Tray with Fittings", Tee = tee, Cross = cross });
             doc.Add(new ElementId(5L), new ConduitType { Name = "Steel", FamilyName = "Conduit with Fittings", Tee = tee, Cross = cross });
             doc.Add(new ElementId(6L), new CableTrayType { Name = "Channel", FamilyName = "Tray without Fittings", IsWithFitting = false });
+            doc.Add(new ElementId(77L), new Element { Name = "Riser A" });
             return doc;
         }
         static Pipe Branch(Document doc, long id, double x, double endY, double off, long type)
@@ -529,10 +531,11 @@ namespace HeronTees
         static MEPCurve Of(long type) { return type == 5 ? (MEPCurve)new Conduit() : type == 4 || type == 6 ? (MEPCurve)new CableTray() : new Pipe(); }
         // A level main along x, and branches that end on its middle line: "both" sides, "one" side,
         // from the side and from "above", or lying "along" it inside its section.
-        static object Meet(Document doc, string how, long type)
+        static object Meet(Document doc, string how, long type, bool grouped)
         {
             var id = new ElementId(type);
             var main = doc.RunOf(Of(type), new ElementId(100L), Mm(0, 0, 0), Mm(9000, 0, 0), id);
+            if (grouped) main.GroupId = new ElementId(77L);
             var after = doc.RunOf(Of(type), new ElementId(110L), Mm(9000, 0, 0), Mm(9000, 3000, 0), id);
             main.ConnectorManager.All[1].ConnectTo(after.ConnectorManager.All[0]);
             var runs = new List<Element> { main };
@@ -594,7 +597,7 @@ namespace HeronTees
                     return Cards.Fit(doc, runs, 5);
                 }
                 case "meet":
-                    return Meet(doc, text.Split(' ')[0], long.Parse(text.Split(' ')[1]));
+                    return Meet(doc, text.Split(' ')[0], long.Parse(text.Split(' ')[1]), text.EndsWith("group"));
                 case "gap":
                 {
                     if (text == "chain")
@@ -614,10 +617,15 @@ namespace HeronTees
                     var cut = doc.RunOf(Of(type), new ElementId(100L), Mm(0, 0, 0), Mm(5000, 0, 0), new ElementId(type));
                     var after = doc.RunOf(Of(type), new ElementId(110L), Mm(5000, 0, 0), Mm(5000, 3000, 0), new ElementId(type));
                     cut.ConnectorManager.All[1].ConnectTo(after.ConnectorManager.All[0]);
-                    if (text.EndsWith("group")) cut.GroupId = new ElementId(77L);
                     runs.Add(cut);
+                    if (text.EndsWith("group"))
+                    {
+                        // Beside it, one that is in no group.
+                        cut.GroupId = new ElementId(77L);
+                        runs.Add(doc.RunOf(Of(type), new ElementId(120L), Mm(0, 500, 0), Mm(5000, 500, 0), new ElementId(type)));
+                    }
                     var said = Cards.Split(doc, runs, 2000);
-                    return new { said, follows = after.ConnectorManager.All[0].Refs.Select(c => c.Owner.Id.ToString()).FirstOrDefault() };
+                    return new { said, whole = cut.Location is LocationCurve && Math.Abs(((LocationCurve)cut.Location).Curve.Length * 304.8 - 5000) < 1e-6, follows = after.ConnectorManager.All[0].Refs.Select(c => c.Owner.Id.ToString()).FirstOrDefault() };
                 }
                 case "measure":
                     // 0.999999999999998 %, as Revit 2024 gave a run set to 1 in 100.
@@ -671,7 +679,11 @@ CASES = {
     "along": ("meet", "along 3"), "tray": ("meet", "one 4"), "trays": ("meet", "both 4"), "conduit": ("meet", "one 5"),
     "conduits": ("meet", "both 5"), "no fittings": ("meet", "one 6"),
     "gap 40": ("gap", "40"), "gap 6000": ("gap", "6000"), "gap chain": ("gap", "chain"),
-    "split": ("split", ""), "split tray": ("split", "4"), "split conduit": ("split", "5"), "split tray in a group": ("split", "4 group"), "judged": ("measure", "1"), "not judged": ("measure", "-1"),
+    "split": ("split", ""), "split tray": ("split", "4"), "split conduit": ("split", "5"), "split tray in a group": ("split", "4 group"),
+    "split conduit in a group": ("split", "5 group"), "split pipe in a group": ("split", "1 group"),
+    "tee in a group": ("meet", "one 1 group"), "tray tee in a group": ("meet", "one 4 group"), "cross in a group": ("meet", "both 3 group"),
+    "tap in a group": ("meet", "one 2 group"),
+    "judged": ("measure", "1"), "not judged": ("measure", "-1"),
     "1%": ("slope", "1%"), "1:100": ("slope", "1:100"), "1 in 100": ("slope", "1 in 100"), "100": ("slope", "100"),
     "=100": ("slope", "=100"), "=0.01": ("slope", "=0.01"), "0.01": ("slope", "0.01"), "steep": ("slope", "steep"),
     "numbered": ("circuit", "comes"), "no number yet": ("circuit", "waits"),
@@ -800,9 +812,16 @@ def look(a):
               and has(said, "100 is the part at the start, 2000 mm long", "the new 900 is the part at the far end, 3000 mm long",
                       "joined straight to each other"),
               "%s: two halves, joined, the far one holding what followed - %r" % (name, a[name]))
-    said = met("split tray in a group")
-    check(said.get("no") == 1 and has(said, "The element is in a group."),
-          "a tray Revit will not copy is refused with its words - %r" % said)
+    # 5b-2964: a run in a group
+    for name, kind in (("split tray in a group", "Cable tray"), ("split conduit in a group", "Conduit"), ("split pipe in a group", "Pipe")):
+        said = met(name)
+        check(said.get("no") == 1 and said.get("made") == 1 and a[name]["whole"] and a[name]["follows"] == "100"
+              and has(said, kind + " 100 was not split, and nothing on it was changed", "in the group 'Riser A' (id 77)", "Edit Group", "Ungroup"),
+              "%s: refused by name before it is cut, and the free run beside it is split - %r" % (name, a[name]))
+    for name, fitting in (("tee in a group", "tee"), ("tray tee in a group", "tee"), ("cross in a group", "cross")):
+        check(has(met(name), "NOTHING was kept", "main 100 was to be cut for a " + fitting, "in the group 'Riser A' (id 77)", "Edit Group", "Ungroup"),
+              "%s: the main is not cut, and it and its group are named - %r" % (name, a[name]))
+    check(met("tap in a group").get("taps") == 1, "a tap into a main in a group is made as before - %r" % a["tap in a group"])
 
     # 5b-2961: a gap a person could have meant
     check(len(a["gap 40"]["gaps"]) == 1 and "40 mm apart" in a["gap 40"]["gaps"][0], "40 mm is named - %r" % a["gap 40"])
@@ -843,7 +862,7 @@ def look(a):
 
 
 def main():
-    print("Tees on a main, falls and circuits (rows 5b-2950, 2951, 2953 to 2956, 2958 to 2961)")
+    print("Tees on a main, falls and circuits (rows 5b-2950, 2951, 2953 to 2956, 2958 to 2961, 2964)")
     # 5b-2956, as text (see HOW IT RUNS)
     arms = raw("connect-air-terminals")
     check("levelOnDrain" in arms and "SET_MEP_SLOPE" in arms and "Sanitary" in arms and "Vent" in arms,

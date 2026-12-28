@@ -32,6 +32,9 @@ purpose: >
   that lands outside the length is refused with the length reported, giving the
   number needed to correct it rather than just "no".
 
+  **A run in a group is refused** (version 4), by its name and the group's: a
+  cut from outside changes one copy of the group and leaves the others whole.
+
   **VERSION 2 ASKS WHETHER THE TWO HALVES CAME BACK JOINED TO EACH OTHER, AND
   JOINS THEM WHEN THEY DID NOT.** Version 1 broke the run and said nothing
   about the joint: the far ends keep their connections, which is what the
@@ -93,8 +96,9 @@ proof-held: >
   5b-2502) added a sentence for every run not split and caught a break Revit
   throws on. What is split, and how the halves are joined, is version 2's.
   Version 4 (rows 5b-2951 and 5b-2960) says which piece is which and changes
-  nothing that is made of a duct or a pipe; a cable tray or a conduit, which
-  version 3 passed over, is cut by shortening it and copying it. It is owed
+  nothing that is made of a duct or a pipe outside a group; a cable tray or a conduit, which
+  version 3 passed over, is cut by shortening it and copying it. A run in a
+  group, which version 3 cut, is refused (row 5b-2964). It is owed
   NEEDS-CHECKING Groups UR and VS before it is signed and promoted.
 proof:
   date: '2026-09-09'

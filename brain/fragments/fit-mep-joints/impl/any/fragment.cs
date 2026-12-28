@@ -1227,7 +1227,7 @@ Func<Connector, Line, Tuple<XYZ, XYZ>> crossingOf = (end, mainLine) =>
 // second half, which takes over what the far end was joined to. Item2 is why not.
 Func<MEPCurve, XYZ, Tuple<ElementId, string>> cutAt = (run, at) =>
 {
-    const string NoReason = "Revit gave no reason. A run in a group, or one another user has, is the usual one";
+    const string NoReason = "Revit gave no reason. A run another user has is the usual one";
     if (!trayOrConduit(run))
     {
         var made = run is Duct ? MechanicalUtils.BreakCurve(doc, run.Id, at) : PlumbingUtils.BreakCurve(doc, run.Id, at);
@@ -1393,6 +1393,17 @@ for (var w = 0; w < teesWanted.Count; w++)
         {
             failures.Add(string.Format("{0}: {1}. So a {4} was tried, and branch {2} meets main {3} at one of its ends, past them, or "
                 + "too near another branch's fitting", teeAt, whyTee, allBranches, want.Item3, kindWanted));
+            continue;
+        }
+
+        // A MAIN IN A GROUP IS NOT CUT (row 5b-2964). Revit 2024 cuts one copy of
+        // the group and says nothing: the others keep the whole main.
+        if (holder.GroupId != null && holder.GroupId != ElementId.InvalidElementId)
+        {
+            var itsGroup = doc.GetElement(holder.GroupId);
+            failures.Add(string.Format("{0}: {1}. So main {2} was to be cut for a {3}, and it is in the group '{4}' (id {5}): a cut from "
+                + "outside changes this copy of the group alone. Build the {3} by hand in Edit Group in Revit, or Ungroup it first and ask again",
+                teeAt, whyTee, holder.Id, kindWanted, itsGroup == null ? "(name not read)" : itsGroup.Name, holder.GroupId));
             continue;
         }
 

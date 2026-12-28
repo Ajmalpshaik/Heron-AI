@@ -29,7 +29,8 @@ risk: MODIFY
 # thickness: Revit leaves a fitting bare, which is a hole in insulation that was
 # whole. A reducer Revit puts on a branch takes the branch's own, or is said to
 # be bare. An error Revit posts only when the job is kept still takes everything
-# back.
+# back. A main in a group is never cut (row 5b-2964): Revit 2024 would cut one
+# copy of the group and say nothing.
 #
 # ENDS THAT MEET ON A MAIN ARE BRANCHES OF IT (row 5b-2959). Two ducts drawn to
 # one point of a main from opposite sides were given a union OVER the main, two
@@ -119,7 +120,8 @@ purpose: >
   before, its halves joined straight to each other, gets its tee too. Two
   branches meeting on a main from opposite sides are a tap each, or one cross -
   never joined to each other over the main. A cable tray or a conduit has no tap
-  in Revit, so its branch always gets the tee.
+  in Revit, so its branch always gets the tee. A main in a group is never cut:
+  that would change one copy of the group alone, so it is refused by name.
 
   **Any other lone end is not a joint - unless the size changes at an outlet.**
   An end on a diffuser's neck, or on a unit's outlet of its own size, has
@@ -231,8 +233,8 @@ proof-held: >
   tee or a cross where the main's type has no takeoff, reads ends that meet on a
   main as branches of it, and names fewer gaps, so its C# moved. Every other
   joint is made by the same lines as before. It is DRAFT until NEEDS-CHECKING
-  Group VS is run in Revit - FRAGMENT-ISSUES rows 5b-2950 and 5b-2959 to
-  5b-2961 (D-30).
+  Group VS is run in Revit - FRAGMENT-ISSUES rows 5b-2950, 5b-2959 to 5b-2961
+  and 5b-2964 (D-30).
 
 proof:
   date: '2026-12-21'

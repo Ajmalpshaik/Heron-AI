@@ -10,7 +10,8 @@
 //
 // VERSION 4 (row 5b-2951): AND EVERY RUN SPLIT HAS ONE - which id is which
 // piece, how long each is, and that the halves are joined straight to each
-// other with no coupling.
+// other with no coupling. A run in a group is refused before it is touched
+// (row 5b-2964).
 //
 // ASSUMES AN OPEN TRANSACTION (Golden Rule 16) and does not open one.
 //
@@ -131,6 +132,19 @@ foreach (var element in elements)
 
     var kindName = isDuct ? "Duct" : isPipe ? "Pipe" : isTray ? "Cable tray" : "Conduit";
 
+    // A RUN IN A GROUP IS NOT CUT (version 4, row 5b-2964). Revit 2024 lets one
+    // copy of the group be cut and says nothing: the other copies keep the whole
+    // run, and the new piece is outside the group.
+    if (element.GroupId != null && element.GroupId != ElementId.InvalidElementId)
+    {
+        var itsGroup = doc.GetElement(element.GroupId);
+        refused.Add(element.Id);
+        findings.Add(string.Format("{0} {1} was not split, and nothing on it was changed: it is in the group '{2}' (id {3}), and a cut "
+            + "from outside changes this copy of the group alone. Split it by hand in Edit Group in Revit, or Ungroup it first and ask again",
+            kindName, element.Id, itsGroup == null ? "(name not read)" : itsGroup.Name, element.GroupId));
+        continue;
+    }
+
     var location = element.Location as LocationCurve;
     if (location == null || location.Curve == null)
     {
@@ -180,8 +194,8 @@ foreach (var element in elements)
     }
     catch (Exception notBroken) { revitSaid = notBroken.Message; }
 
-    // InvalidElementId comes back when Revit declined the break - a run inside
-    // a group, one owned by somebody else, one whose connectors will not
+    // InvalidElementId comes back when Revit declined the break - a run owned by
+    // somebody else, one whose connectors will not
     // divide. Recorded rather than reported as a success with a bad id.
     if (newId == null || newId == ElementId.InvalidElementId)
     {
@@ -190,7 +204,7 @@ foreach (var element in elements)
             kindName, element.Id, asMm(length), asMm(distance),
             revitSaid.Length > 0
                 ? "Revit refused it: " + revitSaid
-                : "Revit declined the break and gave no reason. A run inside a group, or one another user owns, is the usual one"));
+                : "Revit declined the break and gave no reason. One that another user owns is the usual one"));
         continue;
     }
 

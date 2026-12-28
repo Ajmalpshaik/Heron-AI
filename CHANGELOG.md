@@ -80,7 +80,8 @@ Each tool named here is DRAFT and says so when it runs. The checks owed are [Gro
 - **Fit MEP Joints** still taps first. Where a pipe or duct type has no takeoff it now cuts the main and builds the tee, or a cross for two branches from
   opposite sides, which it used to join to each other over the main. Cable tray and conduit get their tees too, and only a gap under 500 mm is named.
   The main's insulation goes on the new tee, and a branch that misses the main is told by how far (rows 5b-2950, 5b-2959, 5b-2960, 5b-2961).
-- **Split MEP Run** splits a cable tray and a conduit, and says which piece is which and how long (rows 5b-2951, 5b-2960).
+- **Split MEP Run** splits a cable tray and a conduit, and says which piece is which and how long (rows 5b-2951, 5b-2960). A run in a group is refused, and so is a main in a
+  group that *Fit MEP Joints* would have to cut: Revit would change one copy of the group and leave the others (row 5b-2964).
 - **Write Element Parameters**, and the same step in **Set Parameter Values By Id** and **Import Parameter Values**, takes a distribution system, a phase and other
   references by the name Properties shows, and refuses a name that two share. *None* empties one, a blank never does (row 5b-2952). A flow of *150 L/s* that was written right is no
   longer called snapped (row 5b-2957). The *Middle Elevation* of a duct, pipe, tray or conduit, a column's *Base Offset* and others that Revit hands back twice are written

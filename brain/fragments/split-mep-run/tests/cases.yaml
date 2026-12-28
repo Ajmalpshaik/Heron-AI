@@ -31,16 +31,12 @@ negative:
       REFUSED. A break at an end produces a zero-length segment - an element
       that passes every check and cannot be selected on screen
 
-  - given: version 4 (row 5b-2960) - a cable tray or a conduit inside a group
+  # Revit 2024 does NOT decline this: it cut one copy of the group and left the
+  # others whole (2026-12-28, row 5b-2964). Until then this case said it did.
+  - given: version 4 - a duct, a pipe, a cable tray or a conduit inside a group that is placed twice
     expect: >
-      REFUSED with Revit's own words, and the run as it was: the step it is cut
-      in is taken back whole, so no copy is left on top of it
-
-  - given: a duct inside a group
-    expect: >
-      Revit declines and it lands in `refused`. The call returns
-      InvalidElementId rather than throwing, so an unchecked result would be
-      recorded as a successful split of nothing
+      REFUSED before anything is touched. `findings` names the run and the group,
+      and says Edit Group or Ungroup. Both copies of the group hold what they held
 
   - given: a duct split in the middle, and the two halves traced afterwards
     expect: >
