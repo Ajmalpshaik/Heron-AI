@@ -21,6 +21,31 @@ DRAFT again until it is proved again; it still runs in a chat, saying DRAFT
 ([D-249](docs/decisions/D-249.md)). What was found and not repaired is in rows 5b-2328 to 5b-2352, each with
 its issue.
 
+### Bars in the slab, arms that fall to the drain, and answers that name what they found, 28 December 2026 (partly run on Revit 2024)
+
+The checks owed are [Group WA](docs/needs-checking/group-wa.md). Each tool named here is DRAFT and says so when it runs.
+
+- **Read Element Parameters** and six other tools read *Category* again: a name two of Revit's own parameters share is one value when both
+  read the same (row 5b-3130).
+- **Place Path Reinforcement** lays the bars to the side the slab is on, and refuses a line that is off the slab or that carries the same
+  bars already, with nothing made (row 5b-3131).
+- **Set MEP Slope** holds the end of a level arm that stands on its drain, and names it. **Connect Air Terminals** takes a fall, *1%* or
+  *1:100*, and draws the arms of a drain to it; it counts sprinklers and fixtures by themselves (rows 5b-3132, 5b-3133).
+- **Create Curtain System** and **Create Mass Floors** refuse the type of a mass (row 5b-3134).
+- **Dimension Element Faces** keeps *outside* outside where a partition meets the wall, draws no size twice, and says when a wall is measured
+  to its own end. **Dimension Rooms** keeps a string off the next room (rows 5b-3135, 5b-3136).
+- **Apply View Filter** runs with *solidFill*, *enabled* and *keepOtherSettings* left out (row 5b-3137).
+- **Trace Connectivity** names each pair of ends that touch and are not joined, with the point. **Read Room Geometry** gives the corners in
+  millimetres. **Describe Elements** names a type. **Place Fabric Reinforcement** says why no slab took it (rows 5b-3139 to 5b-3142).
+- **Change Element Type** names beforehand the joined ends where Revit will put a transition (row 5b-3143).
+- **A sheet's DWG has a new name.** It was *name.dwg*, "Plans.dwg", and is *number - name.dwg* now, "A101 - Plans.dwg", as its PDF is. A drawing
+  that links to the old name will not find the new file. *fileNaming=name* gives the old names. **Export Views To DWG**, **Export Sheets To
+  PDF** and **Export Views To CAD Format** take *fileNaming*: *number - name*, *name - number*, *name* or *number*; Heron asks once before an
+  export of sheets, and the answer shows one file name (row 5b-3144).
+- **Export Views To DWG** refuses an unknown export setup with the ones there are. Nine job methods are put right (row 5b-3144).
+- **Select Types** lists text, dimension and filled region types. **Edit Text Values** says when no note holds the words. **Create Section
+  View** can cut along a run (rows 5b-3146 to 5b-3148).
+
 ### One wall that will not take its top, a duct with no face, and names that are said, 28 December 2026 (partly run on Revit 2024)
 
 What ran on Revit 2024, and what is owed, is in [Group VY](docs/needs-checking/group-vy.md). Each tool named here is DRAFT and says so when it runs.

@@ -1895,3 +1895,16 @@ if (ambiguous.Count > 0)
 // VERSION 7 - RENAME_ELEMENTS' `notMatched`: for a replace, what did not hold
 // the words to replace. Never an edit made (D-52).
 if (how == "replace") notMatched.AddRange(untouched);
+
+// VERSION 15 (row 5b-3147): nothing edited is said in words. Both read NOTHING
+// CHANGED with no sentence: no element handed in, and words no element holds.
+if (refused == null && handed == 0 && changed.Count == 0 && familyRename == null)
+{
+    refused = "No element was handed in, so NOTHING WAS CHANGED. Select the text notes or elements, or find them "
+        + "with a select step first, and send this straight after it";
+    findings.Add(refused);
+}
+else if (refused == null && how == "replace" && !editingFamily && (replacement ?? "") != text
+    && changed.Count == 0 && unverified.Count == 0 && untouched.Count > 0)
+    findings.Add(string.Format("Nothing was changed: none of the {0} element(s) whose {1} was read holds '{2}'. The words are "
+        + "matched as typed, capitals included", untouched.Count, field, text));

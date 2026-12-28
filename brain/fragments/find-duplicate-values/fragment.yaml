@@ -15,7 +15,11 @@ capability: FIND_DUPLICATE_VALUES
 # compared, and the finding says how one alone is named. The proof below is
 # version 2's, kept as the record. Run once on Revit 2024 the same day (Group VW),
 # which is no proof.
-version: 3
+#
+# Version 4 (2026-12-28, FRAGMENT-ISSUES row 5b-3130, D-164): Category is compared. Two or
+# more of one name that are all Revit's own and all read the same are one value; every
+# other name shown twice is not read, as before. Not tested in Revit.
+version: 4
 source: OFFICIAL
 risk: READ
 

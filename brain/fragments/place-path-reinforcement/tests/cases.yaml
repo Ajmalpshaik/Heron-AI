@@ -6,8 +6,22 @@ positive:
       placed 1, barsInPath the number 200 mm gives along 4000 mm, `report`
       naming the 12 mm type at 200 mm, 1200 mm long, face Top; the bars visible
       across the edge in a plan
+  - given: >
+      VERSION 3 (row 5b-3131) - a slab from y 0 to 4000, the path along its edge y = 0
+      drawn left to right, flip left out
+    expect: >
+      placed 1, `report` saying "flipped", a finding that the line would lay every bar
+      outside the slab and they were laid to its other side; the strip inside the slab.
+      NOT RUN
 
 negative:
+  - given: VERSION 3 (row 5b-3131) - the same slab, a path 5 m clear of it
+    expect: >
+      placed 0, refused - the path does not lie on the slab - and no path reinforcement
+      in the model that was not there before. NOT RUN
+  - given: VERSION 3 (row 5b-3131) - the same call twice
+    expect: >
+      the second one placed 0, refused, naming the id already on that line. NOT RUN
   - given: the same floor and a second floor selected together
     expect: >
       placed 0, refused - a path goes on ONE slab or wall

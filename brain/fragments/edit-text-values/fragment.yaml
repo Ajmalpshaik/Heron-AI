@@ -31,7 +31,7 @@ capability: EDIT_TEXT_VALUES
 # NEEDS-CHECKING Group TO's TO3 is run (D-30).
 #
 # VERSION 11, BACK TO DRAFT ON 2026-12-18 (FRAGMENT-ISSUES row 5b-2268) - field
-# Family now finds a TAG's family through its type. On a real QPDC job (Revit
+# Family now finds a TAG's family through its type. On a real job (Revit
 # 2024, 2026-12-03) 15 Mechanical Equipment Tags were refused as "nothing
 # handed in belongs to a loaded family": version 10 looked only at a Family, a
 # FamilySymbol or a FamilyInstance, and a tag is none of them. Anything else
@@ -69,7 +69,11 @@ capability: EDIT_TEXT_VALUES
 # out; the new `findings` says how one alone is named, and where nothing else was
 # edited `refused` says it too. Run by Sheet Number on Revit
 # 2024 the same day; a name really shown twice was not tried there (Group VW).
-version: 14
+# VERSION 15 (2026-12-28, row 5b-3147) - NOTHING EDITED IS SAID IN WORDS. With no
+# element handed in, `refused` says so; when no element holds the words to replace,
+# `findings` says how many were read and for what. Both read NOTHING CHANGED with no
+# sentence. No edit moved. NOT RUN.
+version: 15
 source: OFFICIAL
 risk: MODIFY
 
@@ -337,7 +341,8 @@ contract:
       type: IList<ElementId>
     - name: findings
       # Version 14. For a field in `ambiguous`: how many elements, and how each
-      # of the parameters sharing the name is named alone. Empty otherwise.
+      # of the parameters sharing the name is named alone. Version 15: that no
+      # element was handed in, or that none holds the words. Empty otherwise.
       role: accounting
       type: IList<string>
     - name: unverified

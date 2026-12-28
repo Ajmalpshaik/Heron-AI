@@ -201,6 +201,16 @@ BLOCK = (
 # reading the same, is one reading. Check 7 reads the helper and its calls.
 TWINS = {
     "compare-elements": "builtInTwinsAgree",
+    # Row 5b-3130 (2026-12-28): Category was NOT READ on every element by every other
+    # reader. These share one block, held together and RUN by
+    # tests/test_one_name_one_parameter.py. No card that writes to the name is here.
+    "read-element-parameters": "builtInTwinsAgree",
+    "read-element-table": "builtInTwinsAgree",
+    "export-parameters-to-csv": "builtInTwinsAgree",
+    "select-by-parameter-value": "builtInTwinsAgree",
+    "find-duplicate-values": "builtInTwinsAgree",
+    "compare-models": "builtInTwinsAgree",
+    "check-model-standards": "builtInTwinsAgree",
 }
 
 # Readers that report the refused elements as a count of their own.
@@ -591,7 +601,7 @@ def twins_problems(code, helper):
                             % re.escape(var), code[:call.start()])
         if counted is None:
             # Or counted through the shared block of check 8, the list and then its count.
-            listed = re.search(r"\b(\w+)\s*=\s*parametersNamed\(\s*[^()]+?\s*\)\s*;\s*%s\s*=\s*(\w+)\s*\.\s*Count\s*;"
+            listed = re.search(r"\b(\w+)\s*=\s*parametersNamed\(\s*[^()]+?\s*\)\s*;\s*\}?\s*(?:var\s+)?%s\s*=\s*(\w+)\s*\.\s*Count\s*;"
                                % re.escape(var), code[:call.start()])
             counted = listed if listed is not None and listed.group(1) == listed.group(2) else None
         if counted is None:

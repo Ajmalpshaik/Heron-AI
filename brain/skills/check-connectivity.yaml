@@ -67,7 +67,7 @@ purpose: |
   STAGE 2 - THE LOOSE ENDS
   2. Split them into what has at least one OPEN end and what is joined at
      every end.
-     -> SELECT_BY_CONNECTION_STATUS (PROVEN), with the categories asked and
+     -> SELECT_BY_CONNECTION_STATUS (DRAFT), with the categories asked and
         includeLinks only when the modeller asked for links (D-59) -
         linksSearched says how many were read.
      * It is a local check, not a trace: a run joined piece to piece can
@@ -84,7 +84,7 @@ purpose: |
      second route. Step 2 left only the open-ended part, so step 1's find
      runs again first.
      -> FILTER_ELEMENTS_BY_CATEGORY (DRAFT), as in step 1, then
-        TRACE_CONNECTIVITY (PROVEN) straight after it, with no `start` and
+        TRACE_CONNECTIVITY (DRAFT) straight after it, with no `start` and
         expect_from naming that find:
         islandCount, each network's size, `sourceless` for networks with no
         equipment feeding them, and `joinedByGeometry` for ends that touch

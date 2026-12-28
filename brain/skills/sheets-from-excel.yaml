@@ -152,9 +152,12 @@ purpose: |
      * While Revit's Keep or Discard box is open, no chat tool reaches
        Revit - the modeller looks in the Project Browser's Sheets, where the
        new sheets are, and chooses. After Discard there is nothing to check.
-     * After Keep - or at once, with Ask to Keep off - revit_sheets lists
-       every sheet with its title block: each new number is there, and none
-       the file did not list.
+     * After Keep - or at once, with Ask to Keep off:
+       -> FIND_SHEETS (PROVEN) through revit_read with the same
+          `sheetNumbers=` as step 2: every number is found, and `notFound`
+          is empty.
+     * revit_sheets shows the title blocks, of the first 30 sheets only: in
+       a larger set a new one may not be among them, so it is no check.
      * revit_view_image of one new sheet, and LOOK: the title block drawn,
        its labels showing Drawn By and Checked By. The modeller opens one
        sheet to see the same.
@@ -173,7 +176,7 @@ purpose: |
   the ones not written and why; the values not set; and what was looked at
   on a sheet. A step skipped, or done by hand, is named with who did it or
   why. End with COMPLETED only when every row the modeller settled was made
-  or skipped as already there, and revit_sheets read them back; otherwise
+  or skipped as already there, and FIND_SHEETS read them back; otherwise
   PARTIALLY COMPLETED or FAILED, with the reason.
 
 
@@ -192,7 +195,7 @@ purpose: |
   6. CORE PRINCIPLE
 
   MODEL -> VERIFY -> REPORT -> CONTINUE. The preview is the run, taken
-  back; the sheets are done when revit_sheets reads them back and one has
+  back; the sheets are done when FIND_SHEETS reads them back and one has
   been looked at.
 
 # HOW heron_method SERVES THE PURPOSE ABOVE - ONE STAGE AT A TIME (the

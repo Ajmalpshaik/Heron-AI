@@ -33,6 +33,7 @@ var readBackWrong = new List<string>();
 var findings = new List<string>();
 var refused = "";
 var report = "";
+var sideNote = "";
 
 var barTypes = new FilteredElementCollector(doc).OfClass(typeof(RebarBarType)).Cast<RebarBarType>().ToList();
 var hookTypes = new FilteredElementCollector(doc).OfClass(typeof(RebarHookType)).Cast<RebarHookType>().ToList();
@@ -159,6 +160,197 @@ if (refused.Length == 0)
     }
 }
 
+// ---- VERSION 3 (row 5b-3131): where the bars stand, and what is there already ----------
+//
+// Revit lays the bars to ONE side of the line, to the right of the way it is drawn, and
+// keeps them there even when that is off the slab. So they are measured in the host.
+var acrossHost = host is Wall ? (host as Wall).Orientation : XYZ.BasisZ;
+Func<XYZ, XYZ> flat = p => p - acrossHost * p.DotProduct(acrossHost);
+Func<List<Solid>> hostSolids = () =>
+{
+    var solids = new List<Solid>();
+    var shape = host.get_Geometry(new Options());
+    if (shape != null) foreach (var piece in shape)
+    {
+        var solid = piece as Solid;
+        if (solid != null && solid.Volume > 0) solids.Add(solid);
+    }
+    return solids;
+};
+
+// WORKED OUT BEFORE ANYTHING IS MADE. A strip laid and deleted again leaves nothing
+// behind, and Revit still counts its slab as changed. The share of the bars that would
+// stand in the host, read by lines straight through it at 8 places along the path and
+// 26 along the bar. NaN when it could not be read - a curved wall, a host with no solid.
+Func<bool, double> shareBeside = turned =>
+{
+    try
+    {
+        var solids = hostSolids();
+        var box = host.get_BoundingBox(null);
+        var wallLine = host is Wall ? host.Location as LocationCurve : null;
+        if (solids.Count == 0 || box == null || (host is Wall && (wallLine == null || !(wallLine.Curve is Line)))) return double.NaN;
+        var depths = new List<double>();
+        foreach (var x in new[] { box.Min.X, box.Max.X })
+            foreach (var y in new[] { box.Min.Y, box.Max.Y })
+                foreach (var z in new[] { box.Min.Z, box.Max.Z })
+                    depths.Add(new XYZ(x, y, z).DotProduct(acrossHost));
+        int within = 0, tried = 0;
+        for (var i = 0; i < 8; i++)
+        {
+            var place = (i + 0.5) / 8 * curves.Count;
+            var curve = curves[Math.Min(curves.Count - 1, (int)Math.Floor(place))];
+            var at = place - Math.Floor(place);
+            var way = flat(curve.Evaluate(Math.Min(1, at + 0.01), true) - curve.Evaluate(Math.Max(0, at - 0.01), true));
+            var aside = way.CrossProduct(acrossHost);
+            if (aside.GetLength() < 1e-9) continue;
+            aside = aside * ((turned ? -1 : 1) / aside.GetLength());
+            for (var j = 0; j < 26; j++)
+            {
+                var foot = flat(curve.Evaluate(at, true)) + aside * (lengthMm / 304.8 * (0.01 + 0.98 * j / 25));
+                var probe = Line.CreateBound(foot + acrossHost * (depths.Min() - 1), foot + acrossHost * (depths.Max() + 1));
+                tried++;
+                if (solids.Any(solid => solid.IntersectWithCurve(probe, new SolidCurveIntersectionOptions()).SegmentCount > 0)) within++;
+            }
+        }
+        return tried == 0 ? double.NaN : within / (double)tried;
+    }
+    catch (Exception) { return double.NaN; }
+};
+
+// The share of the bars' own length that stands in the host: 0 is wholly outside. NaN
+// when neither the bars nor the two boxes could be read.
+Func<PathReinforcement, double> shareInHost = strip =>
+{
+    try
+    {
+        var solids = hostSolids();
+        double inside = 0, whole = 0;
+        foreach (var setId in strip.GetRebarInSystemIds())
+        {
+            var set = doc.GetElement(setId) as RebarInSystem;
+            if (set == null) continue;
+            var centre = set.GetCenterlineCurves(false, false, false);
+            var step = Math.Max(1, set.NumberOfBarPositions / 40);
+            for (var at = 0; at < set.NumberOfBarPositions; at += step)
+            {
+                var move = set.GetBarPositionTransform(at);
+                foreach (var part in centre)
+                {
+                    var bar = part.CreateTransformed(move);
+                    whole += bar.Length;
+                    foreach (var solid in solids)
+                    {
+                        var within = solid.IntersectWithCurve(bar, new SolidCurveIntersectionOptions());
+                        for (var k = 0; k < within.SegmentCount; k++) inside += within.GetCurveSegment(k).Length;
+                    }
+                }
+            }
+        }
+        if (whole > 0 && solids.Count > 0) return inside / whole;
+    }
+    catch (Exception) { }
+    // Bars not hosted one by one, or a shape Revit would not cut: two boxes that do not
+    // meet are still a certain no.
+    try
+    {
+        var ours = strip.get_BoundingBox(null);
+        var theirs = host.get_BoundingBox(null);
+        if (ours != null && theirs != null
+            && (Math.Min(ours.Max.X, theirs.Max.X) - Math.Max(ours.Min.X, theirs.Min.X) < 1 / 304.8
+                || Math.Min(ours.Max.Y, theirs.Max.Y) - Math.Max(ours.Min.Y, theirs.Min.Y) < 1 / 304.8
+                || Math.Min(ours.Max.Z, theirs.Max.Z) - Math.Max(ours.Min.Z, theirs.Min.Z) < 1 / 304.8)) return 0;
+    }
+    catch (Exception) { }
+    return double.NaN;
+};
+
+// Which side of the asked path a strip lies on: 1 or -1, and 0 when it cannot be told.
+Func<PathReinforcement, int> sideOf = strip =>
+{
+    try
+    {
+        var box = strip.get_BoundingBox(null);
+        var first = curves[0];
+        var along = flat(first.GetEndPoint(1) - first.GetEndPoint(0));
+        if (box == null || along.GetLength() < 1e-6) return 0;
+        var off = flat((box.Min + box.Max) * 0.5) - flat(first.Evaluate(0.5, true));
+        return Math.Sign(off.DotProduct(acrossHost.CrossProduct(along)));
+    }
+    catch (Exception) { return 0; }
+};
+
+// The path reinforcements this host already holds on the asked face AND along the asked
+// path. A line that only crosses it is not one: more than one place of nine must lie on it.
+var onSameLine = new List<PathReinforcement>();
+if (refused.Length == 0)
+{
+    var held = RebarHostData.GetRebarHostData(host).GetPathReinforcementsInHost();
+    foreach (var strip in held)
+    {
+        var heldFace = param(strip, host is Wall ? BuiltInParameter.PATH_REIN_FACE_WALL : BuiltInParameter.PATH_REIN_FACE_SLAB);
+        var heldWord = heldFace == null ? "" : (heldFace.AsValueString() ?? "").ToLowerInvariant();
+        if (heldWord.Length > 0 && !heldWord.Contains(faceWord)) continue;
+        var drawn = new List<XYZ[]>();
+        foreach (var lineId in strip.GetCurveElementIds())
+        {
+            var line = doc.GetElement(lineId) as CurveElement;
+            if (line == null || line.GeometryCurve == null) continue;
+            var points = line.GeometryCurve.Tessellate();
+            for (var i = 1; i < points.Count; i++) drawn.Add(new[] { flat(points[i - 1]), flat(points[i]) });
+        }
+        var same = curves.Any(curve => Enumerable.Range(1, 9).Count(n =>
+        {
+            var p = flat(curve.Evaluate(n / 10.0, true));
+            return drawn.Any(piece =>
+            {
+                var along = piece[1] - piece[0];
+                var size = along.DotProduct(along);
+                if (size < 1e-12) return false;
+                var t = Math.Max(0, Math.Min(1, (p - piece[0]).DotProduct(along) / size));
+                return (piece[0] + along * t).DistanceTo(p) < 1 / 304.8;
+            });
+        }) > 1);
+        if (same) onSameLine.Add(strip);
+    }
+}
+
+// Our own no, in place of "Revit refused": Revit keeps what stands outside its host.
+var hostSaid = host == null ? "" : "'" + host.Name + "' (id " + host.Id + ")";
+var hostWord = host is Wall ? "wall" : "slab";
+Func<bool, string> outsideNo = turnedAsked => turnedAsked
+    ? "With flip true every bar stands outside " + hostSaid + ". Leave flip out and the bars go to the side the " + hostWord + " is on"
+    : "The path does not lie on " + hostSaid + ": to neither side of it does a bar stand in the " + hostWord
+        + ". Draw it on the " + hostWord + " or along its edge";
+Func<PathReinforcement, string> twinNo = strip => hostSaid + " already holds path reinforcement id " + strip.Id + " on this line, on its "
+    + faceWord + " face and to the same side - run again would double the bars. REPORT_HOST_REBAR reads it; to change it, "
+    + "delete it first or edit it in Properties";
+
+// THE NO IS SAID HERE, WITH NOTHING MADE. On a slab, whose bars Revit was seen to lay to
+// the right of the line, the side is known too. On a wall which side is Revit's own was
+// not seen, so only a path with no bar in the wall to EITHER side is refused here, and
+// the rest is read off the bars themselves, below.
+var side = flip;
+if (refused.Length == 0)
+{
+    var unturned = shareBeside(false);
+    var turned = shareBeside(true);
+    var no = "";
+    if (unturned == 0 && turned == 0) no = outsideNo(false);
+    else if (host is Floor)
+    {
+        if (flip && turned == 0) no = outsideNo(true);
+        else if (!flip && unturned == 0) side = true;
+        if (no.Length == 0)
+        {
+            var ours = side ? 1 : -1;
+            var twin = onSameLine.FirstOrDefault(strip => sideOf(strip) == 0 || sideOf(strip) == ours);
+            if (twin != null) no = twinNo(twin);
+        }
+    }
+    if (no.Length > 0) refused = no + ". Nothing was placed";
+}
+
 if (refused.Length == 0)
 {
     if (pathType == null)
@@ -170,10 +362,15 @@ if (refused.Length == 0)
     PathReinforcement made = null;
     string failure = null;
     var faceShown = "";
-    try
+    var faceNote = "";
+    var stands = double.NaN;
+    // The last safeguard: what the bars themselves say once they stand.
+    var ownNo = "";
+    Action<bool> lay = turned =>
     {
+        faceNote = "";
         var hookId = hookType == null ? ElementId.InvalidElementId : hookType.Id;
-        made = PathReinforcement.Create(doc, host, curves, flip, pathType.Id, asked.Item1.Id, hookId, hookId);
+        made = PathReinforcement.Create(doc, host, curves, turned, pathType.Id, asked.Item1.Id, hookId, hookId);
         if (made == null) throw new InvalidOperationException("Revit made no path reinforcement");
         var spacing = param(made, BuiltInParameter.PATH_REIN_SPACING);
         var length = param(made, BuiltInParameter.PATH_REIN_LENGTH_1);
@@ -196,24 +393,48 @@ if (refused.Length == 0)
                 if (shown.Contains(faceWord)) { kept = true; break; }
             }
             if (!kept) faceParameter.Set(wasFace);
-            if (!kept) findings.Add("No value of the path's Face reads '" + faceWord + "' in this Revit, so the face is as Revit set it.");
+            if (!kept) faceNote = "No value of the path's Face reads '" + faceWord + "' in this Revit, so the face is as Revit set it.";
         }
         doc.Regenerate();
         faceShown = faceParameter == null ? "?" : faceParameter.AsValueString();
+    };
+    try
+    {
+        lay(side);
+        stands = shareInHost(made);
+        // Wholly outside, and flip was not asked: the other side of the same line. An asked
+        // flip is the modeller's own, so it is refused and never turned back.
+        if (stands < 0.01 && !flip)
+        {
+            doc.Delete(made.Id);
+            made = null;
+            side = !side;
+            lay(side);
+            stands = shareInHost(made);
+        }
+        if (stands < 0.01) ownNo = outsideNo(flip);
+        else
+        {
+            var ourSide = onSameLine.Count == 0 ? 0 : sideOf(made);
+            var twin = onSameLine.FirstOrDefault(strip => ourSide == 0 || sideOf(strip) == 0 || sideOf(strip) == ourSide);
+            if (twin != null) ownNo = twinNo(twin);
+        }
+        if (ownNo.Length > 0) failure = ownNo;
     }
     catch (Exception ex)
     {
         failure = ex.Message;
     }
+    if (faceNote.Length > 0) findings.Add(faceNote);
     if (failure != null)
     {
         var after = ". Nothing was placed";
         if (made != null && made.IsValidObject)
         {
-            try { doc.Delete(made.Id); after = ". It was removed again"; }
+            try { doc.Delete(made.Id); after = ownNo.Length > 0 ? ". Nothing was kept" : ". It was removed again"; }
             catch (Exception notGone) { after = ". IT COULD NOT BE REMOVED - id " + made.Id + " is still in the model: " + notGone.Message; }
         }
-        refused = "Revit refused the path reinforcement: " + failure + after;
+        refused = (ownNo.Length > 0 ? "" : "Revit refused the path reinforcement: ") + failure + after;
     }
     else
     {
@@ -227,13 +448,20 @@ if (refused.Length == 0)
         var typeName = typeNow == null || doc.GetElement(typeNow.AsElementId()) == null ? "?" : doc.GetElement(typeNow.AsElementId()).Name;
         report = "path reinforcement id " + made.Id + " on '" + host.Name + "' (id " + host.Id + "): " + barsInPath + " x '" + typeName
             + "' @ " + (spacingNow == null ? "?" : mm(spacingNow.AsDouble())) + " mm, each " + (lengthNow == null ? "?" : mm(lengthNow.AsDouble()))
-            + " mm long, face " + faceShown + (flip ? ", flipped" : "") + (hookType == null ? "" : ", hooks '" + hookType.Name + "'")
+            + " mm long, face " + faceShown + (side ? ", flipped" : "") + (hookType == null ? "" : ", hooks '" + hookType.Name + "'")
             + ", path " + mm(curves.Sum(c => c.Length)) + " mm long";
         if (typeNow == null || typeNow.AsElementId() != asked.Item1.Id) readBackWrong.Add("the bar type reads back as '" + typeName + "'");
         if (spacingNow == null || Math.Abs(spacingNow.AsDouble() - asked.Item2) > 0.05 / 304.8) readBackWrong.Add("the spacing reads back other than " + mm(asked.Item2) + " mm");
         if (lengthNow == null || Math.Abs(lengthNow.AsDouble() * 304.8 - lengthMm) > 0.05) readBackWrong.Add("the bar length reads back other than " + lengthMm.ToString("0.#", invariant) + " mm");
         if (!(faceShown ?? "").ToLowerInvariant().Contains(faceWord)) readBackWrong.Add("the face reads back as " + faceShown + ", not " + faceWord);
         if (barsInPath == 0) readBackWrong.Add("the path holds no bars");
+        if (side && !flip)
+            sideNote = "Drawn this way the line would lay every bar outside the " + hostWord + ", so they were laid to its other side (flip true).";
+        else if (double.IsNaN(stands))
+            sideNote = "Whether the bars stand in the " + hostWord + " could not be read - look at them in a view.";
+        if (stands >= 0.01 && stands < 0.5)
+            sideNote += (sideNote.Length > 0 ? " " : "") + "Only " + (stands * 100).ToString("0", invariant) + " % of the bars' length stands in the "
+                + hostWord + " - the rest runs past its edge.";
     }
 }
 
@@ -241,5 +469,6 @@ if (refused.Length > 0) findings.Add(refused + ".");
 else
 {
     findings.Add("Placed path reinforcement and read it back: " + report + ".");
+    if (sideNote.Length > 0) findings.Add(sideNote);
     findings.AddRange(readBackWrong.Select(w => "Read back wrong: " + w + "."));
 }

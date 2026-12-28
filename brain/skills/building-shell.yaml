@@ -168,7 +168,7 @@ purpose: |
         type ("Family: Type", or a type name only one type has) and
         newTypeName= the modeller's name - since version 2 it copies a type
         with nothing placed.
-     * Or the template's unused type itself renamed: SELECT_TYPES (PROVEN) -
+     * Or the template's unused type itself renamed: SELECT_TYPES (DRAFT) -
        categories= the type's category, typeNameContains= the template
        type's name - then EDIT_TEXT_VALUES (DRAFT) with expect_from naming
        that select, field=Name, mode=replace, text= the whole old name and

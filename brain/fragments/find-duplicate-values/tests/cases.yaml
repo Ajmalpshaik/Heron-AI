@@ -1,4 +1,8 @@
 positive:
+  # VERSION 4 (D-164, row 5b-3130). NOT RUN in Revit.
+  - given: two walls and one door, checked on "Category"
+    expect: one row, Walls, with the two walls in `duplicated`; `ambiguous` and `blank` empty
+
   - given: 40 doors, two of them both marked D-101, checked on "Mark"
     expect: >
       ONE row naming D-101 and both element ids, and both ids in `duplicated`.

@@ -85,7 +85,7 @@ Other ways to ask: *"count the air terminals"* · *"how many are there"*
 
 ### Describe elements
 
-**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 1's and is kept as the record. Version 2 adds a view's own name to the end of its line, and has not been run in Revit. It is DRAFT until a set of views, a sheet and a set of other elements are each read (D-30, issue #2148).
+**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 1's and is kept as the record. Version 2 adds a view's own name to the end of its line, version 3 names a type handed in (row 5b-3141), and neither has been run in Revit. It is DRAFT until a set of views, a sheet and a set of other elements are each read (D-30, issue #2148).
 
 **What it does:** what are these - the category, family name, type name and id of each element.
 

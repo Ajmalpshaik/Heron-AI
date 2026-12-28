@@ -9,7 +9,10 @@ semantic-identity: "lay mesh fabric sheets over these slabs or walls"
 kind: action
 domain: revit.elements
 capability: PLACE_FABRIC_REINFORCEMENT
-version: 1
+# VERSION 2 (2026-12-28, row 5b-3142): when not one host takes the fabric, `refused`
+# says why, host by host, and the call reads REFUSED. It read NOTHING CHANGED with
+# `refused` blank. A Fabric Area Type made for the call does not stay behind then.
+version: 2
 source: OFFICIAL
 risk: MODIFY
 
@@ -81,7 +84,8 @@ contract:
       role: accounting
       type: string
     - name: refused
-      role: accounting
+      # Why nothing was placed at all. Blank when one host or more took its fabric.
+      role: refusal
       type: string
     - name: findings
       type: IList<string>

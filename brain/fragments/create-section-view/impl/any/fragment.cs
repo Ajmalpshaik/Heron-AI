@@ -1,4 +1,4 @@
-// NOT STANDALONE. Assumes `doc`, `elements` and `marginMm` are in scope; leaves
+// NOT STANDALONE. Assumes `doc`, `elements`, `marginMm` and `look` are in scope; leaves
 // `created`, `noGeometry`, `refused` and `findings` behind.
 //
 // ASSUMES AN OPEN TRANSACTION (Golden Rule 16) and does not open one.
@@ -46,6 +46,16 @@ string refused = null;
 var findings = new List<string>();
 string runOwner = null;
 var otherWays = new List<ElementId>();
+
+// VERSION 3 (2026-12-28, row 5b-3148): WHICH WAY IT LOOKS IS THE MODELLER'S. `look`
+// across, or left out, is the cross-section above. Along is the long section: the run
+// lies across the paper and the view looks square to it, which is what a clash on a
+// duct is looked at in. The run stays level on the paper; a sloped one reads as it falls.
+var lookWord = (look ?? "").Trim().ToLowerInvariant();
+if (lookWord.Length == 0) lookWord = "across";
+if (lookWord != "across" && lookWord != "along")
+    refused = "look takes across, a cut through the run and the default, or along, a cut down its length. \"" + look
+        + "\" is neither, so NO SECTION WAS MADE.";
 
 // The extent to cover, in model space. Built from the elements' own bounding
 // boxes rather than from their location points: a duct's location is a line
@@ -98,11 +108,16 @@ foreach (var element in elements)
     }
 }
 
-if (anyBox)
+if (refused == null && anyBox)
 {
     var centre = new XYZ((minX + maxX) / 2.0, (minY + maxY) / 2.0, (minZ + maxZ) / 2.0);
 
     XYZ toViewer = runDirection;
+    var riser = runDirection != null && Math.Abs(runDirection.Z) > 0.99;
+    if (lookWord == "along" && runDirection != null)
+        // Square to the run and level, so the run's start is on the left of the paper.
+        // A riser has no one side to be seen from: the shorter side of the set, below.
+        toViewer = riser ? null : runDirection.CrossProduct(XYZ.BasisZ).Normalize();
     if (toViewer == null)
     {
         // No run to follow. Look along whichever horizontal side is SHORTER,
@@ -178,19 +193,21 @@ if (anyBox)
         // reply said only what kind of thing it is, so nobody could find it.
         findings.Add("Section '" + created.Name + "' made, id " + created.Id + ", scale 1:" + created.Scale + ", type '"
             + sectionType.Name + "'. It is under Sections in the Project Browser");
-        findings.Add(runOwner != null
+        findings.Add(runOwner != null && lookWord == "along"
+            ? "It cuts ALONG the run of " + runOwner + " - its length is " + (riser ? "up the paper" : "across the paper, its start on the left")
+            : runOwner != null
             ? "It cuts ACROSS the run of " + runOwner + " - the view looks along it"
             : "Nothing given has a run of its own, so it looks along the SHORTER side of the set, in "
                 + ((maxX - minX) <= (maxY - minY) ? "X" : "Y") + ", with the longer side across the paper");
         if (otherWays.Count > 0)
             findings.Add("Only the direction of " + runOwner + " was used. " + otherWays.Count + " more of what was given run "
-                + "another way and are cut at an angle or seen along their length: " + string.Join(", ", otherWays.Take(10))
+                + "another way and are cut at an angle" + (lookWord == "along" ? "" : " or seen along their length") + ": " + string.Join(", ", otherWays.Take(10))
                 + (otherWays.Count > 10 ? " and " + (otherWays.Count - 10) + " more" : ""));
         if (noGeometry.Count > 0)
             findings.Add(noGeometry.Count + " element(s) have no geometry to size the section by; the ids are in noGeometry");
     }
 }
-else refused = noGeometry.Count == 0
+else if (refused == null) refused = noGeometry.Count == 0
     ? "Nothing was given to cut a section through, so NO SECTION WAS MADE."
     : "Not one of the " + noGeometry.Count + " element(s) given has geometry to cut through, so NO SECTION WAS MADE.";
 

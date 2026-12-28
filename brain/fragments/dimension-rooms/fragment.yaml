@@ -9,7 +9,7 @@ semantic-identity: "put the room sizes on the plan as real dimensions"
 kind: action
 domain: revit.annotation
 capability: DIMENSION_ROOMS
-version: 5
+version: 6
 source: OFFICIAL
 risk: MODIFY
 
@@ -38,6 +38,13 @@ risk: MODIFY
 # them `problem` now says what they are, by category and count; with rooms among
 # them the rooms are done and the last line of `findings` names the rest. What is
 # drawn has not moved. Run on Revit 2024 the same day (Group VV); not a proof.
+#
+# VERSION 6 (2026-12-28, FRAGMENT-ISSUES row 5b-3136) - NOT THROUGH THE ROOM NEXT
+# DOOR. Between two rooms the string stood in the neighbour. With the new optional
+# `stringSide` left out it is drawn inside the room where another room lies under it,
+# and `findings` says so; with no neighbour it is outside, as version 5. `findings`
+# says what the size of a room in `notRectangular` is, and a rectangle whose wall is
+# cut in two is not in it any more. NOT RUN IN REVIT.
 
 purpose: >
   Draws real Revit dimensions across each room - its overall width and depth,
@@ -91,6 +98,14 @@ contract:
     - name: offsetMm
       type: double
       source: request
+    # Where the string is DRAWN, never what is measured: "outside" the room or
+    # "inside" it, offsetMm from its edge. Left out: outside, or inside where
+    # another room lies there.
+    - name: stringSide
+      type: string
+      source: request
+      optional: true
+      absent: ""
   provides:
     - name: created
       role: result
@@ -145,8 +160,9 @@ contract:
     - name: findings
       # VERSION 4. How many were made and how many not, then one line for each
       # room or direction not dimensioned: its side, its wall and why. VERSION 5:
-      # last, what was handed in beside the rooms. Empty when every room has both
-      # sizes and only rooms were handed in (D-52).
+      # last, what was handed in beside the rooms. VERSION 6: which rooms have
+      # their string inside and why, and what a size of a room in `notRectangular`
+      # is. Empty when there is none of this to say (D-52).
       role: accounting
       type: IList<string>
 
@@ -155,8 +171,9 @@ proof-held: >
   word it does not know and says why a room was not dimensioned; version 3 leaves
   out a room whose walls the view does not show; version 4 finds the face of a wall
   with a door in its middle and names what it left out; version 5 says what was
-  handed in that is no room. So its C# moved. It is DRAFT until all are run in
-  Revit - FRAGMENT-ISSUES rows 5b-2341, 5b-2700, 5b-2930 and 5b-3012,
+  handed in that is no room; version 6 keeps the string out of the room next door.
+  So its C# moved. It is DRAFT until all are run in
+  Revit - FRAGMENT-ISSUES rows 5b-2341, 5b-2700, 5b-2930, 5b-3012 and 5b-3136,
   NEEDS-CHECKING Groups VB, VR and VV (D-30).
 
 proof:

@@ -39,6 +39,7 @@ if (refused.Length == 0 && !wantTop && where != "bottom" && where != "interior")
     refused = "'" + (location ?? "") + "' is not a face - say top or bottom for a slab, exterior or interior for a wall. Nothing was placed";
 
 FabricAreaType areaType = null;
+var typeMadeHere = false;
 var areaTypeText = (fabricAreaType ?? "").Trim();
 if (refused.Length == 0)
 {
@@ -120,6 +121,7 @@ if (refused.Length == 0)
         if (areaType == null)
         {
             areaType = doc.GetElement(FabricAreaType.CreateDefaultFabricAreaType(doc)) as FabricAreaType;
+            typeMadeHere = true;
             findings.Add("No Fabric Area Type was loaded, so Revit's default one was made" + (areaType == null ? "" : ": '" + areaType.Name + "'") + ".");
         }
 
@@ -160,6 +162,19 @@ if (refused.Length == 0)
             + " face, major direction " + direction);
     }
 }
+
+// VERSION 2 (row 5b-3142): with every host left out the call read NOTHING CHANGED and
+// `refused` was blank. Not one fabric area is a refusal, with each host's reason, and
+// a default Fabric Area Type made for it does not stay behind.
+if (refused.Length == 0 && placed.Count == 0 && typeMadeHere && areaType != null)
+{
+    try { doc.Delete(areaType.Id); findings.Clear(); }
+    catch (Exception ex) { findings.Add("It could not be taken away again - " + ex.Message); }
+}
+if (refused.Length == 0 && placed.Count == 0)
+    refused = (skipped.Count == 0 ? "No slab or wall was handed in to lay fabric in"
+        : "Not one host took the fabric. " + string.Join(". ", skipped.Take(5))
+            + (skipped.Count > 5 ? ". And " + (skipped.Count - 5) + " more, each in skipped" : "")) + ". Nothing was placed";
 
 var report = string.Join(" | ", lines);
 if (refused.Length > 0) findings.Add(refused + ".");

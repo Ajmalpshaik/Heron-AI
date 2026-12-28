@@ -98,6 +98,35 @@ Func<Parameter, string[]> toldApart = partedOne =>
 };
 // ---- the end of the shared block ----
 
+// ---- TWO OF REVIT'S OWN THAT READ THE SAME ARE ONE READING (D-164, row 5b-3130) ----
+// Word for word the same in every card that READS by a name and takes it; never in
+// one that writes to it. tests/test_one_name_one_parameter.py holds the copies.
+//
+// Every element shows two called Category, both Revit's own, both holding the same
+// word. Whichever is taken, the answer is the same, so it is one value. One of the
+// project's or the family's among them, or two that differ, stay refused: null here.
+Func<Element, string, Parameter> builtInTwinsAgree = (twinHolder, twinName) =>
+{
+    try
+    {
+        var twinsHeld = parametersNamed(twinHolder, twinName);
+        if (twinsHeld.Count < 2) return null;
+        foreach (var twinOne in twinsHeld)
+        {
+            var twinAs = twinOne.Definition as InternalDefinition;
+            if (twinAs == null || twinAs.BuiltInParameter == BuiltInParameter.INVALID) return null;
+        }
+        // As Revit shows it, and a number as Revit stores it too: two that only round alike differ.
+        var twinReadings = twinsHeld.Select(twinOne => (twinOne.AsValueString() ?? twinOne.AsString() ?? "")
+            + (twinOne.StorageType == StorageType.Double
+                ? " = " + twinOne.AsDouble().ToString("R", System.Globalization.CultureInfo.InvariantCulture) : ""))
+            .Distinct(StringComparer.Ordinal).ToList();
+        return twinReadings.Count == 1 ? twinsHeld[0] : null;
+    }
+    catch (Exception) { return null; }
+};
+// ---- the end of the twins block ----
+
 var findings = new List<string>();
 var truncated = 0;
 var rowCount = 0;
@@ -267,9 +296,23 @@ foreach (var e in elements)
         string why = null;
 
         var matches = parametersNamed(e, name);
+        var matchCount = matches.Count;
         var chosen = matches.Count > 0 ? theOne(matches) : null;
-        if (matches.Count > 1) noteTwice(e, name, matches);
-        if (matches.Count > 1 && chosen == null)
+        // VERSION 4 (D-164, row 5b-3130): two of Revit's own that read the same, Category on
+        // every element, are shown as that one value. Never edited by it: which of the two a
+        // change goes to is not settled by both holding the same.
+        var agreed = matchCount > 1 ? builtInTwinsAgree(e, name) : null;
+        if (matches.Count > 1 && agreed == null) noteTwice(e, name, matches);
+        if (chosen == null && agreed != null)
+        {
+            value = readValue(agreed);
+            stored = storedValue(agreed);
+            noCopy = isMark(agreed);
+            why = matches.All(twin => twin.IsReadOnly) ? "read-only - Revit sets it"
+                : "two of Revit's own parameters share the name and could each be written - name the column "
+                    + string.Join(" or ", matches.Select(twin => toldApart(twin)[1]));
+        }
+        else if (matches.Count > 1 && chosen == null)
         {
             why = "two parameters on this element share the name and which one is meant is yours to say - "
                 + "name the column " + string.Join(" or ", matches.Select(twin => toldApart(twin)[1]));
@@ -292,10 +335,13 @@ foreach (var e in elements)
         else
         {
             var typeMatches = parametersNamed(typeElement, name);
-            if (typeMatches.Count > 1) noteTwice(e, name, typeMatches);
+            var typeCount = typeMatches.Count;
+            var agreedOnType = typeCount > 1 ? builtInTwinsAgree(typeElement, name) : null;
+            if (typeMatches.Count > 1 && agreedOnType == null) noteTwice(e, name, typeMatches);
             if (typeMatches.Count > 0)
             {
-                value = typeMatches.Count == 1 ? readValue(typeMatches[0]) : eachHolds(typeMatches);
+                value = agreedOnType != null ? readValue(agreedOnType)
+                    : typeMatches.Count == 1 ? readValue(typeMatches[0]) : eachHolds(typeMatches);
                 why = "a type parameter - changing it changes every element of this type";
             }
             else

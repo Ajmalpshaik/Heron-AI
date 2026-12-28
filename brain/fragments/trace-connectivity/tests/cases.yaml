@@ -33,6 +33,14 @@ positive:
       equipment is a water heater in the PLUMBING EQUIPMENT category
     expect: ONE island, NOT sourceless
 
+  # VERSION 3 (row 5b-3139). NOT RUN in Revit.
+  - given: >
+      VERSION 3 - start left out, tolerance 1, two ducts drawn end to end and not
+      joined, no equipment
+    expect: >
+      islandCount 2, joinedByGeometry 2, `touching` ONE line with both ids and the
+      point they meet at, and `findings` saying so. Version 2 gave the count alone
+
 negative:
   # VERSION 2, from FIND_SYSTEM_ISLANDS.
   - given: start left out, a system with A BRANCH THAT WAS COPIED AND NEVER REJOINED

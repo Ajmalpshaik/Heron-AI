@@ -16,6 +16,15 @@ positive:
       scale, say it cuts across the first wall's run, and name the second wall as
       running another way
 
+  # VERSION 3 (row 5b-3148). NOT RUN.
+  - given: VERSION 3. a duct 6000 long running east, margin 300 mm, look along
+    expect: >
+      a section with the duct's whole length across the paper, west on the left, its
+      depth up; findings say it cuts ALONG the run. look left out is version 2's
+
+  - given: VERSION 3. the same duct, look sideways
+    expect: REFUSED, `refused` naming across and along; no view made
+
   - given: the result handed straight to PLACE_VIEW_ON_SHEET
     expect: the new section lands on the sheet - "section it and put it on the sheet" as one composition
 

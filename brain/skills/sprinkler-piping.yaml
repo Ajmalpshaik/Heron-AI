@@ -109,8 +109,14 @@ purpose: |
   STAGE 3 - VERIFY
   3. Sweep for loose ends: every head and every new pipe joined at every
      end.
-     -> SELECT_BY_CONNECTION_STATUS (PROVEN), on Pipes, Pipe Fittings and
-        Sprinklers.
+     -> TRACE_CONNECTIVITY (DRAFT) from the main: `start` the main's id,
+        `tolerance` 1 (mm), the heads and pipes of this run as `elements`.
+        Every head is in `reached`; `touching` names each pair of ends that
+        meet and are not joined, with the point.
+     -> SELECT_BY_CONNECTION_STATUS (DRAFT) on those pieces alone,
+        selected or handed on, finds which one is open.
+     * Never the status of whole categories: that reads every one in the
+       model, and another run's open ends hide this one's.
   4. Join any end left free, then sweep again.
      -> CONNECT_OPEN_ENDS (DRAFT), on the open ends step 3 found; then step 3
         once more. An end it cannot join is named to the modeller.
@@ -165,7 +171,15 @@ needs:
   - CONNECT_AIR_TERMINALS
   - FIT_MEP_JOINTS
   - CONNECT_OPEN_ENDS
+  # The sweep, walked from the main (row 5b-3144) - held back below, so
+  # routing is as it was.
+  - TRACE_CONNECTIVITY
   - SELECT_BY_CONNECTION_STATUS
+
+# Needs above that a request never offers this method through - a tool a step
+# uses along the way (heron_skill.methods_for). Still served with its status.
+not-offered-by:
+  - TRACE_CONNECTIVITY
 
 preconditions:
   - the heads are placed and the branch main is drawn as ONE straight run at its own height, with each head's arm landing clear of the main's ends

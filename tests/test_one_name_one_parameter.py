@@ -27,6 +27,10 @@ WHAT IT CHECKS
      same parameter given twice; two given, one shown; two given, both shown; one given
      and not shown. The first two and the last are one value. The third is never chosen
      from, and the answer says how each is named - and that name reaches it.
+     TWO OF REVIT'S OWN THAT READ THE SAME are one value in the cards of READS_TWINS (D-164,
+     row 5b-3130) - Category is that on every element. In every other card, the ones that
+     write among them, they are refused as before; and so are two of Revit's own that
+     differ, and one of the project's beside one of Revit's though both hold the same.
   3. A NUMBER THAT IS TAKEN is a refusal in words, and names a start that works.
 
 Nine cards are run whole. Of six, too tied to views, links or whole files, the part that
@@ -60,12 +64,22 @@ FRAGMENTS = os.path.join(ROOT, "brain", "fragments")
 BEGIN = "// ---- ONE NAME IN PROPERTIES IS ONE PARAMETER (row 5b-3030) ----"
 END = "// ---- the end of the shared block ----"
 
+TWINS_BEGIN = "// ---- TWO OF REVIT'S OWN THAT READ THE SAME ARE ONE READING (D-164, row 5b-3130) ----"
+TWINS_END = "// ---- the end of the twins block ----"
+
 CARDS = (
     "read-element-parameters", "read-element-table", "export-parameters-to-csv", "copy-parameter-value",
     "select-by-parameter-value", "color-by-parameter", "edit-text-values", "assign-location-data",
     "compare-elements", "compare-models", "find-duplicate-values", "show-analysis-heatmap", "find-clashes",
     "check-model-standards", "renumber-sequential",
 )
+# D-164: the cards that take two of Revit's own that read the same as one value. The first
+# seven through one block, word for word; compare-elements through a helper of its own.
+TWINS_BLOCK = (
+    "read-element-parameters", "read-element-table", "export-parameters-to-csv", "select-by-parameter-value",
+    "find-duplicate-values", "compare-models", "check-model-standards",
+)
+READS_TWINS = TWINS_BLOCK + ("compare-elements",)
 # A lookup by name that stays outside the block, and why.
 BESIDE = {
     "find-clashes": {
@@ -81,6 +95,11 @@ def raw(card):
 
 def block_of(code):
     return code[code.index(BEGIN):code.index(END) + len(END)] if code.count(BEGIN) == 1 and code.count(END) == 1 else None
+
+
+def twins_of(code):
+    whole = code.count(TWINS_BEGIN) == 1 and code.count(TWINS_END) == 1
+    return code[code.index(TWINS_BEGIN):code.index(TWINS_END) + len(TWINS_END)] if whole else None
 
 
 def plain(code):
@@ -104,6 +123,12 @@ def the_copies():
                      if os.path.isfile(os.path.join(FRAGMENTS, name, "impl", "any", "fragment.cs")) and BEGIN in raw(name))
     check(holding == sorted(CARDS), "the cards that have the block are the ones listed here: %s"
           % (", ".join(sorted(set(holding) ^ set(CARDS))) or "yes"))
+    twins = {card: twins_of(raw(card)) for card in TWINS_BLOCK}
+    for card in TWINS_BLOCK:
+        check(twins[card] is not None and twins[card] == twins[TWINS_BLOCK[0]],
+              "%s has the block of D-164, once and word for word" % card)
+    others = sorted(name for name in holding if name not in TWINS_BLOCK and TWINS_BEGIN in raw(name))
+    check(not others, "and no card outside the list has it: %s" % (", ".join(others) or "yes"))
 
 
 STAND_INS = r"""
@@ -411,6 +436,13 @@ namespace HeronNames
                 if (kind == "hidden") { made.Given.Add(hidden); made.Given.Add(shown); made.Shown.Add(shown); }
                 if (kind == "both") { made.Given.Add(shown); made.Given.Add(second); made.Shown.Add(shown); made.Shown.Add(second); }
                 if (kind == "only") made.Given.Add(hidden);
+                // Two shown. "alike": both Revit's own, one word. "apart": both Revit's own, two words. "mixed": one word, one of them not Revit's.
+                if (kind == "alike" || kind == "apart" || kind == "mixed")
+                {
+                    var first = One(made, pair.Item1, one, pair.Item2, pair.Item3 + 3, kind == "mixed" ? BuiltInParameter.INVALID : BuiltInParameter.VIEWER_SHEET_NUMBER);
+                    var other = One(made, pair.Item1, kind == "apart" ? "TWO" : one, pair.Item2, pair.Item3 + 1, BuiltInParameter.RBS_DUCT_PRESSURE_DROP);
+                    made.Given.Add(first); made.Given.Add(other); made.Shown.Add(first); made.Shown.Add(other);
+                }
             }
             var target = One(made, "Target", "TARGET", StorageType.String, 700, BuiltInParameter.INVALID); target.IsShared = false; target.Text = null;
             made.Given.Add(target); made.Shown.Add(target);
@@ -504,8 +536,8 @@ def cut(card):
     start = code.index(first)
     end = code.index(last, start)
     part = code[start:end + len(last)] if whole else code[start:end]
-    before = block_of(code) or ""
-    if card == "edit-text-values" and before:
+    before = (block_of(code) or "") + "\n" + (twins_of(code) or "")
+    if card == "edit-text-values" and block_of(code):
         # Version 14's own list of the ways, which stands between the block and the loop.
         after = code.index(END)
         before += "\n" + code[code.index("var waysToName", after):code.index("var changed = ", after)]
@@ -516,7 +548,8 @@ def cut(card):
 def the_cases():
     asked = []
     for card in CARDS:
-        for kind, wanted in (("same", "ONE"), ("hidden", "ONE"), ("only", "HIDDEN"), ("both", "ONE")):
+        for kind, wanted in (("same", "ONE"), ("hidden", "ONE"), ("only", "HIDDEN"), ("both", "ONE"),
+                             ("alike", "ONE"), ("apart", "ONE"), ("mixed", "ONE")):
             asked.append([card, kind, "Twin", wanted])
         if card != "compare-elements":                     # it takes no name
             asked.append([card, "both", BRACED, "TWO"])
@@ -560,14 +593,20 @@ def run(tfm, work):
 
 
 KINDS = {"same": "the same parameter given twice is one", "hidden": "one of two is shown, and that one is taken",
-         "only": "the only one, not shown, is taken"}
+         "only": "the only one, not shown, is taken",
+         "alike": "two of Revit's own that read the same are one value (D-164)"}
+REFUSED = {"alike": "two of Revit's own that read the same are still refused here",
+           "apart": "two of Revit's own that differ are refused",
+           "mixed": "one of Revit's own beside one that is not is refused, though both read the same"}
 
 
 def the_names(answers):
     print("2. The cards' own C#, over the four kinds of element")
     for (card, kind, name, wanted), (got, twice, words) in zip(the_cases(), [a[:3] for a in answers]):
         what = "%s: " % card
-        if kind != "both":
+        if kind in REFUSED and not (kind == "alike" and card in READS_TWINS):
+            check(got == "" and twice > 0, what + REFUSED[kind] + (" - got %r" % got[:80] if got else ""))
+        elif kind != "both":
             check(wanted in got and twice == 0 and ("HIDDEN" in got) == (wanted == "HIDDEN"),
                   what + KINDS[kind] + (" - got %r, %s twice, %r" % (got[:60], twice, words[:160]) if wanted not in got or twice else ""))
         elif name == "Twin":

@@ -8,6 +8,12 @@ positive:
 
 negative:
   - given: >
+      version 3 (row 5b-3134, NOT RUN) - the mass TYPE handed in, not the mass
+      placed of it; levelNames empty
+    expect: >
+      REFUSED, the type named as a type and not a placed mass; added 0
+
+  - given: >
       version 2 (row 5b-2744, NOT RUN - Group VH) - the mass, levelNames "Level
       99", a level the model does not have
     expect: >

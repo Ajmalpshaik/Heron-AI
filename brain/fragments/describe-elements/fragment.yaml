@@ -13,7 +13,11 @@ capability: DESCRIBE_ELEMENTS
 # name - "Views | Floor Plan : Floor Plan | id 311 | view 'Level 1'" - and a
 # sheet's with its number and name. Every other element's line is version 1's,
 # letter for letter.
-version: 2
+#
+# VERSION 3 (2026-12-28, row 5b-3141): a TYPE handed in is named, "Pipes | type Pipe
+# Types : Standard | id 142438". It read "(no type)" and was counted in `noType`.
+# Every other line is version 2's.
+version: 3
 source: OFFICIAL
 risk: READ
 
@@ -59,7 +63,8 @@ contract:
 
 proof-held: >
   the proof below is version 1's and is kept as the record. Version 2 adds a
-  view's own name to the end of its line, and has not been run in Revit. It is
+  view's own name to the end of its line, version 3 names a type handed in (row
+  5b-3141), and neither has been run in Revit. It is
   DRAFT until a set of views, a sheet and a set of other elements are each read
   (D-30, issue #2148).
 

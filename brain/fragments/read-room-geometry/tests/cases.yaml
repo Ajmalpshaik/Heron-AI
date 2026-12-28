@@ -23,6 +23,13 @@ positive:
       `holes` holds the same 8 curves in one list, exactly as version 2 gave.
       One list of 8, or `holes` changed, is the failure
 
+  # VERSION 4 (row 5b-3140) - NOT RUN in Revit.
+  - given: VERSION 4 - a room 6000 x 4000 with a column enclosure in it
+    expect: >
+      `corners` holds two lines, the outline with four points and hole 1 with four,
+      x,y in mm. Measure two of them with a spot coordinate. Version 3 printed "holds
+      code rather than data"
+
 negative:
   - given: a room whose bounding walls do not close
     expect: >

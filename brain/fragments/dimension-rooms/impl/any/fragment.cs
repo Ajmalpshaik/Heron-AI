@@ -1,5 +1,5 @@
-// NOT STANDALONE. Assumes `doc`, `view`, `elements`, `measureTo` and
-// `offsetMm` are in scope, and leaves `created`, `values`, `disagreed`,
+// NOT STANDALONE. Assumes `doc`, `view`, `elements`, `measureTo`, `offsetMm`
+// and `stringSide` are in scope, and leaves `created`, `values`, `disagreed`,
 // `notRectangular`, `noReference`, `notARoom`, `notShown`, `problem`,
 // `refusedWhy` and `findings` behind.
 //
@@ -50,6 +50,12 @@
 // With no room at all `problem` says what was handed in, by category and count; with
 // rooms among them the rooms are dimensioned and the last line of `findings` names
 // the rest.
+//
+// VERSION 6 (2026-12-28, row 5b-3136) - NOT THROUGH THE ROOM NEXT DOOR. The string
+// was always drawn outside, so between two rooms it stood in the neighbour. Where
+// another room lies under it, it is now drawn inside this one and `findings` says
+// so; `stringSide` says inside or outside. A room that is not a rectangle has its
+// sentence, and one whose side is only cut in two is not named.
 
 const double MmToFeet = 1.0 / 304.8;
 
@@ -71,6 +77,42 @@ if (!knownMode) problem = "\"" + measureTo + "\" is not inside, outside or centr
 
 double offset = offsetMm * MmToFeet;
 var boundaryOptions = new SpatialElementBoundaryOptions();
+
+// VERSION 6: where the string is drawn. Left out, outside the room as always -
+// unless another room lies there, and then inside this one.
+var stringWord = (stringSide ?? "").Trim().ToLowerInvariant();
+bool stringNamed = stringWord != "" && stringWord != "keep";
+bool stringInside = stringWord == "inside";
+if (problem == null && stringNamed && !stringInside && stringWord != "outside")
+{
+    problem = "stringSide \"" + stringSide + "\" is not inside or outside, so NOTHING WAS DIMENSIONED. It says where the string is "
+        + "DRAWN; what is measured is measureTo. Leave it out, and the string goes outside the room, or inside where another room is there.";
+    knownMode = false;
+}
+var drawnInside = new List<ElementId>();
+var drawnInsideFor = new List<ElementId>();
+Phase roomsPhase = null;
+try
+{
+    var phaseOfView = view.get_Parameter(BuiltInParameter.VIEW_PHASE);
+    if (phaseOfView != null) roomsPhase = doc.GetElement(phaseOfView.AsElementId()) as Phase;
+}
+catch { roomsPhase = null; }
+// The first OTHER room that a line runs through, asked at nine places along it.
+Func<XYZ, XYZ, ElementId, ElementId> roomOn = (start, end, own) =>
+{
+    for (int place = 1; place < 10; place++)
+    {
+        try
+        {
+            var spot = start + (end - start) * (place / 10.0) + new XYZ(0, 0, 300 * MmToFeet);
+            var there = roomsPhase != null ? doc.GetRoomAtPoint(spot, roomsPhase) : doc.GetRoomAtPoint(spot);
+            if (there != null && there.Id != own) return there.Id;
+        }
+        catch { }
+    }
+    return null;
+};
 
 // WHAT THIS VIEW SHOWS (version 3), asked once, of the WALLS and never of the
 // room: a view can leave rooms out of what it lists and still draw their
@@ -258,12 +300,6 @@ foreach (var element in elements)
         continue;
     }
 
-    // A room with more than four segments in its outer loop is not a plain
-    // rectangle. It is still dimensioned - its overall extent is an honest
-    // answer - but it is named, because the overall size of an L is not what
-    // somebody dimensioning each leg would draw.
-    if (loops[0].Count != 4) notRectangular.Add(room.Id);
-
     // The extreme segments in each direction. A segment running along X bounds
     // the room in Y and vice versa, which is why the pairs are crossed.
     BoundarySegment lowInY = null, highInY = null, lowInX = null, highInX = null;
@@ -300,6 +336,30 @@ foreach (var element in elements)
             if (middleX < minX) { minX = middleX; lowInX = segment; }
             if (middleX > maxX) { maxX = middleX; highInX = segment; }
         }
+    }
+
+    // A room with more than four segments in its outer loop is not a plain
+    // rectangle. It is still dimensioned - its overall extent is an honest
+    // answer - but it is named, because the overall size of an L is not what
+    // somebody dimensioning each leg would draw. VERSION 6: a wall cut in two by
+    // one that meets it from outside gives two segments on ONE side, and the
+    // room is a rectangle still.
+    if (loops[0].Count != 4)
+    {
+        Func<BoundarySegment, bool> onASide = segment =>
+        {
+            try
+            {
+                var curve = segment.GetCurve();
+                if (!(curve is Line)) return false;
+                XYZ one = curve.GetEndPoint(0), two = curve.GetEndPoint(1);
+                Func<double, double, double, bool> both = (p, q, side) =>
+                    Math.Abs(p - side) < MmToFeet && Math.Abs(q - side) < MmToFeet;
+                return both(one.X, two.X, minX) || both(one.X, two.X, maxX) || both(one.Y, two.Y, minY) || both(one.Y, two.Y, maxY);
+            }
+            catch { return false; }
+        };
+        if (!loops[0].All(onASide)) notRectangular.Add(room.Id);
     }
 
     Action noneThere = () => { if (!noReference.Contains(room.Id)) noReference.Add(room.Id); };
@@ -388,19 +448,25 @@ foreach (var element in elements)
         // stays what was asked for.
         double push = offset + (wantOutside ? Math.Max(beyond(wallOne), beyond(wallTwo)) : 0);
 
-        XYZ from, to;
-        if (alongX)
+        // VERSION 6: which side of the room's edge the string goes. Inside it is
+        // the offset in from the edge, and never past the middle of the room.
+        double across = alongX ? (maxY - minY) : (maxX - minX);
+        double inward = Math.Min(Math.Abs(offset), across / 2.0);
+        Func<double, KeyValuePair<XYZ, XYZ>> lineAt = shift => alongX
+            ? new KeyValuePair<XYZ, XYZ>(new XYZ(minX, minY + shift, z), new XYZ(maxX, minY + shift, z))
+            : new KeyValuePair<XYZ, XYZ>(new XYZ(minX + shift, minY, z), new XYZ(minX + shift, maxY, z));
+        var line = lineAt(stringInside ? inward : -push);
+        if (!stringNamed && offset > 0)
         {
-            double lineY = minY - push;
-            from = new XYZ(minX, lineY, z);
-            to = new XYZ(maxX, lineY, z);
+            var next = roomOn(line.Key, line.Value, room.Id);
+            if (next != null)
+            {
+                line = lineAt(inward);
+                if (!drawnInside.Contains(room.Id)) drawnInside.Add(room.Id);
+                if (!drawnInsideFor.Contains(next)) drawnInsideFor.Add(next);
+            }
         }
-        else
-        {
-            double lineX = minX - push;
-            from = new XYZ(lineX, minY, z);
-            to = new XYZ(lineX, maxY, z);
-        }
+        XYZ from = line.Key, to = line.Value;
 
         if (from.DistanceTo(to) < 1e-9) { missing(alongX, "its two sides are in one place, so there is no size"); return; }
 
@@ -451,6 +517,12 @@ foreach (var element in elements)
 if (findings.Count > 0)
     findings.Insert(0, created.Count + " dimension(s) made, and " + findings.Count
         + " room(s) or direction(s) NOT dimensioned, each named here with why.");
+if (drawnInside.Count > 0)
+    findings.Add("Drawn INSIDE room(s) " + string.Join(", ", drawnInside) + ": outside, the string would have run through room(s) "
+        + string.Join(", ", drawnInsideFor) + ". Say stringSide outside to have it there.");
+if (notRectangular.Count > 0)
+    findings.Add("Room(s) " + string.Join(", ", notRectangular) + " are not plain rectangles, so a size here is the whole extent "
+        + "from one far side to the other, and not the length of each leg.");
 if (notRooms != "" && problem == null)
     findings.Add("Left out, not a room: " + notRooms + ".");
 

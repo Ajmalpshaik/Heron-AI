@@ -110,6 +110,35 @@ Func<Parameter, string[]> toldApart = partedOne =>
 };
 // ---- the end of the shared block ----
 
+// ---- TWO OF REVIT'S OWN THAT READ THE SAME ARE ONE READING (D-164, row 5b-3130) ----
+// Word for word the same in every card that READS by a name and takes it; never in
+// one that writes to it. tests/test_one_name_one_parameter.py holds the copies.
+//
+// Every element shows two called Category, both Revit's own, both holding the same
+// word. Whichever is taken, the answer is the same, so it is one value. One of the
+// project's or the family's among them, or two that differ, stay refused: null here.
+Func<Element, string, Parameter> builtInTwinsAgree = (twinHolder, twinName) =>
+{
+    try
+    {
+        var twinsHeld = parametersNamed(twinHolder, twinName);
+        if (twinsHeld.Count < 2) return null;
+        foreach (var twinOne in twinsHeld)
+        {
+            var twinAs = twinOne.Definition as InternalDefinition;
+            if (twinAs == null || twinAs.BuiltInParameter == BuiltInParameter.INVALID) return null;
+        }
+        // As Revit shows it, and a number as Revit stores it too: two that only round alike differ.
+        var twinReadings = twinsHeld.Select(twinOne => (twinOne.AsValueString() ?? twinOne.AsString() ?? "")
+            + (twinOne.StorageType == StorageType.Double
+                ? " = " + twinOne.AsDouble().ToString("R", System.Globalization.CultureInfo.InvariantCulture) : ""))
+            .Distinct(StringComparer.Ordinal).ToList();
+        return twinReadings.Count == 1 ? twinsHeld[0] : null;
+    }
+    catch (Exception) { return null; }
+};
+// ---- the end of the twins block ----
+
 var findings = new List<string>();
 var duplicated = new List<ElementId>();
 var blank = new List<ElementId>();
@@ -123,8 +152,11 @@ foreach (var element in elements)
 {
     if (element == null) continue;
 
+    // VERSION 4 (D-164, row 5b-3130): two of Revit's own that read the same are one value.
     var carried = parametersNamed(element, parameterName);
-    if (carried.Count > 1)
+    var carriedCount = carried.Count;
+    var agreed = carriedCount > 1 ? builtInTwinsAgree(element, parameterName) : null;
+    if (carriedCount > 1 && agreed == null)
     {
         ambiguous.Add(element.Id);
         foreach (var twin in carried)
@@ -132,7 +164,7 @@ foreach (var element in elements)
         continue;
     }
 
-    var parameter = carried.FirstOrDefault();
+    var parameter = agreed ?? carried.FirstOrDefault();
     if (parameter == null) { noSuchParameter.Add(element.Id); continue; }
 
     string value = null;
@@ -142,7 +174,9 @@ foreach (var element in elements)
         else if (parameter.StorageType == StorageType.ElementId)
         {
             var referenced = doc.GetElement(parameter.AsElementId());
-            value = referenced == null ? null : referenced.Name;
+            // A category is no element: Revit's own word for it (version 4). None is blank.
+            if (referenced != null) value = referenced.Name;
+            else if (parameter.AsElementId() != ElementId.InvalidElementId) value = parameter.AsValueString();
         }
         else value = parameter.AsValueString();
     }

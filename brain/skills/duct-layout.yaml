@@ -140,8 +140,16 @@ purpose: |
 
   STAGE 3 - VERIFY
   7. The proof: every duct and fitting joined at every end.
-     -> SELECT_BY_CONNECTION_STATUS (PROVEN), on Ducts, Duct Fittings and
-        Air Terminals. An open end left is named, never passed over.
+     -> TRACE_CONNECTIVITY (DRAFT) from the unit: `start` the unit's id,
+        `tolerance` 1 (mm), the pieces of this run as `elements`. Every
+        diffuser of this job is in `reached`; `touching` names each pair of
+        ends that meet and are not joined, with the point. `openEnds` counts
+        the unit's own unused connections too - say which they are.
+     -> SELECT_BY_CONNECTION_STATUS (DRAFT) on the pieces of this run
+        alone, selected or handed on, finds which one is open. An open end
+        left is named, never passed over.
+     * Never the status of whole categories: that reads every one in the
+       model, and another run's open ends hide this one's.
   8. Look at it.
      -> revit_view_image of the plan and of a 3D view of one room, and
         LOOK: the main straight off the outlet, a tap at each branch, an
@@ -200,8 +208,15 @@ needs:
   - CREATE_MEP_RUNS
   - FIT_MEP_JOINTS
   - CONNECT_OPEN_ENDS
-  # And the proof: every duct and fitting joined at every end.
+  # And the proof: every duct and fitting joined at every end, walked from the
+  # unit (row 5b-3144) - held back below, so routing is as it was.
+  - TRACE_CONNECTIVITY
   - SELECT_BY_CONNECTION_STATUS
+
+# Needs above that a request never offers this method through - a tool a step
+# uses along the way (heron_skill.methods_for). Still served with its status.
+not-offered-by:
+  - TRACE_CONNECTIVITY
 
 # What must be true BEFORE it runs, so it fails early with something
 # useful instead of deep inside a transaction (docs/09 s2).

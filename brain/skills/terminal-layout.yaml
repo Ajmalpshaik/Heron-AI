@@ -77,7 +77,7 @@ purpose: |
 
   STAGE 1 - READ THE ROOM
   1. The room's shape: its boundary, holes, area and height.
-     -> READ_ROOM_GEOMETRY (PROVEN), a read; `unbounded` or a wrong-looking
+     -> READ_ROOM_GEOMETRY (DRAFT), a read; `unbounded` or a wrong-looking
         area stops the job here, and the area is checked against the room's
         own Area in Revit.
   2. What is in it already - terminals placed before.
@@ -96,9 +96,15 @@ purpose: |
   4. The points: a grid inside the room's boundary, clear of its holes, at
      the spacing worked out, shown to the modeller as a count and a spacing
      before anything is placed.
-     -> no Heron tool yet: the chat works the points out from Stage 1's
-        boundary and step 3's spacing, in millimetres, and the modeller
-        says yes to them.
+     -> heron_hvac's diffuser_layout GIVES the points, in the same call as
+        step 3, when it is told where the room stands: `origin_x_mm` and
+        `origin_y_mm` one corner, `rotation_deg` the angle of the side the
+        length runs along, and `mounting_height_mm`. The corners are
+        READ_ROOM_GEOMETRY's `corners`, in millimetres. The modeller says
+        yes to the points.
+     * It lays a RECTANGLE. In a room of another shape, or with a hole, a
+       point that falls outside or in the hole is said, and the modeller
+       says where it goes.
 
   STAGE 3 - PLACE THE TERMINALS
   5. Place one terminal at each point, at the height given.

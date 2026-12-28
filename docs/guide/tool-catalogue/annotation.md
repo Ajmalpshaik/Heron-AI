@@ -383,7 +383,7 @@ Other ways to ask: *"put a note here"* · *"add a note to the view"*
 
 ### Dimension rooms
 
-**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 1's and is kept as the record. Version 2 refuses a word it does not know and says why a room was not dimensioned; version 3 leaves out a room whose walls the view does not show; version 4 finds the face of a wall with a door in its middle and names what it left out; version 5 says what was handed in that is no room. So its C# moved. It is DRAFT until all are run in Revit - FRAGMENT-ISSUES rows 5b-2341, 5b-2700, 5b-2930 and 5b-3012, NEEDS-CHECKING Groups VB, VR and VV (D-30).
+**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 1's and is kept as the record. Version 2 refuses a word it does not know and says why a room was not dimensioned; version 3 leaves out a room whose walls the view does not show; version 4 finds the face of a wall with a door in its middle and names what it left out; version 5 says what was handed in that is no room; version 6 keeps the string out of the room next door. So its C# moved. It is DRAFT until all are run in Revit - FRAGMENT-ISSUES rows 5b-2341, 5b-2700, 5b-2930, 5b-3012 and 5b-3136, NEEDS-CHECKING Groups VB, VR and VV (D-30).
 
 **What it does:** put the room sizes on the plan as real dimensions.
 
@@ -394,7 +394,7 @@ Draws real Revit dimensions across each room - its overall width and depth, wall
 | **Kind** | Changes the model (`MODIFY`) |
 | **Reached by** | asking in a Claude chat |
 | **Works on** | what is selected in Revit: elements |
-| **You say** | **view** - a view, by name - resolved BY NAME in Revit; a name matching twice is refused<br>**measure to** - text<br>**offset mm** - a number - digits only - 250 or 250.5, not 250mm |
+| **You say** | **view** - a view, by name - resolved BY NAME in Revit; a name matching twice is refused<br>**measure to** - text<br>**offset mm** - a number - digits only - 250 or 250.5, not 250mm<br>**string side** - text; optional |
 | **You get** | created, values, disagreed, not rectangular |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | none |

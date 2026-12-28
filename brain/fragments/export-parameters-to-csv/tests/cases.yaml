@@ -1,4 +1,8 @@
 positive:
+  # VERSION 6 (D-164, row 5b-3130). NOT RUN in Revit.
+  - given: a wall and a duct exported with a Category column
+    expect: Walls and Ducts in the two cells, and `ambiguous` empty
+
   - given: forty ducts with Mark and Comments exported
     expect: >
       forty-one lines - a header and forty rows - with the element id first on

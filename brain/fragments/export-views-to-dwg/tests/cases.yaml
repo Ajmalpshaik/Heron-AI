@@ -8,6 +8,17 @@ positive:
       two files, "A501 - Details.dwg" and "A502 - Details.dwg", both in
       `created`. Version 1 wrote one file, twice, and counted two
 
+  # VERSION 3 (row 5b-3144) - NOT RUN IN REVIT.
+  - given: sheet A101 "Plans" and the plan "Level 1", fileNaming left out
+    expect: >
+      "A101 - Plans.dwg" and "Level 1.dwg"; the answer says the default was used,
+      with that name. Version 2 wrote "Plans.dwg"
+
+  - given: the same with fileNaming "name - number", then "name", then "number"
+    expect: >
+      "Plans - A101.dwg"; "Plans.dwg"; "A101.dwg". Two sheets named "Plans" under
+      "name": the number in front of both, and said
+
   - given: the floor plan and the ceiling plan of Level 1, both named "Level 1"
     expect: two files, told apart by the kind of view, both on disk
 
@@ -29,6 +40,13 @@ negative:
       those three are listed in `wouldOverwrite` AND the run still exports.
       Refusing everything over one collision means somebody empties the folder
       and re-runs, which is worse than being told which three collided
+
+  # VERSION 3 (row 5b-3144) - NOT RUN IN REVIT.
+  - given: a setup the project does not have
+    expect: refused, naming the setups it does have; nothing written
+
+  - given: fileNaming "date"
+    expect: refused, with the four it takes; nothing written
 
   - given: no setup named
     expect: >

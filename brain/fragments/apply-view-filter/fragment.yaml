@@ -29,7 +29,11 @@ capability: APPLY_VIEW_FILTER
 # call before anything is written; a view that cannot take them is left out and
 # named. With neither given, `applied`, `findings` and `summary` are version 4's.
 # Its C# moved, so it is DRAFT until it is run (D-30).
-version: 5
+#
+# VERSION 6 (2026-12-28, row 5b-3137): `solidFill`, `enabled` and
+# `keepOtherSettings` may be left out, and read as if typed blank. Each had a
+# meaning for blank and was still refused when nobody typed it. The C# has not moved.
+version: 6
 source: OFFICIAL
 risk: MODIFY
 # A settings change: after it runs from the chat, the Companion page offers its values
@@ -142,16 +146,22 @@ contract:
     - name: enabled
       type: string
       source: request
+      optional: true
+      absent: ""
     # BLANK or true: only what `overrides` sets changes. false: `overrides`
     # replaces the filter's whole override on this view.
     - name: keepOtherSettings
       type: string
       source: request
+      optional: true
+      absent: ""
     # surface, cut or both: Revit's solid fill as the foreground pattern, set
     # by this fragment rather than the parser. BLANK sets nothing.
     - name: solidFill
       type: string
       source: request
+      optional: true
+      absent: ""
   provides:
     - name: applied
       role: result

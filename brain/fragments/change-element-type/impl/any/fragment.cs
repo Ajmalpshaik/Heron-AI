@@ -230,6 +230,68 @@ else
     var replacements = new List<string>();
     var alreadyGone = 0;
 
+    // VERSION 5 (row 5b-3143): the family instances of the model before the change,
+    // so that what Revit adds or takes away by itself - a transition at each end of a
+    // duct given another shape - can be named after it.
+    Func<Dictionary<ElementId, string>> piecesNow = () =>
+    {
+        var held = new Dictionary<ElementId, string>();
+        foreach (var one in new FilteredElementCollector(doc).OfClass(typeof(FamilyInstance)))
+            held[one.Id] = one.Category == null ? "Family instances" : one.Category.Name;
+        return held;
+    };
+    var piecesBefore = piecesNow();
+    var newIds = new HashSet<ElementId>();
+    var oldIds = new HashSet<ElementId>();
+
+    // AND WHAT IT WILL ADD LATER. Seen on Revit 2024: the transitions of a duct made
+    // round came when the change was KEPT, after this read. So the ends that are joined
+    // are remembered, each with the end it is joined to, and the two are compared after.
+    Func<Element, List<Connector>> endsOf = e =>
+    {
+        var held = new List<Connector>();
+        try
+        {
+            var curve = e as MEPCurve;
+            var piece = e as FamilyInstance;
+            var manager = curve != null ? curve.ConnectorManager
+                : piece != null && piece.MEPModel != null ? piece.MEPModel.ConnectorManager : null;
+            if (manager != null) foreach (Connector one in manager.Connectors)
+                if (one.ConnectorType == ConnectorType.End) held.Add(one);
+        }
+        catch (Exception) { }
+        return held;
+    };
+    // An end's shape and size in one word; "" when Revit gives none.
+    Func<Connector, string> sizeOf = one =>
+    {
+        try
+        {
+            if (one.Shape == ConnectorProfileType.Round) return "round " + Math.Round(one.Radius * 2 * 304.8);
+            var sides = new[] { one.Width, one.Height }.OrderBy(s => s).Select(s => Math.Round(s * 304.8)).ToArray();
+            return one.Shape + " " + sides[0] + "x" + sides[1];
+        }
+        catch (Exception) { return ""; }
+    };
+    Func<ElementId, XYZ, string> sizeAt = (id, point) =>
+    {
+        var nearest = endsOf(doc.GetElement(id)).OrderBy(one => one.Origin.DistanceTo(point)).FirstOrDefault();
+        return nearest == null ? "" : sizeOf(nearest);
+    };
+    // Its id, where, the id joined there, the sizes of the two before.
+    var joinedEnds = new List<Tuple<ElementId, XYZ, ElementId, string, string>>();
+    Action<Element> remember = e =>
+    {
+        foreach (var one in endsOf(e))
+            try
+            {
+                foreach (Connector other in one.AllRefs)
+                    if (other.ConnectorType == ConnectorType.End && other.Owner != null && other.Owner.Id != e.Id)
+                        joinedEnds.Add(Tuple.Create(e.Id, one.Origin, other.Owner.Id, sizeOf(one), sizeOf(other)));
+            }
+            catch (Exception) { }
+    };
+
     foreach (var element in elements)
     {
         if (element == null) continue;
@@ -279,6 +341,7 @@ else
         // panel given a wall type is replaced - and the old one is then invalid.
         // Version 3 read the type off the old one, which threw and ended the run.
         var id = element.Id;
+        remember(element);
         ElementId replacedBy;
         try
         {
@@ -300,7 +363,7 @@ else
         if (tookIt)
         {
             changed++;
-            if (isNew) replacements.Add(id + " is now " + replacedBy);
+            if (isNew) { replacements.Add(id + " is now " + replacedBy); newIds.Add(replacedBy); oldIds.Add(id); }
         }
         else
         {
@@ -336,8 +399,44 @@ else
         findings.Add(string.Format("{0} more refused - run on fewer elements to read each reason",
             reasons.Count - 20));
 
+    // VERSION 5: what Revit did beside it, by category and id. A duct given another
+    // type gets a transition at each end, and "only the TYPE changed" hid them.
+    var beside = new List<string>();
+    var misfits = new List<string>();
+    var sizeMoved = false;
     if (changed > 0)
-        findings.Add("Only the TYPE changed. Mark, comments, offsets and every other instance "
+    {
+        doc.Regenerate();
+        foreach (var end in joinedEnds)
+        {
+            var own = sizeAt(end.Item1, end.Item2);
+            var other = sizeAt(end.Item3, end.Item2);
+            if (own.Length == 0 || end.Item4.Length == 0) continue;
+            if (own != end.Item4) sizeMoved = true;
+            // Two that differed before this change are not its doing.
+            if (other.Length > 0 && own != other && end.Item4 == end.Item5)
+                misfits.Add(end.Item1 + " (" + own + ") to " + end.Item3 + " (" + other + ")");
+        }
+        var piecesAfter = piecesNow();
+        Func<IEnumerable<KeyValuePair<ElementId, string>>, string> byKind = pieces => string.Join(", ",
+            pieces.GroupBy(p => p.Value).OrderByDescending(g => g.Count()).Select(g => g.Count() + " " + g.Key + " ("
+                + string.Join(", ", g.Take(10).Select(p => p.Key.ToString())) + (g.Count() > 10 ? ", ..." : "") + ")"));
+        var came = piecesAfter.Where(p => !piecesBefore.ContainsKey(p.Key) && !newIds.Contains(p.Key)).ToList();
+        var went = piecesBefore.Where(p => !piecesAfter.ContainsKey(p.Key) && !oldIds.Contains(p.Key)).ToList();
+        if (came.Count > 0) beside.Add("ADDED " + byKind(came));
+        if (went.Count > 0) beside.Add("TOOK AWAY " + byKind(went));
+    }
+    if (beside.Count > 0)
+        findings.Add("Revit itself " + string.Join(" and ", beside) + " to suit the new type - look at them. One Undo takes all of it back");
+
+    if (misfits.Count > 0)
+        findings.Add(string.Format("At {0} joined end(s) the new type no longer has the shape or size of what it is joined to: {1}{2}. "
+            + "Revit puts a transition there when the change is kept, and it is counted on the `changed:` line",
+            misfits.Count, string.Join("; ", misfits.Take(20)), misfits.Count > 20 ? "; and " + (misfits.Count - 20) + " more" : ""));
+
+    if (changed > 0)
+        findings.Add((beside.Count > 0 || misfits.Count > 0 ? "On the elements you gave, only" : "Only") + " the TYPE changed"
+            + (sizeMoved ? ", and their size with it" : "") + ". Mark, comments, offsets and every other instance "
             + "parameter are exactly as they were - COPY_PARAMETER_VALUE is what moves those, "
             + "and it is a separate decision");
 }

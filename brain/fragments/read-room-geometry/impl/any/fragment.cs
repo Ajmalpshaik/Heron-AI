@@ -1,7 +1,7 @@
 // NOT STANDALONE. Assumes `room` is in scope; leaves `boundary`, `holes`,
-// `holeLoops`, `area`, `height`, `unbounded` and `heightKnown` behind.
+// `holeLoops`, `corners`, `area`, `height`, `unbounded` and `heightKnown` behind.
 //
-// EVERYTHING IS IN REVIT'S INTERNAL FEET. Not millimetres. The conversion
+// EVERYTHING BUT `corners` IS IN REVIT'S INTERNAL FEET. Not millimetres. The conversion
 // belongs at the edge where a person reads the number (D-20), and a fragment
 // that converted would be a second place that knows the factor.
 //
@@ -61,6 +61,32 @@ if (segments != null)
         if (loopIndex > 0 && thisHole.Count > 0) holeLoops.Add(thisHole);
     }
 }
+
+// VERSION 4 (2026-12-28, row 5b-3140): THE CORNERS IN MILLIMETRES, AS TEXT, one line
+// for each loop. `boundary` is curves for the next step, and nobody can read a curve
+// in the answer, so a layout asked for "the points of the boundary" had none. The
+// curves stay as they are, in feet. A curved side gives its start and its middle.
+var corners = new List<string>();
+Func<IEnumerable<Curve>, string> cornersOf = loop =>
+{
+    var said = new List<string>();
+    Func<XYZ, string> spot = at => Math.Round(at.X * 304.8).ToString(System.Globalization.CultureInfo.InvariantCulture)
+        + "," + Math.Round(at.Y * 304.8).ToString(System.Globalization.CultureInfo.InvariantCulture);
+    foreach (var side in loop)
+    {
+        try
+        {
+            said.Add(spot(side.GetEndPoint(0)));
+            if (!(side is Line)) said.Add("curved through " + spot(side.Evaluate(0.5, true)));
+        }
+        catch (Exception) { said.Add("a side Revit would not read"); }
+    }
+    return string.Join("; ", said);
+};
+if (boundary.Count > 0)
+    corners.Add("outline, x,y in mm: " + cornersOf(boundary));
+for (int holeIndex = 0; holeIndex < holeLoops.Count; holeIndex++)
+    corners.Add("hole " + (holeIndex + 1) + ", x,y in mm: " + cornersOf(holeLoops[holeIndex]));
 
 var unbounded = boundary.Count == 0;
 var area = room.Area;

@@ -131,6 +131,14 @@ positive:
       warning, or a refusal in its own words. Not known, and the card says so
 
 negative:
+  # VERSION 3 (row 5b-3134). NOT RUN. FAILS on version 2, which kept an empty one.
+  - given: >
+      host left out, and `elements` the mass TYPE (from SELECT_TYPES, or the family's
+      type id) and not the mass placed of it
+    expect: >
+      created empty; refused names the type and says it is a type and not a placed
+      mass; no curtain system in the model that was not there before
+
   - given: >
       THE JOB FILE'S NEGATIVE (JM9). host "Heron JM Wall" - the WALL's Mark - with
       the same type and faces. A different element that must NOT be touched,
