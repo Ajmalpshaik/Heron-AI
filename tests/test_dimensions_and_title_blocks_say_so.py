@@ -204,6 +204,18 @@ def never_refused_where_it_is_seen():
               "%s: a view that lists no reference plane is not read as hiding one" % name)
 
 
+def why_there_is_no_face():
+    print("2b. An element with no face says why (rows 5b-3096 and 5b-3097)")
+    text = code("create-linear-dimension")
+    check(in_order(text, "anySolid = true;", "if (best == null)", "ViewDetailLevel.Coarse", "draws it as one line",
+                   '(isDuct ? "Medium or Fine" : "Fine")'),
+          "a duct or a pipe drawn as one line names the detail level that has faces")
+    check(in_order(text, "!anySolid && asInstance != null", "has no solid at all in", "family ", "itPublishes(publishedBy(asInstance))"),
+          "a family with no solid names its own references")
+    check(tight("has no flat face toward the ") in text, "and where neither is so, the old sentence stands")
+    version_is("create-linear-dimension", 7)
+
+
 def how_two_are_parted():
     for name in ("create-linear-dimension", "create-angular-dimension"):
         check(tight("In between, a bar | parts") in code(name), "%s: a list that did not split is told what parts it" % name)
@@ -327,7 +339,7 @@ def silhouettes_on_a_new_view():
     print("7. A preset gives a view its silhouette line style (row 5b-2705)")
     text = code("apply-visual-preset")
     check(in_order(text, "if (!(doc.GetElement(model.SilhouetteEdgesGStyleId) is GraphicsStyle))",
-                   'sub.Name.Trim(\'<\', \'>\') == "Wide Lines"', "model.SilhouetteEdgesGStyleId = wideLines.Id;",
+                   'sub.Name == "<Wide Lines>"', "model.SilhouetteEdgesGStyleId = wideLines.Id;",
                    "view.SetViewDisplayModel(model)"),
           "apply-visual-preset: before the display change is sent")
     said = "had no silhouette line style, and Revit takes no display change without one - "
@@ -336,7 +348,7 @@ def silhouettes_on_a_new_view():
     with io.open(os.path.join(FRAGMENTS, "set-graphic-display-options", "impl", "any", "fragment.cs"), encoding="utf-8") as handle:
         other = handle.read()
     check(said in one and said in other, "apply-visual-preset: in the words of SET_GRAPHIC_DISPLAY_OPTIONS")
-    version_is("apply-visual-preset", 6)
+    version_is("apply-visual-preset", 7)
 
 
 def display_settings_that_move():
@@ -372,6 +384,7 @@ def one_name_for_one_layer():
 
 a_dimension_nobody_can_see()
 never_refused_where_it_is_seen()
+why_there_is_no_face()
 how_two_are_parted()
 walls_are_said_as_walls()
 tags_on_each_other()

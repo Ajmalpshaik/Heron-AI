@@ -9,7 +9,10 @@ semantic-identity: "give a view a whole ready-made look in one call - a named vi
 kind: action
 domain: revit.views
 capability: APPLY_VISUAL_PRESET
-version: 6
+version: 7
+# VERSION 7, 2026-12-28 - row 5b-2993: a view with no silhouette line style is given
+# Revit's own "<Wide Lines>". Version 6 took whichever of that and a project's own
+# "Wide Lines" Revit listed last. NOT RUN in Revit.
 # VERSION 6, 2026-12-28 - row 5b-2705, seen on Revit 2024: Clay on a 3D view
 # just made left Silhouettes off - "The silhouette line style id is not a valid
 # line style to apply to the view". Such a view has no silhouette line style and
@@ -197,7 +200,8 @@ proof-held: >
   the proof below is version 5's and is kept as the record. Version 6 gives a view
   with no silhouette line style Wide Lines before it writes silhouettes or smooth
   lines, so its C# moved. It is DRAFT until Clay is put on a 3D view just made, in
-  Revit - FRAGMENT-ISSUES row 5b-2705, NEEDS-CHECKING Group VB (D-30).
+  Revit - FRAGMENT-ISSUES row 5b-2705, NEEDS-CHECKING Group VB (D-30). Version 7
+  chooses between two styles of that name: row 5b-2993, Group VY.
 
 proof:
   date: '2026-11-07'

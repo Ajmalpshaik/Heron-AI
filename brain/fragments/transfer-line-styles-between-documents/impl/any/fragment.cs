@@ -112,6 +112,15 @@ else
             hereByName.Add(existingName, 1);
     }
 
+    // VERSION 4 (row 5b-2993): Revit calls the styles it ships "<Thin Lines>" and
+    // shows them as Thin Lines, so a pair of < > round the whole name and capitals
+    // are left aside - in the words typed, and in what counts as here already.
+    Func<string, string> bareStyle = text =>
+    {
+        var t = (text ?? "").Trim();
+        return t.Length > 2 && t[0] == '<' && t[t.Length - 1] == '>' ? t.Substring(1, t.Length - 2).Trim() : t;
+    };
+
     // Line patterns already in this project, by name. Matching by NAME is the
     // whole point: the same pattern in two projects has two different ids, and
     // an id carried across from the source means nothing here.
@@ -133,7 +142,8 @@ else
         try { candidateName = candidate.Name ?? ""; } catch { }
         if (candidateName.Length == 0) continue;
         if (filterText.Length > 0 &&
-            candidateName.IndexOf(filterText, StringComparison.OrdinalIgnoreCase) < 0) continue;
+            candidateName.IndexOf(filterText, StringComparison.OrdinalIgnoreCase) < 0 &&
+            bareStyle(candidateName).IndexOf(bareStyle(filterText), StringComparison.OrdinalIgnoreCase) < 0) continue;
         wanted.Add(candidate);
     }
 
@@ -154,6 +164,12 @@ else
             if (hereByName.ContainsKey(name))
             {
                 clashed.Add(name + " (already here, left as it was)");
+                continue;
+            }
+            var hereAs = hereByName.Keys.FirstOrDefault(n => string.Equals(bareStyle(n), bareStyle(name), StringComparison.OrdinalIgnoreCase));
+            if (hereAs != null)
+            {
+                clashed.Add(name + " (already here as '" + hereAs + "', left as it was)");
                 continue;
             }
 

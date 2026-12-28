@@ -104,7 +104,28 @@ var askedSub = arrow < 0 ? "" : askedRow.Substring(arrow + 1).Trim();
 
 Category parent = null;
 Category row = null;
-if (askedCategory.Length == 0)
+// VERSION 3 (row 5b-2993): "<Hidden>" is what Revit calls what it shows as Hidden. The
+// exact name first; then without the < > round it, capitals no matter; two that fit are
+// both named.
+Func<string, string> bare = text =>
+{
+    var t = plain(text);
+    return t.Length > 2 && t[0] == '<' && t[t.Length - 1] == '>' ? t.Substring(1, t.Length - 2).Trim() : t;
+};
+Category lines = null;
+try { lines = doc.Settings.Categories.get_Item(BuiltInCategory.OST_Lines); }
+catch (Exception) { }
+// A LINE STYLE TYPED ON ITS OWN, "Thin Lines" or "<Thin Lines>", is no category: it is
+// told as one, and not searched for among the categories' names.
+string lineStyle = null;
+if (askedRow.Length > 0 && lines != null && lines.SubCategories != null
+    && !doc.Settings.Categories.Cast<Category>().Any(c => c != null && plain(c.Name) == plain(askedRow)))
+    foreach (Category s in lines.SubCategories)
+        if (s != null && bare(s.Name) == bare(askedRow) && (lineStyle == null || s.Name == askedRow)) lineStyle = s.Name;
+if (lineStyle != null)
+    refused = "\"" + lineStyle + "\" is a line style, and a line style is changed by CREATE_LINE_STYLE with updateExisting=true "
+        + "(Manage > Additional Settings > Line Styles), so NOTHING WAS CHANGED here.";
+else if (askedCategory.Length == 0)
     refused = "No category was named, so NOTHING WAS CHANGED. Name one as Object Styles shows it - \"Doors\", "
         + "or \"Ducts > Hidden Lines\" for a subcategory. LIST_CATEGORIES lists the names this model has.";
 else if (arrow >= 0 && askedSub.Length == 0)
@@ -127,9 +148,6 @@ if (refused == null)
 if (refused == null && parent.CategoryType == CategoryType.Internal)
     refused = "\"" + parent.Name + "\" is one of Revit's internal categories - Object Styles does not show it and "
         + "its style is not the modeller's to set - so NOTHING WAS CHANGED.";
-Category lines = null;
-try { lines = doc.Settings.Categories.get_Item(BuiltInCategory.OST_Lines); }
-catch (Exception) { }
 if (refused == null && lines != null && parent.Id == lines.Id)
     refused = "\"" + parent.Name + "\" holds the line styles, and a line style is changed by CREATE_LINE_STYLE "
         + "(Manage > Additional Settings > Line Styles), so NOTHING WAS CHANGED here.";
@@ -147,8 +165,14 @@ if (refused == null)
                 if (s != null && !string.IsNullOrEmpty(s.Name)) subs.Add(s);
             }
         }
-        row = subs.FirstOrDefault(s => plain(s.Name) == plain(askedSub));
-        if (row == null)
+        row = subs.FirstOrDefault(s => s.Name == askedSub) ?? subs.FirstOrDefault(s => plain(s.Name) == plain(askedSub));
+        var fits = row != null ? new List<Category>() : subs.Where(s => bare(s.Name) == bare(askedSub)).ToList();
+        if (fits.Count == 1) row = fits[0];
+        if (fits.Count > 1)
+            refused = "\"" + askedSub + "\" fits " + fits.Count + " subcategories of \"" + parent.Name + "\": \""
+                + string.Join("\", \"", fits.Select(s => s.Name)) + "\". NOTHING WAS CHANGED. Give the one you mean exactly "
+                + "as it is written here.";
+        else if (row == null)
             refused = subs.Count == 0
                 ? "\"" + parent.Name + "\" has no subcategories, so it has none named \"" + askedSub
                     + "\". NOTHING WAS CHANGED."

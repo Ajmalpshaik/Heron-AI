@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-VIE-013
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,7 +9,13 @@ semantic-identity: "set a view's graphic display options - sun intensity, shadow
 kind: action
 domain: revit.views
 capability: SET_GRAPHIC_DISPLAY_OPTIONS
-version: 3
+version: 4
+# VERSION 4, 2026-12-28 - row 5b-2993. silhouettes "Thin Lines", where a project has
+# a Thin Lines of its own beside Revit's "<Thin Lines>", was refused as no line style
+# at all. The exact name comes first, then the name without its < >, capitals no
+# matter; two that fit are refused with both named. And a view with no silhouette
+# style is given Revit's own "<Wide Lines>" before a project's. Nothing else moved.
+# NOT RUN in Revit.
 # VERSION 3, 2026-10-20 - row 5b-1283. A view that takes no depth cueing was
 # refused "Revit offers it in elevations and sections" - on an elevation.
 # Measured on Revit 2020: the elevations of the Systems template, Mechanical
@@ -163,6 +169,12 @@ contract:
       type: string
     - name: findings
       type: IList<string>
+
+proof-held: >
+  the proof below is version 3's and is kept as the record. Version 4 looks a line
+  style up by the name the modeller sees, so its C# moved. It is DRAFT until
+  silhouettes are set by a style's name in Revit - FRAGMENT-ISSUES row 5b-2993,
+  NEEDS-CHECKING Group VY (D-30).
 
 proof:
   date: '2026-10-20'

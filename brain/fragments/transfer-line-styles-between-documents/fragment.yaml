@@ -22,7 +22,11 @@ capability: TRANSFER_LINE_STYLES_BETWEEN_DOCUMENTS
 # clash and giving Revit's own words. And a weight or a colour Revit would not
 # set is named in `weakened`; it was swallowed, and the style reported as
 # made. NOT RUN.
-version: 3
+# VERSION 4 (2026-12-28, row 5b-2993) - ONE STYLE UNDER ITS TWO NAMES. Revit calls
+# what it shows as Thin Lines "<Thin Lines>". nameContains is matched with and
+# without the < >, and a source style named Thin Lines is told as already here as
+# "<Thin Lines>", where version 3 made a second one beside it. NOT RUN.
+version: 4
 source: OFFICIAL
 risk: MODIFY
 

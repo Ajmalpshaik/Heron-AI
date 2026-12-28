@@ -516,7 +516,9 @@ if (refused == null)
                     GraphicsStyle wideLines = null;
                     if (lineStyles != null)
                         foreach (Category sub in lineStyles.SubCategories)
-                            if (sub.Name.Trim('<', '>') == "Wide Lines") wideLines = sub.GetGraphicsStyle(GraphicsStyleType.Projection);
+                            // Version 7 (row 5b-2993): Revit's own first, then one made under the bare name.
+                            if (string.Equals(sub.Name.Trim().Trim('<', '>').Trim(), "Wide Lines", StringComparison.OrdinalIgnoreCase)
+                                && (wideLines == null || sub.Name == "<Wide Lines>")) wideLines = sub.GetGraphicsStyle(GraphicsStyleType.Projection);
                     if (wideLines != null)
                     {
                         model.SilhouetteEdgesGStyleId = wideLines.Id;

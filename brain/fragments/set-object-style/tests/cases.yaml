@@ -15,6 +15,13 @@
 # answer, never typed from memory: templates differ by release and by country.
 
 positive:
+  # VERSION 3 (2026-12-28, row 5b-2993). NOT RUN (Group VY).
+  - given: category "<Thin Lines>", then "Thin Lines", projectionWeight 2
+    expect: >
+      both refused, changed 0: it is a line style, and CREATE_LINE_STYLE with
+      updateExisting=true changes it. Version 2 said it "names no subcategory
+      after the >", and that no category has the name
+
   # VERSION 2 (2026-12-28, row 5b-2645). NOT RUN (Group UY).
   - given: >
       version 2 - a project holding two materials both named "Glass"; category

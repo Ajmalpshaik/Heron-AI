@@ -31,6 +31,12 @@ var culture = System.Globalization.CultureInfo.InvariantCulture;
 
 Func<string, string> squash = text =>
     new string((text ?? "").Where(char.IsLetterOrDigit).ToArray()).ToLowerInvariant();
+// "<Thin Lines>" is what Revit calls the style it shows as Thin Lines.
+Func<string, string> bareStyle = text =>
+{
+    var t = (text ?? "").Trim();
+    return t.Length > 2 && t[0] == '<' && t[t.Length - 1] == '>' ? t.Substring(1, t.Length - 2).Trim() : t;
+};
 Func<string, bool> isKeep = text =>
 {
     var t = (text ?? "").Trim().ToLowerInvariant();
@@ -135,8 +141,11 @@ if (refused == null && !isKeep(silhouettes))
     if (on != null) wantSilhouettes = on;
     else
     {
-        // A line style's name turns silhouettes on in that style.
+        // A line style's name turns silhouettes on in that style. VERSION 4 (row
+        // 5b-2993): the exact name first; then without its < >, capitals no matter;
+        // then letters and digits alone, as before. Two that fit are named.
         var key = squash(silhouettes);
+        var said = silhouettes.Trim();
         var lines = Category.GetCategory(doc, BuiltInCategory.OST_Lines);
         var styles = new List<KeyValuePair<string, ElementId>>();
         if (lines != null)
@@ -145,8 +154,13 @@ if (refused == null && !isKeep(silhouettes))
                 var style = sub.GetGraphicsStyle(GraphicsStyleType.Projection);
                 if (style != null) styles.Add(new KeyValuePair<string, ElementId>(sub.Name, style.Id));
             }
-        var match = styles.Where(s => squash(s.Key) == key).ToList();
-        if (match.Count == 1)
+        var match = styles.Where(s => s.Key == said).ToList();
+        if (match.Count == 0) match = styles.Where(s => string.Equals(bareStyle(s.Key), bareStyle(said), StringComparison.OrdinalIgnoreCase)).ToList();
+        if (match.Count == 0 && key.Length > 0) match = styles.Where(s => squash(s.Key) == key).ToList();
+        if (match.Count > 1)
+            refused = "'" + silhouettes + "' fits " + match.Count + " line styles here: \"" + string.Join("\", \"", match.Select(s => s.Key))
+                + "\". Give the one you mean exactly as it is written here. NOTHING WAS CHANGED.";
+        else if (match.Count == 1)
         {
             wantSilhouettes = true;
             wantSilhouetteStyle = match[0].Value;
@@ -333,7 +347,8 @@ if (refused == null)
                 GraphicsStyle wideLines = null;
                 if (lineStyles != null)
                     foreach (Category sub in lineStyles.SubCategories)
-                        if (sub.Name.Trim('<', '>') == "Wide Lines") wideLines = sub.GetGraphicsStyle(GraphicsStyleType.Projection);
+                        if (string.Equals(bareStyle(sub.Name), "Wide Lines", StringComparison.OrdinalIgnoreCase)
+                            && (wideLines == null || sub.Name == "<Wide Lines>")) wideLines = sub.GetGraphicsStyle(GraphicsStyleType.Projection);
                 if (wideLines != null)
                 {
                     model.SilhouetteEdgesGStyleId = wideLines.Id;
