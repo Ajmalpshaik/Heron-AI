@@ -6248,7 +6248,8 @@ namespace Heron.Revit.Addin
                     var given = HeronBindingNote.CardSaysNotGiven(type, defaulted)
                         ? double.NaN
                         : FromRequest(givenText, type, name, target, selected,
-                                      reading, out problem, takesSubcategories);
+                                      reading, out problem, takesSubcategories,
+                                      HeronBindingNote.WordForLinked(givenText, pickedInLinks, linksNotAsked));
                     if (problem != null)
                     {
                         return Json.Error("bad_request_value",
@@ -8412,7 +8413,8 @@ namespace Heron.Revit.Addin
         }
 
         private static object OneElement(Document doc, string need, string text,
-                                         IList<ElementId> selected, out string problem)
+                                         IList<ElementId> selected, string pickedElsewhere,
+                                         out string problem)
         {
             // THE NEED'S NAME DECIDES, BECAUSE THE TYPE CANNOT. `wallType` and
             // `reference` are both written `Element` in a contract and mean
@@ -8450,7 +8452,8 @@ namespace Heron.Revit.Addin
                     problem = null;
                     if (selected == null || selected.Count == 0)
                     {
-                        problem = "'" + need + "' means one particular element and \"" + text
+                        // Picked, but inside a link (row 5b-2613).
+                        problem = pickedElsewhere ?? "'" + need + "' means one particular element and \"" + text
                                 + "\" means the one selected in Revit - but NOTHING is selected. "
                                 + "Click the element in the model and run this again.";
                         return null;
@@ -9474,7 +9477,8 @@ namespace Heron.Revit.Addin
         private static object FromRequest(string text, string type, string need,
                                           Document doc, IList<ElementId> selected,
                                           bool reading, out string problem,
-                                          bool takesSubcategories = false)
+                                          bool takesSubcategories = false,
+                                          string pickedElsewhere = null)
         {
             problem = null;
             var wanted = (type ?? "").Replace(" ", "");
@@ -9519,7 +9523,7 @@ namespace Heron.Revit.Addin
             if (wanted == "View") return OneView(doc, text, out problem);
             if (wanted == "Level") return OneLevel(doc, text, out problem);
             if (wanted == "Element")
-                return OneElement(doc, need, text, selected, out problem);
+                return OneElement(doc, need, text, selected, pickedElsewhere, out problem);
 
             // A POINT, IN MILLIMETRES. See OnePoint for why that unit and
             // why a direction needs no separate rule.
@@ -9744,7 +9748,7 @@ namespace Heron.Revit.Addin
                 {
                     if (selected == null || selected.Count == 0)
                     {
-                        problem = "\"" + (text ?? "").Trim() + "\" means what is selected in "
+                        problem = pickedElsewhere ?? "\"" + (text ?? "").Trim() + "\" means what is selected in "
                                 + "Revit, and nothing is selected. Select the elements and run "
                                 + "this again.";
                         return null;

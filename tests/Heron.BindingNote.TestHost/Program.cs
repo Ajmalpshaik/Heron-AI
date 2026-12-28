@@ -1577,6 +1577,30 @@ namespace Heron.BindingNote.TestHost
                   && (left(two) ?? "").IndexOf("3 elements in 'Structure'", StringComparison.Ordinal) >= 0,
                   "own and linked together: the linked ones are said to be left out");
             Check(left(none) == null && left(null) == null, "and with none linked the note has no such line");
+
+            // ROW 5b-2613: the word `selected`, and a move.
+            Func<string, object[], string> ask = (name, given) =>
+            {
+                var rule = typeof(HeronBindingNote).GetMethod(name, Rule);
+                return rule == null ? "no such rule" : (string)rule.Invoke(null, given);
+            };
+            var one = new Dictionary<string, int> { { "Architecture", 1 } };
+            var word = ask("WordForLinked", new object[] { " selected", one, false }) ?? "";
+            Check(word.StartsWith("\"selected\" means", StringComparison.Ordinal)
+                  && word.Contains("1 element in 'Architecture'") && word.Contains("SELECT_FROM_LINK"),
+                  "`selected` with a linked door picked says where it is, and what can be done - got \"" + word + "\"");
+            Check(ask("WordForLinked", new object[] { "selected", none, false }) == null
+                  && ask("WordForLinked", new object[] { "selected", null, false }) == null,
+                  "with nothing picked anywhere the old words stand");
+            Check((ask("WordForLinked", new object[] { "selected", none, true }) ?? "").Contains("cannot tell"),
+                  "and where Revit cannot say, nothing is claimed about the links");
+            var move = ask("MoveOfLinked", new object[] { two, "Ducts", "Project1" }) ?? "";
+            Check(move.Contains("1 element in 'Architecture', 3 elements in 'Structure'")
+                  && move.Contains("Select the Ducts") && move.EndsWith("Nothing was changed.", StringComparison.Ordinal),
+                  "a move of linked things names each link and what to select - got \"" + move + "\"");
+            Check(ask("MoveOfLinked", new object[] { none, "Ducts", "Project1" }) == null
+                  && ask("MoveOfLinked", new object[] { null, "Ducts", "Project1" }) == null,
+                  "and with nothing picked in one, the active view is taken as before");
         }
 
         /// <summary>

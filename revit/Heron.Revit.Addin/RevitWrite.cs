@@ -1322,6 +1322,17 @@ namespace Heron.Revit.Addin
                 return null;
             }
 
+            // NOTHING OF THIS MODEL IS SELECTED - which is not yet "nothing is
+            // selected": GetElementIds leaves out what is picked inside a link
+            // (row 5b-2613). That is refused, never answered with the view.
+            var notAsked = false;
+            if (selected != null)
+            {
+                var inLinks = RevitFragment.PickedInLinks(front, doc, out notAsked);
+                var linked = HeronBindingNote.MoveOfLinked(inLinks, category, doc.Title);
+                if (linked != null) return Json.Error("nothing_selected_to_move", linked);
+            }
+
             View view = null;
             try { view = doc.ActiveView; }
             catch (Exception) { view = null; }
@@ -1333,7 +1344,7 @@ namespace Heron.Revit.Addin
                     "them. Nothing was changed.");
             }
 
-            scope = new MoveScope(MoveScope.View) { ViewId = view.Id, ViewName = view.Name };
+            scope = new MoveScope(MoveScope.View) { ViewId = view.Id, ViewName = view.Name, LinksNotAsked = notAsked };
             return null;
         }
 
@@ -1356,13 +1367,16 @@ namespace Heron.Revit.Addin
             public List<ElementId> Picked;
             public ElementId ViewId;
             public string ViewName;
+            public bool LinksNotAsked;
 
             /// <summary>The preview's first words: which ones, and how many.</summary>
             public string Says(int count, string category)
             {
                 var n = count.ToString("N0", CultureInfo.InvariantCulture);
                 if (Kind == Selection) return n + " selected " + category;
-                if (Kind == View) return n + " " + category + " in view " + ViewName;
+                if (Kind == View)
+                    return n + " " + category + " in view " + ViewName
+                         + (LinksNotAsked ? HeronBindingNote.MoveMayMissLinked : "");
                 return n + " " + category + " in the whole model";
             }
 

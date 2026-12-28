@@ -31,3 +31,8 @@
 | **VZ8** | `FILTER_ELEMENTS_IN_ROOM` with the room typed as its name alone, its number alone, its name and number, and its id; only one room has each | The same room and the same count all four times |
 | **VZ9** | *Must be refused:* a name that two rooms on two levels have | Refused, and nothing read. Both are listed, each with its number, its level and its id. Typing one of those numbers, or ids, then works |
 | **VZ10** | *Must be refused:* a room and a space of one name and one number, asked by that number | Refused: one is called a room, the other a space, and the id is asked for |
+| | *Only things inside a link picked (Revit 2023 or later)* | |
+| **VZ11** | *Must be refused:* Tab-pick one duct inside a link, then `revit_preview_move` of Ducts, 100 mm up | Refused: it names the link and says 1 element. No count of this model's ducts is offered |
+| **VZ12** | Clear the selection and ask the same move; then pick two ducts of this model and ask it | First the ducts of the active view, then 2 selected ducts, both as before |
+| **VZ13** | *Must be refused:* the linked duct picked again, a tool that takes one element, typed `selected`; and one that takes `elementIds`, typed `selected` | Both refused, naming the link. Neither says that nothing is selected |
+| **VZ14** | VZ11 on Revit 2020 to 2022, in a model that has a link | The active view's ducts are offered, and the first line says that Revit cannot tell whether something in a link is picked |

@@ -856,8 +856,8 @@ def linked_picks_are_said(text):
         ("? HeronBindingNote.NothingToTake(pickedInLinks, linksNotAsked)" in text
          and "Nothing is selected in Revit" not in text,
          "and the refusal's words come from the rule the host checks"),
-        # declared, filled, and handed to the three sentences: nowhere else
-        (len(uses) == 5 and text.count("HeronBindingNote.LinkedLeftOut(name, pickedInLinks)") == 2,
+        # declared, filled, and handed to the four sentences: nowhere else
+        (len(uses) == 6 and text.count("HeronBindingNote.LinkedLeftOut(name, pickedInLinks)") == 2,
          "a mix, and a tool that runs without a selection, say what was left out - and nothing is bound from it"),
         ('GetMethod("GetReferences", Type.EmptyTypes)' in before and "if (ask == null)" in before
          and "typeof(RevitLinkInstance)).Any()" in before and "Selection.GetReferences()" not in links
@@ -865,6 +865,9 @@ def linked_picks_are_said(text):
          "before Revit 2023 it is 'not asked', and only in a model that has a link"),
         (re.search(r"catch \(Exception\)\s*\{[^}]*notAsked = true;", after) is not None,
          "and a Revit that will not say is 'not asked' too, never 'none'"),
+        ("HeronBindingNote.WordForLinked(givenText, pickedInLinks, linksNotAsked)" in text
+         and text.count("problem = pickedElsewhere ?? ") == 2,
+         "the word `selected`, for one element and for a list, says what is picked in a link (row 5b-2613)"),
     ]
 
 
