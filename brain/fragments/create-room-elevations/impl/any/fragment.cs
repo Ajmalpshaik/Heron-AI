@@ -186,7 +186,10 @@ else
             note = string.Format("{0} elevation(s) made, pointing in the marker's DEFAULT "
                 + "directions. They are not turned to face the walls - if this room is rotated, rotate "
                 + "the marker and the views follow. In the {1}, view type '{2}'", created.Count,
-                insideOf, elevationType.Name);
+                insideOf, elevationType.Name)
+                // VERSION 5 (row 5b-2708): each view by its name, or nobody finds it.
+                + ". They are " + string.Join(", ", created.Select(v => "'" + v.Name + "' (id " + v.Id + ")").ToArray())
+                + ", scale 1:" + ((View)created[0]).Scale;
         }
     }
 

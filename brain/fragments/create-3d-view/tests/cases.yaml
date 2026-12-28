@@ -3,7 +3,14 @@ positive:
     expect: viewId is a real view, named is true, refused false, and it appears in the Project Browser under 3D Views
 
 negative:
-  - given: a name ALREADY used by another view
+  # VERSION 4 (2026-12-28, rows 5b-2652 and 5b-2708). NOT RUN (Group VY).
+  - given: VERSION 4 - the name another 3D view has, then a new name
+    expect: >
+      REFUSED naming that view and its id, and no new 3D view in the Project
+      Browser; then KEPT, and `findings` names the view, its id and its scale.
+      Version 3 made the first under Revit's own name
+
+  - given: versions 1 to 3 - a name ALREADY used by another view
     expect: >
       the view is still CREATED, viewId is valid, refused is false, and named is
       FALSE. Revit throws on a duplicate view name, and letting that escape

@@ -9,6 +9,12 @@ positive:
   - given: two slots asked for
     expect: slots 0 and 1 filled, the other two left free for later
 
+  # VERSION 5 (2026-12-28, row 5b-2708). NOT RUN (Group VY).
+  - given: VERSION 5 - two slots asked for again
+    expect: >
+      `note` names both views as the Project Browser does, each with its id, and the
+      scale. Version 4 said how many alone
+
   - given: a marker placed in a ceiling plan
     expect: accepted - a ceiling plan is a plan, and the elevations take its phase
 

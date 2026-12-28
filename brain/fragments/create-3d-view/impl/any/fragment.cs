@@ -1,6 +1,6 @@
 // NOT STANDALONE. Assumes `doc`, `viewFamilyTypeId` and `name` are in scope;
-// leaves `viewId`, `named`, `refusalReason` and `refusedWhy` behind, and the yes/no
-// `refused`, which is printed and not declared.
+// leaves `viewId`, `named`, `refusalReason`, `refusedWhy` and `findings` behind, and the
+// yes/no `refused`, which is printed and not declared.
 //
 // ASSUMES AN OPEN TRANSACTION (Golden Rule 16).
 //
@@ -34,7 +34,22 @@ var refusedWhy = new List<string>();
 
 Func<Exception, string> words = failure => (failure.Message ?? "").Split('\n')[0].Trim().TrimEnd('.');
 
-try
+var findings = new List<string>();
+
+// VERSION 4 (row 5b-2652): a name another 3D view has is refused naming that view, before
+// one is made. A plan or a section may have the same name. Any other name Revit will not
+// take still leaves the view, and `refusedWhy` says which name it has.
+var holder = string.IsNullOrEmpty(name) ? null
+    : new FilteredElementCollector(doc).OfClass(typeof(View3D)).Cast<View3D>()
+          .FirstOrDefault(each => !each.IsTemplate && each.ViewType == ViewType.ThreeD && each.Name == name);
+
+if (holder != null)
+{
+    refused = true;
+    refusedWhy.Add(string.Format("no 3D view was made - the name '{0}' is taken: the 3D view '{1}' with id {2} has it. "
+        + "Give another name, or use that view", name, holder.Name, holder.Id));
+}
+else try
 {
     var view = View3D.CreateIsometric(doc, viewFamilyTypeId);
     if (view == null)
@@ -66,6 +81,8 @@ try
                 refusedWhy.Add(string.Format("the 3D view was made and is called '{0}', not '{1}' - {2}",
                     view.Name, name, said));
         }
+        // VERSION 4 (row 5b-2708): the new view by its name; `viewId` is an id alone.
+        findings.Add(string.Format("3D view '{0}' made, id {1}, scale 1:{2}", view.Name, view.Id, view.Scale));
     }
 }
 catch (Exception failure)

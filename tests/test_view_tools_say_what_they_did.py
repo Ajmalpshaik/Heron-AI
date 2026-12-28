@@ -398,6 +398,14 @@ def main():
                    "making.Commit();", "making.RollBack();"),
           "and a name Revit refuses leaves no view behind")
 
+    print("FOUR TOOLS THAT MAKE A VIEW - and say its name (5b-2708)")
+    for card, name in (("create-plan-view", "findings"), ("create-drafting-view", "findings"),
+                       ("create-3d-view", "findings"), ("create-room-elevations", "note")):
+        cs = code(card)
+        check(entry(card, "provides", name).get("role") != "result" and entry(card, "provides", name) != {}
+              and ("v.Name" if name == "note" else "view.Name,view.Id") in cs,
+              "%s: the new view by its name and id, in `%s`" % (card, name))
+
     print("IMPORT_IMAGE - kept last, so 'nothing' is true (5b-2341)")
     cs = code("import-image")
     check(in_order(cs, "placed.GetLocation(", "placed.DrawLayer", "sub.Commit()",

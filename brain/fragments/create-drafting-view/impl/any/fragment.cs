@@ -1,5 +1,5 @@
 // NOT STANDALONE. Assumes `doc`, `viewName` and `viewScale` are in scope;
-// leaves `created` and `refused` behind.
+// leaves `created`, `refused` and `findings` behind.
 //
 // ASSUMES AN OPEN TRANSACTION (Golden Rule 16) and does not open one.
 //
@@ -24,6 +24,7 @@
 
 ElementId created = null;
 string refused = null;
+var findings = new List<string>();
 
 var name = (viewName ?? "").Trim();
 
@@ -87,6 +88,9 @@ else
             if (name.Length > 0) view.Name = name;
             making.Commit();
             created = view.Id;
+            // VERSION 3 (row 5b-2708): the new view by its name; `created` is an id alone.
+            findings.Add(string.Format("Drafting view '{0}' made, id {1}, scale 1:{2}, type '{3}'", view.Name, view.Id,
+                view.Scale, draftingType.Name));
         }
     }
     catch (Exception ex)
