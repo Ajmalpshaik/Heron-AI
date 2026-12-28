@@ -4,18 +4,20 @@
 //
 // VERSION 6 (2026-12-28, rows 5b-2700 and 5b-2701).
 //
-//   WHAT THE VIEW DOES NOT SHOW IS LEFT OUT. A run or a family instance on
-//   another floor, cut away or hidden goes to `notShown` and to `refused`, and
-//   the rest are dimensioned; fewer than two left draws nothing. A dimension to
-//   it would belong to this view and never be seen.
+//   WHAT THE VIEW DOES NOT SHOW IS LEFT OUT. A run, a wall or a family instance
+//   on another floor, cut away or hidden goes to `notShown` and to `refused`,
+//   and the rest are dimensioned; fewer than two left draws nothing. A
+//   dimension to it would belong to this view and never be seen.
 //
 //   WALLS ARE SAID AS WALLS. Two parallel walls, Revit 2024, were answered
-//   "fewer than two of these gave up a centreline parallel to the first". A wall
-//   has no centreline this can measure to. `problem` now says so, whether or not
-//   a string was drawn through the rest, and gives the call that does measure
-//   walls - CREATE_LINEAR_DIMENSION, with the walls' own ids - and names
-//   DIMENSION_ELEMENT_FACES for the layers of one. This card does not learn
-//   walls: that would be a second tool for one job.
+//   "fewer than two of these gave up a centreline parallel to the first ... if
+//   these are air terminals". Tried again on Revit 2024 the same day: in a plan
+//   that shows them, two straight walls DO give a centreline and are dimensioned
+//   centre to centre; in a plan that does not show them they give none. So a
+//   wall is asked about the view as a run is. One that is shown and
+//   gives no centreline is said so, with the call that measures a wall's faces -
+//   CREATE_LINEAR_DIMENSION, with the walls' own ids - and
+//   DIMENSION_ELEMENT_FACES for the layers of one.
 //
 // VERSION 5 (2026-11-01) - THE GRID AND LEVEL ROUTE IS TAKEN OUT AGAIN.
 // Grids and levels were dimensioned by this card (version 4, below) AND by
@@ -204,6 +206,24 @@ Func<Element, bool> viewShows = lookedFor =>
     }
     if (viewNotListed || lookedFor.Document == null || !lookedFor.Document.Equals(doc)) return true;
     if (listedHere.Contains(lookedFor.Id)) return true;
+    // A stacked wall and a curtain wall are shown when a wall or a panel of
+    // theirs is.
+    var asWall = lookedFor as Wall;
+    if (asWall != null)
+    {
+        var piecesOfIt = new List<ElementId>();
+        try { if (asWall.IsStackedWall) piecesOfIt.AddRange(asWall.GetStackedWallMemberIds()); } catch (Exception) { }
+        try
+        {
+            if (asWall.CurtainGrid != null)
+            {
+                piecesOfIt.AddRange(asWall.CurtainGrid.GetPanelIds());
+                piecesOfIt.AddRange(asWall.CurtainGrid.GetMullionIds());
+            }
+        }
+        catch (Exception) { }
+        if (piecesOfIt.Any(pieceId => listedHere.Contains(pieceId))) return true;
+    }
     try
     {
         // Shown as PARTS: the element itself is not listed and is still seen.
@@ -477,11 +497,10 @@ var centrelines = new List<KeyValuePair<ElementId, Line>>();
 
 foreach (var element in runElements)
 {
-    // A wall is told it is a wall, wherever it is (version 6); a run is asked
-    // whether this view shows it, before its geometry - read FOR this view, it
-    // comes back empty where the view does not show the run, and that would be
-    // said as a run without a centreline.
-    if (!(element is Wall) && !viewShows(element)) continue;
+    // Asked whether this view shows it, a wall as well as a run (version 6),
+    // before its geometry - read FOR this view, it comes back empty where the
+    // view does not show it, and that would be said as having no centreline.
+    if (!viewShows(element)) continue;
 
     var geometry = element.get_Geometry(options);
     if (geometry == null) { refused.Add(element.Id); noCentreline.Add(element); continue; }
@@ -712,12 +731,15 @@ if (viewNotListed)
     problem = (problem.Length == 0 ? "" : problem + ". ")
             + "It could NOT BE TOLD what '" + view.Name + "' shows - Revit would not list it. Look at the view";
 
-// A WALL HAS NO CENTRELINE HERE (version 6), said whatever else happened, with
-// the call that measures walls. Not said of a wall that was measured.
-var wallsLeft = wallsHanded.Where(w => !measuredRuns.Contains(w.Id)).Select(w => w.Id.ToString()).Distinct().ToList();
+// A WALL THE VIEW SHOWS AND THAT GAVE NO CENTRELINE (version 6), and a wall left
+// alone with nothing to measure to: said with the call that measures walls. Not
+// said of a wall that was measured, nor of one this view does not show.
+var wallsWithoutLine = noCentreline.OfType<Wall>().Select(w => w.Id).Distinct().ToList();
+var wallsLeft = wallsHanded.Where(w => wallsWithoutLine.Contains(w.Id) || (measuredRuns.Count == 1 && measuredRuns.Contains(w.Id)))
+    .Select(w => w.Id.ToString()).Distinct().ToList();
 if (wallsLeft.Count > 0)
     problem = (problem.Length == 0 ? "" : problem + ". ")
-            + wallsLeft.Count + " wall(s) were handed in, and a wall has no centreline this can measure to. "
+            + (wallsWithoutLine.Count > 0 ? wallsWithoutLine.Count + " wall(s) gave no centreline in this view. " : "")
             + (wallsLeft.Count > 1
                 ? "CREATE_LINEAR_DIMENSION measures from wall to wall - between=\"wall " + wallsLeft[0] + " exterior | wall "
                     + wallsLeft[1] + " exterior\", or interior for the other face"
