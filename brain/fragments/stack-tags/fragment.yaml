@@ -32,7 +32,11 @@ capability: STACK_TAGS
 # old place: a trial that is rolled back over a move not yet regenerated leaves
 # the drawing stale. The moves are regenerated before the boxes are read now, and
 # every head is read once more at the end. Not a proof.
-version: 3
+#
+# VERSION 4 (2026-12-28, rows 5b-2883 and 5b-2509) - the answer no longer prints the
+# working gap, in feet, beside `gapMm`; and each tag that could not be moved says why.
+# Where the tags go is unchanged. NOT RUN.
+version: 4
 source: OFFICIAL
 risk: MODIFY
 

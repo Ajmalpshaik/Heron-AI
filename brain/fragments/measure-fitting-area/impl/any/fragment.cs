@@ -1,5 +1,10 @@
 // NOT STANDALONE. Assumes `elements` is in scope, and leaves `fittingAreas`,
-// `grossAreas`, `partTypes`, `couplings`, `suspect` and `noGeometry` behind.
+// `grossAreas`, `partTypes`, `couplings`, `suspect`, `noGeometry`, `notAFitting`
+// and `findings` behind.
+//
+// VERSION 2 (2026-12-28, row 5b-2887) - A DUCT IS NOT A FITTING. Seen on Revit 2024: a
+// plain duct came back with an area as if it were one. A run is named in
+// `notAFitting` and measured nowhere; every fitting is measured as before.
 //
 // READ ONLY. Opens no transaction and needs none.
 //
@@ -36,6 +41,8 @@ var partTypes = new Dictionary<ElementId, string>();
 var couplings = new List<ElementId>();
 var suspect = new List<ElementId>();
 var noGeometry = new List<ElementId>();
+var notAFitting = new List<ElementId>();
+var findings = new List<string>();
 
 var geometryOptions = new Options();
 geometryOptions.ComputeReferences = false;
@@ -45,6 +52,15 @@ geometryOptions.DetailLevel = ViewDetailLevel.Fine;
 foreach (var element in elements)
 {
     if (element == null) continue;
+
+    // VERSION 2 (row 5b-2887): a duct, a pipe, a flex, a tray or a conduit is a run and
+    // not a fitting. Its area was given under fittings, and would be counted twice
+    // beside a takeoff of the straight lengths.
+    if (element is MEPCurve)
+    {
+        notAFitting.Add(element.Id);
+        continue;
+    }
 
     string partType = "";
     var instance = element as FamilyInstance;
@@ -155,3 +171,8 @@ foreach (var element in elements)
     else
         fittingAreas[element.Id] = net;
 }
+
+if (notAFitting.Count > 0)
+    findings.Add(notAFitting.Count + " element(s) are not a fitting but a straight or flexible run, so no area is given for them: "
+        + string.Join(", ", notAFitting.Take(10).Select(id => id.ToString())) + (notAFitting.Count > 10 ? ", ..." : "")
+        + ". REPORT_DUCT_WEIGHT measures ducts");

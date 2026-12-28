@@ -122,8 +122,12 @@ var notTagged = new List<ElementId>();
 // reason written in REPORT_MODEL_GEOMETRY; unchecked, so its wrap cannot turn the
 // difference negative.
 const long MostMs = 30000;
-var started = Environment.TickCount;
-Func<long> elapsedMs = () => (long)unchecked((uint)(Environment.TickCount - started));
+// The start stays inside: left at the top it was printed in the answer (row 5b-2883).
+Func<long> elapsedMs;
+{
+    var started = Environment.TickCount;
+    elapsedMs = () => (long)unchecked((uint)(Environment.TickCount - started));
+}
 var notReached = new List<ElementId>();
 var notShown = new List<ElementId>();
 

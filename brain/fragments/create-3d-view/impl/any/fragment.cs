@@ -1,7 +1,13 @@
 // NOT STANDALONE. Assumes `doc`, `viewFamilyTypeId` and `name` are in scope;
-// leaves `viewId`, `named`, `refused` and `refusedWhy` behind.
+// leaves `viewId`, `named`, `refusalReason` and `refusedWhy` behind, and the yes/no
+// `refused`, which is printed and not declared.
 //
 // ASSUMES AN OPEN TRANSACTION (Golden Rule 16).
+//
+// VERSION 3 (2026-12-28, row 5b-2870) - A REFUSAL READS REFUSED. Seen on Revit 2024: a
+// type that is no 3D type read NOTHING CHANGED, because a declared yes/no `refused`
+// was asked first and holds no reason. `refusalReason` holds it. What is made is
+// unchanged.
 //
 // VERSION 2 (2026-12-28, row 5b-2509) - A REFUSED VIEW, AND A NAME THAT DID NOT
 // TAKE, SAY WHY, in `refusedWhy`. Version 1 answered "refused True" and "named
@@ -67,3 +73,6 @@ catch (Exception failure)
     refused = true;
     refusedWhy.Add("no 3D view was made - Revit refused it: " + words(failure));
 }
+
+// VERSION 3: filled only when there is no view. A view whose name did not take was made.
+var refusalReason = refused ? string.Join("; ", refusedWhy) : "";

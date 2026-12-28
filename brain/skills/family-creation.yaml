@@ -483,7 +483,7 @@ purpose: |
        project: a project takes a moved origin when the family is loaded
        again.
   2. Create the required reference planes.
-     -> CREATE_REFERENCE_PLANES (PROVEN).
+     -> CREATE_REFERENCE_PLANES (DRAFT).
      * The skeleton, at the positions the sizes put them: left-right planes,
        front-back planes, height planes. One plane for every face whose
        position a parameter drives.
@@ -503,7 +503,7 @@ purpose: |
        of the plan: by hand. A bend whose angle the types choose is a revolve
        (Stage 5 item 4).
   4. Name important reference planes.
-     -> CREATE_REFERENCE_PLANES (PROVEN) names every plane it makes.
+     -> CREATE_REFERENCE_PLANES (DRAFT) names every plane it makes.
   5. Set suitable reference properties.
      -> SET_FAMILY_PLANE_REFERENCE (PROVEN): Left, Right, Front, Back, Top
         and Bottom on the outer planes a project dimensions to, Strong or
@@ -534,7 +534,7 @@ purpose: |
        (the owner's rule, 2026-11-29): Left, Right, Front, Back, Top and
        Bottom at the outer extents of everything the family builds - the box
        round it - so a project can dimension and align to the family's
-       outside. CREATE_REFERENCE_PLANES (PROVEN) makes them, named Left,
+       outside. CREATE_REFERENCE_PLANES (DRAFT) makes them, named Left,
        Right, Front, Back, Top and Bottom, at the extents Stage 0's list
        gives, BEFORE Stage 3 (planes before forms); SET_FAMILY_PLANE_REFERENCE
        gives each its own Is Reference - Left, Right, Front, Back, Top,
@@ -590,7 +590,7 @@ purpose: |
        centred on its insertion point - and from Ref. Level for a height.
        The values are in first (Stage 1 item 11).
   9. Establish angular and radial references where required.
-     -> CREATE_REFERENCE_PLANES (PROVEN) with axis=angle, and
+     -> CREATE_REFERENCE_PLANES (DRAFT) with axis=angle, and
         LABEL_FAMILY_DIMENSION (DRAFT) with an Angle parameter.
      * A sloped plane: each entry of `planes` is Name=degrees, not
        millimetres - a vertical plane drawn in the floor plan, its line
@@ -658,7 +658,7 @@ purpose: |
       is drawn by the modeller by hand.
     * Reference Lines -> CREATE_FAMILY_REFERENCE_LINE (PROVEN), in plan (Stage
       2 item 3).
-    * Reference Planes -> CREATE_REFERENCE_PLANES (PROVEN).
+    * Reference Planes -> CREATE_REFERENCE_PLANES (DRAFT).
     * Nested Families -> Stage 8.
     * Adaptive Components -> ADAPTIVE-FAMILY-CREATION, a method of its own.
     * Arrays -> ARRAY_FAMILY_FORMS (DRAFT), Stage 6.
@@ -1104,7 +1104,7 @@ purpose: |
         extruded stub, neck or flange face the service leaves by (a revolve's
         flat end takes a pad, below) -
         with ADD_FAMILY_CONNECTOR's form= and facing= and facePlane left out
-        (item 3). CREATE_REFERENCE_PLANES (PROVEN) makes a plane for a
+        (item 3). CREATE_REFERENCE_PLANES (DRAFT) makes a plane for a
         connector ONLY where one is really needed: a port a project must
         dimension or align to, a face that can only be found by the plane it
         lies on (the nested frame's ring below), or a connector moved onto a
@@ -1906,7 +1906,7 @@ purpose: |
         any connector is made.
   7. Establish only the reference planes required for geometry and
      connectors.
-     -> CREATE_REFERENCE_PLANES (PROVEN): the six OUTLINE planes at the
+     -> CREATE_REFERENCE_PLANES (DRAFT): the six OUTLINE planes at the
         extents of the whole family, green (Stage 2 item 6 - every family
         has them, the owner's rule of 2026-11-29); a plane a form is
         sketched on where a centre plane will not do; and a connector plane

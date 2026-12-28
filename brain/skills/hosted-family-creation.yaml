@@ -147,7 +147,7 @@ purpose: |
   family-creation Stage 2 holds. A host adds:
   1. Measure every size from the template's HOST FACE or its centre planes,
      never from the edge of a form.
-     -> CREATE_REFERENCE_PLANES (PROVEN); SET_FAMILY_PLANE_REFERENCE (PROVEN),
+     -> CREATE_REFERENCE_PLANES (DRAFT); SET_FAMILY_PLANE_REFERENCE (PROVEN),
         with Heron's default gray for the planes the build adds;
         LABEL_FAMILY_DIMENSION (DRAFT).
   2. A part that swings about a pivot, on a reference line's own planes.
