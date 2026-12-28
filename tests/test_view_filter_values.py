@@ -24,10 +24,10 @@ HOW, AND WHAT IT CANNOT SAY
 As tests/test_schedule_filter_values.py: each whole fragment.cs is compiled
 against small stand-in Revit classes, whose rules are EVALUATED, so a case says
 which ducts a filter catches and not only what kind of rule it is. A text rule
-catches nothing on a parameter that holds no text. Revit 2024 does so on a number,
-but on 2026-12-28 it did find ducts by part of a System Type's name, so the road
-where a part of a name IS found is not run here: Group VQ, VQ11. The stand-in
-reads millimetres and feet and inches only, and is compiled as Revit 2022 and
+catches nothing on a number, and goes by the name shown on what holds a type or a
+level, as Revit 2024 did with a duct's System Type on 2026-12-28 (Group VQ, VQ11).
+Whether Revit does so on every such parameter and release is not known, so Phase
+Created stands here for one where it does not. The stand-in reads millimetres and feet and inches only, and is compiled as Revit 2022 and
 later: the 2020 and 2021 lines are held by the compile gate alone. What a real
 Revit holds is NEEDS-CHECKING Group VQ. Exits 3 when .NET is absent or cannot
 build here, which is NOT a pass.
@@ -234,12 +234,17 @@ namespace Stand
     public class FilterStringGreaterOrEqual : FilterStringRuleEvaluator { public override bool Is(string h, string r) { return string.Compare(h, r, StringComparison.OrdinalIgnoreCase) >= 0; } }
     public class FilterStringLess : FilterStringRuleEvaluator { public override bool Is(string h, string r) { return string.Compare(h, r, StringComparison.OrdinalIgnoreCase) < 0; } }
     public class FilterStringLessOrEqual : FilterStringRuleEvaluator { public override bool Is(string h, string r) { return string.Compare(h, r, StringComparison.OrdinalIgnoreCase) <= 0; } }
-    // A TEXT RULE ON WHAT HOLDS NO TEXT CATCHES NOTHING, as Revit 2024 showed on Width.
+    // A TEXT RULE CATCHES NOTHING ON A NUMBER, as Revit 2024 showed on Width, and goes by the name
+    // shown on an element, as it showed on System Type. On Phase Created it finds nothing here.
     public class FilterStringRule : FilterRule
     {
         public string RuleString { get; set; } public FilterStringRuleEvaluator E;
         public FilterStringRuleEvaluator GetEvaluator() { return E; }
-        public override bool Passes(Element e) { var p = On(e, StorageType.String); return p != null && E.Is(p.AsString(), RuleString); }
+        public override bool Passes(Element e) {
+            var p = On(e, StorageType.String); if (p != null) return E.Is(p.AsString(), RuleString);
+            p = P == new ElementId(BuiltInParameter.PHASE_CREATED) ? null : On(e, StorageType.ElementId);
+            return p != null && E.Is(p.AsValueString(), RuleString);
+        }
     }
     public abstract class FilterNumericRuleEvaluator { public abstract bool Is(double apart, double near); }
     public class FilterNumericEquals : FilterNumericRuleEvaluator { public override bool Is(double d, double n) { return Math.Abs(d) <= n; } }
@@ -320,6 +325,7 @@ namespace Stand
     }
     public abstract class ElementLogicalFilter : ElementFilter { public IList<ElementFilter> F; public IList<ElementFilter> GetFilters() { return F; } }
     public class LogicalOrFilter : ElementLogicalFilter { public LogicalOrFilter(IList<ElementFilter> f) { F = f; } public override bool Passes(Element e) { return F.Any(x => x.Passes(e)); } }
+    public class LogicalAndFilter : ElementLogicalFilter { public LogicalAndFilter(IList<ElementFilter> f) { F = f; } public override bool Passes(Element e) { return F.All(x => x.Passes(e)); } }
     public class ElementMulticategoryFilter : ElementFilter
     {
         private readonly List<ElementId> _c;
@@ -342,7 +348,8 @@ namespace Stand
         public static bool ElementFilterIsAcceptableForParameterFilterElement(Document doc, ISet<ElementId> cats, ElementFilter test) { return test != null; }
         public ICollection<ElementId> GetCategories() { return Cats; }
         public ElementFilter GetElementFilter() { return Test; }
-        public ICollection<ElementId> GetElementFilterParameters() { return ((ElementParameterFilter)Test).GetRules().Select(r => r.P).Distinct().ToList(); }
+        public ICollection<ElementId> GetElementFilterParameters() { return Under(Test).Select(r => r.P).Distinct().ToList(); }
+        static IEnumerable<FilterRule> Under(ElementFilter f) { var l = f as ElementLogicalFilter; return l == null ? ((ElementParameterFilter)f).GetRules() : l.F.SelectMany(Under); }
         public void ClearRules() { }
         public void SetCategories(ICollection<ElementId> c) { Writes++; Cats = c.ToList(); }
         public bool SetElementFilter(ElementFilter f) { Writes++; Test = f; return true; }
@@ -557,12 +564,24 @@ CASES = {
     "a level by its name": (one("Reference Level", "Level 2"), {"F": [3, 4]}, "Reference Level equals 'Level 2'"),
     "above a level": (one("Reference Level", "is above Level 1"), {"F": [3, 4, 5]}, "Reference Level is greater than 'Level 1'"),
     "at or below a level": (one("Reference Level", "<= Level 2"), {"F": [1, 2, 3, 4]}, "is less than or equal to 'Level 2'"),
-    "no such level": (one("Reference Level", "Level 9"), {}, "nothing it can hold is called 'Level 9'. There are: Level 1, Level 2"),
-    "part of a level's name": (one("Reference Level", "contains Level"), {}, "Revit finds nothing there today by that part of a name, 'contains Level'"),
+    # A NAME NOTHING HAS TODAY is a filter for later, as it was in version 6.
+    "a level there is not": (one("Reference Level", "Level 9"), {"F": []}, "'F' CATCHES NOTHING TODAY, though this model has 5 element(s) in its categories: "
+        "'Reference Level' - nothing it can hold is called 'Level 9' today. There are: Level 1, Level 2. The rule goes by the name, so it will catch one that gets it later | 'F': "),
+    "everything but a level there is not": (one("Reference Level", "does not equal Level 9"), {"F": [1, 2, 3, 4, 5]}, "it will leave out one that gets it later"),
+    "a type there is not, beside one there is": (one("Type", "Oval, Round Duct: Standard", names="A/B"), {"A": [], "B": [4, 5]}, "'A' CATCHES NOTHING TODAY"),
+    "a phase there is not, where Revit goes by no name": (one("Phase Created", "Phase 9"), {"F": []}, "so it will NOT catch one made later"),
+    "a level there is not, none in use": (one("Reference Level", "Level 9", empty=True), {"F": []}, "it could not be tried"),
+    "above a level there is not": (one("Reference Level", "> Level 9"), {}, "nothing it can hold is called 'Level 9' today"),
+    "part of a level's name": (one("Reference Level", "contains Level"), {"F": [1, 2, 3, 4]}, "Reference Level contains 'Level'"),
+    "part of a name nothing has": (one("Reference Level", "contains Attic"), {}, "Revit finds nothing there today by that part of a name, 'contains Attic'"),
     "a phase nothing is in": (one("Phase Created", "Existing"), {"F": []}, "Phase Created equals 'Existing'"),
     "above a phase": (one("Phase Created", "> Existing"), {}, "only levels are above or below one another"),
-    "two types of one name": (one("Type", "Standard"), {}, "2 of them are called 'Standard'"),
-    "and one of them": (one("Type", "Round Duct: Standard"), {"F": [4, 5]}, "Type equals 'Standard'"),
+    # A NAME TWO TYPES SHARE takes both, as it did in version 6, and says which.
+    "two types of one name": (one("Type", "Standard"), {"F": [1, 2, 3, 4, 5]}, "2 of them are called 'Standard', and every one is meant: Rectangular Duct: Standard, Round Duct: Standard"),
+    "and read back by family": (one("Type", "Standard"), {"F": [1, 2, 3, 4, 5]}, "rule Type equals 'Rectangular Duct: Standard' OR Type equals 'Round Duct: Standard'; catches 5"),
+    "neither of two of one name": (one("Type", "does not equal Standard"), {"F": []}, "Type does not equal 'Rectangular Duct: Standard' AND Type does not equal 'Round Duct: Standard'"),
+    "one of them": (one("Type", "Round Duct: Standard"), {"F": [4, 5]}, "Type equals 'Round Duct: Standard'"),
+    "above a name two share": (one("Type", "> Standard"), {}, "only levels are above or below one another"),
     # TEXT IS AS IT WAS.
     "text begins with": (one("Mark", "begins with D-0"), {"F": [1, 2]}, "Mark begins with 'D-0'"),
     "text that looks like a number": (one("Mark", "100"), {"F": [5]}, "Mark equals '100'"),
@@ -579,6 +598,12 @@ CASES = {
     "two rules on numbers": (one("Width", ">= 300", more="Width <= 400; Mark contains D-"), {"F": [1, 2]}, "Width is less than or equal to 400 mm"),
     "either of two": (one("Width", "600", more="Reference Level = Level 1", how="or"), {"F": [1, 2, 4]}, " OR "),
     "a rule's text that holds a sign": (one("Width", "> 1", more="Mark equals > 5"), {"F": [3]}, "Mark equals '> 5'"),
+    "a shared name, and a second rule": (one("Type", "Standard", more="Width = 600"), {"F": [4]},
+        "rule (Type equals 'Rectangular Duct: Standard' OR Type equals 'Round Duct: Standard') AND Width equals 600 mm; catches 1"),
+    "a shared name as the second rule": (one("Width", "300", more="Type = Standard"), {"F": [1, 2]}, "Width equals 300 mm AND (Type equals"),
+    "neither of a shared name, or a second rule": (one("Type", "does not equal Standard", more="Width = 600", how="or"), {"F": [4]},
+        "rule (Type does not equal 'Rectangular Duct: Standard' AND Type does not equal 'Round Duct: Standard') OR Width equals 600 mm"),
+    "a name nothing has as the second rule": (one("Width", "300", more="Reference Level != Level 9"), {"F": [1, 2]}, "nothing it can hold is called 'Level 9' today"),
     "a second rule that is not a number": (one("Width", "600", more="Width > wide"), {}, "does not read 'wide'"),
     # ONE PER VALUE.
     "one per width": (each("Width", prefix="W "), {"W 300 mm": [1, 2], "W 300.4 mm": [3], "W 600 mm": [4]}, "3 distinct value(s) of 'Width'"),
@@ -590,6 +615,11 @@ CASES = {
     "changed: a width by a sign": (change("> 300", "Width"), {"Wide": [3, 4]}, "Width is greater than 300 mm"),
     "changed: already so": (change("300 mm"), {"Wide": [1, 2]}, "already so, not changed"),
     "changed: to a level": (change("Level 2", "Reference Level"), {"Wide": [3, 4]}, "Reference Level equals 'Level 2'"),
+    "changed: to a level there is not": (change("Level 9", "Reference Level"), {"Wide": []}, "'Wide' CATCHES NOTHING TODAY, though this model has 5 element(s) in its categories: "
+        "'Reference Level' - nothing it can hold is called 'Level 9' today"),
+    "changed: to a name two types share": (change("Standard", "Type"), {"Wide": [1, 2, 3, 4, 5]}, "every one is meant: Rectangular Duct: Standard, Round Duct: Standard"),
+    "changed: to one of them": (change("Round Duct: Standard", "Type"), {"Wide": [4, 5]}, "Type equals 'Round Duct: Standard'"),
+    "changed: above a level there is not": (change("> Level 9", "Reference Level"), {"Wide": [1, 2]}, "nothing it can hold is called 'Level 9' today"),
     "changed: not a number": (change("wide"), {"Wide": [1, 2]}, "does not read 'wide'"),
     "changed: contains": (change("contains 3"), {"Wide": [1, 2]}, "is for text"),
     "changed: to nothing there": (change("450"), {"Wide": []}, "CATCHES NOTHING TODAY"),

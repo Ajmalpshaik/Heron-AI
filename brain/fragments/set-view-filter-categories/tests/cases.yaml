@@ -100,6 +100,11 @@ negative:
       changed 1, readBack "Width is greater than 400 mm" and the ducts wider than
       that; the second time changed 0 and the filter already so
 
+  - given: VERSION 4. the same filter, parameterName Type, matchValue a name two duct types share, then a name no type has
+    expect: >
+      the ducts of both types, each type named with its family; then the rule set all
+      the same, and the read-back opens with "CATCHES NOTHING TODAY" and the names there are
+
   - given: VERSION 4, NEGATIVE. the same filter, matchValue "wide", then "contains 3"
     expect: >
       NOTHING changed; the first says Revit does not read 'wide' as a number and how

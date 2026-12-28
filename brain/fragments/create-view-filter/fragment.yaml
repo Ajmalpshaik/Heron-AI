@@ -162,7 +162,9 @@ contract:
     # less than", "is less than or equal to", or > >= < <= != ("> 600"); never
     # contains, begins with or ends with. A level, phase, workset, material, type
     # or system type by its whole name - "Level 2", "Round Duct: Standard" - and a
-    # yes/no as yes or no. What the parameter cannot hold is refused.
+    # yes/no as yes or no. What the parameter cannot hold is refused, but a name
+    # no level, type or the like has today is kept for later and said so, and a
+    # name two types share ("Standard") takes them all, each named in the answer.
     # "has no value" - or "is blank" - ALONE catches the elements whose
     # parameter is empty; a value left blank is refused.
     #

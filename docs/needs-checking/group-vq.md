@@ -35,7 +35,7 @@ other lines of C# for units and definitions, and nothing but the compile holds t
 | ~~**VQ3**~~ | Ducts, Width, `matchValue=> 250`; then `is greater than 250`; then `filterName` of two names and `matchValue=300, <= 250` | The first two catch the same ducts, the ones wider than 250. The third makes two filters, one value each |
 | ~~**VQ4**~~ | Ducts, Width, `matchValue=>= 300`, `moreRules=Height < 300` | Both rules in `readBack`, and only the ducts that meet both |
 | ~~**VQ5**~~ | Ducts of several widths selected, `perValue=true`, `parameterName=Width`, `namePrefix="VQ W "` in double quotes | One filter per width, named by the width as the project shows it. The counts add up to the ducts that have a width |
-| ~~**VQ6**~~ | Walls, `parameterName=Base Constraint`, `matchValue=[a level]`; then `is above [that level]`; then `Level 99` | The walls that start there; the walls that start on a higher level. **Must refuse** the third, listing the levels |
+| ~~**VQ6**~~ | Walls, `parameterName=Base Constraint`, `matchValue=[a level]`; then `is above [that level]`; then `Level 99` | The walls that start there; the walls that start on a higher level. The third was refused then and is kept now: VQ20 |
 | ~~**VQ7**~~ | Floors, `parameterName=Structural`, `matchValue=yes`; then `no`; then `maybe`. Walls, `parameterName=Function`, `matchValue=Exterior` | The two counts add up to the floors, read back as 'Yes' and 'No'. **Must refuse** *maybe*. *Function equals 'Exterior'*, a word and no number |
 | ~~**VQ8**~~ | A category with NOTHING in the model, its size `> 300`; the schedules counted before and after | KEPT, *is greater than 300 mm*. As many schedules as before: the one made to ask the unit is gone |
 | ~~**VQ9**~~ | Ducts, Width, a width no duct has | KEPT, and `readBack` opens with *CATCHES NOTHING TODAY* and the widths there are |
@@ -50,15 +50,20 @@ other lines of C# for units and definitions, and nothing but the compile holds t
 | | *RENUMBER_SEQUENTIAL version 6* ([row 5b-2923](../fragment-issues/row-5b-2923.md)) | |
 | ~~**VQ16**~~ | Two doors, `parameterName=Mark`, `prefix=VQ-`, `startAt=1`; the same again | KEPT, `renumbered` 2; then NOTHING CHANGED, `alreadySo` 2 |
 | | *Still owed* | |
-| **VQ17** | **Revit 2020:** VQ1, VQ3, VQ6, VQ8, VQ12, VQ15 and VQ16 | The same as on Revit 2024. **Must refuse** *wide* and *Level 99* |
+| **VQ17** | **Revit 2020:** VQ1, VQ3, VQ6, VQ8, VQ12, VQ15 and VQ16 | The same as on Revit 2024. *Level 99* as in VQ20. **Must refuse** *wide* |
 | **VQ18** | A workshared model: Ducts, `parameterName=Workset`, `matchValue=[a workset]`; then a name no workset has | The ducts on it, read back by its name. **Must refuse** the second, listing the worksets |
 | **VQ19** | Ducts, `System Type` *contains* a word no system type on a duct has | **Must refuse**: *Revit finds nothing there today by that part of a name*, and what it holds |
+| **VQ20** | Walls, `parameterName=Base Constraint`, `matchValue=Level 99`; then `is above Level 99` | KEPT. `readBack` opens with *CATCHES NOTHING TODAY*, *nothing it can hold is called 'Level 99' today* and the levels there are. **Write down** whether it says that the rule *will catch one that gets it later* or *will NOT*. **Must refuse** the second |
+| **VQ21** | Ducts, `parameterName=Type`, `matchValue=[a type name that two duct families share]`; then a new name with `moreRules=Width > 400` as well; then `[family]: [that name]` | The first catches the ducts of both and names each as *family: type*. The second reads *(Type equals ... OR Type equals ...) AND Width is greater than 400 mm* and catches fewer. The third catches the one family's alone |
+| **VQ22** | `SET_VIEW_FILTER_CATEGORIES` on the third filter of VQ21, `parameterName=Type`, `matchValue=[the shared name]`; the same again; then a name no type has | `changed` 1, both named; then NOTHING CHANGED; then `changed` 1 and *CATCHES NOTHING TODAY* |
 
 ### Run on Revit 2024, 2026-12-28
 
 By the parent session through Heron, on a scratch model, at bf751e4b9. Since then one sentence of the refusal
 for part of a name changed in both cards that make a rule: it said Revit never finds one, and VQ11 showed that it can. **That
-refusal has not run in Revit**: in VQ11 the part was found.
+refusal has not run in Revit**: in VQ11 the part was found. **Two refusals became filters again** in the same cards: a type or level
+name that nothing has today, and a type name that two families share. Neither has run in Revit as it is now, nor has the read-back
+of a rule inside brackets: VQ20 to VQ22.
 
 | ID | Result |
 |---|---|
@@ -78,4 +83,4 @@ refusal has not run in Revit**: in VQ11 the part was found.
 | VQ14 | **PASS.** REFUSED, still *> 400* |
 | VQ15 | **PASS.** No *internal units*; every view in brief, 0.6 seconds |
 | VQ16 | **PASS** |
-| VQ17 to VQ19 | NOT RUN |
+| VQ17 to VQ22 | NOT RUN |
