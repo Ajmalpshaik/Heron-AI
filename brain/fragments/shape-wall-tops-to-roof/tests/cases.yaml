@@ -71,6 +71,15 @@ negative:
       the card is not offered on that release at all - the lookup's release
       wall leaves it out, as it does ATTACH_WALLS on 2024
 
+  # VERSION 2 (2026-12-28, row 5b-3090). NOT RUN.
+  - given: >
+      the outside walls of a house with a main roof and a wing roof, in one call,
+      one of them a wing wall whose end runs under the main roof
+    expect: >
+      every wall Revit takes is in shapedIds; a wall it will not take is in
+      refused with Revit's own words and has no profile sketch afterwards. No
+      warning box, and the call is kept. Written down: the words Revit gave
+
 second_route:
   - >
     By hand on the same wall: Edit Profile, read the corner heights off the
