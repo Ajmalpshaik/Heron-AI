@@ -5,6 +5,13 @@
 //
 // ASSUMES AN OPEN TRANSACTION (Golden Rule 16) and does not open one.
 //
+// VERSION 4 (2026-12-28, FRAGMENT-ISSUES row 5b-2911) - AN OPEN END MAKES THE
+// FLOW TOO LOW, SO THE SIZE TOO SMALL, AND THAT IS SAID. Seen on ducts on Revit
+// 2024: a 200 L/s terminal on a branch open at its far end gave the branch a
+// Flow of 126.2 L/s. The open ends of the systems these pipes are in are counted
+// before the first write and named in `findings`, before the sizes. Every size
+// is version 3's, and nothing is refused for it.
+//
 // UNITS ARE PLAIN ARITHMETIC AND NEVER A UNITS API (D-20). Revit's internal
 // length is feet and its internal flow is cubic feet per second. 304.8 mm per
 // foot and 0.028316846592 m3 per ft3 are both exact. Asking Revit to convert
@@ -160,6 +167,90 @@ Func<Dictionary<ElementId, int>, int> fittingsIn = open =>
     return fittings;
 };
 
+// VERSION 4 (row 5b-2911): THE OPEN ENDS OF THE SYSTEMS THESE PIPES ARE IN, in
+// words, or nothing where there is none. An END connector for piping with no
+// other element's connector joined to it: refs to the element itself, to a
+// system and to a logical connector are not a joint, and IsConnected is not
+// asked (REPORT_CONNECTORS's rule). Revit's own network of each system is read,
+// once, and nothing else in the model. MEASURE_MEP_VELOCITY's words, for water.
+// `openConnectorsBefore` is another question: only what stands around these
+// pipes, to see what a resize opened.
+Func<string> openEndsOfTheSystems = () =>
+{
+    var systems = new Dictionary<ElementId, PipingSystem>();
+    var notRead = 0;
+    foreach (var item in elements)
+    {
+        var run = item as MEPCurve;
+        if (run == null) continue;
+        try
+        {
+            var on = run.MEPSystem as PipingSystem;
+            if (on != null) systems[on.Id] = on;
+        }
+        catch (Exception) { notRead++; }
+    }
+
+    var seen = new HashSet<ElementId>();
+    var openAt = new List<ElementId>();
+    var openCount = 0;
+    var withNoEquipment = false;
+    foreach (var system in systems.Values)
+    {
+        ElementSet network = null;
+        try { network = system.PipingNetwork; } catch (Exception) { network = null; }
+        if (network == null) { notRead++; continue; }
+        var openHere = 0;
+        foreach (Element part in network)
+        {
+            if (part == null || !seen.Add(part.Id)) continue;
+            var itsConnectors = connectorsOf(part);
+            if (itsConnectors == null) { notRead++; continue; }
+
+            var openOnPart = 0;
+            foreach (Connector connector in itsConnectors)
+            {
+                try
+                {
+                    if (connector.ConnectorType != ConnectorType.End || connector.Domain != Domain.DomainPiping) continue;
+                    var joined = false;
+                    foreach (Connector other in connector.AllRefs)
+                    {
+                        var owner = other == null ? null : other.Owner;
+                        if (owner == null || owner is MEPSystem || owner.Id == part.Id) continue;
+                        if (other.ConnectorType == ConnectorType.Logical) continue;
+                        joined = true;
+                        break;
+                    }
+                    if (!joined) openOnPart++;
+                }
+                catch (Exception) { notRead++; }
+            }
+            if (openOnPart > 0) { openHere += openOnPart; openAt.Add(part.Id); }
+        }
+        openCount += openHere;
+        if (openHere > 0)
+        {
+            try { if (system.BaseEquipment == null) withNoEquipment = true; }
+            catch (Exception) { withNoEquipment = true; }
+        }
+    }
+
+    var words = "";
+    if (openCount > 0)
+        words = string.Format("OPEN ENDS: {0} in the {1} piping system(s) these are in, on {2}{3}. Revit lets part of the flow in "
+            + "or out at each one, so the flow it gives a pipe can be too low, and so is what is worked out from it here: the "
+            + "flows are only as good as the system is closed{4}", openCount, systems.Count,
+            string.Join(", ", openAt.Take(5).Select(id => id.ToString())),
+            openAt.Count > 5 ? string.Format(" and {0} more element(s)", openAt.Count - 5) : "",
+            !withNoEquipment ? "" : openCount == 1 ? ". It may be where the system is fed from, and then nothing is wrong"
+                : ". One of them may be where it is fed from");
+    if (notRead > 0)
+        words += (words.Length > 0 ? ". " : "") + string.Format("Whether there are {0}open ends could not be read in {1} "
+            + "place(s) of the piping system(s) these are in", openCount > 0 ? "more " : "", notRead);
+    return words;
+};
+
 var haveBores = boresMm != null && nominalSizesMm != null
     && boresMm.Count == nominalSizesMm.Count && boresMm.Count > 0;
 
@@ -223,6 +314,10 @@ else
         flow = numberOf(one, BuiltInParameter.RBS_PIPE_FLOW_PARAM) * cubicMetresPerCubicFoot,
         diameter = numberOf(one, BuiltInParameter.RBS_PIPE_DIAMETER_PARAM) * mmPerFoot
     }).ToList();
+
+    // Read with the flows, before a size is written (version 4).
+    var openEndsSaid = openEndsOfTheSystems();
+    if (openEndsSaid.Length > 0) findings.Add(openEndsSaid);
 
     foreach (var start in starts)
     {

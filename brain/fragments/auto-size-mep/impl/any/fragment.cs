@@ -4,6 +4,14 @@
 //
 // ASSUMES AN OPEN TRANSACTION (Golden Rule 16). `targetVelocity` is m/s.
 //
+// VERSION 4 (2026-12-28, FRAGMENT-ISSUES row 5b-2911) - AN OPEN END MAKES THE
+// FLOW TOO LOW, SO THE SIZE TOO SMALL, AND THAT IS SAID. Revit lets part of the
+// air in at every open end of a system: a 200 L/s diffuser on a branch open at
+// its far end gave the branch a Flow of 126.2 L/s (Revit 2024). The open ends of
+// the systems these ducts are in are counted before the first write and named in
+// `findings`, before the sizes. Every size is version 3's, and nothing is
+// refused for it.
+//
 // VERSION 3 (2026-12-27, FRAGMENT-ISSUES row 5b-2521) - A LINED DUCT IS SIZED ON
 // THE AIR IT HAS. The size Revit holds, and the size written here, are the
 // OUTSIDE of the lining. Version 2 took them for the air's own, so on a lined
@@ -106,6 +114,97 @@ Func<Element, double> liningOf = one =>
 };
 var linedSized = 0;
 
+// VERSION 4 (row 5b-2911): THE OPEN ENDS OF THE SYSTEMS THESE DUCTS ARE IN, in
+// words, or nothing where there is none. An END connector for air with no other
+// element's connector joined to it: refs to the element itself, to a system and
+// to a logical connector are not a joint, and IsConnected is not asked
+// (REPORT_CONNECTORS's rule). Revit's own network of each system is read, once,
+// and nothing else in the model. The same words as MEASURE_MEP_VELOCITY.
+Func<string> openEndsOfTheSystems = () =>
+{
+    var systems = new Dictionary<ElementId, MechanicalSystem>();
+    var notRead = 0;
+    foreach (var item in elements)
+    {
+        var run = item as MEPCurve;
+        if (run == null) continue;
+        try
+        {
+            var on = run.MEPSystem as MechanicalSystem;
+            if (on != null) systems[on.Id] = on;
+        }
+        catch (Exception) { notRead++; }
+    }
+
+    var seen = new HashSet<ElementId>();
+    var openAt = new List<ElementId>();
+    var openCount = 0;
+    var withNoEquipment = false;
+    foreach (var system in systems.Values)
+    {
+        ElementSet network = null;
+        try { network = system.DuctNetwork; } catch (Exception) { network = null; }
+        if (network == null) { notRead++; continue; }
+        var openHere = 0;
+        foreach (Element part in network)
+        {
+            if (part == null || !seen.Add(part.Id)) continue;
+            ConnectorSet itsConnectors = null;
+            try
+            {
+                var curve = part as MEPCurve;
+                var instance = part as FamilyInstance;
+                if (curve != null) itsConnectors = curve.ConnectorManager.Connectors;
+                else if (instance != null && instance.MEPModel != null && instance.MEPModel.ConnectorManager != null)
+                    itsConnectors = instance.MEPModel.ConnectorManager.Connectors;
+            }
+            catch (Exception) { itsConnectors = null; }
+            if (itsConnectors == null) { notRead++; continue; }
+
+            var openOnPart = 0;
+            foreach (Connector connector in itsConnectors)
+            {
+                try
+                {
+                    if (connector.ConnectorType != ConnectorType.End || connector.Domain != Domain.DomainHvac) continue;
+                    var joined = false;
+                    foreach (Connector other in connector.AllRefs)
+                    {
+                        var owner = other == null ? null : other.Owner;
+                        if (owner == null || owner is MEPSystem || owner.Id == part.Id) continue;
+                        if (other.ConnectorType == ConnectorType.Logical) continue;
+                        joined = true;
+                        break;
+                    }
+                    if (!joined) openOnPart++;
+                }
+                catch (Exception) { notRead++; }
+            }
+            if (openOnPart > 0) { openHere += openOnPart; openAt.Add(part.Id); }
+        }
+        openCount += openHere;
+        if (openHere > 0)
+        {
+            try { if (system.BaseEquipment == null) withNoEquipment = true; }
+            catch (Exception) { withNoEquipment = true; }
+        }
+    }
+
+    var words = "";
+    if (openCount > 0)
+        words = string.Format("OPEN ENDS: {0} in the {1} duct system(s) these are in, on {2}{3}. Revit lets part of the air in "
+            + "or out at each one, so the flow it gives a duct can be too low, and so is what is worked out from it here: the "
+            + "flows are only as good as the system is closed{4}", openCount, systems.Count,
+            string.Join(", ", openAt.Take(5).Select(id => id.ToString())),
+            openAt.Count > 5 ? string.Format(" and {0} more element(s)", openAt.Count - 5) : "",
+            !withNoEquipment ? "" : openCount == 1 ? ". It may be where the system is fed from, and then nothing is wrong"
+                : ". One of them may be where it is fed from");
+    if (notRead > 0)
+        words += (words.Length > 0 ? ". " : "") + string.Format("Whether there are {0}open ends could not be read in {1} "
+            + "place(s) of the duct system(s) these are in", openCount > 0 ? "more " : "", notRead);
+    return words;
+};
+
 if (targetVelocity <= 0)
 {
     findings.Add("A target velocity is needed and there is no default worth trusting - a main at 7 m/s "
@@ -174,6 +273,10 @@ else
         width = numberOf(one, BuiltInParameter.RBS_CURVE_WIDTH_PARAM) * mmPerFoot,
         height = numberOf(one, BuiltInParameter.RBS_CURVE_HEIGHT_PARAM) * mmPerFoot
     }).ToList();
+
+    // Read with the flows, before a size is written (version 4).
+    var openEndsSaid = unitsAgree ? openEndsOfTheSystems() : "";
+    if (openEndsSaid.Length > 0) findings.Add(openEndsSaid);
 
     foreach (var start in starts)
     {

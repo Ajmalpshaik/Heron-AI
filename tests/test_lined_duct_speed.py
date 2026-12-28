@@ -99,8 +99,20 @@ namespace HeronLined.Stand
         public Parameter get_Parameter(BuiltInParameter which) { Parameter one; return Has.TryGetValue(which, out one) ? one : null; }
         public ElementId GetTypeId() { return Type; }
     }
-    public class Duct : Element { }
-    public class FlexDuct : Element { }
+    // No duct here is in a system: the open ends of one are tests/test_open_ends_lower_the_flow.py's.
+    public enum ConnectorType { End, Logical }
+    public enum Domain { DomainHvac }
+    public class Connector { public ConnectorType ConnectorType; public Domain Domain; public ConnectorSet AllRefs; public Element Owner; }
+    public class ConnectorSet : List<Connector> { }
+    public class ConnectorManager { public ConnectorSet Connectors = new ConnectorSet(); }
+    public class ElementSet : List<Element> { }
+    public class MEPSystem : Element { public Element BaseEquipment; }
+    public class MechanicalSystem : MEPSystem { public ElementSet DuctNetwork = new ElementSet(); }
+    public class MEPModel { public ConnectorManager ConnectorManager; }
+    public class FamilyInstance : Element { public MEPModel MEPModel; }
+    public class MEPCurve : Element { public MEPSystem MEPSystem; public ConnectorManager ConnectorManager = new ConnectorManager(); }
+    public class Duct : MEPCurve { }
+    public class FlexDuct : MEPCurve { }
     public class DuctType : Element { public ConnectorProfileType Shape; }
     public class InsulationLiningBase : Element
     {

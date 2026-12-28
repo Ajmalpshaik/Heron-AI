@@ -27,7 +27,14 @@ capability: AUTO_SIZE_PIPE
 # same loop. The flows and the sizes are now read first, and `noFlow` holds only
 # what had none at the start. Run on Revit 2024 the same day as a dry run (Group
 # US): version 2 gave the same answer there, so that call did not show the fault.
-version: 3
+#
+# VERSION 4 (2026-12-28, row 5b-2911) - OPEN ENDS ARE SAID. Revit lets part of the
+# flow in at every open end of a system, so the flow it gives is too low and the
+# size picked from it too small. Seen on ducts on Revit 2024. `findings` now
+# counts the open ends of the systems these pipes are in, before the first
+# write, and names five. Every size is version 3's. NOT RUN IN REVIT:
+# NEEDS-CHECKING Group VP.
+version: 4
 source: OFFICIAL
 risk: MODIFY
 
