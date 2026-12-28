@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-ELE-010
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -20,8 +20,8 @@ semantic-identity: "lengthen a roof by extrusion: move its Extrusion Start or En
 # 2022.1.80, 2023.1.90, 2024.3.60, 2025.4.60, 2026.4.10 and 2027.4.0: a roof by
 # EXTRUSION's extent is its Extrusion Start and End (EXTRUSION_START_PARAM,
 # EXTRUSION_END_PARAM) on every release, so its end can be moved. A roof by
-# FOOTPRINT's edges are its sketch (VERSION 2 extends one from 2022 - its
-# VERSION comment below, above `capability`; what follows is what version 1 found): FootPrintRoof has GetProfiles and, per
+# FOOTPRINT's edges are its sketch (VERSION 3 moves its lines on every release -
+# its VERSION comment below; what follows is what version 1 found): FootPrintRoof has GetProfiles and, per
 # edge, Offset, Overhang, SlopeAngle, DefinesSlope and ExtendIntoWall, and no
 # SketchId; from 2022 its sketch can be found (Sketch.OwnerId) and edited in a
 # SketchEditScope (IsSketchEditingSupported 2022, ...ForSketchBasedElement
@@ -73,8 +73,8 @@ semantic-identity: "lengthen a roof by extrusion: move its Extrusion Start or En
 #
 # RUNS WITH NO TRANSACTION OPEN, inside Heron's group, since version 2
 # (D-112): it declares `editScopeFailures` and opens its own transactions, as
-# SHAPE_WALL_TOPS_TO_ROOF does - a footprint's sketch is edited only in a
-# SketchEditScope, which cannot start while a transaction is open.
+# SHAPE_WALL_TOPS_TO_ROOF does - a try Revit refuses at the commit has to be
+# taken back, and the next one made, in the same run.
 kind: action
 domain: revit.elements
 capability: EXTEND_ROOF_TO_ROOF
@@ -91,14 +91,24 @@ capability: EXTEND_ROOF_TO_ROOF
 # back. On 2020 and 2021 there is no SketchEditScope and the answer says so,
 # naming the release (`#if REVIT2020 || REVIT2021`). A roof by extrusion is
 # done as in version 1, now in a transaction of its own that is rolled back
-# when the read-back disagrees. NOTHING OF THE FOOTPRINT WAY HAS RUN IN REVIT:
-# its first run is the look row 5b-1930 asked for (Group OY, OY6 to OY8).
-# BACK TO DRAFT. Version 1 was run on Revit 2024 on 2026-11-21 (Group OY,
-# OY1 to OY4 PASS) and signed PROVEN by Ajmal PS the same day - the proof below,
-# kept as the record of what version 1 did. Its fingerprint is version 1's C#;
-# version 2's is new, so the card is DRAFT until OY2 to OY4 are run again on
-# version 2 and OY6 to OY8 are run, and a new proof is signed.
-version: 2
+# when the read-back disagrees. Version 2 was signed on 2026-11-27 (the proof
+# below) on two roofs by EXTRUSION; its footprint way had not run.
+#
+# VERSION 3 (2026-12-28, row 5b-1930) - THE FOOTPRINT WAY WITH NO SKETCH EDIT
+# MODE. Run on Revit 2024 that day (OY6), version 2's way was refused:
+# SketchEditScope.IsSketchEditingSupported is false for a footprint roof's
+# sketch, so it could never work. Now the end line and the two lines beside it
+# are set TOGETHER in one ordinary transaction, so the loop is closed when
+# Revit looks at it. Revit's reference does not say which call it takes on such
+# a line, so three stand one behind the other - each line's geometry curve
+# (CurveElement.SetGeometryCurve), its location curve (LocationCurve.Curve),
+# and the end line moved with the two beside it set - each in a group of its
+# own, taken back when Revit refuses it or the read-back disagrees; the answer
+# says which held. Every call is in the 2020 API, so 2020 and 2021 are no
+# longer refused. A roof by extrusion is changed exactly as in version 2. BACK
+# TO DRAFT: the proof below is version 2's, kept as its record. NOT TESTED IN
+# REVIT - OY6 to OY8.
+version: 3
 source: OFFICIAL
 risk: MODIFY
 
@@ -113,9 +123,10 @@ purpose: >
   read back off the roof's geometry. The end is flat, so it goes to its
   farthest point and elsewhere further - through the other roof and under
   it; cleaning the overlap is offered as the next step, and the part under
-  the other roof stays, said. From Revit 2022 a roof by footprint's gable end
-  is moved the same way, in sketch edit mode; on 2020 and 2021 the answer
-  names the release and says it is done by hand. Two ends that both meet are
+  the other roof stays, said. A roof by footprint's gable end is moved the
+  same way: its end line goes out by the distance and the two lines beside it
+  are lengthened, each line keeping its slope; when Revit will not take that,
+  the answer says so in Revit's words. Two ends that both meet are
   not chosen between. The other roof must show in the
   3D view: rays only see what the view shows.
 
@@ -123,9 +134,9 @@ contract:
   needs:
     - name: doc
       type: Document
-    # Heron's failure discipline for the card's own transactions and its
-    # sketch edit scope - the switch that runs it with no transaction open,
-    # inside Heron's group (D-112), since version 2.
+    # Heron's failure discipline for the card's own transactions - the switch
+    # that runs it with no transaction open, inside Heron's group (D-112),
+    # since version 2.
     - name: editScopeFailures
       type: IFailuresPreprocessor
       source: ambient
@@ -135,9 +146,9 @@ contract:
     - name: view3d
       type: View3D
       source: request
-    # The two roofs, FROM THE SELECTION: the roof to extend - a roof by
-    # extrusion, or from Revit 2022 a roof by footprint (version 2) - and
-    # the roof its end is to meet. Anything else is named and left alone.
+    # The two roofs, FROM THE SELECTION: the roof to extend - by extrusion or
+    # by footprint - and the roof its end is to meet. Anything else is named
+    # and left alone.
     - name: elements
       type: IList<Element>
     # MILLIMETRES - the most the end may move. Left out, nothing is changed:
@@ -149,8 +160,9 @@ contract:
       optional: true
       absent: NaN
     # Which of the two to extend, by its element id as Revit shows it - only
-    # needed when an end of each roof meets the other (from 2022 a roof by
-    # footprint's gable end counts too - version 2). Left out, the one end that meets is the one extended.
+    # needed when an end of each roof meets the other (a roof by footprint's
+    # gable end counts too). Left out, the one end that meets is the one
+    # extended.
     - name: extend
       type: string
       source: request
@@ -174,10 +186,11 @@ contract:
       type: double
     - name: report
       # ONE STRING: for each end this tool can move (a roof by extrusion's,
-      # and from 2022 a roof by footprint's gable end), how many of its
-      # points met the other roof and the nearest and farthest distance, and,
-      # when it extended, the parameter changed, its value before and after,
-      # and how far the end moved, read back.
+      # and a roof by footprint's gable end), how many of its points met the
+      # other roof and the nearest and farthest distance, and, when it
+      # extended, the parameter changed with its value before and after - or
+      # the footprint line moved and which way Revit took it - and how far the
+      # end moved, read back.
       role: accounting
       type: string
     - name: refused
@@ -267,15 +280,12 @@ runtime: [net472, net48, net8.0-windows, net10.0-windows]
 tests: tests/
 
 compatibility-note: >
-  One implementation, the footprint way inside `#if !REVIT2020 &&
-  !REVIT2021`. SketchEditScope (Start, IsSketchEditingSupported, IsPermitted,
-  Commit, IsActive, Cancel), Sketch.GetAllElements and Sketch.OwnerId are in
-  the API from 2022 only - "the type is not in these" for 2020 and 2021 with
-  tools/api-surface --members on 2026-11-21 - so on those two releases a roof
-  by footprint is refused, naming the release. Element.GetDependentElements,
-  ElementClassFilter, CurveElement.SetGeometryCurve(Curve, bool),
-  CurveElement.GeometryCurve, FootPrintRoof.GetProfiles and its DefinesSlope
-  and SlopeAngle (get_DefinesSlope, get_SlopeAngle), ExtrusionRoof.GetProfile,
+  One implementation for every release, both kinds of roof (version 3; version
+  2's sketch edit mode was in the API from 2022 only, and Revit 2024 refused
+  it on a footprint roof). CurveElement.SetGeometryCurve(Curve, bool) (since
+  2015), LocationCurve.Curve, ElementTransformUtils.MoveElement,
+  TransactionGroup, CurveElement.GeometryCurve, FootPrintRoof.GetProfiles and
+  its DefinesSlope and SlopeAngle (get_DefinesSlope, get_SlopeAngle), ExtrusionRoof.GetProfile,
   CurveElement.SketchPlane, SketchPlane.GetPlane, Plane.Normal and Origin, the
   ReferenceIntersector(ElementId, FindReferenceTarget, View3D) constructor,
   ReferenceIntersector.Find, ReferenceWithContext.Proximity, Solid.Edges,

@@ -77,7 +77,7 @@ purpose: |
        (maxExtendMm); then the end moves - an extrusion's Extrusion Start or
        End, a footprint's gable-end line in sketch edit mode, every line
        keeping its slope - and is read back.
-       -> EXTEND_ROOF_TO_ROOF (PROVEN).
+       -> EXTEND_ROOF_TO_ROOF (DRAFT).
        The end is flat and goes to its farthest point, so elsewhere it runs
        through the other roof and on under it: the two roofs joined after it
        clean where they overlap, and the part under the other roof stays -
