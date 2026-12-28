@@ -21,6 +21,12 @@ negative:
       the name asked for and Revit's words. The wrong type - `refusedWhy` "no 3D
       view was made" and Revit's words. A view made with its name leaves it empty
 
+  # VERSION 3 (2026-12-28, row 5b-2870). FAILS on version 2. NOT RUN.
+  - given: VERSION 3 - a type that is no 3D view type, then a name in use
+    expect: >
+      the first REFUSED with Revit's words, where version 2 read NOTHING CHANGED; the
+      second KEPT, the view made, and why it does not have the name
+
   - given: somebody who said "make me a 3D view like the one I am in"
     expect: >
       this is the WRONG fragment - it carries none of that view's settings.

@@ -9,9 +9,14 @@ semantic-identity: "which of these elements are inside this room"
 kind: filter
 domain: revit.elements
 capability: FILTER_ELEMENTS_IN_ROOM
-version: 5
+version: 6
 source: OFFICIAL
 risk: READ
+
+# VERSION 6 (2026-12-28, FRAGMENT-ISSUES row 5b-2886) - THE HEIGHT THE ROOM WAS
+# GIVEN COUNTS. A ceiling cuts the room's box and a second level just above its own
+# cuts its storey, and a device above that ceiling was then `outside`. The top of
+# the storey is now never lower than the room's or space's own Unbounded Height.
 
 # VERSION 5 (2026-12-27, FRAGMENT-ISSUES row 5b-2526) - A PLACED ROOM WITH NO
 # AREA IS SAID. Version 4 put everything outside a room that was placed and not

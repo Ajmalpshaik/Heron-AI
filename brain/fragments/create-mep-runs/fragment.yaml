@@ -66,7 +66,12 @@ capability: CREATE_MEP_RUNS
 # run's other end lies on too, and `flexLengths` gives Revit's own Length beside the
 # length along the points: more than a tenth apart is said, and the limit is judged on
 # Revit's. The flex is still drawn. NOT RUN in Revit.
-version: 9
+#
+# VERSION 10 (2026-12-28, FRAGMENT-ISSUES row 5b-2820): what is wrong with the runs
+# before anything is drawn - a flex past `maxLengthMm`, a size not listed - was thrown
+# and read ROLLED BACK. It is in `refusal` now and reads REFUSED. A run past
+# `maxLengthMm` was seen right on Revit 2024 the same day.
+version: 10
 source: OFFICIAL
 risk: MODIFY
 
@@ -282,6 +287,11 @@ contract:
     - name: transitions
       role: result
       type: IList<string>
+    # Version 10: why nothing was drawn - every problem found in the runs before the
+    # first piece. Empty when the runs were drawn.
+    - name: refusal
+      role: refusal
+      type: string
     # The whole answer as ONE string, because a string reaches the reader whole.
     - name: summary
       role: result

@@ -231,8 +231,8 @@ def body(bench):
           "a CAD survey lists the layers and reads NOTHING CHANGED", bench.word(CURVES, survey))
     check("M-DUCT: (0, 0, 0)" in listed["coordinates"] and bench.word(CURVES, listed) == RUN.NOTHING_CHANGED,
           "listOnly gives the coordinates and reads NOTHING CHANGED", bench.word(CURVES, listed))
-    check(bench.word(CURVES, no_layer) == RUN.NOTHING_CHANGED,
-          "a layer that is not there draws nothing and never reads KEPT", bench.word(CURVES, no_layer))
+    check(bench.word(CURVES, no_layer) == RUN.REFUSED,      # a no since version 6, row 5b-2880
+          "a layer that is not there draws nothing and reads REFUSED", bench.word(CURVES, no_layer))
     check(len(drawn["created"]) == 3 and bench.word(CURVES, drawn) == RUN.KEPT,
           "three lines drawn read KEPT", bench.word(CURVES, drawn))
 
