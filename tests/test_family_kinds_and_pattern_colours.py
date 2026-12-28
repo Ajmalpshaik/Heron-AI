@@ -80,6 +80,9 @@ def kinds_section():
         "amps": ("ElectricalCurrent", "SpecTypeId", "Current"),
         "Number of Poles": ("NumberOfPoles", "SpecTypeId+Int", "NumberOfPoles"),
         "poles": ("NumberOfPoles", "SpecTypeId+Int", "NumberOfPoles"),
+        # Row 5b-3160: the kinds Revit's own fittings size themselves by.
+        "Pipe Size": ("PipeSize", "SpecTypeId", "PipeSize"),
+        "duct size": ("HVACDuctSize", "SpecTypeId", "DuctSize"),
     }
     for typed, names in sorted(wanted.items()):
         check(rows.get(squash(typed)) == names,
@@ -92,12 +95,12 @@ def kinds_section():
 
     refusal_at = source.find("is not a kind this adds")
     refusal = source[refusal_at:source.find(";", refusal_at)] if refusal_at >= 0 else ""
-    for word in ("Apparent Power", "Electrical Power", "Voltage", "Current", "Number of Poles"):
+    for word in ("Pipe Size", "Duct Size", "Apparent Power", "Electrical Power", "Voltage", "Current", "Number of Poles"):
         check(word in refusal, "the refusal names %s among the kinds it takes" % word)
 
     card = read(os.path.join(FRAGMENTS, "add-family-parameters", "fragment.yaml"))
-    check(re.search(r"^version: 5$", card, re.M) is not None,
-          "the card is version 5 - its C# moved, so its old proof went (D-30)")
+    check(re.search(r"^version: 6$", card, re.M) is not None,
+          "the card is version 6 - its C# moved, so its old proof went (D-30)")
     check(re.search(r"^heron-status: (DRAFT|PROVEN)$", card, re.M) is not None,
           "and it is DRAFT, or PROVEN again on a new proof (Group TC, PR #2056) -"
           " a stale proof is check-signatures' to catch, not this test's")
