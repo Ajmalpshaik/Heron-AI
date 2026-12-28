@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-ELE-010
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,7 +9,13 @@ semantic-identity: "report the reinforcement in these concrete elements, host by
 kind: action
 domain: revit.elements
 capability: REPORT_HOST_REBAR
-version: 1
+# VERSION 2 (2026-12-28, FRAGMENT-ISSUES row 5b-2707) - EACH LAYER OF AN AREA
+# REINFORCEMENT IS NAMED ONCE, and back to DRAFT. Revit gives a layer under two
+# names, Top / Bottom and Exterior / Interior, and version 1 listed both: three
+# layers of a foundation slab read as six. A wall is now told in Exterior and
+# Interior words, everything else in Top and Bottom. The counts were right and
+# have not moved. NOT RUN in Revit.
+version: 2
 source: OFFICIAL
 risk: READ
 
@@ -85,6 +91,12 @@ contract:
       type: int
     - name: findings
       type: IList<string>
+
+proof-held: >
+  the proof below is version 1's and is kept as the record; it read a beam with no
+  area reinforcement. Version 2 names each layer of one once, so its C# moved. It is
+  DRAFT until a slab and a wall with area reinforcement are read in Revit -
+  FRAGMENT-ISSUES row 5b-2707, NEEDS-CHECKING Group VB (D-30).
 
 proof:
   date: '2026-10-21'
