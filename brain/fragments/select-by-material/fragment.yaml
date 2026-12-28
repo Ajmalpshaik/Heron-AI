@@ -16,8 +16,9 @@ risk: READ
 # VERSION 7 (2026-12-28, row 5b-2906) - THE ID OF ONE IS AN ANSWER. Version 6 gave
 # the ids of two materials of one name, and refused an id. An id is taken when no
 # material here has it as its name, for that one alone; an id is this model's own,
-# so in a link the name of the material it stands for is looked for. NOT RUN in
-# Revit.
+# so in a link the name of the material it stands for is looked for. A name or id
+# that is nowhere is in `refused` (new) with the nearest names, not all of them.
+# The id was run on Revit 2024 on 2026-12-28; `refused` is owed (Group VO).
 
 # VERSION 6 (2026-12-28, FRAGMENT-ISSUES row 5b-2645) - TWO MATERIALS OF ONE NAME.
 # A project can hold two materials both named Glass - seen on Revit 2024 - and this
@@ -131,6 +132,12 @@ contract:
       # doubt it (D-52).
       role: accounting
       type: int
+    - name: refused
+      # VERSION 7. Why nothing was looked for: no material named, or none of that
+      # name or id here nor, when they are read, in a link - with the names that
+      # hold the text, 20 at most.
+      role: refusal
+      type: string
     - name: findings
       type: IList<string>
     - name: linksSearched

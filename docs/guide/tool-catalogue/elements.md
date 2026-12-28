@@ -2276,7 +2276,7 @@ Other ways to ask: *"put the sprinklers in"* · *"add the diffusers"*
 
 ### Place family on face
 
-**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 2's and is kept as the record. Version 3 (row 5b-2904) says what the 3D view does not show when a point finds no face, so the C# moved. It is owed NEEDS-CHECKING Group VO before it is signed and promoted.
+**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 2's and is kept as the record. Version 3 (row 5b-2904) says what the 3D view does not show when a point finds no face, and places nothing on a face behind something the view hides, so the C# moved. It is owed NEEDS-CHECKING Group VO before it is signed and promoted.
 
 **What it does:** put this face-based family on that face, hosted to it properly.
 
