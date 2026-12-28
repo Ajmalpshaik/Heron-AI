@@ -8,6 +8,8 @@
 
 ## Group VK - a floor's outline that keeps its dimensions, hidden rooms, and answers that say why once, repaired on 2026-12-28 - NOT RUN
 
+**Tracked as GitHub issue [#2587](https://github.com/Ajmalpshaik/Heron-AI/issues/2587) since 2026-12-28** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+
 **Why:** each of these was seen on Revit 2024 on 2026-12-28 and repaired the same day by a session
 with no Revit. **Nothing here is a proof.**
 
