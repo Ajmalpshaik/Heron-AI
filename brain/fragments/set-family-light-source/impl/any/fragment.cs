@@ -865,15 +865,21 @@ if (refused == null && (intensityKind != null || kelvin.HasValue || lossKind != 
     };
     // Making a type current is itself a change to the family, so a type that is
     // not the current one is judged where it stands: the API's own reading of it
-    // AND its Type Properties must both be as asked. A dimming shift has no Type
+    // AND its Type Properties, where they have the row, must be as asked. A dimming shift has no Type
     // Properties value to read, so that one is made current and read, as before.
     Func<FamilyType, bool> staysWhereItStands = t =>
     {
         var at = lightNames.FindIndex(n => string.Equals(n, t.Name, StringComparison.OrdinalIgnoreCase));
         if (at < 0 || dimmingName != null || !valuesAsAsked(call(light, "GetLightType", new object[] { at }))) return false;
         var held = new List<Tuple<double?, double>>();
+        // A family with NO such row in Type Properties at all has nothing to read
+        // there, and the API's own reading stands alone, as the read-back after a
+        // write takes it. Seen on Revit 2024, 2026-12-28: no luminous flux and no
+        // colour temperature row. A row that is there and holds nothing is still a no.
         Action<BuiltInParameter, string, string, double> also = (bip, unitName, oldUnitName, asked) =>
-            held.Add(Tuple.Create(heldIn(t, bip, unitName, oldUnitName), asked));
+        {
+            if (fm.get_Parameter(bip) != null) held.Add(Tuple.Create(heldIn(t, bip, unitName, oldUnitName), asked));
+        };
         if (intensityKind == "InitialFluxIntensity") also(BuiltInParameter.FBX_LIGHT_LIMUNOUS_FLUX, "Lumens", "DUT_LUMENS", (double)intensityArgs[0]);
         if (intensityKind == "InitialLuminousIntensity") also(BuiltInParameter.FBX_LIGHT_LIMUNOUS_INTENSITY, "Candelas", "DUT_CANDELAS", (double)intensityArgs[0]);
         if (intensityKind == "InitialIlluminanceIntensity") also(BuiltInParameter.FBX_LIGHT_ILLUMINANCE, "Lux", "DUT_LUX", (double)intensityArgs[1]);
@@ -885,7 +891,7 @@ if (refused == null && (intensityKind != null || kelvin.HasValue || lossKind != 
         if (kelvin.HasValue) also(BuiltInParameter.FBX_LIGHT_INITIAL_COLOR_TEMPERATURE, "Kelvin", "DUT_KELVIN", kelvin.Value);
         if (lossKind != null) also(BuiltInParameter.FBX_LIGHT_TOTAL_LIGHT_LOSS, null, null, lossTotal);
         return held.All(h => h.Item1.HasValue && same(h.Item1.Value, h.Item2))
-            && (filterColour == null || (heldText(t, BuiltInParameter.FBX_LIGHT_COLOR_FILTER) ?? "").StartsWith(
+            && (filterColour == null || fm.get_Parameter(BuiltInParameter.FBX_LIGHT_COLOR_FILTER) == null || (heldText(t, BuiltInParameter.FBX_LIGHT_COLOR_FILTER) ?? "").StartsWith(
                 filterColour.Red + " " + filterColour.Green + " " + filterColour.Blue, StringComparison.Ordinal));
     };
 

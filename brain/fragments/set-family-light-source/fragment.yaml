@@ -23,7 +23,10 @@ risk: MODIFY
 # same. `lightReport` is accounting now - it is what the light IS, not what was
 # done, and as a result it kept such an answer from reading NOTHING CHANGED -
 # and it gives the colour filter as red, green and blue, where it printed
-# "Color Filter 16777215". DRAFT: the proof below is version 2's, kept as its
+# "Color Filter 16777215". A family whose Type Properties have no row for a
+# value is judged by the lighting API alone: on Revit 2024 one with no flux and
+# no temperature row had each type made current, and read KEPT, until that was
+# put right the same day. DRAFT: the proof below is version 2's, kept as its
 # record (NEEDS-CHECKING VJ6).
 
 purpose: >

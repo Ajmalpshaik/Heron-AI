@@ -88,10 +88,14 @@ namespace Stand
         public List<FamilyType> Types = new List<FamilyType>();
         private FamilyType _current;
         public void Start(FamilyType at) { _current = at; }
+        // A family whose Type Properties have no flux, temperature or filter row at all, as one on Revit 2024 had.
+        public bool NoRows;
         public FamilyType CurrentType { get { return _current; } set { _current = value; Document.Wrote("current type"); } }
         public Parameter get_Parameter(BuiltInParameter p)
         {
-            return p == BuiltInParameter.FBX_LIGHT_ILLUMINANCE || p == BuiltInParameter.FBX_LIGHT_AT_A_DISTANCE ? null
+            var gone = NoRows && (p == BuiltInParameter.FBX_LIGHT_LIMUNOUS_FLUX || p == BuiltInParameter.FBX_LIGHT_INITIAL_COLOR_TEMPERATURE
+                || p == BuiltInParameter.FBX_LIGHT_COLOR_FILTER);
+            return gone || p == BuiltInParameter.FBX_LIGHT_ILLUMINANCE || p == BuiltInParameter.FBX_LIGHT_AT_A_DISTANCE ? null
                 : new Parameter { Is = p, StorageType = p == BuiltInParameter.FBX_LIGHT_COLOR_FILTER
                     || p.ToString().EndsWith("_CTRL") || p == BuiltInParameter.FBX_LIGHT_INITIAL_INTENSITY
                     || p == BuiltInParameter.FBX_LIGHT_DIMMING_LIGHT_COLOR ? StorageType.Integer : StorageType.Double };
@@ -218,6 +222,7 @@ namespace Runs
                         {
                             Func<string, string> text = key => { JsonElement held; return ask.TryGetProperty(key, out held) ? held.GetString() : ""; };
                             doc.Writes.Clear();
+                            if (text("rows") == "none") doc.FamilyManager.NoRows = true;
                             said = Run(doc, text("shape"), text("distribution"), text("intensity"), text("kelvin"), text("type"),
                                 text("loss"), text("dimming"), text("filter"), text("position"), text("aim"));
                         }
@@ -245,6 +250,9 @@ CASES = {
     "type values as they are": [TYPES],
     "type values, one new": [dict(intensity="1500 lm", kelvin="3000 K")],
     "one type differs": [dict(intensity="2000 lm", type="A"), dict(intensity="2000 lm")],
+    "no such rows, as they are": [dict(TYPES, rows="none")],
+    "no such rows, the filter as it is": [dict(filter="white", rows="none")],
+    "no such rows, one type differs": [dict(kelvin="3000 K", type="B", rows="none"), TYPES],
     "filter as it is": [dict(filter="white")],
     "a filter": [dict(filter="255 240 200")],
     "place as it is": [dict(position="0 0 0")],
@@ -252,10 +260,12 @@ CASES = {
 
 
 def judge(said):
-    for label in ("first time", "one half again", "a small change", "type values, one new", "one type differs", "a filter"):
+    for label in ("first time", "one half again", "a small change", "type values, one new", "one type differs", "a filter",
+                  "no such rows, one type differs"):
         one = said[label]
         check(one["changed"] and one["writes"] and not one["refused"], "%s: written - %r %r" % (label, one["changed"], one["refused"]))
-    for label in ("the same again", "type values as they are", "filter as it is", "place as it is"):
+    for label in ("the same again", "type values as they are", "filter as it is", "place as it is",
+                  "no such rows, as they are", "no such rows, the filter as it is"):
         one = said[label]
         check(not one["writes"] and not one["changed"] and not one["refused"]
               and any(line.startswith("Nothing was changed: ") for line in one["findings"]),
@@ -266,6 +276,9 @@ def judge(said):
     one = said["one type differs"]
     check(one["changed"] == ["Initial intensity set on 1 type(s)."] and any("on \"A\"" in line for line in one["findings"]),
           "one type differs: that one is written and the other named - %r" % one["findings"][:1])
+    one = said["no such rows, one type differs"]
+    check(any("on \"A\"" in line for line in one["findings"]) and one["writes"].count("colour") == 1,
+          "no such rows: the type that differs is still told apart, and it alone is written - %r" % one["writes"])
     for label, words in (("type values as they are", "255 255 255 (white, no filter)"), ("a filter", "255 240 200")):
         report = said[label]["lightReport"]
         check("COLOR_FILTER " + words in report and not re.search(r"\b\d{7,}\b", report) and "_CTRL 0" not in report,

@@ -62,6 +62,15 @@ positive:
       "plane Bottom of Fixture offset -10"
     expect: the light source 10 mm below that plane, read back from its transform
 
+  - given: >
+      a two-type family whose Type Properties have no luminous flux and no
+      colour temperature row; intensity "1500 lm", colorTemperature "4000 K",
+      two times; then "B" at "3000 K", and the first call once more
+    expect: >
+      the second changes nothing at all, no type made current to be looked at,
+      and reads NOTHING CHANGED; after "B" is set apart, the last writes "B"
+      alone and names "A" as left
+
   # VERSION 3 (row 5b-2795) - FAILS on version 2, which answered "Light shape
   # set to circle for every type". tests/test_light_source_already_so.py runs
   # both on a stand-in.

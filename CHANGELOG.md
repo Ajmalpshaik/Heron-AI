@@ -42,8 +42,7 @@ The checks owed are [Group UV](docs/needs-checking/group-uv.md).
 
 ### Refusals that give the reason, and a roof by footprint that extends, 28 December 2026 (partly run on Revit 2024)
 
-The checks owed are [Group VJ](docs/needs-checking/group-vj.md), not run yet, and OY6 to OY8 in
-[Group OY](docs/needs-checking/group-oy.md).
+The checks still owed are named in [Group VJ](docs/needs-checking/group-vj.md) and [Group OY](docs/needs-checking/group-oy.md).
 
 - **Extend Roof To Roof** extends a roof by footprint to meet another roof, every slope kept, on every release. Revit 2024 refused
   the way it used before (row 5b-1930, #1143).
