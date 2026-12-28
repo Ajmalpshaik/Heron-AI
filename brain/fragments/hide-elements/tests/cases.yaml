@@ -32,6 +32,16 @@ negative:
     expect: >
       `viewRefused` true, nothing attempted, no exception
 
+  # VERSION 2 (2026-12-28, row 5b-2509). FAILS on version 1, which gave ids or
+  # "viewRefused True" and no reason. NOT RUN.
+  - given: >
+      VERSION 2 - a sheet as the view, handed its title block and a duct; then the
+      duct alone; then a schedule as the view
+    expect: >
+      the title block hidden, `refusedWhy` one line with the duct's id - "not drawn
+      on this sheet" - and `problem` empty. The duct alone - hidden 0 and `problem`
+      says nothing was hidden. The schedule - `problem` with its name and kind
+
   - given: >
       a permanent hide that was NOT asked for
     expect: >

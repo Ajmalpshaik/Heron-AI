@@ -2,6 +2,12 @@
 // in scope, and leaves `overridden`, `skipped`, `wrapsFollowed`, `notALink`,
 // `refused` and `appliedTo` behind.
 //
+// VERSION 3 (2026-12-28, row 5b-2509) - EVERY ELEMENT IN `skipped` SAYS WHY, in
+// `refused`. Version 2 left out an element of another model, and one that is not
+// a link where links were asked for, with an id and no reason, and passed over
+// insulation Revit would not take in silence. The elements with one reason are
+// on one line, where version 2 wrote a line for each. What is set is unchanged.
+//
 // VERSION 2 (2026-11-01) - SET_LINK_GRAPHICS MERGED IN, on the owner's
 // instruction ("make sure there is no duplicate tools"). A linked model is ONE
 // element in the host, so one override on its instance covers everything
@@ -103,6 +109,16 @@ var notALink = 0;
 var refused = new List<string>();
 var appliedTo = new List<string>();
 
+// Grouped by the reason, so forty elements left for one thing are one line
+// (version 3).
+var reasons = new Dictionary<string, List<ElementId>>();
+Action<ElementId, string> leave = (id, said) =>
+{
+    if (!reasons.ContainsKey(said)) reasons[said] = new List<ElementId>();
+    reasons[said].Add(id);
+};
+Func<Exception, string> words = failure => (failure.Message ?? "").Split('\n')[0].Trim().TrimEnd('.');
+
 var viewProblem = "";
 if (view == null || !view.IsValidObject)
     viewProblem = "no view was given, so no graphics were changed";
@@ -142,7 +158,13 @@ else
         if (element == null || !element.IsValidObject ||
             element.Document == null || !element.Document.Equals(view.Document))
         {
-            if (element != null) skipped.Add(element.Id);
+            if (element != null)
+            {
+                skipped.Add(element.Id);
+                leave(element.Id, !element.IsValidObject || element.Document == null
+                    ? "no longer in the model"
+                    : "in another model, '" + element.Document.Title + "' - what is inside a link takes the link's own look here");
+            }
             continue;
         }
 
@@ -153,6 +175,7 @@ else
         {
             notALink++;
             skipped.Add(element.Id);
+            leave(element.Id, "not a linked model, and only links were asked for");
             continue;
         }
 
@@ -178,8 +201,7 @@ else
         catch (Exception ex)
         {
             skipped.Add(element.Id);
-            refused.Add(string.Format("{0} in '{1}' - Revit refused the override: {2}",
-                link != null ? "'" + linkName + "'" : "element " + element.Id, view.Name, ex.Message));
+            leave(element.Id, (link != null ? "the link '" + linkName + "', and " : "") + "Revit refused the override: " + words(ex));
             continue;
         }
         overridden++;
@@ -228,9 +250,20 @@ else
                 view.SetElementOverrides(wrapId, overrides);
                 wrapsFollowed++;
             }
-            catch { }
+            catch (Exception ex)
+            {
+                leave(wrapId, "insulation or lining whose run took the look, and Revit refused the same on it: " + words(ex));
+            }
         }
     }
+
+    foreach (var reason in reasons.Take(10))
+        refused.Add(string.Format("{0} element(s) in '{1}' left as they were - {2}: id {3}{4}", reason.Value.Count,
+            view.Name, reason.Key, string.Join(", ", reason.Value.Take(10)),
+            reason.Value.Count > 10 ? " and " + (reason.Value.Count - 10) + " more" : ""));
+    if (reasons.Count > 10)
+        refused.Add(string.Format("and {0} more element(s), for {1} other reason(s)",
+            reasons.Skip(10).Sum(r => r.Value.Count), reasons.Count - 10));
 }
 
 // THE TEMPLATE WINS, AND IT IS SAID (version 2, from SET_LINK_GRAPHICS). The

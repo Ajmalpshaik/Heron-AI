@@ -18,5 +18,12 @@ negative:
       after it are still processed - not an exception that abandons the
       remaining elements and reports nothing at all
 
+  # VERSION 2 (2026-12-28, row 5b-2509). FAILS on version 1, which gave the id and
+  # no reason. NOT RUN.
+  - given: VERSION 2 - the batch above
+    expect: >
+      `refusedWhy` one line with that id and Revit's words. With none refused it is
+      empty
+
 second_route:
   - The pin icon in Revit, and dragging one element to see whether it moves

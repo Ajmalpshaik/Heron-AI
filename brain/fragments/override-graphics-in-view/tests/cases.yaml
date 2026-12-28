@@ -99,6 +99,13 @@ negative:
       overridden, and NO exception out of the fragment - version 1 let it
       abort the caller's transaction
 
+  # VERSION 3 (2026-12-28, row 5b-2509). FAILS on version 2, which left those ids in
+  # `skipped` with no reason. NOT RUN.
+  - given: VERSION 3 - two ducts and one link, linksOnly true
+    expect: >
+      the link overridden, notALink 2, and one line in `refused` with both ducts'
+      ids - "not a linked model, and only links were asked for"
+
 second_route:
   - open Visibility/Graphics on the view and read the overrides back by hand
   - for a link, the Revit Links tab of Visibility/Graphics, that link's row
