@@ -40,7 +40,7 @@ server says is in [`tests/test_read_door.py`](../../tests/test_read_door.py) and
 
 ### Run on Revit 2024, 2026-12-28
 
-By the parent session through Heron at `aba66022b`, on a scratch model. One check failed, the second half of VC8, and is owed again. A check not named here has not run.
+By the parent session through Heron at `aba66022b`, on a scratch model. One check failed, the same hide twice in VC8; it was repaired and passed at `89db4eae2`. A check not named here has not run.
 
 | ID | Result | Left |
 |---|---|---|
@@ -51,6 +51,6 @@ By the parent session through Heron at `aba66022b`, on a scratch model. One chec
 | VC5 | **PASS** | |
 | VC6 | **Part, PASS.** Two walls pinned; again, NOTHING CHANGED | an element that Revit does not let be pinned |
 | VC7 | **Part, PASS.** The model that is not workshared: REFUSED, with both ids | the workshared copy |
-| VC8 | **Part, PASS.** The sheet with the duct alone, the schedule, and the plan. **The same hide twice: FAIL** at `c82105f8e`, two floors in a plan. With `permanent=false` the second call read KEPT, `hidden` 2, *1 modified (Views 1)*; with `permanent=true` KEPT, `hidden` 2, though Revit reported no change. Revit answers that an element hidden already can be hidden. Repaired the same day: the card asks first whether it is hidden | the same hide twice, on both roads; for now and then for good; the sheet with its title block and a duct |
+| VC8 | **Part, PASS.** The sheet with the duct alone, the schedule, and the plan. **The same hide twice: FAIL** at `c82105f8e`, two floors in a plan. With `permanent=false` the second call read KEPT, `hidden` 2, *1 modified (Views 1)*; with `permanent=true` KEPT, `hidden` 2, though Revit reported no change. Revit answers that an element hidden already can be hidden. Repaired: the card asks first whether it is hidden. **Run again at `89db4eae2`: PASS on both roads.** Two elements hidden for now and two hidden for good, each asked again: NOTHING CHANGED, *2 element(s) not hidden - it is hidden in this view already*, with the ids | hidden for now and then for good; the sheet with its title block and a duct |
 | VC9 | **Part, PASS.** The ducts alone with `linksOnly`: REFUSED, with both ids. The plan coloured, the schedule REFUSED | a linked model |
 | VC10 | **Part, PASS.** The plan took the template; the schedule was left out with its reason and id. A 3D view with a free name, and one with a name in use: made as *3D View 1*, *Name must be unique*. A name that a view of another 3D view type has was taken by Revit, and read back | a view template in the list |
