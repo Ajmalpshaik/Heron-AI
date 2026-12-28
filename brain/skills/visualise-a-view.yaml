@@ -133,7 +133,7 @@ purpose: |
        view is refused, never turned perspective - name a new one.
      * A 3D view of its own for the picture, when the modeller wants one
        made first:
-       -> CREATE_3D_VIEW (PROVEN) with the name they give.
+       -> CREATE_3D_VIEW (DRAFT) with the name they give.
        To cut away what stands in front - the walls round an interior, the
        casing round a close-up:
        -> SET_VIEW_SECTION_BOX (PROVEN) on that view round the elements,

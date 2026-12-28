@@ -299,7 +299,7 @@ purpose: |
   7. THEN THE WORKSET AND THE PHASE. A copy and a placement land on the
      ACTIVE workset, not the old one's.
      -> LIST_WORKSETS (PROVEN) gives each workset's id; SET_ELEMENT_WORKSET
-        (PROVEN), worksetId= the old one's workset (or the one they named), on
+        (DRAFT), worksetId= the old one's workset (or the one they named), on
         the new ones that belong there; Stage 8 reads it back. A model that is
         not workshared has none.
      -> SET_ELEMENT_PHASE (DRAFT): Phase Created the old one's, where it

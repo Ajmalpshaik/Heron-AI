@@ -165,7 +165,7 @@ purpose: |
      -> CREATE_VIEW_TEMPLATE_FROM_VIEW (PROVEN) from the plan set up in steps
         1 and 2, under the name the modeller gives - applyToSource true only
         when the modeller wants that plan governed by it too.
-     -> APPLY_VIEW_TEMPLATE (PROVEN) to the other layout plans - one look,
+     -> APPLY_VIEW_TEMPLATE (DRAFT) to the other layout plans - one look,
         set once.
      * For the sections, one section set up the way the modeller asks, then
        SET_CATEGORY_VISIBILITY on it with Structural Rebar and the Sections

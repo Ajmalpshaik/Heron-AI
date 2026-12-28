@@ -73,5 +73,12 @@ negative:
       nothing is coloured. Before version 2 each took the colour of whichever of
       its two parameters Revit happened to return
 
+  # VERSION 3 (2026-12-28, row 5b-2509). FAILS on version 2, which gave the ids, no
+  # reason, and a legend of colours that were on nothing. NOT RUN.
+  - given: VERSION 3 - ducts coloured on "System Name" with a schedule as the view
+    expect: >
+      coloured 0, `legend` empty, `refused` "NOTHING WAS COLOURED", and `refusedWhy`
+      one line with the view's name and kind and the ids
+
 second_route:
   - a view filter per system with a colour set by hand, compared against what this produced

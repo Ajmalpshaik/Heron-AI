@@ -97,7 +97,7 @@ purpose: |
        with its own model categories, it does not, and nothing says so. With
        the architecture linked, the link is greyed as one element, whatever
        its Display Settings:
-       -> OVERRIDE_GRAPHICS_IN_VIEW (PROVEN), with linksOnly and the link.
+       -> OVERRIDE_GRAPHICS_IN_VIEW (DRAFT), with linksOnly and the link.
 
   STAGE 2 - THE SERVICES FORWARD
   2. Bring the services forward - whole categories, or the selection the
@@ -106,7 +106,7 @@ purpose: |
      -> HIGHLIGHT_VS_REST (DRAFT), with the elements handed in: it greys
         everything else in the view and gives them a colour of their own.
         Insulation and lining travel with their host, both ways.
-     -> OVERRIDE_GRAPHICS_IN_VIEW (PROVEN), for a selection given its own
+     -> OVERRIDE_GRAPHICS_IN_VIEW (DRAFT), for a selection given its own
         overrides instead.
 
   STAGE 3 - REBAR OFF

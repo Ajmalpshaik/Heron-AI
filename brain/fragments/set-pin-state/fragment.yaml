@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-ELE-010
 heron-step: 14
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,7 +9,10 @@ semantic-identity: "pin these elements so they cannot be moved, or unpin them"
 kind: action
 domain: revit.elements
 capability: SET_PIN_STATE
-version: 1
+# VERSION 2 (2026-12-28, row 5b-2509) - a refused element says why, in the new
+# `refusedWhy`, in Revit's own words where Revit refused it. What is pinned is
+# unchanged. NOT RUN.
+version: 2
 source: OFFICIAL
 risk: MODIFY
 
@@ -52,8 +55,18 @@ contract:
       # Why it declined, in the user's words - the evidence it looked and
       # said no. Never a thing it FOUND, so it must not count toward
       # "did this come back empty" (D-52).
-      role: accounting
+      role: refusal
       type: IList<ElementId>
+    - name: refusedWhy
+      # VERSION 2. One line for each reason, with the ids in `refused` it is for.
+      role: refusal
+      type: IList<string>
+
+proof-held: >
+  the proof below is version 1's and is kept as the record. Version 2 says why an
+  element was refused, so the C# moved. It is DRAFT until elements are pinned and
+  unpinned, and one Revit refuses is named with the reason, in Revit -
+  FRAGMENT-ISSUES row 5b-2509, issue #2424 (D-30).
 
 proof:
   date: '2026-09-09'

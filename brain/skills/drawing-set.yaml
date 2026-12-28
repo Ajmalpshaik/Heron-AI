@@ -204,7 +204,7 @@ purpose: |
          panels, railings, doors, stairs, dimensions, tags. Then
       -> CREATE_VIEW_TEMPLATE_FROM_VIEW (PROVEN) from that plan under the
          template name the modeller gives, and
-      -> APPLY_VIEW_TEMPLATE (PROVEN) to the other plans - one look, set
+      -> APPLY_VIEW_TEMPLATE (DRAFT) to the other plans - one look, set
          once.
 
   STAGE 5 - VERIFY - THE CHECK IS THE PROOF

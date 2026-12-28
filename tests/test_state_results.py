@@ -226,9 +226,9 @@ def the_library():
 # filled for no view, a view that takes no box, or nothing to enclose, and each of
 # those ends before the box is set.
 SAY_NO_IN_PROBLEM = ["ADD_DATUM_LEADERS", "CREATE_FLOOR", "CREATE_PIPE_SEGMENT", "DIMENSION_ROOMS",
-                     "EXPORT_MODEL_TO_NWC", "FLIP_ELEMENTS", "OFFSET_PART_FACES", "PLACE_HOSTED_FAMILY",
-                     "SET_ROUTING_PREFERENCE", "SET_VIEW_SECTION_BOX", "SNAP_TO_GRID",
-                     "WRITE_FAMILY_SIZE_TABLE"]
+                     "EXPORT_MODEL_TO_NWC", "FLIP_ELEMENTS", "HIDE_ELEMENTS", "OFFSET_PART_FACES",
+                     "PLACE_HOSTED_FAMILY", "SET_ROUTING_PREFERENCE", "SET_VIEW_SECTION_BOX",
+                     "SNAP_TO_GRID", "WRITE_FAMILY_SIZE_TABLE"]
 # The same, under the name `refusal`, read on 2026-12-28 (row 5b-2690).
 SAY_NO_IN_REFUSAL = ["ATTACH_COLUMNS", "ATTACH_WALLS", "COPY_ELEMENTS_BETWEEN_DOCUMENTS",
                      "CREATE_RAILING", "CREATE_WIRES", "DIVIDE_PARTS", "EDIT_RAILING",
@@ -276,7 +276,9 @@ def a_no_by_its_role():
         provides = [p for p in cards[name].provides() if p.get("name")]
         no = dict((p["name"], nothing_of(p.get("type"))) for p in provides)
         # By its role, whatever the card calls it; the ones left alone have a `problem`.
-        said_in = next((p["name"] for p in provides if p.get("role") == "refusal"), "problem")
+        # A list with that role is what was passed over, HIDE_ELEMENTS' ids among them.
+        said_in = next((p["name"] for p in provides if p.get("role") == "refusal"
+                        and p.get("type") == "string"), "problem")
         no[said_in] = NO
         want = "REFUSED" if name in SAY_NO_IN_PROBLEM else "NOTHING CHANGED"
         check(word(provides, no) == want, "%s, its `%s` filled and nothing done: %s"

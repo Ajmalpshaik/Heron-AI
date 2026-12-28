@@ -121,7 +121,7 @@ purpose: |
   7. A grid line taken away, or segments of it taken out or put back.
      -> EDIT_CURTAIN_GRID_SEGMENTS (DRAFT).
      A line moved, or the one a mullion sits on.
-     -> MOVE_CURTAIN_GRID_LINE (PROVEN).
+     -> MOVE_CURTAIN_GRID_LINE (DRAFT).
      Make Continuous or Break at Join on the mullions picked.
      -> SET_MULLION_JOIN (PROVEN).
      * A line the type laid out arrives pinned, and the first two refuse it
@@ -132,7 +132,7 @@ purpose: |
      -> SET_CURTAIN_WALL_EMBED (PROVEN).
   9. Verify - lines each way, mullions and panels by type, measured off the
      wall. The calls not failing is not the proof; the wall is.
-     -> REPORT_CURTAIN_ELEMENTS (PROVEN); revit_view_image.
+     -> REPORT_CURTAIN_ELEMENTS (DRAFT); revit_view_image.
   Report: the type and how many walls it reached, the grid and mullions, the
   panels changed, what was read back.
 
