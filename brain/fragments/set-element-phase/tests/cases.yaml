@@ -45,5 +45,19 @@ negative:
       no phase of their own. The tag alone reads REFUSED. Version 2 said "Revit
       would not take the phase and gave no reason". NOT RUN (Group UU)
 
+  - given: >
+      VERSION 4 (row 5b-3010) - a wall demolished in New Construction and one never
+      demolished, whichPhase "not demolished", no phase
+    expect: >
+      the first changed and its Phase Demolished reads None; the second in `alreadySet`.
+      The same call with a phase given is refused and changes nothing. NOT RUN (Group VV)
+
+  - given: >
+      VERSION 4 (row 5b-3011) - a wall created in New Construction, whichPhase demolished,
+      phase Existing
+    expect: >
+      refused, before Revit is asked - it was created in 'New Construction', which comes
+      after 'Existing', so it cannot be demolished in 'Existing'. NOT RUN (Group VV)
+
 second_route:
   - Revit's own Properties palette with the Phase Created and Phase Demolished fields read back on the same elements

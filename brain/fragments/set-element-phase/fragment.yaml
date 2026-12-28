@@ -9,9 +9,16 @@ semantic-identity: "put these elements on a different phase"
 kind: action
 domain: revit.phases
 capability: SET_ELEMENT_PHASE
-version: 3
+version: 4
 source: OFFICIAL
 risk: MODIFY
+
+# VERSION 4 (2026-12-28, FRAGMENT-ISSUES rows 5b-3010 and 5b-3011) - A demolition can
+# be taken back: `whichPhase` "not demolished" with `phaseId` left out sets Phase
+# Demolished to None. Version 3 had no way in, and read those words as demolished.
+# And two phases the wrong way round - demolished before it was created - are said in
+# words with both names, before Revit is asked. An old call is as it was, but for "not
+# demolished" with a phase, which is now refused. NOT RUN in Revit.
 
 # VERSION 3 (2026-12-28, FRAGMENT-ISSUES row 5b-2572) - A kind with no phase of its
 # own, a tag above all, is told as that, by its category. Version 2 said Revit gave
@@ -41,6 +48,12 @@ purpose: >
   is how existing work disappears. Which one is being set is required, never
   inferred from the phase's name.
 
+  **Taking a demolition back** is `whichPhase` "not demolished" with no phase: Phase
+  Demolished goes to None. One that was never demolished is counted as already so.
+
+  **A thing cannot be demolished before it was created.** That is told with the two
+  phases by name, and the others are still done.
+
 contract:
   needs:
     - name: doc
@@ -48,9 +61,15 @@ contract:
     - name: elements
       type: IList<Element>
     - name: phaseId
+      # The phase, by name. OPTIONAL since version 4: left out only when
+      # `whichPhase` is "not demolished", which takes no phase. Left out with
+      # created or demolished, the call is refused and nothing is changed.
       type: ElementId
       source: request
+      optional: true
+      absent: none
     - name: whichPhase
+      # "created", "demolished" or, since version 4, "not demolished".
       type: string
       source: request
   provides:
@@ -82,8 +101,10 @@ contract:
 
 proof-held: >
   the proof below is version 1's and is kept as the record. Version 2 carries on
-  past an element Revit throws on and gives the reason, so its C# moved. It is
-  DRAFT until one changed and one refused are run in Revit (D-30).
+  past an element Revit throws on and gives the reason, and version 4 takes a
+  demolition back and looks at the order of the phases, so its C# moved. It is
+  DRAFT until one changed and one refused are run in Revit (D-30) - NEEDS-CHECKING
+  Group VV.
 
 proof:
   date: '2026-09-13'
@@ -130,6 +151,8 @@ compatibility-note: >
 #   "set the phase"              -> here
 #   "move these to New Construction" -> here
 #   "mark these as demolished"   -> here, with the demolished field asked for
+#   "this wall is not demolished any more" -> here, whichPhase "not demolished"
+#                                   and no phase (version 4)
 #   "which phase is this on"     -> READ_ELEMENT_PHASE - a QUESTION
 #   "put these on the MEP workset" -> SET_ELEMENT_WORKSET. A WORKSET is who
 #                                     owns the work; a PHASE is when it exists.
@@ -146,3 +169,6 @@ utterances:
   - mark these as demolished
   - these are on the wrong phase
   - put these in the existing phase
+  # ADDED 2026-12-28, row 5b-3010.
+  - this wall is not demolished any more
+  - take the demolition back on these
