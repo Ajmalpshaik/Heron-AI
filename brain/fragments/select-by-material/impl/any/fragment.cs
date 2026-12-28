@@ -2,6 +2,11 @@
 // and `includeLinks` are in scope; leaves `elements`, `scanned`, `findings`,
 // `linksSearched` and `linkedMatches` behind.
 //
+// VERSION 7 (2026-12-28, row 5b-2906) - THE ID OF ONE IS AN ANSWER. Version 6 gave
+// the ids of two materials of one name and then refused an id. A name still wins; an
+// id is taken only when no material here has it as its name. An id is this model's
+// own, so in the links the NAME of the material it stands for is looked for.
+//
 // VERSION 6 (2026-12-28, FRAGMENT-ISSUES row 5b-2645) - TWO MATERIALS OF ONE NAME.
 // The first was looked for and the elements of the second were left out with no
 // word. Every material of the name is looked for, here and in each link, and the
@@ -103,12 +108,21 @@ else
             targets.Add(candidate);
     }
 
+    // VERSION 7: no name answers, so an id may.
+    var onlyId = "";
+    if (targets.Count == 0)
+    {
+        targets = new FilteredElementCollector(doc).OfClass(typeof(Material)).Cast<Material>()
+            .Where(each => each.Id.ToString() == wanted).ToList();
+        if (targets.Count > 0) { onlyId = " (id " + wanted + " alone)"; wanted = targets[0].Name; }
+    }
+
     if (targets.Count == 0)
     {
         // The list is the useful part: these names are long and near-duplicated,
         // so the next attempt should be a correction rather than another guess.
         var shown = available.Count > 40 ? available.GetRange(0, 40) : available;
-        findings.Add(string.Format("No material is called '{0}'. This model has {1}: {2}{3}",
+        findings.Add(string.Format("No material is called '{0}', nor has it as its id. This model has {1}: {2}{3}",
             wanted,
             available.Count == 0 ? "none" : string.Format("{0}", available.Count),
             string.Join(", ", shown.ToArray()),
@@ -158,16 +172,16 @@ else
         var bounded = categories != null && categories.Count > 0;
 
         findings.Add(string.Format("{0} of {1} scanned element(s) use '{2}'{3}. {4}",
-            elements.Count, scanned, targets[0].Name,
-            bounded ? string.Format(", within {0} category/categories", categories.Count)
-                    : ", across every category",
+            elements.Count, scanned, targets[0].Name, onlyId +
+            (bounded ? string.Format(", within {0} category/categories", categories.Count)
+                    : ", across every category"),
             includePaint
                 ? "PAINT was included, so this is what is made of it OR painted with it"
                 : "Paint was NOT included - this is what is really made of it"));
 
         if (targets.Count > 1)
             findings.Add(string.Format("{0} materials here have that name, capitals or not, and all of them were "
-                + "looked for: {1}", targets.Count,
+                + "looked for: {1}. Give the id in place of the name to look for one of them alone", targets.Count,
                 string.Join("; ", targets.Select(each => "id " + each.Id + " '" + each.Name + "'"))));
 
         if (!bounded)

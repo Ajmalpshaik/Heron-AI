@@ -223,7 +223,9 @@ def two_of_one_name():
     text = code("select-by-material")
     check(in_order(text, "targets.Add(candidate);", "targets.Any(each => each.Id == id)", "linkTargets.Add(candidate);"),
           "select-by-material: every material of the name is looked for, in links too")
-    version_is("select-by-material", 6)
+    check(in_order(text, "if (targets.Count == 0)", "each.Id.ToString() == wanted", "wanted = targets[0].Name", "No material is called"),
+          "select-by-material: the id of one is an answer when no name is, and its name is looked for in the links (row 5b-2906)")
+    version_is("select-by-material", 7)
 
 
 def a_cap():

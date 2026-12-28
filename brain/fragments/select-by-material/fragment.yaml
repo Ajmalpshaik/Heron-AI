@@ -9,9 +9,15 @@ semantic-identity: "the elements made of one material"
 kind: filter
 domain: revit.selection
 capability: SELECT_BY_MATERIAL
-version: 6
+version: 7
 source: OFFICIAL
 risk: READ
+
+# VERSION 7 (2026-12-28, row 5b-2906) - THE ID OF ONE IS AN ANSWER. Version 6 gave
+# the ids of two materials of one name, and refused an id. An id is taken when no
+# material here has it as its name, for that one alone; an id is this model's own,
+# so in a link the name of the material it stands for is looked for. NOT RUN in
+# Revit.
 
 # VERSION 6 (2026-12-28, FRAGMENT-ISSUES row 5b-2645) - TWO MATERIALS OF ONE NAME.
 # A project can hold two materials both named Glass - seen on Revit 2024 - and this
@@ -97,6 +103,7 @@ contract:
     - name: doc
       type: Document
     - name: materialName
+      # Its name; or, since version 7, the id of one material of this model.
       type: string
       source: request
     - name: includePaint
@@ -142,9 +149,9 @@ contract:
       type: IList<string>
 
 proof-held: >
-  the proof below is version 5's and is kept as the record. Version 6 moved the
-  C#, so it is DRAFT until NEEDS-CHECKING Group UY is run in Revit (D-30) - row
-  5b-2645.
+  the proof below is version 5's and is kept as the record. Versions 6 and 7 moved
+  the C#, so it is DRAFT until NEEDS-CHECKING Groups UY and VO are run in Revit
+  (D-30) - rows 5b-2645 and 5b-2906.
 
 proof:
   date: '2026-11-26'
