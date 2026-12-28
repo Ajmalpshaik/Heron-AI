@@ -18,7 +18,8 @@
 //   ray          "up", "down", "north", "south", "east", "west", or "x,y,z";
 //                EMPTY means up
 //   view3D       a 3D view, not a template - Revit finds faces only through
-//                one, and an element hidden in it is not found
+//                one, and an element hidden in it is not found (version 3: when
+//                a point finds none, the answer says what the view does not show)
 //   facing       "x,y,z" the way the family's own X should point along the
 //                face; EMPTY takes the project's X on a ceiling or floor and
 //                straight up on a wall
@@ -101,6 +102,7 @@ else
     finder.FindReferencesInRevitLinks = searchLinks;
     var refDirection = along != null ? along.Normalize() : Math.Abs(look.Z) > 0.7 ? XYZ.BasisX : XYZ.BasisZ;
     var linked = 0;
+    var missed = 0;
 
     for (var i = 0; i < points.Count; i++)
     {
@@ -110,7 +112,7 @@ else
         ReferenceWithContext hit = null;
         try { hit = finder.FindNearest(from, look); }
         catch (Exception ex) { refused.Add(label + " - Revit could not look: " + ex.Message); continue; }
-        if (hit == null) { refused.Add(label + " - no face that way in \"" + view3D.Name + "\""); continue; }
+        if (hit == null) { missed++; refused.Add(label + " - no face that way in \"" + view3D.Name + "\""); continue; }
 
         var face = hit.GetReference();
         var at = face.GlobalPoint ?? from + look * hit.Proximity;
@@ -137,6 +139,23 @@ else
 
     findings.Add("Placed " + placed + " of " + points.Count + " instance(s) of \"" + symbol.Name + "\", each read back as hosted"
         + (linked > 0 ? "; " + linked + " on a face in a linked model - unloading that link leaves them unhosted" : "") + ".");
+
+    // VERSION 3 (row 5b-2904): "no face that way" is only what the view shows.
+    if (missed > 0)
+    {
+        var kinds = new List<ElementFilter> { new ElementMulticategoryFilter(new List<BuiltInCategory> {
+            BuiltInCategory.OST_Ceilings, BuiltInCategory.OST_Floors, BuiltInCategory.OST_Roofs, BuiltInCategory.OST_Walls }) };
+        if (searchLinks) kinds.Add(new ElementClassFilter(typeof(RevitLinkInstance)));
+        ElementFilter surfaces = kinds.Count == 1 ? kinds[0] : new LogicalOrFilter(kinds);
+        var all = new FilteredElementCollector(doc).WherePasses(surfaces).WhereElementIsNotElementType().GetElementCount();
+        var shown = new FilteredElementCollector(doc, view3D.Id).WherePasses(surfaces).WhereElementIsNotElementType().GetElementCount();
+        if (shown < all || view3D.IsPerspective || view3D.IsSectionBoxActive)
+            findings.Add("NOT SURE there is no face at " + missed + " point(s): \"" + view3D.Name + "\""
+                + (view3D.IsPerspective ? " is a PERSPECTIVE view, in which nothing is found, and" : "") + " shows " + shown + " of the "
+                + all + " ceilings, floors, roofs, walls" + (searchLinks ? " and links" : "") + " of this model"
+                + (view3D.IsSectionBoxActive ? ", with its section box ON" : "")
+                + ". Show the face there, or give a 3D view that does, and ask again.");
+    }
 }
 
 if (refused.Count > 0) findings.Add(refused.Count + " point(s) placed nothing: " + string.Join("; ", refused.ToArray()));

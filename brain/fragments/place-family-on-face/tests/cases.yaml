@@ -27,6 +27,13 @@ negative:
       face overload throws from inside Revit for this, and the message says
       nothing a modeller can act on
 
+  # VERSION 3 (2026-12-28, row 5b-2904). NOT RUN - Group VO.
+  - given: 'points under a ceiling, ray up, a 3D view with ceilings hidden (version 3)'
+    expect: >
+      nothing placed, each point named, and a finding that opens NOT SURE there is
+      no face, names the view and how many ceilings, floors, roofs and walls it
+      shows of how many
+
   - given: 'points with nothing above them, ray up'
     expect: >
       each point named as finding no face; nothing placed

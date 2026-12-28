@@ -416,6 +416,13 @@ if (!viewUsable)
 else if (pointList.Count == 0 && elementCount == 0)
     findings.Add("Nothing was given to probe - no element and no point");
 
+// VERSION 5 (row 5b-2904): an element that met nothing gets the same words as a point.
+if (viewUsable && nothingHit.Count > 0)
+    findings.Add(string.Format("{0} element(s) met nothing in '{1}'. A ray sees only what this view shows{2}: a category "
+        + "hidden there, or what lies outside its section box{3}, is passed by, so this is NOT proof that nothing is there",
+        nothingHit.Count, view3d.Name, view3d.IsPerspective ? ", and in a PERSPECTIVE view like this one it meets nothing at all" : "",
+        view3d.IsSectionBoxActive ? " (it is ON)" : ""));
+
 if (viewUsable && pointList.Count > 0)
 {
     findings.Add(string.Format("{0} point(s) probed in '{1}', {2} direction(s), within {3:0} mm: {4} "

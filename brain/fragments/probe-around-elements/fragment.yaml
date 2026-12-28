@@ -45,7 +45,9 @@ capability: PROBE_AROUND_ELEMENTS
 # under a slab could read `nothingHit`. The distance in `hits` is in mm. Bare
 # points are unchanged. Found reading the code, NOT RUN in Revit; the proof
 # below is version 3's - 3 of its 10 ducts came back `nothingHit`.
-version: 4
+# VERSION 5 (2026-12-28, row 5b-2904): one line more. When an element met nothing
+# the findings name the view and say it is NOT proof that nothing is there.
+version: 5
 source: OFFICIAL
 risk: READ
 
@@ -190,6 +192,11 @@ contract:
       # whether links were read.
       type: IList<string>
 
+proof-held: >
+  the proof below is version 3's and is kept as the record. Version 4 finds what
+  is behind an element's own faces and version 5 (row 5b-2904) says that nothing
+  met is no proof, so the C# moved. It is owed a run in Revit, NEEDS-CHECKING
+  Group VO among them, before it is signed and promoted.
 proof:
   date: '2026-11-02'
   by: Ajmal PS
