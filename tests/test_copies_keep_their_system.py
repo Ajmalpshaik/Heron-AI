@@ -27,7 +27,8 @@ HOW, AND WHAT IT CANNOT SAY
 The stand-in Revit copies as it was seen to: a run marked `loses` comes out Undefined,
 what was joined inside the set is joined again, what was outside is not, and insulation
 answers on an end as a Reference connector. A system type that is set reads as set only
-after Regenerate. What Revit itself does is NEEDS-CHECKING Group VT. Exits 3 when .NET is
+after Regenerate. A plain run copied whole (`kept later`) reads its system on its open ends
+alone, because Revit merges it when the change is kept. What Revit itself does is NEEDS-CHECKING Group VT. Exits 3 when .NET is
 absent or cannot build here, which is NOT a pass.
 """
 
@@ -193,6 +194,9 @@ namespace HeronCopies.Stand
         public Element Again() { return (Element)MemberwiseClone(); }
         // A fitting on no system: a run joined to it takes no system type, without a word.
         public bool NoSystem, WillNotJoin;
+        // WAITS: a copy Revit gives its system only when the change is kept. Until then each open
+        // end has one of this type, and nothing else of the run reads any or takes any.
+        public ElementId Waits;
         public ElementId LevelId = ElementId.InvalidElementId;
         public string Name = "";
         public Document Document;
@@ -202,7 +206,7 @@ namespace HeronCopies.Stand
         public Dictionary<BuiltInParameter, object> Values = new Dictionary<BuiltInParameter, object>();
         public List<Connector> Ends = new List<Connector>();
         public Element Insulation;
-        public ElementId GetTypeId() { return new ElementId(7); }
+        public virtual ElementId GetTypeId() { return new ElementId(7); }
         public Parameter get_Parameter(BuiltInParameter which) { Alive(); return Values.ContainsKey(which) ? new Parameter { On = this, Which = which } : null; }
         public IList<ElementId> GetDependentElements(ElementFilter filter) { return new List<ElementId>(); }
         public BoundingBoxXYZ get_BoundingBox(View view)
@@ -233,7 +237,19 @@ namespace HeronCopies.Stand
         public List<Connector> Refs = new List<Connector>();
         public XYZ At;
         public int Id { get { Owner.Alive(); return Owner.Ends.IndexOf(this); } }
-        public Element MEPSystem { get { Owner.Alive(); var run = Owner as MEPCurve; return run != null ? run.MEPSystem : Owner.NoSystem ? null : new MEPSystem(); } }
+        public Element MEPSystem
+        {
+            get
+            {
+                Owner.Alive();
+                if (Owner.Waits != null) return IsConnected || Owner is FamilyInstance ? null : new MEPSystem { Kind = Owner.Waits };
+                var run = Owner as MEPCurve;
+                if (run != null) return run.MEPSystem;
+                if (Owner.NoSystem) return null;
+                return Owner.Ends.SelectMany(e => e.Refs).Select(e => e.Owner).OfType<MEPCurve>().Where(e => !(e is InsulationLiningBase))
+                    .Select(e => e.MEPSystem).FirstOrDefault(s => s != null) ?? new MEPSystem();
+            }
+        }
         public bool IsConnectedTo(Connector other) { Owner.Alive(); return Refs.Contains(other); }
         public void DisconnectFrom(Connector other)
         {
@@ -265,6 +281,7 @@ namespace HeronCopies.Stand
             get
             {
                 Alive();
+                if (Waits != null) return null;
                 return !Values.ContainsKey(Slot) || (ElementId)Values[Slot] == ElementId.InvalidElementId ? null : new MEPSystem { Kind = (ElementId)Values[Slot] };
             }
         }
@@ -274,7 +291,7 @@ namespace HeronCopies.Stand
         {
             Alive();
             if (Stubborn) throw new InvalidOperationException("Revit says no");
-            if (Refuses || Ends.SelectMany(e => e.Refs).Any(r => r.Owner.NoSystem)) return;
+            if (Refuses || Waits != null || Ends.SelectMany(e => e.Refs).Any(r => r.Owner.NoSystem)) return;
             if (Document.Pending.ContainsKey(this)) { Document.Pending[this] = ElementId.InvalidElementId; return; }
             var seen = new HashSet<Element> { this };
             var next = new Queue<Element>(seen);
@@ -293,7 +310,7 @@ namespace HeronCopies.Stand
     public class MEPSystem : Element
     {
         public ElementId Kind = ElementId.InvalidElementId;
-        public new ElementId GetTypeId() { return Kind; }
+        public override ElementId GetTypeId() { return Kind; }
         public void ChangeTypeId(ElementId type) { Kind = type; }
     }
     public class PipingSystem : MEPSystem { }
@@ -404,6 +421,7 @@ namespace HeronCopies.Stand
                 copy.WillNotJoin = one.WillNotJoin;
                 copy.NoSystem = one.Loses && one is FamilyInstance;
                 copy.Category = one.Category;
+                if (World.Keeps != null) copy.Waits = to.Model.Where(e => e is PipingSystemType).First(e => e.Name == World.Keeps).Id;
                 copy.ReadOnly = one.ReadOnly;
                 foreach (var held in one.Values) copy.Values[held.Key] = held.Value;
                 var at = one.Points();
@@ -413,7 +431,7 @@ namespace HeronCopies.Stand
                 if (one.Insulation != null) World.Insulate(copy);
                 copy.Move(goes);
                 var run = copy as MEPCurve;
-                if (run != null && (one.Loses || from != to)) copy.Values[run.Slot] = ElementId.InvalidElementId;
+                if (run != null && (one.Loses || from != to) && !(World.Keeps != null && one.Id.Value == 101 && from == to)) copy.Values[run.Slot] = ElementId.InvalidElementId;
                 if (level != null) copy.Values[BuiltInParameter.RBS_START_LEVEL_PARAM] = level;
                 made[one] = copy;
             }
@@ -450,6 +468,8 @@ namespace HeronCopies.Stand
     // What a case is made of.
     public static class World
     {
+        // The system type the open ends of a copy read while the change is not kept.
+        public static string Keeps;
         public static void Join(Connector a, Connector b) { a.Refs.Add(b); b.Refs.Add(a); }
         public static void Insulate(Element run)
         {
@@ -545,6 +565,7 @@ namespace HeronCopies
             foreach (var name in args[0].Split('|'))
             {
                 ElementTransformUtils.JoinsTo = null;
+                World.Keeps = !name.Contains("kept later") ? null : name.Contains("another") ? "Hydronic Return" : "Hydronic Supply";
                 Func<string, bool> has = word => name.Contains(word);
                 var doc = new Document();
                 doc.Add(new PipingSystemType { Name = "Hydronic Supply" }, 901);
@@ -580,9 +601,14 @@ namespace HeronCopies
                 World.Join(first.Ends[1], elbow.Ends[0]);
                 World.Join(second.Ends[0], elbow.Ends[1]);
                 if (has("joins")) { ElementTransformUtils.JoinsTo = Run<Pipe>(doc, 104, 0, 50, 0, 60, Return); }
+                // A run of three: 101, elbow, 102, elbow, 108. The one in the middle has no open end.
+                var last = Run<Pipe>(doc, 108, 10, 12, 0, 12, Supply);
+                last.Loses = true;
+                if (has("run of 3")) { World.Join(second.Ends[1], corner.Ends[1]); corner.Ends[0].At = last.Ends[0].At; World.Join(last.Ends[0], corner.Ends[0]); }
                 var wall = doc.Add(new Wall { Name = "Wall", Location = new LocationCurve { Curve = Line.CreateBound(new XYZ(0, 30, 0), new XYZ(9, 30, 0)) } }, 105);
 
                 var set = has("wall") ? new List<Element> { wall } : has("loop") ? new List<Element> { first, elbow, second, corner }
+                    : has("run of 3") ? new List<Element> { first, elbow, second, corner, last }
                     : has("whole") ? new List<Element> { first, elbow, second }
                     : has("two") ? new List<Element> { first, second } : new List<Element> { first };
                 var target = doc;
@@ -668,6 +694,13 @@ CASES = {
     "copy loop, will not join": ([UNDEFINED, UNDEFINED], ["2 copied pipe(s) are NOT on 'Hydronic Supply'", "would not join again",
                                  "They are as Revit copied them"], ["set back", "open ends", "could not be read"]),
     "copy loop, stubborn": ([UNDEFINED, UNDEFINED], ["2 copied pipe(s) are NOT on", "Revit says no"], ["set back", "open ends"]),
+    # Revit merges the systems of a plain run only when the change is kept: until then a pipe of it reads
+    # Undefined and refuses, and only the open ends of the run say what it is on.
+    "copy whole, kept later": ([SUPPLY, UNDEFINED], [], ["system", "open ends"]),
+    "copy run of 3, kept later": ([SUPPLY, UNDEFINED, UNDEFINED], [], ["system", "open ends"]),
+    "copy run of 3, kept later on another": ([SUPPLY, UNDEFINED, UNDEFINED], ["2 copied pipe(s) are NOT on 'Hydronic Supply'"], ["set back"]),
+    "mirror run of 3, kept later": ([SUPPLY, UNDEFINED, UNDEFINED], [], ["system", "open ends"]),
+    "between run of 3, kept later": ([UNDEFINED] * 3, [], ["system", "open ends"]),
     "mirror loop": ([SUPPLY, SUPPLY], ["2 copied pipe(s) had lost"], ["NOT on", "open ends"]),
     "between loop": ([77, 77], ["2 copied pipe(s) had lost"], ["NOT on", "open ends"]),
     "set loop": ([RETURN, RETURN, UNDEFINED], ["2 changed and read back", "2 of them had no system at all, so their joints were opened"], ["NOT changed", "will not split"]),
@@ -772,7 +805,7 @@ def main():
             joints = 4 * sets
             check(got["joints"] == joints, "%s: every joint is there after it - %s of %s" % (name, got["joints"], joints))
             check((got["takenBack"] > 0) == ("will not" in name or "stubborn" in name), "%s: taken back %s time(s)" % (name, got["takenBack"]))
-        else:
+        elif "another" not in name:
             check(got["opened"] == 0, "%s: no joint is opened" % name)
     check(said["copy wall"].get("rebuilt") == 0, "a copy with no duct or pipe in it is version 7's, with nothing more asked of Revit")
 

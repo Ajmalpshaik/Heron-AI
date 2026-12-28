@@ -1455,13 +1455,6 @@ Func<Element, ElementId> systemTypeOf = run =>
         : BuiltInParameter.RBS_DUCT_SYSTEM_TYPE_PARAM);
     return held == null ? ElementId.InvalidElementId : held.AsElementId() ?? ElementId.InvalidElementId;
 };
-// By its own System Type, or by the system it is in.
-Func<Element, ElementId, bool> onSystem = (run, type) =>
-{
-    if (systemTypeOf(run) == type) return true;
-    var system = ((MEPCurve)run).MEPSystem;
-    return system != null && system.GetTypeId() == type;
-};
 Func<Element, List<Connector>> connectorsOf = e =>
 {
     var run = e as MEPCurve;
@@ -1488,9 +1481,42 @@ Func<Element, Func<Element, bool>, List<Element>> networkOf = (start, through) =
                 if (seen.Add(other.Id)) found.Add(other);
     return found;
 };
+// A joined run ends at equipment and terminals: what is on their other side is on a system of its own.
+var passesOn = new[] { BuiltInCategory.OST_PipeFitting, BuiltInCategory.OST_PipeAccessory, BuiltInCategory.OST_DuctFitting,
+    BuiltInCategory.OST_DuctAccessory }.Select(c => new ElementId(c)).ToList();
+Func<Element, bool> inRun = e => runWord(e) != null || (e.Category != null && passesOn.Contains(e.Category.Id));
+// The system types the connectors of a joined run read. Read once for each run of it, and
+// forgotten when one is set or a step is taken back.
+var connectorTypes = new Dictionary<ElementId, List<ElementId>>();
+// By its own System Type, or by the system it is in. A run copied with its fittings can read
+// Undefined with neither until the change is kept: Revit has put a system on each open END of
+// it and merges them only then (seen on Revit 2024, 2026-12-28). So the connectors of all of
+// its joined run are asked too - a pipe in the middle has no open end of its own.
+Func<Element, ElementId, bool> onSystem = (run, type) =>
+{
+    var own = systemTypeOf(run);
+    if (own == type) return true;
+    var system = ((MEPCurve)run).MEPSystem;
+    if (system != null) return system.GetTypeId() == type;
+    if (own != ElementId.InvalidElementId) return false;
+    if (!connectorTypes.ContainsKey(run.Id))
+    {
+        var joined = networkOf(run, inRun).Where(inRun).ToList();
+        var read = new List<ElementId>();
+        foreach (var end in joined.SelectMany(e => connectorsOf(e)))
+        {
+            try { if (end.MEPSystem != null) read.Add(end.MEPSystem.GetTypeId()); }
+            catch (Exception) { }                    // a connector that cannot be on a system
+        }
+        foreach (var each in joined) connectorTypes[each.Id] = read;
+    }
+    var types = connectorTypes[run.Id];
+    return types.Count > 0 && types.All(t => t == type);
+};
 // Empty when Revit took the call - whether it holds is read after a Regenerate.
 Func<Element, ElementId, string> giveSystem = (run, type) =>
 {
+    connectorTypes.Clear();
     try
     {
         if (run is Pipe) ((Pipe)run).SetSystemType(type);
@@ -1570,6 +1596,7 @@ Func<Dictionary<ElementId, ElementId>, Func<Connector, bool>, string> setOpened 
         if (no.Length == 0) taken.Commit();
         else taken.RollBack();
     }
+    if (no.Length > 0) connectorTypes.Clear();
     return no;
 };
 // ---- SET WITH THE JOINTS OPEN: end

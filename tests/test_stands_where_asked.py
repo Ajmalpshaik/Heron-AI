@@ -77,12 +77,14 @@ namespace HeronStands.Stand
     using System.Collections.Generic;
     using System.Linq;
 
+    public enum BuiltInCategory { OST_PipeFitting = 1, OST_PipeAccessory, OST_DuctFitting, OST_DuctAccessory }
     public class ElementId
     {
         public static readonly ElementId InvalidElementId = new ElementId(-1);
         private readonly long _value;
         public ElementId(long value) { _value = value; }
         public ElementId(BuiltInParameter which) { _value = -1000 - (long)which; }
+        public ElementId(BuiltInCategory which) { _value = -2000000 - (long)which; }
         public override string ToString() { return _value.ToString(System.Globalization.CultureInfo.InvariantCulture); }
         public override bool Equals(object other) { return other is ElementId && ((ElementId)other)._value == _value; }
         public override int GetHashCode() { return _value.GetHashCode(); }
@@ -186,7 +188,7 @@ namespace HeronStands.Stand
     public class Connector
     {
         public Element Owner; public ConnectorType ConnectorType; public List<Connector> AllRefs = new List<Connector>();
-        public int Id; public XYZ Origin;
+        public int Id; public XYZ Origin; public MEPSystem MEPSystem;
         public void DisconnectFrom(Connector other) { }
         public void ConnectTo(Connector other) { }
         public bool IsConnectedTo(Connector other) { return true; }
