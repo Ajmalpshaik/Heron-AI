@@ -1,7 +1,16 @@
 // NOT STANDALONE. Assumes `elements` (the sources), `targets` (what to search),
 // `against`, `metric`, `withinMm` and `doc` are in scope, and leaves `nearest`,
-// `distancesMm`, `tied`, `withinRadius`, `unmeasurable` and `measuredAgainst`
-// behind.
+// `distancesMm`, `tied`, `withinRadius`, `unmeasurable`, `measuredAgainst`,
+// `how` and `refused` behind.
+//
+// VERSION 5 (2026-12-28, FRAGMENT-ISSUES row 5b-2910) - A WORD THIS DOES NOT
+// KNOW IS REFUSED, NEVER MEASURED CENTRE TO CENTRE. Until now anything but gap
+// and manhattan fell to centre, and the reply printed the word typed: a pipe
+// 4843 mm clear of a wall, asked with "surface", read 5133 mm on Revit 2024.
+// Now surface, face, edge, clear and clearance are read as gap, center as
+// centre, and any other word measures NOTHING and says why in `refused`. No
+// word at all is centre, as it always was. `how` says in words which way the
+// answer was measured, every time. The three measurements are version 4's.
 //
 // VERSION 3 (2026-12-03) - A SECOND SET BY IDS, `against` (row 135, issue
 // #917; the owner accepted the recommendation there: "Add an optional second
@@ -76,9 +85,22 @@ var withinRadius = "";
 var withinLines = new List<string>();
 var radius = withinMm > 0 ? withinMm / MillimetresPerFoot : 0.0;
 
-string how = (metric ?? "").Trim().ToLowerInvariant();
-bool useGap = how == "gap";
-bool useManhattan = how == "manhattan";
+// VERSION 5: which way was asked, and `how` in words. Any other word is refused
+// below, before a box is read.
+string asked = (metric ?? "").Trim().ToLowerInvariant();
+bool saidAsGap = asked == "surface" || asked == "face" || asked == "edge" || asked == "clear" || asked == "clearance";
+bool useGap = asked == "gap" || saidAsGap;
+bool useManhattan = asked == "manhattan";
+bool useCentre = asked.Length == 0 || asked == "centre" || asked == "center";
+var refused = useGap || useManhattan || useCentre ? "" : string.Format("metric \"{0}\" is not a way this measures, so "
+    + "NOTHING was measured. Say centre (centre to centre), gap (the closest the two come - surface, face, edge, clear and "
+    + "clearance are read as gap) or manhattan (along X, Y and Z, added)", asked);
+var how = refused.Length > 0 ? "Nothing was measured"
+    : useGap ? "Measured as a gap: the closest the two boxes come, 0 where they overlap"
+        + (saidAsGap ? " - \"" + asked + "\" is read as gap" : "")
+    : useManhattan ? "Measured as manhattan: along X, Y and Z between the middles of the two boxes, added"
+    : "Measured centre to centre: a straight line between the middles of the two boxes. For how close two long "
+        + "elements really come, ask for gap" + (asked.Length == 0 ? " (no metric was given)" : "");
 
 Func<Element, BoundingBoxXYZ> boxOf = element =>
 {
@@ -109,7 +131,10 @@ foreach (var id in againstIds)
     else againstElements.Add(found);
 }
 IList<Element> searched = againstGiven ? againstElements : targets;
-var measuredAgainst = againstGiven
+IList<Element> sources = elements;
+// VERSION 5: refused, so neither set is read.
+if (refused.Length > 0) { searched = new List<Element>(); sources = new List<Element>(); }
+var measuredAgainst = refused.Length > 0 ? "Nothing was searched" : againstGiven
     ? string.Format("Second set: the {0} element(s) given in `against`{1}", againstElements.Count,
         againstMissing.Count == 0 ? ""
             : string.Format("; {0} id(s) in `against` are not in this model and were NOT searched: {1}",
@@ -143,7 +168,7 @@ foreach (var target in searched)
 // whatever order Revit handed them back in.
 const double TieTolerance = 1.0 / 304.8;   // one millimetre, in feet
 
-foreach (var element in elements)
+foreach (var element in sources)
 {
     if (element == null) continue;
 

@@ -23,7 +23,12 @@ capability: FIND_NEAREST_ELEMENTS
 # reasoned, not measured. Version 3's proof below - PROVEN 2026-12-03 - is kept
 # as the record; its C# moved, so the card is DRAFT until version 4 is proved
 # on a real model (D-30), NEEDS-CHECKING Group PD, PD4. NOT RUN IN REVIT.
-version: 4
+# VERSION 5 (2026-12-28): FRAGMENT-ISSUES row 5b-2910 - a `metric` it does not
+# know was measured centre to centre under the word typed. Now surface, face,
+# edge, clear and clearance are read as gap, center as centre, any other word
+# is refused with nothing measured, and `how` says in words which way it
+# measured. New: `how`, `refused`. NEEDS-CHECKING Group VP.
+version: 5
 source: OFFICIAL
 risk: READ
 
@@ -104,6 +109,9 @@ contract:
       type: Document
       source: ambient
     - name: metric
+      # centre, gap or manhattan. VERSION 5: surface, face, edge, clear and
+      # clearance are read as gap, center as centre; any other word is refused
+      # and nothing is measured. Typed empty it is centre, as before.
       type: string
       source: request
     # Also list every target within this distance, nearest first; 0 lists none
@@ -138,6 +146,16 @@ contract:
       # VERSION 3: which second set was searched - the elements given in
       # `against`, with any id not in this model named, or `targets`. Where it
       # looked, never a thing it found (D-52).
+      role: accounting
+      type: string
+    - name: how
+      # VERSION 5: which way the distance was measured, in words - and that the
+      # word typed was read as gap, where it was. Never a thing it found (D-52).
+      role: accounting
+      type: string
+    - name: refused
+      # VERSION 5: why nothing was measured, in plain words - a `metric` that is
+      # none of the three. Empty when it ran (D-52).
       role: accounting
       type: string
 
