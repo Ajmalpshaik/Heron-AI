@@ -203,7 +203,7 @@ purpose: |
 
   STAGE 5 - DIMENSIONS AND TAGS
   6. DIMENSIONS.
-     -> CREATE_LINEAR_DIMENSION (PROVEN), one string per call, the
+     -> CREATE_LINEAR_DIMENSION (DRAFT), one string per call, the
         references `|` between them.
      * In a SECTION: the opening's height from the level and its distance
        from the grid to its faces - "level Level 1 | face ID bottom | face ID
