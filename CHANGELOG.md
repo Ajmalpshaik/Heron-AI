@@ -21,6 +21,24 @@ DRAFT again until it is proved again; it still runs in a chat, saying DRAFT
 ([D-249](docs/decisions/D-249.md)). What was found and not repaired is in rows 5b-2328 to 5b-2352, each with
 its issue.
 
+### Tees and crosses on a main that is there, falls, circuits, and names as Properties shows them, 28 December 2026 (partly run on Revit 2024)
+
+Each tool named here is DRAFT and says so when it runs. The checks owed are [Group VS](docs/needs-checking/group-vs.md).
+
+- **Fit MEP Joints** still taps first. Where a pipe or duct type has no takeoff it now cuts the main and builds the tee, or a cross for two branches from
+  opposite sides, which it used to join to each other over the main. Cable tray and conduit get their tees too, and only a gap under 500 mm is named.
+  The main's insulation goes on the new tee, and a branch that misses the main is told by how far (rows 5b-2950, 5b-2959, 5b-2960, 5b-2961).
+- **Split MEP Run** splits a cable tray and a conduit, and says which piece is which and how long (rows 5b-2951, 5b-2960).
+- **Write Element Parameters**, and the same step in **Set Parameter Values By Id** and **Import Parameter Values**, takes a distribution system, a phase and other
+  references by the name Properties shows, and refuses a name that two share. *None* empties one, a blank never does (row 5b-2952). A flow of *150 L/s* that was written right is no
+  longer called snapped (row 5b-2957). The *Middle Elevation* of a duct, pipe, tray or conduit, a column's *Base Offset* and others that Revit hands back twice are written
+  (row 5b-2962), and when nothing at all could be written the answer is REFUSED.
+- **Set Parameter Values By Id** answers REFUSED for a file or a table turned down whole, and counts a value that stood already as already so, not as written (row 5b-2963).
+- **Create MEP System** gives a new circuit's real number, or says when Revit will give it (row 5b-2953).
+- **Measure MEP Slope** no longer lists a right slope as too flat, says each slope and which way it falls, and runs without a minimum (row 5b-2954).
+- **Set MEP Slope** takes *1%*, *1:100* or *100*, and refuses 0.01 (row 5b-2955).
+- **Connect Air Terminals** hands the new pipes to the next step and not the heads, and says that arms to a drain are level (rows 5b-2956, 5b-2958).
+
 ### What uses a value is worked out again, and a refusal says what is known, 28 December 2026 (partly run on Revit 2024)
 
 The checks owed are [Group VM](docs/needs-checking/group-vm.md).

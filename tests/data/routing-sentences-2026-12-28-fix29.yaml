@@ -1,0 +1,27 @@
+# ROUTING SENTENCES FROZEN 2026-12-28, BEFORE ANY CARD WORD WAS CHANGED - session
+# FIX29: tees and crosses on a main, splits of cable tray and conduit, falls, and
+# parameters set by a name (rows 5b-2950 to 5b-2961).
+#
+# Read by tools/score-routing.py --sentences. Never reworded to buy back a rank.
+groups:
+  - group: runs split and joined
+    sentences:
+      - {say: split this cable tray at 2 metres, expect: want SPLIT_MEP_RUN}
+      - {say: cut the conduit in two, expect: want SPLIT_MEP_RUN}
+      - {say: put tees where these branches meet the main, expect: want FIT_MEP_JOINTS}
+      - {say: join the branch cable trays to the main tray, expect: want FIT_MEP_JOINTS}
+      - {say: fit the crosses on the sprinkler main, expect: want FIT_MEP_JOINTS}
+      - {say: which cable trays have no fittings, expect: not-a-write}
+      - {say: how long is this conduit, expect: not-a-write}
+  - group: falls
+    sentences:
+      - {say: slope this drain at 1 percent, expect: want SET_MEP_SLOPE}
+      - {say: set these pipes to a fall of 1 to 100, expect: want SET_MEP_SLOPE}
+      - {say: how much do these drains fall, expect: want MEASURE_MEP_SLOPE}
+      - {say: which way does this pipe slope, expect: want MEASURE_MEP_SLOPE}
+  - group: parameters set by a name
+    sentences:
+      - {say: set the distribution system of this panel, expect: want WRITE_ELEMENT_PARAMETERS}
+      - {say: set the phase demolished of these walls, expect: want WRITE_ELEMENT_PARAMETERS}
+      - {say: what distribution system does this panel have, expect: not-a-write}
+      - {say: which phase were these walls demolished in, expect: not-a-write}

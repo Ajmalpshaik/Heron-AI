@@ -219,3 +219,6 @@ utterances:
   - put a fall on the drainage
   - the drain is running flat
   - re-slope this branch
+  # ADDED 2026-12-28, row 5b-2955: version 3 takes the fall in per cent.
+  - slope the drainage pipes at 1%
+  - slope this pipe at 2 percent

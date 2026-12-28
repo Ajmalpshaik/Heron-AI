@@ -164,3 +164,6 @@ utterances:
   - are these sloped enough
   - the drain is not running
   - what fall is on this drain
+  # ADDED 2026-12-28, row 5b-2954: version 2 says each run's slope and which way it falls.
+  - how much does this pipe fall
+  - which end do these drains fall to
