@@ -21,6 +21,20 @@ DRAFT again until it is proved again; it still runs in a chat, saying DRAFT
 ([D-249](docs/decisions/D-249.md)). What was found and not repaired is in rows 5b-2328 to 5b-2352, each with
 its issue.
 
+### A zone needs a space, a slab level is not a storey, and a filter for a name to come, 28 December 2026 (not tested in Revit)
+
+The checks owed are [Group VX](docs/needs-checking/group-vx.md). Each tool named here is DRAFT and says so when it runs.
+
+- **Create HVAC Zone** makes no zone when nothing given is a space, and with *addToExisting* puts the spaces in the zone of that name
+  that is there (row 5b-3055).
+- **Filter Elements In Room**, **Count By Spatial Container** and **Check Room MEP Completeness** no longer take a level lower than half
+  the room's height for the storey above, name the level they took, and tell what stands above it (row 5b-3056).
+- **Center Room Tags** counts only the tags that moved, says which stood in the middle already, and gives the reason for each one refused
+  (rows 5b-3053, 5b-2410).
+- **Create View Filter** and **Set View Filter Categories** make the rule again for a part of a name nothing has today, and say it catches
+  nothing today (row 5b-3052).
+- **Select View Templates** refuses a usage it does not know (row 5b-3051).
+
 ### A door in the middle of a wall, open ends that are named, and a level for each piece, 28 December 2026 (partly run on Revit 2024)
 
 The checks owed are [Group VR](docs/needs-checking/group-vr.md). Each tool named here is DRAFT and says so when it runs.
