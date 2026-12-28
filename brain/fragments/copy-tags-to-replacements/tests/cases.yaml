@@ -29,6 +29,12 @@ positive:
       leader or head setting was refused; version 1 said it of every tag that was not free,
       with .NET's words and not Revit's. The third tag's angle reads 30 degrees
 
+  - given: version 2 - a new element standing 10 m from the old one, clear of it
+    expect: >
+      the tag made at the OLD one's place, as always, and the report's second line opening
+      CHECK WHERE THEY STAND, with the new id, the old id and how far apart they are. No such
+      line for a new element that stands where the old one does
+
 negative:
   - given: version 2 - a csvPath where no file is
     expect: >

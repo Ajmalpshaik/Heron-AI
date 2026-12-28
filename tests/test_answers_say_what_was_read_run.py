@@ -16,7 +16,7 @@ called "none", and a preview view that was already the one asked for.
 WHY IT EXISTS - rows 5b-2774, 5b-2775 and 5b-2776, seen on Revit 2024 on 2026-12-28.
 CHECK_MODEL_STANDARDS given `level=^L\\d+` failed every level and did not say that only *
 is a wildcard; ASSIGN_SCOPE_BOX_TO_VIEW refused the name "none" and did not say that an
-empty name takes the box off; SET_FAMILY_PREVIEW_VIEW read KEPT however often it ran.
+empty name takes the box off; SET_FAMILY_PREVIEW_VIEW said it was set however often it ran.
 
 HOW, AND WHAT IT CANNOT SAY
 tests/support/cards_run.py: each card's own C#, whole, against a stand-in model. What a
@@ -236,7 +236,9 @@ def body(bench):
 
     check(bench.word(PREVIEW, already) == RUN.NOTHING_CHANGED and "ALREADY" in already["findings"][0],
           "a preview view that is already so reads NOTHING CHANGED", bench.word(PREVIEW, already))
-    check(already["refreshed"] == 1 and already["held"] == "11", "and the picture is still refreshed on the next save")
+    check(already["refreshed"] == 1 and already["held"] == "11", "and Revit is still asked to draw it afresh")
+    check("outcome line says whether that was kept" in fresh["findings"][0] and "will be" not in fresh["findings"][0],
+          "one that was set: said as set, and never as kept - Revit counts no element in it", fresh["findings"])
     check(bench.word(PREVIEW, fresh) == RUN.KEPT and fresh["held"] == "11", "a first choice reads KEPT", bench.word(PREVIEW, fresh))
     check(bench.word(PREVIEW, moved) == RUN.KEPT and moved["held"] == "10", "and so does another one")
     check(bench.word(PREVIEW, nowhere) == RUN.REFUSED, "a view that is not there is REFUSED", bench.word(PREVIEW, nowhere))

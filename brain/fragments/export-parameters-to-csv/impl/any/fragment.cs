@@ -274,8 +274,10 @@ else
         else
         {
             var folder = System.IO.Path.GetDirectoryName(csvPath);
-            if (!string.IsNullOrEmpty(folder)) System.IO.Directory.CreateDirectory(folder);
+            var folderMade = !string.IsNullOrEmpty(folder) && !System.IO.Directory.Exists(folder);
+            if (folderMade) System.IO.Directory.CreateDirectory(folder);
             System.IO.File.WriteAllLines(csvPath, lines.ToArray());
+            if (folderMade) findings.Add("The folder was not there, so it was made: '" + folder + "'");
 
             // Counted only once the file is on disk: a failed write wrote nothing.
             written = cellsWithValue;

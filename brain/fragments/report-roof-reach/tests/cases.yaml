@@ -62,13 +62,13 @@ negative:
       meets 0, gapMm empty (nothing measured), report empty; the first finding "Nothing was
       measured: this asks whether one roof reaches ANOTHER, so it takes
       exactly TWO roofs, and 1 were selected - roof by extrusion <wing id>
-      ...". Version 3 - the same sentence in `refused`, and the outcome line
-      reads REFUSED; version 2's read ANSWERED
+      ...". Version 3 - "1 roof(s) were selected", the same sentence in `refused`,
+      and the outcome line reads REFUSED; version 2's read ANSWERED
 
   - given: >
       VERSION 3. one wall alone selected, view3d {3D}
     expect: >
-      REFUSED, `refused` saying it takes exactly TWO roofs and 0 were selected;
+      REFUSED, `refused` saying it takes exactly TWO roofs, and 0 roof(s) were selected;
       a finding naming the wall as left out
 
   - given: >

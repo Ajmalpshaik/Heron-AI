@@ -139,7 +139,7 @@ foreach (var element in elements ?? new List<Element>())
 if (roofs.Count != 2)
 {
     refused = string.Format("Nothing was measured: this asks whether one roof reaches ANOTHER, "
-        + "so it takes exactly TWO roofs, and {0} were selected{1}", roofs.Count,
+        + "so it takes exactly TWO roofs, and {0} roof(s) were selected{1}", roofs.Count,
         roofs.Count == 0 ? "" : " - " + string.Join(", ", roofs.Select(r => labelOf(r))));
     findings.Insert(0, refused);
 }

@@ -166,6 +166,7 @@ else
 
         try
         {
+            if (!System.IO.Directory.Exists(folder)) findings.Add("The folder was not there, so it was made: '" + folder + "'");
             System.IO.Directory.CreateDirectory(folder);
             foreach (var f in new System.IO.DirectoryInfo(folder).GetFiles(prefix + "*")) before[f.Name] = f.LastWriteTime;
 

@@ -41,16 +41,17 @@ if (refused == null)
         try
         {
             // VERSION 2: looked at before it is set. The refresh is asked for either way.
+            // Whether it is KEPT is not this code's to say: Revit 2024 counts no
+            // element in it, and D-160 rolls such a change back (row 5b-2776).
             var alreadySo = settings.PreviewViewId == view.Id;
             if (!alreadySo) settings.PreviewViewId = view.Id;
             settings.ForceViewUpdate(true);
             var back = doc.GetElement(doc.GetDocumentPreviewSettings().PreviewViewId) as View;
             if (!alreadySo) previewView = back == null ? "" : back.Name;
             if (alreadySo)
-                findings.Add("The preview picture is ALREADY taken from \"" + view.Name + "\", so NOTHING WAS CHANGED. "
-                    + "It is drawn again on the next save.");
+                findings.Add("The preview picture is ALREADY taken from \"" + view.Name + "\", so NOTHING WAS CHANGED.");
             else if (previewView == view.Name)
-                findings.Add("The preview picture will be taken from \"" + view.Name + "\" (read back) and drawn on the next save.");
+                findings.Add("The preview view was set to \"" + view.Name + "\" and read back. The outcome line says whether that was kept.");
             else refused = "Asked for \"" + view.Name + "\" and the preview reads back as \"" + previewView + "\".";
         }
         catch (Exception ex) { refused = "Revit refused: " + ex.Message + ". NOTHING WAS CHANGED."; }

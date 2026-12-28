@@ -63,8 +63,11 @@ namespace HeronTags.Stand
     {
         public double X, Y, Z;
         public XYZ(double x, double y, double z) { X = x; Y = y; Z = z; }
+        public static XYZ operator +(XYZ a, XYZ b) { return new XYZ(a.X + b.X, a.Y + b.Y, a.Z + b.Z); }
+        public static XYZ operator /(XYZ a, double by) { return new XYZ(a.X / by, a.Y / by, a.Z / by); }
         public double DistanceTo(XYZ o) { return Math.Sqrt((X - o.X) * (X - o.X) + (Y - o.Y) * (Y - o.Y) + (Z - o.Z) * (Z - o.Z)); }
     }
+    public class BoundingBoxXYZ { public XYZ Min, Max; }
     public class Category { public ElementId Id = new ElementId(5); }
     public class Element
     {
@@ -72,6 +75,9 @@ namespace HeronTags.Stand
         public string Name = "";
         public bool IsValidObject = true;
         public Category Category = new Category();
+        // A box 1 ft wide where the element stands; null for one with no shape.
+        public XYZ At;
+        public BoundingBoxXYZ get_BoundingBox(View view) { return At == null ? null : new BoundingBoxXYZ { Min = At, Max = new XYZ(At.X + 1, At.Y + 1, At.Z + 1) }; }
     }
     public class View : Element { public string ViewType = "FloorPlan"; public int Scale = 100; }
     public class Reference { public Element Of; public Reference(Element of) { Of = of; } }
@@ -185,6 +191,8 @@ namespace HeronTags
                 var view = new View { Id = new ElementId(10), Name = "Plan" };
                 var old = new Element { Id = new ElementId(100) };
                 var fresh = new Element { Id = new ElementId(200) };
+                old.At = new XYZ(0, 0, 0);
+                fresh.At = has("no shape") ? null : new XYZ(has("far away") ? 10000 / 304.8 : has("a little moved") ? 0.5 : 0, 0, 0);
                 doc.Model.AddRange(new[] { view, old, fresh });
                 var n = 0;
                 foreach (var kind in one.GetProperty("tags").EnumerateArray().Select(x => x.GetString()))
@@ -237,12 +245,14 @@ def body(bench):
         cases = [case(good, ["plain", "vertical", "turned", "free end"]),
                  case(good, ["plain"], ["head fixed"]), case(good, ["free end"], ["end fixed"]),
                  case(good, ["plain"], ["no tags"]), case(absent, ["plain"]), case(empty, ["plain"]),
-                 case(elsewhere, ["plain"]), case(good), case(good, ["plain", "free end"])]
+                 case(elsewhere, ["plain"]), case(good), case(good, ["plain", "free end"]),
+                 case(good, ["plain", "free end"], ["far away"]), case(good, ["plain"], ["a little moved"]),
+                 case(good, ["plain"], ["no shape"]), case(good, ["plain"], ["far away", "no tags"])]
         now = bench.run(HARNESS, {"tags": CARD}, cases)
         if now is None:
             check(False, "the card's C# builds and runs on the 2022 model")
             return
-        made, head, end, none, missing, header, unmatched, untagged, plain = now
+        made, head, end, none, missing, header, unmatched, untagged, plain, far, near, no_shape, far_none = now
         words = " / ".join(made["notReproduced"])
         check(made["made"] == 4, "four tags are made", made["made"])
         check(made["notReproduced"] == [], "and not one is said to differ from the old tag", words)
@@ -273,6 +283,13 @@ def body(bench):
         check(bench.word(CARD, untagged) == RUN.NOTHING_CHANGED,
               "an old element with no tag is NOTHING CHANGED, not a refusal", bench.word(CARD, untagged))
         check(bench.word(CARD, plain) == RUN.KEPT, "tags that were made read KEPT", bench.word(CARD, plain))
+
+        line = [t for t in far["report"].split("\n") if t.startswith("CHECK WHERE THEY STAND")]
+        check(len(line) == 1 and "1 new element(s)" in line[0] and "200 (10000 mm from old 100)" in line[0]
+              and far["report"].split("\n")[1] == line[0] and far["made"] == 2,
+              "a new element clear of its old one is named, with how far, right after what was made", far["report"])
+        check(not any("CHECK WHERE" in one["report"] for one in (plain, near, no_shape, far_none)),
+              "not one that stands there, one moved a little, one with no shape, or one that got no tag")
 
         older = bench.run(before_2022(HARNESS), {"tags": CARD}, [case(good, ["plain", "vertical", "free end"])])
         check(older is not None and older[0]["made"] == 3 and older[0]["notReproduced"] == [],

@@ -339,6 +339,7 @@ var viewMade = new Dictionary<ElementId, int>();
 var viewOf = new Dictionary<ElementId, int>();
 var viewIssues = new Dictionary<ElementId, List<string>>();
 var visibleIn = new Dictionary<string, bool>();
+var standsApart = new List<string>();
 
 Action<ElementId, string> issue = (viewId, text) =>
 {
@@ -354,6 +355,7 @@ foreach (var pair in usable)
     if (!oldTagsFor.TryGetValue(pair.Key, out olds)) continue;
     var target = pair.Value;
     var targetKey = target.Id.ToString();
+    var madeBefore = made;
 
     foreach (var old in olds)
     {
@@ -622,6 +624,24 @@ foreach (var pair in usable)
             issue(viewId, text);
         }
     }
+
+    // A new element clear of its old one: its tags are at the old one's place.
+    // Told by the two boxes not meeting, so a family with another origin, or
+    // one moved a little, is not named.
+    if (made > madeBefore)
+    {
+        try
+        {
+            var from = doc.GetElement(localIdsOf(olds[0]).First(id => id.ToString() == pair.Key)).get_BoundingBox(null);
+            var to = target.get_BoundingBox(null);
+            if (from != null && to != null
+                && (from.Max.X < to.Min.X || to.Max.X < from.Min.X || from.Max.Y < to.Min.Y || to.Max.Y < from.Min.Y
+                    || from.Max.Z < to.Min.Z || to.Max.Z < from.Min.Z))
+                standsApart.Add(targetKey + " (" + Math.Round(((from.Min + from.Max) / 2).DistanceTo((to.Min + to.Max) / 2)
+                    / MmToFeet) + " mm from old " + pair.Key + ")");
+        }
+        catch { }
+    }
 }
 
 // ---- why not one tag was made, when that was a no ------------------------
@@ -652,6 +672,10 @@ if (made == 0 && refused.Length == 0)
 var summary = new List<string>();
 summary.Add("Made " + made + " tag(s) on the new elements, across " + viewOrder.Count + " view(s). "
     + "No old tag was deleted - deleting the old element removes them.");
+if (standsApart.Count > 0)
+    summary.Add("CHECK WHERE THEY STAND: " + standsApart.Count + " new element(s) do not stand where the old one "
+        + "does, and their tags were made at the OLD one's place: " + string.Join(", ", standsApart.Take(10))
+        + (standsApart.Count > 10 ? ", and " + (standsApart.Count - 10) + " more" : "") + ".");
 if (!fileRead) summary.Add("The pairs file was not read.");
 summary.Add("Pairs read " + newFor.Count + ", usable " + usable.Count + ", unmatched " + rowsUnmatched
     + ", bad rows " + badRows + ".");

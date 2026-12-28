@@ -252,7 +252,7 @@ def body(bench):
     check("if (previewOnly) step.RollBack();" in source(bench, SHEETS),
           "a sheet preview keeps nothing: each sheet is rolled back")
 
-    for what, answer, words in (("one wall", wall, "0 were selected"), ("one roof", one_roof, "1 were selected"),
+    for what, answer, words in (("one wall", wall, "0 roof(s) were selected"), ("one roof", one_roof, "1 roof(s) were selected"),
                                 ("two roofs and no 3D view", no_view, "none was given"),
                                 ("two roofs and a view template", template, "is a template")):
         check(bench.word(ROOFS, answer) == RUN.REFUSED and words in str(answer.get("refused")),

@@ -11,7 +11,9 @@ domain: revit.families
 capability: SET_FAMILY_PREVIEW_VIEW
 # VERSION 2 (2026-12-28, FRAGMENT-ISSUES row 5b-2776): the present preview view is
 # read first. When it is the one asked for, the answer is NOTHING CHANGED; version
-# 1 answered KEPT every time.
+# 1 said each time that it had been set. NOT KEPT YET, seen on Revit 2024 the same
+# day: Revit counts no element in this change, so D-160 rolls it back. That waits
+# for the owner's decision D-256 (issue #2532); this card cannot mend it.
 version: 2
 source: OFFICIAL
 risk: MODIFY

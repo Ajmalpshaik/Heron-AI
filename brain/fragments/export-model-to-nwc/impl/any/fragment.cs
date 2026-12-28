@@ -57,7 +57,10 @@ if (problem.Length == 0)
     try
     {
         if (!System.IO.Directory.Exists(folder))
+        {
             System.IO.Directory.CreateDirectory(folder);
+            findings.Add("The folder was not there, so it was made: '" + folder + "'");
+        }
     }
     catch (Exception ex)
     {

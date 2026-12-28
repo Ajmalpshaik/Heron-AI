@@ -17,6 +17,9 @@ positive:
       file(s) that were there, its name and when it was last changed, and it is
       in `overwrote`; the first says nothing of the kind
 
+  - given: version 3 - a folder that is not there
+    expect: the folder made, as before, the picture in it, and a finding saying it was made
+
   - given: >
       version 2 - one 3D view exported with fileType JPG and dpi 300 and no
       pixelWidth, into an empty scratch folder

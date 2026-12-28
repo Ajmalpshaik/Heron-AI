@@ -287,15 +287,22 @@ def judge(bench, folder):
              views("fbx", "fbx", [21]), views("fbx", "fbx2", [21, 22]), views("fbx", "fbx3", [21], "nothing"),
              views("fbx", "gone", [21], "throws"),
              views("nwc", "nwc", []), views("nwc", "nwc2", []), views("nwc", "nwc3", [], "absent"),
-             views("nwc", "nwc", [], "nothing")]
+             views("nwc", "nwc", [], "nothing"),
+             csv(os.path.join(folder, "made1", "x.csv"), "Mark"), views("image", "made2", [21]), views("nwc", "made3", [])]
     said = bench.run(HARNESS, {"csv": CSV, "image": IMAGE, "fbx": FBX, "nwc": NWC}, cases)
     if not check(said is not None, "the four cards' C# builds and answers every case (%s)" % bench.tfm):
         return
     (fresh, over, none, none_over, blanks, twice, no_path, no_write, img, img_new, img_plan, img_threw, img_half, img_type,
-     fbx, fbx_two, fbx_nothing, fbx_threw, nwc, nwc_new, nwc_absent, nwc_nothing) = said
+     fbx, fbx_two, fbx_nothing, fbx_threw, nwc, nwc_new, nwc_absent, nwc_nothing, *into_new) = said
 
     def first(answer):
         return (answer.get("findings") or [""])[0]
+
+    print("\n0. A folder that is not there")
+    check(all("The folder was not there, so it was made" in " ".join(a.get("findings") or []) for a in into_new)
+          and all(os.listdir(os.path.join(folder, name)) for name in ("made1", "made2", "made3")),
+          "a CSV, a picture and an NWC make it, as before, and say so")
+    check(not any("so it was made" in " ".join(a.get("findings") or []) for a in said[:-3]), "and one that is there is not spoken of")
 
     print("\n1. Parameters to a CSV")
     check(fresh.get("written") == 2 and fresh.get("overwrote") is False and "REPLACED" not in " ".join(fresh["findings"])
