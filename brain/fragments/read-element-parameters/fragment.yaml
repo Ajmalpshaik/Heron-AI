@@ -70,7 +70,13 @@ capability: READ_ELEMENT_PARAMETERS
 # and never in `values`, and `findings` gives what each holds, whose it is and how
 # one alone is named: `Name {BUILT_IN_NAME}` or `Name {GUID}`. Run on
 # Revit 2024 the same day (Group VW).
-version: 10
+#
+# Version 11 (2026-12-28; FRAGMENT-ISSUES row 5b-3130, D-164) changed impl/: CATEGORY
+# IS READ. Every element shows two called Category, both Revit's own and both holding
+# the same word, and version 10 left every one of them unread. Two or more that are
+# all Revit's own and all read the same are one value. One of the project's or the
+# family's among them, or two that differ, are refused as before. Not tested in Revit.
+version: 11
 source: OFFICIAL
 risk: READ
 

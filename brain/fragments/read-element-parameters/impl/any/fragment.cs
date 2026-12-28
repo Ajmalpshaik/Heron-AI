@@ -176,6 +176,35 @@ Func<Parameter, string[]> toldApart = partedOne =>
 };
 // ---- the end of the shared block ----
 
+// ---- TWO OF REVIT'S OWN THAT READ THE SAME ARE ONE READING (D-164, row 5b-3130) ----
+// Word for word the same in every card that READS by a name and takes it; never in
+// one that writes to it. tests/test_one_name_one_parameter.py holds the copies.
+//
+// Every element shows two called Category, both Revit's own, both holding the same
+// word. Whichever is taken, the answer is the same, so it is one value. One of the
+// project's or the family's among them, or two that differ, stay refused: null here.
+Func<Element, string, Parameter> builtInTwinsAgree = (twinHolder, twinName) =>
+{
+    try
+    {
+        var twinsHeld = parametersNamed(twinHolder, twinName);
+        if (twinsHeld.Count < 2) return null;
+        foreach (var twinOne in twinsHeld)
+        {
+            var twinAs = twinOne.Definition as InternalDefinition;
+            if (twinAs == null || twinAs.BuiltInParameter == BuiltInParameter.INVALID) return null;
+        }
+        // As Revit shows it, and a number as Revit stores it too: two that only round alike differ.
+        var twinReadings = twinsHeld.Select(twinOne => (twinOne.AsValueString() ?? twinOne.AsString() ?? "")
+            + (twinOne.StorageType == StorageType.Double
+                ? " = " + twinOne.AsDouble().ToString("R", System.Globalization.CultureInfo.InvariantCulture) : ""))
+            .Distinct(StringComparer.Ordinal).ToList();
+        return twinReadings.Count == 1 ? twinsHeld[0] : null;
+    }
+    catch (Exception) { return null; }
+};
+// ---- the end of the twins block ----
+
 var values = new Dictionary<ElementId, string>();
 var blank = new List<ElementId>();
 var absent = new List<ElementId>();
@@ -399,10 +428,14 @@ foreach (var e in elements)
         continue;
     }
 
+    // VERSION 11 (D-164, row 5b-3130): two of Revit's own that read the same - Category,
+    // on every element - are one value. Anything else twice is refused as before.
     var onInstance = parametersNamed(e, parameterName);
-    if (onInstance.Count > 1) { noteTwice(e, onInstance); continue; }
+    var instanceCount = onInstance.Count;
+    var agreed = instanceCount > 1 ? builtInTwinsAgree(e, parameterName) : null;
+    if (instanceCount > 1 && agreed == null) { noteTwice(e, onInstance); continue; }
 
-    var p = onInstance.FirstOrDefault();
+    var p = agreed ?? onInstance.FirstOrDefault();
     string from = "instance";
 
     if (p == null)
@@ -414,9 +447,11 @@ foreach (var e in elements)
         if (typeElement != null)
         {
             var onType = parametersNamed(typeElement, parameterName);
-            if (onType.Count > 1) { noteTwice(e, onType); continue; }
+            var typeCount = onType.Count;
+            var agreedOnType = typeCount > 1 ? builtInTwinsAgree(typeElement, parameterName) : null;
+            if (typeCount > 1 && agreedOnType == null) { noteTwice(e, onType); continue; }
 
-            p = onType.FirstOrDefault();
+            p = agreedOnType ?? onType.FirstOrDefault();
             from = "type";
         }
     }
