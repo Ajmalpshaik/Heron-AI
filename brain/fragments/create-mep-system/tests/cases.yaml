@@ -36,6 +36,18 @@ positive:
   - given: a selection where two devices do not suit the circuit type
     expect: the circuit made from the rest AND the shortfall stated - given six, four joined - the two in `skipped`
 
+  # VERSION 3 (row 5b-2953). FAILS on version 2, which read the number too soon.
+  - given: three sockets, circuitType "power", a panel whose Distribution System is set
+    expect: >
+      the first line of findings gives the number the circuit has on the panel
+      schedule. Revit's place-holder in angle brackets is in no line and not in
+      circuitNumber
+
+  - given: the same three with NO panel
+    expect: >
+      the number read back, or, with none given yet, one sentence that Revit
+      gives the number when the job is kept and circuitNumber empty
+
 negative:
   # VERSION 2, from CREATE_ELECTRICAL_CIRCUIT.
   - given: circuitType "lighting"

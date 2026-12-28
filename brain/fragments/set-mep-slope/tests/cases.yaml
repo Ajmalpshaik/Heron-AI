@@ -1,4 +1,12 @@
 positive:
+  # VERSION 3, added 2026-12-28 (row 5b-2955). NOT RUN.
+  - given: >
+      one free-ended drain 6 m long and slope "1%"; again with "1:100", with
+      "1 in 100", and with slopeRatio 100 and slope left out
+    expect: >
+      the same fall each time, the free end 60 mm lower, and `findings` saying
+      '1%' is a fall of 1 in 100
+
   # VERSION 2, added 2026-12-26 (row 5b-2341). NOT RUN.
   - given: >
       one free-ended drain, anchorEnd left empty
@@ -17,6 +25,15 @@ positive:
       reporting its own success
 
 negative:
+  # VERSION 3, added 2026-12-28 (row 5b-2955). NOT RUN.
+  - given: slopeRatio 0.01, or slope "0.01"
+    expect: >
+      sloped 0 and refused with "that reads as 1 in 0.01; for 1 % type 100".
+      Version 2 tried to move the end by a hundred times the run
+
+  - given: slope "steep"; and slope "1%" with slopeRatio 50
+    expect: sloped 0 and refused - not a fall, and two different falls
+
   # VERSION 2, added 2026-12-26 (row 5b-2341). NOT RUN.
   - given: anchorEnd left empty and slopeRatio 0
     expect: refused, sloped 0, and `findings` NOT saying the lower end was held

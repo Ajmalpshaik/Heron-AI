@@ -132,6 +132,10 @@ for _stream in (sys.stdout, sys.stderr):
 
 # (sentence, the capability that must answer it, why it is here)
 CHANGES = [
+    ("split this cable tray at 2 metres", "SPLIT_MEP_RUN",
+     "5b-2960: answered REPORT_DUCT_CONDUIT_SIZES"),
+    ("fit the crosses on the sprinkler main", "FIT_MEP_JOINTS",
+     "5b-2959: answered REPORT_SPRINKLER_LAYOUT_SPACES"),
     ("Set the airflow of all the diffusers to 200 L/s.", "SET_AIR_TERMINAL_FLOW",
      "5b-2600: answered FORCE_TAG_LEADER_LSHAPE, 2026-12-28"),
     ("show only the rows longer than 3 m in this schedule", "SET_SCHEDULE_FILTERS",
