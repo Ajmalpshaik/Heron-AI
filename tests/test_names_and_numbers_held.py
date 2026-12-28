@@ -84,10 +84,27 @@ namespace HeronNames.Stand
         public static bool operator !=(ElementId a, ElementId b) { return !(a == b); }
         public override string ToString() { return _n.ToString(System.Globalization.CultureInfo.InvariantCulture); }
     }
-    public class Definition { public string Name; public string ParameterType = "Other"; }
+    public class Definition { public string Name; public string ParameterType = "Other"; public object Kind = new object(); public object GetDataType() { return Kind; } }
     public class InternalDefinition : Definition { public BuiltInParameter BuiltInParameter = BuiltInParameter.INVALID; }
+    public class Units { }
+    // Revit's own reading of a typed number, in the unit of the parameter it is for (`Kind` is that parameter here).
+    public static class UnitFormatUtils
+    {
+        public static bool TryParse(Units units, object kind, string text, out double number)
+        {
+            var p = kind as Parameter; number = 0; if (p == null) return false;
+            var was = p.Number; var read = p.SetValueString(text); number = read ? p.Number : 0; p.Number = was; return read;
+        }
+        public static string Format(Units units, object kind, double number, bool forEditing)
+        {
+            var p = (Parameter)kind; var was = p.Number; p.Number = number; var shown = p.AsValueString(); p.Number = was; return shown;
+        }
+    }
     public class Parameter
     {
+        // `Late` is a number that shows only once Revit has regenerated, as a flow does.
+        public bool Late; double _coming = double.NaN;
+        public void Arrive() { if (!double.IsNaN(_coming)) Number = _coming; _coming = double.NaN; }
         // `Shown` is whether Properties shows it; `Twice` is Revit handing the very same one back twice.
         static long _made = 5000;
         public ElementId Id = new ElementId(++_made); public bool Shown = true, Twice;
@@ -116,7 +133,7 @@ namespace HeronNames.Stand
         {
             double n;
             if (!double.TryParse((s ?? "").Trim().Split(' ')[0], System.Globalization.NumberStyles.Float, Plain, out n)) return false;
-            Number = n * Unit;
+            if (Late) _coming = n * Unit; else Number = n * Unit;
             return true;
         }
         public void ClearValue() { throw new InvalidOperationException("This parameter cannot be cleared."); }
@@ -142,7 +159,11 @@ namespace HeronNames.Stand
     public class Material : Element { }
     public class Level : Element { }
     public class Phase : Element { }
-    public class View : Element { public bool IsTemplate; }
+    public class View : Element
+    {
+        public bool IsTemplate; public ElementId ViewTemplateId = ElementId.InvalidElementId; public List<ElementId> Rules = new List<ElementId>(), Free = new List<ElementId>();
+        public ICollection<ElementId> GetTemplateParameterIds() { return Rules; } public ICollection<ElementId> GetNonControlledTemplateParameterIds() { return Free; }
+    }
     public class ScheduleDefinition { public bool IsKeySchedule; public ElementId CategoryId; }
     public class ViewSchedule : View { public ScheduleDefinition Definition = new ScheduleDefinition(); public string KeyScheduleParameterName = ""; }
 
@@ -175,8 +196,10 @@ namespace HeronNames.Stand
         public Dictionary<string, Element> Model = new Dictionary<string, Element>();
         public T Add<T>(long id, T one) where T : Element { one.Id = new ElementId(id); one.Document = this; Model[one.Id.ToString()] = one; return one; }
         public Element GetElement(ElementId id) { Element found; return id != null && Model.TryGetValue(id.ToString(), out found) ? found : null; }
+        public Units GetUnits() { return new Units(); }
         public void Regenerate()
         {
+            foreach (var p in Model.Values.SelectMany(e => e.Parameters)) p.Arrive();
             foreach (var p in Model.Values.SelectMany(e => e.Parameters).Where(p => p.Later != null)) p.Number = p.Later(p.Number);
         }
     }
@@ -255,6 +278,21 @@ namespace HeronNames
             var size = Of(one, "Size", StorageType.Double, BuiltInParameter.INVALID);
             size.Unit = 1 / 304.8; size.Suffix = " mm"; size.Later = n => Math.Floor(n * 304.8 / 25) * 25 / 304.8;
 
+            // Three whose typed number Revit reads in their own unit; the first shows it only once Revit has regenerated.
+            foreach (var typed in new[] { "Late Flow", "Typed Size", "Typed Length" })
+            {
+                var p1 = Of(one, typed, StorageType.Double, BuiltInParameter.INVALID); p1.Definition.Kind = p1; p1.Unit = 1 / 304.8; p1.Suffix = " mm"; p1.Number = 90 / 304.8;
+                p1.Late = typed == "Late Flow"; if (typed == "Typed Size") p1.Later = n => Math.Floor(n * 304.8 / 25) * 25 / 304.8;
+            }
+            // Two on views: held by the template of the view, and locked by Revit itself.
+            var template = doc.Add(200, new View { Name = "Plans", IsTemplate = true });
+            var plan = doc.Add(201, new View { Name = "Level 1", ViewTemplateId = template.Id });
+            foreach (var kept in new[] { "Phase Filter", "Free One" })
+            {
+                var p2 = Of(plan, kept, StorageType.ElementId, BuiltInParameter.INVALID); p2.IsReadOnly = true; template.Rules.Add(p2.Id); if (kept == "Free One") template.Free.Add(p2.Id);
+            }
+            if (plan.LookupParameter(name) != null) one = plan;
+
             object said;
             if (card == "write") said = Cards.Write(doc, new List<Element> { one }, name, value, false);
             else
@@ -293,6 +331,10 @@ ASKED = {
     "flow": ("Flow", "150 L/s"), "flow bare": ("Flow", "150"), "rounded": ("Length", "12.4"), "moved": ("Size", "130"),
 }
 CASES = dict(((card, name), (card,) + asked) for card in ("write", "import") for name, asked in ASKED.items())
+# WRITE_ELEMENT_PARAMETERS alone, version 14 (row 5b-3155).
+WRITTEN = {"late": ("Late Flow", "150 mm"), "typed": ("Typed Length", "412.4"), "typed and moved": ("Typed Size", "130"),
+           "template": ("Phase Filter", "Show All"), "locked": ("Free One", "Show All")}
+CASES.update(((("write", name), ("write",) + asked) for name, asked in WRITTEN.items()))
 
 
 def build_and_run(tfm, work):
@@ -363,9 +405,20 @@ def look(answers):
         check((moved.get("snapped") == "100" or moved.get("rejected") == 1) and "125 mm" in said("moved"),
               "%s: 130 that Revit moved to 125 is still named - %r" % (card, got("moved")))
 
+    late, typed, moved, template, locked = [answers[("write", name)] for name in WRITTEN]
+    check(late["said"]["written"] == 1 and not late["said"]["snapped"] and late["held"] == "150",
+          "a flow that shows the new number only after the regeneration is written, not snapped - %r" % late)
+    check(typed["said"]["written"] == 1 and typed["held"] == "412.4", "412.4 shown as 412 is written - %r" % typed)
+    check(moved["said"]["snapped"] == "100" and "125 mm" in str(moved["said"]), "130 moved to 125 is still named - %r" % moved)
+    said = " // ".join(template["said"]["findings"])
+    check(template["said"]["refused"] == "201" and 'held by their view template "Plans" (id 200)' in said and "READ-ONLY" not in said,
+          "a value the view's template holds is said to be the template's, by name - %r" % template)
+    said = " // ".join(locked["said"]["findings"])
+    check("READ-ONLY" in said and "view template" not in said, "one the template leaves free is not said to be the template's - %r" % locked)
+
 
 def main():
-    print("A reference by the name shown, a number by its value (rows 5b-2952 and 5b-2957)")
+    print("A reference by the name shown, a number by its value (rows 5b-2952, 5b-2957 and 5b-3155)")
     begin, end = "// THE NAME AS PROPERTIES SHOWS IT", "var emptyWords ="
     blocks = [raw(card).split(begin)[-1].split(end)[0].replace("\r", "") if begin in raw(card) else card
               for card in CARDS + ("set-parameter-values-by-id",)]

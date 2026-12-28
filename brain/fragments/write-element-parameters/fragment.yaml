@@ -34,7 +34,13 @@ capability: WRITE_ELEMENT_PARAMETERS
 # tray and conduit. Two that Properties shows are still refused, each way to name
 # them given. And when nothing at all could be written, the reply is REFUSED and
 # no longer NOTHING CHANGED (row 5b-2963). Both seen right on Revit 2024.
-version: 13
+# VERSION 14 (2026-12-28, row 5b-3155) - THE NUMBER TYPED DECIDES. "150 L/s" on a
+# diffuser's flow was still called snapped on Revit 2024: the flow does not show
+# the new number until Revit regenerates, and version 13 compared with what it
+# showed before. The typed text is read by Revit in the parameter's own unit. And
+# a value a view's template holds is said to be the template's, by name.
+# NOT RUN IN REVIT.
+version: 14
 source: OFFICIAL
 risk: MODIFY
 
@@ -306,7 +312,8 @@ proof-held: >
   version 10 (row 5b-2314, colours) changed the C#. Version 10 is owed
   NEEDS-CHECKING Group TP (TP4-TP6, a colour) and SA11 (5 title blocks, a
   text parameter, "60") before it is signed and promoted. Version 13 (row
-  5b-2952, a reference by its bare name) is owed Group VS as well.
+  5b-2952, a reference by its bare name) is owed Group VS as well, and version
+  14 (row 5b-3155) the flow and the view template.
 proof:
   date: '2026-12-09'
   by: Ajmal PS

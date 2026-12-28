@@ -297,6 +297,24 @@ var clearOnType = 0;
 var clearRefusals = new List<string>();
 var notThere = 0;
 var clearAndValue = clear && !string.IsNullOrEmpty(value);
+
+// VERSION 14 (row 5b-3155): A VIEW'S TEMPLATE HOLDS THE VALUE. Such a parameter
+// is read-only on the view and free on its template, so the template is named.
+var heldByTemplate = new Dictionary<string, int>();
+Action<Element, Parameter> noteTemplate = (element, parameter) =>
+{
+    var view = element as View;
+    if (view == null || view.IsTemplate) return;
+    try
+    {
+        var template = doc.GetElement(view.ViewTemplateId) as View;
+        if (template == null || !template.GetTemplateParameterIds().Contains(parameter.Id)
+            || template.GetNonControlledTemplateParameterIds().Contains(parameter.Id)) return;
+        var called = "\"" + template.Name + "\" (id " + template.Id + ")";
+        heldByTemplate[called] = (heldByTemplate.ContainsKey(called) ? heldByTemplate[called] : 0) + 1;
+    }
+    catch (Exception) { }
+};
 if (clearAndValue)
 {
     findings.Add(string.Format("clear was asked AND a value ('{0}') was given - two opposite asks, so "
@@ -987,6 +1005,60 @@ var asked = new List<double>();
 // right, came back off by less than the display shows, and was called snapped.
 var shownWhenSet = new Dictionary<int, string>();
 
+// VERSION 14 (2026-12-28, row 5b-3155) - THE NUMBER TYPED DECIDES, NOT WHAT THE
+// PARAMETER READ STRAIGHT AFTER THE SET. A diffuser's flow does not show the new
+// value before the regeneration, so version 13 compared 150 with the number that
+// was there before and still called it snapped. The typed text is now read by
+// Revit itself, in the parameter's own unit, and that number is compared with the
+// one held. Where Revit reads no number from the text, version 13's way stands.
+//
+// Found by name on the running Revit, as `isYesNo` does: 2020 takes a unit type,
+// 2022 and later a spec, and 2021 has both.
+var unitWords = typeof(Document).Assembly.GetType(typeof(Document).Namespace + ".UnitFormatUtils");
+Func<Parameter, object> unitKind = p =>
+{
+    var kindOf = p.Definition.GetType().GetMethod("GetDataType", System.Type.EmptyTypes);
+    if (kindOf != null) return kindOf.Invoke(p.Definition, null);
+    var older = p.Definition.GetType().GetProperty("UnitType");
+    return older == null ? null : older.GetValue(p.Definition, null);
+};
+Func<string, object, System.Reflection.MethodInfo> unitCall = (name, kind) => unitWords.GetMethods()
+    .Where(m => m.Name == name && m.GetParameters().Length >= 4 && m.GetParameters()[1].ParameterType.IsInstanceOfType(kind)
+        && (name == "TryParse" ? m.GetParameters().Length == 4
+            : m.GetParameters().Skip(3).All(a => a.ParameterType == typeof(bool))))
+    .FirstOrDefault();
+
+// What was typed, as the number Revit reads it as; null where it reads none.
+Func<Parameter, double?> typedNumber = p =>
+{
+    if (unitWords == null || p.StorageType != StorageType.Double) return null;
+    try
+    {
+        var kind = unitKind(p);
+        var parse = kind == null ? null : unitCall("TryParse", kind);
+        if (parse == null) return null;
+        var given = new object[] { doc.GetType().GetMethod("GetUnits").Invoke(doc, null), kind, value, 0.0 };
+        if (!(bool)parse.Invoke(null, given)) return null;
+        var number = (double)given[3];
+        return double.IsNaN(number) || double.IsInfinity(number) ? (double?)null : number;
+    }
+    catch (Exception) { return null; }
+};
+
+// A number of this parameter's kind as the project shows it; null when not read.
+Func<Parameter, double, string> shownNumber = (p, number) =>
+{
+    try
+    {
+        var kind = unitKind(p);
+        var format = unitCall("Format", kind);
+        var given = new List<object> { doc.GetType().GetMethod("GetUnits").Invoke(doc, null), kind, number };
+        while (given.Count < format.GetParameters().Length) given.Add(false);
+        return (string)format.Invoke(null, given.ToArray());
+    }
+    catch (Exception) { return null; }
+};
+
 // Version 5: an element reference set by name, and the id it was set to -
 // believed, like a number, only after the one regeneration.
 var pendingReference = new List<Element>();
@@ -1051,7 +1123,7 @@ foreach (var element in elements)
             else absent.Add(element.Id);
             continue;
         }
-        if (parameter.IsReadOnly) { readOnly.Add(element.Id); continue; }
+        if (parameter.IsReadOnly) { readOnly.Add(element.Id); noteTemplate(element, parameter); continue; }
 
         bool emptyNow = !parameter.HasValue
             || (parameter.StorageType == StorageType.String && string.IsNullOrEmpty(parameter.AsString()));
@@ -1105,6 +1177,7 @@ foreach (var element in elements)
     if (parameter.IsReadOnly)
     {
         readOnly.Add(element.Id);
+        noteTemplate(element, parameter);
         continue;
     }
 
@@ -1322,6 +1395,23 @@ if (pending.Count > 0 || pendingReference.Count > 0 || pendingText.Count > 0)
         var stored = numericValue(parameter);
         var want = asked[i];
 
+        // VERSION 14 (row 5b-3155): the typed number decides wherever Revit reads one.
+        var typed = typedNumber(parameter);
+        if (typed.HasValue)
+        {
+            var off = Math.Abs(stored - typed.Value);
+            var same = off <= Math.Abs(typed.Value) * 1e-6 + 1e-12;
+            if (!same)
+            {
+                var shownTyped = shownNumber(parameter, typed.Value);
+                same = !string.IsNullOrEmpty(shownTyped) && shownTyped == shownNumber(parameter, stored);
+                if (same && off > Math.Abs(typed.Value) * 1e-3) hiddenByDisplay++;
+            }
+            if (same) written++;
+            else { snapped.Add(pending[i].Id); noteHeld(parameter); }
+            continue;
+        }
+
         // Both sides came from the same API in the same internal units. A whole
         // number must be the same one. A measured number is the same when it is
         // equal but for floating point, or when Revit shows it exactly as it
@@ -1398,10 +1488,17 @@ if (absent.Count > 0)
                 + "changes every instance of that type", absentOnType)
             : ""));
 }
-if (readOnly.Count > 0 && !clear)
+foreach (var held in heldByTemplate)
+{
+    findings.Add(string.Format("'{0}' of {1} view(s) is held by their view template {2}, so it cannot be changed on the "
+        + "view. Three ways: change it on the template (every view that has it follows), leave '{0}' out of the "
+        + "template, or take the template off the view", parameterName, held.Value, held.Key));
+}
+var lockedElse = readOnly.Count - heldByTemplate.Values.Sum();
+if (lockedElse > 0 && !clear)
 {
     findings.Add(string.Format("{0} element(s) carry '{1}' as READ-ONLY - Revit works it out or locks it - so "
-        + "nothing was written to them", readOnly.Count, parameterName));
+        + "nothing was written to them", lockedElse, parameterName));
 }
 
 // VERSION 7: two parameters of one name - which, and how to name each.
@@ -1439,10 +1536,10 @@ if (clear && !clearAndValue)
             + "Clearing it there would empty it on every other instance using that type, so it was NOT "
             + "done - hand in the types if that is what you want", clearOnType, parameterName));
     }
-    if (readOnly.Count > 0)
+    if (lockedElse > 0)
     {
         findings.Add(string.Format("{0} element(s) carry '{1}' as READ-ONLY and it cannot be cleared. "
-            + "Area, Volume and Length are computed by Revit", readOnly.Count, parameterName));
+            + "Area, Volume and Length are computed by Revit", lockedElse, parameterName));
     }
     foreach (var line in clearRefusals.Take(10)) findings.Add("not cleared - " + line);
     if (clearRefusals.Count > 10)
