@@ -1,5 +1,11 @@
 // NOT STANDALONE. Assumes `doc`, `baseLevel`, `topLevel` and `corners`;
-// leaves `created`, `openingId`, `built`, `slabsCut`, `refused` and `findings`.
+// leaves `created`, `openingId`, `built`, `slabsCut`, `readUnchanged`, `refused`
+// and `findings`.
+//
+// VERSION 2 (2026-12-28, FRAGMENT-ISSUES row 5b-2642), all seen on Revit 2024: a
+// shaft that cut a slab - its Area 48 to 46.5 m2 - was told as having taken
+// nothing; corners typed in metres cut a shaft 1 mm square; and corners that
+// cross were refused as lying on one line, which they do not.
 //
 // ASSUMES AN OPEN TRANSACTION (Golden Rule 16). Lengths are internal FEET.
 //
@@ -25,16 +31,16 @@
 // the corners to a millimetre, and its Base Constraint and Top Constraint
 // against the two levels; a miss THROWS and the host rolls the whole call
 // back. Every floor, roof and ceiling whose box lies in the shaft's reach has
-// its volume read before and after: the ones that lost volume are `slabsCut`.
-// A shaft that took nothing out is SAID, not refused - a shaft drawn ahead of
-// the slabs is a real thing to want - and CREATE_STAIRS measured one from
-// Level 1 to Level 2 that removed nothing from either slab (2026-10-03,
-// rolled back), so the findings tell the modeller to look in a section.
+// its volume and its area read before and after: the ones that lost either are
+// `slabsCut`, and the ones that read the same are `readUnchanged`, each with what
+// was read. That is SAID, not refused - a shaft drawn ahead of the slabs is a
+// real thing to want - and it is never told as "took nothing".
 
 var created = ElementId.InvalidElementId;
 var openingId = "";
 var built = "";
 var slabsCut = new List<ElementId>();
+var readUnchanged = new List<ElementId>();
 string refused = null;
 var findings = new List<string>();
 
@@ -117,9 +123,6 @@ else
                 var q = ring[(i + 1) % ring.Count];
                 twiceArea += p.X * q.Y - q.X * p.Y;
             }
-            if (problems.Count == 0 && Math.Abs(twiceArea) / 2 < shortest * shortest)
-                problems.Add("The corners enclose no area - they lie on one line.");
-
             // An outline that crosses itself: two sides that are not neighbours meet.
             Func<XYZ, XYZ, XYZ, double> turn = (o, p, q) => (p.X - o.X) * (q.Y - o.Y) - (p.Y - o.Y) * (q.X - o.X);
             var n = ring.Count;
@@ -139,6 +142,17 @@ else
                     }
                 }
             }
+            // AFTER the crossing: a bow tie's two halves cancel to no area too.
+            if (problems.Count == 0 && Math.Abs(twiceArea) / 2 < shortest * shortest)
+                problems.Add("The corners enclose no area - they lie on one line.");
+            // METRES TYPED FOR MILLIMETRES (version 2), at the limit
+            // EDIT_FLOOR_BOUNDARY uses for a hole.
+            var acrossX = (ring.Max(p => p.X) - ring.Min(p => p.X)) * 304.8;
+            var acrossY = (ring.Max(p => p.Y) - ring.Min(p => p.Y)) * 304.8;
+            if (problems.Count == 0 && Math.Min(acrossX, acrossY) < 10 - 0.01)
+                problems.Add("The shaft is only " + acrossX.ToString("0.#", invariant) + " x "
+                    + acrossY.ToString("0.#", invariant) + " mm. It looks like METRES, and a corner is in MILLIMETRES - "
+                    + "3 m is 3000.");
         }
     }
 
@@ -157,23 +171,26 @@ else
         foreach (var category in new[] { BuiltInCategory.OST_Floors, BuiltInCategory.OST_Roofs,
                                          BuiltInCategory.OST_Ceilings })
             hosts.AddRange(new FilteredElementCollector(doc).OfCategory(category).WhereElementIsNotElementType());
-        Func<Element, double?> volumeOf = element =>
+        // Volume in m3 and area in m2, as Revit shows them. NaN where one is
+        // not there.
+        Func<Element, BuiltInParameter, double> numberOf = (element, id) =>
         {
-            var parameter = element.get_Parameter(BuiltInParameter.HOST_VOLUME_COMPUTED);
-            return parameter == null || !parameter.HasValue ? (double?)null : parameter.AsDouble();
+            var parameter = element == null ? null : element.get_Parameter(id);
+            return parameter == null || !parameter.HasValue ? double.NaN : parameter.AsDouble();
         };
+        Func<Element, double[]> measured = element => new[] {
+            numberOf(element, BuiltInParameter.HOST_VOLUME_COMPUTED) * 0.0283168466,
+            numberOf(element, BuiltInParameter.HOST_AREA_COMPUTED) * 0.09290304 };
         var reached = new List<Element>();
-        var before = new Dictionary<ElementId, double>();
+        var before = new Dictionary<ElementId, double[]>();
         foreach (var element in hosts)
         {
             var box = element.get_BoundingBox(null);
             if (box == null || box.Max.X < xMin || box.Min.X > xMax || box.Max.Y < yMin || box.Min.Y > yMax
                 || box.Max.Z < z || box.Min.Z > top.ProjectElevation)
                 continue;
-            var volume = volumeOf(element);
-            if (!volume.HasValue) continue;
             reached.Add(element);
-            before[element.Id] = volume.Value;
+            before[element.Id] = measured(element);
         }
 
         var outline = new CurveArray();
@@ -241,31 +258,41 @@ else
                     + "its levels are the ones it was made with, not read back.");
 
             // ---- WHAT IT CUT, MEASURED AFTER --------------------------------------
-            var untouched = 0;
+            // Each slab is fetched AGAIN, and its volume AND its area read:
+            // version 1 read the volume alone off the element it held, and told
+            // a shaft that had cut a slab as one that took nothing (seen on
+            // Revit 2024). Where neither moved, what was read is said - never
+            // that nothing was cut.
+            Func<double, double, double> lost = (was, now) =>
+                double.IsNaN(was) || double.IsNaN(now) ? 0 : was - now;
+            Func<double[], string> readAs = pair =>
+                (double.IsNaN(pair[1]) ? "area not read" : pair[1].ToString("0.###", invariant) + " m2") + ", "
+                + (double.IsNaN(pair[0]) ? "volume not read" : pair[0].ToString("0.###", invariant) + " m3");
             foreach (var element in reached)
             {
-                var after = volumeOf(element);
-                var removed = after.HasValue ? (before[element.Id] - after.Value) * 0.0283168466 : 0;
-                if (removed > 0.001)
+                var was = before[element.Id];
+                var now = measured(doc.GetElement(element.Id));
+                var level = doc.GetElement(element.LevelId) as Level;
+                var called = (element.Category == null ? "an element" : element.Category.Name) + " \"" + element.Name
+                    + "\"" + (level == null ? "" : " on \"" + level.Name + "\"") + " (id " + element.Id + ")";
+                if (lost(was[0], now[0]) > 0.0001 || lost(was[1], now[1]) > 0.0001)
                 {
                     slabsCut.Add(element.Id);
-                    var level = doc.GetElement(element.LevelId) as Level;
-                    findings.Add("Cut through " + (element.Category == null ? "an element" : element.Category.Name)
-                        + " \"" + element.Name + "\"" + (level == null ? "" : " on \"" + level.Name + "\"") + " - "
-                        + Math.Round(removed, 2).ToString(invariant) + " m3 taken out.");
+                    findings.Add("Cut through " + called + " - " + readAs(was) + " before, " + readAs(now) + " after.");
                 }
-                else untouched++;
+                else
+                {
+                    readUnchanged.Add(element.Id);
+                    findings.Add("CUT NOT CONFIRMED: " + called + " lies in the shaft's reach and reads the same before "
+                        + "and after - " + readAs(now) + ". That does not say it was left whole: read its Area again "
+                        + "now, or look in a section.");
+                }
             }
             if (reached.Count == 0)
                 findings.Add("No floor, roof or ceiling lies in the shaft's reach yet - it will cut the ones drawn there "
                     + "later.");
-            else if (slabsCut.Count == 0)
-                findings.Add("The shaft took nothing out of the " + reached.Count + " floor(s), roof(s) or ceiling(s) in "
-                    + "its reach. Look at it in a section before relying on it - a slab whose top sits on the base "
-                    + "level is under the shaft, not in it.");
-            else if (untouched > 0)
-                findings.Add(untouched + " more floor(s), roof(s) or ceiling(s) whose box lies in the shaft's reach "
-                    + "lost no volume - their boxes overlap the shaft, their slabs may not.");
+            else if (readUnchanged.Count > 0)
+                findings.Add("A slab whose top sits on the base level is under the shaft, not in it.");
         }
     }
 }

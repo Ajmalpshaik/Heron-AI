@@ -32,7 +32,25 @@ positive:
       2000,1000,0; 1500,2000,0" (a triangle, the last corner not repeated)
     expect: a three-corner shaft, closed by itself, read back X 1000 to 2000, Y 1000 to 2000
 
+  # VERSION 2 (2026-12-28, row 5b-2642). NOT RUN (Group UY).
+  - given: >
+      version 2 - a 1500 x 1000 mm shaft from "Level 1" to "Level 2" through a
+      100 mm slab whose Area reads 48 m2
+    expect: >
+      `slabsCut` naming that slab, with 48 m2 before and 46.5 m2 after. If the
+      reading taken inside the call still shows no change, the slab is in
+      `readUnchanged` with both numbers and "CUT NOT CONFIRMED" - and never "took
+      nothing", which version 1 said of this very cut
+
 negative:
+  - given: version 2 - corners typed in metres, "865,1,0; 866,1,0; 866,2,0; 865,2,0"
+    expect: refused - only 1 x 1 mm, it looks like METRES, 3 m is 3000 - no shaft made
+
+  - given: version 2 - corners that cross, "0,0,0; 1000,1000,0; 1000,0,0; 0,1000,0"
+    expect: >
+      refused as an outline that crosses itself, naming the two sides. Version 1
+      said they lie on one line, which they do not
+
   - given: >
       baseLevel "Roof", topLevel "Level 1", the same corners as the first
       positive - a different value, not an empty one. THE NEGATIVE TO RUN
