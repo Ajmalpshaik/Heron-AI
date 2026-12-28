@@ -60,14 +60,14 @@ rooms are handed in with a selection, by id or by hand.
 
 ### Run on Revit 2024, 2026-12-28
 
-By the parent session through Heron, on a scratch model, from `6c5876465`. A check not named here has not run.
+By the parent session through Heron, on a scratch model, from `6c5876465`; what is marked version 6 from `675694ee4`. A check not named here has not run.
 
 | ID | Result | Left |
 |---|---|---|
 | VA1 | **PASS on version 5.** First 2700 mm. Second in `noCeiling`, and the ceiling *only touches its edge* | once more on version 6 |
-| VA2 | **First: PASS,** *it stops at its upper limit, 2500 mm above its floor*. **Second: `findings` was EMPTY.** It was in `noCeiling` and nothing said so. The same with two rooms that have no ceiling anywhere near: `noCeiling` 2, `findings` 0. Repaired in version 6, which names every such room in one line | Second, and the two rooms with none, on version 6 |
+| VA2 | **First: PASS,** *it stops at its upper limit, 2500 mm above its floor*. **Second: `findings` was EMPTY.** It was in `noCeiling` and nothing said so. The same with two rooms that have no ceiling anywhere near: `noCeiling` 2, `findings` 0. Repaired in version 6. **Version 6 over every room of the project: PASS.** 34 rooms in `noCeiling`; one line names 19 of them by name and id, another names the other 15 as NOT MEASURED, with no extent. 19 and 15 make 34, so none is unsaid, and no room with a ceiling is in either line | Second at limit 2500, on version 6 |
 | VA3 | **PASS on version 5.** Both 2700, and the 2% said | once more on version 6 |
-| VA4 | **Part, PASS.** The ceiling over both: each room's own height in one sentence | a room with its own ceiling, and a room with none, on version 6 |
+| VA4 | **PASS, in two runs.** Version 5: the ceiling over both, each room's own height in one sentence. Version 6: a room with its own ceiling reads 2700 mm, 100 %, and has no line; the rooms with none are named | the ceiling over both, once more on version 6 |
 | VA7 | **Run in this model only:** 18 types, 56 empty groups, no rule that is None and no missing family. It is not the model of 2026-12-19 | that model, or one with the *Default* pipe types |
 | VA11 | **PASS.** `rooms=vaoffice; VaStore` found both, each in the case it was typed. In a plan with **no crop** both were `notFound` with Revit's own words, *The view ...*, and the outcome was NOTHING CHANGED. With the plan cropped: 2 paths, status *ResultAffectedByCrop*. The step now asks for a cropped plan | |
 | VA12 | **PASS** by name, by name and number, and by number. *Lobby*: none starts or ends there. The room reads *901 "VaOffice"*; the path 7.92 m | |

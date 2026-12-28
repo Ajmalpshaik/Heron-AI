@@ -241,9 +241,9 @@ proof-held: >
   the proof below is version 3's and is kept as the record. Version 4 gives each
   room's own height under a ceiling that several share and says what it could not
   measure, version 5 no longer gives a room the ceiling of the room beside it, and
-  version 6 names the rooms with no ceiling, so its C# moved three times. Version 5
-  was run on Revit 2024 on 2026-12-28 with two rooms side by side, which signs
-  nothing. It is DRAFT until version 3's cases, the shared ceiling and the two
+  version 6 names the rooms with no ceiling, so its C# moved three times. On
+  Revit 2024, 2026-12-28, version 5 was run with two rooms side by side and version
+  6 over every room of a project, which signs nothing. It is DRAFT until version 3's cases, the shared ceiling and the two
   rooms side by side are run in Revit on version 6 - FRAGMENT-ISSUES
   rows 5b-2342 and 5b-2361, NEEDS-CHECKING Groups UC and VA (D-30).
 

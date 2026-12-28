@@ -64,8 +64,10 @@ negative:
       no finding that the ceiling lies over both, and heights and coverage are
       the first room's, whichever room is asked last
 
-  # VERSION 6 (2026-12-28, row 5b-2361). NOT RUN in Revit on this version. On
-  # version 5, Revit 2024, both answered with noCeiling and findings EMPTY.
+  # VERSION 6 (2026-12-28, row 5b-2361). On version 5, Revit 2024, the first two
+  # answered with noCeiling and findings EMPTY. Version 6 was run there over a whole
+  # project: one line named its 19 rooms with no ceiling, another the 15 with no
+  # extent - Group VA, VA2. The second case and more than twenty rooms: NOT RUN.
   - given: (version 6) two rooms with no ceiling anywhere near them
     expect: >
       both in noCeiling, and ONE finding, "NO CEILING of its own in this model
