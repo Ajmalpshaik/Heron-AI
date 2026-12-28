@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-ELE-010
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,9 +9,20 @@ semantic-identity: "make these two lines meet cleanly at a corner"
 kind: action
 domain: revit.geometry
 capability: TRIM_EXTEND_ELEMENTS
-version: 1
+version: 2
 source: OFFICIAL
 risk: MODIFY
+
+# VERSION 2 (2026-12-28, FRAGMENT-ISSUES row 5b-2643) - TWO RUNS AT TWO HEIGHTS ARE
+# REFUSED. Seen on Revit 2024: two ducts at 3000 and 3500 mm were moved to one place
+# in plan and told as "Corner solved at (2703.412, 19.685) in feet", with no word
+# that the ends stood 500 mm apart. Revit's own Trim/Extend to Corner does not join
+# two ducts at two heights, so for ducts, pipes, trays and conduits this refuses,
+# with both heights in millimetres and what to do. Walls and lines are still trimmed
+# in plan, and a gap in height is said. The height is each one's own at the corner,
+# so sloped runs that truly meet are not refused and keep their slope. The corner is
+# said in millimetres; if one of the two does not take, neither is kept; `refused` is
+# new. NOT RUN in Revit.
 
 purpose: >
   Takes exactly TWO straight elements and moves each one's nearer end to the
@@ -25,7 +36,9 @@ purpose: >
   **The corner is solved in plan, and that is a limit, not an oversight.** Two
   runs at the same height square off correctly; two that are skew in three
   dimensions have no single corner, and a vertical riser turning into a
-  horizontal run is not this operation. The Z of each element is left as it was.
+  horizontal run is not this operation. Two ducts, pipes, trays or conduits that
+  pass at different heights are refused, with both heights; walls and lines are
+  trimmed in plan, each at its own height, and the gap is said.
 
   **THE RESULT IS READ BACK FROM THE MODEL, because writing it is not proof it
   took.** Reassigning a location curve in place has been seen to do nothing at
@@ -55,13 +68,23 @@ contract:
       type: IList<Element>
   provides:
     - name: corner
+      # Null when nothing was moved (version 2).
       role: result
       type: XYZ
     - name: moved
       role: result
       type: int
+    - name: refused
+      # VERSION 2. Why nothing was moved, in plain words; null when the two were.
+      role: refusal
+      type: string
     - name: findings
       type: IList<string>
+
+proof-held: >
+  the proof below is version 1's and is kept as the record. Version 2 moved the
+  C#, so it is DRAFT until NEEDS-CHECKING Group UY is run in Revit (D-30) - row
+  5b-2643.
 
 proof:
   date: '2026-09-13'
