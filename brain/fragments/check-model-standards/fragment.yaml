@@ -1,6 +1,6 @@
 heron-agent: HERON-QA-BIM-011
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,7 +9,11 @@ semantic-identity: "does this model follow the project's own naming and data rul
 kind: action
 domain: revit.qa
 capability: CHECK_MODEL_STANDARDS
-version: 2
+# VERSION 3 (2026-12-28, FRAGMENT-ISSUES row 5b-2774): a pattern that holds the
+# signs of a regular expression is named in one line, which says only * is a
+# wildcard here and the rest was read as plain text. What is matched, and every
+# count, is version 2's.
+version: 3
 source: OFFICIAL
 risk: READ
 
@@ -79,8 +83,7 @@ purpose: >
 # ONE PATTERN LANGUAGE FOR A NAME, 2026-11-26 (D-207, row 5b-1879 item 3, the
 # owner's "Wildcards *"). This card's `*` wildcard on the whole name is the
 # rule, and CHECK_FAMILY_STANDARDS version 5 reads its `namePattern` the same
-# way - it read "contains" before. Nothing on this card changed: no line of
-# impl/, so its proof still describes the code and it stays PROVEN.
+# way - it read "contains" before. Nothing on this card changed that day.
 contract:
   needs:
     - name: doc
@@ -136,6 +139,12 @@ contract:
     - name: offenders
       role: result
       type: IList<ElementId>
+
+proof-held: >
+  the proof below is version 2's and is kept as the record. Version 3 adds one
+  line for a pattern written as a regular expression, so its C# moved; what is
+  counted did not. It is DRAFT until it is run in Revit - NEEDS-CHECKING Group
+  VD, FRAGMENT-ISSUES row 5b-2774 (D-30).
 
 proof:
   date: '2026-10-18'

@@ -238,7 +238,8 @@ negative:
       lines, each the number, its name and "on" the title block as Family:
       Type, then "would be made"; findings opening "PREVIEW - nothing was
       kept. 2 of 2 number(s) would be made". Version 3 has no previewOnly and
-      makes both
+      makes both. The outcome line reads NOTHING CHANGED (version 9); version
+      8's read KEPT
 
   - given: >
       VERSION 4, THE TABLE. sheets "Sheet Number|Sheet Name|Drawn By|Checked

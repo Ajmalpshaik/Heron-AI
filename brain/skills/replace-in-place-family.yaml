@@ -370,7 +370,7 @@ purpose: |
 
   STAGE 9 - THE TAGS
   1. Copy every tag the old ones carry.
-     -> COPY_TAGS_TO_REPLACEMENTS (PROVEN), csvPath= a CSV of pairs - a header
+     -> COPY_TAGS_TO_REPLACEMENTS (DRAFT), csvPath= a CSV of pairs - a header
         line, then an old id and its new id per line, in the scratch folder as
         at Stage 7 - and the new ones handed in (expect_from=
         "select-by-parameter-value where matchText=<new family>"). On each new

@@ -21,6 +21,25 @@ DRAFT again until it is proved again; it still runs in a chat, saying DRAFT
 ([D-249](docs/decisions/D-249.md)). What was found and not repaired is in rows 5b-2328 to 5b-2352, each with
 its issue.
 
+### Exports say what they replaced, and a look is not a change, 28 December 2026 (partly run on Revit 2024)
+
+Each tool named here is DRAFT and says so when it runs. The checks owed are [Group VD](docs/needs-checking/group-vd.md).
+
+- **An export that writes over a file says so first**, with the time that file was last changed: parameters to CSV, a view's picture,
+  FBX and Navisworks. It still writes. A CSV whose parameters are on none of the elements is refused, and no file is made (row 5b-2770).
+- **Copy Tags to Replacements** no longer says of every tag that Revit refused a setting. Angle, leader and head are set one by one,
+  and a pairs file that is not there reads *REFUSED*. Its list of tags that were not copied is now `notCopied`. It
+  names each new element that does not stand where the old one does, because the tag is made at the old one's place (row 5b-2771).
+- **A preview reads *NOTHING CHANGED*, not *KEPT*:** Draw MEP from CAD, Create Sheets, and Extract CAD Curves when it only lists
+  (row 5b-2772).
+- **Report Roof Reach** reads *REFUSED* when it was not given two roofs (row 5b-2773).
+- **Check Model Standards** says that only `*` is a wildcard when a pattern holds other signs, such as `^` or `\d` (row 5b-2774).
+- **Assign Scope Box to View** says how a scope box is taken off: leave the name empty (row 5b-2775).
+- **Set Family Preview View** says when the view was the preview view already. **Another view cannot be kept yet:** Revit counts nothing
+  in that change, so Heron takes it back. How such a change is treated waits for the owner (row 5b-2776).
+- **List Revisions**, **Set Render Settings** and **Link Files** give Revit's own reason in three places where a sentence of .NET's
+  could stand (row 5b-2777).
+
 ### A tool that refuses says *REFUSED*, 28 December 2026 (partly run on Revit 2024)
 
 The checks owed are [Group UZ](docs/needs-checking/group-uz.md).
