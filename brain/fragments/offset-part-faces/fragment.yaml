@@ -9,9 +9,13 @@ semantic-identity: "push the top, bottom or side faces of these parts out or in"
 kind: action
 domain: revit.elements
 capability: OFFSET_PART_FACES
-version: 2
+version: 3
 source: OFFICIAL
 risk: MODIFY
+
+# VERSION 3 (2026-12-28, FRAGMENT-ISSUES row 5b-2571) - `refusal` is declared, so a
+# wrong `faces` word, or only elements with no face to move, reads REFUSED with its
+# reason. It read NOTHING CHANGED. NOT RUN in Revit.
 
 # VERSION 2 (2026-12-26) - A part with no geometry, a face Revit refused and an
 # offset that did not read back are said in `report`; version 1 dropped them
@@ -52,6 +56,10 @@ contract:
     - name: report
       # ONE STRING with every part left as it was and why (D-52).
       role: accounting
+      type: string
+    - name: refusal
+      # VERSION 3. Why no face was moved; null when one was (row 5b-2408).
+      role: refusal
       type: string
     - name: findings
       type: IList<string>

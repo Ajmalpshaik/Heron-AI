@@ -18,7 +18,11 @@ capability: CREATE_PIPE_SEGMENT
 #     segment. All of it is taken back now, and the counts say 0.
 # The C# moved, so DRAFT until it is run again (D-30); version 1's proof below
 # is kept as the record.
-version: 2
+# VERSION 3 (2026-12-28, FRAGMENT-ISSUES row 5b-2571): whenever no segment was made,
+# `problem` holds the reason - a name already taken, no source, no material, no size
+# left - and not Revit's own words alone, so the answer reads REFUSED. It read
+# NOTHING CHANGED. NOT RUN in Revit.
+version: 3
 source: OFFICIAL
 risk: MODIFY
 

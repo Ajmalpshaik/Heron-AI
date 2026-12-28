@@ -13,10 +13,14 @@
 //
 // VERSION 2 (row 5b-2341): a part with no geometry, and a face Revit refused or
 // did not keep, were passed over in silence. Each has a line now.
+//
+// VERSION 3 (row 5b-2571): with no face moved and every element turned away,
+// those lines are the refusal too.
 
 const double MmPerFoot = 304.8;
 var offsetCount = 0;
 var partsTouched = new List<ElementId>();
+var notKept = 0;
 var lines = new List<string>();
 var findings = new List<string>();
 var which = (faces ?? "").Trim().ToLowerInvariant();
@@ -71,6 +75,7 @@ if (refusal == null)
         if (count > 0) { offsetCount += count; partsTouched.Add(part.Id); }
         else lines.Add("part " + part.Id + ": no " + which + " face Revit lets move.");
         if (refusedFaces > 0) lines.Add("part " + part.Id + ": Revit refused " + refusedFaces + " " + which + " face(s) - " + string.Join(" / ", reasons));
+        notKept += kept;
         if (kept > 0) lines.Add("part " + part.Id + ": " + kept + " " + which + " face(s) did not read back at the offset asked, so they are not counted.");
         if (count > 0 && fixedFaces > 0) lines.Add("part " + part.Id + ": " + fixedFaces + " of " + wantedFaces + " " + which + " face(s) are ones Revit does not let move.");
     }
@@ -79,4 +84,7 @@ if (refusal == null)
 
 if (refusal != null) lines.Add(refusal);
 var report = string.Join(" | ", lines);
+// A face Revit took and did not read back is not a refusal: the part may have moved.
+if (refusal == null && offsetCount == 0 && notKept == 0 && lines.Count > 0)
+    refusal = "No face could be moved. " + report;
 findings.AddRange(lines);

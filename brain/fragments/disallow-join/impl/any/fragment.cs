@@ -36,6 +36,9 @@
 // both, as it was. Every id in `refused` has its reason in `refusedWhy`, and a
 // pin that would not go back on is said there too.
 
+// VERSION 5 (row 5b-2571): what is neither a wall nor framing has its reason in
+// `refusedWhy`, and with nothing else handed in it is in `refused` as well.
+
 int changed = 0;
 var wasPinned = new List<ElementId>();
 var unsupported = new List<ElementId>();
@@ -141,6 +144,14 @@ foreach (var element in elements)
 
     if (everyEndTook) changed++;
     else refused.Add(element.Id);
+}
+
+if (unsupported.Count > 0)
+{
+    reasons.Add(string.Join(", ", unsupported.Take(10)) + (unsupported.Count > 10 ? " and "
+        + (unsupported.Count - 10) + " more" : "") + ": neither a wall nor structural framing, so it "
+        + "has no end join to set");
+    if (changed == 0 && refused.Count == 0) refused.AddRange(unsupported);
 }
 
 var refusedWhy = string.Join("  ||  ", reasons);

@@ -333,6 +333,10 @@ Func<string, int, int, bool> positionFits = (jobWord, position, rulesNow) =>
 // ---- END PART NAMES ---------------------------------------------------------
 
 // WHICH JOB (version 3).
+// VERSION 5 (row 5b-2571): the reason nothing was changed, in one text, and null
+// where a rule was changed or was already as asked.
+string problem = null;
+
 var wantedMode = modeOf(mode);
 if (wantedMode == null)
 {
@@ -1186,6 +1190,12 @@ foreach (var type in typesToChange)
             + "carried across", type.Name, wantedGroupName, ruleIndex, oldName, partWantedName,
             criteria.Count));
     }
+}
+
+if (rulesChanged == 0 && alreadyCorrect.Count == 0)
+{
+    var reasons = findings.Concat(notRoutable).Concat(unverified).ToList();
+    if (reasons.Count > 0) problem = string.Join(" ", reasons);
 }
 
 findings.Insert(0, string.Format("{0} rule(s) {1} across {2} type(s) examined; {3} already "

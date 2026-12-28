@@ -9,9 +9,13 @@ semantic-identity: "put these elements on a different phase"
 kind: action
 domain: revit.phases
 capability: SET_ELEMENT_PHASE
-version: 2
+version: 3
 source: OFFICIAL
 risk: MODIFY
+
+# VERSION 3 (2026-12-28, FRAGMENT-ISSUES row 5b-2572) - A kind with no phase of its
+# own, a tag above all, is told as that, by its category. Version 2 said Revit gave
+# no reason. What is written has not moved. NOT RUN in Revit.
 
 # VERSION 2 (2026-12-26) - An element Revit throws on no longer ends the run,
 # the phase is read back, and `refusedWhy` is new: a reason for every id in
