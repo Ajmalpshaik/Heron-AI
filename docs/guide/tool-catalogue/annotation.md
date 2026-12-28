@@ -265,7 +265,7 @@ Other ways to ask: *"dimension the length of this arc"* · *"put an arc length d
 
 ### Create dimension
 
-**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 5's and is kept as the record. Version 6 leaves out what the view does not show and says what a wall needs instead, so its C# moved. It is DRAFT until ducts inside and outside a plan's crop, and two walls, are run in Revit - FRAGMENT-ISSUES rows 5b-2700 and 5b-2701, NEEDS-CHECKING Group VB (D-30).
+**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 5's and is kept as the record. Version 6 leaves out what the view does not show and says what a wall without a centreline needs, so its C# moved. It is DRAFT until ducts inside and outside a plan's crop, and two walls, are run in Revit - FRAGMENT-ISSUES rows 5b-2700 and 5b-2701, NEEDS-CHECKING Group VB (D-30).
 
 **What it does:** put one dimension string through these on this view - parallel runs or fixtures.
 
