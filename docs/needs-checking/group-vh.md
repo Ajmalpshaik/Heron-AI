@@ -48,7 +48,7 @@ group. Each card is DRAFT until its own cases are run.
 
 ### What ran on Revit 2024, 2026-12-28
 
-Through Heron on a scratch model, by the session that has Revit, on commit 0a00b9533.
+Through Heron on a scratch model, by the session that has Revit, on commit 0a00b9533 unless the row says another.
 
 | ID | Result |
 |---|---|
@@ -67,4 +67,4 @@ Through Heron on a scratch model, by the session that has Revit, on commit 0a00b
 | VH13 | **PASS,** all five |
 | VH14 | **PASS for the title line and the tag.** `OPEN_VIEW` and `CREATE_WORKSET` with a call that works: NOT RUN |
 | VH15 | **PASS for the title line.** The span direction: NOT RUN, the model has no structural deck |
-| VH16 | **THE FAULT WAS THERE** at version 3: the same base and top asked twice read KEPT both times, the second with `changed` 1. Version 4: NOT RUN |
+| VH16 | **THE FAULT WAS THERE** at version 3: the same base and top asked twice read KEPT both times, the second with `changed` 1. **PASS at version 4,** at 277951e25: KEPT, then NOTHING CHANGED with the view named; looking up instead KEPT, and again NOTHING CHANGED. Both levels left out, twice: NOT RUN |
