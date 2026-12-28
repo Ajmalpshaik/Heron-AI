@@ -190,6 +190,20 @@ else
             + " | " + material + " | " + kind;
     };
 
+    ElementId linesId = null;
+    var linesName = "";
+    var stylesOutside = 0;
+    try
+    {
+        var linesCategory = Category.GetCategory(doc, BuiltInCategory.OST_Lines);
+        if (linesCategory != null)
+        {
+            linesId = linesCategory.Id;
+            linesName = linesCategory.Name ?? "";
+        }
+    }
+    catch (Exception) { linesId = null; }
+
     Func<Category, List<Category>> subcategoriesOf = category =>
     {
         var found = new List<Category>();
@@ -204,6 +218,28 @@ else
             }
         }
         catch (Exception) { unreadable++; }
+
+        // VERSION 5 (2026-12-28, row 5b-3073): Revit leaves some line styles out of the
+        // subcategories of Lines - the five "<Stair/Ramp Sketch: ...>" ones, seen in
+        // 2024. Each has a GraphicsStyle all the same, whose category says that its
+        // parent is Lines, so they are taken from there and counted.
+        if (linesId != null && category.Id.Equals(linesId))
+        {
+            var known = new HashSet<string>(found.Select(sub => sub.Id.ToString()));
+            stylesOutside = 0;
+            try
+            {
+                foreach (var style in new FilteredElementCollector(doc).OfClass(typeof(GraphicsStyle)).Cast<GraphicsStyle>())
+                {
+                    var sub = style.GraphicsStyleCategory;
+                    if (sub == null || string.IsNullOrEmpty(sub.Name) || sub.Parent == null
+                        || !sub.Parent.Id.Equals(linesId) || !known.Add(sub.Id.ToString())) continue;
+                    found.Add(sub);
+                    stylesOutside++;
+                }
+            }
+            catch (Exception) { unreadable++; }
+        }
         found.Sort((a, b) => StringComparer.OrdinalIgnoreCase.Compare(a.Name, b.Name));
         return found;
     };
@@ -326,7 +362,8 @@ else
             if (item.Length == 0) continue;
             asked.Add(item);
 
-            var gt = item.IndexOf('>');
+            // "<Hidden>" alone is a line style's own name, and its last sign no separator.
+            var gt = item.StartsWith("<", StringComparison.Ordinal) ? -1 : item.IndexOf('>');
             var categoryPart = plain(gt >= 0 ? item.Substring(0, gt) : item);
             var subPart = gt >= 0 ? plain(item.Substring(gt + 1)) : "";
 
@@ -414,6 +451,9 @@ else
 
         styleRows = rows.Count;
         var missing = notFound.Count == 0 ? "" : " " + string.Join(" ", notFound.ToArray());
+        if (stylesOutside > 0 && seen.Any(label => label.StartsWith(linesName + " > ", StringComparison.Ordinal)))
+            missing += " " + stylesOutside + " line style(s) of this model are not among Revit's subcategories of "
+                + linesName + " and were read from the styles themselves.";
         if (everySubcategory) missing += " everySubcategory has no effect when names are asked for.";
         if (unreadable > 0) missing += " " + unreadable + " value(s) could not be read and say unreadable.";
 
