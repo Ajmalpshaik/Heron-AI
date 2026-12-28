@@ -9,7 +9,7 @@ semantic-identity: "put the room sizes on the plan as real dimensions"
 kind: action
 domain: revit.annotation
 capability: DIMENSION_ROOMS
-version: 3
+version: 4
 source: OFFICIAL
 risk: MODIFY
 
@@ -24,6 +24,12 @@ risk: MODIFY
 # some views list no rooms, and the string stands on the walls. Such walls are in
 # `notShown`, their room is in `noReference`, and `refusedWhy` says why; when that
 # was every room, `problem` says it. NOT RUN in Revit.
+#
+# VERSION 4 (2026-12-28, FRAGMENT-ISSUES row 5b-2930) - A DOOR IN THE MIDDLE OF A
+# WALL LOST THAT DIRECTION, inside and outside alike, with no word why: the face
+# was looked for at the middle of the wall, where the door leaves a hole in it. A
+# flat face is now judged by its plane. `findings` is new and names every room and
+# direction not dimensioned, with its wall and why. NOT RUN in Revit.
 
 purpose: >
   Draws real Revit dimensions across each room - its overall width and depth,
@@ -127,13 +133,20 @@ contract:
       # not dimensioned there (D-52).
       role: accounting
       type: IList<ElementId>
+    - name: findings
+      # VERSION 4. How many were made and how many not, then one line for each
+      # room or direction not dimensioned: its side, its wall and why. Empty
+      # when every room has both sizes (D-52).
+      role: accounting
+      type: IList<string>
 
 proof-held: >
   the proof below is version 1's and is kept as the record. Version 2 refuses a
   word it does not know and says why a room was not dimensioned; version 3 leaves
-  out a room whose walls the view does not show. So its C# moved. It is DRAFT until
-  all three are run in Revit - FRAGMENT-ISSUES rows 5b-2341 and 5b-2700,
-  NEEDS-CHECKING Group VB (D-30).
+  out a room whose walls the view does not show; version 4 finds the face of a wall
+  with a door in its middle and names what it left out. So its C# moved. It is DRAFT
+  until all are run in Revit - FRAGMENT-ISSUES rows 5b-2341, 5b-2700 and 5b-2930,
+  NEEDS-CHECKING Groups VB and VR (D-30).
 
 proof:
   date: '2026-09-10'

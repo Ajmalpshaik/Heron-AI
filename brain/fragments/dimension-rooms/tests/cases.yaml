@@ -22,7 +22,18 @@ positive:
       two dimensions per room and `created` counting them all. They are live
       dimensions - move a wall and the number follows
 
+  # VERSION 4 (row 5b-2930). NOT RUN.
+  - given: VERSION 4. Two rooms side by side, a door in the MIDDLE of two of their walls, measureTo "inside", then "outside"
+    expect: >
+      four dimensions each time, `noReference` and `findings` empty. Version 3
+      made one of the four and said nothing of the other three
+
 negative:
+  - given: VERSION 4. A room closed on one side by a room separation line
+    expect: >
+      the other direction dimensioned; `findings` says one dimension made and one
+      direction not, naming the room, the side and the line that stands there
+
   # VERSION 3 (row 5b-2700). NOT RUN.
   - given: VERSION 3. A room of Level 2 with the plan of Level 1 as the view
     expect: >
