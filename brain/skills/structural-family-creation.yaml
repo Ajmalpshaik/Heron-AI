@@ -234,7 +234,7 @@ purpose: |
   STAGE 12 - PROJECT TESTING
   family-creation Stage 12 holds.
   1. Load it into a scratch test project.
-     -> LOAD_FAMILY (PROVEN), with the saved .rfa's path.
+     -> LOAD_FAMILY (DRAFT), with the saved .rfa's path.
   2. A beam placed between two supports must stretch with them and read its
      Cut Length.
      -> PLACE_LINE_BASED_FAMILY (DRAFT), its structural type - beam or brace
@@ -249,7 +249,7 @@ purpose: |
 
   STAGE 13 - FINAL SAVE AND DELIVERY
   family-creation Stage 13 holds, its SAVE RULE above all: SAVE_DOCUMENT
-  (PROVEN, Publish), then the file's time checked. A steel range in one
+  (DRAFT, Publish), then the file's time checked. A steel range in one
   family: REPORT_FAMILY_TYPE_CATALOG (DRAFT).
 
 

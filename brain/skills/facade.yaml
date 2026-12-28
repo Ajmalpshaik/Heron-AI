@@ -93,7 +93,7 @@ purpose: |
        before the first change.
   2. Collect every type, family, size, spacing and count, asked for once.
      Every type and family is named by the modeller and already in the model
-     - Heron loads one only with LOAD_FAMILY (PROVEN) on the modeller's word.
+     - Heron loads one only with LOAD_FAMILY (DRAFT) on the modeller's word.
      -> no Heron tool yet: asked in the chat.
   Report: the route or routes agreed, and the values given.
 
@@ -187,7 +187,7 @@ purpose: |
   3. The panel into the mass, then the face divided with the U and V
      divisions the modeller gives, and the panel as its pattern - every cell
      takes one.
-     -> LOAD_FAMILY (PROVEN), then DIVIDE_FAMILY_SURFACE (PROVEN).
+     -> LOAD_FAMILY (DRAFT), then DIVIDE_FAMILY_SURFACE (PROVEN).
      * DIVIDE_FAMILY_SURFACE makes the grid centred and unrotated and refuses
        a face already divided.
   4. The grid rotated - 45 degrees for a diamond pattern -, offset, cut at

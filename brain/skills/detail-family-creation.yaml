@@ -95,7 +95,7 @@ purpose: |
      category open in the same Revit, or the modeller makes them by hand
      (Stage 4 item 3).
   5. A family with no file is saved before the first write: family-creation
-     Stage 0 item 5 (SAVE_DOCUMENT, PROVEN, Publish).
+     Stage 0 item 5 (SAVE_DOCUMENT, DRAFT, Publish).
   GATE: the modeller confirms the list.
 
   STAGE 1 - PARAMETERS
@@ -179,13 +179,13 @@ purpose: |
 
   STAGE 6 - PROJECT TESTING
   1. Save it first - a load reads the file.
-     -> SAVE_DOCUMENT (PROVEN, Publish), as family-creation Stage
+     -> SAVE_DOCUMENT (DRAFT, Publish), as family-creation Stage
         13's SAVE RULE says; the modeller's Ctrl+S only where it is refused.
         Its file's time is checked on disk BEFORE the load - the card's
         proof saved another open document, not the family in front.
   2. Load it into a test project (family-creation Stage 12).
      -> ACTIVATE_DOCUMENT (DRAFT), revit_use_this_model; LOAD_FAMILY
-        (PROVEN) with the .rfa's path.
+        (DRAFT) with the .rfa's path.
   3. Place it in a view.
      -> PLACE_DETAIL_COMPONENTS (PROVEN): a detail item or an
         annotation symbol in the view the modeller names, at the points
