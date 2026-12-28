@@ -113,6 +113,7 @@ else
         var done = new HashSet<ElementId>();
         // VERSION 3: one sheet's file, to show, and the names two sheets share.
         string shown = null;
+        var sheetsOut = 0;
         var shared = new SortedSet<string>(StringComparer.OrdinalIgnoreCase);
 
         foreach (var view in views)
@@ -164,7 +165,9 @@ else
             if (fresh)
             {
                 created.Add(full);
-                if (sheet != null && shown == null) shown = stem + ".dwg";
+                if (sheet != null) sheetsOut++;
+                // Never one that was told apart: it is not named as asked.
+                if (sheet != null && shown == null && !shared.Contains(asFileName(view.Name))) shown = stem + ".dwg";
                 continue;
             }
             notExported.Add(string.Format("'{0}' - {1}", view.Name,
@@ -178,7 +181,7 @@ else
             findings.Add("Each sheet's file is named \"" + naming.Replace("-", " - ") + "\", as \"" + shown + "\""
                 + ((fileNaming ?? "").Trim().Length > 0 ? "." : ": nobody chose, so this is the default. fileNaming takes "
                     + "\"name - number\", \"name\" or \"number\" too."));
-        else if ((fileNaming ?? "").Trim().Length > 0 && created.Count > 0)
+        else if ((fileNaming ?? "").Trim().Length > 0 && created.Count > 0 && sheetsOut == 0)
             findings.Add("fileNaming names the files of sheets, and no sheet was exported. A view's file has the view's name.");
         if (shared.Count > 0)
             findings.Add("More than one drawing here is called \"" + string.Join("\", \"", shared.ToArray())

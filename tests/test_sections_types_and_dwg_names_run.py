@@ -354,7 +354,7 @@ def body(bench):
         check("no sheet was exported" in told(got["plan:number"]) and got["plan:number"]["files"] == ["Level 1" + end],
               "%s, no sheet: a view keeps its name, and said" % end, got["plan:number"])
     same = dwg["clash:name"]
-    check(same["files"] == clash["files"] and "called \"Plans\"" in told(same), "two sheets of one name, DWG: the number in front, as before, and said", same)
+    check(same["files"] == clash["files"] and "called \"Plans\"" in told(same) and "is named" not in told(same) and "no sheet" not in told(same), "two sheets of one name, DWG: the number in front, as before, and said", same)
     same = dgn["clash:name"]
     check("Plans.dgn" in same["files"] and "Plans (2).dgn" in same["files"] and "file of sheet A102 is \"Plans (2)\"" in told(same),
           "two sheets of one name, DGN: numbered, as before, and which is which", same)

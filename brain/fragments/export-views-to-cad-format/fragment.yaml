@@ -87,7 +87,7 @@ contract:
       source: request
       optional: true
       absent: "false"
-    # VERSION 2. How a SHEET'S file is named: "number - name", "name - number",
+    # How a SHEET'S file is named: "number - name", "name - number",
     # "name" or "number". Left out, "number - name"; one file with a fileName given
     # has that name. ASK THE MODELLER ONCE, before sheets are exported, which one,
     # "number - name" offered first, when they have not said.

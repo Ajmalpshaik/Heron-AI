@@ -72,7 +72,7 @@ contract:
       source: request
       optional: true
       absent: ""
-    # VERSION 5. How each sheet's own file is named: "number - name", "name - number",
+    # How each sheet's own file is named: "number - name", "name - number",
     # "name" or "number". Left out, "number - name"; with one combined file it does not
     # apply. ASK THE MODELLER ONCE, before the export, which one, "number - name"
     # offered first, when they have not said.

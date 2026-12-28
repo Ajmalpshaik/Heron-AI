@@ -65,7 +65,7 @@ contract:
     - name: setupName
       type: string
       source: request
-    # VERSION 3. How a SHEET'S file is named: "number - name", "name - number",
+    # How a SHEET'S file is named: "number - name", "name - number",
     # "name" or "number". Left out, "number - name". ASK THE MODELLER ONCE, before
     # the export, which one, "number - name" offered first, when they have not said.
     - name: fileNaming
