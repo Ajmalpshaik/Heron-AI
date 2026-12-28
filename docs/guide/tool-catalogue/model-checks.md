@@ -309,7 +309,7 @@ Other ways to ask: *"how far out of plane is each panel"* · *"check the flatnes
 
 ### Check room MEP completeness
 
-**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 3's and is kept as the record. Version 4 counts the room's own height, so its C# moved. It is DRAFT until version 3's cases are run again in Revit on version 4 - FRAGMENT-ISSUES row 5b-2886.
+**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 3's and is kept as the record. Version 4 counts the room's own height and version 5 passes by a level too low to be the storey above, so its C# moved. It is DRAFT until version 3's cases are run again in Revit on version 5 - FRAGMENT-ISSUES rows 5b-2886 and 5b-3056.
 
 **What it does:** which rooms are missing the mep they should have.
 

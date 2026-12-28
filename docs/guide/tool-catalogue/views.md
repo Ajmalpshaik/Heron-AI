@@ -847,7 +847,7 @@ Other ways to ask: *"make a section here"* · *"cut a section through this"*
 
 ### Create view filter
 
-**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 6's, on a text parameter, kept as the record. Version 7 builds a number, a name or a yes/no rule where the parameter holds one, so the C# moved. It is DRAFT until a width catches its ducts and a word for a width is refused, in Revit - FRAGMENT-ISSUES row 5b-2920, NEEDS-CHECKING Group VQ (D-30).
+**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 6's, on a text parameter, kept as the record. Version 7 builds a number, a name or a yes/no rule where the parameter holds one, so the C# moved. It is DRAFT until a width catches its ducts and a word for a width is refused, in Revit - FRAGMENT-ISSUES row 5b-2920, NEEDS-CHECKING Group VQ (D-30) - and version 8's part of a name is made - row 5b-3052, Group VX.
 
 **What it does:** a rule that finds elements by a parameter value and colours whatever matches.
 
@@ -2516,7 +2516,7 @@ Other ways to ask: *"crop the view around these"* · *"set the crop region"*
 
 ### Set view filter categories
 
-**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 3's, on text parameters, kept as the record. Version 4 builds a number, a name or a yes/no rule where the parameter holds one, so the C# moved. It is DRAFT until a filter is given a width and a word for a width is refused, in Revit - FRAGMENT-ISSUES row 5b-2921, NEEDS-CHECKING Group VQ (D-30).
+**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 3's, on text parameters, kept as the record. Version 4 builds a number, a name or a yes/no rule where the parameter holds one, so the C# moved. It is DRAFT until a filter is given a width and a word for a width is refused, in Revit - FRAGMENT-ISSUES row 5b-2921, NEEDS-CHECKING Group VQ (D-30) - and version 5's part of a name is set - row 5b-3052, Group VX.
 
 **What it does:** rename existing view filters, change their rule, and tick and untick their categories.
 
