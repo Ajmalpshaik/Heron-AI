@@ -46,6 +46,12 @@ negative:
       it is in notRead with its id in findings, never taken for one on another
       workset. Version 1 said nothing
 
+  # VERSION 3 (2026-12-28, row 5b-2880). NOT RUN in Revit.
+  - given: (version 3) a model that is not workshared, then a workset that is not there
+    expect: >
+      REFUSED both times, with the reason in `refused` - version 2 said the same
+      words under ANSWERED
+
 second_route: >
   Revit's own Manage then Worksets dialog, which shows each workset, and a
   schedule with Workset added as a field - counted there and compared

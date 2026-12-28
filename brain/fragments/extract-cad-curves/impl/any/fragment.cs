@@ -1,6 +1,12 @@
 // NOT STANDALONE. Assumes `doc`, `imports`, `layerNames`, `asDetailLines`,
 // `view`, `maxCurves` and `listOnly` are in scope; leaves `created`,
-// `layerCounts`, `coordinates` and `findings` behind.
+// `layerCounts`, `coordinates`, `refused` and `findings` behind.
+//
+// VERSION 6 (2026-12-28, row 5b-2880): A NO IS A NO. Seen on Revit 2024: a wall handed
+// in was told in the right words that it is no CAD file, under NOTHING CHANGED.
+// `refused` holds the reason when lines or coordinates were asked for and none came:
+// no CAD file, no view for detail lines, no such layer, or not one curve that could be
+// drawn. A survey and a list are answers, as before. What is drawn has not changed.
 //
 // THE COORDINATES COME BACK TOO (version 2, 2026-10-13, the gap fill): every
 // matched segment's two ends in millimetres, layer by layer, the first 200 -
@@ -36,6 +42,7 @@ var created = new List<ElementId>();
 var coordinates = "";
 var layerCounts = new Dictionary<string, int>();
 var findings = new List<string>();
+var refused = "";
 
 var wantedLayers = new List<string>();
 if (layerNames != null)
@@ -109,9 +116,10 @@ foreach (var layer in byLayer) layerCounts[layer.Key] = layer.Value.Count;
 
 if (importsRead == 0)
 {
-    findings.Add("None of what was handed in is an imported or linked CAD file, so there was nothing "
+    refused = "None of what was handed in is an imported or linked CAD file, so there was nothing "
         + "to read. LIST_CAD_LAYER_NAMES names each CAD file linked or imported here, with its layers - "
-        + "select the one you want in Revit and ask again");
+        + "select the one you want in Revit and ask again";
+    findings.Add(refused);
 }
 else
 {
@@ -163,10 +171,13 @@ else
         coordinates = string.Join(" | ", listed);
         findings.Add(total + " segment(s) on the layers named, listed in millimetres" + (total > listed.Count ? " - the first " + listed.Count : "")
             + ". listOnly was set, so NOTHING was created.");
+        if (total == 0) refused = "Nothing was listed: no layer called '" + string.Join("', '", wantedLayers)
+            + "' holds a line in these imports";
     }
     else if (asDetailLines && view == null)
     {
-        findings.Add("Detail lines live in one view, so the view has to be named. Nothing created");
+        refused = "Detail lines live in one view, so the view has to be named. Nothing created";
+        findings.Add(refused);
     }
     else
     {
@@ -228,6 +239,11 @@ else
                 + "be at one height", notFlat),
             found > cap ? string.Format(", CAPPED at {0}", cap) : ""));
 
+        if (created.Count == 0)
+            refused = found == 0
+                ? "Nothing was drawn: no layer called '" + string.Join("', '", wantedLayers) + "' holds a line in these imports"
+                : "Nothing was drawn: not one of the " + found + " segment(s) on the layers named could be redrawn"
+                    + (notFlat == 0 ? "" : ", " + notFlat + " of them because their ends are at two heights");
         if (created.Count > 0)
             findings.Add("These landed on a default line style, not on anything matching the CAD "
                 + "layer they came from. REMAP_LINE_STYLES is what puts them right");

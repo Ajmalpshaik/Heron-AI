@@ -1,6 +1,7 @@
 // NOT STANDALONE. Assumes `doc`, `elements`, `sourceTypeName` and `groups`
 // are in scope; leaves `rulesCopied`, `groupsCopied`, `typesTouched`,
-// `summary`, `skipped`, `notRoutable`, `unverified` and `findings` behind.
+// `sourceTypes`, `summary`, `skipped`, `notRoutable`, `unverified`, `refused`
+// and `findings` behind.
 //
 // ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16), so
 // copying every group is one undo entry.
@@ -42,8 +43,22 @@
 //   and tap and left the target choosing the other kind. It is set in the same
 //   SubTransaction and read back, so it and the rules are copied together or not
 //   at all.
+//
+// VERSION 4 (2026-12-28, row 5b-2880), all three seen on Revit 2024:
+//   A NO IS A NO. A source type that is not there was only a finding, so the answer
+//   opened NOTHING CHANGED. `refused` holds the sentence when nothing was copied
+//   because it was turned down.
+//   A TYPE COPIED ONTO ITSELF IS SAID. It was passed over without a word.
+//   WHAT IS SO ALREADY IS LEFT ALONE. The rules were taken out and put back the same,
+//   which Revit counts as a change, so a second copy read KEPT. A group whose rules
+//   and preferred junction are the source's already is not touched, and
+//   `typesTouched` counts only a type that something was copied onto.
+//   THE SOURCE IS NAMED WITH ITS FAMILY. "Family: Type" is taken beside the type's own
+//   name, and `findings` says which source each type was given and what that one had:
+//   four families can each have a "Default", and one with no rules read as a copy of 0.
 
 var findings = new List<string>();
+var refused = "";
 var skipped = new List<string>();
 var notRoutable = new List<string>();
 var unverified = new List<string>();
@@ -108,8 +123,15 @@ if (proceed && wantedGroups.Count == 0)
     proceed = false;
 }
 
-// THE SOURCE TYPES OF THAT NAME - which one is used is decided per target.
-var sourceTypes = new List<MEPCurveType>();
+// THE SOURCE TYPES OF THAT NAME - which one is used is decided per target. The
+// answer names them with their families (version 4); the types stay out of it.
+var sourceTypes = new List<string>();
+Func<List<MEPCurveType>> sources;
+{
+    var ofThatName = new List<MEPCurveType>();
+    sources = () => ofThatName;
+}
+Func<MEPCurveType, string> familyAndType = curveType => curveType.FamilyName + ": " + curveType.Name;
 if (proceed)
 {
     var wantedSource = (sourceTypeName ?? "").Trim();
@@ -121,23 +143,26 @@ if (proceed)
     }
     else
     {
+        // By the type's name, or by "Family: Type" as every other tool takes it (version 4).
+        Func<string, string> tight = words => string.Join(":", words.Split(':').Select(part => part.Trim()));
+        var everyType = new List<MEPCurveType>();
         try
         {
-            foreach (var found in new FilteredElementCollector(doc)
-                .OfClass(typeof(MEPCurveType)).ToElements())
-            {
-                var candidate = found as MEPCurveType;
-                if (candidate == null || candidate.Name == null) continue;
-                if (string.Equals(candidate.Name, wantedSource, StringComparison.OrdinalIgnoreCase))
-                    sourceTypes.Add(candidate);
-            }
+            everyType = new FilteredElementCollector(doc).OfClass(typeof(MEPCurveType)).ToElements()
+                .OfType<MEPCurveType>().Where(each => each.Name != null).ToList();
         }
         catch (Exception) { }
+        sources().AddRange(everyType.Where(each => string.Equals(each.Name, wantedSource, StringComparison.OrdinalIgnoreCase)));
+        if (sources().Count == 0)
+            sources().AddRange(everyType.Where(each => string.Equals(tight(familyAndType(each)), tight(wantedSource),
+                StringComparison.OrdinalIgnoreCase)));
+        sourceTypes.AddRange(sources().Select(familyAndType));
 
         if (sourceTypes.Count == 0)
         {
-            findings.Add(string.Format("No pipe or duct type is called '{0}' to copy from.",
-                wantedSource));
+            findings.Add(string.Format("No pipe or duct type is called '{0}' to copy from.{1}", wantedSource,
+                everyType.Count == 0 ? "" : " This model has: " + string.Join(", ", everyType.Take(20).Select(familyAndType))
+                    + (everyType.Count > 20 ? " and " + (everyType.Count - 20) + " more" : "") + "."));
             proceed = false;
         }
     }
@@ -149,12 +174,16 @@ Func<MEPCurveType, RoutingPreferenceManager> managerOf = curveType =>
     catch (Exception) { return null; }
 };
 
-if (proceed && !sourceTypes.Any(each => managerOf(each) != null))
+if (proceed && !sources().Any(each => managerOf(each) != null))
 {
     findings.Add(string.Format("'{0}' has no routing preference manager to copy from.",
-        sourceTypes[0].Name));
+        string.Join("', '", sourceTypes)));
     proceed = false;
 }
+
+// Version 4: whatever stopped it so far is the reason nothing was copied.
+if (!proceed) refused = "NOTHING WAS COPIED: " + string.Join(" ", findings);
+var alreadyTheSame = 0;
 
 // The targets, deduped to types - two pipes of one type are ONE type.
 var seenTypes = new HashSet<ElementId>();
@@ -187,26 +216,33 @@ foreach (var target in targets)
     }
 
     // WHICH TYPE OF THAT NAME - one of the target's own kind (version 2).
-    var sameKind = sourceTypes.Where(each => each.GetType() == target.GetType()
+    var sameKind = sources().Where(each => each.GetType() == target.GetType()
         && managerOf(each) != null).ToList();
     var sameFamily = sameKind.Where(each => string.Equals(each.FamilyName, target.FamilyName,
         StringComparison.OrdinalIgnoreCase)).ToList();
     if (sameFamily.Count > 0) sameKind = sameFamily;
-    if (sameKind.Any(each => each.Id.Equals(target.Id))) continue;   // copying onto itself is nothing
+    if (sameKind.Any(each => each.Id.Equals(target.Id)))   // copying onto itself is nothing, and said (version 4)
+    {
+        alreadyTheSame++;
+        findings.Add(string.Format("'{0}' ({1}) is the type to copy FROM, so there was nothing to copy onto it",
+            target.Name, target.FamilyName));
+        continue;
+    }
     if (sameKind.Count != 1)
     {
         notRoutable.Add(sameKind.Count == 0
             ? string.Format("'{0}' is a {1} type and no {1} type is called '{2}', so nothing was copied onto it",
-                target.Name, target.FamilyName, sourceTypes[0].Name)
-            : string.Format("'{0}': {1} types called '{2}' fit it equally ({3}), so none was used",
-                target.Name, sameKind.Count, sourceTypes[0].Name,
-                string.Join(", ", sameKind.Select(each => each.FamilyName + " id " + each.Id.ToString()).ToArray())));
+                target.Name, target.FamilyName, (sourceTypeName ?? "").Trim())
+            : string.Format("'{0}' ({1}): {2} types called '{3}' fit it equally ({4}), so none was used. Give the one "
+                + "meant with its family, \"Family: Type\"", target.Name, target.FamilyName, sameKind.Count,
+                (sourceTypeName ?? "").Trim(),
+                string.Join(", ", sameKind.Select(each => familyAndType(each) + ", id " + each.Id.ToString()).ToArray())));
         continue;
     }
     var sourceType = sameKind[0];
     var sourceManager = managerOf(sourceType);
 
-    typesTouched++;
+    var groupsBefore = groupsCopied;
     var groupParts = new List<string>();
 
     for (var g = 0; g < wantedGroups.Count; g++)
@@ -304,6 +340,37 @@ foreach (var target in targets)
             }
         }
 
+        // THE SAME ALREADY (version 4): the same fittings in the same order, each with
+        // the same words and size window, and the same preferred junction. One that will
+        // not be read is not called the same.
+        var same = false;
+        try
+        {
+            same = manager.GetNumberOfRules(group) == partIds.Count
+                && (wantedJunction == null || manager.PreferredJunctionType == wantedJunction.Value);
+            for (var i = 0; same && i < partIds.Count; i++)
+            {
+                var standing = manager.GetRule(group, i);
+                var windows = criteriaPerRule[i];
+                same = standing.MEPPartId.Equals(partIds[i])
+                    && (standing.Description ?? "") == (descriptions[i] ?? "")
+                    && standing.NumberOfCriteria == windows.Count;
+                for (var c = 0; same && c < windows.Count; c++)
+                {
+                    var window = standing.GetCriterion(c) as PrimarySizeCriterion;
+                    same = window != null && Math.Abs(window.MinimumSize - windows[c].MinimumSize) < 1e-9
+                        && Math.Abs(window.MaximumSize - windows[c].MaximumSize) < 1e-9;
+                }
+            }
+        }
+        catch (Exception) { same = false; }
+        if (same)
+        {
+            alreadyTheSame++;
+            groupParts.Add(string.Format("{0}=the same already, left alone", groupName));
+            continue;
+        }
+
         // Now, and only now, clear and rebuild - and put it back whole when any
         // of it is refused (version 2).
         SubTransaction step = null;
@@ -371,11 +438,24 @@ foreach (var target in targets)
         }
     }
 
+    if (groupsCopied > groupsBefore) typesTouched++;
+    // Version 4: which source was used, of which family, and what it had to give.
+    var nothingToGive = groupParts.All(part => part.EndsWith("=source has none, left alone"));
+    findings.Add(string.Format("'{0}' from '{1}': {2}", familyAndType(target), familyAndType(sourceType),
+        nothingToGive ? "that type has no rule in any of " + string.Join(", ", wantedNames) + ", so there was nothing to copy"
+            : string.Join(", ", groupParts.ToArray())));
     summaryRows.Add(string.Format("{0}: {1}", target.Name,
         string.Join(", ", groupParts.ToArray())));
 }
 
 summary = string.Join("  ||  ", summaryRows.ToArray());
+
+// Version 4: nothing copied because every type was turned down, not because all of
+// it was so already or the source had nothing to give.
+if (refused.Length == 0 && rulesCopied == 0 && alreadyTheSame == 0 && notRoutable.Count + unverified.Count > 0)
+    refused = "NOTHING WAS COPIED: " + string.Join(". ", notRoutable.Concat(unverified));
+else if (refused.Length == 0 && rulesCopied == 0 && alreadyTheSame > 0)
+    findings.Add("Nothing had to be copied: what was asked for stands there already.");
 
 findings.Insert(0, string.Format("{0} rule(s) copied across {1} group(s) onto {2} type(s); {3} "
     + "source rule(s) skipped, {4} group(s) unverified",

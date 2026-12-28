@@ -35,6 +35,29 @@ Each tool named here is DRAFT and says so when it runs. The checks owed are [Gro
 - **Place Accessory On Run** gives the valve or damper the level of its run, at the same height, and says which (row 5b-2905).
 - **Select By Material** takes the id of one material, and refuses a name that is not there with the nearest names (row 5b-2906).
 
+### A no that reads as a no, links that have a place, and a room's own height, 28 December 2026 (partly run on Revit 2024)
+
+The checks owed are [Group VN](docs/needs-checking/group-vn.md). Each tool named here is DRAFT and says so when it runs.
+
+- **Copy Routing Preferences**, **Select By Workset**, **Select By Phase**, **Extract CAD Curves**, **Place Reinforcement Symbols** and
+  **Move Elements** answer REFUSED when they could do nothing and say why. A routing copy already the same changes nothing (row 5b-2880).
+- **Move Elements**, asked to raise a wall, names the Base Offset to set, and says so when only the sideways part of a move was done.
+- **Copy Routing Preferences** takes the source as *Family: Type* too, and says which one it used (row 5b-2880).
+- **Count By Spatial Container** leaves out what is below a room's floor on the lowest level too (row 5b-2886).
+- **Attach Walls**, **Paint Faces**, **Place Wall Sweeps**, **Edit Railing** and **Edit Toposolid** answer REFUSED when nothing they were
+  given can be used, and name what they left (row 5b-2697).
+- **Maximize Datum Extents** leaves a grid or level already at full extent alone, and says why one was not lengthened (rows 5b-2696, 5b-2509).
+- **Create MEP Runs** and **Create 3D View** refuse in words where they stopped with an error or gave no reason (rows 5b-2820, 5b-2870).
+- **Create Reference Planes**, given a project, names the tool that makes them there.
+- **Assign Location Data**, **Count By Spatial Container**, **Filter Elements In Room** and **Check Room MEP Completeness** put a device
+  above a ceiling in its room when the height the room was given reaches it (row 5b-2886).
+- **Rotate Elements** checks the turn of a linked model, and **Report Location** says where one is (row 5b-2882).
+- **Measure Fitting Area** measures fittings only, and names a duct or pipe instead of adding it (row 5b-2887).
+- **Trim Extend Elements** warns of broken connections for ducts and pipes only, not for walls (row 5b-2881).
+- **Stack Tags**, **List Views On Sheet**, **Report Family Tables In Project**, **Tag Elements In View** and **Find Duplicate Elements** no
+  longer print their own working values, and Stack Tags says why a tag was not moved (rows 5b-2883, 5b-2509).
+- **Bringing a model to the front** no longer ends with the line that it is not in front (row 5b-2810).
+
 ### What uses a value is worked out again, and a refusal says what is known, 28 December 2026 (partly run on Revit 2024)
 
 The checks owed are [Group VM](docs/needs-checking/group-vm.md).

@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-ELE-010
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,7 +9,11 @@ semantic-identity: "run a skirting, cornice or reveal along these walls"
 kind: action
 domain: revit.elements
 capability: PLACE_WALL_SWEEPS
-version: 1
+# VERSION 2 (2026-12-28, row 5b-2697), back to DRAFT: when every element is passed
+# over - no wall, or Revit's no - `refusal` says so with each reason, where the answer
+# read NOTHING CHANGED. What is made is unchanged. Seen right on Revit 2024 the same
+# day.
+version: 2
 source: OFFICIAL
 risk: MODIFY
 
@@ -80,6 +84,12 @@ contract:
       type: string
     - name: findings
       type: IList<string>
+
+proof-held: >
+  the proof below is version 1's and is kept as the record. Version 2 fills
+  `refusal` when every element was passed over, so its C# moved. It is DRAFT until
+  a sweep is made and a duct alone is refused in Revit - FRAGMENT-ISSUES row
+  5b-2697, issue #2514 (D-30).
 
 proof:
   date: '2026-10-18'

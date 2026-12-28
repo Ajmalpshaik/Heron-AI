@@ -12,7 +12,8 @@ negative:
 
   - given: two ducts
     expect: >
-      made 0 and report saying neither is a wall
+      made 0 and report saying neither is a wall. REFUSED since version 2 (row 5b-2697,
+      NOT RUN), where it read NOTHING CHANGED
 
 second_route:
   - a 3D view of the room, the skirting seen along the walls and stopping at the door

@@ -69,7 +69,13 @@
 // which table and how big; the files hold what is in them.
 
 // The clock starts first, so the limit counts everything this read does.
-var started = Environment.TickCount;
+// Milliseconds since here, unchecked so TickCount's wrap cannot turn it negative. The
+// start stays inside: left at the top it was printed in the answer (row 5b-2883).
+Func<long> elapsedMs;
+{
+    var started = Environment.TickCount;
+    elapsedMs = () => (long)unchecked((uint)(Environment.TickCount - started));
+}
 const int FewestSeconds = 5;
 const int MostSeconds = 3600;
 if (timeLimitSeconds < FewestSeconds || timeLimitSeconds > MostSeconds)
@@ -77,8 +83,6 @@ if (timeLimitSeconds < FewestSeconds || timeLimitSeconds > MostSeconds)
         + "NOTHING was read. Left out it is 30. More than about 35 is of use only when Heron's own wait, "
         + "revit.operationTimeoutSeconds in heron.config, was made longer than 60",
         timeLimitSeconds, FewestSeconds, MostSeconds));
-// Milliseconds since `started`, unchecked so TickCount's wrap cannot turn it negative.
-Func<long> elapsedMs = () => (long)unchecked((uint)(Environment.TickCount - started));
 
 var findings = new List<string>();
 var noTable = new List<string>();

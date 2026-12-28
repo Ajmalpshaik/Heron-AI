@@ -294,7 +294,13 @@ if (refused.Length == 0)
         if (chosen.ContainsKey(kind) && hosts.Any(h => h.Item1 == kind))
             findings.Add(wordOf[kind] + ": '" + typeLabel(chosen[kind]) + "', " + chosenHow[kind] + ".");
     if (hosts.Count == 0 && refused.Length == 0)
-        findings.Add("None of what was handed in is area reinforcement, path reinforcement, a fabric sheet or a fabric area.");
+    {
+        // VERSION 4 (row 5b-2880): seen on Revit 2024 under NOTHING CHANGED, for a wall.
+        refused = notReinforcement.Count > 0
+            ? "None of what was handed in is area reinforcement, path reinforcement, a fabric sheet or a fabric area."
+            : ("Nothing handed in can take a reinforcement symbol. " + string.Join(" ", lines)).Trim();
+        findings.Add(refused);
+    }
 }
 else
 {

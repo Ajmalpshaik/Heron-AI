@@ -112,5 +112,12 @@ negative:
       it is in noPoint, NOT silently treated as outside. Assuming outside drops
       it from the schedule with nothing to show it was ever considered
 
+  - given: >
+      version 6 (NOT RUN) - a room of 3400 with a ceiling at 2700, a second level
+      just above its own, one air terminal at 3000 and one at 3600
+    expect: >
+      the one at 3000 is inside and named in `inCeilingVoid`, the one at 3600 is
+      in `outside`
+
 second_route:
   - Revit's own room-aware schedule, or tagging the elements by room and reading the tags

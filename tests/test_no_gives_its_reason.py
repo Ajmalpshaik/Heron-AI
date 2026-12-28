@@ -247,7 +247,7 @@ def the_answer():
             ("count-by-spatial-container", ["boxCache", "storeyCache", "systemZonesIn"], "groupNames"),
             ("read-space-loads", ["withoutLoad"], "noLoad"),
             ("set-mep-insulation", ["typeGiven", "typeFitsDucts", "ductSideLeft", "typeSaid"], "thickness"),
-            ("tag-elements-in-view", ["planned", "madeHere", "wrongType", "corrected"], "started")):
+            ("tag-elements-in-view", ["planned", "madeHere", "wrongType", "corrected", "started"], "notTagged")):
         top = at_the_top(name)
         check(still in top, "%s: `%s` is read at the top, so the reader sees the card" % (name, still))
         for table in inside:

@@ -84,6 +84,20 @@ negative:
   - given: a wall, or anything that is not a pipe or duct type
     expect: its name in `notRoutable`, rulesCopied 0
 
+  - given: >
+      version 4 (NOT RUN) - a source type that is not there; the source type itself
+      handed in; and the same copy asked for twice
+    expect: >
+      REFUSED with the name; NOTHING CHANGED, saying it is the type to copy from;
+      and, the second time, NOTHING CHANGED with every group *the same already*
+  - given: >
+      version 4 (NOT RUN) - the source as "Rectangular Duct: Mitered Elbows"; then a
+      name that types of several families have, whose type in the target's own family
+      has no rules
+    expect: >
+      the first is found as by its own name; the second NOTHING CHANGED, and findings
+      name the source used with its family and say it has no rule to copy
+
 second_route:
   - open Edit Type > Routing Preferences on both types in Revit and compare them row by row
   - draw a tee in a reduced size and check the reduced family is the one that appears

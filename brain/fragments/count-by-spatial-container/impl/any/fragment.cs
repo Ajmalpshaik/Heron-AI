@@ -27,12 +27,11 @@
 // in plan of it and on its storey - not below its floor, not at or above the
 // next STOREY level up (Building Story ticked; with none ticked, every level).
 // Inside beats on-its-storey; between two on their storey, the one whose floor
-// is nearest below. Two edges keep a single-storey model as it was: a
-// container with no storey level above it has no top, and one with no storey
-// level below it has no bottom - so with one level every container is the
-// plan test version 2 made. Two equally good are counted in the first, as
-// version 2 did, and findings counts them. An element in plan only of
-// another storey's containers is counted in none, and findings counts those.
+// is nearest below. A container with no storey level above it has no top. (One
+// with no storey level below it had no bottom either, until version 9.) Two
+// equally good are counted in the first, as version 2 did, and findings counts
+// them. An element in plan only of another storey's containers is counted in
+// none, and findings counts those.
 // The host's containers are still asked first; a link's only where none of the
 // host's was taken.
 //
@@ -75,6 +74,16 @@
 // placed, where REPORT_HVAC_ZONES says of the same spaces that they are in no
 // zone of their own. Both now say that, and such an element is in `unplaced`.
 // Rooms and spaces are counted exactly as before.
+//
+// VERSION 9 (2026-12-28, row 5b-2886): THE HEIGHT A ROOM WAS GIVEN COUNTS. A ceiling
+// cuts the box of a room, and a second level just above its own cuts its storey, so
+// a device above that ceiling was in no room although the room's own height reaches
+// it. The top is now the largest of three: the storey, the box, and the room's or
+// space's own Unbounded Height from its own base. AND BELOW THE FLOOR IS OUT ON THE
+// LOWEST STOREY TOO. Seen on Revit 2024: an air terminal 300 mm under the floor of a
+// room on the lowest level was counted in it, where FILTER_ELEMENTS_IN_ROOM and
+// ASSIGN_LOCATION_DATA leave it out. A floor slab, whose middle is under the room's
+// floor, is now in no room there either, as it always was on the storeys above.
 //
 // VERSION 3: A ROOM'S NAME IS ITS NAME PARAMETER. Revit's `Name` of a room or
 // space already carries its number, so version 2's label read "Room 1 1"
@@ -316,8 +325,8 @@ Func<SpatialElement, string> labelOf = container =>
 
 // VERSION 3: THE STOREY each container's floor sits on, in its own document.
 // The levels with Building Story ticked - every level where none is - and for
-// a container the height to the next one up and whether one is below. A
-// DIFFERENCE of two elevations, so it means the same in a link.
+// a container the height to the next one up. A DIFFERENCE of two elevations, so
+// it means the same in a link.
 var tolerance = 1.0 / 304.8;
 Func<Document, List<double>> storeyElevationsIn = inDoc =>
 {
@@ -338,16 +347,15 @@ Func<Document, List<double>> storeyElevationsIn = inDoc =>
 };
 // VERSION 7: A WORKING TABLE LIVES INSIDE A BLOCK, HERE AND TWICE BELOW. Left at
 // the top of the script it was printed in the answer.
-// Height up to the next storey level (-1: none above) and whether a storey
-// level is below - for one container.
-Func<SpatialElement, Tuple<double, bool>> storeyOf = null;
+// Height up to the next storey level (-1: none above) - for one container.
+Func<SpatialElement, double> storeyOf = null;
 {
 var storeyCache = new Dictionary<Document, List<double>>();
 storeyOf = container =>
 {
     Level own = null;
     try { own = container.Level; } catch (Exception) { own = null; }
-    if (own == null) return Tuple.Create(-1.0, false);
+    if (own == null) return -1.0;
     List<double> levels;
     if (!storeyCache.TryGetValue(container.Document, out levels))
     {
@@ -356,13 +364,9 @@ storeyOf = container =>
     }
     var at = own.ProjectElevation;
     double next = double.MaxValue;
-    var below = false;
     foreach (var e in levels)
-    {
         if (e > at + tolerance && e < next) next = e;
-        if (e < at - tolerance) below = true;
-    }
-    return Tuple.Create(next == double.MaxValue ? -1.0 : next - at, below);
+    return next == double.MaxValue ? -1.0 : next - at;
 };
 }
 
@@ -442,13 +446,27 @@ Func<XYZ, List<SpatialElement>, List<Transform>, Tuple<int, bool>> chooseAmong =
         {
             var storey = storeyOf(container);
             var above = local.Z - floorZ;
-            if (above < -tolerance && storey.Item2) { otherStorey = true; continue; }        // below its floor
+            // Below its floor - version 9: on the lowest storey too, as in the other cards.
+            if (above < -tolerance) { otherStorey = true; continue; }
             // VERSION 4: the top of its storey is the larger of the next storey
             // level up and the container's own top.
-            var top = storey.Item1;
+            var top = storey;
             if (top >= 0 && box != null) top = Math.Max(top, box.Max.Z - floorZ);
+            // VERSION 9: and the top of the height the container itself was given.
+            if (top >= 0)
+            {
+                try
+                {
+                    var ownHeight = asRoom != null ? asRoom.UnboundedHeight : asSpace.UnboundedHeight;
+                    var ownLevel = container.Level;
+                    if (ownHeight > 0 && ownLevel != null)
+                        top = Math.Max(top, ownLevel.ProjectElevation
+                            + (asRoom != null ? asRoom.BaseOffset : asSpace.BaseOffset) + ownHeight - floorZ);
+                }
+                catch (Exception) { }
+            }
             if (top >= 0 && above >= top - tolerance) { otherStorey = true; continue; } // above its storey
-            rank = above >= -tolerance ? 1 : 2;      // 2: below the lowest storey's floor
+            rank = 1;
             gap = Math.Abs(above);
         }
         if (rank < bestRank || (rank == bestRank && gap < bestGap - tolerance))
