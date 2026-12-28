@@ -1,6 +1,6 @@
 heron-agent: HERON-QA-BIM-011
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,9 +9,16 @@ semantic-identity: "which rooms are missing the mep they should have"
 kind: filter
 domain: revit.qa
 capability: CHECK_ROOM_MEP_COMPLETENESS
-version: 3
+version: 4
 source: OFFICIAL
 risk: READ
+
+# VERSION 4 (2026-12-28, FRAGMENT-ISSUES row 5b-2886) - THE HEIGHT THE ROOM WAS
+# GIVEN COUNTS. A ceiling cuts the room's box and a second level just above its own
+# cuts its storey, and a device above that ceiling was then not counted. The top of
+# the storey is now never lower than the room's own Unbounded Height. Version 3 was
+# PROVEN (the proof block below, kept as the record); its C# moved, so it is DRAFT
+# until version 3's cases are run again (D-30).
 
 # VERSION 3 (2026-12-03, row 5b-175, issue #923) - THE CODE NOW DOES WHAT THE
 # PURPOSE ALWAYS SAID: a device in the ceiling void counts in the room below,
@@ -140,6 +147,11 @@ contract:
       # up in THIS model (FRAGMENT-ISSUES row 75).
       role: accounting
       type: IList<string>
+
+proof-held: >
+  the proof below is version 3's and is kept as the record. Version 4 counts the
+  room's own height, so its C# moved. It is DRAFT until version 3's cases are run
+  again in Revit on version 4 - FRAGMENT-ISSUES row 5b-2886.
 
 proof:
   date: '2026-12-04'

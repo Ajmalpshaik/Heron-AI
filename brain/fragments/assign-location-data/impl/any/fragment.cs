@@ -37,6 +37,13 @@
 // a link whose rooms would not read counted as "0 asked"; and a room whose
 // extent Revit refused was called unplaced. What is written has not changed.
 //
+// VERSION 6 (2026-12-28, row 5b-2886): THE HEIGHT THE ROOM WAS GIVEN COUNTS. Seen
+// on Revit 2024: a room of 3400 (Limit Offset) with a ceiling at 2700, and a second
+// level 19 mm above its own. The box stopped at the ceiling, the second level cut
+// the storey to 19 mm, and what hung at 3000 was called above the room's storey.
+// The top is now the largest of three: the storey, the box, and the room's own
+// Unbounded Height from its own base. What is above all three is still left alone.
+//
 // A TARGET NAME TWO PARAMETERS SHARE IS NOT FILLED. A shared or project
 // parameter can be bound beside a built-in one of the same name, and a lookup
 // by name then returns one of them - "determined at random", in Autodesk's own
@@ -64,7 +71,8 @@
 //     two floors is passed over). That height is a DIFFERENCE of two levels'
 //     elevations, measured up from the container's location point, so it means
 //     the same in a link. The ceiling void case (row 5b-175's container-height
-//     side, as version 2 took it).
+//     side, as version 2 took it). Version 6: never lower than the top of the
+//     room's own box or of its own Unbounded Height.
 // Anything else is NOT WRITTEN and is named with the container it was in plan
 // of and why: below its floor, above its storey (naming the storey level that
 // is its top), or a storey whose top is not known (no storey level above, or
@@ -445,6 +453,17 @@ else
 
                 if (!inPlan) continue;
 
+                // VERSION 6: the top of the height the room itself was given.
+                var ownTop = double.MinValue;
+                try
+                {
+                    var ownHeight = asRoom != null ? asRoom.UnboundedHeight : asSpace.UnboundedHeight;
+                    var ownLevel = spatial[i].Level;
+                    if (ownHeight > 0 && ownLevel != null)
+                        ownTop = ownLevel.ProjectElevation + (asRoom != null ? asRoom.BaseOffset : asSpace.BaseOffset) + ownHeight;
+                }
+                catch (Exception) { ownTop = double.MinValue; }
+
                 // In height. Inside: taken. Otherwise only above its floor and
                 // below the top of its storey - see the header. A container
                 // turned down keeps its reason, ranked so the one nearest the
@@ -467,7 +486,7 @@ else
                         + ", so the top of its storey is not known";
                     rank = 2;
                 }
-                else if (local.Z >= Math.Max(baseZ + spatialStorey[i].Item1, box.Max.Z) - tolerance)
+                else if (local.Z >= Math.Max(Math.Max(baseZ + spatialStorey[i].Item1, box.Max.Z), ownTop) - tolerance)
                 {
                     why = "it sits ABOVE that " + label.ToLower() + "'s storey, whose top is the storey level '"
                         + spatialStorey[i].Item2 + "'";

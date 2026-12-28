@@ -52,7 +52,11 @@ capability: COUNT_BY_SPATIAL_CONTAINER
 # VERSION 8 (2026-12-28, row 5b-2592): a containerKind that is none of the three
 # is REFUSED in `refused`, naming the three, where the answer's first line read
 # ANSWERED over "0 element(s) counted". Every count is version 7's.
-version: 8
+# VERSION 9 (2026-12-28, row 5b-2886): the top of a container's storey is never
+# lower than the height the room or space itself was given (Unbounded Height).
+# A ceiling cuts its box and a second level just above its own cuts its storey, and
+# a device above that ceiling was then in no room.
+version: 9
 source: OFFICIAL
 risk: READ
 

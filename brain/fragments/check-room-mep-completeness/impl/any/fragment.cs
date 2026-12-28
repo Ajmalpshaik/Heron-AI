@@ -28,6 +28,12 @@
 // counts. The same test is put to a linked room, with the link's own levels.
 // findings says how many devices were counted this way.
 //
+// VERSION 4 (2026-12-28, row 5b-2886): THE HEIGHT THE ROOM WAS GIVEN COUNTS. A ceiling
+// cuts the room's box, and a second level just above its own cuts its storey, so a
+// device above that ceiling was not counted in a room whose own height reaches it. The
+// top is now the largest of three: the storey, the box, and the room's own Unbounded
+// Height from its own base.
+//
 // ROOMS WITH NO AREA ARE EXCLUDED AND COUNTED, NEVER FAILED. An unenclosed room
 // has no boundary, every test against it returns false, and it would report as
 // missing everything - dozens of false failures burying the real ones.
@@ -105,6 +111,13 @@ Func<Room, Tuple<BoundingBoxXYZ, double, bool, double>> shapeOf = forRoom =>
             {
                 top = next - at;
                 if (box != null) top = Math.Max(top, box.Max.Z - floorZ);
+                // VERSION 4: and the top of the height the room itself was given.
+                try
+                {
+                    if (forRoom.UnboundedHeight > 0)
+                        top = Math.Max(top, at + forRoom.BaseOffset + forRoom.UnboundedHeight - floorZ);
+                }
+                catch (Exception) { }
             }
         }
     }

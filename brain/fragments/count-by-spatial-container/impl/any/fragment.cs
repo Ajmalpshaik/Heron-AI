@@ -76,6 +76,12 @@
 // zone of their own. Both now say that, and such an element is in `unplaced`.
 // Rooms and spaces are counted exactly as before.
 //
+// VERSION 9 (2026-12-28, row 5b-2886): THE HEIGHT A ROOM WAS GIVEN COUNTS. A ceiling
+// cuts the box of a room, and a second level just above its own cuts its storey, so
+// a device above that ceiling was in no room although the room's own height reaches
+// it. The top is now the largest of three: the storey, the box, and the room's or
+// space's own Unbounded Height from its own base.
+//
 // VERSION 3: A ROOM'S NAME IS ITS NAME PARAMETER. Revit's `Name` of a room or
 // space already carries its number, so version 2's label read "Room 1 1"
 // (its own proof). The label is ROOM_NAME and the number, as
@@ -447,6 +453,19 @@ Func<XYZ, List<SpatialElement>, List<Transform>, Tuple<int, bool>> chooseAmong =
             // level up and the container's own top.
             var top = storey.Item1;
             if (top >= 0 && box != null) top = Math.Max(top, box.Max.Z - floorZ);
+            // VERSION 9: and the top of the height the container itself was given.
+            if (top >= 0)
+            {
+                try
+                {
+                    var ownHeight = asRoom != null ? asRoom.UnboundedHeight : asSpace.UnboundedHeight;
+                    var ownLevel = container.Level;
+                    if (ownHeight > 0 && ownLevel != null)
+                        top = Math.Max(top, ownLevel.ProjectElevation
+                            + (asRoom != null ? asRoom.BaseOffset : asSpace.BaseOffset) + ownHeight - floorZ);
+                }
+                catch (Exception) { }
+            }
             if (top >= 0 && above >= top - tolerance) { otherStorey = true; continue; } // above its storey
             rank = above >= -tolerance ? 1 : 2;      // 2: below the lowest storey's floor
             gap = Math.Abs(above);
