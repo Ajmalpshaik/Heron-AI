@@ -161,15 +161,29 @@ Category sub = null;
 var onCategory = false;
 if (refused == null)
 {
-    foreach (Category existing in parent.SubCategories)
+    // VERSION 5 (row 5b-2993): Revit calls the styles it ships "<Thin Lines>" here
+    // and shows "Thin Lines" in many of its own lists, so a second "Thin Lines" could
+    // be made beside it. The exact name wins; else capitals and a pair of < > are
+    // left aside, and a name that then fits two is refused with both.
+    Func<string, string> bare = text =>
     {
-        if (string.Equals(existing.Name, name, StringComparison.OrdinalIgnoreCase)) { sub = existing; break; }
-    }
+        var t = (text ?? "").Trim();
+        return t.Length > 2 && t[0] == '<' && t[t.Length - 1] == '>' ? t.Substring(1, t.Length - 2).Trim() : t;
+    };
+    var subs = parent.SubCategories.Cast<Category>().ToList();
+    var fits = subs.Where(c => c.Name == name).ToList();
+    if (fits.Count == 0)
+        fits = subs.Where(c => string.Equals(bare(c.Name), bare(name), StringComparison.OrdinalIgnoreCase)).ToList();
+    if (fits.Count == 1) sub = fits[0];
+    else if (fits.Count > 1)
+        refused = "\"" + name + "\" fits " + fits.Count + (ownCategory ? " subcategories of " + parent.Name
+            : " line styles here") + ": \"" + string.Join("\", \"", fits.Select(c => c.Name)) + "\", so NOTHING WAS "
+            + "CHANGED. Give the one you mean exactly as it is written here.";
     // THE FAMILY'S CATEGORY ITSELF - by its own name, or "none" as
     // DRAW_FAMILY_DETAIL_LINES and SET_FAMILY_FORM_SUBCATEGORY say it - and
     // only when no real subcategory has that name, so one called "None" is
     // still reached.
-    if (sub == null && ownCategory && (string.Equals(name, "none", StringComparison.OrdinalIgnoreCase)
+    if (sub == null && refused == null && ownCategory && (string.Equals(name, "none", StringComparison.OrdinalIgnoreCase)
         || string.Equals(name, parent.Name, StringComparison.OrdinalIgnoreCase)))
     {
         sub = parent;
@@ -191,7 +205,7 @@ if (refused == null)
                 + "place - every line on it changes with it.";
         sub = null;
     }
-    else if (sub == null)
+    else if (sub == null && refused == null)
     {
         if (ownCategory && !parent.CanAddSubcategory)
             refused = (namedParent ? "The category " + parent.Name + " takes" : "The family's category, " + parent.Name

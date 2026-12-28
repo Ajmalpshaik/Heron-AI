@@ -9,9 +9,15 @@ semantic-identity: "put family forms, or detail and symbolic lines already drawn
 kind: action
 domain: revit.families
 capability: SET_FAMILY_FORM_SUBCATEGORY
-version: 3
+version: 4
 source: OFFICIAL
 risk: MODIFY
+
+# VERSION 4 (2026-12-28, row 5b-2993) - A SUBCATEGORY BY THE NAME THE MODELLER
+# SEES. The exact name wins; else capitals and Revit's own < > are left aside, so
+# "Hidden Lines" finds "<Hidden Lines>" and makes no second one; a name that fits
+# two is refused with both. NOT RUN IN REVIT.
+#
 
 # VERSION 3 (2026-12-21, row 5b-2278, issue #2029) - A FORM OR LINE BY EITHER
 # ID: the number Revit's Select by ID and Heron's reads print, or the unique

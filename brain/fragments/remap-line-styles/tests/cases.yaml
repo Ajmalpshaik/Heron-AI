@@ -30,8 +30,17 @@ negative:
 
   - given: a line style name that does not exist
     expect: >
-      refused, with every line style in the project listed so the next attempt
-      is exact
+      refused, with every line style in the project listed once and whole so the
+      next attempt is exact
+
+  # VERSION 2 (2026-12-28, row 5b-2993). NOT RUN in any Revit.
+  - given: VERSION 2 - fromStyleName "Thin Lines", which Revit's API calls "<Thin Lines>"
+    expect: the same lines moved as with "<Thin Lines>", capitals no matter
+
+  - given: VERSION 2 - a project with both "<Thin Lines>" and "Thin Lines", asked for "thin lines"
+    expect: >
+      refused with both names, nothing moved; asked for "Thin Lines", exactly that
+      one is used
 
   - given: the same style named as both from and to
     expect: refused, not a no-op reported as a success
