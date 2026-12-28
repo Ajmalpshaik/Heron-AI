@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-FAM-012
 heron-step: 16
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -22,7 +22,12 @@ capability: LOAD_FAMILY
 # materials changed, and a missing file refused. NEEDS-CHECKING Group PU's
 # own negative - two same-named materials and a family carrying that name
 # must report 0 changed - was not one of its cases.
-version: 4
+# VERSION 5, 2026-12-28 - THE RELEASE IS READ, NOT GUESSED (row 5b-2595). Any load
+# Revit declined was put down to "a family saved by a NEWER Revit". Now the file
+# is asked which release it was saved in: a newer one is refused before the load,
+# naming both, and any other failure says it is not the release. DRAFT: its C#
+# moved.
+version: 5
 source: OFFICIAL
 risk: MODIFY
 
@@ -128,6 +133,11 @@ contract:
 # version 1 on 2026-09-08 on Snowdon-scratch_ajmal.al; both records are in
 # git history.
 
+proof-held: >
+  the proof below is version 4's and is kept as the record. Version 5 reads the
+  file's release before the load and says it, so its C# moved. It is DRAFT until
+  NEEDS-CHECKING Group UV is run in Revit (row 5b-2595, D-30).
+
 proof:
   date: '2026-11-26'
   by: Ajmal PS
@@ -172,9 +182,11 @@ compatibility-note: >
   64-bit ids do not reach this code.
 
   **A family saved by a NEWER Revit will not load into an older one**, and no
-  version of this fragment can change that - Revit refuses the file itself. The
-  refusal below reports it as an unloadable file rather than claiming a defect
-  here.
+  version of this fragment can change that - Revit refuses the file itself. From
+  version 5 the refusal names both releases, read from the file with
+  `BasicFileInfo.Extract`, `IsSavedInLaterVersion` and `Format`, which are in
+  RevitAPI.xml 2020 to 2027. Extract throws for a newer file whose layout changed
+  and for a very old one, and then the answer says the release could not be read.
 
   `Document.LoadFamily(string, IFamilyLoadOptions, out Family)`,
   `IFamilyLoadOptions.OnFamilyFound/OnSharedFamilyFound` and `FamilySource`

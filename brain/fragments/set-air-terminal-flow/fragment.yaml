@@ -170,3 +170,9 @@ utterances:
   - put the design airflow on each diffuser from this file
   - set each diffuser's flow in litres per second
   - write the airflow values to the supply and return diffusers
+  # ADDED 2026-12-28, row 5b-2600: "set the airflow of all the diffusers to 200
+  # L/s" reached FORCE_TAG_LEADER_LSHAPE, a write on tags. One flow for a set of
+  # them is this card's job too: the file has that flow on every row. There is no
+  # input for a single flow.
+  - set all the diffusers to one airflow
+  - set every one of these grilles to the same L/s

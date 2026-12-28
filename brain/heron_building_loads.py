@@ -126,12 +126,31 @@ def _labelled(d):
     return out
 
 
-def profile_key(space):
-    """The Space Type's name, else the Space's name without its number, else (unnamed)."""
+def _digits_off(space):
+    """The name without the digits at its end - every Space's kind until row 5b-2591."""
+    return re.sub(r"[\s\-_]*\d+$", "", (space.get("name") or "").strip()) or "(unnamed)"
+
+
+def profile_key(space, profiles=None):
+    """The Space Type's name, else the Space's name without its number, else (unnamed).
+
+    THE SPACE'S OWN NUMBER COMES OFF WHOLE, as heron_takeoff.space_label takes it: Revit
+    ends the name with it, and "Office L1-01" and "Office L2-01" are one kind of Space.
+    Only with no number, or a name that does not end with it, do the digits at the end go.
+
+    `profiles` are the ones the project holds. An answer saved before row 5b-2591 stands
+    under the name without its digits ("Office P"), so where only that one is held, it is
+    the key."""
     if space.get("space_type"):
         return space["space_type"]
-    name = re.sub(r"[\s\-_]*\d+$", "", (space.get("name") or "").strip())
-    return name or "(unnamed)"
+    number = str(space.get("number") or "").strip()
+    name = (space.get("name") or "").strip()
+    before = _digits_off(space)
+    if not number or not (name == number or name.endswith(" " + number)):
+        return before
+    key = name[:-len(number)].rstrip() or "(unnamed)"
+    held = profiles or {}
+    return before if held.get(before) and not held.get(key) else key
 
 
 def _number(key, raw, unit, low, high):
@@ -372,7 +391,7 @@ def needs(t, project, profiles):
                     "why": why, "offer": None, "for": "project"})
     keys = []
     for s in _placed(t):
-        key = profile_key(s)
+        key = profile_key(s, profiles)
         if key not in keys:
             keys.append(key)
     for key in keys:
@@ -510,7 +529,7 @@ def run(t, project, profiles, overrides=None, recorded=None, systems=None):
     notes = [HVAC.NOT_HAP, HVAC.STEADY_HOURS, OA_NOTE, FILMS_NOTE]
     rows = []
     for space in t.spaces:
-        key = profile_key(space)
+        key = profile_key(space, profiles)
         row = {"id": space.get("id"), "unique_id": space.get("unique_id"),
                "number": space.get("number"), "name": space.get("name"),
                "zone": space.get("zone"), "profile": key, "status": "ok", "why": [],
