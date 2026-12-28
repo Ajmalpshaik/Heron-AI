@@ -52,7 +52,7 @@ negative:
       Revit normally refuses it and this card must leave that kind out
 
   # VERSION 4 (2026-12-28, row 5b-2819). Version 3 gave 35 ids and no name (Revit
-  # 2024). VERSION 5 keeps `started` out too, and has NOT RUN.
+  # 2024). VERSION 5 keeps `started` out too. Both seen right there.
   - given: (version 4) one floor shown in 35 views, three of them on sheets
     expect: >
       one line: the floor by name and id, "on 3 sheet(s)" by number and name, "In 35

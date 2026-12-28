@@ -14,7 +14,7 @@ source: OFFICIAL
 risk: READ
 
 # VERSION 5 (2026-12-28, row 5b-2819) - the clock's own number, `started`, is out of
-# the reply too. Nothing else has moved. NOT RUN.
+# the reply too. Nothing else has moved. Seen right on Revit 2024 the same day.
 
 # VERSION 4 (2026-12-28, FRAGMENT-ISSUES row 5b-2819) - THE VIEWS ARE SAID BY NAME.
 # Asked about one floor, version 3 gave 35 ids, three sheet ids and its own working

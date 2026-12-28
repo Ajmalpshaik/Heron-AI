@@ -91,7 +91,7 @@ negative:
   - given: a duct or pipe (curve-based) in the list
     expect: its id in `notPointBased`, and no attempt made
 
-  # VERSION 5 (2026-12-28, row 5b-2818). NOT RUN on version 5. Version 3 left
+  # VERSION 5 (2026-12-28, row 5b-2818). Seen right on Revit 2024. Version 3 left
   # `findings` empty; version 4 said it, and the answer read NOTHING CHANGED.
   - given: VERSION 5 - a terminal under a ceiling, direction up, in a 3D view with Ceilings hidden
     expect: >

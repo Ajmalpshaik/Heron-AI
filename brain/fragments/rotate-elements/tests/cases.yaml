@@ -112,7 +112,7 @@ negative:
       with Revit's words, as in version 5
 
   # VERSION 7 (2026-12-28, row 5b-2811). FAILS on version 6, which said "it is
-  # pinned" of it (Revit 2024). NOT RUN on version 7.
+  # pinned" of it (Revit 2024). Version 7 seen right there.
   - given: VERSION 7 - a free wall and a wall in a model group, 30 degrees, a pivot
     expect: >
       rotated 1; the grouped one as it was, in `refused`, and `findings` saying it is

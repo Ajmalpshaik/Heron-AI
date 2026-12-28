@@ -15,7 +15,8 @@ risk: MODIFY
 
 # VERSION 5 (2026-12-28, row 5b-2818) - NOTHING MET IS A REFUSAL. When no ray met a
 # surface and nothing stood on one already, version 4's sentence is in `refused`, so
-# the answer reads REFUSED and not NOTHING CHANGED. What moves has not changed. NOT RUN.
+# the answer reads REFUSED and not NOTHING CHANGED. What moves has not changed. Seen
+# right on Revit 2024 the same day.
 
 # VERSION 4 (2026-12-28, row 5b-2818) - A RAY THAT MET NOTHING IS SAID. With the
 # ceilings hidden in the view given, version 3 answered noHit 1 and not a word why

@@ -19,7 +19,7 @@ risk: MODIFY
 # VERSION 7 (2026-12-28, row 5b-2811) - A MEMBER OF A GROUP WAS CALLED PINNED. Revit
 # 2024 reads Pinned as true on it, so version 6 sent the modeller to unpin what is
 # not pinned. The group is asked first and named by id, as MOVE_ELEMENTS does. It
-# stays in `refused` and is not tried, as before. NOT RUN.
+# stays in `refused` and is not tried, as before. Seen right on Revit 2024 the same day.
 
 # VERSION 2 (2026-11-01) - ROTATE_ELEMENTS_ABOUT_AXIS WAS MERGED INTO THIS CARD
 # on the owner's instruction ("make sure there is no duplicate tools"), and is

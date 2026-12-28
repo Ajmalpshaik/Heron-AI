@@ -51,21 +51,32 @@ Take each change back with one Undo before the next.
 ### Run on Revit 2024, 2026-12-28
 
 By the parent session through Heron, the cards of commit `29003eaa7`, a scratch model. Nothing is signed or promoted.
-**Mended after this run and not run again:** `ADJUST_ANALYTICAL_ELEMENTS` is version 4, `ROTATE_ELEMENTS` 7,
-`MOVE_TO_RAY_HIT` 5 and `FIND_VIEWS_SHOWING_ELEMENT` 5. The last column says what each owes.
+**Mended after this run:** `ADJUST_ANALYTICAL_ELEMENTS` is version 4, `ROTATE_ELEMENTS` 7,
+`MOVE_TO_RAY_HIT` 5 and `FIND_VIEWS_SHOWING_ELEMENT` 5. What was run again is in the table after this one.
 
 | ID | Result | Left |
 |---|---|---|
-| VF1 | **Part, PASS.** A member by offset and by points, a panel by offset: `adjusted` 1 each, another tool reads 2800, the four nodes told as following. The nodes alone: REFUSED. A wall: 0 modified with the reason, but NOTHING CHANGED | the wall on version 4, REFUSED; a beam with its member; Revit raised no error this time, so *moved it all the same* was not seen |
-| VF2 | **Part, PASS.** The free wall moves and turns; a grouped wall stays, IN A GROUP with the group's id in `MOVE_ELEMENTS`; the zero offset 0 modified. `ROTATE_ELEMENTS` called the grouped wall pinned | the grouped wall on `ROTATE_ELEMENTS` version 7 |
+| VF1 | **Part, PASS.** A member by offset and by points, a panel by offset: `adjusted` 1 each, another tool reads 2800, the four nodes told as following. The nodes alone: REFUSED. A wall: 0 modified with the reason, but NOTHING CHANGED | a beam with its member; Revit raised no error this time, so *moved it all the same* was not seen |
+| VF2 | **Part, PASS.** The free wall moves and turns; a grouped wall stays, IN A GROUP with the group's id in `MOVE_ELEMENTS`; the zero offset 0 modified. `ROTATE_ELEMENTS` called the grouped wall pinned | an element that Revit itself refuses to move |
 | VF3 | **Part, PASS.** Three joined room separation lines, a dry run and kept, 300 mm, read back; `distance=0` REFUSED. A wall to `OPTIMIZE_FABRICATION_LENGTHS`: 0 modified, the reason in `refused`, the outcome NOTHING CHANGED | fabrication parts; that outcome word |
 | VF4 | **PASS**, both | - |
 | VF5 | **PASS**, both, in the words asked for | - |
 | VF6 | **PASS.** A window to either room; outside every room it names the window and the room it was left with; a door's answer as before; no wall REFUSED. No swing or hinge is counted for a window | - |
 | VF7 | **Part, PASS.** 4251 mm to Revit against 4236 along the points for both, the second *not from* the first, *which its other end lies on too*. The limit of 3000 drew nothing, by an error of the tool's own: ROLLED BACK ([row 5b-2820](../fragment-issues/row-5b-2820.md)) | a flex between a duct and a diffuser |
 | VF8 | **PASS.** A true copy is found; with a door in one of them it is named as differing; two places give no pair; no `hostedOn` | - |
-| VF9 | **PASS** on version 4: no surface gives the whole sentence, and the other view moved it | the first on version 5, REFUSED |
-| VF10 | **PASS** on version 4: names, sheets first, four elements shortened, one shown nowhere, nothing selected REFUSED. The answer also printed `started`, the clock's own number | no `started` on version 5 |
+| VF9 | **PASS** on version 4: no surface gives the whole sentence, and the other view moved it | - |
+| VF10 | **PASS** on version 4: names, sheets first, four elements shortened, one shown nowhere, nothing selected REFUSED. The answer also printed `started`, the clock's own number | - |
 | VF11 | **Part, PASS.** A type not loaded: REFUSED, without the line about pointing right | the arrows themselves: no plan at hand showed the duct uncut |
 | VF12 | **Part, PASS.** The callout and the plan | the template |
 | VF13 | **PASS.** Every view, brief, one view, and a view nothing has | - |
+
+### The four mends run again on Revit 2024, 2026-12-28
+
+By the parent session, the cards of commit `7441e3fa7`. Nothing is signed or promoted.
+
+| ID | Result | Left |
+|---|---|---|
+| VF1 | **PASS** for the mend: `ADJUST_ANALYTICAL_ELEMENTS` version 4 on a plain wall is REFUSED and names it | as the first table says |
+| VF2 | **PASS** for the mend: `ROTATE_ELEMENTS` version 7 on a wall of a group and a free wall, KEPT, 1 turned, the other *IN A GROUP* with its own id and the group's; the grouped wall alone REFUSED | as the first table says |
+| VF9 | **PASS**, complete: `MOVE_TO_RAY_HIT` version 5 meeting nothing is REFUSED, the reason said once | - |
+| VF10 | **PASS**, complete: `FIND_VIEWS_SHOWING_ELEMENT` version 5 prints no `started` | - |
