@@ -14,7 +14,7 @@
 **Why:** each was seen on Revit 2024 on 2026-12-28, on a scratch model, or found in the code beside one that was, and repaired the
 same day by a session with no Revit. **Nothing here is a proof.**
 
-**What was checked without Revit:** the cards compile for Revit 2020, 2024 and 2027 here, and for every release in the pull request.
+**What was checked without Revit:** the cards compile for Revit 2020 to 2027.
 [`tests/test_placed_once.py`](../../tests/test_placed_once.py) runs the C# of the coupler, wall, keynote, title line and tag tools
 against a stand-in model. [`tests/test_said_no.py`](../../tests/test_said_no.py) runs the server's own reading of a refusal on every
 card changed.
