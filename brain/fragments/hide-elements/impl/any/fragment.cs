@@ -33,6 +33,7 @@ var cannotHide = new List<ElementId>();
 var viewRefused = false;
 var refusedWhy = new List<string>();
 var problem = "";               // filled ONLY where nothing was hidden
+const string isAlready = "it is hidden in this view already";
 
 // Grouped by the reason, so forty elements refused for one thing are one line.
 var reasons = new Dictionary<string, List<ElementId>>();
@@ -95,7 +96,7 @@ else
         {
             var already = false;
             try { already = element.IsHidden(view); } catch (Exception) { }
-            refuse(element.Id, already ? "it is hidden in this view already"
+            refuse(element.Id, already ? isAlready
                 : "Revit does not let it be hidden in this view ("
                     + (element.Category == null ? "no category" : element.Category.Name) + ")");
             continue;
@@ -117,7 +118,9 @@ else
     if (reasons.Count > 10)
         refusedWhy.Add(string.Format("and {0} more element(s), for {1} other reason(s)",
             reasons.Skip(10).Sum(r => r.Value.Count), reasons.Count - 10));
-    if (hidden == 0 && cannotHide.Count > 0)
+    // HIDDEN ALREADY IS NOT A NO: every one hidden already is nothing to change.
+    var hiddenAlready = reasons.ContainsKey(isAlready) ? reasons[isAlready].Count : 0;
+    if (hidden == 0 && cannotHide.Count > hiddenAlready)
         problem = string.Format("Nothing was hidden in '{0}' - not one of the {1} element(s) handed in can be hidden "
             + "there, and refusedWhy says why", view.Name, cannotHide.Count);
 }

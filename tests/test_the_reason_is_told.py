@@ -413,6 +413,7 @@ namespace HeronReason
                 else duct.Held["Mark"] = new List<Parameter> { new Parameter { StorageType = StorageType.String, Text = "D" } };
             }
             doc.Add(6, new InsulationLiningBase { HostElementId = new ElementId(1), NoHide = true, Category = ducts });
+            doc.Add(7, new Element { Name = "Duct", Category = ducts, Hidden = true });
             doc.Add(9, new RevitLinkInstance { TypeId = new ElementId(8) });
             doc.Add(8, new RevitLinkType { Name = "Structure.rvt" });
             doc.Add(20, new View()).Name = "Plan";
@@ -486,6 +487,7 @@ CASES = {
     "hide, on a sheet, its title block and a duct": (["hide", "25,1", "24"], 1, "1", ["it is not drawn on this sheet"], [], ""),
     "hide, on a sheet, ducts alone": (["hide", "1,2", "24"], 0, "1,2", ["2 element(s) not hidden", "id 1, 2"], [], "Nothing was hidden in 'Sheet' - not one of the 2"),
     "hide for now, in a schedule": (["hide", "1", "21"], 0, "", [], [], "'Duct Schedule' is a view of the kind Schedule, which takes no temporary hide"),
+    "hide, one that is hidden already": (["hide", "7", "20"], 0, "7", ["1 element(s) not hidden - it is hidden in this view already: id 7"], [], ""),
     "hide nothing": (["hide", "", "20"], 0, "", [], [], ""),
     "pin, one Revit refuses and one that does not hold it": (["pin", "1,3,5", ""], 1, "3,5",
         ["1 element(s) not pinned - Revit refused it: This element cannot be pinned: id 3", "still not pinned when it is read back: id 5"], ["Parameter name"], ""),

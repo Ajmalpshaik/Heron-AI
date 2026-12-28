@@ -43,6 +43,12 @@ negative:
       says nothing was hidden. The schedule - `problem` with its name and kind
 
   - given: >
+      VERSION 2 - elements that are all hidden in the view already
+    expect: >
+      hidden 0, `refusedWhy` says "hidden in this view already" with their ids, and
+      `problem` is empty - NOTHING CHANGED, not REFUSED. NOT RUN
+
+  - given: >
       a permanent hide that was NOT asked for
     expect: >
       this is the case no test can catch and the reason the flag is an input.
