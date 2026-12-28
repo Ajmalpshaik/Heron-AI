@@ -22,7 +22,33 @@ positive:
       second zone: `movedFromAnotherZone` or the "still in another zone" line,
       whichever the first zone's own list then shows
 
+  # VERSION 5, added 2026-12-28 (row 5b-3055). NOT RUN.
+  - given: >
+      VERSION 5. A zone "AHU-1" on Level 1 holding one space, three spaces of that
+      level and phase - the one in it, one in the Default zone, one in the zone
+      "AHU-2" - zoneName "ahu-1" and addToExisting yes
+    expect: >
+      KEPT. No new zone; `zone` is AHU-1, added 2, `movedFromAnotherZone` names the
+      one that left AHU-2, and `findings` names the one that was in it already.
+      REPORT_HVAC_ZONES in a SEPARATE call shows the three in AHU-1. FAILS on
+      version 4, which refused the name
+
 negative:
+  # VERSION 5, added 2026-12-28 (row 5b-3055). NOT RUN.
+  - given: VERSION 5. Three walls, a good level and phase, and a new zone name
+    expect: >
+      REFUSED. `zone` empty, added 0, each wall named as not a Space, and
+      REPORT_HVAC_ZONES shows no zone of that name. FAILS on version 4, which made
+      an empty zone and KEPT it
+
+  - given: >
+      VERSION 5. addToExisting yes, with a name no zone has - then the name of a zone
+      on another level - then the same spaces a second time
+    expect: >
+      REFUSED naming the zones on the level given; REFUSED saying which level that
+      zone is on; then NOTHING CHANGED, the spaces named as in the zone already. No
+      zone is made in any of the three
+
   # VERSION 3, added 2026-12-26 (row 5b-2334). NOT RUN.
   - given: >
       one space in a real zone and one in the Default zone
