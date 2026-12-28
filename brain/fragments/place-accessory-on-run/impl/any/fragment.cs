@@ -168,8 +168,8 @@
 // schedule and filter by level. The call that takes a point and no level leaves it
 // so. The one that takes a level gives it, with the height counted FROM that level.
 // Now the run's reference level is given, or, with none on the run, the nearest one
-// at or below the cut, and the point is asked for less that level's height. Where it
-// stands is read back; 0.1 mm off, it is moved, and read again. If Revit refuses, or
+// at or below the cut, and the point is asked for less that level's height. Where its
+// insertion point stands is read back; 0.1 mm off, it is moved, and read again. If Revit refuses, or
 // it still stands elsewhere, that is taken back and it is placed as version 8 did -
 // so it always stands on the run - and onLevel says NO LEVEL and why.
 
@@ -650,13 +650,21 @@ foreach (var element in elements)
                     {
                         const double hair = 0.1 / 304.8;
                         doc.Regenerate();
-                        var off = point - accessory.GetTransform().Origin;
+                        // Its INSERTION point, which version 8 put on the run. A family whose
+                        // origin planes were moved has its transform's origin elsewhere - 852 mm
+                        // on one seen on Revit 2024 - so that is read only where there is no point.
+                        Func<XYZ> standsAt = () =>
+                        {
+                            var at = accessory.Location as LocationPoint;
+                            return at == null ? accessory.GetTransform().Origin : at.Point;
+                        };
+                        var off = point - standsAt();
                         if (off.GetLength() > hair)
                         {
                             try { ElementTransformUtils.MoveElement(doc, accessory.Id, off); }
                             catch { }
                             doc.Regenerate();
-                            off = point - accessory.GetTransform().Origin;
+                            off = point - standsAt();
                         }
                         stands = off.GetLength() <= hair;
                         if (!stands) noLevel = string.Format("placed on {0} it stands {1:0.#} mm off the run and would not move there",

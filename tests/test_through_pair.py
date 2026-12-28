@@ -34,7 +34,9 @@ fits a reducer once the card has ended: NEEDS-CHECKING Group UX.
 THE LEVEL (row 5b-2905): a valve placed at a point has no level and none can be
 given it later. The stand-in's call with a level counts the height FROM it, as
 measured on Revit 2024 (a level at 3600, z 3000, landed at 6600). How a real
-family takes the level is Group VO's. Exits 3 when
+family takes the level is Group VO's. What is measured is its INSERTION point: in a
+family whose origin planes were moved the transform's origin is hundreds of mm away
+(1,247 instances measured there), and a valve moved by that leaves the run. Exits 3 when
 .NET is absent or cannot build here, which is NOT a pass.
 """
 
@@ -103,6 +105,7 @@ namespace HeronPair.Stand
     public class Line : Curve { public static Line CreateBound(XYZ a, XYZ b) { return new Line { A = a, B = b }; } }
     public class Location { }
     public class LocationCurve : Location { public Curve Curve { get; set; } }
+    public class LocationPoint : Location { public XYZ Point { get; set; } }
     public class Transform { public XYZ BasisZ, Origin; }
     public enum BuiltInParameter { RBS_START_LEVEL_PARAM }
 
@@ -199,7 +202,10 @@ namespace HeronPair.Stand
     public class FamilyInstance : Element
     {
         public MEPModel MEPModel = new MEPModel(); public XYZ Point; public double Angle; public string Way;
-        public Transform GetTransform() { return new Transform { Origin = Point }; }
+        bool Is(string what) { return (Way ?? "").Contains(what); }
+        // "moved": the family's origin planes were moved, so its transform's origin is not its insertion point.
+        public Transform GetTransform() { return new Transform { Origin = Is("moved") ? Point + new XYZ(469 / 304.8, 711 / 304.8, 0) : Point }; }
+        public new Location Location { get { return Is("bare") ? null : new LocationPoint { Point = Point }; } }
     }
     public class Definition { public string Name; }
     public class Parameter
@@ -214,6 +220,7 @@ namespace HeronPair.Stand
     public class FamilySymbol : Element
     {
         // On a level: "" lands right, "off" 50 mm away and moves, "stuck" 50 mm away and stays, "no" is refused.
+        // "moved" has its origin planes elsewhere, "bare" has no location point.
         public string Way = ""; public bool IsActive; public List<Port> Ports; public List<Parameter> Parameters = new List<Parameter> { new Parameter() };
         public void Activate() { IsActive = true; }
     }
@@ -224,7 +231,7 @@ namespace HeronPair.Stand
         public FamilyInstance NewFamilyInstance(XYZ at, FamilySymbol symbol, Level level, StructuralType kind)
         {
             if (symbol.Way == "no") throw new InvalidOperationException("This family is not placed on a level.");
-            var made = NewFamilyInstance(at + new XYZ(0, 0, level.ProjectElevation + (symbol.Way == "" ? 0 : 50 / 304.8)), symbol, kind);
+            var made = NewFamilyInstance(at + new XYZ(0, 0, level.ProjectElevation + (symbol.Way.Contains("off") || symbol.Way == "stuck" ? 50 / 304.8 : 0)), symbol, kind);
             made.LevelId = level.Id; made.Way = symbol.Way;
             return made;
         }
@@ -486,6 +493,9 @@ LEVELS = {
     "one that lands 50 off and moves": (([HIGH], STRAINER, [0, 3600], 102, "off"), "0,1500,6600 on 102", ["L2", "own level"]),
     "one that will not leave its place": (([HIGH], STRAINER, [0, 3600], 102, "stuck"), "0,1500,6600 on -1", ["NO LEVEL", "50 mm off the run"]),
     "one Revit refuses on a level": (([HIGH], STRAINER, [0, 3600], 102, "no"), "0,1500,6600 on -1", ["NO LEVEL", "not placed on a level"]),
+    "one with its origin planes moved": (([HIGH], STRAINER, [0, 3600], 102, "moved"), "0,1500,6600 on 102", ["L2", "own level"]),
+    "the same, landing 50 off": (([HIGH], STRAINER, [0, 3600], 102, "off moved"), "0,1500,6600 on 102", ["L2", "own level"]),
+    "one with no location point, landing 50 off": (([HIGH], STRAINER, [0, 3600], 102, "off bare"), "0,1500,6600 on 102", ["L2", "own level"]),
 }
 
 
