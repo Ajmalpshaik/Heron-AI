@@ -249,12 +249,13 @@ negative:
       nothing made. The first says Width holds a number and what a number takes; the
       second that Revit does not read 'wide' as one, and how this project writes one
 
-  - given: VERSION 7. Reference Level "Level 2", then "is above Level 1", then "Level 99"
+  - given: VERSION 7. Walls, Base Constraint "Level 2", then "is above Level 1", then "Level 99"
     expect: >
-      the ducts on Level 2; the ducts on every level higher than Level 1 by
-      elevation; then nothing made, and the levels there are
+      the walls that start on Level 2; the walls on every level higher than Level 1
+      by elevation; then nothing made, and the levels there are. (Revit offers no
+      filter on a duct's Reference Level)
 
-  - given: VERSION 7. a yes/no parameter with "yes", "true" and "1", then "maybe"
+  - given: VERSION 7. Floors, Structural with "yes", "true" and "1", then "maybe"
     expect: the ticked ones each time, read back as 'Yes'; then nothing made
 
   - given: VERSION 7. perValue true on Width, the ducts of three widths selected

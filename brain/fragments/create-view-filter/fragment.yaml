@@ -101,6 +101,9 @@ purpose: >
   value of the parameter becomes its own filter in its own colour, the blank
   ones too.
 
+  **The rule may test a size, a number, a level or a yes/no as well as a text**
+  (version 7).
+
 contract:
   needs:
     - name: doc
@@ -231,7 +234,8 @@ contract:
       source: request
       optional: true
     # The start of each perValue filter's name - "MECH - " makes "MECH - Supply
-    # Air". Left out it reads `none`, no prefix: the value alone.
+    # Air". One ending in a blank goes in double quotes, "Duct ", or the blank
+    # is lost. Left out it reads `none`, no prefix: the value alone.
     # HISTORY. VERSION 5, from CREATE_VIEW_FILTERS_BY_VALUE.
     - name: namePrefix
       type: string
@@ -555,3 +559,7 @@ utterances:
   - set up the colour standard for this project
   - a filter per value of this parameter
   - make filters for each different value
+  # VERSION 7 (2026-12-28, row 5b-2920).
+  - make a filter for ducts wider than 600
+  - colour pipes DN100 and bigger
+  - one filter per duct width

@@ -347,4 +347,5 @@ utterances:
   - rename the filter
   - change the filter rule to does not contain ABC_MEC
   - change the rule of this view filter
+  - change the rule of this filter to width greater than 500
   - add grids to this filter

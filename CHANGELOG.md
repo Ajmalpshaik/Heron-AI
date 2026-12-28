@@ -21,6 +21,17 @@ DRAFT again until it is proved again; it still runs in a chat, saying DRAFT
 ([D-249](docs/decisions/D-249.md)). What was found and not repaired is in rows 5b-2328 to 5b-2352, each with
 its issue.
 
+### View filters on a size, a level or a yes/no catch what they say, 28 December 2026 (partly run on Revit 2024)
+
+What ran on Revit 2024, and what is owed, is in [Group VQ](docs/needs-checking/group-vq.md).
+
+- **Create View Filter** reads a size, a number, a level, a type, a workset or a yes/no as the project shows it: *ducts wider than 600*,
+  *pipes DN100 and bigger*, *one filter per duct width*. Such a filter was made before and caught nothing. A value that the parameter
+  cannot hold is refused, and a filter that catches nothing today says so (row 5b-2920).
+- **Set View Filter Categories** does the same for a new rule on a filter that is there (row 5b-2921).
+- **Report View Filters** says a size in the project's units, and a yes/no as yes or no (row 5b-2922).
+- **Renumber Sequential** run twice the same way says NOTHING CHANGED the second time (row 5b-2923).
+
 ### What uses a value is worked out again, and a refusal says what is known, 28 December 2026 (partly run on Revit 2024)
 
 The checks owed are [Group VM](docs/needs-checking/group-vm.md).
