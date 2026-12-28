@@ -1,6 +1,10 @@
 // NOT STANDALONE. Assumes `doc`, `nameContains` and `usage` are in scope;
 // leaves `elements`, `matchedNames`, `templateNames` (version 2), `findings`,
-// `scanned` and `found` behind.
+// `scanned`, `found` and `refused` (version 3) behind.
+//
+// VERSION 3 (2026-12-28, row 5b-3051) - A MODE IT DOES NOT KNOW IS REFUSED. The
+// sentence stood in `findings`, so the answer's first line said ANSWERED over
+// "found 0". It is `refused` now, and that line says REFUSED.
 //
 // VERSION 2 (2026-12-27, issue #2148) - `templateNames`, THE NAME AND THE ID
 // TOGETHER. `matchedNames` has no id, so before a delete the ids came from a
@@ -35,14 +39,14 @@ var matchedNames = new List<string>();
 var templateNames = new Dictionary<ElementId, string>();
 var findings = new List<string>();
 var scanned = 0;
+var refused = "";
 
 var mode = string.IsNullOrEmpty(usage) ? "all" : usage.Trim().ToLowerInvariant();
 
 if (mode != "all" && mode != "used" && mode != "unused")
 {
-    findings.Add("Usage mode \"" + usage + "\" is not one of all, used, unused. "
-        + "Nothing is returned - a mode that is not understood must not fall back to "
-        + "every template, because the next step is often a delete.");
+    refused = "usage '" + usage + "' is not one of all, used or unused, so no view template was looked for. "
+        + "Give all for every one, used for those something uses, or unused for those nothing uses";
 }
 else
 {

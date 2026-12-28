@@ -178,7 +178,7 @@ namespace HeronPair.Stand
     }
     public class Element
     {
-        public ElementId Id; public string Name = ""; public Location Location; public ElementId LevelId = ElementId.InvalidElementId;
+        public ElementId Id; public string Name = ""; public Location Location; public ElementId LevelId = ElementId.InvalidElementId, GroupId = ElementId.InvalidElementId;
         public Category Category { get { return new Category { Name = this is MEPCurve ? GetType().Name + "s" : "Walls" }; } }
         public Parameter get_Parameter(BuiltInParameter which) { return this is MEPCurve ? new Parameter { Of = LevelId } : null; }
     }
@@ -393,9 +393,12 @@ namespace HeronPair
                         XYZ a = new XYZ(v[0], v[1], v[2]), b = new XYZ(v[3], v[4], v[5]);
                         var dia = run.GetProperty("dia").GetDouble();
                         doc.Model.Add(run.GetProperty("kind").GetString() == "duct" ? (Element)new Duct(id++, a, b, dia) : new Pipe(id++, a, b, dia));
+                        JsonElement group;
+                        if (run.TryGetProperty("group", out group)) doc.Model.Last().GroupId = new ElementId(group.GetInt32());
                     }
                     foreach (var wall in Enumerable.Range(0, one.GetProperty("walls").GetInt32())) doc.Model.Add(new Element { Id = new ElementId(60 + wall) });
                     var runs = doc.Model.ToList();
+                    if (runs.Any(each => each.GroupId != ElementId.InvalidElementId)) doc.Model.Add(new Element { Id = new ElementId(900), Name = "Toilet pod" });
                     Breaks.Other = one.GetProperty("other").GetBoolean();
                     var points = one.GetProperty("points").EnumerateArray().Select(p => p.EnumerateArray().Select(n => n.GetDouble() / 304.8).ToArray())
                         .Select(p => new XYZ(p[0], p[1], p[2])).ToList();
@@ -549,6 +552,10 @@ POINTS = {
     "walls and no duct": at([], [], along=0.5, walls=3),
     "walls and no duct, by point": at([], [[0, 0, 0]], walls=3),
     "a wall beside the duct": at([DUCT], [[2000, 0, 3000]], walls=1),
+    # Row 5b-3054: a run in a model group, and one whose group Revit gives no name of.
+    "one duct in a group, one not": at([dict(DUCT, group=900), BESIDE], [], along=0.5),
+    "a point on a duct in a group": at([dict(DUCT, group=900), BESIDE], [[2000, 0, 3000], [2000, 2000, 3000]]),
+    "a pipe in a group with no name read": at([dict(FALL, group=901)], [], STRAINER, along=0.5),
     "a quarter along": at([DUCT, BESIDE], [], along=0.25, walls=1),
 }
 
@@ -657,6 +664,18 @@ def at_points(said):
     check(said["walls and no duct"]["notARun"] == ["60", "61", "62"], "    and the walls are still in notARun")
     got = said["a wall beside the duct"]
     check(through(got) and got["notARun"] == ["60"] and not got["refused"], "a wall beside the duct: the duct is done and the wall is in notARun")
+    print("\nA run in a model group is left whole (row 5b-3054)")
+    got = said["one duct in a group, one not"]
+    check(through(got) and got["refused"] == ["1"] and got["stands"] == ["4500,2000,3000 on 101"] and chain(got)[1] == 3
+          and says(got["refusedWhy"], "run 1: this duct was not cut, and nothing on it was changed", "it is in the group 'Toilet pod' (id 900)",
+                   "changes this copy of the group alone", "in Edit Group in Revit, or Ungroup it first and ask again"),
+          "one duct in a group and one not: the free one is done, the other whole and named - %s" % got["refusedWhy"])
+    got = said["a point on a duct in a group"]
+    check(through(got) and got["refused"] == ["1"] and says(got["refusedWhy"], "point 1 (2000, 0, 3000 mm)", "'Toilet pod'"),
+          "by point: that point is refused and the next is placed - %s" % got["refusedWhy"])
+    got = said["a pipe in a group with no name read"]
+    check(left_whole(got, "this pipe was not cut", "'(name not read)' (id 901)"), "a group whose name is not read: refused by its id - %s" % got["refusedWhy"])
+
     got = said["a quarter along"]
     check(through(got, 2) and got["stands"] == ["2250,0,3000 on 101", "2250,2000,3000 on 101"] and got["notARun"] == ["60"] and not got["atPoints"],
           "positionAlong 0.25 on two ducts: as before - %s" % got["stands"])

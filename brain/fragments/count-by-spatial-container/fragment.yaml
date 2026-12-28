@@ -58,7 +58,12 @@ capability: COUNT_BY_SPATIAL_CONTAINER
 # a device above that ceiling was then in no room. And below a container's floor is
 # out on the lowest storey too, where version 3 gave it no bottom: seen on Revit
 # 2024, an air terminal 300 mm under a room's floor was counted in the room.
-version: 9
+# VERSION 10 (2026-12-28, row 5b-3056): a level lower than half the room's or space's
+# own height above its level is not the storey above it. One 19 mm above ended the
+# storey, and a device over the room's own height was in none (Revit 2024). `findings`
+# names the level taken, the ones passed by and how many stand above. One rule with
+# FILTER_ELEMENTS_IN_ROOM version 7 and CHECK_ROOM_MEP_COMPLETENESS version 5.
+version: 10
 source: OFFICIAL
 risk: READ
 

@@ -9,9 +9,18 @@ semantic-identity: "which rooms are missing the mep they should have"
 kind: filter
 domain: revit.qa
 capability: CHECK_ROOM_MEP_COMPLETENESS
-version: 4
+version: 5
 source: OFFICIAL
 risk: READ
+
+# VERSION 5 (2026-12-28, FRAGMENT-ISSUES row 5b-3056) - A LEVEL LOWER THAN HALF THE
+# ROOM'S OWN HEIGHT IS NOT THE STOREY ABOVE. A level 19 mm above the room's own ended
+# its storey, and a device over the room's own height was not counted (Revit 2024).
+# `findings` names the level taken, the ones passed by and how many devices stand
+# above it. One rule with FILTER_ELEMENTS_IN_ROOM version 7 and
+# COUNT_BY_SPATIAL_CONTAINER version 10. AND A DEVICE ALONG A LINE COUNTS (row
+# 5b-3085): a duct, a pipe or a tray was passed over without a word, and "Ducts, 2"
+# read 0 of 2 in a room with two. It stands at the middle of its line, as in those two.
 
 # VERSION 4 (2026-12-28, FRAGMENT-ISSUES row 5b-2886) - THE HEIGHT THE ROOM WAS
 # GIVEN COUNTS. A ceiling cuts the room's box and a second level just above its own
@@ -48,8 +57,9 @@ purpose: >
   An L-shaped room does not claim a device standing in the notch outside it -
   which a box would, and that is the whole reason a purpose-built test is used.
 
-  **A device is placed by its insertion point, so one in the ceiling void above
-  the room still counts.** That is what anybody wants for a diffuser and it is
+  **A device is placed by its insertion point, and a duct, a pipe or a tray by the
+  middle of its line, so one in the ceiling void above the room still counts.**
+  That is what anybody wants for a diffuser and it is
   said out loud rather than left to be discovered. Since version 3 the code
   does it: a device outside the room's volume counts when it is in plan of
   the room and between the room's floor and the top of its storey, and the
@@ -72,7 +82,7 @@ purpose: >
   **LINKED MODELS ARE READ ONLY WHEN ASKED FOR (version 2, D-59).** With
   `includeLinks` absent this answers for this model alone, exactly as the
   proof measured. With it set, every loaded link's rooms are checked with
-  the same rules against the same devices - each device's insertion point
+  the same rules against the same devices - the place each device stands at
   carried into each placement's own coordinates and put to Revit's own
   boundary test in the link - and `linkedMatches` gives each link's count,
   then each short linked room with what it is short of. An MEP model places
@@ -135,6 +145,11 @@ contract:
       # room - it is one nobody asked about. Never a finding (D-52).
       role: accounting
       type: IList<ElementId>
+    - name: noPoint
+      # VERSION 5. Devices of a category a rule names with no point, no line and no
+      # extent: in which room is not known, so they are counted in none and named.
+      role: accounting
+      type: IList<ElementId>
     - name: linksSearched
       # D-59's second field, and the one that does the work: how many
       # linked DOCUMENTS were actually read - a file placed twice is one.
@@ -152,8 +167,9 @@ contract:
 
 proof-held: >
   the proof below is version 3's and is kept as the record. Version 4 counts the
-  room's own height, so its C# moved. It is DRAFT until version 3's cases are run
-  again in Revit on version 4 - FRAGMENT-ISSUES row 5b-2886.
+  room's own height and version 5 passes by a level too low to be the storey above,
+  so its C# moved. It is DRAFT until version 3's cases are run again in Revit on
+  version 5, and a duct is counted - FRAGMENT-ISSUES rows 5b-2886, 5b-3056 and 5b-3085.
 
 proof:
   date: '2026-12-04'

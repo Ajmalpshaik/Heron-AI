@@ -13,8 +13,7 @@ capability: CREATE_HVAC_ZONE
 # Version 1 made the zone anyway, and on Revit 2020 it took the asked name, so
 # two zones shared one and the only word was Revit's duplicate-name warning,
 # which Heron dismisses (row 5b-1654). Names are compared ignoring capitals,
-# across the project. This tool only makes new zones: spaces go into a zone
-# that is already there in Revit.
+# across the project. Until version 5 this tool only made new zones.
 #
 # VERSION 3 (2026-12-26) - THE DEFAULT ZONE IS NOT ANOTHER ZONE, and what was
 # done is not a refusal. FRAGMENT-ISSUES row 5b-2334, issue #2119: a space no
@@ -26,13 +25,25 @@ capability: CREATE_HVAC_ZONE
 # call needs a zone type, and no input named one (row 5b-2334, the part left).
 # `zoneType` names it, and may be left out: Revit 2020 to 2026 needs none and
 # does what version 3 did.
-version: 4
+#
+# VERSION 5 (2026-12-28) - NO SPACE TO ADD, NO ZONE; AND A ZONE THAT IS THERE CAN
+# TAKE THE SPACES. FRAGMENT-ISSUES row 5b-3055, issue #2694. Given walls, version 4
+# refused each and kept an empty zone (Revit 2024). Now nothing is made and the
+# answer reads REFUSED. And `addToExisting` puts the spaces in the zone of that name
+# on the level and of the phase given, where version 4 sent the modeller to Edit
+# Zone. Left out, a name that is taken is refused as before.
+version: 5
 source: OFFICIAL
 risk: MODIFY
 
 purpose: >
   Creates an HVAC Zone on a level and adds existing MEP Spaces to it - the
   grouping layer above Spaces that the load and airflow work depends on.
+
+  **OR ADDS THEM TO A ZONE THAT IS THERE, with `addToExisting` true:** the one zone
+  of that name on the level and of the phase given. None, or two, is refused with
+  what is there. **No space to add means no zone:** walls and rooms are named, and
+  nothing is made.
 
   **ON REVIT 2027 IT NEEDS `zoneType`,** a zone type the project already has.
   Both the zone-creation call the older releases use and `Zone.AddSpaces` are
@@ -79,8 +90,15 @@ contract:
       source: request
       optional: true
       absent: ""
+    - name: addToExisting
+      # VERSION 5. true: the spaces go into the zone zoneName names, which must be on
+      # `level` and of `phase`. Left out it is false, and a name a zone has is refused.
+      type: bool
+      source: request
+      optional: true
   provides:
     - name: zone
+      # The zone the spaces went into. Empty when none did (version 5).
       role: result
       type: Element
     - name: added
@@ -105,10 +123,11 @@ contract:
 
 proof-held: >
   the proof below is version 2's and is kept as the record. Version 3 leaves the
-  Default zone out and says what was done in `findings`, and version 4 makes a
-  zone on Revit 2027, so its C# moved. It is DRAFT until version 2's cases, the
-  two Default zone cases and the Revit 2027 cases are run in Revit -
-  FRAGMENT-ISSUES row 5b-2334, issue #2119 (D-30).
+  Default zone out and says what was done in `findings`, version 4 makes a zone on
+  Revit 2027, and version 5 makes none without a space and can add to one that is
+  there, so its C# moved. It is DRAFT until version 2's cases, the two Default zone
+  cases, the Revit 2027 cases and version 5's are run in Revit - FRAGMENT-ISSUES
+  rows 5b-2334 and 5b-3055, issues #2119 and #2694 (D-30).
 
 proof:
   date: '2026-11-26'
@@ -155,7 +174,8 @@ compatibility-note: >
   returns nothing, and under `#if REVIT2027_OR_GREATER` the zone is made with
   `GenericZone.CreateSpaceBased` and `SystemZoneData.Create`, of a
   `SystemZoneElementType` whose `GeometricDefinition` is `Spaces` (all in the
-  2026 and 2027 API; 2026 still has the older calls, so it keeps them).
+  2026 and 2027 API; 2026 still has the older calls, so it keeps them), and spaces
+  go into one that is there with `GenericZone.AddSpaces` (version 5; since 2026).
   `Zone.IsDefaultZone` is present 2020 to 2026 and gone in 2027, so it is read
   by name. `Zone` lives in the mechanical namespace, which the wrapper imports.
 
@@ -164,6 +184,7 @@ compatibility-note: >
 #   "create an HVAC zone for these spaces" -> here
 #   "group these spaces into a zone"     -> here
 #   "make the zones for this floor"      -> here
+#   "add these spaces to the zone AHU-1" -> here, with addToExisting true (version 5)
 #   "place spaces in all the rooms"      -> PLACE_ROOMS - it places rooms OR
 #                                          spaces, and the spaces have to exist
 #                                          before any zone can hold them
@@ -179,3 +200,5 @@ utterances:
   - make the zones for this floor
   - put these spaces in one zone
   - add a new hvac zone
+  # ADDED 2026-12-28 with version 5's addToExisting.
+  - add these spaces to an existing hvac zone

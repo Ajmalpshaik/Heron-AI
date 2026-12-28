@@ -56,7 +56,9 @@ negative:
     expect: refused by the type's name before any break; nothing changed
 
   - given: a run that is pinned, in a group, or held by somebody else
-    expect: each refused by name; nothing changed
+    expect: >
+      each refused by name; nothing changed. Version 4 (row 5b-3054, NOT RUN): the one
+      in a group with the group's name and id
 
   - given: a vertical riser with no direction
     expect: refused, asking for north, south, east or west; nothing changed

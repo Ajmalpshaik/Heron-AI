@@ -1,6 +1,6 @@
 // NOT STANDALONE. Assumes `doc` and `elements` are in scope, and leaves
 // `centred`, `landedAt`, `interiorPointUsed`, `orphanTags`, `notRoomTags`,
-// `refused` and `findings` behind.
+// `refused`, `findings` and `alreadyInTheMiddle` (version 4) behind.
 //
 // ASSUMES AN OPEN TRANSACTION (Golden Rule 16). One plan of tags, one undo.
 //
@@ -50,9 +50,35 @@ var refused = new List<ElementId>();
 // refused, in `findings`; and a tag counts where it is read back standing at the
 // middle, after a regeneration - version 2 counted one it could read at all.
 var findings = new List<string>();
-var why = new List<string>();
+
+// VERSION 4 (2026-12-28, rows 5b-3053 and 5b-2410): A TAG THAT STOOD THERE ALREADY IS
+// NOT CENTRED AGAIN. Version 3 sent all four of four tags that were at the middle, and
+// said "centred 4" and KEPT. One within 1 mm of the middle, on the paper of its own
+// view, is left alone and named here - pinned or not, nothing is owed to it. And every
+// refused tag has its reason: they are told by reason with a count, where version 3
+// gave the first ten and "and 121 more".
+var alreadyInTheMiddle = new List<ElementId>();
+
+// WHAT IS WORKED WITH STAYS IN THIS BLOCK. At the top of the script it was printed in
+// the answer, every reason a second time.
+{
+var why = new List<Tuple<string, string>>();            // the reason, and the tag it is about
 var toSend = new List<Tuple<RoomTag, XYZ, bool>>();     // where its head is to go, and was that point sampled
-Action<ElementId, string> refuse = (id, said) => { refused.Add(id); why.Add("id " + id + " - " + said); };
+Action<ElementId, string, string> refuseWith = (id, said, more) =>
+{
+    refused.Add(id);
+    why.Add(Tuple.Create(said, id + (more.Length > 0 ? " (" + more + ")" : "")));
+};
+Action<ElementId, string> refuse = (id, said) => refuseWith(id, said, "");
+
+// How far apart two places are in mm, on the paper of the tag's own view.
+Func<RoomTag, XYZ, XYZ, double> apart = (tag, one, other) =>
+{
+    var its = doc.GetElement(tag.OwnerViewId) as View;
+    var gap = one - other;
+    return 304.8 * (its == null ? gap.GetLength()
+        : Math.Sqrt(Math.Pow(gap.DotProduct(its.RightDirection), 2) + Math.Pow(gap.DotProduct(its.UpDirection), 2)));
+};
 
 var boundaryOptions = new SpatialElementBoundaryOptions();
 
@@ -233,11 +259,21 @@ foreach (var element in elements)
     XYZ head = null;
     try { head = tag.TagHeadPosition; } catch { }
     double z = head != null ? head.Z : inHostCoordinates.Z;
+    var middle = new XYZ(inHostCoordinates.X, inHostCoordinates.Y, z);
+
+    // VERSION 4: there already. Asked before the pin, which is no fault in a tag that
+    // need not move. A head that cannot be read is never called there.
+    if (head != null && apart(tag, head, middle) <= 1.0)
+    {
+        alreadyInTheMiddle.Add(tag.Id);
+        if (sampled) interiorPointUsed.Add(tag.Id);
+        continue;
+    }
 
     // A pinned tag is not tried: Revit takes the move and refuses it at the end,
     // with every other tag's move.
     if (tag.Pinned) { refuse(tag.Id, "it is pinned - unpin it first"); continue; }
-    toSend.Add(Tuple.Create(tag, new XYZ(inHostCoordinates.X, inHostCoordinates.Y, z), sampled));
+    toSend.Add(Tuple.Create(tag, middle, sampled));
 }
 
 if (toSend.Count > 0)
@@ -265,13 +301,11 @@ if (toSend.Count > 0)
             try { now = tag.TagHeadPosition; } catch { }
             if (now == null) { refuse(tag.Id, "where it stands could not be read back"); continue; }
 
-            var its = doc.GetElement(tag.OwnerViewId) as View;
-            var gap = now - one.Item2;
-            var miss = 304.8 * (its == null ? gap.GetLength()
-                : Math.Sqrt(Math.Pow(gap.DotProduct(its.RightDirection), 2) + Math.Pow(gap.DotProduct(its.UpDirection), 2)));
+            var miss = apart(tag, now, one.Item2);
             if (miss > 1.0)
             {
-                refuse(tag.Id, "Revit took the move and it stands " + Math.Round(miss).ToString("0") + " mm from the middle of its room");
+                refuseWith(tag.Id, "Revit took the move and did not leave it at the middle of its room",
+                    "it stands " + Math.Round(miss).ToString("0") + " mm from it");
                 continue;
             }
             landedAt[tag.Id] = now;
@@ -283,6 +317,13 @@ if (toSend.Count > 0)
     }
 }
 
-if (why.Count > 0)
-    findings.Add(refused.Count + " tag(s) NOT centred: " + string.Join("; ", why.Take(10))
-        + (why.Count > 10 ? "; and " + (why.Count - 10) + " more" : ""));
+// ONE LINE A REASON, with how many it holds: no refused tag is left without one.
+foreach (var reason in why.GroupBy(each => each.Item1).OrderByDescending(each => each.Count()))
+    findings.Add(reason.Count() + " tag(s) NOT centred - " + reason.Key + ": id "
+        + string.Join(", ", reason.Take(10).Select(each => each.Item2))
+        + (reason.Count() > 10 ? " and " + (reason.Count() - 10) + " more for this reason" : ""));
+}
+
+if (alreadyInTheMiddle.Count > 0)
+    findings.Add(alreadyInTheMiddle.Count + " tag(s) already stood in the middle of their rooms, within 1 mm, and were "
+        + "left alone. They are not counted as centred");

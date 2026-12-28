@@ -110,6 +110,17 @@ negative:
       NOTHING changed; the first says Revit does not read 'wide' as a number and how
       this project writes one, the second that contains is for text
 
+  # VERSION 5 (2026-12-28, row 5b-3052). FAILS on version 4, which refused it. NOT RUN
+  # in Revit (NEEDS-CHECKING Group VX).
+  - given: >
+      VERSION 5. a ducts filter, parameterName System Type, matchValue "contains
+      Oxygen", where no system type has Oxygen in its name; then a walls filter with
+      Base Constraint "contains Attic"
+    expect: >
+      changed 1, and the read-back opens with "CATCHES NOTHING TODAY", that no name
+      there contains 'Oxygen' and the system types there are; then REFUSED and nothing
+      changed, for Revit finds nothing there by a part of a name (Revit 2024)
+
 second_route:
   - Revit's own Manage, Filters dialog - the filter's name, the categories ticked and its rule, read on screen
   - REPORT_VIEW_FILTERS on a view carrying the renamed filter - the new name, the same overrides

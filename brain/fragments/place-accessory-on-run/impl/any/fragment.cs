@@ -190,6 +190,11 @@
 //     which accessory stands at which.
 // positionAlong and points together, or neither, is refused whole. And a call that
 // holds no duct or pipe at all says what it was given: version 9 said nothing.
+//
+// A RUN IN A MODEL GROUP IS LEFT WHOLE - VERSION 11 (row 5b-3054). A cut from outside
+// changes one copy of the group and says nothing: the other copies keep the whole run
+// (seen on Revit 2024 with a split). It is refused before it is touched, with the
+// group's name, and the other runs go on.
 
 var placed = new List<ElementId>();
 var leftSevered = new List<ElementId>();
@@ -621,6 +626,18 @@ foreach (var place in placesAsked())
     bool isDuct = run is Duct;
     bool isPipe = run is Pipe;
     if (!isDuct && !isPipe) { notARun.Add(run.Id); continue; }
+
+    // A RUN IN A GROUP IS NOT CUT (version 11, row 5b-3054), as SPLIT_MEP_RUN has it.
+    if (run.GroupId != null && run.GroupId != ElementId.InvalidElementId)
+    {
+        var itsGroup = doc.GetElement(run.GroupId);
+        refused.Add(runId);
+        refusedWhy.Add(string.Format("run {0}: this {1} was not cut, and nothing on it was changed: it is in the group '{2}' (id {3}), "
+            + "and a cut from outside changes this copy of the group alone. Put the accessory in by hand in Edit Group in Revit, or "
+            + "Ungroup it first and ask again", runId, isDuct ? "duct" : "pipe", itsGroup == null ? "(name not read)" : itsGroup.Name,
+            run.GroupId));
+        continue;
+    }
 
     // Version 3: a tap (a takeoff) on the run - a joined connector that is not
     // one of the run's two ends. Revit will not keep a tap on a split run and

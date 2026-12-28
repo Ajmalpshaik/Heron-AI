@@ -379,7 +379,7 @@ namespace HeronOffset
                 doc.Add(new IndependentTag { TypeId = run.Id }, 13);
                 if (c.state == "tapped") { run.Tapped = true; var tap = doc.Add(new FamilyInstance { A = a, B = a }, 14); doc.Links.Add(new[] { run.Id + "/2", tap.Id + "/0" }); }
                 if (c.state == "pinned") run.Pinned = true;
-                if (c.state == "grouped") { run.GroupId = new ElementId(9); run.Pinned = true; }
+                if (c.state == "grouped") { run.GroupId = doc.Add(new Element { Name = "Toilet pod" }, 9).Id; run.Pinned = true; }
                 if (c.state == "borrowed") { doc.IsWorkshared = true; doc.Held = run.Id.V; }
                 if (c.state == "neighbour") { doc.IsWorkshared = true; doc.Held = 12; }
                 if (c.state == "no rule") type.RoutingPreferenceManager.Rules = 0;
@@ -450,7 +450,7 @@ REFUSED = [
     ("past the end", asked(end=12000), "does not fall inside the run, which is 10000 mm long"),
     ("something joined in the stretch", asked(state="tapped"), "torn off when it moves"),
     ("pinned", asked(state="pinned"), "is pinned. Unpin it"),
-    ("in a group", asked(state="grouped"), "is in a group. Change it in Edit Group"),
+    ("in a group", asked(state="grouped"), "was not offset, and nothing on it was changed: it is in the group 'Toilet pod' (id 9), and a cut from outside"),
     ("borrowed", asked(state="borrowed"), "is held by a colleague"),
     ("its neighbour borrowed", asked(state="neighbour"), "12 is held by a colleague"),
     ("rolled", asked(state="rolled"), "rolled about its own line"),
