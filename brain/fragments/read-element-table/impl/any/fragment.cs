@@ -18,6 +18,85 @@
 // THE BACKSLASH AND THE QUOTE ARE BUILT FROM THEIR CHARACTER CODES, because the
 // tools that write these files have eaten typed backslashes before (the
 // owner's memory, "heredocs and Write eat backslashes").
+//
+// VERSION 3 (2026-12-28, row 5b-3030): ONE NAME IN PROPERTIES IS ONE PARAMETER. A
+// duct's Middle Elevation is given back twice and was called two parameters, so
+// it could not be edited. The block below says which are really two; such a cell
+// now holds what each of them holds and whose it is, and `findings` says how to
+// name one alone. On a type, too, the first match was shown as if it were the one.
+
+// ---- ONE NAME IN PROPERTIES IS ONE PARAMETER (row 5b-3030) ----
+// Word for word the same in every card that has it;
+// tests/test_one_name_one_parameter.py holds the copies together.
+//
+// GetParameters(name) can give the SAME parameter back twice - a duct's Middle
+// Elevation - or one more that Properties does not show - a column's Base Offset
+// (probed on Revit 2024). So each is taken once, by its id, and where more than
+// one is left, those Properties shows decide. One is the one the modeller named.
+// More than one is never chosen from (D-54 s3): all are handed back, and the card
+// says so. A name found as it is spelt goes first; then `Name {BUILT_IN_NAME}`
+// and `Name {GUID}` each reach one alone, or `{...}` with no name before it.
+Func<Element, string, List<Parameter>> parametersNamed = (nameOwner, nameAsked) =>
+{
+    var eachOnce = new List<Parameter>();
+    if (nameOwner == null || string.IsNullOrEmpty(nameAsked)) return eachOnce;
+    foreach (var carriedOne in nameOwner.GetParameters(nameAsked))
+        if (carriedOne != null && !eachOnce.Any(had => had.Id.Equals(carriedOne.Id))) eachOnce.Add(carriedOne);
+    if (eachOnce.Count > 1)
+    {
+        var shownIds = new HashSet<ElementId>();
+        try { foreach (var shownOne in nameOwner.GetOrderedParameters()) shownIds.Add(shownOne.Id); }
+        catch (Exception) { shownIds.Clear(); }
+        var inProperties = eachOnce.Where(had => shownIds.Contains(had.Id)).ToList();
+        if (inProperties.Count > 0) eachOnce = inProperties;
+    }
+    if (eachOnce.Count > 0) return eachOnce;
+
+    var textAsked = nameAsked.Trim();
+    var braceAt = textAsked.LastIndexOf('{');
+    if (braceAt < 0 || !textAsked.EndsWith("}")) return eachOnce;
+    var insideBraces = textAsked.Substring(braceAt + 1, textAsked.Length - braceAt - 2).Trim();
+    var beforeBraces = textAsked.Substring(0, braceAt).Trim();
+    Guid guidAsked;
+    BuiltInParameter builtInAsked;
+    if (Guid.TryParse(insideBraces, out guidAsked))
+    {
+        var sharedOne = nameOwner.get_Parameter(guidAsked);
+        if (sharedOne != null && (beforeBraces.Length == 0 || sharedOne.Definition.Name == beforeBraces))
+            eachOnce.Add(sharedOne);
+    }
+    else if (insideBraces.Length > 0 && char.IsLetter(insideBraces[0]) && insideBraces.IndexOf(',') < 0
+        && Enum.TryParse(insideBraces, false, out builtInAsked)
+        && Enum.IsDefined(typeof(BuiltInParameter), builtInAsked) && builtInAsked != BuiltInParameter.INVALID)
+    {
+        var lookedAmong = beforeBraces.Length > 0
+            ? nameOwner.GetParameters(beforeBraces) : nameOwner.Parameters.Cast<Parameter>();
+        foreach (var carriedOne in lookedAmong)
+        {
+            var carriedAs = carriedOne.Definition as InternalDefinition;
+            if (carriedAs != null && carriedAs.BuiltInParameter == builtInAsked && eachOnce.Count == 0)
+                eachOnce.Add(carriedOne);
+        }
+    }
+    return eachOnce;
+};
+
+// Of one parameter among several of a name: whose it is, and how it is named so
+// that it alone is reached.
+Func<Parameter, string[]> toldApart = partedOne =>
+{
+    var partedName = partedOne.Definition.Name;
+    var partedAs = partedOne.Definition as InternalDefinition;
+    if (partedAs != null && partedAs.BuiltInParameter != BuiltInParameter.INVALID)
+        return new[] { "Revit's " + partedAs.BuiltInParameter, "'" + partedName + " {" + partedAs.BuiltInParameter + "}'" };
+    var projectsOwn = false;
+    try { projectsOwn = partedOne.Element.Document.ParameterBindings.Contains(partedOne.Definition); }
+    catch (Exception) { }
+    var whose = projectsOwn ? "the project's own" : "the family's own";
+    return new[] { whose, partedOne.IsShared ? "'" + partedName + " {" + partedOne.GUID + "}' (" + whose + ")"
+        : "(" + whose + ", which has no other name)" };
+};
+// ---- the end of the shared block ----
 
 var findings = new List<string>();
 var truncated = 0;
@@ -76,9 +155,8 @@ Func<Parameter, string> readValue = p =>
 // could each be written; when every one but one is read-only there is nothing
 // to guess, because a write can only land on that one. Two or more writable
 // still refuses, exactly as before (FRAGMENT-ISSUES 5b-203).
-Func<Element, string, Parameter> theOne = (element, parameterName) =>
+Func<List<Parameter>, Parameter> theOne = found =>
 {
-    var found = element.GetParameters(parameterName);
     if (found.Count == 1) return found[0];
     Parameter writable = null;
     foreach (var candidate in found)
@@ -139,6 +217,31 @@ Func<Parameter, bool> isMark = p =>
     catch { return false; }
 };
 
+// VERSION 3: what each parameter of a doubled name holds and whose it is; and,
+// for `findings`, the names met twice, on how many elements, and how one alone is
+// named.
+Func<List<Parameter>, string> eachHolds = twins => string.Join("; ", twins.Select(twin =>
+{
+    var held = readValue(twin);
+    return (string.IsNullOrWhiteSpace(held) ? "blank" : held) + " (" + toldApart(twin)[0] + ")";
+}));
+var twiceOn = new Dictionary<string, List<string>>();
+var twiceWays = new Dictionary<string, List<string>>();
+var twiceHolds = new Dictionary<string, string>();
+Action<Element, string, List<Parameter>> noteTwice = (holder, column, twins) =>
+{
+    if (!twiceOn.ContainsKey(column))
+    {
+        twiceOn[column] = new List<string>();
+        twiceWays[column] = new List<string>();
+        twiceHolds[column] = holder.Id + ": " + eachHolds(twins);
+    }
+    twiceOn[column].Add(holder.Id.ToString());
+    foreach (var twin in twins)
+        if (twiceWays[column].Count < 6 && !twiceWays[column].Contains(toldApart(twin)[1]))
+            twiceWays[column].Add(toldApart(twin)[1]);
+};
+
 var rows = new List<string>();
 foreach (var e in elements)
 {
@@ -163,13 +266,14 @@ foreach (var e in elements)
         var noCopy = false;
         string why = null;
 
-        var matches = e.GetParameters(name);
-        var chosen = matches.Count > 0 ? theOne(e, name) : null;
+        var matches = parametersNamed(e, name);
+        var chosen = matches.Count > 0 ? theOne(matches) : null;
+        if (matches.Count > 1) noteTwice(e, name, matches);
         if (matches.Count > 1 && chosen == null)
         {
-            why = "two parameters on this element share the name and more than one can be " +
-                  "written - which one is meant is yours to say";
-            value = readValue(matches[0]);
+            why = "two parameters on this element share the name and which one is meant is yours to say - "
+                + "name the column " + string.Join(" or ", matches.Select(twin => toldApart(twin)[1]));
+            value = eachHolds(matches);
         }
         else if (matches.Count >= 1)
         {
@@ -187,15 +291,11 @@ foreach (var e in elements)
         }
         else
         {
-            Parameter tp = null;
-            if (typeElement != null)
+            var typeMatches = parametersNamed(typeElement, name);
+            if (typeMatches.Count > 1) noteTwice(e, name, typeMatches);
+            if (typeMatches.Count > 0)
             {
-                var typeMatches = typeElement.GetParameters(name);
-                if (typeMatches.Count >= 1) tp = typeMatches[0];
-            }
-            if (tp != null)
-            {
-                value = readValue(tp);
+                value = typeMatches.Count == 1 ? readValue(typeMatches[0]) : eachHolds(typeMatches);
                 why = "a type parameter - changing it changes every element of this type";
             }
             else
@@ -236,6 +336,13 @@ tableJson = "{" + esc("format") + ": " + (compact ? "2" : "1") + ", "
           + esc("columns") + ": [" + string.Join(", ", columnList.ToArray()) + "], "
           + esc("rows") + ": [" + string.Join(", ", rows.ToArray()) + "], "
           + esc("truncated") + ": " + truncated + "}";
+
+foreach (var column in twiceOn.Keys)
+    findings.Add(string.Format("{0} element(s) carry TWO OR MORE parameters called '{1}'. Where only one of them can be "
+        + "written the cell is that one's, else it holds what each holds. The first, {2}. To have one alone as a column, "
+        + "name it {3}. On: {4}{5}", twiceOn[column].Count, column, twiceHolds[column],
+        string.Join(" or ", twiceWays[column]), string.Join(", ", twiceOn[column].Take(20)),
+        twiceOn[column].Count > 20 ? " and " + (twiceOn[column].Count - 20) + " more" : ""));
 
 if (truncated > 0)
 {

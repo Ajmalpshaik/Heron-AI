@@ -31,12 +31,91 @@
 // on a value read that way is a coin toss that reads like a fact. So the name
 // is counted on each element first, and an element carrying it twice goes to
 // `ambiguous`: never read, never compared, never called unique.
+//
+// VERSION 3 (2026-12-28, row 5b-3030): ONE NAME IN PROPERTIES IS ONE PARAMETER. The
+// Sheet Number of every sheet was NOT READ, because Revit gives a second one that
+// Properties does not show. The block below says which are really two; those are
+// not compared, as before, and the finding says how one alone is named.
+
+// ---- ONE NAME IN PROPERTIES IS ONE PARAMETER (row 5b-3030) ----
+// Word for word the same in every card that has it;
+// tests/test_one_name_one_parameter.py holds the copies together.
+//
+// GetParameters(name) can give the SAME parameter back twice - a duct's Middle
+// Elevation - or one more that Properties does not show - a column's Base Offset
+// (probed on Revit 2024). So each is taken once, by its id, and where more than
+// one is left, those Properties shows decide. One is the one the modeller named.
+// More than one is never chosen from (D-54 s3): all are handed back, and the card
+// says so. A name found as it is spelt goes first; then `Name {BUILT_IN_NAME}`
+// and `Name {GUID}` each reach one alone, or `{...}` with no name before it.
+Func<Element, string, List<Parameter>> parametersNamed = (nameOwner, nameAsked) =>
+{
+    var eachOnce = new List<Parameter>();
+    if (nameOwner == null || string.IsNullOrEmpty(nameAsked)) return eachOnce;
+    foreach (var carriedOne in nameOwner.GetParameters(nameAsked))
+        if (carriedOne != null && !eachOnce.Any(had => had.Id.Equals(carriedOne.Id))) eachOnce.Add(carriedOne);
+    if (eachOnce.Count > 1)
+    {
+        var shownIds = new HashSet<ElementId>();
+        try { foreach (var shownOne in nameOwner.GetOrderedParameters()) shownIds.Add(shownOne.Id); }
+        catch (Exception) { shownIds.Clear(); }
+        var inProperties = eachOnce.Where(had => shownIds.Contains(had.Id)).ToList();
+        if (inProperties.Count > 0) eachOnce = inProperties;
+    }
+    if (eachOnce.Count > 0) return eachOnce;
+
+    var textAsked = nameAsked.Trim();
+    var braceAt = textAsked.LastIndexOf('{');
+    if (braceAt < 0 || !textAsked.EndsWith("}")) return eachOnce;
+    var insideBraces = textAsked.Substring(braceAt + 1, textAsked.Length - braceAt - 2).Trim();
+    var beforeBraces = textAsked.Substring(0, braceAt).Trim();
+    Guid guidAsked;
+    BuiltInParameter builtInAsked;
+    if (Guid.TryParse(insideBraces, out guidAsked))
+    {
+        var sharedOne = nameOwner.get_Parameter(guidAsked);
+        if (sharedOne != null && (beforeBraces.Length == 0 || sharedOne.Definition.Name == beforeBraces))
+            eachOnce.Add(sharedOne);
+    }
+    else if (insideBraces.Length > 0 && char.IsLetter(insideBraces[0]) && insideBraces.IndexOf(',') < 0
+        && Enum.TryParse(insideBraces, false, out builtInAsked)
+        && Enum.IsDefined(typeof(BuiltInParameter), builtInAsked) && builtInAsked != BuiltInParameter.INVALID)
+    {
+        var lookedAmong = beforeBraces.Length > 0
+            ? nameOwner.GetParameters(beforeBraces) : nameOwner.Parameters.Cast<Parameter>();
+        foreach (var carriedOne in lookedAmong)
+        {
+            var carriedAs = carriedOne.Definition as InternalDefinition;
+            if (carriedAs != null && carriedAs.BuiltInParameter == builtInAsked && eachOnce.Count == 0)
+                eachOnce.Add(carriedOne);
+        }
+    }
+    return eachOnce;
+};
+
+// Of one parameter among several of a name: whose it is, and how it is named so
+// that it alone is reached.
+Func<Parameter, string[]> toldApart = partedOne =>
+{
+    var partedName = partedOne.Definition.Name;
+    var partedAs = partedOne.Definition as InternalDefinition;
+    if (partedAs != null && partedAs.BuiltInParameter != BuiltInParameter.INVALID)
+        return new[] { "Revit's " + partedAs.BuiltInParameter, "'" + partedName + " {" + partedAs.BuiltInParameter + "}'" };
+    var projectsOwn = false;
+    try { projectsOwn = partedOne.Element.Document.ParameterBindings.Contains(partedOne.Definition); }
+    catch (Exception) { }
+    var whose = projectsOwn ? "the project's own" : "the family's own";
+    return new[] { whose, partedOne.IsShared ? "'" + partedName + " {" + partedOne.GUID + "}' (" + whose + ")"
+        : "(" + whose + ", which has no other name)" };
+};
+// ---- the end of the shared block ----
 
 var findings = new List<string>();
 var duplicated = new List<ElementId>();
 var blank = new List<ElementId>();
 var noSuchParameter = new List<ElementId>();
 var ambiguous = new List<ElementId>();
+var waysToName = new List<string>();
 
 var seen = new Dictionary<string, List<ElementId>>();
 
@@ -44,10 +123,16 @@ foreach (var element in elements)
 {
     if (element == null) continue;
 
-    var sameName = element.GetParameters(parameterName).Count;
-    if (sameName > 1) { ambiguous.Add(element.Id); continue; }
+    var carried = parametersNamed(element, parameterName);
+    if (carried.Count > 1)
+    {
+        ambiguous.Add(element.Id);
+        foreach (var twin in carried)
+            if (waysToName.Count < 6 && !waysToName.Contains(toldApart(twin)[1])) waysToName.Add(toldApart(twin)[1]);
+        continue;
+    }
 
-    var parameter = element.LookupParameter(parameterName);
+    var parameter = carried.FirstOrDefault();
     if (parameter == null) { noSuchParameter.Add(element.Id); continue; }
 
     string value = null;
@@ -93,9 +178,9 @@ if (noSuchParameter.Count > 0)
 
 if (ambiguous.Count > 0)
     findings.Add(string.Format("{0} element(s) carry TWO OR MORE parameters called '{1}' - NOT READ and not "
-        + "compared, because Revit hands back whichever of them it meets first: {2}. Rename one of the "
-        + "parameters, or check those by eye",
-        ambiguous.Count, parameterName, string.Join(", ", ambiguous.Select(id => id.ToString()))));
+        + "compared, because which one is meant is yours to say: {2}. Name the one meant {3}",
+        ambiguous.Count, parameterName, string.Join(", ", ambiguous.Select(id => id.ToString())),
+        string.Join(" or ", waysToName)));
 
 if (findings.Count == 0)
     findings.Add(string.Format("Every '{0}' in the {1} element(s) checked is unique",

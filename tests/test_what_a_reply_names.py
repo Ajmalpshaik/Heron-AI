@@ -115,10 +115,17 @@ def main():
     print("3. A card's own lists")
     for folder, names in (("write-element-parameters",
                            ("colourBuiltIns", "tickedWords", "untickedWords")),):
-        hidden = values._script_constants(read(folder, "impl", "any", "fragment.cs"),
+        script = read(folder, "impl", "any", "fragment.cs").replace("\r\n", "\n")
+        # Its work is inside a block to the end, and Heron hands back only what
+        # is declared outside every brace. Without the block the same names are
+        # the script's own constants, so they would not be printed either.
+        head, block, work = script.partition("\n{\n")
+        hidden = values._script_constants(head + "\n" + work.rstrip()[:-1],
                                           read(folder, "fragment.yaml"))
         for name in names:
-            check(name in hidden, "%s: `%s` is not printed" % (folder, name))
+            check(block and "var %s =" % name not in head and "var %s =" % name in work
+                  and work.rstrip().endswith("\n}") and name in hidden,
+                  "%s: `%s` is not printed" % (folder, name))
 
     print("4. A long table, and one of type names")
     many = 2100

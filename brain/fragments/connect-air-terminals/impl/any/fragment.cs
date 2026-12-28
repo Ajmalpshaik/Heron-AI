@@ -1,7 +1,8 @@
 // NOT STANDALONE. Assumes `doc`, `elements`, `ducts` and `maxDistanceMm` are in
 // scope; leaves `connected`, `findings`, `alreadyConnected`, `noDuctNear`,
 // `refused`, `moved`, `notMeasured`, `branched`, `runs`, `noMainNear`,
-// `created` and `needsDrop` behind.
+// `created` and `needsDrop` behind - and, version 7, `elements`: what `runs`
+// holds, for FIT_MEP_JOINTS next, when a head was branched.
 //
 // ASSUMES AN OPEN TRANSACTION (Golden Rule 16).
 //
@@ -41,7 +42,7 @@
 // straight RISER is drawn from the head's connector to the main's centreline
 // height and a level ARM across to the main's centreline, at the connector's
 // own size, on the main's pipe type and system, and joined at the head.
-// FIT_MEP_JOINTS then makes the elbow and the tap or tee, from `runs`.
+// FIT_MEP_JOINTS then makes the elbow and the tap or tee, from `elements`.
 //
 // THE BRANCH'S RULES, CARRIED WHOLE: the connector must face UP or DOWN and
 // the main must be that way; the arm lands at least 100 mm or two main
@@ -246,6 +247,8 @@ Func<Pipe, string> classOf = p =>
     catch { return null; }
 };
 var mainsUsed = new HashSet<ElementId>();
+// VERSION 7 (row 5b-2956): the arms drawn on a drain, which are level.
+var levelOnDrain = new List<ElementId>();
 var headsSeen = new HashSet<ElementId>();
 
 // VERSION 3: WHAT IS PHYSICALLY JOINED TO A CONNECTOR - the elements that own
@@ -632,6 +635,10 @@ foreach (var terminal in elements)
             foreach (var e in made) { runs.Add(e); created.Add(e.Id); }
             if (mainsUsed.Add(best.Id)) runs.Add(best);
             branched++;
+            var drains = doc.GetElement(systemTypeId) as MEPSystemType;
+            if (arm != null && drains != null
+                && (drains.SystemClassification == MEPSystemClassification.Sanitary
+                    || drains.SystemClassification == MEPSystemClassification.Vent)) levelOnDrain.Add(arm.Id);
             findings.Add(string.Format("{0}: riser {1} mm{2}, {3}, to main {4}; joined at the head; new pipe id(s) {5}",
                 head.Id, Math.Round(Math.Abs(bestLanding.Z - start.Z) * mmPerFoot),
                 arm == null ? " landing on the main's axis"
@@ -948,8 +955,24 @@ if (headsSeen.Count > 0)
     // VERSION 2 - CREATE_FIXTURE_BRANCHES' sentence, said only when a head was handed in.
     findings.Add(string.Format("{0} sprinkler or fixture head(s) branched and joined at the head; {1} had no "
         + "main within {2:0} mm in the direction they face. NO FITTING IS MADE HERE: run FIT_MEP_JOINTS on "
-        + "`runs` for the elbows and the taps, then TRACE_CONNECTIVITY to prove it",
+        + "them for the elbows and the taps or tees, then TRACE_CONNECTIVITY to prove it",
         branched, noMainNear.Count, maxDistanceMm));
+    // VERSION 7 (row 5b-2958): FIT_MEP_JOINTS reads `elements`, and this card
+    // left them as `runs` only, so the step its own words asked for was refused
+    // or was given the heads. The same list under both names now. With nothing
+    // drawn, `elements` stays what was handed in, as it always did.
+    if (runs.Count > 0)
+    {
+        elements = runs;
+        findings.Add(string.Format("What FIT_MEP_JOINTS takes next, {0} pipe(s) - the branches and the main(s) they land on, "
+            + "left as `elements`: {1}", runs.Count, string.Join(", ", runs.Select(e => e.Id.ToString()).ToArray())));
+    }
+    // VERSION 7 (row 5b-2956): said, never done here - how much fall a drain
+    // needs is the job's, and nothing in this card knows it.
+    if (levelOnDrain.Count > 0)
+        findings.Add(string.Format("This is a sanitary or vent system and the arms are level: SET_MEP_SLOPE before the "
+            + "fittings, holding the end on the main - then check that each riser still meets its arm. Arm id(s) {0}",
+            string.Join(", ", levelOnDrain.Select(i => i.ToString()).ToArray())));
 }
 
 if (needsDrop.Count > 0)

@@ -46,6 +46,12 @@ positive:
       compared and gives the ids of the other two - so the tenth's Mark is not
       taken for the same as the rest. Version 3 said nothing
 
+  # VERSION 5 (2026-12-28, row 5b-3030). FAILS on version 4. NOT RUN.
+  - given: (version 5) two ducts of one type and size at different heights
+    expect: >
+      Middle Elevation in `differing` with both heights, and no finding that it was
+      NOT READ. Version 4 never compared it on any duct
+
 negative:
   # VERSION 4 (2026-12-26, row 5b-2342). NOT RUN in Revit.
   - given: (version 4) a parameter whose value Revit refuses to give on two of the elements

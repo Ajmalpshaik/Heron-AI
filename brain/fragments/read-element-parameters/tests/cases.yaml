@@ -97,7 +97,22 @@ positive:
       each reads "Level 1", resolvedFrom "level"; absent empty. Version 7
       answered all three `absent`
 
+  # VERSION 10 (2026-12-28, row 5b-3030). FAILS on version 9. NOT RUN.
+  - given: VERSION 10 - 4 ducts, parameterName "Middle Elevation", which Properties shows once
+    expect: >
+      4 in values, each the height Properties shows, `ambiguous` empty. Version 9
+      put all 4 in `ambiguous`: Revit gives that one parameter back twice
+
 negative:
+  # VERSION 10 (2026-12-28, row 5b-3030). FAILS on version 9. NOT RUN.
+  - given: >
+      VERSION 10 - one duct accessory with a "Pressure Drop" of its own beside
+      Revit's, two lines in Properties; then the same as
+      "Pressure Drop {RBS_DUCT_PRESSURE_DROP}"
+    expect: >
+      the first: its id in `ambiguous`, not in `values`, and `findings` with both
+      values, whose each is and how to name it. The second: one value, Revit's
+
   - given: the same 4 ducts, reading a parameter name that does not exist
     expect: >
       0 in values, 0 blank, 4 ABSENT - and it must not throw. This is the case

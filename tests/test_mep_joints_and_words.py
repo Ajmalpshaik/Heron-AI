@@ -286,7 +286,15 @@ def openings():
     slug = "audit-mep-openings"
     code = code_of(slug)
     at_least(slug, 3)
-    loop = code.split("foreach (var pair in services)")[-1].split("var status =")[0]
+    # The loop alone, to its own closing brace: what comes after it has breaks of its own.
+    after = code.split("foreach (var pair in services)")[-1]
+    depth, end = 0, len(after)
+    for at, mark in enumerate(after):
+        depth += {"{": 1, "}": -1}.get(mark, 0)
+        if mark == "}" and depth == 0:
+            end = at
+            break
+    loop = after[:end]
     check("throughCount++;" in loop and "break;" not in loop,
           "%s: every service through an opening is counted" % slug)
     check('" more"' in code and 'through.Add("...")' not in code

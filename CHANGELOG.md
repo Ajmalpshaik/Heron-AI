@@ -38,6 +38,50 @@ The checks owed are [Group VX](docs/needs-checking/group-vx.md). Each tool named
   three room tools now find where an element stands by one rule, and name what has no place (row 5b-3085).
 - **Select View Templates** refuses a usage it does not know (row 5b-3051).
 
+### One name in Properties is one parameter, and a number that is taken is said, 28 December 2026 (partly run on Revit 2024)
+
+What ran on Revit 2024, and what is owed, is in [Group VW](docs/needs-checking/group-vw.md). Each tool named here is DRAFT and says so when it runs.
+
+- **A name that Properties shows once is one parameter now.** A duct's Middle Elevation, an air terminal's Flow, a column's Base Offset and a
+  sheet's Sheet Number were refused as two parameters of one name, because Revit hands them out twice. Mended in fifteen tools (row 5b-3030):
+  **Read Element Parameters**, **Read Element Table**, **Export Parameters To CSV**, **Copy Parameter Value**, **Select By Parameter Value**,
+  **Color By Parameter**, **Edit Text Values**, **Assign Location Data**, **Compare Elements**, **Compare Models**, **Find Duplicate Values**,
+  **Show Analysis Heatmap**, **Find Clashes**, **Check Model Standards** and **Renumber Sequential**.
+- **A name that Properties really shows twice is still never chosen from.** The answer says how each one is named, and a tool that reads gives
+  what both hold.
+- **Renumber Sequential** refuses in words when a number is taken: the number, the room or sheet that has it, and the first start that is free.
+  The numbers taken are read from the model when none are given (row 5b-3031).
+
+### Metres for each size, an accessory at each point, and a demolition taken back, 28 December 2026 (partly run on Revit 2024)
+
+Each tool named here is DRAFT and says so when it runs. What ran, and what is owed, is in [Group VV](docs/needs-checking/group-vv.md).
+
+- **Measure Run Quantities** answers *how many metres of pipe of each size* in one call: name the parameter to group by, or two, and
+  each group comes in metres or square metres with its pieces (row 5b-3015).
+- **Group And Count** says the unit of its totals. They came in feet with no word of it (row 5b-3016).
+- **Place Accessory On Run** takes a list of points: a damper at each wall a duct goes through, several on one duct, in one call. The
+  fire damper method works that way now (row 5b-3013).
+- **Set Element Phase** takes a demolition back, and says which phase comes first when two are the wrong way round. *Not demolished*
+  with a phase given is refused; it demolished the element in that phase (rows 5b-3010, 5b-3011).
+- **Dimension Rooms** says what it was handed when that is no room (row 5b-3012).
+- **Report MEP Pressure Drop** opens with the systems that have a pressure, the highest first, and says the rest in one line (row 5b-3014).
+
+### The whole offset, a dry run that is refused, and line styles by the name you see, 28 December 2026 (partly run on Revit 2024)
+
+Each tool named here is DRAFT and says so when it runs. What was tested on Revit 2024, and the checks owed, are in
+[Group VU](docs/needs-checking/group-vu.md).
+
+- **Offset MEP Section** makes the whole offset in one step: four elbows, insulation and lining, up, down or to a side, on ducts,
+  pipes, cable trays and conduits. Too short for its elbows, it says the shortest that works (row 5b-2990).
+- **A tool sends a chat only to a next tool that takes what it left.** Offset MEP Section and the sprinkler method named a result Heron
+  then refused (row 5b-2991).
+- **A dry run the tool refused** reads REFUSED, no longer ROLLED BACK with how to keep it. One with nothing to change says so (row 5b-2992).
+- **Remap Line Styles**, **Create Line Style**, **Draw Family Detail Lines**, **Draw Family Symbolic Lines** and **Set Family Form
+  Subcategory** find a style by the name you see, with or without its brackets, capitals no matter (row 5b-2993).
+- **A duct or pipe too short for its new size:** Heron says what Revit's *opposite direction* means and what to do, whichever tool
+  asked (row 5b-2994).
+- **List Views On Sheet** refuses a sheet number that is not in the model and names the nearest (row 5b-2995).
+
 ### A door in the middle of a wall, open ends that are named, and a level for each piece, 28 December 2026 (partly run on Revit 2024)
 
 The checks owed are [Group VR](docs/needs-checking/group-vr.md). Each tool named here is DRAFT and says so when it runs.
@@ -116,6 +160,43 @@ The checks owed are [Group VN](docs/needs-checking/group-vn.md). Each tool named
 - **Stack Tags**, **List Views On Sheet**, **Report Family Tables In Project**, **Tag Elements In View** and **Find Duplicate Elements** no
   longer print their own working values, and Stack Tags says why a tag was not moved (rows 5b-2883, 5b-2509).
 - **Bringing a model to the front** no longer ends with the line that it is not in front (row 5b-2810).
+
+### Tees and crosses on a main that is there, falls, circuits, and names as Properties shows them, 28 December 2026 (partly run on Revit 2024)
+
+Each tool named here is DRAFT and says so when it runs. The checks owed are [Group VS](docs/needs-checking/group-vs.md).
+
+- **Fit MEP Joints** still taps first. Where a pipe or duct type has no takeoff it now cuts the main and builds the tee, or a cross for two branches from
+  opposite sides, which it used to join to each other over the main. Cable tray and conduit get their tees too, and only a gap under 500 mm is named.
+  The main's insulation goes on the new tee, and a branch that misses the main is told by how far (rows 5b-2950, 5b-2959, 5b-2960, 5b-2961).
+- **Split MEP Run** splits a cable tray and a conduit, and says which piece is which and how long (rows 5b-2951, 5b-2960). A run in a group is refused, and so is a main in a
+  group that *Fit MEP Joints* would have to cut: Revit would change one copy of the group and leave the others (row 5b-2964).
+- **Write Element Parameters**, and the same step in **Set Parameter Values By Id** and **Import Parameter Values**, takes a distribution system, a phase and other
+  references by the name Properties shows, and refuses a name that two share. *None* empties one, a blank never does (row 5b-2952). A flow of *150 L/s* that was written right is no
+  longer called snapped (row 5b-2957). The *Middle Elevation* of a duct, pipe, tray or conduit, a column's *Base Offset* and others that Revit hands back twice are written
+  (row 5b-2962), and when nothing at all could be written the answer is REFUSED.
+- **Set Parameter Values By Id** answers REFUSED for a file or a table turned down whole, and counts a value that stood already as already so, not as written (row 5b-2963).
+- **Create MEP System** gives a new circuit's real number, or says when Revit will give it (row 5b-2953).
+- **Measure MEP Slope** no longer lists a right slope as too flat, says each slope and which way it falls, and runs without a minimum (row 5b-2954).
+- **Set MEP Slope** takes *1%*, *1:100* or *100*, and refuses 0.01 (row 5b-2955).
+- **Connect Air Terminals** hands the new pipes to the next step and not the heads, and says that arms to a drain are level (rows 5b-2956, 5b-2958).
+
+### A hole and a sleeve are sized for the slant, and copies keep their system, 28 December 2026 (partly run on Revit 2024)
+
+Each tool named here is DRAFT and says so when it runs. The checks owed are [Group VT](docs/needs-checking/group-vt.md).
+
+- **Propose MEP Openings** sizes the hole for the angle a duct, pipe, tray or riser crosses at, says so when a run goes through an
+  opening that is there already, and no longer names walls the run is nowhere near (row 5b-2970).
+- **Audit MEP Openings** says OK only when the run fits the hole, with what is left at the smallest side (row 5b-2971).
+- **Check Sleeve Size** counts the slant too, and reads a sleeve's size from its type as well as from the placed one (rows 5b-2972 and
+  5b-2978).
+- **Override Graphics in View** names what the view does not show now, so a look that cannot be seen is told (row 5b-2973).
+- **Place Rooms** with no phase named lists the phases. A model with one phase has it taken and said (row 5b-2974).
+- **Copy Elements**, **Mirror Elements** as a copy, **Create Similar** and **Copy Elements Between Documents** keep the system of a
+  copied pipe or duct. Revit leaves one copied alone on *Undefined*, and several joined ones too (row 5b-2976).
+- **Copy Elements**, **Mirror Elements** as a copy and **Copy Elements Between Documents** say which copies are left with open ends
+  (row 5b-2975).
+- **Set MEP System Type** gives a type to joined pipes or ducts that have no system. Hand in the whole joined run (row 5b-2979).
+- **Reshape Flex** never takes insulation for what the flex is joined to (row 5b-2977).
 
 ### What uses a value is worked out again, and a refusal says what is known, 28 December 2026 (partly run on Revit 2024)
 

@@ -116,7 +116,9 @@ negative:
       those elements counted and named in `refused` as carrying the name twice,
       and BOTH parameters exactly as they were. Before version 2 one of the two -
       Revit's reference calls the choice random - took the room name and the
-      element was counted in written
+      element was counted in written. VERSION 7 (row 5b-3030, NOT RUN): only where
+      PROPERTIES shows the name twice; one shown once is written, and the line
+      says how each of two is named alone
 
   - given: >
       version 3 - an element inside an L-shaped space's BOUNDING BOX but outside

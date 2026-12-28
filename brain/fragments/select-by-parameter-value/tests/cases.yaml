@@ -58,6 +58,12 @@ positive:
     expect: >
       the three-pole elements - an integer is compared, never skipped
 
+  # VERSION 7 (2026-12-28, row 5b-3030). FAILS on version 6. NOT RUN.
+  - given: VERSION 7 - parameterName "Middle Elevation", matchMode gt, compareValue 0, categories Ducts
+    expect: >
+      every duct above zero selected, `ambiguous` 0. Version 6 selected none and
+      counted every duct in `ambiguous`
+
 negative:
   - given: >
       Mark "notcontains" ABC over a whole category where most elements have no
@@ -172,7 +178,9 @@ negative:
   - given: QF2 (ii) - parameterName "Sheet Number", matchMode equals, matchText one sheet's number, categories Sheets
     expect: >
       0 selected; ambiguous equals the number of sheets; the finding names
-      'Sheet Number {SHEET_NUMBER}' or 'Sheet Number {VIEWER_SHEET_NUMBER}'
+      'Sheet Number {SHEET_NUMBER}' or 'Sheet Number {VIEWER_SHEET_NUMBER}'.
+      VERSION 7 (row 5b-3030, NOT RUN): that one sheet selected and ambiguous 0 -
+      Properties shows a sheet one Sheet Number
   - given: QF2 (iii) - parameterName "Sheet Number {NO_SUCH_PARAMETER}", the same match
     expect: 0 selected; "NOTHING carries" - the braces are read as part of the name, never a guess
   - given: QF3 - parameterName "Sheet Number {VIEWER_SHEET_NUMBER}" equals that number

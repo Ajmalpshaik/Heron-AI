@@ -74,6 +74,85 @@
 //   is written and `refused` says why, as it does for every other call that
 //   wrote no file. One column found, or one carried twice, and the file is
 //   written as before.
+//
+// VERSION 5 (2026-12-28, row 5b-3030): ONE NAME IN PROPERTIES IS ONE PARAMETER. A
+// Middle Elevation column came out empty on every duct, because Revit gives that
+// one parameter back twice. The block below says which are really two. Their cell
+// is still left EMPTY - a file brought back would carry a marker into the model -
+// and findings now say what each holds, and the column name that reaches one alone.
+
+// ---- ONE NAME IN PROPERTIES IS ONE PARAMETER (row 5b-3030) ----
+// Word for word the same in every card that has it;
+// tests/test_one_name_one_parameter.py holds the copies together.
+//
+// GetParameters(name) can give the SAME parameter back twice - a duct's Middle
+// Elevation - or one more that Properties does not show - a column's Base Offset
+// (probed on Revit 2024). So each is taken once, by its id, and where more than
+// one is left, those Properties shows decide. One is the one the modeller named.
+// More than one is never chosen from (D-54 s3): all are handed back, and the card
+// says so. A name found as it is spelt goes first; then `Name {BUILT_IN_NAME}`
+// and `Name {GUID}` each reach one alone, or `{...}` with no name before it.
+Func<Element, string, List<Parameter>> parametersNamed = (nameOwner, nameAsked) =>
+{
+    var eachOnce = new List<Parameter>();
+    if (nameOwner == null || string.IsNullOrEmpty(nameAsked)) return eachOnce;
+    foreach (var carriedOne in nameOwner.GetParameters(nameAsked))
+        if (carriedOne != null && !eachOnce.Any(had => had.Id.Equals(carriedOne.Id))) eachOnce.Add(carriedOne);
+    if (eachOnce.Count > 1)
+    {
+        var shownIds = new HashSet<ElementId>();
+        try { foreach (var shownOne in nameOwner.GetOrderedParameters()) shownIds.Add(shownOne.Id); }
+        catch (Exception) { shownIds.Clear(); }
+        var inProperties = eachOnce.Where(had => shownIds.Contains(had.Id)).ToList();
+        if (inProperties.Count > 0) eachOnce = inProperties;
+    }
+    if (eachOnce.Count > 0) return eachOnce;
+
+    var textAsked = nameAsked.Trim();
+    var braceAt = textAsked.LastIndexOf('{');
+    if (braceAt < 0 || !textAsked.EndsWith("}")) return eachOnce;
+    var insideBraces = textAsked.Substring(braceAt + 1, textAsked.Length - braceAt - 2).Trim();
+    var beforeBraces = textAsked.Substring(0, braceAt).Trim();
+    Guid guidAsked;
+    BuiltInParameter builtInAsked;
+    if (Guid.TryParse(insideBraces, out guidAsked))
+    {
+        var sharedOne = nameOwner.get_Parameter(guidAsked);
+        if (sharedOne != null && (beforeBraces.Length == 0 || sharedOne.Definition.Name == beforeBraces))
+            eachOnce.Add(sharedOne);
+    }
+    else if (insideBraces.Length > 0 && char.IsLetter(insideBraces[0]) && insideBraces.IndexOf(',') < 0
+        && Enum.TryParse(insideBraces, false, out builtInAsked)
+        && Enum.IsDefined(typeof(BuiltInParameter), builtInAsked) && builtInAsked != BuiltInParameter.INVALID)
+    {
+        var lookedAmong = beforeBraces.Length > 0
+            ? nameOwner.GetParameters(beforeBraces) : nameOwner.Parameters.Cast<Parameter>();
+        foreach (var carriedOne in lookedAmong)
+        {
+            var carriedAs = carriedOne.Definition as InternalDefinition;
+            if (carriedAs != null && carriedAs.BuiltInParameter == builtInAsked && eachOnce.Count == 0)
+                eachOnce.Add(carriedOne);
+        }
+    }
+    return eachOnce;
+};
+
+// Of one parameter among several of a name: whose it is, and how it is named so
+// that it alone is reached.
+Func<Parameter, string[]> toldApart = partedOne =>
+{
+    var partedName = partedOne.Definition.Name;
+    var partedAs = partedOne.Definition as InternalDefinition;
+    if (partedAs != null && partedAs.BuiltInParameter != BuiltInParameter.INVALID)
+        return new[] { "Revit's " + partedAs.BuiltInParameter, "'" + partedName + " {" + partedAs.BuiltInParameter + "}'" };
+    var projectsOwn = false;
+    try { projectsOwn = partedOne.Element.Document.ParameterBindings.Contains(partedOne.Definition); }
+    catch (Exception) { }
+    var whose = projectsOwn ? "the project's own" : "the family's own";
+    return new[] { whose, partedOne.IsShared ? "'" + partedName + " {" + partedOne.GUID + "}' (" + whose + ")"
+        : "(" + whose + ", which has no other name)" };
+};
+// ---- the end of the shared block ----
 
 var rows = 0;
 var written = 0;
@@ -168,38 +247,12 @@ else
         return string.IsNullOrWhiteSpace(levelName) ? "" : levelName;
     };
 
-    // NULL when neither the element nor its type carries the name, or when
-    // one of them carries it twice (then `doubled` grew); "" when it is there
-    // and holds nothing.
-    Func<Element, string, string> read = (element, name) =>
-    {
-        if (string.Equals((name ?? "").Trim(), "Level", StringComparison.OrdinalIgnoreCase))
-            return readLevel(element);
+    var twiceSaid = new Dictionary<string, List<ElementId>>();
+    var waysToName = new List<string>();
 
-        var onInstance = element.GetParameters(name).Count;
-        if (onInstance > 1)
-        {
-            if (!ambiguous.Contains(element.Id)) ambiguous.Add(element.Id);
-            doubled.Add(name);
-            return null;
-        }
-        var p = element.LookupParameter(name);
-        if (p == null)
-        {
-            var type = doc.GetElement(element.GetTypeId());
-            if (type != null)
-            {
-                var onType = type.GetParameters(name).Count;
-                if (onType > 1)
-                {
-                    if (!ambiguous.Contains(element.Id)) ambiguous.Add(element.Id);
-                    doubled.Add(name);
-                    return null;
-                }
-                p = type.LookupParameter(name);
-            }
-        }
-        if (p == null) return null;
+    // What a parameter holds as Revit displays it, "" when it holds nothing.
+    Func<Parameter, string> shownBy = p =>
+    {
         if (!p.HasValue) return "";
 
         string v = null;
@@ -209,6 +262,35 @@ else
         if (string.IsNullOrEmpty(v) && p.StorageType == StorageType.Integer) v = p.AsInteger().ToString();
 
         return v == null ? "" : v;
+    };
+
+    // NULL when neither the element nor its type carries the name, or when
+    // one of them carries it twice (then `doubled` grew); "" when it is there
+    // and holds nothing.
+    Func<Element, string, string> read = (element, name) =>
+    {
+        if (string.Equals((name ?? "").Trim(), "Level", StringComparison.OrdinalIgnoreCase))
+            return readLevel(element);
+
+        var named = parametersNamed(element, name);
+        if (named.Count == 0) named = parametersNamed(doc.GetElement(element.GetTypeId()), name);
+        if (named.Count > 1)
+        {
+            if (!ambiguous.Contains(element.Id)) ambiguous.Add(element.Id);
+            doubled.Add(name);
+            // VERSION 5: what each of them holds, and the elements that read alike.
+            var each = "'" + name + "': " + string.Join("; ", named.Select(twin =>
+            {
+                var held = shownBy(twin);
+                return (string.IsNullOrEmpty(held) ? "blank" : held) + " (" + toldApart(twin)[0] + ")";
+            }).ToArray());
+            if (!twiceSaid.ContainsKey(each)) twiceSaid[each] = new List<ElementId>();
+            twiceSaid[each].Add(element.Id);
+            foreach (var twin in named)
+                if (waysToName.Count < 6 && !waysToName.Contains(toldApart(twin)[1])) waysToName.Add(toldApart(twin)[1]);
+            return null;
+        }
+        return named.Count == 0 ? null : shownBy(named[0]);
     };
 
     try
@@ -324,10 +406,15 @@ else
 
         if (ambiguous.Count > 0)
             findings.Add(string.Format("{0} element(s) carry TWO OR MORE parameters called {1} - "
-                + "NOT READ, because Revit hands back whichever of them it meets first; their cell "
-                + "is left EMPTY, and which one was meant is yours to say (D-54): {2}",
+                + "which one was meant is yours to say, so their cell is left EMPTY. What each holds: "
+                + "{2}{3}. For a column with one alone, name it {4}. The elements: {5}",
                 ambiguous.Count,
                 string.Join(", ", doubled.Distinct().Select(n => "'" + n + "'").ToArray()),
+                string.Join(" | ", twiceSaid.Take(20).Select(pair => pair.Key + " - "
+                    + string.Join(", ", pair.Value.Take(10).Select(id => id.ToString()).ToArray())
+                    + (pair.Value.Count > 10 ? " and " + (pair.Value.Count - 10) + " more" : "")).ToArray()),
+                twiceSaid.Count > 20 ? " | and " + (twiceSaid.Count - 20) + " more readings" : "",
+                string.Join(" or ", waysToName.ToArray()),
                 string.Join(", ", ambiguous.Select(id => id.ToString()).ToArray())));
     }
     catch (Exception ex)

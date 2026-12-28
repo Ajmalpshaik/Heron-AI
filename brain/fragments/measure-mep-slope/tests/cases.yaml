@@ -8,7 +8,22 @@ positive:
   - given: 20 pipes on a run, minimumSlopePercent 1.0
     expect: every pipe appears in exactly one of slopePercent, vertical or noGeometry - nothing is silently dropped
 
+  # VERSION 2 (row 5b-2954). Both FAIL on version 1.
+  - given: a pipe set to 1 in 100 by SET_MEP_SLOPE, minimumSlopePercent 1
+    expect: >
+      belowMinimum is EMPTY and the first finding says that none is flatter
+      than 1 %. Version 1 listed it, because the slope reads 0.999999999999998
+
+  - given: the same pipe, a level one and a riser, with minimumSlopePercent LEFT OUT
+    expect: >
+      measured holds the two pipes and belowMinimum is empty. findings gives
+      1 % (1 in 100) and the end it falls to, "level, no fall" for the other,
+      and the riser as left out
+
 negative:
+  - given: a pipe at 0.99 %, minimumSlopePercent 1
+    expect: it is in belowMinimum - the tolerance is 0.005 %, not a rounding to 1
+
   - given: a pipe whose SLOPE PARAMETER reads 1.0% but whose two endpoints are at the same elevation
     expect: >
       slopePercent is 0.0 and it is in belowMinimum. This is the case the

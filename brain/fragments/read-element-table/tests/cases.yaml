@@ -22,7 +22,21 @@ positive:
       rows. Version 1 had no compact: 53 walls x 6 parameters came back
       59,018 characters
 
+  # VERSION 3 (2026-12-28, row 5b-3030). FAILS on version 2. NOT RUN.
+  - given: VERSION 3 - 3 ducts, parameterNames "Middle Elevation, Comments"
+    expect: >
+      the height Properties shows in each Middle Elevation cell, editable where
+      Revit lets it be typed. Version 2 called it two parameters
+
 negative:
+  # VERSION 3 (2026-12-28, row 5b-3030). NOT RUN.
+  - given: >
+      VERSION 3 - a duct accessory with a "Pressure Drop" of its own beside
+      Revit's, parameterNames "Pressure Drop"
+    expect: >
+      the cell NOT editable, both values in it, and a finding with the column
+      name that reaches each alone (row 5b-203: never one of the two)
+
   - given: the same 3 units, parameterNames "ZZZNOTHINGHERE"
     expect: >
       rowCount 3; every cell reads editable false with "this element does not

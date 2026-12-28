@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-VIE-013
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -43,7 +43,13 @@ capability: CREATE_LINE_STYLE
 # the letter. Back to DRAFT: version 2 was PROVEN on 2026-10-18 (the proof
 # block below, kept as the record of what it proved); its C# moved, so it is
 # DRAFT until NEEDS-CHECKING Group OK is run (D-30).
-version: 4
+#
+# VERSION 5 (2026-12-28, FRAGMENT-ISSUES 5b-2993) - A STYLE BY THE NAME THE
+# MODELLER SEES, and back to DRAFT. Revit's API calls the styles it ships
+# "<Thin Lines>", so version 4 could make a second "Thin Lines" beside it. The
+# exact name wins; else capitals and the < > are left aside, and a name that
+# fits two is refused with both. NOT RUN IN REVIT.
+version: 5
 source: OFFICIAL
 risk: MODIFY
 
@@ -186,6 +192,11 @@ contract:
       type: string
     - name: findings
       type: IList<string>
+
+proof-held: >
+  the proof below is version 4's and is kept as the record. Version 5 finds an
+  existing style by the name Revit shows as well as its own, so its C# moved. It is
+  DRAFT until that is run in Revit - FRAGMENT-ISSUES row 5b-2993 (D-30).
 
 proof:
   date: '2026-11-23'

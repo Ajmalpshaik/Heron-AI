@@ -37,6 +37,12 @@ positive:
       300 mm = 1.5 x d200) in findings and report. The same layout 347 mm
       apart (Ajmal's fix in QPDC, 2-point flex drew fine) gives NO such finding
 
+  # VERSION 3 (2026-12-28, row 5b-2977). NOT RUN IN REVIT - Group VT.
+  - given: 'VERSION 3 - an INSULATED flex joined at both ends, points left out'
+    expect: >
+      each end "still joined" to the duct and the diffuser by their ids, never to the
+      insulation, and the two gaps 0
+
 negative:
   - given: 'a RIGID duct selected'
     expect: >

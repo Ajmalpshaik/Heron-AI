@@ -211,7 +211,7 @@ namespace HeronViews
 #line default
             return new Dictionary<string, object> { { "views", viewsOnSheet }, { "viewCount", viewCount }, { "schedules", schedulesOnSheet },
                 { "scheduleCount", scheduleCount }, { "off", offTitleBlockCount }, { "overlaps", overlapCount }, { "sheetRead", sheetRead },
-                { "sheetsRead", sheetsRead }, { "notChecked", notChecked }, { "viewProblem", viewProblem }, { "findings", findings },
+                { "sheetsRead", sheetsRead }, { "notChecked", notChecked }, { "viewProblem", viewProblem }, { "findings", findings }, { "refused", %(refused)s },
                 { "not", %(sheetsNotRead)s }, { "names", %(notRead)s } };
         }
 
@@ -356,6 +356,13 @@ CASES = {
     "sheets, one schedule": case("sheets", *LEGEND, name="Fans"),
     "sheets, a legend on all": case("sheets", *EVERY, name="Notes"),
     "sheets, no such view": case("sheets", *LEGEND, name="Note"),
+    # Row 5b-2995: what is not in the model is a no; a sheet that is there and empty is not.
+    "sheets, no such number": case("sheets", *BIG, sheet="S014"),
+    "sheets, no such number, near nothing": case("sheets", *SMALL, sheet="ZZZ999"),
+    "sheets, no number": case("sheets", *BIG, sheet=" "),
+    "sheets, nothing at all": case("sheets", [], sheet="S-001"),
+    "sheets, an empty one": case("sheets", BIG[0], (), sheet="S-002"),
+    "sheets, a view on none": case("sheets", BIG[0] + [view(700, "Notes", "Legend")], BIG[1], name="Notes"),
     "sheets, no time": case("sheets", *BIG, limit=4),
     "sheets, too long": case("sheets", *BIG, limit=3601),
     "showing, a few": case("showing", FEW, FEW_ON, [DUCT], [900]),
@@ -385,6 +392,7 @@ def run(tfm, work):
     text = (HARNESS.replace("%(sheets)s", sheets).replace("%(showing)s", showing)
             .replace("%(sheetsNotRead)s", there(sheets, "sheetsNotRead", "0"))
             .replace("%(notRead)s", there(sheets, "notRead", '""'))
+            .replace("%(refused)s", there(sheets, "refused", '""'))
             .replace("%(viewsNotAsked)s", there(showing, "viewsNotAsked", "new List<ElementId>()")))
     with io.open(os.path.join(work, "Program.cs"), "w", encoding="utf-8") as fh:
         fh.write(STAND_INS + text)
@@ -408,6 +416,21 @@ def run(tfm, work):
         print("\n".join("    " + line for line in lines[-25:]))
         return None
     return dict(zip(CASES, (json.loads(line) for line in lines)))
+
+
+def ends_on(got):
+    """The outcome code's own word for this answer, off the card's own declared results.
+    Its rule is read out of the file, as cards_run does it: importing it needs the MCP SDK."""
+    import yaml
+    sys.path.insert(0, os.path.join(HERE, "support"))
+    from cards_run import OUTCOME
+    with io.open(os.path.join(os.path.dirname(SHEETS), "..", "..", "fragment.yaml"), encoding="utf-8") as fh:
+        provides = yaml.safe_load(fh)["contract"]["provides"]
+    given = {"viewsOnSheet": got["views"], "viewCount": got["viewCount"], "schedulesOnSheet": got["schedules"],
+             "scheduleCount": got["scheduleCount"], "offTitleBlock": "", "offTitleBlockCount": got["off"],
+             "overlaps": "", "overlapCount": got["overlaps"], "refused": got["refused"]}
+    reply = {"ok": True, "provides": dict((d["name"], given.get(d["name"], "")) for d in provides)}
+    return "REFUSED" if OUTCOME["read_refusal"](reply, provides) else "ANSWERED"
 
 
 def the_sheets(said):
@@ -462,6 +485,23 @@ def the_sheets(said):
     got = said["sheets, no such view"]
     check(got["viewProblem"] == "no view or schedule named 'Note' - names on those sheets that hold it: Notes" and got["drawn"] == [],
           "a name nothing has: said as before, and nothing drawn for it - %r" % got["viewProblem"])
+    check("Nothing named 'Note' is on any sheet read" in got["refused"], "and it is a no - %r" % got["refused"])
+
+    got = said["sheets, no such number"]
+    check(got["refused"].startswith("There is no sheet numbered 'S014' in ")
+          and "The nearest numbers are: S-014 - Sheet 14, S-004 - Sheet 4, S-010 - Sheet 10, " in got["refused"]
+          and got["refused"].count(" - Sheet ") == 5 and got["findings"] == [got["refused"]] and got["drawn"] == [],
+          "a number no sheet has is a no, with the nearest - the same one with its dash first - %r" % got["refused"])
+    got = said["sheets, no such number, near nothing"]
+    check("The nearest numbers are: S-001 - Sheet 1, S-002 - Sheet 2, S-003 - Sheet 3. " in got["refused"],
+          "one near nothing: the sheets there are, by number - %r" % got["refused"])
+    check("No sheet number was given" in said["sheets, no number"]["refused"], "no number given is a no")
+    check("It has no sheets at all" in said["sheets, nothing at all"]["refused"], "a model with no sheets says so")
+    for label in ("sheets, an empty one", "sheets, a view on none", "sheets, a few"):
+        check(said[label]["refused"] == "", "%s: an answer, not a no" % label)
+    for label in ("sheets, no such number", "sheets, no number", "sheets, no such view", "sheets, an empty one"):
+        want = "ANSWERED" if label == "sheets, an empty one" else "REFUSED"
+        check(ends_on(said[label]) == want, "%s: the outcome line reads %s" % (label, want))
     for label in ("sheets, no time", "sheets, too long"):
         got = said[label]
         check("NOTHING was read" in got.get("threw", "") and got["drawn"] == [], "%s: refused before a view is drawn" % label)

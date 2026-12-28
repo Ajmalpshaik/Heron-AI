@@ -19,6 +19,11 @@ positive:
       wrap's fill hides the run in plan, record it for the owner rather than
       choosing a fix here
 
+  # VERSION 4 (2026-12-28, row 5b-3030). FAILS on version 3. NOT RUN.
+  - given: VERSION 4 - ducts at two heights coloured on "Middle Elevation"
+    expect: >
+      two colours and `ambiguous` empty. Version 3 coloured none
+
 negative:
   - given: >
       insulated ducts coloured on "Type", with their insulation handed in too

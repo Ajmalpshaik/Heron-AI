@@ -50,6 +50,10 @@ negative:
       refused as having 2 sides, and after it that the last end was taken to the
       first corner; nothing drawn
 
+  # VERSION 4 (2026-12-28, row 5b-2993). NOT RUN in any Revit.
+  - given: VERSION 4 - a subcategory the family has, named with capitals changed and its < > left off
+    expect: the lines drawn on it, and no second subcategory made
+
 second_route:
   - >
       The Ref. Level floor plan in the Family Editor at Coarse, Medium and Fine

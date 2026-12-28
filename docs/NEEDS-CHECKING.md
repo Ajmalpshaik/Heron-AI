@@ -2183,6 +2183,10 @@ Step 6 is finished, and not before. At that point:
 
 **Its own file:** [`needs-checking/group-vl.md`](needs-checking/group-vl.md)
 
+## Group VT - a hole and a sleeve sized for the slant, and copies that keep their system, repaired on 2026-12-28 - PARTLY RUN ON REVIT 2024 (2026-12-28)
+
+**Its own file:** [`needs-checking/group-vt.md`](needs-checking/group-vt.md)
+
 ## Group UW - a picture of a family's parts shows only those parts, and a pick inside a link is named - BUILT, NOT RUN IN REVIT (2026-12-28)
 
 **Its own file:** [`needs-checking/group-uw.md`](needs-checking/group-uw.md)
@@ -2207,9 +2211,21 @@ Step 6 is finished, and not before. At that point:
 
 **Its own file:** [`needs-checking/group-vr.md`](needs-checking/group-vr.md)
 
+## Group VW - one name in Properties is one parameter, and a number that is taken is said in words, repaired on 2026-12-28 - PARTLY RUN ON REVIT 2024 (2026-12-28)
+
+**Its own file:** [`needs-checking/group-vw.md`](needs-checking/group-vw.md)
+
+## Group VV - a demolition taken back, an accessory at each point, metres for each size, and answers that open with what was asked, repaired on 2026-12-28 - PARTLY RUN ON REVIT 2024 (2026-12-28)
+
+**Its own file:** [`needs-checking/group-vv.md`](needs-checking/group-vv.md)
+
 ## Group VK - a floor's outline that keeps its dimensions, hidden rooms, and answers that say why once, repaired on 2026-12-28 - PARTLY RUN ON REVIT 2024 (2026-12-28)
 
 **Its own file:** [`needs-checking/group-vk.md`](needs-checking/group-vk.md)
+
+## Group VS - tees and crosses on a main that is there, falls, circuits, and names as Properties shows them, repaired on 2026-12-28 - PARTLY RUN ON REVIT 2024 (2026-12-28)
+
+**Its own file:** [`needs-checking/group-vs.md`](needs-checking/group-vs.md)
 
 ## Group UX - an accessory with side ports stands right or is refused, repaired on 2026-12-28 - PARTLY RUN ON REVIT 2024 (2026-12-28)
 
@@ -2222,6 +2238,10 @@ Step 6 is finished, and not before. At that point:
 ## Group VP - which way it measured, open ends told, a square crop, a PDF for each sheet, and across a duct, repaired on 2026-12-28 - PARTLY RUN ON REVIT 2024 (2026-12-28)
 
 **Its own file:** [`needs-checking/group-vp.md`](needs-checking/group-vp.md)
+
+## Group VU - the whole offset, a dry run that is refused, line styles by the name you see, and a sheet that is not there, repaired on 2026-12-28 - PARTLY RUN ON REVIT 2024 (2026-12-28)
+
+**Its own file:** [`needs-checking/group-vu.md`](needs-checking/group-vu.md)
 
 ## Group VX - a zone that needs a space, a storey that is not a slab, tags already in the middle, and a filter for a name to come, repaired on 2026-12-28 - PARTLY RUN ON REVIT 2024 (2026-12-28)
 
