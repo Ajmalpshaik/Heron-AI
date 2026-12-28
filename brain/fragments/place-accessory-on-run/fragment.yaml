@@ -95,7 +95,16 @@ capability: PLACE_ACCESSORY_ON_RUN
 # `onLevel` (new) names the level, or says NO LEVEL and why. Run on Revit 2024 on
 # 2026-12-28 (Group VO); a family whose origin planes were moved, a schedule by
 # level and Revit 2020 are owed.
-version: 9
+# VERSION 10 (2026-12-28) - row 5b-3013. One damper at each wall a duct crosses was
+# one call for each, with the place worked out as a fraction by hand. `points` (new,
+# optional) takes the places themselves in mm, as PROPOSE_MEP_OPENINGS prints them,
+# many on one run: each goes to the run whose middle line it is on, within 5 mm, and
+# the piece that holds it now is found by where it is, never by id. One that is on no
+# run is refused by its number and place and the rest are placed. `positionAlong` may
+# now be left out, and typed it works as it did; both, or neither, is refused.
+# `atPoints` (new) says which accessory stands at which point. A call with no duct or
+# pipe in it says what it was handed. NOT RUN in Revit.
+version: 10
 source: OFFICIAL
 risk: MODIFY
 
@@ -157,6 +166,11 @@ purpose: >
   **IT STANDS ON THE RUN'S LEVEL.** The accessory gets the run's own reference
   level, or the nearest at or below it, and its height does not change for it.
 
+  **WHERE IS SAID IN ONE OF TWO WAYS.** `positionAlong` puts one on each run, that
+  far along it. `points` puts one at each point, in mm, many on one run if asked -
+  a damper at every wall a duct crosses. A point more than 5 mm from the middle line
+  of every run handed in is refused by its place, and the others are placed.
+
   ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16), so the
   break, the placement and both connections are one undo entry - which matters
   here more than usual, because a half-done insert leaves a severed system.
@@ -170,10 +184,21 @@ contract:
     - name: accessorySymbol
       type: FamilySymbol
       source: request
-    # Where along each run, 0 to 1. 0.5 is the middle; the caller decides.
+    # Where along each run, 0 to 1. 0.5 is the middle; the caller decides. ONE on
+    # each run. VERSION 10: left out when `points` is given - one of the two, never
+    # both and never neither.
     - name: positionAlong
       type: double
       source: request
+      optional: true
+      absent: NaN
+    # VERSION 10. The places themselves, "x,y,z; x,y,z" in MILLIMETRES, one accessory
+    # at each: the centres PROPOSE_MEP_OPENINGS prints. Each goes to the run handed in
+    # whose middle line it is on, within 5 mm, and is put exactly on that line.
+    - name: points
+      type: IList<XYZ>
+      source: request
+      optional: true
   provides:
     - name: placed
       # STAYS A RESULT (row 5b-1968, #1242): it is the card's real answer - the
@@ -199,15 +224,19 @@ contract:
     - name: refused
       # Why it declined, in the user's words - the evidence it looked and
       # said no. Never a thing it FOUND, so it must not count toward
-      # "did this come back empty" (D-52).
+      # "did this come back empty" (D-52). VERSION 10: a point has no id, so one
+      # that is refused is here as the run nearest to it - which may carry an
+      # accessory at another point; and a no to the whole call holds everything
+      # handed in.
       role: accounting
       type: IList<ElementId>
     - name: refusedWhy
       # Version 3 (row 5b-2164). One line for each run in `refused`, naming
       # it and why it was left as it was - a tap on it, a half that would turn
       # round, or Revit declining the cut; version 6, a part whose ends do not
-      # point along the run, or that Revit will not place. Accounting, never a
-      # find (D-52).
+      # point along the run, or that Revit will not place. Version 10: one line for
+      # each point refused, with its number and place; ONE line for a no to the
+      # whole call. Accounting, never a find (D-52).
       role: accounting
       type: IList<string>
     - name: notTurned
@@ -245,14 +274,21 @@ contract:
       # whether it is the run's own, or NO LEVEL and why (D-52).
       role: accounting
       type: IList<string>
+    - name: atPoints
+      # Version 10 (row 5b-3013). By `points` only: one line for each accessory -
+      # the point, the accessory, the run handed in and how far off its line the
+      # point was given - and last the runs no point is on (D-52).
+      role: accounting
+      type: IList<string>
 
 proof-held: >
   the proof below is an earlier version's and is kept as the record. Version 7
   activates the type inside the steps that place it, version 8 judges a part by
-  the two ends the run goes through, and version 9 puts it on a level, so the C#
-  moved again. It is DRAFT until a type never used before is placed once and
-  refused once in Revit (row 5b-2486), a part with side ports is too (row
-  5b-2630), and its level is read back (row 5b-2905, Group VO, D-30).
+  the two ends the run goes through, version 9 puts it on a level, and version 10
+  takes points, so the C# moved again. It is DRAFT until a type never used before is
+  placed once and refused once in Revit (row 5b-2486), a part with side ports is too
+  (row 5b-2630), its level is read back (row 5b-2905, Group VO), and two are put on
+  one run by points (row 5b-3013, Group VV, D-30).
 
 proof:
   date: '2026-12-20'
@@ -321,3 +357,6 @@ utterances:
   - insert a fire damper into the run
   - place the VCD in the duct
   - i need an accessory in this run
+  # ADDED 2026-12-28, row 5b-3013.
+  - put a fire damper in the duct at each of these wall crossings
+  - place the dampers in the duct at these points

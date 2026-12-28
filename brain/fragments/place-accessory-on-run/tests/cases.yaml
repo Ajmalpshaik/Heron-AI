@@ -1,6 +1,21 @@
 # D-30: the negative case is what catches "succeeded and did nothing".
 
 positive:
+  # VERSION 10 (row 5b-3013). Run against stand-ins (tests/test_through_pair.py); in Revit, NOT RUN.
+  - given: >
+      version 10 - ONE duct through two walls, positionAlong left out, `points` the two
+      crossings as PROPOSE_MEP_OPENINGS prints them, the further one first
+    expect: >
+      two dampers, each in the middle of its wall, THREE duct pieces where one was, all four
+      damper ends joined; atPoints naming which damper stands at which point. Read the
+      connectors back; do not take the reply
+  - given: version 10 - two parallel ducts and three points, one on the first and two on the second
+    expect: each damper on the duct its point lies on, and no other piece cut
+  - given: version 10 - two points on one pipe that falls 1 in 100
+    expect: >
+      both placed. The first stands level and moves the pieces beside it a little, so the
+      second is put on the piece as it lies then, and atPoints says how far that is from the point
+
   # VERSION 9 (2026-12-28, row 5b-2905). RAN on Revit 2024 - Group VO. A
   # family whose origin planes were moved must land there too: its transform's
   # origin is off the run, and that is right. That one is NOT RUN.
@@ -131,6 +146,18 @@ positive:
       counts the electrical connector as a third end (read, not seen in Revit)
 
 negative:
+  # VERSION 10 (row 5b-3013). In Revit, NOT RUN.
+  - given: version 10 - one duct and three points, the middle one 700 mm to the side of it
+    expect: >
+      two dampers placed, and one refusedWhy line for "point 2" with its place, saying it
+      lies on none of the runs, the nearest run, 700 mm and the 5 mm that is taken
+  - given: version 10 - one duct, positionAlong 0.5 AND a point; then neither
+    expect: REFUSED both times, refusedWhy saying which way to say where, the duct whole
+  - given: version 10 - sixteen walls and no duct
+    expect: >
+      REFUSED, "16 Walls and no straight duct or pipe was handed in". Version 9 read
+      NOTHING CHANGED with the walls in notARun and no word
+
   # VERSION 8 (row 5b-2630). Run on Revit 2024, 2026-12-28, Group UX.
   - given: a LEVEL d100 pipe and M_Alarm Check Valve, 100 mm
     expect: >

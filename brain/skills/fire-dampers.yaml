@@ -127,33 +127,36 @@ purpose: |
      -> SELECT_TYPES (PROVEN), on Duct Accessories, by the family and type
         name given. Not there: LOAD_FAMILY (DRAFT) with the file the
         modeller names - never one picked for him.
-  8. For each duct on the list, read where its two ends are.
-     -> REPORT_CONNECTORS (DRAFT), on the duct: each end's position in mm.
-     * The place along the duct is a FRACTION from its start: the distance
-       from the start to the crossing, divided by the duct's length. No tool
-       says which end is the start, so work it from one end, place ONE
-       damper, and check it (step 10) before the next. At the wrong end:
-       Revit's Undo, then 1 minus that fraction.
-     * A fraction of 0 or less, or 1 or more, is off the duct: read the ends
-       again. The card would quietly use the middle.
-  9. Put the damper in.
-     -> PLACE_ACCESSORY_ON_RUN (DRAFT), ONE duct as `elements`, the damper's
-        "Family: Type" as `accessorySymbol`, the fraction as `positionAlong`.
-        Dry run first, then the run.
-     * ONE CALL FOR EACH CROSSING: the fraction is one number for the whole
-       call, so two ducts in one call would both get it.
-     * A DUCT THAT CROSSES TWO WALLS is cut in two by the first damper, and
-       its id stays with one half. Read the ends again (step 8) on both
-       halves before the second, never reuse the first fraction.
-     * `refused` names a duct with a tap on it, or too short for the damper,
-       and `refusedWhy` says which. Tell the modeller; he moves the tap or
-       places that one by hand. Never retry round it at another place.
+  8. Take each crossing's centre off the list - the X, Y, Z in mm that step 2
+     printed for it. That is where its damper goes.
+     -> no Heron tool yet: the chat copies the points, in the order of the list.
+     * The centre is the middle of the wall. For a damper off it, move the
+       point ALONG the duct by the distance the modeller gave: on a duct that
+       runs along X, add it to X. The point must stay on the duct's middle
+       line; one more than 5 mm off is refused.
+  9. Put the dampers in.
+     -> PLACE_ACCESSORY_ON_RUN (DRAFT), the ducts on the list as `elements`,
+        the damper's "Family: Type" as `accessorySymbol`, the points as
+        `points` ("x,y,z; x,y,z"), and `positionAlong` left out. Dry run
+        first, then the run.
+     * ALL THE CROSSINGS IN ONE CALL, also two on one duct: each point goes to
+       the duct it lies on, and the tool finds the piece again after each cut.
+       One call is one entry in Revit's undo list, so one Undo takes back all
+       of its dampers.
+     * ONE CALL FOR EACH DAMPER TYPE: round ducts and rectangular ducts are two
+       calls, each with its own ducts and points.
+     * `atPoints` says which damper stands at which point. A point that is
+       refused is named with its number and place in `refusedWhy` - a duct with
+       a tap on it, a place too near an end, or no duct there - and the others
+       are still placed. Tell the modeller; he moves the tap or places that one
+       by hand. Never retry round it at another place.
      * `leftSevered`, `notJoined`, `notTurned`, `notSized` and `notTrimmed`
-       are each a fault at that damper. Say it, and stop before the next one
-       if `leftSevered` or `notJoined` has anything in it - the duct is cut.
+       are each a fault at that damper, and each line opens with its point. If
+       the DRY RUN has anything in `leftSevered` or `notJoined`, say it and do
+       not run that point: the duct would be left cut.
 
   STAGE 4 - VERIFY
-  10. After the first damper, and after the last, read each damper's ends.
+  10. Read each damper's ends.
       -> REPORT_CONNECTORS (DRAFT), on the ids in `placed`. The middle of the
          two ends is at the crossing's centre from step 2, or off it by what
          the modeller asked; both ends are joined, at the duct's size.
@@ -195,14 +198,14 @@ purpose: |
       "not fire rated". Say it is blank.
     * Never pick the damper, the rating or the place in the wall for the
       modeller.
-    * One duct and one crossing in each call, and the first one checked
-      before the second.
+    * Always a dry run before the dampers go in, and every damper's ends read
+      after - `placed` alone is not joined.
     * Never call the ducts, the walls or the model compliant.
 
 
   6. CORE PRINCIPLE
 
-  LIST -> YES -> PLACE ONE -> CHECK -> CONTINUE. A crossing is done when its
+  LIST -> YES -> DRY RUN -> PLACE -> CHECK EACH. A crossing is done when its
   damper is at the wall and joined at both ends, and has been looked at -
   the call not failing is not the check.
 
@@ -252,9 +255,9 @@ preconditions:
 revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
 
 note: >
-  Written 2026-12-21 in a cloud session, from the cards as they stand that
-  day. NOT RUN in Revit: no model has been through it. The parts were there -
-  PROPOSE_MEP_OPENINGS finds the crossings, a wall's Fire Rating says which
-  matter, PLACE_ACCESSORY_ON_RUN puts the damper in - and nothing joined
-  them. What a run must show first: which end of a duct the fraction is
-  measured from, and that a wall with no rating is given no damper.
+  Written 2026-12-21 in a cloud session, from the cards as they stood that day.
+  Walked by hand on Revit 2024 on 2026-12-28 in a scratch model, with fractions:
+  two rated walls, two dampers, each in the middle of its wall and joined at both
+  ends. Rewritten the same day for the points PLACE_ACCESSORY_ON_RUN takes since
+  its version 10 (row 5b-3013): NOT RUN in Revit that way yet - Group VV. What a
+  run must still show: that a wall with no rating is given no damper.
