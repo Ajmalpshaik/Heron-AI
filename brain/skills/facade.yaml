@@ -262,7 +262,7 @@ purpose: |
      -> MERGE_PARTS (DRAFT).
   5. A horizontal band, a cornice, a reveal, with the sweep or reveal type
      the modeller names.
-     -> PLACE_WALL_SWEEPS (PROVEN).
+     -> PLACE_WALL_SWEEPS (DRAFT).
   6. A colour or a material on one face only.
      -> PAINT_FACES (DRAFT).
   7. Verify - the parts counted, and looked at.

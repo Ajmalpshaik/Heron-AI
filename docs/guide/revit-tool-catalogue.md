@@ -6,7 +6,7 @@
 
 **Every tool Heron has for Revit, by job** - what each one does, how you reach it, what it needs, what you get, and on which Revit releases it is built and proved. It is written by a script from Heron's own tool cards, so no count or status on these pages is typed by a person.
 
-Heron holds **655 live tools**: **255 are proved**, and 400 are not proved yet but run in a chat as a proved one does - a status is a label (D-249). 138 retired tools are left out - each one's card names the tool that replaced it.
+Heron holds **655 live tools**: **250 are proved**, and 405 are not proved yet but run in a chat as a proved one does - a status is a label (D-249). 138 retired tools are left out - each one's card names the tool that replaced it.
 
 ## How you reach a tool
 
@@ -61,13 +61,13 @@ Heron starts with every switch off, so it only reads until you turn **Changes** 
 |---|---|---|---|---|
 | [Annotation - tags, dimensions and text](tool-catalogue/annotation.md) | 36 | 10 | 26 | 0 |
 | [Export and print](tool-catalogue/export.md) | 11 | 3 | 8 | 0 |
-| [Families](tool-catalogue/families.md) | 60 | 24 | 36 | 0 |
-| [Finding and selecting](tool-catalogue/selection.md) | 26 | 15 | 11 | 0 |
+| [Families](tool-catalogue/families.md) | 60 | 23 | 37 | 0 |
+| [Finding and selecting](tool-catalogue/selection.md) | 26 | 14 | 12 | 0 |
 | [Geometry and placement](tool-catalogue/geometry.md) | 36 | 7 | 29 | 0 |
 | [Levels and grids](tool-catalogue/datums.md) | 10 | 4 | 6 | 0 |
-| [MEP - ducts, pipes, systems and equipment](tool-catalogue/mep.md) | 90 | 31 | 59 | 0 |
-| [Model checks](tool-catalogue/model-checks.md) | 30 | 13 | 17 | 0 |
-| [Model elements and types](tool-catalogue/elements.md) | 130 | 56 | 74 | 0 |
+| [MEP - ducts, pipes, systems and equipment](tool-catalogue/mep.md) | 90 | 30 | 60 | 0 |
+| [Model checks](tool-catalogue/model-checks.md) | 30 | 12 | 18 | 0 |
+| [Model elements and types](tool-catalogue/elements.md) | 130 | 55 | 75 | 0 |
 | [Parameters](tool-catalogue/parameters.md) | 19 | 5 | 14 | 0 |
 | [Phases](tool-catalogue/phases.md) | 3 | 1 | 2 | 0 |
 | [Reports](tool-catalogue/reports.md) | 11 | 6 | 5 | 0 |
