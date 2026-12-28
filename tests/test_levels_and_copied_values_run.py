@@ -1,0 +1,371 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+# Heron-Agent:  none
+# Heron-Step:   17
+# Heron-Status: DRAFT
+# Heron-Since:  0.1.0
+# Heron-Layer:  test
+# See docs/29-metadata-standard.md
+
+"""
+Each level has its own reason, and a value not copied is told as not copied - the
+two cards' own C#, run against a stand-in model.
+
+    python tests/test_levels_and_copied_values_run.py
+
+WHY IT EXISTS - rows 5b-2647 and 5b-2648, seen on Revit 2024 on 2026-12-28. A length
+into a text parameter answered without a word of why; Type Name was called empty
+though it stands on the type; a level skipped for its height was told as skipped for
+its name, and one nobody named got a name with no word.
+
+HOW, AND WHAT IT CANNOT SAY
+As tests/test_railing_all_or_nothing.py: the whole of each fragment.cs is compiled
+against a small stand-in. No vendor type is named. What Revit itself answers is NEEDS
+REAL REVIT - Group UY. Exits 3 when .NET is absent or cannot build here, which is NOT
+a pass.
+
+A second folder of the same shape may be named, to see it fail on older code:
+    python tests/test_levels_and_copied_values_run.py <folder>
+"""
+
+import importlib.util
+import io
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+SPEC = importlib.util.spec_from_file_location("delete_reply", os.path.join(HERE, "test_delete_reply.py"))
+RUNNER = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(RUNNER)
+check = RUNNER.check
+
+BASE = os.path.abspath(sys.argv[1]) if len(sys.argv) > 1 else RUNNER.ROOT
+FRAGMENTS = os.path.join(BASE, "brain", "fragments")
+
+STAND_INS = r"""
+namespace HeronEveryday.Stand
+{
+    using System;
+    using System.Collections;
+    using System.Collections.Generic;
+    using System.Linq;
+
+    public class ElementId
+    {
+        public static readonly ElementId InvalidElementId = new ElementId(-1);
+        private readonly long _value;
+        public ElementId(long value) { _value = value; }
+        public override string ToString() { return _value.ToString(System.Globalization.CultureInfo.InvariantCulture); }
+        public override bool Equals(object other) { return other is ElementId && ((ElementId)other)._value == _value; }
+        public override int GetHashCode() { return _value.GetHashCode(); }
+        public static bool operator ==(ElementId a, ElementId b) { return ReferenceEquals(a, b) || (!ReferenceEquals(a, null) && a.Equals(b)); }
+        public static bool operator !=(ElementId a, ElementId b) { return !(a == b); }
+    }
+    public enum StorageType { None, Integer, Double, String, ElementId }
+    public enum BuiltInParameter { INVALID, ALL_MODEL_TYPE_NAME, SYMBOL_NAME_PARAM, ALL_MODEL_FAMILY_NAME, SYMBOL_FAMILY_NAME_PARAM }
+    public class Definition { public string Name = ""; }
+    public class InternalDefinition : Definition { public BuiltInParameter BuiltInParameter; }
+
+    public class Parameter
+    {
+        public Element Element;
+        public Definition Definition;
+        public StorageType StorageType;
+        public bool IsReadOnly;
+        // What it takes and stores otherwise, and what it throws at.
+        public object Snaps;
+        public bool Throws;
+        public object Held;
+        public bool HasValue { get { return Held != null; } }
+        public string AsString() { return Held as string; }
+        public double AsDouble() { return Held == null ? 0.0 : (double)Held; }
+        public int AsInteger() { return Held == null ? 0 : (int)Held; }
+        public ElementId AsElementId() { return (Held as ElementId) ?? ElementId.InvalidElementId; }
+        private bool Take(object value)
+        {
+            if (Throws) throw new InvalidOperationException("The parameter is locked.");
+            Held = Snaps ?? value;
+            return true;
+        }
+        public bool Set(string value) { return Take(value); }
+        public bool Set(double value) { return Take(value); }
+        public bool Set(int value) { return Take(value); }
+        public bool Set(ElementId value) { return Take(value); }
+    }
+
+    public class Element
+    {
+        public Document Document;
+        public ElementId Id;
+        protected string _name = "";
+        public virtual string Name { get { return _name; } set { _name = value; } }
+        public ElementId Type = ElementId.InvalidElementId;
+        public List<Parameter> All = new List<Parameter>();
+        public ElementId GetTypeId() { return Type; }
+        public IList<Parameter> GetParameters(string name) { return All.Where(p => p.Definition.Name == name).ToList(); }
+        public Parameter LookupParameter(string name) { return All.FirstOrDefault(p => p.Definition.Name == name); }
+        public Parameter With(string name, StorageType kind, object held, BuiltInParameter built = BuiltInParameter.INVALID)
+        {
+            var made = new Parameter { Element = this, StorageType = kind, Held = held,
+                Definition = new InternalDefinition { Name = name, BuiltInParameter = built } };
+            All.Add(made);
+            return made;
+        }
+    }
+    public class ElementType : Element { public string FamilyName = ""; }
+
+    public class Level : Element
+    {
+        public double ProjectElevation;
+        public override string Name
+        {
+            get { return _name; }
+            set
+            {
+                if (Document.Model.Values.OfType<Level>().Any(l => l != this && string.Equals(l._name, value, StringComparison.OrdinalIgnoreCase)))
+                    throw new ArgumentException("Name must be unique.");
+                if (value.Contains("{")) throw new ArgumentException("Name cannot include prohibited characters.");
+                _name = value;
+            }
+        }
+        public static Level Create(Document doc, double height)
+        {
+            var made = new Level { ProjectElevation = height };
+            doc.Add(made, 900 + doc.Model.Count);
+            made._name = "Heron L" + doc.Model.Count;
+            return made;
+        }
+    }
+
+    public class Document
+    {
+        public Dictionary<string, Element> Model = new Dictionary<string, Element>();
+        public Element GetElement(ElementId id) { Element found; return Model.TryGetValue(id.ToString(), out found) ? found : null; }
+        public void Regenerate() { }
+        public T Add<T>(T one, long id) where T : Element
+        {
+            one.Document = this; one.Id = new ElementId(id); Model[one.Id.ToString()] = one; return one;
+        }
+    }
+
+    public class SubTransaction : IDisposable
+    {
+        private readonly Document _doc;
+        private Dictionary<Parameter, object> _was;
+        private bool _started, _ended;
+        public SubTransaction(Document doc) { _doc = doc; }
+        public void Start() { _started = true; _was = _doc.Model.Values.SelectMany(e => e.All).ToDictionary(p => p, p => p.Held); }
+        public bool HasStarted() { return _started; }
+        public bool HasEnded() { return _ended; }
+        public void Commit() { if (_ended) throw new InvalidOperationException("ended"); _ended = true; }
+        public void RollBack()
+        {
+            if (_ended) throw new InvalidOperationException("ended");
+            _ended = true;
+            foreach (var one in _was) one.Key.Held = one.Value;
+        }
+        public void Dispose() { }
+    }
+
+    public class FilteredElementCollector : IEnumerable<Element>
+    {
+        private IEnumerable<Element> _from;
+        public FilteredElementCollector(Document doc) { _from = doc.Model.Values.ToList(); }
+        public FilteredElementCollector OfClass(Type type) { _from = _from.Where(type.IsInstanceOfType); return this; }
+        public IEnumerator<Element> GetEnumerator() { return _from.GetEnumerator(); }
+        IEnumerator IEnumerable.GetEnumerator() { return GetEnumerator(); }
+    }
+}
+"""
+
+HARNESS = r"""
+namespace HeronEveryday
+{
+    using System;
+    using System.Collections.Generic;
+    using System.IO;
+    using System.Linq;
+    using System.Text.Json;
+    using HeronEveryday.Stand;
+
+    public static class Levels
+    {
+        public static object Run(Document doc, IList<double> elevations, IList<string> names)
+        {
+#line 1 "create-levels/fragment.cs"
+%(levels)s
+#line default
+            return new { refused, skipped, alreadyThere, findings, created = created.Count, typed = elevations };
+        }
+    }
+
+    public static class Copy
+    {
+        public static object Run(IList<Element> elements, string fromName, string toName)
+        {
+#line 1 "copy-parameter-value/fragment.cs"
+%(copy)s
+#line default
+            return new { refused, copied, typeMismatch, findings, notCopied = notCopied.Count, sourceEmpty = sourceEmpty.Count,
+                         held = elements.Select(e => e.LookupParameter(toName) == null ? "none" : Convert.ToString(e.LookupParameter(toName).Held)).ToList() };
+        }
+    }
+
+    public static class Program
+    {
+        // Two levels, two walls of one type.
+        private static Document Made()
+        {
+            var doc = new Document();
+            var one = doc.Add(new Level(), 1); one.Name = "L1"; one.ProjectElevation = 3600 / 304.8;
+            var two = doc.Add(new Level(), 2); two.Name = "L2"; two.ProjectElevation = 7200 / 304.8;
+            var type = doc.Add(new ElementType { FamilyName = "Basic Wall" }, 10);
+            type.Name = "Generic - 200mm";
+            type.With("Type Name", StorageType.String, null, BuiltInParameter.ALL_MODEL_TYPE_NAME);
+            type.With("Type Mark", StorageType.String, "W1");
+            type.With("Description", StorageType.String, "block");
+            foreach (var n in new[] { 21, 22 })
+            {
+                var wall = doc.Add(new Element(), n);
+                wall.Type = type.Id;
+                wall.With("Length", StorageType.Double, 5.0).IsReadOnly = true;
+                wall.With("Base Offset", StorageType.Double, 1.0);
+                wall.With("Top Offset", StorageType.Double, 0.0);
+                wall.With("Snapping", StorageType.Double, 7.0).Snaps = 9.0;
+                wall.With("Comments", StorageType.String, "old");
+                wall.With("Mark", StorageType.String, null);
+                wall.With("Type Name", StorageType.String, null, BuiltInParameter.SYMBOL_NAME_PARAM);
+            }
+            return doc;
+        }
+
+        public static int Main(string[] args)
+        {
+            using (var cases = JsonDocument.Parse(File.ReadAllText(args[0])))
+                foreach (var one in cases.RootElement.EnumerateArray())
+                {
+                    var doc = Made();
+                    object said;
+                    try
+                    {
+                        said = one.GetProperty("card").GetString() == "levels"
+                            ? Levels.Run(doc, one.GetProperty("heights").EnumerateArray().Select(v => v.GetDouble()).ToList(),
+                                one.GetProperty("names").EnumerateArray().Select(v => v.GetString()).ToList())
+                            : Copy.Run(new List<Element> { doc.Model["21"], doc.Model["22"] }, one.GetProperty("from").GetString(),
+                                one.GetProperty("to").GetString());
+                    }
+                    catch (Exception failure) { said = new { threw = failure.ToString() }; }
+                    Console.WriteLine(JsonSerializer.Serialize(said));
+                }
+            return 0;
+        }
+    }
+}
+"""
+
+
+def levels(heights, names):
+    return {"card": "levels", "heights": heights, "names": names}
+
+
+def copy(source, target):
+    return {"card": "copy", "from": source, "to": target}
+
+
+CASES = [levels([10800, 14400], ["Heron A"]), levels([3600, 14400], ["Heron A", "l2"]),
+         levels([3600, 18.5], ["Heron A", "Low"]), levels([10800], ["No {such"]), levels([10800], ["Heron A", "Heron B"]),
+         copy("Length", "Comments"), copy("Type Name", "Comments"), copy("Type Mark", "Mark"), copy("Base Offset", "Length"),
+         copy("Mark", "Comments"), copy("Comments", "Description"), copy("Top Offset", "Snapping"), copy("Nothing", "Comments"),
+         copy("Base Offset", "Top Offset")]
+
+
+def run(tfm, work):
+    parts = {}
+    for key, card in (("levels", "create-levels"), ("copy", "copy-parameter-value")):
+        with io.open(os.path.join(FRAGMENTS, card, "impl", "any", "fragment.cs"), encoding="utf-8") as handle:
+            parts[key] = handle.read()
+    with io.open(os.path.join(work, "Program.cs"), "w", encoding="utf-8") as handle:
+        handle.write(STAND_INS + HARNESS.replace("%(levels)s", parts["levels"]).replace("%(copy)s", parts["copy"]))
+    with io.open(os.path.join(work, "HeronDelete.csproj"), "w", encoding="utf-8") as handle:
+        handle.write(RUNNER.PROJECT % tfm)
+    with io.open(os.path.join(work, "cases.json"), "w", encoding="utf-8") as handle:
+        json.dump(CASES, handle)
+    out = os.path.join(work, "out")
+    built = subprocess.run(["dotnet", "build", work, "-o", out, "--nologo", "-v", "q", "-m:1"],
+                           stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    if built.returncode != 0:
+        words = (built.stdout or b"").decode("utf-8", "replace")
+        print("\n".join("    " + line for line in words.splitlines()[-25:]))
+        if not RUNNER.against_the_code(words):
+            raise RUNNER.CouldNotBuild()
+        return None
+    ran = subprocess.run(["dotnet", os.path.join(out, "HeronDelete.dll"), os.path.join(work, "cases.json")],
+                         stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    lines = (ran.stdout or b"").decode("utf-8", "replace").splitlines()
+    if ran.returncode != 0 or len(lines) != len(CASES):
+        print("\n".join("    " + line for line in lines[-25:]))
+        return None
+    return [json.loads(line) for line in lines]
+
+
+def main():
+    print("Each level has its own reason, and what was not copied says why (rows 5b-2647, 5b-2648)")
+    tfm = RUNNER._tfm()
+    if tfm is None:
+        print("  NOT RUN - no framework here that an installed SDK can build AND a runtime can run.")
+        return RUNNER.COULD_NOT_RUN
+    work = tempfile.mkdtemp(prefix="heron-everyday-")
+    try:
+        said = run(tfm, work)
+    except RUNNER.CouldNotBuild:
+        print("  NOT RUN - .NET could not build here, and named no error in the C#.")
+        return RUNNER.COULD_NOT_RUN
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
+    if not check(said is not None, "both cards' C# builds and answers every case (%s)" % tfm):
+        return 1
+
+    def told(answer):
+        return "%s %s" % (answer.get("refused") or "", " ".join(answer.get("findings") or []))
+
+    one_name, own_reasons, metres, no_name, spare, \
+        kinds, by_type, mark, locked, empty, on_type, snapped, missing, good = said
+    print("\n1. Levels")
+    check(one_name.get("created") == 2 and '"Heron A" at 10800 mm' in told(one_name)
+          and "14400 mm with NO NAME GIVEN" in told(one_name), "two heights and one name: the one nobody named is said")
+    text = own_reasons.get("refused") or ""
+    check(own_reasons.get("created") == 0 and '"Heron A" at 3600 mm - level "L1" already stands at that height' in text
+          and '"l2" at 14400 mm - level "L2" already has that name' in text, "all skipped: each for its own reason")
+    check(own_reasons.get("alreadyThere") == [3600] and own_reasons.get("typed") == [3600, 14400],
+          "and the heights stay in millimetres")
+    check(metres.get("created") == 1 and '"Low" at 18.5 mm' in told(metres) and not metres.get("refused")
+          and "already stands" in " ".join(metres.get("skipped") or []), "a low level is made, and its height said in mm")
+    check("would not take the name" in told(no_name) and "Heron L" in told(no_name), "a name Revit will not take is said")
+    check('"Heron B"' in told(spare) and "no height" in told(spare), "a name with no height beside it is said")
+
+    print("\n2. Copied values")
+    check(kinds.get("typeMismatch") is True and "measured number" in (kinds.get("refused") or "")
+          and "holds text" in kinds["refused"] and kinds["held"] == ["old", "old"], "a length into text: which holds what")
+    check(by_type.get("copied") == 2 and by_type["held"] == ["Generic - 200mm"] * 2 and "TYPE's value" in told(by_type),
+          "Type Name is read from the type, and said to be the type's")
+    check(mark.get("copied") == 2 and mark["held"] == ["W1", "W1"] and "TYPE's value" in told(mark), "so is a type parameter")
+    check(locked.get("copied") == 0 and "READ-ONLY" in (locked.get("refused") or "") and "NOTHING WAS COPIED" in locked["refused"],
+          "a read-only parameter: the reason, and that nothing was copied")
+    check(empty.get("sourceEmpty") == 2 and not empty.get("refused") and "NOTHING WAS COPIED" in told(empty)
+          and empty["held"] == ["old", "old"], "an empty source: nothing copied, nothing blanked, and no refusal")
+    check("on its TYPE" in (on_type.get("refused") or ""), "a target on the type is never written, and said")
+    check(snapped.get("copied") == 0 and snapped["held"] == ["7", "7"] and "put back" in (snapped.get("refused") or ""),
+          "a value stored otherwise is put back")
+    check("neither has its type" in (missing.get("refused") or ""), "a source nobody has is said")
+    check(good.get("copied") == 2 and good["held"] == ["1", "1"] and not good.get("refused"), "one number into another is copied")
+    print()
+    print("%d FAILED" % len(RUNNER.FAILURES) if RUNNER.FAILURES else "All passed.")
+    return 1 if RUNNER.FAILURES else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

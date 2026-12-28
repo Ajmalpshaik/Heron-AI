@@ -147,7 +147,7 @@ purpose: |
 
   STAGE 1 - LEVELS AND GRIDS
   1. Make every level the building will have, first.
-     -> CREATE_LEVELS (PROVEN), elevations in millimetres and
+     -> CREATE_LEVELS (DRAFT), elevations in millimetres and
         names, in one call.
      * A name already taken is skipped and the rest are made (D-207);
        `skipped` names each one - say it.
@@ -463,7 +463,7 @@ purpose: |
   2. Then one of three routes. A COLOUR THAT IS PART OF THE WALL, FLOOR OR
      ROOF TYPE - every wall of a type finished alike: one layer's material
      by name.
-     -> SET_COMPOUND_LAYER_WIDTH (PROVEN): hostType= the type,
+     -> SET_COMPOUND_LAYER_WIDTH (DRAFT): hostType= the type,
         layerIndex (0 is the outside face) or layerIndex=-1 with
         layerFunction ("Finish 1") to find the layer, material= a name the
         project already holds, widthMm=0 to leave the thickness.
