@@ -36,7 +36,7 @@ purpose: >
   curve, the view looks ALONG that curve, so what you see is the
   cross-section. That is what somebody means by *"a section through this"*. The
   other orientation gives a long elevation, which is a legitimate drawing and
-  never the one that sentence asks for.
+  never the one that sentence asks for - `look` gives it when it is named.
 
 contract:
   needs:
