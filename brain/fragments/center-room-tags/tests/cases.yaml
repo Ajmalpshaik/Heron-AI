@@ -20,9 +20,16 @@ positive:
 
   - given: the same tags centred twice
     expect: >
-      the second run moving nothing measurable. Centring is idempotent, and a
-      drift on the second pass means the position is being computed from the
-      tag rather than from the room
+      the second run NOTHING CHANGED: centred 0, every tag in `alreadyInTheMiddle`
+      and `findings` saying they were left alone. A drift on the second pass means
+      the position is being computed from the tag rather than from the room. FAILS
+      on version 3, which said "centred 4" and KEPT (row 5b-3053)
+
+  # VERSION 4 (2026-12-28). NOT RUN.
+  - given: VERSION 4 - four centred tags, one of them then dragged 500 mm
+    expect: >
+      KEPT with centred 1, that tag alone in `landedAt`, and the other three in
+      `alreadyInTheMiddle`
 
 negative:
   - given: an L-SHAPED room, whose true centroid falls outside it
@@ -45,6 +52,18 @@ negative:
     expect: >
       centred 2, the pinned one where it was, its id in `refused` and `findings`
       saying it is pinned. That tag alone - centred 0 and nothing changed
+
+  # VERSION 4 (2026-12-28, rows 5b-3053 and 5b-2410). NOT RUN.
+  - given: VERSION 4 - a pinned tag that stands at the middle of its room
+    expect: >
+      NOTHING CHANGED, the tag in `alreadyInTheMiddle` and not in `refused`: the pin
+      is no fault in a tag that need not move
+
+  - given: VERSION 4 - every room tag of a big plan, more than ten refused
+    expect: >
+      one line in `findings` for each reason, with how many tags it holds, the first
+      ten by id. The counts add up to `refused`. FAILS on version 3, which gave ten
+      reasons and "and 121 more"
 
   - given: a tag whose room was deleted, or a room that was never placed
     expect: >
