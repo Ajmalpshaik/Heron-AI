@@ -286,5 +286,18 @@ negative:
       Mark equals '> 5', Mark equals '100' and Size contains '300', as version 6
       read them - what the parameter holds decides, never what the value looks like
 
+  # VERSION 8 (2026-12-28, row 5b-3052). FAILS on version 7, which refused it. NOT RUN
+  # in Revit (NEEDS-CHECKING Group VX).
+  - given: >
+      VERSION 8. Walls, Base Constraint "contains Attic", then "begins with Attic" and
+      "ends with Attic", where no level has Attic in its name
+    expect: >
+      each filter kept, and the read-back opens with "CATCHES NOTHING TODAY", that no
+      name there contains 'Attic' and the levels there are. A level called Attic made
+      afterwards, with a wall on it: the filter catches that wall
+
+  - given: VERSION 8. the same with "does not contain Attic"
+    expect: kept, catching every wall, and never said to catch nothing
+
 second_route:
   - Revit's own View > Filters dialog with the same categories and rule, compared for which elements change colour

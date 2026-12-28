@@ -4,6 +4,11 @@
 // `createdIds`, `readBack`, `alreadyExists`, `cannotFilter`, `refused`,
 // `valuesFound`, `droppedCategories` and `leftOut` behind.
 //
+// VERSION 8 (2026-12-28, row 5b-3052) - A PART OF A NAME NOTHING HAS TODAY, with
+// contains, begins with or ends with on a type or a level, makes the filter again
+// and is said to catch nothing today, as in version 6; version 7 refused it. Refused
+// still: a part that IS in a name there while Revit finds nothing by it.
+//
 // VERSION 7 (2026-12-28, row 5b-2920) - THE RULE FOLLOWS WHAT THE PARAMETER
 // HOLDS. Until then every rule was a TEXT rule, and a text rule on a size
 // catches nothing: Ducts, Width, 300 was KEPT with two such ducts in the model
@@ -1217,6 +1222,28 @@ Func<FilterRule, ElementFilter> asTest = rule => rule == null ? null : new Eleme
 // A name no element has, by parameter and name: what is said of it.
 var notCalled = new Dictionary<string, string>();
 
+// Whether a rule on the NAME will find one that gets it later, as words to add.
+// Asked of Revit with the names the parameter holds now.
+Func<ElementId, string, string> laterByName = (pid, op) =>
+{
+    var known = heldBy(pid).Item3.Values.Where(w => w.Length > 0).Distinct().Take(3).ToList();
+    var finds = false;
+    foreach (var name in known)
+        try
+        {
+            var sample = textRule(pid, "equals", name);
+            finds = finds || sample != null && new FilteredElementCollector(doc)
+                .WherePasses(new ElementMulticategoryFilter(new List<ElementId>(lookIn))).WhereElementIsNotElementType()
+                .WherePasses(new ElementParameterFilter(sample)).GetElementCount() > 0;
+        }
+        catch (Exception) { }
+    var does = op.StartsWith("does not", StringComparison.Ordinal) ? "leave out" : "catch";
+    return finds ? string.Format(". The rule goes by the name, so it will {0} one that gets it later", does)
+        : known.Count > 0 ? string.Format(". The rule goes by the name, and Revit finds nothing there by a name it does hold "
+            + "either, so it will NOT {0} one made later - set the rule again then", does)
+        : ". The rule goes by the name, and with none there now it could not be tried whether Revit finds one by it";
+};
+
 // A typed value as a test of the kind the parameter holds - one rule, or for a
 // name several elements share one rule for each, held together as one test so
 // that nothing beside it comes between them. Null is no, and factoryProblem
@@ -1254,10 +1281,22 @@ Func<ElementId, string, string, ElementFilter> ruleFor = (pid, op, said) =>
         }
         catch (Exception) { }
         if (catches) return asTest(textRule(pid, op, said));
-        factoryProblem = string.Format("{0} - a type, a level or the like - and Revit finds nothing there today by that part of "
-            + "a name, '{1} {2}'. Use equals or does not equal with the whole name. {3}", where, plain, said,
-            held.Item3.Count == 0 ? "Nothing in these categories holds one now" : "It holds: " + nearNames(said, shows.Count > 0 ? shows : held.Item3.Values.ToList()));
-        return null;
+        if (shows.Count > 0)
+        {
+            factoryProblem = string.Format("{0} - a type, a level or the like - and Revit finds nothing there today by that part of "
+                + "a name, '{1} {2}'. Use equals or does not equal with the whole name. It holds: {3}", where, plain, said, nearNames(said, shows));
+            return null;
+        }
+        // NO NAME HAS THE PART TODAY: a filter made for later, kept and said, as
+        // a whole name nothing has is.
+        var byPart = textRule(pid, op, said);
+        if (byPart == null) return null;
+        var noneYet = string.Format("'{0}' - no name there {1} '{2}' today. {3}", labelOf(pid), plain, said,
+            held.Item3.Count == 0 ? "Nothing in these categories holds one now" : "It holds: " + nearNames(said, held.Item3.Values.ToList()))
+            + laterByName(pid, op);
+        notCalled[pid + "\n" + said] = noneYet;
+        valueNotes.Add(noneYet);
+        return asTest(byPart);
     }
     if (part)
     {
@@ -1293,22 +1332,7 @@ Func<ElementId, string, string, ElementFilter> ruleFor = (pid, op, said) =>
             // Revit will find one by it is asked with a name it holds now.
             var byName = textRule(pid, op, said);
             if (byName == null) { factoryProblem = note + ". " + factoryProblem; return null; }
-            var known = held.Item3.Values.Where(w => w.Length > 0).Distinct().Take(3).ToList();
-            var finds = false;
-            foreach (var name in known)
-                try
-                {
-                    var sample = textRule(pid, "equals", name);
-                    finds = finds || sample != null && new FilteredElementCollector(doc)
-                        .WherePasses(new ElementMulticategoryFilter(new List<ElementId>(lookIn))).WhereElementIsNotElementType()
-                        .WherePasses(new ElementParameterFilter(sample)).GetElementCount() > 0;
-                }
-                catch (Exception) { }
-            var does = op == "equals" ? "catch" : "leave out";
-            note += finds ? string.Format(". The rule goes by the name, so it will {0} one that gets it later", does)
-                : known.Count > 0 ? string.Format(". The rule goes by the name, and Revit finds nothing there by a name it does hold "
-                    + "either, so it will NOT {0} one made later - set the rule again then", does)
-                : ". The rule goes by the name, and with none there now it could not be tried whether Revit finds one by it";
+            note += laterByName(pid, op);
             notCalled[pid + "\n" + said] = note;
             valueNotes.Add(note);
             return asTest(byName);

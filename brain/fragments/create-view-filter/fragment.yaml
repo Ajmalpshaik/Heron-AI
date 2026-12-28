@@ -69,7 +69,12 @@ capability: CREATE_VIEW_FILTER
 # version 6 read it, save that a value opening with "is greater than" or "is less
 # than" is that rule now, as the Filters dialog has it. DRAFT until NEEDS-CHECKING
 # Group VQ runs. NOT RUN.
-version: 7
+#
+# VERSION 8 (2026-12-28, row 5b-3052, issue #2691): contains, begins with or ends with
+# a part of a name NOTHING has today, on a type or a level, makes the filter again and
+# says it catches nothing today. Version 7 refused it, as version 6 had not. A part
+# that is in a name there while Revit finds nothing by it is refused still.
+version: 8
 source: OFFICIAL
 risk: MODIFY
 
@@ -309,7 +314,8 @@ proof-held: >
   the proof below is version 6's, on a text parameter, kept as the record. Version 7
   builds a number, a name or a yes/no rule where the parameter holds one, so the C#
   moved. It is DRAFT until a width catches its ducts and a word for a width is
-  refused, in Revit - FRAGMENT-ISSUES row 5b-2920, NEEDS-CHECKING Group VQ (D-30).
+  refused, in Revit - FRAGMENT-ISSUES row 5b-2920, NEEDS-CHECKING Group VQ (D-30) -
+  and version 8's part of a name is made - row 5b-3052, Group VX.
 
 proof:
   date: '2026-11-24'
