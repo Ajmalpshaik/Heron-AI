@@ -1,4 +1,12 @@
 positive:
+  # VERSION 6 (row 5b-3137). NOT RUN. Version 5 asked for solidFill first.
+  - given: >
+      VERSION 6. view, filter, overrides=projection-line-colour=255,0,0 and
+      visible=true, and nothing else - solidFill, enabled and keepOtherSettings
+      left out
+    expect: >
+      the filter on the view with red lines, no solid fill, Enable Filter as it was
+
   - given: a rule filter for supply air, applied red to a floor plan
     expect: >
       the supply ducts red in that view - LOOKED AT - and the filter listed in
