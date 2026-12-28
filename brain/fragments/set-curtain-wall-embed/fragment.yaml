@@ -48,9 +48,10 @@ purpose: >
 
   **WHAT IT CUTS IS READ OFF THE MODEL.** Every wall whose box meets each one
   picked is asked what it holds inside it, before and after, so the answer
-  lists what it cut before and what it cuts now. Ticking the box affects one
-  already drawn too, once the change is kept; unticking closes nothing, and the
-  answer says both.
+  lists what it cut before and what it cuts now. MEASURED on Revit 2024:
+  ticking the box affects one already drawn, not only those drawn after, once
+  the change is kept, and unticking closes nothing - the before-and-after says
+  which, and nothing is claimed beyond it.
 
   `embed` is yes or no. The box is found by Revit's own built-in id, never by
   its name. ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule
