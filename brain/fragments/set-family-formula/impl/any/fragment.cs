@@ -66,6 +66,11 @@
 // name forgotten, the Yes/No formula "Count = 3" would read as a formula FOR Count.
 // `formula` stays a value that must be given, so a call that leaves it out can
 // never clear a formula. A call that names its parameter runs as version 6 did.
+//
+// VERSION 8 (2026-12-28, row 5b-2575): ONE FORMULA WORKS OUT WHAT USES IT TOO. Revit
+// 2024: "LD = LA / 4" set alone gave LD 50, and LE, "LD + 1 mm", still read 11. The
+// list's working-out is one piece now and both forms go through it; what was worked
+// out again is told. It reads every type, where version 7 read the current one.
 
 var findings = new List<string>();
 var formulaNow = "";
@@ -532,6 +537,86 @@ Func<string> aboutLookups = () =>
     return said;
 };
 
+// EVERY FORMULA THAT USES ONE SET HERE IS WORKED OUT AGAIN, and read twice, in every
+// type: `listed` is what was set, `all` the caller's open step, taken back before
+// anything is thrown, and `kept` the caller's last words. Gives what was worked out
+// beside the ones set; one Revit would not take a second time goes to `notAgain`.
+Func<List<string>, SubTransaction, List<string>, string, List<string>> workOutAgain = (listed, all, notAgain, kept) =>
+{
+    var fm = doc.FamilyManager;
+    var own = fm.Parameters.Cast<FamilyParameter>().Where(p => p != null && p.Definition != null)
+        .Select(p => p.Definition.Name ?? "").ToList();
+    var formulas = fm.Parameters.Cast<FamilyParameter>()
+        .Where(p => p != null && p.Definition != null && !string.IsNullOrEmpty(p.Formula))
+        .Select(p => new[] { p.Definition.Name, p.Formula }).ToList();
+    var again = workedAgain(listed, formulas, own);
+    var watched = listed.Union(again).ToList();
+    List<string> last = null;
+    var agree = again.Count == 0;
+    for (var pass = 0; !agree && pass < again.Count + 2; pass++)
+    {
+        foreach (var name in again.Except(notAgain).ToList())
+        {
+            var text = formulas.First(f => f[0] == name)[1];
+            var step = new SubTransaction(doc);
+            try
+            {
+                step.Start();
+                // Cleared first: the same text given twice may be no change to Revit.
+                setFormula(fm.get_Parameter(name), "");
+                setFormula(fm.get_Parameter(name), text);
+                step.Commit();
+            }
+            catch (Exception ex)
+            {
+                if (step.HasStarted() && !step.HasEnded()) step.RollBack();
+                if (listed.Contains(name))
+                {
+                    all.RollBack();
+                    throw new InvalidOperationException("Revit took \"" + text + "\" on \"" + name + "\" and would not take "
+                        + "it again to work it out with the others in: " + ex.Message + " NOTHING from this call was kept.");
+                }
+                notAgain.Add(name);
+            }
+        }
+        try { doc.Regenerate(); }
+        catch (Exception ex)
+        {
+            all.RollBack();
+            throw new InvalidOperationException("Revit could not rebuild the family once the formulas were worked out "
+                + "together: " + ex.Message + kept);
+        }
+        var now = fm.Types.Cast<FamilyType>().SelectMany(t => watched.Select(n => exactIn(t, fm.get_Parameter(n)))).ToList();
+        agree = last != null && now.SequenceEqual(last);
+        last = now;
+    }
+    var changedText = formulas.Where(f => again.Contains(f[0]) && (fm.get_Parameter(f[0]).Formula ?? "") != f[1])
+        .Select(f => f[0]).ToList();
+    if (!agree || changedText.Count > 0)
+    {
+        all.RollBack();
+        throw new InvalidOperationException((agree ? "The formula of " + string.Join(", ", changedText.Select(n => "\"" + n + "\""))
+                + " did not come back as it was once worked out again."
+            : "The values of these formulas changed at every reading, so none of them can be told: "
+                + string.Join(", ", watched.Select(n => "\"" + n + "\"")) + ".") + kept);
+    }
+    return again.Where(n => !listed.Contains(n)).ToList();
+};
+
+// And how that is told. Nothing when nothing uses what was set.
+Action<List<string>, List<string>> tellWorkedOut = (alsoAgain, notAgain) =>
+{
+    var fm = doc.FamilyManager;
+    if (alsoAgain.Except(notAgain).Any())
+        findings.Add("Also worked out again, because they use " + (severalAsked ? "one of these" : "it") + ", with their formulas as "
+            + "they were: " + string.Join("  ||  ", alsoAgain.Except(notAgain).Select(n => "\"" + n + "\" gives "
+                + valueIn(fm.CurrentType, fm.get_Parameter(n)))) + ".");
+    if (notAgain.Count > 0)
+        findings.Add("NOT WORKED OUT AGAIN: Revit would not take the formula of " + string.Join(", ", notAgain.Select(n => "\"" + n + "\""))
+            + " a second time, so it was left as it was and may still show the value from before this call. Open Family Types and "
+            + "press Apply, then look at it.");
+};
+
 if (!doc.IsFamilyDocument)
 {
     notAFamily = true;
@@ -703,64 +788,8 @@ if (severalAsked)
         });
         if (left.Count == 0)
         {
-            // EVERY FORMULA THAT USES ONE SET HERE IS WORKED OUT AGAIN, and read twice.
-            var listed = work.Where(w => w[1].Length > 0).Select(w => w[0]).ToList();
-            var formulas = fm.Parameters.Cast<FamilyParameter>()
-                .Where(p => p != null && p.Definition != null && !string.IsNullOrEmpty(p.Formula))
-                .Select(p => new[] { p.Definition.Name, p.Formula }).ToList();
-            var again = workedAgain(listed, formulas, own);
-            alsoAgain = again.Where(n => !listed.Contains(n)).ToList();
-            var watched = listed.Union(again).ToList();
-            List<string> last = null;
-            var agree = again.Count == 0;
-            for (var pass = 0; !agree && pass < again.Count + 2; pass++)
-            {
-                foreach (var name in again.Except(notAgain).ToList())
-                {
-                    var text = formulas.First(f => f[0] == name)[1];
-                    var step = new SubTransaction(doc);
-                    try
-                    {
-                        step.Start();
-                        // Cleared first: the same text given twice may be no change to Revit.
-                        setFormula(fm.get_Parameter(name), "");
-                        setFormula(fm.get_Parameter(name), text);
-                        step.Commit();
-                    }
-                    catch (Exception ex)
-                    {
-                        if (step.HasStarted() && !step.HasEnded()) step.RollBack();
-                        if (listed.Contains(name))
-                        {
-                            all.RollBack();
-                            throw new InvalidOperationException("Revit took \"" + text + "\" on \"" + name + "\" and would not take "
-                                + "it again to work it out with the others in: " + ex.Message + " NOTHING from this call was kept.");
-                        }
-                        notAgain.Add(name);
-                    }
-                }
-                try { doc.Regenerate(); }
-                catch (Exception ex)
-                {
-                    all.RollBack();
-                    throw new InvalidOperationException("Revit could not rebuild the family once the formulas were worked out "
-                        + "together: " + ex.Message + " NOTHING from this call was kept - the list is all or nothing.");
-                }
-                var now = watched.Select(n => exactIn(fm.CurrentType, fm.get_Parameter(n))).ToList();
-                agree = last != null && now.SequenceEqual(last);
-                last = now;
-            }
-            var changedText = formulas.Where(f => again.Contains(f[0]) && (fm.get_Parameter(f[0]).Formula ?? "") != f[1])
-                .Select(f => f[0]).ToList();
-            if (!agree || changedText.Count > 0)
-            {
-                all.RollBack();
-                throw new InvalidOperationException((agree ? "The formula of " + string.Join(", ", changedText.Select(n => "\"" + n + "\""))
-                        + " did not come back as it was once worked out again."
-                    : "The values of these formulas changed at every reading, so none of them can be told: "
-                        + string.Join(", ", watched.Select(n => "\"" + n + "\"")) + ".")
-                    + " NOTHING from this call was kept - the list is all or nothing.");
-            }
+            alsoAgain = workOutAgain(work.Where(w => w[1].Length > 0).Select(w => w[0]).ToList(), all, notAgain,
+                " NOTHING from this call was kept - the list is all or nothing.");
             all.Commit();
         }
         else
@@ -815,14 +844,7 @@ if (severalAsked)
         if (work.Count > 0)
             findings.Add(formulaSet + " formula(s) set" + (clearedCount > 0 ? " and " + clearedCount + " cleared" : "")
                 + ", read back in type \"" + fm.CurrentType.Name + "\": " + string.Join("  ||  ", said) + ".");
-        if (alsoAgain.Except(notAgain).Any())
-            findings.Add("Also worked out again, because they use one of these, with their formulas as they were: "
-                + string.Join("  ||  ", alsoAgain.Except(notAgain).Select(n => "\"" + n + "\" gives "
-                    + valueIn(fm.CurrentType, fm.get_Parameter(n)))) + ".");
-        if (notAgain.Count > 0)
-            findings.Add("NOT WORKED OUT AGAIN: Revit would not take the formula of " + string.Join(", ", notAgain.Select(n => "\"" + n + "\""))
-                + " a second time, so it was left as it was and may still show the value from before this call. Open Family Types and "
-                + "press Apply, then look at it.");
+        tellWorkedOut(alsoAgain, notAgain);
         if (nothing.Count > 0)
             findings.Add("No formula to clear on " + string.Join(", ", nothing)
                 + (work.Count == 0 ? ", so nothing changed." : "."));
@@ -834,6 +856,19 @@ if (severalAsked)
 if (refused == null && !nothingToDo && target != null)
 {
     var fm = doc.FamilyManager;
+
+    // VERSION 8 (row 5b-2575): WHAT USES IT IS WORKED OUT AGAIN, as a list does.
+    // With nothing using it, nothing here is set again and nothing more is said. A
+    // clear moves no value, so nothing is worked out after one.
+    var alsoAgain = new List<string>();
+    var notAgain = new List<string>();
+    if (wantedFormula.Length > 0)
+    {
+        var all = new SubTransaction(doc);
+        all.Start();
+        alsoAgain = workOutAgain(new List<string> { target.Definition.Name }, all, notAgain, " NOTHING from this call was kept.");
+        all.Commit();
+    }
 
     // READ BACK - the formula the family holds and what it produced.
     var readBack = fm.get_Parameter(wantedName);
@@ -870,6 +905,7 @@ if (refused == null && !nothingToDo && target != null)
             findings.Add("Revit holds the formula as \"" + formulaNow + "\", not exactly as it was "
                 + "typed. That is Revit tidying it; the value above is what it gives.");
     }
+    tellWorkedOut(alsoAgain, notAgain);
 
     // One finding, however many: a list is cut short in an answer.
     if (old.Count > 0) findings.Insert(0, string.Join("  ||  ", old.Select(o => o.Item2)));

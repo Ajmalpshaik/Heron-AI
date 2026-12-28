@@ -5120,12 +5120,13 @@ async def exercise_method_by_stage(module):
     check(summary.rstrip().endswith(doors),
           "it ends with which door runs what, whole on a process's first answer")
     # The method's own words send a reader to "the list of uses" for which
-    # step is DRAFT; in the summary that is one line, naming each.
-    unproven = [u["capability"] for u in found.get("uses") or []
+    # step is DRAFT. The summary counts them and names a few (#2053); every
+    # one is printed with its status by the stage that names it, held below.
+    unproven = [u for u in found.get("uses") or []
                 if u["missing"] or u["status"] not in ("PROVEN", "PRODUCTION")]
-    check(all(("%s (" % c) in summary for c in unproven)
+    check((("Not PROVEN: %d - " % len(unproven)) in summary) == bool(unproven)
           and ("Not PROVEN:" in summary) == bool(unproven),
-          "it names every capability it uses that is not PROVEN here - %d"
+          "it says how many capabilities it uses are not PROVEN here - %d"
           % len(unproven))
     # Measured 2026-11-28: the summary 11,184 characters with that paragraph
     # whole, and the largest stage, 3, 13,561 - where the whole method had
@@ -5134,6 +5135,26 @@ async def exercise_method_by_stage(module):
     # stage that grows is seen before a host cuts it.
     check(len(summary) <= 12000,
           "and it is %s characters, within 12,000" % "{:,}".format(len(summary)))
+    # #2053: the list of names made the summary longer with every card that
+    # went back to DRAFT. With every one DRAFT it is still within the limit,
+    # and it still says how many.
+    drafts = dict(found, uses=[dict(u, status="DRAFT", missing="")
+                               for u in found.get("uses") or []])
+    said.clear()
+    longest = module._method_by_stage(drafts, None)
+    check(len(drafts["uses"]) > 20 and len(longest) <= 12000
+          and ("Not PROVEN: %d - " % len(drafts["uses"])) in longest
+          and ("and %d more" % (len(drafts["uses"]) - 3)) in longest,
+          "with all %d of its capabilities DRAFT it says how many, in %s "
+          "characters, within 12,000"
+          % (len(drafts["uses"]), "{:,}".format(len(longest))))
+    # One this Revit is not given is named before the DRAFT ones.
+    drafts["uses"][-1] = dict(drafts["uses"][-1], missing="not on this Revit")
+    said.clear()
+    check(("Not PROVEN: %d - %s (not on this Revit), "
+           % (len(drafts["uses"]), drafts["uses"][-1]["capability"]))
+          in module._method_by_stage(drafts, None),
+          "a capability this Revit is not given is the first one named")
 
     # EVERY STAGE, BY ITS ID: its whole text, the capabilities it names.
     served = {}
@@ -5151,6 +5172,15 @@ async def exercise_method_by_stage(module):
               "their status, the way back to the summary and the doors - "
               "%s characters" % (s["id"], "{:,}".format(s["chars"]),
                                  len(s["named"]), "{:,}".format(len(answer))))
+    # None of those the summary only counts is hidden: a stage prints it.
+    printed = [line.split() for answer in served.values()
+               for line in answer.splitlines()]
+    hidden = [u["capability"] for u in unproven
+              if not any(words[:1] == [u["capability"]]
+                         and (u["missing"] or (u["status"] or "-") in words)
+                         for words in printed)]
+    check(not hidden, "every one that is not PROVEN is printed with its status "
+          "by a stage%s" % ("" if not hidden else " - NOT: %r" % hidden[:3]))
     # Each stage's own heading line - as its text serves it - is in no
     # summary line: the summary names the stages, and carries none of them.
     heads = ["  " + s["text"].splitlines()[0].rstrip() for s in stages]

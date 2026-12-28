@@ -13,7 +13,10 @@ capability: SET_SCHEDULE_FILTERS
 # to DRAFT (issue #2121). Itself and its placement on a sheet, or two
 # placements, were worked through twice: the count said two, and filterAction
 # add put the same rule on the schedule a second time.
-version: 3
+# VERSION 4 (2026-12-28, FRAGMENT-ISSUES row 5b-2571): with no schedule filtered, a
+# column that is not there, or a field Revit will not filter on, is in `refused`
+# too, so the answer reads REFUSED. It read NOTHING CHANGED. NOT RUN in Revit.
+version: 4
 source: OFFICIAL
 risk: MODIFY
 

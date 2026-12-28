@@ -9,9 +9,13 @@ semantic-identity: "add the elbow to these grid and level heads in this view"
 kind: action
 domain: revit.datums
 capability: ADD_DATUM_LEADERS
-version: 2
+version: 3
 source: OFFICIAL
 risk: MODIFY
+
+# VERSION 3 (2026-12-28, FRAGMENT-ISSUES row 5b-2571) - `refusal` is declared, so a
+# wrong `ends` word, or only elements that take no elbow, reads REFUSED with its
+# reason. It read NOTHING CHANGED. NOT RUN in Revit.
 
 # VERSION 2 (2026-12-26) - A grid or level showing no bubble at either end is
 # named in `report`; version 1 left it out of every count (row 5b-2341). Where
@@ -81,6 +85,11 @@ contract:
       # ONE STRING, element by element, with every reason an end was left
       # alone (D-52).
       role: accounting
+      type: string
+    - name: refusal
+      # VERSION 3. Why no elbow was added; null when one was, or was there
+      # already (row 5b-2408).
+      role: refusal
       type: string
     - name: findings
       type: IList<string>

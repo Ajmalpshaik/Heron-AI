@@ -24,7 +24,10 @@ capability: RENUMBER_SEQUENTIAL
 # counted, and the new output `heldElsewhere` names every number written that an
 # element of the same category outside the batch already had, and which element.
 # The proof below is version 3's. NOT RUN.
-version: 4
+#
+# VERSION 5 (2026-12-28, row 5b-2509, issue #2424): each element not numbered says
+# why, in the new `findings`. Version 4 gave the ids alone. NOT RUN.
+version: 5
 source: OFFICIAL
 risk: MODIFY
 
@@ -120,6 +123,16 @@ contract:
       # renumbered. The evidence it said no, never a thing it made (D-52).
       role: accounting
       type: string
+    - name: findings
+      # VERSION 5. Why each id in `refused` and `ambiguous` got no number.
+      role: accounting
+      type: IList<string>
+
+proof-held: >
+  the proof below is kept as the record. Version 4 names a number another element
+  holds and version 5 says why one was not numbered, so the C# moved. It is DRAFT
+  until a set is numbered, and one with no such parameter is named with the
+  reason, in Revit - FRAGMENT-ISSUES row 5b-2509, issue #2424 (D-30).
 
 # VERSION 2's PROOF, KEPT AS THE RECORD - version 3 changed impl/ (see the
 # note at `version:`).

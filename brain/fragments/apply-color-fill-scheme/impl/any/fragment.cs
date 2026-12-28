@@ -998,7 +998,14 @@ if (refused.Length == 0 && !clearing && target != null)
                     throw new InvalidOperationException("Revit would not move the colour fill legend in "
                         + factsOf(v) + ": " + ex.Message + " NOTHING WAS KEPT.");
                 }
-                findings.Add("'" + v.Name + "' already had a legend for " + categoryName + "; it was moved to the point");
+                // VERSION 3 (2026-12-28, row 5b-2459): SAID FROM WHERE IT STANDS,
+                // read after a regeneration, never from the call alone.
+                doc.Regenerate();
+                var miss = Math.Sqrt(Math.Pow(placed.Origin.X - wantAt.X, 2) + Math.Pow(placed.Origin.Y - wantAt.Y, 2)) * 304.8;
+                findings.Add("'" + v.Name + "' already had a legend for " + categoryName + (miss <= 1.0
+                    ? "; it was moved to the point"
+                    : "; it is NOT at the point asked - Revit took the move and the legend stands " + Math.Round(miss).ToString("0")
+                      + " mm from it"));
             }
             else findings.Add("'" + v.Name + "' already had a legend for " + categoryName + ", so no second one was placed");
         }

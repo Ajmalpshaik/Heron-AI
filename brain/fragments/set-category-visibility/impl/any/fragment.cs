@@ -73,10 +73,16 @@ foreach (var category in categories)
         else if (after != was) changed++;
         else alreadyThatWay++;
     }
-    catch
+    catch (Exception failure)
     {
-        // Almost always a view template holding the setting. Named, so the
-        // answer can be "that view has a template" rather than a failure count.
-        refused.Add(category.Name);
+        // Almost always a view template holding the setting. VERSION 3
+        // (2026-12-28, row 5b-2509): the template is NAMED, with Revit's own
+        // words - version 2 gave the category's name and no reason.
+        View holds = null;
+        try { holds = view.Document.GetElement(view.ViewTemplateId) as View; } catch (Exception) { }
+        refused.Add(category.Name + " - Revit would not switch it in view '" + view.Name + "': "
+            + (failure.Message ?? "").Split('\n')[0].Trim().TrimEnd('.')
+            + (holds == null ? "" : ". The view follows view template '" + holds.Name + "', which is the usual reason: switch it "
+                + "in the template, or take the category's visibility out of what the template controls"));
     }
 }

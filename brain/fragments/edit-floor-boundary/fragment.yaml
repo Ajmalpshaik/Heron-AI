@@ -9,7 +9,7 @@ semantic-identity: "change the outline of an existing floor or ceiling - edit it
 kind: action
 domain: revit.geometry
 capability: EDIT_FLOOR_BOUNDARY
-version: 2
+version: 3
 source: OFFICIAL
 risk: MODIFY
 
@@ -27,6 +27,10 @@ risk: MODIFY
 #
 # VERSION 2, 2026-12-27: a floor in a group is said to be in a group. Revit reads
 # it as pinned as well, and version 1 said only that.
+#
+# VERSION 3, 2026-12-28, row 5b-2576: Revit's own Automatic Sketch Dimensions are
+# not counted as dimensions lost. Revit makes and removes them with the sketch; a
+# circle edited to a square named one as gone. NOT RUN in Revit.
 
 purpose: >
   Gives a floor or a ceiling that is already in the model a new outline - Edit

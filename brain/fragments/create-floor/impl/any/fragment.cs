@@ -2,6 +2,10 @@
 // `heightAboveLevel` and `structural` are in scope; leaves `created`, `edges`,
 // `measuredMm` and `findings` behind.
 //
+// VERSION 7 (row 5b-2571) - EVERY NO IS IN `problem`. A point of two numbers was
+// said there and nothing read it; a wrong type, a missing height and Revit's own
+// refusal were in `findings` alone. A call that made nothing now holds its reason.
+//
 // VERSION 5 (2026-12-03, FRAGMENT-ISSUES row 5b-1529, issue #919, on the
 // owner's yes) - A STRUCTURAL FLOOR, ASKED FOR. `structural` true makes the
 // floor structural through the creation call itself: the old route's last
@@ -552,3 +556,7 @@ else
         }
     }
 }
+
+// VERSION 7: filled ONLY where nothing was made, which is what lets the answer
+// read REFUSED. Every line of `findings` is then a reason.
+problem = created == ElementId.InvalidElementId ? string.Join(" ", findings) : null;

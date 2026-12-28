@@ -15,6 +15,13 @@ positive:
       on one slab shows up there and nowhere else
 
 negative:
+  # VERSION 2 (row 5b-2544). NOT RUN.
+  - given: a floor of Level 1 and a floor of Level 2, with the plan of Level 1
+    expect: >
+      placed 1, on the Level 1 floor; the other in `notShown`, and findings "1 not
+      shown in". The Level 2 floor alone is REFUSED, "None of the 1 element(s) given
+      is shown", nothing placed
+
   - given: a floor whose faces Revit returns bottom-first
     expect: >
       the TOP annotated. THIS IS THE FIRST CASE TO RUN, and it has failed
