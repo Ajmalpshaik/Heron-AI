@@ -110,6 +110,22 @@
 #     python tools/batch-prove.py <this file> --dry-run
 #     python tools/batch-prove.py <this file>
 #
+# THE COMPOSITION IS WHAT IS STILL OWED, AND THIS FILE DOES NOT RUN ONE:
+# batch-prove proves fragments one at a time. The composition runs through
+# tools/run-skill.py, from a skill plan job
+# (tools/jobs/skills/count-elements-plan.yaml is one) - every step in order on
+# one chain, changes rolled back, a positive and a negative leg, judged by
+# brain/heron_plan_proof.py into a draft a person signs. FRAGMENT-ISSUES row
+# 141.
+#
+#     python mcp/client/heron_bridge_client.py prove \
+#         filter-elements-by-category \
+#         set-category-graphics \
+#         override-graphics-in-view \
+#         set-category-visibility \
+#         highlight-vs-rest \
+#         --set categories=FILL-IN --set inViewOnly=FILL-IN
+#
 # `write: true` is not typed here by hand - it is the fragment's own `risk:`
 # against the risk run_fragment_write carries in the operation registry, which
 # is MODIFY. Golden Rule 19.
