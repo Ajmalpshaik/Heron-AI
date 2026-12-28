@@ -40,6 +40,11 @@ negative:
       refused with every real scope box listed. Silently assigning nothing looks
       identical to a view that already had the right box
 
+  - given: VERSION 3 (row 5b-2775) - scopeBoxName "none", on a view that has a scope box
+    expect: >
+      refused, the view's scope box as it was, and the sentence saying that an
+      EMPTY name takes the scope box off. The same in a model with no scope box
+
   - given: a schedule or a legend among the views
     expect: >
       named in refused and the rest of the batch COMPLETES - those view types

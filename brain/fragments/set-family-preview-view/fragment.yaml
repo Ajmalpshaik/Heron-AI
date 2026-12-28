@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-FAM-012
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,7 +9,10 @@ semantic-identity: "take the family's preview picture from this view"
 kind: action
 domain: revit.families
 capability: SET_FAMILY_PREVIEW_VIEW
-version: 1
+# VERSION 2 (2026-12-28, FRAGMENT-ISSUES row 5b-2776): the present preview view is
+# read first. When it is the one asked for, the answer is NOTHING CHANGED; version
+# 1 answered KEPT every time.
+version: 2
 source: OFFICIAL
 risk: MODIFY
 
@@ -39,7 +42,8 @@ contract:
       source: request
   provides:
     - name: previewView
-      # The preview view's name, read back.
+      # The preview view this call set, by name, read back. Empty when it was
+      # already the view asked for - `findings` names it then.
       role: result
       type: string
     - name: refused
@@ -48,6 +52,11 @@ contract:
       type: string
     - name: findings
       type: IList<string>
+
+proof-held: >
+  the proof below is version 1's and is kept as the record. Version 2 reads the
+  present preview view before it sets one, so its C# moved. It is DRAFT until it
+  is run in Revit - NEEDS-CHECKING Group VC, FRAGMENT-ISSUES row 5b-2776 (D-30).
 
 proof:
   date: '2026-10-18'

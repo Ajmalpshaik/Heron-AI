@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-VIE-013
 heron-step: 14
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -21,7 +21,10 @@ capability: ASSIGN_SCOPE_BOX_TO_VIEW
 # left in Revit never changes with a request about views. `views` became
 # optional (an empty list) so a request about datums alone can be asked.
 # Version 1's view half is unchanged. Written in a cloud session with no Revit.
-version: 2
+# VERSION 3 (2026-12-28, FRAGMENT-ISSUES row 5b-2775): the refusal of a name no
+# scope box has says that an EMPTY name takes the scope box off. "none" was typed
+# and nothing said so. What is written, and where, did not move.
+version: 3
 source: OFFICIAL
 risk: MODIFY
 
@@ -93,6 +96,11 @@ contract:
       # "did this come back empty" (D-52).
       role: accounting
       type: IList<string>
+
+proof-held: >
+  the proof below is version 2's and is kept as the record. Version 3 changes two
+  refusal sentences and nothing that is written. It is DRAFT until it is run in
+  Revit - NEEDS-CHECKING Group VC, FRAGMENT-ISSUES row 5b-2775 (D-30).
 
 proof:
   date: '2026-12-03'

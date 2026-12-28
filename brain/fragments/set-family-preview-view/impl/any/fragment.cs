@@ -12,6 +12,10 @@
 // where it comes from, and the next save draws it. SAVE_DOCUMENT saves.
 //
 // READ BACK: the preview view is read off the document's settings again.
+//
+// VERSION 2 (2026-12-28, FRAGMENT-ISSUES row 5b-2776): when it is already the
+// view asked for, that is said, and `previewView` - what this call set - stays
+// empty, so the outcome reads NOTHING CHANGED and not KEPT.
 
 var findings = new List<string>();
 string refused = null;
@@ -36,11 +40,16 @@ if (refused == null)
     {
         try
         {
-            settings.PreviewViewId = view.Id;
+            // VERSION 2: looked at before it is set. The refresh is asked for either way.
+            var alreadySo = settings.PreviewViewId == view.Id;
+            if (!alreadySo) settings.PreviewViewId = view.Id;
             settings.ForceViewUpdate(true);
             var back = doc.GetElement(doc.GetDocumentPreviewSettings().PreviewViewId) as View;
-            previewView = back == null ? "" : back.Name;
-            if (previewView == view.Name)
+            if (!alreadySo) previewView = back == null ? "" : back.Name;
+            if (alreadySo)
+                findings.Add("The preview picture is ALREADY taken from \"" + view.Name + "\", so NOTHING WAS CHANGED. "
+                    + "It is drawn again on the next save.");
+            else if (previewView == view.Name)
                 findings.Add("The preview picture will be taken from \"" + view.Name + "\" (read back) and drawn on the next save.");
             else refused = "Asked for \"" + view.Name + "\" and the preview reads back as \"" + previewView + "\".";
         }

@@ -6,6 +6,12 @@ positive:
       previewView "View 1" read back; after a save the family browser shows
       that view
 
+  # VERSION 2 (row 5b-2776). NOT RUN in Revit.
+  - given: the same command run a second time, straight after
+    expect: >
+      NOTHING CHANGED - previewView empty, the finding saying the picture is ALREADY taken from
+      "View 1". Version 1 read KEPT again
+
 negative:
   - given: the same command run in a project, not a family
     expect: >

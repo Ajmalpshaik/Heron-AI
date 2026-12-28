@@ -57,6 +57,13 @@ positive:
       only Store reported. The name is the room's Name parameter, not its
       element name, which carries the number too
 
+  # ---- version 3 (row 5b-2774). NOT RUN in Revit ----
+  - given: 'namePatterns "level=^L\d+", over levels "L1" to "L7"'
+    expect: >
+      every level failing, as version 2 counted it, AND the second line saying
+      only * is a wildcard here and ^, \ and + were read as plain text. With
+      "level=L*" the same levels pass and no such line is there
+
 negative:
   - given: a rule set naming no pattern for sheets and no suspect names
     expect: >
