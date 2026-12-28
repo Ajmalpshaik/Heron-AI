@@ -9,6 +9,13 @@ positive:
       a section looking along the shorter horizontal side of the cluster, so
       the wider face is across the paper rather than seen end-on
 
+  # VERSION 2 (row 5b-2704). NOT RUN.
+  - given: VERSION 2. two walls at right angles, the longer first, margin 300 mm
+    expect: >
+      findings name the new section as the Project Browser does, with its id and
+      scale, say it cuts across the first wall's run, and name the second wall as
+      running another way
+
   - given: the result handed straight to PLACE_VIEW_ON_SHEET
     expect: the new section lands on the sheet - "section it and put it on the sheet" as one composition
 
@@ -22,8 +29,8 @@ negative:
 
   - given: a project whose template contains no Section view family type
     expect: >
-      `created` is null and nothing is thrown. A bare template genuinely has
-      none, and reporting it beats a stack trace the modeller cannot read
+      `created` is null, nothing is thrown, and since version 2 `refused` says
+      the project has no section view type - version 1 said nothing at all
 
   - given: an element with no bounding box - an unplaced or empty family instance
     expect: >
