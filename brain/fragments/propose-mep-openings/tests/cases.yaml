@@ -12,6 +12,27 @@ positive:
       for a perpendicular crossing, and an oblique hole cut to the wrong length
       is one that gets found on site
 
+  # VERSION 7, added 2026-12-28 - row 5b-2970. NOT RUN IN REVIT - NEEDS-CHECKING
+  # Group VT. Each FAILS on version 6, which gave a square crossing's size. The
+  # same numbers are run without Revit by tests/test_openings_on_a_slant.py.
+  - given: a 350 x 200 duct at 19.8 degrees to a 200 wall, allowance 50
+    expect: >
+      1689 x 300 mm - 350/sin(19.8) + 200/tan(19.8) = 1588.8, plus 100 - and
+      "crosses at 20 degrees to the wall, so the hole is longer than the duct is
+      wide". Version 6 gave 450 x 300
+
+  - given: the same duct climbing square through that wall at 45 degrees, allowance 0
+    expect: 350 x 483 mm, "taller than the duct is high"
+
+  - given: a round duct of 300 at 45 degrees in plan, allowance 0
+    expect: 625 x 300 mm - 300/sin(45) + 200/tan(45) - and not 625 both ways
+
+  - given: a 200 x 200 duct turned 45 degrees about its own line, square to the wall
+    expect: 283 x 283 mm, "turned 45 degrees about its own line"
+
+  - given: a 350 x 200 riser turned 30 degrees about its axis through a slab
+    expect: 350 x 200 mm, "its first side 30 degrees from the model's X"
+
   - given: a single pipe passing through two separate walls
     expect: >
       TWO proposals, one per host. That is how many holes have to be cut
@@ -95,6 +116,26 @@ positive:
       reads UNDERSIZED by 0.3, which is the defect this case guards
 
 negative:
+  # VERSION 7, added 2026-12-28 - row 5b-2970. NOT RUN IN REVIT - Group VT.
+  - given: a 600 x 300 duct and a 100 pipe, both square to the wall, allowance 50
+    expect: >
+      exactly version 6's numbers - 700 x 400, and the pipe's outside diameter
+      plus 100 both ways - with no word about an angle
+
+  - given: a pipe with a 1 in 100 fall through a wall
+    expect: >
+      a hole a few millimetres taller and nothing said about an angle - under
+      about 1 degree it is not news
+
+  - given: a duct at 5 degrees to the face of a wall
+    expect: >
+      no proposal, and `unmeasured` says it runs almost along the wall. Nothing
+      in `hostIds`
+
+  - given: a duct on a slant through a curved wall
+    expect: >
+      version 6's size, "SIZED FOR A SQUARE CROSSING ONLY" and why
+
   - given: a model where no service crosses any host
     expect: >
       zero proposals and it said plainly, not an error. Nothing needing a hole is

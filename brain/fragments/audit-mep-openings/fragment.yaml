@@ -9,10 +9,14 @@ semantic-identity: "which of the openings already cut are now wrong"
 kind: filter
 domain: revit.qa
 capability: AUDIT_MEP_OPENINGS
-version: 3
+version: 4
 source: OFFICIAL
 risk: READ
 
+# VERSION 4 (2026-12-28) - OK MEANS THE RUN FITS. Row 5b-2971: version 3 called a
+# 450 x 300 hole OK for a duct that needs 1589 x 200 there. Each run is measured
+# against the hole's outline and place, with no allowance. A hole or wall that
+# does not read says so. Flex duct and flex pipe are now services.
 # VERSION 3 (2026-12-26) - EVERY SERVICE THROUGH AN OPENING IS COUNTED.
 # FRAGMENT-ISSUES row 5b-2342, issue #2122: the count stopped at the seventh, so
 # twelve through one hole read as 7. Six are named, all are counted.
@@ -22,7 +26,8 @@ purpose: >
   Answers the question a revision actually asks - *"the ducts moved, which of my
   openings are wrong?"* - with a status per opening: STALE (nothing runs through
   it any more), COMBINED (more than one service through one hole), UNHOSTED (not
-  inside anything), or OK. Read-only.
+  inside anything), TOO SMALL or TOUCHES THE EDGE (the run does not fit through
+  it as it lies), or OK with the gap left. Read-only.
 
   **THE TWO KINDS OF "OPENING" ARE NOT THE SAME KIND OF ELEMENT, AND THAT IS THE
   TRAP THIS FRAGMENT IS BUILT AROUND.** A cut void is a Revit `Opening`, which
@@ -38,10 +43,10 @@ purpose: >
   documentation for the boundary does not state its coordinate space, so it is
   verified rather than assumed.
 
-  **IT IS NOT CHECK_SLEEVE_SIZE.** That asks whether a hole is the right SIZE for
-  what goes through it. This asks whether the hole is still in the right PLACE
-  and still needed at all - the two questions a revision separates, and the
-  reason creation and checking are different jobs.
+  **IT IS NOT CHECK_SLEEVE_SIZE.** That asks whether a sleeve is the right SIZE
+  for what goes through it with the clearance the job wants. This asks whether
+  the hole is still in the right PLACE, still needed at all, and whether the run
+  goes through it - no clearance asked for.
 
   **STRUCTURE IN A LINK IS NOT SCANNED UNLESS ASKED FOR**, so without
   `includeLinks` the hosting question is answered against the host model only
@@ -104,6 +109,15 @@ contract:
     - name: unhosted
       role: result
       type: IList<ElementId>
+    - name: notFitting
+      # Version 4: openings with a run that does not go through as it lies.
+      role: result
+      type: IList<ElementId>
+    - name: fitNotRead
+      # Version 4: openings whose size, place or host could not be read against
+      # a run. Never counted as fitting (D-52).
+      role: accounting
+      type: IList<ElementId>
     - name: linksSearched
       # D-59's second field, and the one that does the work: how many
       # linked DOCUMENTS were actually read - a file placed twice is one.
@@ -125,7 +139,8 @@ proof-held: >
   the proof below is version 2's and is kept as the record. Version 3 counts
   every service through an opening, so its C# moved. It is DRAFT until version
   2's cases and an opening with more than six services are run in Revit -
-  FRAGMENT-ISSUES row 5b-2342, issue #2122 (D-30).
+  FRAGMENT-ISSUES row 5b-2342, issue #2122 (D-30). Version 4 says whether the
+  run fits: NEEDS-CHECKING Group VT, row 5b-2971.
 
 proof:
   date: '2026-10-22'
@@ -175,6 +190,10 @@ compatibility-note: >
   `Opening.SketchId` is NOT used: it arrives at 2024 and naming it would break
   the 2020 build for something this audit does not need.
 
+  Version 4 also reads `HostObjectUtils.GetSideFaces`, `GetTopFaces` and
+  `GetBottomFaces`, `Opening.IsRectBoundary`, `FamilyInstance.HandOrientation`
+  and an end `Connector.CoordinateSystem`. Compiled for every release.
+
 # ROUTING - repeated in CHECK_SLEEVE_SIZE and FIND_CLASHES.
 #
 #   "which of my openings are wrong now the ducts have moved" -> here
@@ -193,3 +212,5 @@ utterances:
   - are any of the holes not needed any more
   - audit the mep openings
   - which openings have nothing going through them
+  - does the duct fit through its opening
+  - which openings are too small for what goes through them
