@@ -1,5 +1,5 @@
 positive:
-  # VERSION 3 (2026-12-28, row 5b-2641). NOT RUN (Group UY, UY2).
+  # VERSION 3 (2026-12-28, row 5b-2641). RUN on Revit 2024 (Group UY, UY2).
   - given: >
       version 3 - a desk, whose origin planes were moved in its family, along a level
       duct
@@ -8,7 +8,7 @@ positive:
       Version 2 read its transform and said five of five were beside their points
 
   # VERSION 2 (2026-12-28, rows 5b-2640 and 5b-2641). RUN on Revit 2024 (Group UY,
-  # UY1 to UY3); version 3 is owed.
+  # UY1 to UY3); a riser by version 3 is owed.
   - given: version 2 - a 5000 mm duct, 1000 mm centres, 500 mm start offset
     expect: >
       five placed, leftoverMm 0 and "nothing is left over". Version 1 placed four

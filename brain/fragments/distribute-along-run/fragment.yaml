@@ -26,7 +26,8 @@ risk: MODIFY
 # VERSION 3 (2026-12-28, row 5b-2641) - WHERE A PIECE STANDS IS ITS LOCATION POINT.
 # Run on Revit 2024 that day, version 2 told five desks that stood exactly on the run
 # as beside it: it read the transform's origin, which is not the insertion point of a
-# family whose origin planes were moved. NOT RUN in Revit as version 3.
+# family whose origin planes were moved. Version 3 ran on Revit 2024
+# that day (Group UY, UY2), but not with a family whose height it has to set.
 
 purpose: >
   Places instances of one family at a fixed spacing along a linear element -

@@ -52,7 +52,7 @@ risk: MODIFY
 # it. So the card makes the shaft in its own transaction (D-112, D-115), commits,
 # reads, and takes the commit back with a group when the shaft reads wrong. And a
 # slab whose top is on the base level is said to be under the shaft: version 2 listed
-# it as in the shaft's reach. NOT RUN in Revit as version 3.
+# it as in the shaft's reach. Version 3 ran on Revit 2024 that day (Group UY, UY4).
 
 purpose: >
   Cuts a shaft opening from a base level up to a top level, through every
