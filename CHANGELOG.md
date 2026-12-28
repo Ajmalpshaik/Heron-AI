@@ -21,6 +21,20 @@ DRAFT again until it is proved again; it still runs in a chat, saying DRAFT
 ([D-249](docs/decisions/D-249.md)). What was found and not repaired is in rows 5b-2328 to 5b-2352, each with
 its issue.
 
+### A 3D view's picture that shows the building, and a room by its name or its number, 28 December 2026 (not run in Revit)
+
+These are in the add-in, so they need Revit started again. The checks owed are [Group VZ](docs/needs-checking/group-vz.md).
+
+- **A picture of a 3D view** shows its section box or its crop. It could come as a speck on a white page, because Revit also drew scope boxes
+  standing far away. Those, and levels, grids and base points past the box, are left out of the picture and named; the view itself is not
+  changed (row 5b-3110).
+- **A room, space or area** is found by its name alone or its number alone. When more than one has it, each is listed with its number, its
+  level and its id, and none is chosen (row 5b-3071).
+- **A move with only things inside a link selected** is refused and names the link. It took everything in the view. The word *selected* says the
+  same. Revit 2020 to 2022 cannot tell what is selected in a link, and there the preview says so (row 5b-2613).
+- **A picture round a tag** that Revit gives no size for is taken round its head and what it tags (row 5b-2428).
+- **A box that stops a job** and whose words Revit does not give is reported with what Revit posted just before it (row 5b-2363).
+
 ### One name in Properties is one parameter, and a number that is taken is said, 28 December 2026 (partly run on Revit 2024)
 
 What ran on Revit 2024, and what is owed, is in [Group VW](docs/needs-checking/group-vw.md). Each tool named here is DRAFT and says so when it runs.
