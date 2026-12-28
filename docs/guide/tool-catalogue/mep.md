@@ -795,7 +795,7 @@ Other ways to ask: *"rough in the pipe route as placeholders"*
 
 ### Create MEP runs
 
-**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 7's and is kept as the record. Version 8 looks a conduit's and a pipe's size up before it is drawn, so its C# moved. It is DRAFT until a listed conduit, a conduit at 40 mm, a pipe size its segment lacks and a tray at 310 mm are run in Revit - FRAGMENT-ISSUES row 5b-2449, issue #2393 (D-30) - and until version 9's flex drawn twice is, row 5b-2816.
+**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 7's and is kept as the record. Version 8 looks a conduit's and a pipe's size up before it is drawn, so its C# moved. It is DRAFT until a listed conduit, a conduit at 40 mm, a pipe size its segment lacks and a tray at 310 mm are run in Revit - FRAGMENT-ISSUES row 5b-2449, issue #2393 (D-30) - and until version 9's flex drawn twice is, row 5b-2816, and version 11's transition of a family never placed, row 5b-3099, Group VY.
 
 **What it does:** draw duct, pipe, cable tray or conduit - or a flexible duct or pipe - one run from here to there or every run of a layout, each at its own size, in one go.
 
@@ -1066,7 +1066,7 @@ Other ways to ask: *"break the connection between them"* · *"unhook this fittin
 
 ### Draw MEP from CAD
 
-**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 1's and is kept as the record. Version 2 moved what the answer counts as done, not the C#. It is DRAFT until a preview and a real run are read in Revit - NEEDS-CHECKING Group VD, FRAGMENT-ISSUES row 5b-2772 (D-30).
+**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 1's and is kept as the record. Version 2 moved what the answer counts as done, not the C#. Version 3 moved the C#: it switches on a fitting family that was never placed before the first joint. It is DRAFT until a preview and a real run are read in Revit - NEEDS-CHECKING Groups VD and VY, FRAGMENT-ISSUES rows 5b-2772 and 5b-3099 (D-30).
 
 **What it does:** turn the duct and pipe linework of a linked CAD background into real ductwork or pipework in one go - the runs, their elbows and tees, at the dimensions handed in.
 
@@ -1245,7 +1245,7 @@ Other ways to ask: *"find the dead ends"* · *"is there a duct going nowhere"*
 
 ### Fit MEP joints
 
-**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 5's and is kept as the record. Version 6 builds a tee or a cross where the main's type has no takeoff, reads ends that meet on a main as branches of it, and names fewer gaps, so its C# moved. Every other joint is made by the same lines as before. It is DRAFT until NEEDS-CHECKING Group VS is run in Revit - FRAGMENT-ISSUES rows 5b-2950, 5b-2959 to 5b-2961 and 5b-2964 (D-30). Version 7 changed the words of a failed joint alone: row 5b-2328, Group VA.
+**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 5's and is kept as the record. Version 6 builds a tee or a cross where the main's type has no takeoff, reads ends that meet on a main as branches of it, and names fewer gaps, so its C# moved. Every other joint is made by the same lines as before. It is DRAFT until NEEDS-CHECKING Group VS is run in Revit - FRAGMENT-ISSUES rows 5b-2950, 5b-2959 to 5b-2961 and 5b-2964 (D-30). Version 7 changed the words of a failed joint alone: row 5b-2328, Group VA. Version 8 switches on a fitting family that was never placed before the first joint, so its C# moved again: rows 5b-3098 and 5b-3099, Group VY.
 
 **What it does:** put the fitting every joint in these runs calls for, all in one go.
 
@@ -1454,7 +1454,7 @@ Other ways to ask: *"how much duct is there"* · *"the total length of pipe"*
 
 ### Offset MEP section
 
-**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 1's and is kept as the record. Version 2 reads the five pieces back, and version 3 makes the elbows, the insulation, cable tray and conduit, so its C# moved. It is DRAFT until those are run in Revit, with an offset too short refused - FRAGMENT-ISSUES row 5b-2990 (D-30).
+**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 1's and is kept as the record. Version 2 reads the five pieces back, and version 3 makes the elbows, the insulation, cable tray and conduit, so its C# moved. It is DRAFT until those are run in Revit, with an offset too short refused - FRAGMENT-ISSUES row 5b-2990 (D-30). Version 5 switches on an elbow family that was never placed: row 5b-3099, Group VY.
 
 **What it does:** lift or drop a stretch of this duct or pipe to go over or under something, with a leg at each end.
 
