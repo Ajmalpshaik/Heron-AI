@@ -73,6 +73,7 @@ namespace HeronExports.Stand
         public string AsValueString() { return Held; }
         public string AsString() { return Held; }
         public int AsInteger() { return 0; }
+        public double AsDouble() { return 0; }
         public ElementId AsElementId() { return ElementId.InvalidElementId; }
     }
     public class Element
