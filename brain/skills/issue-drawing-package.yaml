@@ -85,12 +85,12 @@ purpose: |
      * A model never saved, or with unsaved work, is said to the modeller
        ONCE before step 3. They save it - Ctrl+S - or, on their word and
        with the Publish switch on, Heron does:
-       -> SAVE_DOCUMENT (PROVEN), to its own file, or - never saved yet - as
+       -> SAVE_DOCUMENT (DRAFT), to its own file, or - never saved yet - as
           the full path the modeller types; Heron never picks a name. A save
           cannot be undone. Its proof saved another open document, not the
           model in front, so the file's time is read back after it.
   1. WHAT IS THERE - READ.
-     -> LIST_REVISIONS (PROVEN): the revision table as Sheet Issues/Revisions
+     -> LIST_REVISIONS (DRAFT): the revision table as Sheet Issues/Revisions
         shows it, and each sheet's revisions in sequence.
      -> FIND_SHEETS (PROVEN) for the sheets going out - by sheetNumbers, by
         numberOrNameContains, or by a revision they already carry.
@@ -134,7 +134,7 @@ purpose: |
 
   STAGE 3 - READ THE REVISIONS AND THE SET BACK
   6. THE READ-BACK.
-     -> LIST_REVISIONS (PROVEN) with expectedLast the issue's revision:
+     -> LIST_REVISIONS (DRAFT) with expectedLast the issue's revision:
         `lastDiffers` names every sheet that does not end on it.
      -> LIST_SHEET_SETS (PROVEN): the set is there, it is not EMPTY, and no
         second set holds the same sheets.
@@ -193,7 +193,7 @@ purpose: |
          left empty, expect_from naming that find. It locks the revision;
          unissue takes the tick off.
   11. THE CHECK - HOW THE RESULT IS KNOWN.
-      -> LIST_REVISIONS (PROVEN) once more.
+      -> LIST_REVISIONS (DRAFT) once more.
       * The files: the paths steps 8 and 9 found on disk, and the folder
         listed again with the chat's own file tools - each file new since
         the listing before the call, with its time and size. Read back to the

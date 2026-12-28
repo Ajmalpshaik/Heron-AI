@@ -74,7 +74,11 @@ capability: REPORT_VIEW_FILTERS
 # counting stops 20 seconds into an answer, and a finding says which views are
 # left uncounted. Run on Revit 2024 the same day, 1.9 seconds (Group UO, UO9); not
 # a proof.
-version: 10
+#
+# VERSION 11 (2026-12-28, row 5b-2815): "*" without detail=brief says once that brief
+# leaves the count out and answers in about a second. On 37 views version 10 took 16.8
+# seconds, and 0.7 in brief (Revit 2024). Nothing else moved. NOT RUN.
+version: 11
 source: OFFICIAL
 risk: READ
 

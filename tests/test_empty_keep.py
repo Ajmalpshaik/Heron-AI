@@ -28,7 +28,8 @@ TWO HALVES
                 the verdict has its own kind and sentence. Read as TEXT, with
                 comments and strings removed, as test_change_report does.
   THE SERVER    the new kind is ROLLED BACK in the activity list and in the
-                run record's words - run here on the real modules.
+                run record's words, and the outcome line says there was nothing
+                to keep (row 5b-2833) - run here on the real modules.
 
 Whether Revit raises the events where a real empty run needs them is the
 PC's, NEEDS-CHECKING Group NW.
@@ -46,6 +47,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "mcp", "server"))
 sys.path.insert(0, os.path.join(ROOT, "mcp", "client"))
 
+import heron_tools as SERVER_TOOLS                               # noqa: E402
 import test_failure_note as NOTE                                # noqa: E402
 
 EXECUTOR = os.path.join(ROOT, "revit", "Heron.Revit.Addin", "RevitFragment.cs")
@@ -119,6 +121,32 @@ def wiring():
           "only with no event and none unreadable (run in Heron.ChangeReport.TestHost)")
 
 
+def its_own_words(core, names, reply):
+    """ROW 5b-2833: the outcome line said "send it again only once what stopped it
+    is fixed", and nothing had stopped it. The words are the core's, and the door
+    that prints the line of a change passes them."""
+    says = re.search(r'\nROLLED_BACK_NOTHING_TO_KEEP = \((.*?)\)\n', core, re.S)
+    start = core.find("\ndef _nothing_to_keep(")
+    check(says is not None and start >= 0, "the core has words of its own for this ending")
+    if says is None or start < 0:
+        return
+    exec(says.group(0), names)
+    exec(compile(core[start:core.index("\ndef ", start + 5)], "heron_server_core.py", "exec"), names)
+    words, told = names["ROLLED_BACK_NOTHING_TO_KEEP"], names["_nothing_to_keep"]
+    check("nothing to keep" in words and "nothing again" in words and "stopped" not in words,
+          "which say there was nothing to keep, never that something stopped it")
+    check(told(reply) == words, "an empty keep whose rollback held is given them")
+    for what, other in (("the rollback did not hold", dict(reply, rolledBack=False)),
+                        ("the modeller pressed Discard", dict(reply, verdictKind="discarded")),
+                        ("it was a plain rollback", dict(reply, verdictKind="rolledBack")),
+                        ("something outside the model stands", dict(reply, outsideStands=True)),
+                        ("it was kept", dict(reply, verdictKind="kept", applied=True, rolledBack=False))):
+        check(told(other) is None, "and not where %s" % what)
+    door = SERVER_TOOLS.server_text()
+    check("    _outcome(ended, says=_nothing_to_keep(reply))\n" in door,
+          "and revit_change's last line passes them")
+
+
 def server():
     print("\n2. the server reads 'unchanged' as rolled back")
     # heron_server_core imports the MCP SDK, which CI does not install, so
@@ -138,6 +166,7 @@ def server():
               "the activity list says ROLLED BACK - found %r" % outcome(reply))
         check(outcome(dict(reply, rolledBack=False)) == "OUTCOME UNKNOWN",
               "and not when the rollback did not hold")
+        its_own_words(core, names, reply)
     try:
         import heron_run_records as RUNS
     except Exception as why:                         # noqa: BLE001 - one clean failure

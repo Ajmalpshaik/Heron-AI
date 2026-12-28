@@ -246,3 +246,6 @@ if (link != null)
     findings.Add("THESE BELONG TO THE LINKED DOCUMENT. Nothing in it or in this model was changed, "
         + "and nothing here can change a link");
 }
+
+// Why the screen did not move, in words (version 2, row 5b-2744).
+var refused = shown == 0 ? string.Join(". ", findings.Where(f => !f.StartsWith("THESE BELONG"))) : "";

@@ -58,6 +58,10 @@ contract:
       source: request
       optional: true
   provides:
+    - name: refusal
+      # The card's own no (row 5b-2690): why nothing was changed.
+      role: refusal
+      type: string
     - name: painted
       # Faces that read back painted (or clear, with remove).
       role: result

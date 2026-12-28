@@ -6,6 +6,12 @@ positive:
       changed 3, each 5000 mm long, each middle where it was, read back
 
 negative:
+  - given: >
+      version 2 (row 5b-2744, NOT RUN - Group VH) - one wall selected, no
+      reference plane, lengthMm 5000
+    expect: >
+      REFUSED, `refused` reading the wall's id and "not a reference plane";
+      changed 0
   - given: the same straight after
     expect: >
       changed 0 and alreadyThat 3 - nothing written twice

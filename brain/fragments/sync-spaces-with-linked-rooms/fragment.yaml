@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-RM-028
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -31,7 +31,11 @@ capability: SYNC_SPACES_WITH_LINKED_ROOMS
 # counted apart in `noArea`, its line saying whether the link is Room
 # Bounding. A space is still made only where the linked model has a placed
 # room. The C# moved, so it is DRAFT until NEEDS-CHECKING Group OQ is run.
-version: 3
+# VERSION 4 (2026-12-28, row 5b-2690) - THE CONTRACT ONLY, and back to DRAFT:
+# `refusal` is declared, so a refusal reads REFUSED. No C# changed. The proof
+# below is kept as the record; the contract is in its fingerprint, so it no
+# longer covers the card (D-30). NOT RUN IN REVIT.
+version: 4
 source: OFFICIAL
 risk: MODIFY
 
@@ -95,6 +99,10 @@ contract:
       source: request
       optional: true
   provides:
+    - name: refusal
+      # The card's own no (row 5b-2690): why nothing was made.
+      role: refusal
+      type: string
     - name: created
       role: result
       type: IList<ElementId>

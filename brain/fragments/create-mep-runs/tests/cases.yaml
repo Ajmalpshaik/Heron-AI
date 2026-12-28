@@ -277,6 +277,18 @@ negative:
       200x200 and this is d200 - a size or shape change is a fitting, not a
       joint" - version 7 touches flex duct only
 
+  # VERSION 9 (2026-12-28, row 5b-2816). NOT RUN on version 9. Version 8 drew the
+  # second flex folded, 5028 mm to Revit, and said it lined up within the limit.
+  - given: >
+      VERSION 9 - runKind "flex duct", d200, maxLengthMm 5000, three points
+      4236 mm along: sent once on empty ground, then the SAME call again
+    expect: >
+      the first: Revit's Length within a tenth of 4236 mm, nothing said of a fold.
+      The second: drawn, its ends aimed from its own first and last segments, "not
+      from <id>, which its other end lies on too". If Revit's Length is still more
+      than a tenth from 4236 mm, "THE FLEX IS FOLDED", and OVER the limit where it
+      is past 5000 mm
+
 second_route:
   - CREATE_DUCT once per run followed by SET_MEP_SIZE per size, over the same points - the ducts are the same, segment for segment. CREATE_DUCT is DEPRECATED since 2026-11-01 and offered by nothing, so this route is Revit's own Duct tool over the same points
   - select the new duct in Revit and read Length in the properties palette - it must match the distance between the points asked for

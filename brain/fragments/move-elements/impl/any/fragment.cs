@@ -286,6 +286,33 @@ var movedIds = new List<ElementId>();
 var notAtPoint = new List<ElementId>();
 var noLocationPoint = new List<ElementId>();
 var findings = new List<string>();
+// VERSION 14 (row 5b-2811): AN ERROR FROM REVIT IS NOT PROOF THAT IT DID NOT MOVE.
+// Revit 2024 raises one from another call and moves the thing all the same (row
+// 5b-2185), so one that raised an error is read back like the rest.
+Action<ElementId, Exception> noteError;   // Revit raised this on it
+Func<ElementId, bool, bool> readAfterError;   // it raised one, and it left its place or did not
+Action sayErrors;
+{
+    var raised = new Dictionary<ElementId, string>();
+    var went = new List<string>();
+    var stayed = new List<string>();
+    noteError = (id, ex) => raised[id] = (ex.Message ?? "").Split('\n')[0].Trim().TrimEnd('.');
+    readAfterError = (id, left) =>
+    {
+        if (!raised.ContainsKey(id)) return false;
+        (left ? went : stayed).Add("id " + id + ": " + raised[id]);
+        return true;
+    };
+    Func<List<string>, string> firstTen = all => string.Join("; ", all.Take(10))
+        + (all.Count > 10 ? "; and " + (all.Count - 10) + " more" : "");
+    sayErrors = () =>
+    {
+        if (went.Count > 0)
+            findings.Add("Revit raised an error on " + went.Count + " and moved it all the same, read back - " + firstTen(went));
+        if (stayed.Count > 0)
+            findings.Add("Revit would not move " + stayed.Count + ", read back where it was - " + firstTen(stayed));
+    };
+}
 // VERSION 3 (row 5b-1707). What was handed in that is not an element of the
 // model - a type, a family, or anything with no category.
 var notModelElements = new List<ElementId>();
@@ -439,24 +466,27 @@ else if (stop != null || toAPoint)
             // VERSION 9 (row 5b-2166): a pinned element is not moved.
             if (isHeldByItsGroup(element)) { heldInGroup.Add(element.Id); blocked.Add(element.Id); continue; }
             if (isPinned(element)) { pinned.Add(element.Id); blocked.Add(element.Id); continue; }
-            try
-            {
-                ElementTransformUtils.MoveElement(doc, element.Id, shift);
-                shifted.Add(element);
-                startedAt[element.Id] = from;
-            }
-            catch
-            {
-                // Revit refused the move outright - it did not move at all.
-                blocked.Add(element.Id);
-            }
+            shifted.Add(element);
+            startedAt[element.Id] = from;
+            try { ElementTransformUtils.MoveElement(doc, element.Id, shift); }
+            catch (Exception ex) { noteError(element.Id, ex); }
         }
 
         // Positions do not update until the document regenerates.
         doc.Regenerate();
 
-        var leftItsPlace = shifted.Any(element => !(element.Location is LocationPoint)
-            || ((LocationPoint)element.Location).Point.DistanceTo(startedAt[element.Id]) > stoodStill);
+        var leftItsPlace = false;
+        foreach (var element in shifted)
+        {
+            var here = element.Location as LocationPoint;
+            if (here == null || here.Point.DistanceTo(startedAt[element.Id]) > stoodStill)
+            {
+                leftItsPlace = true;
+                readAfterError(element.Id, true);
+            }
+            // Revit refused the move outright - and it reads back where it was.
+            else if (readAfterError(element.Id, false)) blocked.Add(element.Id);
+        }
         if (shifted.Count > 0 && !leftItsPlace) { attempt.RollBack(); nothingLeft = true; }
         else attempt.Commit();
         }
@@ -478,6 +508,7 @@ else if (stop != null || toAPoint)
             + "or a family form, which has no location at all - and have no single answer to this",
             moved, notAtPoint.Count, blocked.Count, noLocationPoint.Count));
         if (nothingLeft) findings.Add(NothingKept);
+        sayErrors();
         // VERSION 7 (row 5b-1800): a tag is named as a tag, with the card
         // that puts one at a point.
         if (tagsNotMoved.Count > 0)
@@ -520,18 +551,11 @@ foreach (var element in elements)
     // VERSION 9 (row 5b-2166): a pinned element is not moved.
     if (isHeldByItsGroup(element)) { heldInGroup.Add(element.Id); blocked.Add(element.Id); continue; }
     if (isPinned(element)) { pinned.Add(element.Id); blocked.Add(element.Id); continue; }
-    try
-    {
-        ElementTransformUtils.MoveElement(doc, element.Id, offset);
-        attempted.Add(element);
-    }
-    catch
-    {
-        // The element type refuses to be moved at all - some hosted and system
-        // elements do. That IS an exception, unlike the silent case above, and
-        // it is counted as blocked rather than lost.
-        blocked.Add(element.Id);
-    }
+    attempted.Add(element);
+    // Some hosted and system elements refuse to be moved at all, and that IS an
+    // exception, unlike the silent case above. It is read back like the rest.
+    try { ElementTransformUtils.MoveElement(doc, element.Id, offset); }
+    catch (Exception ex) { noteError(element.Id, ex); }
 }
 
 // Positions do not update until the document regenerates, so a comparison
@@ -552,6 +576,7 @@ foreach (var element in attempted)
     }
 
     if (now.DistanceTo(was) > stoodStill) leftPlaces++;
+    readAfterError(element.Id, now.DistanceTo(was) > stoodStill);
     if (now.DistanceTo(was) < tolerance) blocked.Add(element.Id);
     // VERSION 3: FURTHER than asked is not "part of it". A tag handed in with
     // its own element can travel with that element AND by itself - the move
@@ -569,6 +594,7 @@ else attempt.Commit();
 findings.Add(string.Format("{0} moved the whole offset, {1} part of it, {2} did not move, {3} could not "
     + "be read back", moved, partly, blocked.Count, unverified.Count - overshot));
 if (nothingLeft) findings.Add(NothingKept);
+sayErrors();
 // VERSION 4: in a family the usual cause is not a tag but a CONSTRAINT -
 // two forms locked to one reference plane, so moving the first carried the
 // second before it was moved itself.

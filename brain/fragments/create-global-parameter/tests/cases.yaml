@@ -28,6 +28,10 @@ positive:
       identical in the dialog
 
 negative:
+  - given: version 2 (row 5b-2744, NOT RUN - Group VH) - a family file open
+    expect: >
+      REFUSED, `refused` saying the document cannot hold global parameters;
+      created false
   - given: this run against a FAMILY document
     expect: >
       nothing is created and the finding says this kind of document cannot hold

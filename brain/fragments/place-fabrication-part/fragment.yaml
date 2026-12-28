@@ -109,6 +109,10 @@ contract:
       optional: true
       absent: 0
   provides:
+    - name: refused
+      # The card's own no (row 5b-2690): why nothing was placed.
+      role: refusal
+      type: string
     - name: placed
       # The fabrication part Revit made, read back after a regenerate.
       role: result

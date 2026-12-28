@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-SYS-030
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -45,7 +45,10 @@ semantic-identity: "turn these duct and pipe placeholders into real ducts and pi
 kind: action
 domain: revit.mep
 capability: CONVERT_MEP_PLACEHOLDERS
-version: 1
+# VERSION 2 (2026-12-28, row 5b-2744), back to DRAFT - when it converted nothing
+# for a reason, `refused` says it and the call reads REFUSED. NOT RUN IN REVIT
+# (Group VH).
+version: 2
 source: OFFICIAL
 risk: MODIFY
 
@@ -87,8 +90,18 @@ contract:
       # ONE STRING: how many, each id and length, what was left and why.
       role: accounting
       type: string
+    - name: refused
+      # Why nothing was converted, in words. Empty when something was, or one of
+      # them is a real duct or pipe already.
+      role: refusal
+      type: string
     - name: findings
       type: IList<string>
+
+proof-held: >
+  the proof below is version 1's and is kept as the record. Version 2 moved the
+  C#, so it is DRAFT until NEEDS-CHECKING Group VH is run in Revit (D-30) - row
+  5b-2744.
 
 proof:
   date: '2026-11-14'

@@ -31,8 +31,29 @@ positive:
       between true
     expect: >
       placed 1 - one coupler joining the two, reading back on both bar ends
+  # VERSION 2 (2026-12-28, row 5b-2740). NOT RUN IN REVIT (Group VH).
+  - given: >
+      version 2 - one set of straight bars in a beam, barEnd end, a coupler type
+      for their size
+    expect: >
+      placed 1, the coupler at the bar's End as it was before the call, its point
+      in mm in the reply; where Revit turned the bar round, the reply says that
+      Revit now calls that end its Start. Version 1 made it and said that it does
+      not read back
+  - given: version 2 - barEnd both on a bar with no coupler
+    expect: placed 2, one at each end, never two on one end or one left out
 
 negative:
+  - given: >
+      version 2 - a coupler type for a much larger bar, on bars of one small size
+    expect: >
+      REFUSED - "this coupler type is made for another bar size" and the size each
+      loaded type is for; no coupler, and 0 elements modified
+  - given: >
+      version 2 - a coupler family in the project with no types in it, and no other
+    expect: >
+      REFUSED - the family by name, "with NO TYPES", and LOAD_FAMILY with
+      reload=true. Not "load a family first"
   - given: >
       the Structural Columns in FloorPlan: Level 1 instead of their rebar,
       the same couplerType and barEnd top

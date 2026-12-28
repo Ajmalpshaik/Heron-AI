@@ -48,6 +48,12 @@ positive:
       the "Family" line being the family's
 
 negative:
+  # VERSION 6, added 2026-12-28. NOT RUN IN REVIT.
+  - given: 'categories "Wndows", which is no category'
+    expect: >
+      the outcome line reads REFUSED, not ANSWERED with nothing found, and
+      `refused` names the word
+
   # VERSION 4, added 2026-12-21. NOT RUN IN REVIT.
   - given: 'categories "Doors, Wndows"'
     expect: >

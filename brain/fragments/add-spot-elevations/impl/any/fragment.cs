@@ -21,6 +21,11 @@
 // another floor, cut away or hidden is held in `notShown`: its spot would belong
 // to this view and never be seen. None shown is REFUSED, and so is no real view or
 // nothing handed in, which version 1 said in `findings` alone.
+//
+// VERSION 3 (row 5b-2796) - A FAMILY INSTANCE NOTHING CUTS IS READ FROM THE
+// FAMILY'S OWN GEOMETRY. Seen in ADD_BEAM_ANNOTATIONS on Revit 2024, whose code
+// read it the same way: a beam standing alone gave "Spot Dimension does not lie
+// on its reference", and two joined beams took theirs.
 
 const double MillimetresPerFoot = 304.8;
 
@@ -90,12 +95,18 @@ else
                 foreach (GeometryObject top in geometry)
                 {
                     var solid = top as Solid;
+                    // A family instance nothing cuts is read from the family's own
+                    // geometry (version 3, row 5b-2796): the references on the copy
+                    // GetInstanceGeometry makes are ones Revit will not annotate.
+                    // `stands` puts its points and normals where they are in the model.
+                    var stands = Transform.Identity;
                     if (solid == null)
                     {
                         var nested = top as GeometryInstance;
                         if (nested != null)
                         {
-                            foreach (GeometryObject inner in nested.GetInstanceGeometry())
+                            stands = nested.Transform;
+                            foreach (GeometryObject inner in nested.GetSymbolGeometry())
                             {
                                 var innerSolid = inner as Solid;
                                 if (innerSolid != null && innerSolid.Faces.Size > 0) { solid = innerSolid; break; }
@@ -114,8 +125,8 @@ else
                         var middle = (box.Min + box.Max) / 2.0;
 
                         faceRefs.Add(face.Reference);
-                        facePoints.Add(face.Evaluate(middle));
-                        faceNormals.Add(planar.FaceNormal.Z);
+                        facePoints.Add(stands.OfPoint(face.Evaluate(middle)));
+                        faceNormals.Add(stands.OfVector(planar.FaceNormal).Normalize().Z);
                     }
                 }
             }

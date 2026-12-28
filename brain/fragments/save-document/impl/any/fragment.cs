@@ -3,6 +3,11 @@
 // scope; leaves `saveAsked`, `saveAskedTo`, `closeAsked`, `refused` and
 // `findings`.
 //
+// VERSION 5, 2026-12-28 (row 5b-2594) - ITS LINES SAY THE SAVE WAS ASKED FOR.
+// They read "Heron saves it to ...", and under a save that was refused or
+// discarded that still stood first in the answer, as if it had been made. Only
+// the words moved.
+//
 // VERSION 4, 2026-11-21 - A CENTRAL MODEL OPENED DIRECTLY IS REFUSED AS ANOTHER
 // OPEN DOCUMENT TOO (row 5b-1833). Version 3 asked only the model Heron works
 // in whether it is the central model itself; another open document that was one
@@ -66,6 +71,11 @@ string saveAskedTo = null;
 var closeAsked = false;
 string refused = null;
 var findings = new List<string>();
+
+// VERSION 5: this script only asks, and its lines stand in the answer beside a
+// save that may not have followed - so each says where the outcome is.
+const string whetherSaved = "This line does not say that it was saved: the save's own line does, SAVED or "
+    + "NOT SAVED. A save cannot be undone";
 
 var wanted = (documentPath ?? "").Trim().Trim('"');
 var saveAs = (saveAsPath ?? "").Trim().Trim('"').Trim();
@@ -228,10 +238,10 @@ if (refused == null && thisOne)
             saveWhenKept(null, false);
             saveAsked = true;
             saveAskedTo = file;
-            findings.Add(string.Format("'{0}' is the model Heron works in, so Heron saves it to "
-                + "{1} once this change's Undo entry has closed - after a Keep, and after a "
-                + "preview too, which rolls the change back and still saves; never after a "
-                + "Discard. A save cannot be undone{2}", title, file,
+            findings.Add(string.Format("A save of '{0}', the model Heron works in, to {1} was ASKED "
+                + "FOR. It is made only once this change's Undo entry has closed - after a Keep, and "
+                + "after a preview too, which rolls the change back and still saves; never after a "
+                + "Discard. {2}{3}", title, file, whetherSaved,
                 doc.IsWorkshared
                     ? ". IT IS WORKSHARED AND NOTHING GOES TO CENTRAL - the save writes the "
                       + "local copy only. SYNC_WITH_CENTRAL is the other job"
@@ -293,11 +303,11 @@ if (refused == null && thisOne)
             saveWhenKept(saveAs, replaceFile);
             saveAsked = true;
             saveAskedTo = full;
-            findings.Add(string.Format("'{0}' has never been saved, so Heron saves it as {1} - "
-                + "the path given, not one Heron chose - once this change's Undo entry has "
-                + "closed: after a Keep, and after a preview too, which rolls the change back "
-                + "and still saves; never after a Discard. Revit then names it by that file. A "
-                + "save cannot be undone{2}", title, full,
+            findings.Add(string.Format("'{0}' has never been saved. A save of it as {1} - the path "
+                + "given, not one Heron chose - was ASKED FOR. It is made only once this change's "
+                + "Undo entry has closed: after a Keep, and after a preview too, which rolls the "
+                + "change back and still saves; never after a Discard. Revit then names it by that "
+                + "file. {2}{3}", title, full, whetherSaved,
                 System.IO.File.Exists(full) ? ". It REPLACES the file there, as asked" : ""));
         }
     }
@@ -339,10 +349,10 @@ else if (refused == null)
 
     if (unsaved)
     {
-        findings.Add(string.Format("'{0}' is another open document, so Heron saves it to {1}{2} "
-            + "once this change's Undo entry has closed - after a Keep, and after a preview "
-            + "too, which rolls the change back and still saves; never after a Discard. A save "
-            + "cannot be undone{3}", title, file, close ? ", then closes its window," : "",
+        findings.Add(string.Format("A save of '{0}', another open document, to {1}{2} was ASKED FOR. "
+            + "It is made only once this change's Undo entry has closed - after a Keep, and after a "
+            + "preview too, which rolls the change back and still saves; never after a Discard. "
+            + "{3}{4}", title, file, close ? ", and to close its window after it," : "", whetherSaved,
             found.IsWorkshared
                 ? ". IT IS WORKSHARED AND NOTHING GOES TO CENTRAL - the save writes the "
                   + "local file only, and nobody else on the job can see it. "

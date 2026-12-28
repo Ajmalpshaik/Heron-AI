@@ -278,13 +278,14 @@ if (refused.Length == 0)
                         if (notRead.Count > 0)
                             line += string.Format(". NOT READ: how {0} stand(s) now - look at it",
                                 string.Join(", ", notRead));
-                        // A callout is a view with a box drawn in another view.
-                        // Whether that box turns too is not known.
+                        // A callout is a view with a box drawn in another view, and
+                        // that box turns with it: seen on Revit 2024 (row 5b-2813).
+                        // It is not read here, so the answer sends the reader to it.
                         var parentName = planView.get_Parameter(BuiltInParameter.SECTION_PARENT_VIEW_NAME);
                         var drawnIn = parentName == null ? "" : parentName.AsString() ?? parentName.AsValueString() ?? "";
                         if (drawnIn.Length > 0)
-                            line += string.Format(". NOT READ: it is a callout in '{0}', and its box there may have turned "
-                                + "too - look at it", drawnIn);
+                            line += string.Format(". It is a callout in '{0}', and its box there turns with it (seen on "
+                                + "Revit 2024). That box was NOT READ - look at it in '{0}'", drawnIn);
                         var sheet = planView.get_Parameter(BuiltInParameter.VIEWPORT_SHEET_NUMBER);
                         if (sheet != null && !string.IsNullOrEmpty(sheet.AsString()))
                             line += string.Format(". It is on sheet {0} - look at how it sits there now",

@@ -66,7 +66,7 @@ purpose: |
   Use the one that fits; stage 2 is for any other parameter.
   1. The parameters the project requires, named: which elements leave them
      empty.
-     -> CHECK_MODEL_STANDARDS (PROVEN), with `requiredParameters` the names
+     -> CHECK_MODEL_STANDARDS (DRAFT), with `requiredParameters` the names
         and `requiredOn` the categories. `offenders` and `failures` are the
         answer; a section with no rule answers NOT CHECKED, never zero.
   2. "No system name" on MEP elements: which are on no system - the System
@@ -80,7 +80,7 @@ purpose: |
      -> FILTER_ELEMENTS_BY_CATEGORY (DRAFT): `found`, and `resolvedTo` -
         the categories the words were read as.
   4. Read the parameter's value off each.
-     -> READ_ELEMENT_PARAMETERS (PROVEN), expect_from naming the find, with
+     -> READ_ELEMENT_PARAMETERS (DRAFT), expect_from naming the find, with
         `parameterName`: `values`, `blank` (carries it, holds nothing),
         `absent` (does not carry it), `ambiguous` (two of that name - not
         read, the modeller says which is meant).

@@ -106,7 +106,7 @@ purpose: |
         the ones the modeller names - on the first layout ducts, duct
         accessories, air terminals, cable trays, electrical items and
         mechanical equipment.
-     -> SET_CATEGORY_GRAPHICS (PROVEN), with
+     -> SET_CATEGORY_GRAPHICS (DRAFT), with
         solidFill LEFT OUT - a surface colour alone never stamps a solid fill
         there, which is version 2's behaviour exactly - on every model
         category but Generic Models, which stay normal: halftone, projection
@@ -124,11 +124,13 @@ purpose: |
        coarse detail level and the grey together, never one after the other.
      -> revit_view_image of the plan, and LOOK. If the layout is drawn over a
         LINKED model, its walls must read grey too.
-     * A host category override does not reach inside a link (the
-       OVERRIDE_GRAPHICS_IN_VIEW card; FRAGMENT-ISSUES 5b-650 records that
-       against the first layout, where host filters did). If the link is not
-       grey, stop and tell the modeller - OVERRIDE_GRAPHICS_IN_VIEW greys the
-       whole link, its openings included, so it is not this step.
+     * A host category override reaches a link while the link is shown By
+       Host View (seen on Revit 2024, 2026-12-28, NEEDS-CHECKING PF4). It
+       does not reach one shown By Linked View, or Custom with its own model
+       categories. If the link is not grey, stop and tell the modeller to
+       look at the link's Display Settings (Visibility/Graphics, Revit
+       Links) - OVERRIDE_GRAPHICS_IN_VIEW greys the whole link, its openings
+       included, so it is not this step.
 
   STAGE 2 - THE FILTERS
   2. THE FILTERS, on the same plan.

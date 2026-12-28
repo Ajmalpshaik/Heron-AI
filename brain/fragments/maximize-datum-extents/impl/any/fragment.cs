@@ -1,6 +1,11 @@
 // NOT STANDALONE. Assumes `doc` and `elements` are in scope, and leaves
-// `maximized`, `lengthsAfter`, `unchanged`, `hiddenByViewExtent`, `notADatum`
-// and `refused` behind.
+// `maximized`, `lengthsAfter`, `unchanged`, `hiddenByViewExtent`, `notADatum`,
+// `notMaximized`, `refused` and `findings` behind.
+//
+// VERSION 2 (2026-12-28, row 5b-2692) - a wall handed in said nothing at all.
+// `refused` is now the SENTENCE why nothing was done, empty when a datum was
+// stretched or already reached the extent; the ids Revit would not maximize,
+// which `refused` held before, are `notMaximized`.
 //
 // ASSUMES AN OPEN TRANSACTION (Golden Rule 16). A grid set, one undo.
 //
@@ -28,7 +33,11 @@ var lengthsAfter = new Dictionary<ElementId, double>();
 var unchanged = new List<ElementId>();
 var hiddenByViewExtent = new List<ElementId>();
 var notADatum = new List<ElementId>();
-var refused = new List<ElementId>();
+var notMaximized = new List<ElementId>();
+var refused = "";
+var findings = new List<string>();
+var notDatumNames = new List<string>();
+var revitSaid = "";
 
 Func<DatumPlane, double> lengthOf = datum =>
 {
@@ -55,14 +64,19 @@ foreach (var element in elements)
     var datum = element as DatumPlane;
     if (datum == null || !(datum is Grid || datum is Level))
     {
-        if (element != null) notADatum.Add(element.Id);
+        if (element != null)
+        {
+            notADatum.Add(element.Id);
+            notDatumNames.Add((element.Category == null ? element.GetType().Name : element.Category.Name)
+                + " " + element.Id);
+        }
         continue;
     }
 
     double before = lengthOf(datum);
 
     try { datum.Maximize3DExtents(); }
-    catch { refused.Add(datum.Id); continue; }
+    catch (Exception ex) { notMaximized.Add(datum.Id); revitSaid = ex.Message; continue; }
 
     double after = lengthOf(datum);
     lengthsAfter[datum.Id] = after;
@@ -91,4 +105,25 @@ foreach (var element in elements)
         catch { }
     }
     if (overridden) hiddenByViewExtent.Add(datum.Id);
+}
+
+var others = notDatumNames.Count == 0 ? "" : string.Format("{0} element(s) given are not a grid or a level: "
+    + "{1}{2}", notDatumNames.Count, string.Join(", ", notDatumNames.Take(10)),
+    notDatumNames.Count > 10 ? ", ..." : "");
+var would = notMaximized.Count == 0 ? "" : string.Format("Revit would not maximize {0} datum(s): {1}",
+    notMaximized.Count, revitSaid);
+
+if (maximized == 0 && unchanged.Count == 0)
+{
+    refused = would.Length > 0 ? "Nothing was changed. " + would + (others.Length > 0 ? ". " + others : "")
+        : others.Length > 0 ? "Nothing was changed - select grids or levels. " + others
+        : "Nothing was changed: no grid or level was handed in";
+    findings.Add(refused);
+}
+else
+{
+    findings.Add(string.Format("{0} datum(s) stretched to the model's extent{1}", maximized,
+        unchanged.Count > 0 ? string.Format("; {0} already reached it", unchanged.Count) : ""));
+    if (would.Length > 0) findings.Add(would);
+    if (others.Length > 0) findings.Add(others);
 }

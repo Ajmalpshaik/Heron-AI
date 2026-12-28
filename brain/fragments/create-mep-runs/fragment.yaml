@@ -59,7 +59,14 @@ capability: CREATE_MEP_RUNS
 # standard, and a pipe's in its type's segments, as SET_MEP_SIZE does: not there,
 # refused with the nearest named; there, the listed size is what is drawn. A
 # cable tray keeps an unlisted size, as Revit does, and `summary` says so.
-version: 8
+# VERSION 9 (2026-12-28, row 5b-2816) - A FOLDED FLEX IS SAID. The same flex run sent
+# twice lay on the first flex at both ends, was aimed back out of it at each and folded
+# into a 200 mm box, 5028 mm long to Revit, while version 8 said 4236 mm, lines up and
+# within the 5000 mm limit (Revit 2024). An end is no longer aimed at an element the
+# run's other end lies on too, and `flexLengths` gives Revit's own Length beside the
+# length along the points: more than a tenth apart is said, and the limit is judged on
+# Revit's. The flex is still drawn. NOT RUN in Revit.
+version: 9
 source: OFFICIAL
 risk: MODIFY
 
@@ -260,6 +267,12 @@ contract:
     - name: flexEnds
       role: accounting
       type: IList<string>
+    # Version 9: one line a flex - Revit's own Length and the length along its points,
+    # with THE FLEX IS FOLDED where they are more than a tenth apart and OVER where
+    # Revit's is past the limit. Empty for a run that is not flex.
+    - name: flexLengths
+      role: accounting
+      type: IList<string>
     # Version 7: each transition placed where a round flex duct end met an
     # open rectangular end - the run end, the transition's id, family and
     # type (Revit's choice) and what the rectangular type's Multi Shape
@@ -279,7 +292,7 @@ proof-held: >
   conduit's and a pipe's size up before it is drawn, so its C# moved. It is DRAFT
   until a listed conduit, a conduit at 40 mm, a pipe size its segment lacks and a
   tray at 310 mm are run in Revit - FRAGMENT-ISSUES row 5b-2449, issue #2393
-  (D-30).
+  (D-30) - and until version 9's flex drawn twice is, row 5b-2816.
 
 proof:
   date: '2026-12-21'

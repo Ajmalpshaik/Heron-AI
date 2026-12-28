@@ -114,7 +114,7 @@ Other ways to ask: *"what family and type is this"* · *"what are these"*
 
 ### Find views showing element
 
-**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 1's and is kept as the record. Version 2 names the views that would not answer and version 3 stops itself in time, so its C# moved. It is DRAFT until version 1's cases and a stop are run in Revit on version 3 - FRAGMENT-ISSUES rows 5b-2342 (issue #2122) and 5b-2524 (D-30).
+**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 1's and is kept as the record. Version 2 names the views that would not answer, version 3 stops itself in time and version 4 names the views, so its C# moved. It is DRAFT until version 1's cases and a stop are run in Revit on version 4 - FRAGMENT-ISSUES rows 5b-2342 (issue #2122), 5b-2524 and 5b-2819 (D-30).
 
 **What it does:** which views and sheets show this element.
 

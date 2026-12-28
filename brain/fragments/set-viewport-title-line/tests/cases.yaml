@@ -6,6 +6,11 @@ positive:
       changed 3, each title line 80 mm on the sheet, read back
 
 negative:
+  - given: >
+      version 2 (row 5b-2744, NOT RUN - Group VH) - sheetNumbers "A999", a sheet
+      the model does not have, lengthMm 80
+    expect: >
+      REFUSED, `refused` reading "No sheet is numbered A999"; changed 0
   - given: the same, straight after
     expect: >
       changed 0 and alreadyThat 3 - nothing written twice

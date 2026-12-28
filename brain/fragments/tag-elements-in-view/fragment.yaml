@@ -58,7 +58,11 @@ capability: TAG_ELEMENTS_IN_VIEW
 # nobody can see there. What the view does not show is left out, counted in
 # `notShown` and said; none shown is refused. Rooms, spaces and zones keep the
 # plan of their own level. A tag the view hides is said to be hidden.
-version: 10
+#
+# Version 11 (2026-12-28, row 5b-2579, seen on Revit 2024): a room, a space or a
+# zone hidden by element in the view is left out and named in `notShown`. Version
+# 10 tagged it, and that tag is not drawn. One outside the crop is tagged as before.
+version: 11
 source: OFFICIAL
 risk: MODIFY
 
@@ -126,8 +130,8 @@ purpose: >
   tag on a zone, through Revit's own calls, never an ordinary element tag.
   The tag type is the one named, which must be of that kind or the element is
   refused, or the project's default room, space or zone tag; it is never
-  guessed. Only in a plan of their own level: one not placed, not enclosed or
-  on another level is named, and every tag is read back.
+  guessed. Only in a plan of their own level: one not placed, not enclosed, on
+  another level or hidden in the view is named, and every tag is read back.
 
   ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16), so
   tagging a whole view is one undo entry.
@@ -337,7 +341,8 @@ contract:
     - name: notShown
       # Version 10. Elements this view does not show - another floor, cut away,
       # hidden - so left untagged: a tag on one belongs to the view and is never
-      # seen. Not for rooms, spaces and zones, which have `otherLevel` (D-52).
+      # seen. A room, space or zone is here only when it is hidden in the view
+      # (version 11); one of another level is in `otherLevel` (D-52).
       role: accounting
       type: IList<ElementId>
     - name: refused

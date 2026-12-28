@@ -74,7 +74,7 @@ purpose: |
        has not been measured yet.
 
   2. READ_ELEMENT_PARAMETERS - READ WHAT THEY SAY.
-     -> READ_ELEMENT_PARAMETERS (PROVEN) through revit_read,
+     -> READ_ELEMENT_PARAMETERS (DRAFT) through revit_read,
         parameterName=Text, expect_from="filter-elements-by-category".
      * Its noteWording gives one line per note: the note's id, its wording
        with \r where a paragraph ends (Enter) and \v where a line breaks
@@ -118,7 +118,7 @@ purpose: |
 
   5. READ AGAIN, AND LOOK - the proof.
      -> FILTER_ELEMENTS_BY_CATEGORY (DRAFT) and READ_ELEMENT_PARAMETERS
-        (PROVEN) - steps 1 and 2 again - and compare each paragraph's list
+        (DRAFT) - steps 1 and 2 again - and compare each paragraph's list
         type with what step 2 showed before.
      * revit_view_image of the view or legend, and LOOK: the numbering and
        the indents as they were.
