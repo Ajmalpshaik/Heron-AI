@@ -5,6 +5,10 @@
 // ASSUMES AN OPEN TRANSACTION (Golden Rule 16). The angle is in RADIANS;
 // `pivot` and `axisLine` are MILLIMETRES, converted below (D-71).
 //
+// VERSION 6 (2026-12-28, row 5b-2811) - AN ERROR FROM REVIT IS NOT PROOF THAT IT
+// DID NOT TURN. Revit 2024 raises one from another call and changes the model all
+// the same (row 5b-2185), so one that raised an error is read back like the rest.
+//
 // VERSION 5 (2026-12-28, row 5b-2509, issue #2424) - EACH ONE NOT TURNED SAYS
 // WHY. Version 4 called every refusal "pinned" and dropped what Revit said. A
 // pinned element is looked for first and not tried; any other refusal carries
@@ -223,6 +227,8 @@ else
 
     var why = new List<string>();
     var attempted = new List<Element>();
+    var raised = new Dictionary<ElementId, string>();   // VERSION 6: what Revit said, by id
+    var turnedAllTheSame = new List<string>();
     foreach (var element in elements)
     {
         if (element == null) continue;
@@ -259,19 +265,9 @@ else
             why.Add("id " + element.Id + " - it is pinned, so it was not tried");
             continue;
         }
-        try
-        {
-            ElementTransformUtils.RotateElement(doc, element.Id, axis, angleRadians);
-            attempted.Add(element);
-        }
-        catch (Exception failure)
-        {
-            // Revit would not turn it at all - KEPT APART from one that was
-            // accepted and did not move (version 2). VERSION 5: in Revit's words.
-            refused.Add(element.Id);
-            why.Add("id " + element.Id + " - Revit would not turn it: "
-                + (failure.Message ?? "").Split('\n')[0].Trim().TrimEnd('.'));
-        }
+        attempted.Add(element);
+        try { ElementTransformUtils.RotateElement(doc, element.Id, axis, angleRadians); }
+        catch (Exception failure) { raised[element.Id] = (failure.Message ?? "").Split('\n')[0].Trim().TrimEnd('.'); }
     }
 
     doc.Regenerate();
@@ -279,19 +275,31 @@ else
     foreach (var element in attempted)
     {
         string was;
+        string error;
+        raised.TryGetValue(element.Id, out error);
         var now = orientationOf(element);
         if (now == null || !before.TryGetValue(element.Id, out was))
         {
             unverified.Add(element.Id);
+            if (error != null) why.Add("id " + element.Id + " - NOT READ: Revit raised an error, and which way it faces "
+                + "cannot be read, so it may have turned: " + error);
             continue;
         }
 
-        if (now == was) blocked.Add(element.Id);
-        else
+        if (now != was)
         {
             rotated++;
             rotatedIds.Add(element.Id);
+            if (error != null) turnedAllTheSame.Add("id " + element.Id + ": " + error);
         }
+        // Refused is KEPT APART from one that was accepted and did not move
+        // (version 2). VERSION 5: in Revit's words.
+        else if (error != null)
+        {
+            refused.Add(element.Id);
+            why.Add("id " + element.Id + " - Revit would not turn it: " + error);
+        }
+        else blocked.Add(element.Id);
     }
 
     // VERSION 4: the sentence says the turn asked - "Asked to turn 90 degrees
@@ -308,7 +316,11 @@ else
         blocked.Count, refused.Count, unverified.Count,
         given != null && pivotPoint != null ? ". The pivot is not used when an axis is given" : "",
         turnInWords(angleRadians, given == null)));
+    if (turnedAllTheSame.Count > 0)
+        findings.Add("Revit raised an error on " + turnedAllTheSame.Count + " and turned it all the same, read back: "
+            + string.Join("; ", turnedAllTheSame.Take(10))
+            + (turnedAllTheSame.Count > 10 ? "; and " + (turnedAllTheSame.Count - 10) + " more" : ""));
     if (why.Count > 0)
-        findings.Add("NOT turned: " + string.Join("; ", why.Take(10))
+        findings.Add((why.Any(one => one.Contains(" - NOT READ: ")) ? "NOT turned, or not read: " : "NOT turned: ") + string.Join("; ", why.Take(10))
             + (why.Count > 10 ? "; and " + (why.Count - 10) + " more" : ""));
 }
