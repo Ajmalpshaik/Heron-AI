@@ -35,7 +35,7 @@ purpose: |
 
   WHAT HAS RUN IN REVIT, AND WHAT HAS NOT. The export, EXPORT_PARAMETERS_TO_CSV,
   was proved at version 3 on 2026-12-03, Revit 2024; version 4, which says when it
-  replaced a file, has not run in Revit (NEEDS-CHECKING Group VC). The return,
+  replaced a file, has not run in Revit (NEEDS-CHECKING Group VD). The return,
   SET_PARAMETER_VALUES_BY_ID, was proved at version 11 on 2026-11-24, Revit
   2024 - but that proof, like every one before it, ran rows BY KEY; no run of
   it from a csvPath is on record. The card the file route was merged in from

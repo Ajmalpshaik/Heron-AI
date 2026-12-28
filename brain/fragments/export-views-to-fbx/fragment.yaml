@@ -87,7 +87,7 @@ proof-held: >
   own message to a refusal, and version 3 names the files it replaced, so its C#
   moved. It is DRAFT until a 3D view is exported to a folder that is there, a
   second time over the same file, and to a folder that is not there, in Revit -
-  NEEDS-CHECKING Group VC, FRAGMENT-ISSUES rows 5b-2341 and 5b-2770, issue #2121
+  NEEDS-CHECKING Group VD, FRAGMENT-ISSUES rows 5b-2341 and 5b-2770, issue #2121
   (D-30).
 
 proof:

@@ -20,7 +20,7 @@ Navisworks exports did not say, or said it only with a flag.
 
 HOW, AND WHAT IT CANNOT SAY
 tests/support/cards_run.py. The files are real ones, in a scratch folder; the stand-in
-writes them where Revit would. What Revit names them is NEEDS REAL REVIT - Group VC.
+writes them where Revit would. What Revit names them is NEEDS REAL REVIT - Group VD.
 
 A second tree may be named, to see it fail on older code:
     python tests/test_exports_say_what_was_there.py <folder>

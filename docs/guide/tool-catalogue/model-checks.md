@@ -251,7 +251,7 @@ Other ways to ask: *"check the clearance between services"* · *"what is within 
 
 ### Check model standards
 
-**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 2's and is kept as the record. Version 3 adds one line for a pattern written as a regular expression, so its C# moved; what is counted did not. It is DRAFT until it is run in Revit - NEEDS-CHECKING Group VC, FRAGMENT-ISSUES row 5b-2774 (D-30).
+**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 2's and is kept as the record. Version 3 adds one line for a pattern written as a regular expression, so its C# moved; what is counted did not. It is DRAFT until it is run in Revit - NEEDS-CHECKING Group VD, FRAGMENT-ISSUES row 5b-2774 (D-30).
 
 **What it does:** does this model follow the project's own naming and data rules, before it is issued.
 

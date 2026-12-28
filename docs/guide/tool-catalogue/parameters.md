@@ -185,7 +185,7 @@ Other ways to ask: *"rename these views"* · *"add AJ to the front of these name
 
 ### Export parameters to CSV
 
-**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 3's and is kept as the record. Version 4 says that a file was replaced and writes none when no column is on any element, so its C# moved. It is DRAFT until both are run in Revit - NEEDS-CHECKING Group VC, FRAGMENT-ISSUES row 5b-2770 (D-30).
+**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 3's and is kept as the record. Version 4 says that a file was replaced and writes none when no column is on any element, so its C# moved. It is DRAFT until both are run in Revit - NEEDS-CHECKING Group VD, FRAGMENT-ISSUES row 5b-2770 (D-30).
 
 **What it does:** get these parameters out into a spreadsheet.
 

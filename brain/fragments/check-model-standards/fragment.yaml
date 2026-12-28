@@ -144,7 +144,7 @@ proof-held: >
   the proof below is version 2's and is kept as the record. Version 3 adds one
   line for a pattern written as a regular expression, so its C# moved; what is
   counted did not. It is DRAFT until it is run in Revit - NEEDS-CHECKING Group
-  VC, FRAGMENT-ISSUES row 5b-2774 (D-30).
+  VD, FRAGMENT-ISSUES row 5b-2774 (D-30).
 
 proof:
   date: '2026-10-18'

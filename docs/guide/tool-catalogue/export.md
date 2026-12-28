@@ -144,7 +144,7 @@ Other ways to ask: *"make the IFC file"* · *"export the model for submission"*
 
 ### Export view image
 
-**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 2's and is kept as the record. Version 3 names the files it replaced and says why nothing was written, so its C# moved. It is DRAFT until both are run in Revit - NEEDS-CHECKING Group VC, FRAGMENT-ISSUES row 5b-2770 (D-30).
+**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 2's and is kept as the record. Version 3 names the files it replaced and says why nothing was written, so its C# moved. It is DRAFT until both are run in Revit - NEEDS-CHECKING Group VD, FRAGMENT-ISSUES row 5b-2770 (D-30).
 
 **What it does:** save these views out as pictures.
 
@@ -231,7 +231,7 @@ Other ways to ask: *"export these sheets to cad"* · *"send these to dwg"*
 
 ### Export views to FBX
 
-**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 1's and is kept as the record. Version 2 adds Revit's own message to a refusal, and version 3 names the files it replaced, so its C# moved. It is DRAFT until a 3D view is exported to a folder that is there, a second time over the same file, and to a folder that is not there, in Revit - NEEDS-CHECKING Group VC, FRAGMENT-ISSUES rows 5b-2341 and 5b-2770, issue #2121 (D-30).
+**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 1's and is kept as the record. Version 2 adds Revit's own message to a refusal, and version 3 names the files it replaced, so its C# moved. It is DRAFT until a 3D view is exported to a folder that is there, a second time over the same file, and to a folder that is not there, in Revit - NEEDS-CHECKING Group VD, FRAGMENT-ISSUES rows 5b-2341 and 5b-2770, issue #2121 (D-30).
 
 **What it does:** export the 3d view for the visualisation people.
 

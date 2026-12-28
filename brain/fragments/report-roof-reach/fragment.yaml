@@ -120,7 +120,7 @@ contract:
 proof-held: >
   the proof below is version 2's and is kept as the record. Version 3 says in
   `refused` why nothing could be measured, so its C# moved; the measure did not.
-  It is DRAFT until it is run in Revit - NEEDS-CHECKING Group VC, FRAGMENT-ISSUES
+  It is DRAFT until it is run in Revit - NEEDS-CHECKING Group VD, FRAGMENT-ISSUES
   row 5b-2773 (D-30).
 
 proof:

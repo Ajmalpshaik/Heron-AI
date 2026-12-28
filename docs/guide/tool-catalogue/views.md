@@ -288,7 +288,7 @@ Other ways to ask: *"give this 3D view the equipment close-up look for the duct 
 
 ### Assign scope box to view
 
-**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 2's and is kept as the record. Version 3 changes two refusal sentences and nothing that is written. It is DRAFT until it is run in Revit - NEEDS-CHECKING Group VC, FRAGMENT-ISSUES row 5b-2775 (D-30).
+**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 2's and is kept as the record. Version 3 changes two refusal sentences and nothing that is written. It is DRAFT until it is run in Revit - NEEDS-CHECKING Group VD, FRAGMENT-ISSUES row 5b-2775 (D-30).
 
 **What it does:** put a named scope box on views, grids, levels or reference planes, or take it off.
 
@@ -2397,7 +2397,7 @@ Other ways to ask: *"set the link to by linked view using their coordination pla
 
 ### Set render settings
 
-**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 2's and is kept as the record. Version 3 only carries Revit's own words out of a light group it will not read, so its C# moved; what it sets did not. It is DRAFT until it is run in Revit - NEEDS-CHECKING Group VC, FRAGMENT-ISSUES row 5b-2777 (D-30).
+**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 2's and is kept as the record. Version 3 only carries Revit's own words out of a light group it will not read, so its C# moved; what it sets did not. It is DRAFT until it is run in Revit - NEEDS-CHECKING Group VD, FRAGMENT-ISSUES row 5b-2777 (D-30).
 
 **What it does:** change a 3D view's render quality, output resolution, lighting scheme, light groups, background and exposure to new values.
 

@@ -170,7 +170,7 @@ contract:
 proof-held: >
   the proof below is version 3's and is kept as the record. Version 4 says that
   a file was replaced and writes none when no column is on any element, so its
-  C# moved. It is DRAFT until both are run in Revit - NEEDS-CHECKING Group VC,
+  C# moved. It is DRAFT until both are run in Revit - NEEDS-CHECKING Group VD,
   FRAGMENT-ISSUES row 5b-2770 (D-30).
 
 proof:

@@ -20,7 +20,7 @@ empty name takes the box off; SET_FAMILY_PREVIEW_VIEW read KEPT however often it
 
 HOW, AND WHAT IT CANNOT SAY
 tests/support/cards_run.py: each card's own C#, whole, against a stand-in model. What a
-real view, level or family answers is NEEDS REAL REVIT - Group VC.
+real view, level or family answers is NEEDS REAL REVIT - Group VD.
 
 A second tree may be named, to see it fail on older code:
     python tests/test_answers_say_what_was_read_run.py <folder>

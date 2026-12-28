@@ -23,7 +23,7 @@ HOW, AND WHAT IT CANNOT SAY
 tests/support/cards_run.py. Run twice: on tags that have a turn angle (2022 on), and on
 tags with no such member (2020). A stand-in tag moves its head when its leader is set,
 which is why the head is set last. What Revit itself refuses is NEEDS REAL REVIT -
-Group VC.
+Group VD.
 
 A second tree may be named, to see it fail on older code:
     python tests/test_copied_tags_run.py <folder>

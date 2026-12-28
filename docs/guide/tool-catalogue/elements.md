@@ -2985,7 +2985,7 @@ Lists the rebar numbering partitions in the model - for rebar, rebar couplers an
 
 ### Report roof reach
 
-**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 2's and is kept as the record. Version 3 says in `refused` why nothing could be measured, so its C# moved; the measure did not. It is DRAFT until it is run in Revit - NEEDS-CHECKING Group VC, FRAGMENT-ISSUES row 5b-2773 (D-30).
+**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 2's and is kept as the record. Version 3 says in `refused` why nothing could be measured, so its C# moved; the measure did not. It is DRAFT until it is run in Revit - NEEDS-CHECKING Group VD, FRAGMENT-ISSUES row 5b-2773 (D-30).
 
 **What it does:** is there a gap between two roofs: how far the end of one roof stops short of the other roof's upper face, measured with rays - a read.
 

@@ -363,7 +363,7 @@ contract:
 proof-held: >
   the proof below is version 1's and is kept as the record. Version 2 moved what
   the answer counts as done, not the C#. It is DRAFT until a preview and a real
-  run are read in Revit - NEEDS-CHECKING Group VC, FRAGMENT-ISSUES row 5b-2772
+  run are read in Revit - NEEDS-CHECKING Group VD, FRAGMENT-ISSUES row 5b-2772
   (D-30).
 
 proof:

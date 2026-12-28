@@ -100,7 +100,7 @@ contract:
 proof-held: >
   the proof below is version 2's and is kept as the record. Version 3 changes two
   refusal sentences and nothing that is written. It is DRAFT until it is run in
-  Revit - NEEDS-CHECKING Group VC, FRAGMENT-ISSUES row 5b-2775 (D-30).
+  Revit - NEEDS-CHECKING Group VD, FRAGMENT-ISSUES row 5b-2775 (D-30).
 
 proof:
   date: '2026-12-03'

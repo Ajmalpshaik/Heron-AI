@@ -160,7 +160,7 @@ proof-held: >
   the proof below is version 2's and is kept as the record. Version 3 only
   carries Revit's own words out of a light group it will not read, so its C#
   moved; what it sets did not. It is DRAFT until it is run in Revit -
-  NEEDS-CHECKING Group VC, FRAGMENT-ISSUES row 5b-2777 (D-30).
+  NEEDS-CHECKING Group VD, FRAGMENT-ISSUES row 5b-2777 (D-30).
 
 proof:
   date: '2026-10-20'

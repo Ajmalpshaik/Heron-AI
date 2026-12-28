@@ -23,7 +23,7 @@ The outcome word is taken from the outcome code itself, off each card's own `pro
 (tests/support/cards_run.py). EXTRACT_CAD_CURVES and REPORT_ROOF_REACH run in full; the
 two that need a whole project are asked with an answer shaped as their C# leaves it,
 and each value's place in that C# is read out of the file. The drawings, the rays and
-the sheets are NEEDS REAL REVIT - Group VC.
+the sheets are NEEDS REAL REVIT - Group VD.
 
 A second tree may be named, to see it fail on older code:
     python tests/test_a_look_is_not_a_change_run.py <folder>

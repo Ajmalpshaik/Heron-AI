@@ -1654,7 +1654,7 @@ Other ways to ask: *"set the reference planes' is reference to strong"* · *"mak
 
 ### Set family preview view
 
-**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 1's and is kept as the record. Version 2 reads the present preview view before it sets one, so its C# moved. It is DRAFT until it is run in Revit - NEEDS-CHECKING Group VC, FRAGMENT-ISSUES row 5b-2776 (D-30).
+**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 1's and is kept as the record. Version 2 reads the present preview view before it sets one, so its C# moved. It is DRAFT until it is run in Revit - NEEDS-CHECKING Group VD, FRAGMENT-ISSUES row 5b-2776 (D-30).
 
 **What it does:** take the family's preview picture from this view.
 

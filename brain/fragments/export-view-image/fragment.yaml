@@ -124,7 +124,7 @@ contract:
 proof-held: >
   the proof below is version 2's and is kept as the record. Version 3 names the
   files it replaced and says why nothing was written, so its C# moved. It is
-  DRAFT until both are run in Revit - NEEDS-CHECKING Group VC, FRAGMENT-ISSUES
+  DRAFT until both are run in Revit - NEEDS-CHECKING Group VD, FRAGMENT-ISSUES
   row 5b-2770 (D-30).
 
 proof:

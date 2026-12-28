@@ -174,7 +174,7 @@ Other ways to ask: *"the room tags are in the wrong place"* · *"move the tags t
 
 ### Copy tags to replacements
 
-**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 1's, on Revit 2020, and is kept as the record. Version 2 sets each part of a tag by itself and says why nothing was made, so its C# moved. It is DRAFT until it is run in Revit, 2022 or later among them - NEEDS-CHECKING Group VC, FRAGMENT-ISSUES row 5b-2771 (D-30).
+**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 1's, on Revit 2020, and is kept as the record. Version 2 sets each part of a tag by itself and says why nothing was made, so its C# moved. It is DRAFT until it is run in Revit, 2022 or later among them - NEEDS-CHECKING Group VD, FRAGMENT-ISSUES row 5b-2771 (D-30).
 
 **What it does:** give each replacement element the tags its old element carries, in every view.
 

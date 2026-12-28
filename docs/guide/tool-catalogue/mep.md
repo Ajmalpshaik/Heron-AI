@@ -1066,7 +1066,7 @@ Other ways to ask: *"break the connection between them"* · *"unhook this fittin
 
 ### Draw MEP from CAD
 
-**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 1's and is kept as the record. Version 2 moved what the answer counts as done, not the C#. It is DRAFT until a preview and a real run are read in Revit - NEEDS-CHECKING Group VC, FRAGMENT-ISSUES row 5b-2772 (D-30).
+**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 1's and is kept as the record. Version 2 moved what the answer counts as done, not the C#. It is DRAFT until a preview and a real run are read in Revit - NEEDS-CHECKING Group VD, FRAGMENT-ISSUES row 5b-2772 (D-30).
 
 **What it does:** turn the duct and pipe linework of a linked CAD background into real ductwork or pipework in one go - the runs, their elbows and tees, at the dimensions handed in.
 

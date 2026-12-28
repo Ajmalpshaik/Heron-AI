@@ -518,7 +518,7 @@ Other ways to ask: *"list the revision clouds on these sheets"* · *"which cloud
 
 ### List revisions
 
-**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 2's and is kept as the record. Version 3 only carries Revit's own words out of a value it will not read, so its C# moved; the lists did not. It is DRAFT until it is run in Revit - NEEDS-CHECKING Group VC, FRAGMENT-ISSUES row 5b-2777 (D-30).
+**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 2's and is kept as the record. Version 3 only carries Revit's own words out of a value it will not read, so its C# moved; the lists did not. It is DRAFT until it is run in Revit - NEEDS-CHECKING Group VD, FRAGMENT-ISSUES row 5b-2777 (D-30).
 
 **What it does:** every revision in the project, numeric or alphanumeric, and which sheets carry each one.
 

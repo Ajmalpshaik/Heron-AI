@@ -40,7 +40,7 @@ capability: CREATE_SHEETS
 # VERSION 9 (2026-12-28, row 5b-2772): a preview reads NOTHING CHANGED. `preview`
 # is what would be made, and counted as a result it made a call that kept no
 # sheet answer KEPT. It is told as before, and the C# did not move. DRAFT until
-# NEEDS-CHECKING Group VC is run as well.
+# NEEDS-CHECKING Group VD is run as well.
 version: 9
 source: OFFICIAL
 risk: MODIFY
