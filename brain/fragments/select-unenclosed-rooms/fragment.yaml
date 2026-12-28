@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-RM-028
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,7 +9,11 @@ semantic-identity: "find the rooms that are not enclosed or were never placed"
 kind: filter
 domain: revit.selection
 capability: SELECT_UNENCLOSED_ROOMS
-version: 3
+# VERSION 4 (2026-12-28, row 5b-3145) - THE ANSWER FIRST. Seen on Revit 2024: the
+# reply listed the 56 rooms looked through before the 16 with no area. `findings` says
+# "16 of 56 room(s) in this model have no area" and how many of each fault, and the
+# rooms looked through are not handed back. What is found is version 3's. NOT RUN.
+version: 4
 source: OFFICIAL
 risk: READ
 
@@ -115,6 +119,15 @@ contract:
       # up in THIS model (FRAGMENT-ISSUES row 75).
       role: accounting
       type: IList<string>
+    - name: findings
+      # VERSION 4. The answer in one sentence.
+      role: accounting
+      type: IList<string>
+
+proof-held: >
+  the proof below is version 3's and is kept as the record. Version 4 finds the same
+  rooms and says the answer in a sentence, so its C# moved. It is DRAFT until that is
+  read in Revit (D-30, FRAGMENT-ISSUES row 5b-3145).
 
 proof:
   date: '2026-10-18'

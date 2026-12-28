@@ -1,6 +1,12 @@
 # D-30: the negative case is what catches "succeeded and did nothing".
 
 positive:
+  # VERSION 4, 2026-12-28 (row 5b-3145). NOT RUN.
+  - given: a model of 56 rooms, 16 of them with no area
+    expect: >
+      `findings` "16 of 56 room(s) in this model have no area: ..." with the count of
+      each fault, and no list of the 56
+
   - given: a model with two rooms placed outside the walls
     expect: >
       both in `elements` and in `unenclosed`, and `roomsChecked` equal to the total

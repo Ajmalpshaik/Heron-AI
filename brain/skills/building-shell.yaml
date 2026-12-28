@@ -269,7 +269,7 @@ purpose: |
         from the document.
   2. Check every room is enclosed: a room that is not enclosed has no area,
      and it almost always means two walls do not meet.
-     -> SELECT_UNENCLOSED_ROOMS (PROVEN) must return none.
+     -> SELECT_UNENCLOSED_ROOMS (DRAFT) must return none.
   3. Tie each room's top to the level above, when the rooms must reach it.
      -> SET_ROOM_LIMITS (DRAFT).
   4. Name them, in ONE call keyed on Number - never a find and a write per

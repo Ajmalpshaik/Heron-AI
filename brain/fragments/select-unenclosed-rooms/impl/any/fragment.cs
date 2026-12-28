@@ -1,6 +1,6 @@
 // NOT STANDALONE. Assumes `doc`, `includeRooms`, `includeSpaces`,
 // `includeAreas` and `includeLinks` are in scope, and leaves `elements`, `unplaced`, `unenclosed`,
-// `roomsChecked`, `linksSearched` and `linkedMatches` behind.
+// `roomsChecked`, `linksSearched`, `linkedMatches` and `findings` behind.
 //
 // READ ONLY. Opens no transaction and needs none.
 //
@@ -53,6 +53,11 @@ var elements = new List<Element>();
 var unplaced = new List<ElementId>();
 var unenclosed = new List<ElementId>();
 
+// VERSION 4 (row 5b-3145): THE ANSWER FIRST, IN WORDS. What was looked through stays in
+// this block: left beside the answer it was printed before it, 56 rooms above the 16.
+var findings = new List<string>();
+var roomsChecked = 0;
+{
 var candidates = new List<SpatialElement>();
 
 if (includeRooms)
@@ -79,7 +84,7 @@ if (includeAreas)
         .OfType<SpatialElement>());
 }
 
-int roomsChecked = candidates.Count;
+roomsChecked = candidates.Count;
 
 foreach (var spatial in candidates)
 {
@@ -94,6 +99,21 @@ foreach (var spatial in candidates)
 
     if (placed) unenclosed.Add(spatial.Id); else unplaced.Add(spatial.Id);
     elements.Add(spatial);
+}
+
+if (!includeRooms && !includeSpaces && !includeAreas)
+    findings.Add("Nothing was looked at: includeRooms, includeSpaces and includeAreas are all false.");
+else
+{
+    var asked = string.Join(" and ", new[] { includeRooms ? "room(s)" : null, includeSpaces ? "space(s)" : null,
+        includeAreas ? "area(s)" : null }.Where(w => w != null).ToArray());
+    findings.Add(elements.Count == 0
+        ? "Every one of the " + roomsChecked + " " + asked + " in this model has an area."
+        : elements.Count + " of " + roomsChecked + " " + asked + " in this model have no area: " + unenclosed.Count
+            + " placed where the boundaries do not close, " + unplaced.Count + " never placed.");
+    if (roomsChecked == 0)
+        findings[0] = "This model holds no " + asked + ", so there was none to look at.";
+}
 }
 
 // ---- D-59: which links, only when asked for --------------------------------
