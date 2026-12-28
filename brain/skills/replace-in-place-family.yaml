@@ -245,7 +245,7 @@ purpose: |
      level line; for a face-hosted one its Schedule Level), or one they name.
      -> no Heron tool: worked out from Stage 1's record.
   2. Place it, by how the NEW family is hosted.
-     -> LEVEL OR WORK PLANE: PLACE_FAMILY_INSTANCES (PROVEN), symbol= the
+     -> LEVEL OR WORK PLANE: PLACE_FAMILY_INSTANCES (DRAFT), symbol= the
         type, points= in millimetres in the model's own coordinates (Z is the
         height in the model, not above the level) and level=. It reads each
         one back.
@@ -257,7 +257,7 @@ purpose: |
   3. WHERE THE PLACEMENT REFUSES, OR PUTS IT ELSEWHERE THAN ASKED - copy an
      existing instance of the new type.
      -> FILTER_ELEMENTS_BY_ID (PROVEN), elementIds= the source's id - read
-        `named` - then COPY_ELEMENTS (PROVEN), expect_from=
+        `named` - then COPY_ELEMENTS (DRAFT), expect_from=
         "filter-elements-by-id where elementIds=<source id>", once per old
         one: offset= the plan step from the source's centre to the old one's,
         0 in Z, when the source stands on the old one's level; toLevels= that
@@ -283,7 +283,7 @@ purpose: |
         as it was printed - and read `named`: it must be the new family's
         type, not the old one still standing in the same place. Typed ids are
         taken on a read only.
-     -> ROTATE_ELEMENTS (PROVEN), angleRadians, pivot= its own centre; and,
+     -> ROTATE_ELEMENTS (DRAFT), angleRadians, pivot= its own centre; and,
         where it must be handed the other way, MIRROR_ELEMENTS (DRAFT) with
         asCopy=false - each with expect_from="filter-elements-by-id where
         elementIds=<that id>", so it turns that one unit and nothing else.

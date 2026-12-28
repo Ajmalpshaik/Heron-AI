@@ -22,7 +22,10 @@ capability: FORCE_TAG_LEADER_LSHAPE
 # Version 2's proof below is kept as the record of what it proved; its C#
 # moved, so the card is DRAFT until version 3 is proved (D-30). NOT RUN IN
 # REVIT.
-version: 3
+# VERSION 4 (2026-12-28, row 5b-2509) - a refused tag says why, in the new
+# `findings`, in Revit's own words where Revit refused it. What is bent is
+# unchanged. NOT RUN.
+version: 4
 source: OFFICIAL
 risk: MODIFY
 
@@ -165,6 +168,16 @@ contract:
       # "did this come back empty" (D-52).
       role: accounting
       type: IList<ElementId>
+    # VERSION 4. The reason for each id in `refused`.
+    - name: findings
+      role: accounting
+      type: IList<string>
+
+proof-held: >
+  the proof below is version 2's and is kept as the record. Version 3 counts a
+  tag bent by the second route and version 4 says why one was refused, so the C#
+  moved. It is DRAFT until tags are bent, and one Revit refuses is named with the
+  reason, in Revit - FRAGMENT-ISSUES row 5b-2509, issue #2424 (D-30).
 
 proof:
   date: '2026-10-18'

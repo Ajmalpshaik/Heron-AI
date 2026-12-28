@@ -39,6 +39,13 @@ negative:
       `interiorPointUsed`. Version 1 put it in the middle of the block, counted
       it in `centred` and named it nowhere
 
+  # VERSION 3 (2026-12-28, rows 5b-2459 and 5b-2509). FAILS on version 2, which
+  # gave ids and no reason. NOT RUN.
+  - given: VERSION 3 - three room tags, one of them pinned
+    expect: >
+      centred 2, the pinned one where it was, its id in `refused` and `findings`
+      saying it is pinned. That tag alone - centred 0 and nothing changed
+
   - given: a tag whose room was deleted, or a room that was never placed
     expect: >
       its id in `orphanTags` and no move. There is nothing to centre on, and

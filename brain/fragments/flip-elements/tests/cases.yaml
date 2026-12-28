@@ -59,6 +59,13 @@ positive:
       `workPlaneFlips`. Version 4 refused the call. NOT RUN
 
 negative:
+  # VERSION 6 (2026-12-28, row 5b-2459). FAILS on version 5, which counted the
+  # facing flip and said nothing of the hand. NOT RUN.
+  - given: a family with a facing control and no hand control, flipHand and flipFacing true
+    expect: >
+      flipped = 1, its facing read back turned, and `findings` naming it - its
+      family has no flip control for the hand
+
   - given: >
       version 4 (row 5b-1881) - the same model, a door with no room on either
       side on ANY phase it stands in, flipFacing true

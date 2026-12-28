@@ -35,11 +35,13 @@
 // and calculation pages, which this card does not change.
 //
 // EVERYTHING IS PARSED BEFORE ANYTHING IS WRITTEN, so a bad entry changes
-// nothing. A SETTING REVIT REFUSES is caught with Revit's own reason, every
-// setting already written in this call is put back to the value read before,
-// and the answer is `refused` with that reason - NOTHING WAS CHANGED. If a
-// put-back itself fails, the whole call throws, so the caller's transaction
-// rolls back (Golden Rule 16).
+// nothing. A SETTING REVIT REFUSES is caught with Revit's own reason, the
+// SubTransaction the settings are written in is rolled back, and the answer is
+// `refused` with that reason - NOTHING WAS CHANGED.
+//
+// VERSION 2 (row 5b-2530) - ROLLED BACK, NOT WRITTEN BACK. Version 1 wrote each
+// old value back by hand. Revit counts that as a second change, so the reply
+// said NOTHING WAS CHANGED under a line that said KEPT.
 //
 // READ BACK. `before` and `after` are every setting this card reaches, read off
 // the model before and after; a value asked for that reads back different
@@ -321,34 +323,30 @@ if (refused == null)
     }
 }
 
-// ---- write, and on a refusal by Revit put back what this call wrote ------------
+// ---- write inside a step of its own, rolled back whole when Revit refuses one ---
 if (refused == null)
 {
     before = describe();
     var written = new List<Tuple<string, string, object, Func<object>, Action<object>, object>>();
     var already = new List<string>();
-    foreach (var p in plans)
+    using (var attempt = new SubTransaction(doc))
     {
-        var now = show(p.Item2, p.Item4());
-        if (now == show(p.Item2, p.Item3)) { already.Add(p.Item1 + " " + now); continue; }
-        try { p.Item5(p.Item3); written.Add(p); }
-        catch (Exception ex)
+        attempt.Start();
+        foreach (var p in plans)
         {
-            foreach (var w in Enumerable.Reverse(written))
+            var now = show(p.Item2, p.Item4());
+            if (now == show(p.Item2, p.Item3)) { already.Add(p.Item1 + " " + now); continue; }
+            try { p.Item5(p.Item3); written.Add(p); }
+            catch (Exception ex)
             {
-                try { w.Item5(w.Item6); }
-                catch (Exception back)
-                {
-                    throw new InvalidOperationException("Revit refused " + p.Item1 + " = " + show(p.Item2, p.Item3) + " ("
-                        + ex.Message + ") and then would not put " + w.Item1 + " back (" + back.Message + "). The whole "
-                        + "change is rolled back, so NOTHING WAS CHANGED.", ex);
-                }
+                refused = "Revit refused " + p.Item1 + " = " + show(p.Item2, p.Item3) + ": " + ex.Message + " NOTHING WAS CHANGED - "
+                    + (written.Count == 0 ? "nothing had been written yet." : "the " + written.Count + " setting(s) already written were put back.");
+                written.Clear();
+                break;
             }
-            refused = "Revit refused " + p.Item1 + " = " + show(p.Item2, p.Item3) + ": " + ex.Message + " NOTHING WAS CHANGED - "
-                + (written.Count == 0 ? "nothing had been written yet." : "the " + written.Count + " setting(s) already written were put back.");
-            written.Clear();
-            break;
         }
+        if (refused != null || written.Count == 0) attempt.RollBack();
+        else attempt.Commit();
     }
     if (refused == null)
     {

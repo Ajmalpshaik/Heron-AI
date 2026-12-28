@@ -1,7 +1,7 @@
 heron-agent: HERON-REVIT-FAM-012
 heron-step: 14
-heron-status: PROVEN
-# PROMOTED 2026-12-12 BY AJMAL PS'S OWN RUN OF THIS LINE, after he signed the
+heron-status: DRAFT
+# VERSION 10 PROMOTED 2026-12-12 BY AJMAL PS'S OWN RUN OF THIS LINE, after he signed the
 # proof: NEEDS-CHECKING Group SX (Revit 2024, session 41540, add-in 0.5.0.0,
 # scratch SX Line Host; a kept copy on the reference line's End plane followed
 # SX Angle 90 -> 45 -> 90). Still owed: Revit 2020 (D-131).
@@ -86,9 +86,16 @@ capability: PLACE_FAMILY_INSTANCES
 # block below, kept as the record of what it proved); its C# moved, so it is
 # DRAFT again until NEEDS-CHECKING Group OH is run (D-30) - on the owner's word
 # of 2026-11-16 to fix every issue from #852 to #854.
-version: 10
+version: 11
 source: OFFICIAL
 risk: MODIFY
+
+# VERSION 11 (2026-12-28) - WHY A HEIGHT CANNOT BE PUT RIGHT IS SAID AS IT IS, and
+# back to DRAFT. FRAGMENT-ISSUES row 5b-2448, issue #2392: on Revit 2024 a desk
+# asked 40 mm above its level was refused with "it carries no Elevation from
+# Level", where the desk carries it and Revit holds it read-only. It refuses as
+# before and keeps nothing; the reason is now the true one of the three. A point
+# that took nothing is named in `findings` with why (row 5b-2509).
 
 # VERSION 10 (2026-12-12) - A NESTED FAMILY ON A REFERENCE LINE'S OWN PLANE,
 # and DRAFT that day. Asked for by the threaded-elbow session, which relays
@@ -354,6 +361,12 @@ contract:
       # VERSION 4. How many were placed and as what, and what was done with a
       # column's top.
       type: IList<string>
+
+proof-held: >
+  the proof below is version 10's and is kept as the record. Version 11 says why
+  a height cannot be put right and which points took nothing, so its C# moved. It
+  is DRAFT until a layout that is placed and a desk asked above its level are run
+  in Revit - FRAGMENT-ISSUES row 5b-2448, issue #2392 (D-30).
 
 proof:
   date: '2026-12-12'

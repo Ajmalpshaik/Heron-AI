@@ -9,10 +9,14 @@ semantic-identity: "mirror these elements across a vertical plane"
 kind: action
 domain: revit.geometry
 capability: MIRROR_ELEMENTS
-version: 3
+version: 4
 source: OFFICIAL
 risk: MODIFY
 
+# VERSION 4 (2026-12-28) - Each element not mirrored in place says why, and a
+# pinned one is named and not tried. Nothing mirrored at all is a refusal, in the
+# new `refused` (row 5b-2509, issue #2424). NOT RUN.
+#
 # VERSION 3 (2026-12-26) - Two points at the same place are refused in words:
 # `findings` is new and says the mirror line needs two different points. Version
 # 2 answered `degenerate` true and nothing else (row 5b-2375, issue #2267).
@@ -74,16 +78,23 @@ contract:
       # to mirror across. A refusal, never a mirror it made (D-52).
       role: accounting
       type: bool
+    - name: refused
+      # VERSION 4. Why nothing at all was mirrored - no mirror line, or every
+      # element pinned. Null when anything was tried (D-52).
+      role: accounting
+      type: string
     - name: findings
       # VERSION 3. Why nothing was mirrored, in words, when `degenerate` is true.
+      # VERSION 4. And why each one in `notMirrored` and `notChecked` is there.
       # Empty otherwise.
       type: IList<string>
 
 proof-held: >
   the proof below is version 1's and is kept as the record. Version 2 reads an
-  in-place mirror back and version 3 says a refusal in words, so its C# moved.
-  It is DRAFT until a mirror in place, a mirror as a copy, a pinned element and
-  two equal points are run in Revit on version 3 (D-30).
+  in-place mirror back, version 3 says a refusal in words and version 4 says why
+  each one was not mirrored, so its C# moved. It is DRAFT until a mirror in
+  place, a mirror as a copy, a pinned element and two equal points are run in
+  Revit on version 4 - FRAGMENT-ISSUES row 5b-2509, issue #2424 (D-30).
 
 proof:
   date: '2026-09-10'
