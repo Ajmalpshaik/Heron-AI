@@ -202,14 +202,14 @@ purpose: |
 
   STAGE 6 - PROJECT TESTING
   The family is saved first, because a load reads the file: SAVE_DOCUMENT
-  (PROVEN, Publish), as family-creation Stage 13 item 6 and its SAVE RULE say,
+  (DRAFT, Publish), as family-creation Stage 13 item 6 and its SAVE RULE say,
   and its file's time checked on disk BEFORE the load, as Stage 7 says - the
   card's proof saved another open document, not the family in front.
   Heron's rule: a project the modeller names, never a job model unless the
   modeller asks (family-creation Stage 12).
   1. Load it.
      -> ACTIVATE_DOCUMENT (DRAFT) to the project, revit_use_this_model; then
-        LOAD_FAMILY (PROVEN) with the .rfa's path. A tag of the
+        LOAD_FAMILY (DRAFT) with the .rfa's path. A tag of the
         same name already loaded is refused; reload=true, after a fix, is
         asked for, never assumed.
   2. Tag a few elements of that category in a view the modeller names.
@@ -220,7 +220,7 @@ purpose: |
   3. SEE it on real values.
      -> revit_view_image of that view: a Bottom Elevation of +1200 reading
         "Bottom +1200", before it is used on a whole drawing. The value it
-        should show is READ_ELEMENT_PARAMETERS (PROVEN) on the tagged
+        should show is READ_ELEMENT_PARAMETERS (DRAFT) on the tagged
         element. A label that shows nothing, or not that value, is said -
         never passed over.
   4. A fault goes back to the family: ACTIVATE_DOCUMENT to its file, fix,
@@ -229,7 +229,7 @@ purpose: |
   STAGE 7 - FINAL SAVE AND DELIVERY
   family-creation Stage 13: back in the family first (ACTIVATE_DOCUMENT and
   revit_use_this_model), items 6 to 9 and its SAVE RULE - SAVE_DOCUMENT
-  (PROVEN, Publish) saves the family Heron works in once its change is kept -
+  (DRAFT, Publish) saves the family Heron works in once its change is kept -
   its proof saved another open document, not the family in front; the
   modeller's Ctrl+S only where it is refused. The save is checked, never
   taken from "I saved": REPORT_OPEN_DOCUMENTS (DRAFT, a read) fileTimes, and

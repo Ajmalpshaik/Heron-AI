@@ -208,3 +208,6 @@ else
         }
     }
 }
+
+// Why no view was opened, in words (version 5, row 5b-2744).
+var refused = opened ? "" : string.Join(" ", findings);

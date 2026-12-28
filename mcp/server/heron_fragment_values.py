@@ -710,19 +710,64 @@ def _provides_lines(provides, entries=None, items=None, constants=None, units=No
         # longer than what arrived has lines nobody here has seen. The longest is
         # kept first, so of two lists with the same lines one still prints, and
         # where a line is printed does not depend on which name sorts first.
+        #
+        # AND ONLY WHERE NOTHING IS LOST BY IT (row 5b-2720). On Revit 2024 the 15
+        # rooms that are not enclosed were said to be "printed under candidates",
+        # beside the 27 that are fine: which 15 was the one thing asked. So a list
+        # is left out where the other place is the same list, or a text that holds
+        # exactly these. Where the other place holds MORE, the reply says which
+        # they are in it - their numbers there, or where they start and end in a
+        # text - and prints short names, which read better than numbers. Where that
+        # would be a guess, as with two items of the same words, they are printed.
         texts = dict((str(name), str(data[name])) for name in data
                      if list_size(data[name]) is None
                      and dictionary_size(data[name]) is None
                      and str(name) not in unsafe)
+        written = {}
         printed_elsewhere = {}
         kept_lists = []
 
-        def word_for_word(line, text):
-            """True when `line` stands whole in `text` - "1" inside "1020206"
-            is not "1", so a list of short values is never taken as printed.
-            Plain string work, so the helper still runs on its own (no `re`)."""
-            def joins(char):
-                return char.isalnum() or char == "_"
+        def spelled(text):
+            """`text` with its line breaks as line breaks: the doors hand a reply
+            over with each one written out as two characters (heron_run_records
+            .one_line), which would stand as a letter in front of the next line."""
+            return str(text).replace("\r\n", "\n").replace("\\r\\n", "\n").replace("\\n", "\n")
+
+        def squeezed(text, numbered):
+            """`text` without its spaces - nor its numbers, where the lines are
+            numbered - so two separators, or a piece ending in one, compare."""
+            return "".join(char for char in text if char != " "
+                           and not (numbered and char.isdecimal()))
+
+        def ends_well(text, start, end, mark, numbered):
+            """(True when nothing of the same run stands before `start`, the same
+            after `end`), `mark` being what separates the lines."""
+            head = text[:start].rstrip(" \t\n-*'\"[(")
+            if numbered:
+                bare = head.rstrip(".)")
+                if bare != head and bare != bare.rstrip("0123456789"):
+                    head = bare.rstrip("0123456789").rstrip(" \t\n-*'\"[(")
+            # Nothing before it, a heading, or words with no separator among them.
+            piece = text[max([0] + [text.rfind(stop, 0, start) + len(stop) for stop
+                                    in (":", "\n", ". ") if stop in text[:start]]):start]
+            clean = (not head or head.endswith(":")
+                     or (mark != "" and "\n" not in mark and mark not in squeezed(piece, numbered)))
+            rest = text[end:].lstrip(")]'\"")
+            if rest[:1] == "." and "." not in mark and rest[1:2] in ("", " ", "\n"):
+                rest = rest[1:]
+                if mark and "\n" not in mark:
+                    return clean, True
+            return clean, (not rest.strip() or rest[:1] == ";" and mark == ","
+                           or rest[:1] == "\n" and (rest[:2] == "\n\n" or "\n" not in mark
+                                                   or not squeezed(rest, numbered).startswith(mark)))
+
+        def joins(char):
+            return char.isalnum() or char == "_"
+
+        def stands_in(line, text):
+            """True when `line` stands whole in `text` - "1" inside "1020206" is
+            not "1", so a list of short values is never taken as printed. Plain
+            string work, so the helper still runs on its own (no `re`)."""
             start = text.find(line)
             while start >= 0:
                 end = start + len(line)
@@ -732,6 +777,53 @@ def _provides_lines(provides, entries=None, items=None, constants=None, units=No
                 start = text.find(line, start + 1)
             return False
 
+        def in_text(lines, text):
+            """
+            Where these lines stand one after another in `text`, in this order and
+            with one separator between them: "" when they are all it holds there -
+            the whole text, or a run with a heading before it and a stop after it -
+            the words saying where they start and end when more of the same stands
+            beside them, and None when they do not stand together.
+            """
+            lines = [spelled(line) for line in lines]
+            lines = [line for line in lines if line.strip()]
+            start = text.find(lines[0])
+            while start >= 0:
+                first, end, marks, numbered = start, start + len(lines[0]), [], False
+                for line in lines[1:]:
+                    after = text.find(line, end)
+                    gap = text[end:after] if after >= 0 else ""
+                    digits = any(char.isdecimal() for char in gap)
+                    plain = squeezed(gap.replace(" and ", " "), True)
+                    if not gap or len(gap) > 12 or any(char.isalnum() for char in plain) \
+                            or (digits and plain[-1:] not in (".", ")")):
+                        end = -1
+                        break
+                    numbered = numbered or digits
+                    marks.append("and" if " and " in gap and plain in ("", ",") else plain)
+                    end = after + len(line)
+                # A SENTENCE'S LAST ONE: "1, 2 and 3".
+                if end >= 0 and len(marks) > 1 and marks[-1] == "and":
+                    marks.pop()
+                whole = (end >= 0 and len(set(marks)) <= 1
+                         and not (first > 0 and joins(text[first - 1]))
+                         and not (end < len(text) and joins(text[end])))
+                if whole:
+                    mark = marks[0] if marks and marks[0] != "and" else ","
+                    clean, stops = ends_well(text, first, end, mark, numbered)
+                    if clean and stops:
+                        return ""
+                    opens = lines[0].split("\n")[0][:40].rstrip()
+                    closes = lines[-1].split("\n")[0][:40].rstrip()
+                    if text.find(opens) != first or (
+                            len(lines) > 1 and text.find(closes, first + 1) != end - len(lines[-1])):
+                        return None
+                    return ", one after another from %s to %s" % (
+                        '"%s"' % opens if text[:first].strip() else "its start",
+                        '"%s"' % closes if text[end:].strip(" .)\n") else "its end")
+                start = text.find(lines[0], start + 1)
+            return None
+
         def whole_list(name):
             sent = items_arrived(name)
             count = list_size(data[name])
@@ -739,22 +831,102 @@ def _provides_lines(provides, entries=None, items=None, constants=None, units=No
                 return None
             return sent
 
+        def numbers_said(numbers):
+            """"4-6, 9 and 12", in the order given."""
+            runs = []
+            for number in numbers:
+                if runs and str(number).isdecimal() and str(runs[-1][1]).isdecimal() \
+                        and int(number) == int(runs[-1][1]) + 1:
+                    runs[-1][1] = number
+                else:
+                    runs.append([number, number])
+            said = []
+            for low, high in runs:
+                if low == high:
+                    said.append(str(low))
+                elif int(high) == int(low) + 1:
+                    said.extend([str(low), str(high)])
+                else:
+                    said.append("%s-%s" % (low, high))
+            return said[0] if len(said) == 1 else ", ".join(said[:-1]) + " and " + said[-1]
+
+        def where_printed(name):
+            """What stands for this list's lines, or None: print them."""
+            lines = [str(line) for line in whole_list(name).values()]
+            if not any(line.strip() for line in lines):
+                return None
+            count, partly = len(lines), None
+            held = dict((other, [str(line) for line in whole_list(other).values()])
+                        for other in kept_lists)
+            for other in texts:
+                if other not in written:
+                    written[other] = spelled(texts[other])
+            # A LIST OF THREE OR FEWER IS NAMED ON ITS OWN LINE, just above: only the
+            # rest of each sentence is looked up, so where it stands loses nothing -
+            # while the start printed there is the start of one line only.
+            if count <= 3 and all(line[:60] in str(data[name]) for line in lines) \
+                    and len(set(line[:60] for line in lines)) == count:
+                found_in = []
+                for line in lines:
+                    here = [other for other in sorted(texts)
+                            if written[other].count(spelled(line[:60])) == 1
+                            and stands_in(spelled(line), written[other])]
+                    here = here or [other for other in kept_lists if line in held[other]
+                                    and sum(one[:60] == line[:60] for one in held[other]) == 1]
+                    if not here:
+                        found_in = []
+                        break
+                    if here[0] not in found_in:
+                        found_in.append(here[0])
+                if found_in:
+                    return ("its %d line(s) are printed under %s - not printed again."
+                            % (count, " and ".join(found_in)))
+            for other in sorted(texts):
+                where = in_text(lines, written[other])
+                if where == "":
+                    return "its %d line(s) are printed under %s - not printed again." % (count, other)
+                partly = partly or (where and "its %d line(s) are printed under %s%s - not printed "
+                                    "again." % (count, other, where))
+            for other in kept_lists:
+                if held[other] == lines:
+                    return ("its %d line(s) are the same as under %s - not printed again."
+                            % (count, other))
+            # SHORT NAMES ARE PRINTED: 15 rooms by name read better than 15 numbers
+            # to look up, and cost about as much. A sentence costs more than that.
+            if max(len(line) for line in lines) <= 60 and sum(len(line) + 9 for line in lines) <= 600:
+                return None
+            places = []
+            if len(set(lines)) == count:
+                for other in sorted(kept_lists, key=lambda o: -sum(line in held[o] for line in lines)):
+                    numbers = list(whole_list(other))
+                    found = [numbers[held[other].index(line)] for line in lines
+                             if held[other].count(line) == 1]
+                    if len(found) == count:
+                        places = [(other, found)]
+                        break
+                if not places:
+                    left = list(lines)
+                    for other in kept_lists:
+                        numbers = list(whole_list(other))
+                        mine = [line for line in left if held[other].count(line) == 1]
+                        if mine:
+                            places.append((other, [numbers[held[other].index(line)] for line in mine]))
+                            left = [line for line in left if line not in mine]
+                    if left:
+                        places = []
+            if places:
+                return "its %d line(s) are %s - not printed again." % (count, " and ".join(
+                    "number%s %s under %s" % ("" if len(found) == 1 else "s", numbers_said(found), other)
+                    for other, found in places))
+            if partly and len(partly) < sum(len(line) + 9 for line in lines):
+                return partly
+            return None
+
         candidates = [name for name in data if whole_list(name)]
         for name in sorted(candidates, key=lambda n: (-len(whole_list(n)), str(n))):
-            found_in = []
-            for line in whole_list(name).values():
-                line = str(line)
-                where = [other for other in sorted(texts) if word_for_word(line, texts[other])]
-                if not where:
-                    where = [other for other in kept_lists
-                             if line in [str(v) for v in whole_list(other).values()]]
-                if not where:
-                    found_in = None
-                    break
-                if where[0] not in found_in:
-                    found_in.append(where[0])
-            if found_in and any(str(v).strip() for v in whole_list(name).values()):
-                printed_elsewhere[str(name)] = found_in
+            where = where_printed(name)
+            if where:
+                printed_elsewhere[str(name)] = where
             else:
                 kept_lists.append(name)
 
@@ -847,8 +1019,7 @@ def _provides_lines(provides, entries=None, items=None, constants=None, units=No
                 lines.append("  %-*s  %s" % (width, name, data[name]))
                 where = printed_elsewhere.get(str(name))
                 if where:
-                    lines.append("    its %d line(s) are printed under %s - not printed again."
-                                 % (len(whole), " and ".join(where)))
+                    lines.append("    " + where)
                 elif whole:
                     rows = all(str(whole[number]).lstrip()[:1] in ("{", "[") for number in whole)
                     most = 0 if kept else 15000 if rows and not share else share

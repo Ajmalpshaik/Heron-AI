@@ -66,6 +66,7 @@ Func<double, string> mm = feet => Math.Round(feet * 304.8, 0).ToString("0", inva
 Func<XYZ, string> pt = p => p == null ? "?" : "(" + mm(p.X) + ", " + mm(p.Y) + ", " + mm(p.Z) + ") mm";
 Func<string, string> quoted = n => "\"" + (n ?? "") + "\"";
 var lines = new List<string>();
+var repeats = 0;
 
 // ---- What kind -------------------------------------------------------------
 var k = (kind ?? "").Trim().ToLowerInvariant().Replace(" ", "").Replace("load", "");
@@ -307,6 +308,7 @@ if (ok && hosts.Count > 0)
         {
             skipped.Add(describe(e) + " - load " + again.Id + " in " + quoted(theCase.Name) + " already carries "
                 + force(firstForce(again)) + (endPoint != null ? " at that end" : "") + "; not placed twice.");
+            repeats++;
             continue;
         }
         LoadBase made = null;
@@ -349,8 +351,21 @@ if (ok && hosts.Count > 0)
         if (made != null) keep(made, onWhat);
     }
     if (noAnalytical.Count > 0)
+    {
+        // VERSION 2 (row 5b-2744): the way out is named beside the reason.
+#if REVIT2020 || REVIT2021 || REVIT2022
+        var wayOut = " Tick Enable Analytical Model in their Properties, then place the load.";
+#else
+        var wayOut = " CREATE_ANALYTICAL_ELEMENTS makes one from each beam, column, wall or floor; then place the load.";
+#endif
         findings.Add(noAnalytical.Count + " element(s) have no analytical element, so no load was placed on them - "
-            + "never a free load in their place: " + string.Join(", ", noAnalytical.Select(id => describe(doc.GetElement(id)))) + ".");
+            + "never a free load in their place: " + string.Join(", ", noAnalytical.Select(id => describe(doc.GetElement(id)))) + "." + wayOut);
+        if (noAnalytical.Count == hosts.Count)
+            refused.Add("No load was placed: not one of the " + hosts.Count + " element(s) has an analytical element." + wayOut);
+    }
+    // Every reason is a no, and none is "that load is there already".
+    if (refused.Count == 0 && placed == 0 && repeats == 0 && skipped.Count > 0)
+        refused.Add("No load was placed. " + string.Join(" ", skipped.Take(5)) + (skipped.Count > 5 ? " And " + (skipped.Count - 5) + " more." : ""));
 }
 
 // ---- Free --------------------------------------------------------------------

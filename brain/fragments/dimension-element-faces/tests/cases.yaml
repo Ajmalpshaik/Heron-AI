@@ -16,6 +16,22 @@ positive:
       one string through the grid lines, each segment 1500 mm
 
 negative:
+  # VERSION 3 (row 5b-2700). Run on Revit 2024, NEEDS-CHECKING Group VB.
+  - given: a wall the plan's crop leaves out, alone, then with a wall it shows
+    expect: >
+      alone, REFUSED, `refusal` "None of the 1 element(s) given is shown",
+      nothing drawn. With the other, one string on the wall that is shown and the
+      hidden one in `notShown` and `noFaces`
+
+  # Seen on Revit 2024, 2026-12-28, reading NOTHING CHANGED with `refusal` empty.
+  - given: >
+      VERSION 3. A curtain wall alone in a plan that shows it, direction across;
+      then with a wall of layers beside it
+    expect: >
+      alone, REFUSED, `refusal` giving its id and "1 face(s) facing that way - a
+      string needs two", nothing drawn. With the other, KEPT, one string, the
+      curtain wall in `noFaces` and `refusal` empty
+
   - given: the same wall, in a 3D view
     expect: >
       refused - a dimension is drawn in a plan, section, elevation or detail;

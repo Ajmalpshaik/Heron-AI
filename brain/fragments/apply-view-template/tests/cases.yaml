@@ -20,5 +20,13 @@ negative:
       its id is in refused and the rest still apply - a template cannot be
       applied to a template, and an exception would abandon the remaining views
 
+  # VERSION 2 (2026-12-28, row 5b-2509). FAILS on version 1, which gave the id and
+  # no reason. NOT RUN.
+  - given: VERSION 2 - a floor plan, a schedule and a template, and a plan's template put on all three
+    expect: >
+      applied 1; `refused` two ids; `refusedWhy` two lines - the schedule, in
+      Revit's words, and the template "a view template itself". With none refused
+      `refusedWhy` is empty
+
 second_route:
   - The View Template row in each view's Properties palette, and the greyed-out settings it locks

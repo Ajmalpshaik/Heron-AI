@@ -33,7 +33,9 @@ negative:
     expect: >
       refused is true rather than an exception, and refusalReason says to
       select two or more. A group of one is something Revit will make and
-      nobody wants
+      nobody wants. The outcome line reads REFUSED, and a group that is made
+      still reads KEPT - both seen on Revit 2024, 2026-12-28 (row 5b-2870),
+      where the first had read NOTHING CHANGED
 
   - given: two elements, and a name another group type in the document already has
     expect: >

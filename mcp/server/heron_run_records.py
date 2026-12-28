@@ -1314,6 +1314,27 @@ def names_refusal(name, declared=()):
     return str(name).strip().lower().startswith("refus")
 
 
+def _holds_something(value):
+    """Whether a refusal output, as the add-in prints it, says anything was
+    refused: not empty, null, false or 0, and not "0 item(s)"."""
+    said = str("" if value is None else value).strip().lower()
+    return (said not in ("", "0", "false", "null", "(null)", "none")
+            and not said.startswith(("0 item(s)", "0 entry(ies)")))
+
+
+def _gives_a_reason(name):
+    """
+    True for an output that holds a card's words for WHY, by its name:
+    `findings`, `report`, `problem`, `notes`, `notDone`, `leftOut`, `whyKept`.
+
+    MANY CARDS KEEP THE TWO APART (row 5b-2836): `refused` is the list of ids
+    and the reason for each is a sentence somewhere else.
+    """
+    low = str(name).strip().lower()
+    return (low in ("findings", "report") or low.startswith(("not", "leftout", "leftalone"))
+            or any(word in low for word in ("problem", "why", "reason", "note", "skip", "fail")))
+
+
 def shown_values(reply, capability, batch, refusals=()):
     """
     (values to print, names left out as unchanged) for one reply.
@@ -1322,6 +1343,14 @@ def shown_values(reply, capability, batch, refusals=()):
     where a value left out here can still be read - and the chat is told on
     one line how many were. A refusal is never left out (`names_refusal`) -
     `refusals` is the card's own list of them (role: refusal, row 5b-1505).
+
+    AND WHERE ONE HOLDS SOMETHING, NEITHER IS THE REASON FOR IT (row 5b-2836).
+    On Revit 2024 CENTER_ROOM_TAGS refused a pinned tag twice; the second reply
+    said `refused 1 item(s) [1673182]`, and "it is pinned - unpin it first",
+    the same sentence in `findings`, was one of "7 values unchanged". So with
+    something refused the outputs that carry the card's words are printed too
+    (`_gives_a_reason`) - but not one whose text a refusal already says whole.
+    With nothing refused a reply folds as it did.
 
     NOT ASKED FOR A DRY RUN (D-155): revit_change prints one whole and calls
     `Batch.forget`, so a run Revit no longer holds is never "the last reply".
@@ -1332,6 +1361,12 @@ def shown_values(reply, capability, batch, refusals=()):
     same = [name for name
             in batch.repeated(capability, provides, reply.get("providesEntries"))
             if not names_refusal(name, refusals)]
+    said_no = [str(value) for name, value in provides.items()
+               if names_refusal(name, refusals) and _holds_something(value)]
+    if said_no:
+        same = [name for name in same if not _gives_a_reason(name)
+                or not _holds_something(provides.get(name))
+                or any(str(provides.get(name)) in text for text in said_no)]
     if not same or not is_run_id(reply.get("run")):
         return provides, []
     left = set(same)

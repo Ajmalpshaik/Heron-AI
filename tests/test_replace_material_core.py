@@ -154,9 +154,10 @@ namespace HeronSwap.Stand
         public StorageType StorageType = StorageType.ElementId; public bool IsReadOnly; public Definition Definition = new InternalDefinition();
         public ElementId Held; public ElementId AsElementId() { return Held; } public void Set(ElementId id) { Held = id; }
     }
+    public class Category { public Material Material; }
     public class Element
     {
-        public ElementId Id, TypeId = ElementId.InvalidElementId, GroupId = ElementId.InvalidElementId; public string Name = "";
+        public Category Category; public ElementId Id, TypeId = ElementId.InvalidElementId, GroupId = ElementId.InvalidElementId; public string Name = "";
         public List<Parameter> Own = new List<Parameter>(); public IEnumerable Parameters { get { return Own; } }
         public ElementId GetTypeId() { return TypeId; }
     }
@@ -239,9 +240,12 @@ namespace HeronSwap
             loses.Held.Variable = 0; loses.Held.Loses = true; loses.Own.Add(new Parameter { Held = old.Id });
             var refuses = new WallType { Id = new ElementId(5), Name = "Refuses", Held = Four(10, 13, 12) };
             refuses.Held.Refuses = true;
-            foreach (Element each in new Element[] { old, fresh, wall, roof, split, loses, refuses }) doc.Model[each.Id.ToString()] = each;
+            // Row 5b-2593: By Category on every layer, one of them shown in the material asked for.
+            var plain = new WallType { Id = new ElementId(6), Name = "By Category", Held = Four(-1, -1, 13), Category = new Category { Material = old } };
+            var other = new WallType { Id = new ElementId(7), Name = "One layer By Category", Held = Four(13, -1), Category = new Category() };
+            foreach (Element each in new Element[] { old, fresh, wall, roof, split, loses, refuses, plain, other }) doc.Model[each.Id.ToString()] = each;
 
-            foreach (var type in new HostObjAttributes[] { wall, roof, split, loses, refuses })
+            foreach (var type in new HostObjAttributes[] { wall, roof, split, loses, refuses, plain, other })
             {
                 var before = type.Held.Said();
                 var said = Swap(doc, new List<Element> { new Element { Id = new ElementId(100), TypeId = type.Id } }, old, fresh, "none");
@@ -280,7 +284,7 @@ def build_and_run(tfm, work):
         return None
     ran = subprocess.run(["dotnet", os.path.join(out, "HeronDelete.dll")], stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     lines = (ran.stdout or b"").decode("utf-8", "replace").splitlines()
-    if ran.returncode != 0 or len(lines) != 5:
+    if ran.returncode != 0 or len(lines) != 7:
         print("\n".join("    " + line for line in lines[-25:]))
         return None
     return [json.loads(line) for line in lines]
@@ -319,9 +323,9 @@ def main():
     finally:
         shutil.rmtree(work, ignore_errors=True)
     print("\nREPLACE_MATERIAL, run against the stand-in")
-    if not check(said is not None, "the card's C# builds and answers for five types (%s)" % tfm):
+    if not check(said is not None, "the card's C# builds and answers for seven types (%s)" % tfm):
         return 1
-    wall, roof, split, loses, refuses = said
+    wall, roof, split, loses, refuses, plain, other = said
     for one, new, count in ((wall, "12,13,11,11", 2), (roof, "11,13,12", 1), (split, "11,13,12", 1)):
         wanted = one["before"].rsplit(" of ", 1)[0] + " of " + new
         check(one["after"] == wanted and one["layers"] == count and one["putBack"] == "",
@@ -338,6 +342,13 @@ def main():
           in refuses["words"], "a type whose material Revit refuses is put back and named, in Revit's words")
     check(all("1 type(s) were NOT changed and still hold 'Gypsum'" in one["refused"] for one in (loses, refuses)),
           "    and when nothing else changed the answer is a refusal, not that nothing needed changing")
+    check("'By Category' (2 of 3 layer(s), which show 'Gypsum' because their category has it in Object Styles)" in plain["words"]
+          and "no material of their own and there was nothing to replace" in plain["words"],
+          "a type whose layers are By Category is told so, with where the material it shows comes from (row 5b-2593)")
+    check("'One layer By Category' (1 of 2 layer(s))" in other["words"] and other["layers"] == plain["layers"] == 0
+          and other["refused"] == plain["refused"] == "", "    and nothing changed, which is not a refusal")
+    check(not any("By Category" in one["words"] for one in (wall, roof, split, loses, refuses)),
+          "    and a type with a material on every layer hears nothing of it")
     print()
     if RUNNER.FAILURES:
         print("FAILED - %d check(s):" % len(RUNNER.FAILURES))

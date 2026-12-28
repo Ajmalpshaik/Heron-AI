@@ -9,9 +9,14 @@ semantic-identity: "which of these are the same thing placed twice in the same s
 kind: filter
 domain: revit.qa
 capability: FIND_DUPLICATE_ELEMENTS
-version: 4
+version: 5
 source: OFFICIAL
 risk: READ
+
+# VERSION 5 (2026-12-28) - THE MODEL'S HOSTS ARE NOT PRINTED. FRAGMENT-ISSUES row
+# 5b-2817: asked about two elements on Revit 2024, version 4 answered with 45 lines
+# of its own working table, every host in the model and what stands on it. What is
+# found, kept and said is unchanged.
 
 # VERSION 4 (2026-12-26) - CABLE TRAY, CONDUIT AND FABRICATION PARTS TOO. Their
 # centre lines have categories of their own, seven of them, and version 3 left

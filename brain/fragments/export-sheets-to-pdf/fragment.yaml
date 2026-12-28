@@ -19,7 +19,9 @@ capability: EXPORT_SHEETS_TO_PDF
 # sheet", which this card has never done. Version 1's proof below is kept as
 # the record of what it proved; its C# moved, so the card is DRAFT until
 # version 2 is proved (D-30). NOT RUN IN REVIT.
-version: 2
+# VERSION 3 (2026-12-28, row 5b-2744): when no PDF was written, `refused` says why
+# and the call reads REFUSED. NOT RUN IN REVIT (Group VH).
+version: 3
 source: OFFICIAL
 risk: PUBLISH
 
@@ -66,6 +68,11 @@ contract:
       # that failed, never a file it wrote - `exported` is the answer (D-52).
       role: accounting
       type: IList<ElementId>
+    - name: refused
+      # Why no PDF was written, in words - the folder, the export, or no sheet
+      # handed in. Empty when one was.
+      role: refusal
+      type: string
     - name: folderProblem
       # What was wrong with the folder asked for. A refusal, never a file it
       # wrote (D-52).

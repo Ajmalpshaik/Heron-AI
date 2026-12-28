@@ -4,6 +4,9 @@
 // `verticalSkipped`, `tooShort`, `outsideCrop`, `tagTypesUsed`, `rulesRead`, `perView`,
 // `refused` and `findings` behind.
 //
+// VERSION 2 (2026-12-28, row 5b-2579): a room, space or zone hidden by element in
+// a view is not tagged there; it is in `notTagged`, with why. Nothing else moved.
+//
 // TAG_VIEWS_BY_RULES, version 1 (2026-11-08). One pass over one view or many:
 // a RULE PER CATEGORY says which tag, whether a leader may be drawn, and the
 // shortest run worth a tag; every element of those categories shown in each
@@ -809,6 +812,17 @@ foreach (var view in (refused.Length == 0 ? working : new List<View>()))
                     point = placedAt.Point;
                 }
                 if (!insideCrop(point)) { roomsOutside++; continue; }
+                // VERSION 2 (row 5b-2579): hidden by element in this view. Rooms are found
+                // in the whole model, so nothing else here asks; Revit makes the tag, does
+                // not draw it, and version 1 counted it as placed.
+                bool hiddenHere = false;
+                try { hiddenHere = element.IsHidden(view); } catch { }
+                if (hiddenHere)
+                {
+                    because(element.Id, ruleCategory[r].Name + ": hidden in the view - its tag would not be drawn there");
+                    notHere++;
+                    continue;
+                }
                 if (spatialHeld.Contains(element.Id))
                 {
                     alreadyTagged.Add(element.Id);

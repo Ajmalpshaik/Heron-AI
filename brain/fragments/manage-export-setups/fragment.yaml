@@ -76,7 +76,10 @@ contract:
     - name: kindUsed
       # The kind the setup was found or made under, in the dialog's words:
       # "DWG/DXF", "DGN", "PDF", "print". Empty when nothing was found.
-      role: result
+      # ACCOUNTING since row 5b-2746 (2026-12-28), with `setupsNow`: both are
+      # filled beside a refusal too, and a name already in use read KEPT.
+      # Words only: no version, and no proof moved.
+      role: accounting
       type: string
     - name: nowCalled
       # The name the setup has after the call - the new one for create,
@@ -85,8 +88,8 @@ contract:
       type: string
     - name: setupsNow
       # Every setup of that kind after the call, read back from Revit rather
-      # than assumed, "; " between them.
-      role: result
+      # than assumed, "; " between them. It describes the model, not the change.
+      role: accounting
       type: string
     - name: refused
       # Why it declined, in the user's words - the evidence it looked and said

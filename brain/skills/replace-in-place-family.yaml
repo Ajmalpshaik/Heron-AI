@@ -218,7 +218,7 @@ purpose: |
         the new family, exactMatch=true and categories= its category, as
         Stage 0; one placed is the source Stage 6's copy route needs.
   2. Load it.
-     -> LOAD_FAMILY (PROVEN), familyPath= the .rfa. It REFUSES a family that
+     -> LOAD_FAMILY (DRAFT), familyPath= the .rfa. It REFUSES a family that
         is already loaded; a reload (reload=true) needs the modeller's yes for
         that one reload (Constitution 7), and a reload can overwrite
         same-named materials - its answer lists them.
@@ -299,7 +299,7 @@ purpose: |
   7. THEN THE WORKSET AND THE PHASE. A copy and a placement land on the
      ACTIVE workset, not the old one's.
      -> LIST_WORKSETS (PROVEN) gives each workset's id; SET_ELEMENT_WORKSET
-        (PROVEN), worksetId= the old one's workset (or the one they named), on
+        (DRAFT), worksetId= the old one's workset (or the one they named), on
         the new ones that belong there; Stage 8 reads it back. A model that is
         not workshared has none.
      -> SET_ELEMENT_PHASE (DRAFT): Phase Created the old one's, where it
@@ -370,7 +370,7 @@ purpose: |
 
   STAGE 9 - THE TAGS
   1. Copy every tag the old ones carry.
-     -> COPY_TAGS_TO_REPLACEMENTS (PROVEN), csvPath= a CSV of pairs - a header
+     -> COPY_TAGS_TO_REPLACEMENTS (DRAFT), csvPath= a CSV of pairs - a header
         line, then an old id and its new id per line, in the scratch folder as
         at Stage 7 - and the new ones handed in (expect_from=
         "select-by-parameter-value where matchText=<new family>"). On each new
@@ -455,7 +455,7 @@ purpose: |
         Mark, an element off its host.
   2. Save - only when the modeller asks; never Synchronize with Central,
      which is theirs (Constitution 10).
-     -> SAVE_DOCUMENT (PROVEN, Publish), on the modeller's word, then the
+     -> SAVE_DOCUMENT (DRAFT, Publish), on the modeller's word, then the
         file's time checked as family-creation Stage 13's SAVE RULE says -
         never called saved without it.
 

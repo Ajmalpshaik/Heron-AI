@@ -1,6 +1,7 @@
 // NOT STANDALONE. Assumes `doc`, `elements` and `csvPath` are in scope, and
 // leaves `made`, `madeTags`, `report`, `notReproduced`, `alreadyThere`,
-// `oldWithNoTags`, `refused`, `rowsUnmatched` and `badRows` behind.
+// `oldWithNoTags`, `notCopied`, `refused`, `rowsUnmatched` and `badRows`
+// behind.
 //
 // ASSUMES AN OPEN TRANSACTION (Golden Rule 16). Every view, one undo.
 //
@@ -50,15 +51,33 @@
 // on the new element, with its head where the old one's is, means this pair
 // was transferred by an earlier run. It is counted in `alreadyThere` and
 // nothing is made - so running it again is safe.
+//
+// VERSION 2 (2026-12-28, FRAGMENT-ISSUES row 5b-2771). WHAT REVIT WOULD NOT
+// TAKE IS SAID IN ITS OWN WORDS, AND ONLY WHERE IT MATTERED. Version 1 set the
+// leader, the orientation, the angle and the head in one try. The angle came
+// before the head, and Revit takes an angle only on a tag whose orientation is
+// free - so on 2022 and later every tag that was not came back as "a leader or
+// head setting Revit refused", with the .NET words for a call that failed in
+// place of Revit's, and its head was never set after its leader. Each setting
+// now has a try of its own, the angle is set only where it can be and differs,
+// and a setting is named only when it reads back other than the old tag's.
+//
+// AND A FILE THAT IS NOT THERE IS REFUSED. `refused` is a sentence: why not one
+// tag was made. The ids it used to list are in `notCopied`.
 
 const double MmToFeet = 1.0 / 304.8;
+
+// What Revit itself said: a call made by name wraps it in words of its own.
+Func<Exception, string> revitSaid = failure => (failure.InnerException ?? failure).Message.TrimEnd('.');
 
 var made = 0;
 var madeTags = new List<ElementId>();
 var notReproduced = new List<string>();
 var alreadyThere = new List<ElementId>();
 var oldWithNoTags = new List<string>();
-var refused = new List<ElementId>();
+var notCopied = new List<ElementId>();
+var whyNot = new List<string>();
+var refused = "";
 var rowsUnmatched = 0;
 var badRows = 0;
 var report = "";
@@ -76,7 +95,8 @@ var fileRead = false;
 
 if (string.IsNullOrEmpty(csvPath) || !System.IO.File.Exists(csvPath))
 {
-    lines.Add("There is no file at '" + (csvPath ?? "") + "', so NOTHING was made");
+    refused = "There is no file at '" + (csvPath ?? "") + "', so NOTHING was made";
+    lines.Add(refused);
 }
 else
 {
@@ -84,7 +104,8 @@ else
     try { rows = System.IO.File.ReadAllLines(csvPath); }
     catch (Exception ex)
     {
-        lines.Add("That file could not be read: " + ex.Message + ". Nothing was made");
+        refused = "That file could not be read: " + ex.Message.TrimEnd('.') + ". Nothing was made";
+        lines.Add(refused);
     }
 
     if (rows != null)
@@ -318,11 +339,14 @@ var viewMade = new Dictionary<ElementId, int>();
 var viewOf = new Dictionary<ElementId, int>();
 var viewIssues = new Dictionary<ElementId, List<string>>();
 var visibleIn = new Dictionary<string, bool>();
+var standsApart = new List<string>();
 
 Action<ElementId, string> issue = (viewId, text) =>
 {
     if (!viewIssues.ContainsKey(viewId)) viewIssues[viewId] = new List<string>();
     viewIssues[viewId].Add(text);
+    // An old tag is put in `notCopied` just before its reason comes here.
+    if (whyNot.Count < notCopied.Count) whyNot.Add(text);
 };
 
 foreach (var pair in usable)
@@ -331,6 +355,7 @@ foreach (var pair in usable)
     if (!oldTagsFor.TryGetValue(pair.Key, out olds)) continue;
     var target = pair.Value;
     var targetKey = target.Id.ToString();
+    var madeBefore = made;
 
     foreach (var old in olds)
     {
@@ -347,7 +372,7 @@ foreach (var pair in usable)
         try { pointsAt = referenceCountOf(old); } catch { }
         if (pointsAt > 1)
         {
-            refused.Add(old.Id);
+            notCopied.Add(old.Id);
             issue(viewId, tagName + ": points at " + pointsAt + " elements - a tag on the new one alone "
                 + "would drop the others, so none was made");
             continue;
@@ -356,7 +381,7 @@ foreach (var pair in usable)
         try { isMaterial = old.IsMaterialTag; } catch { }
         if (isMaterial)
         {
-            refused.Add(old.Id);
+            notCopied.Add(old.Id);
             issue(viewId, tagName + ": a material tag points at a material inside the element, which a "
                 + "tag on the whole new element cannot reproduce - none was made");
             continue;
@@ -386,7 +411,7 @@ foreach (var pair in usable)
         }
         if (head == null || view == null)
         {
-            refused.Add(old.Id);
+            notCopied.Add(old.Id);
             issue(viewId, tagName + ": Revit gave no head position or view for it - none was made");
             continue;
         }
@@ -443,7 +468,7 @@ foreach (var pair in usable)
             }
             if (!seen)
             {
-                refused.Add(old.Id);
+                notCopied.Add(old.Id);
                 issue(viewId, tagName + ": the new element is not seen in this view - hidden, outside the "
                     + "crop or outside the view range - so no tag was made");
                 continue;
@@ -476,14 +501,14 @@ foreach (var pair in usable)
             }
             catch (Exception ex)
             {
-                refused.Add(old.Id);
-                issue(viewId, tagName + ": Revit would not make the tag either way (" + ex.Message + ")");
+                notCopied.Add(old.Id);
+                issue(viewId, tagName + ": Revit would not make the tag either way (" + revitSaid(ex) + ")");
                 continue;
             }
         }
         if (tag == null)
         {
-            refused.Add(old.Id);
+            notCopied.Add(old.Id);
             issue(viewId, tagName + ": Revit returned no tag");
             continue;
         }
@@ -498,7 +523,7 @@ foreach (var pair in usable)
                 // again here, in the same undo - it is this run's own tag,
                 // never one the modeller had.
                 try { doc.Delete(tag.Id); } catch { }
-                refused.Add(old.Id);
+                notCopied.Add(old.Id);
                 issue(viewId, tagName + ": the new tag would not take the old tag's type, so it was not kept");
                 continue;
             }
@@ -506,36 +531,51 @@ foreach (var pair in usable)
         }
 
         // ---- the leader: end condition, a free end, an elbow ----
-        var asked = new List<string>();
-        try
+        //
+        // Each in a try of its own, and what Revit said kept by its name. It
+        // is told below, and only for one that reads back other than asked.
+        var saidOf = new Dictionary<string, string>();
+        Action<string, Action> set = (what, how) =>
         {
-            if (tag.HasLeader != hasLeader) tag.HasLeader = hasLeader;
-            if (hasLeader)
+            try { how(); }
+            catch (Exception ex) { saidOf[what] = " (Revit says: " + revitSaid(ex) + ")"; }
+        };
+        Func<string, string> saying = what => saidOf.ContainsKey(what) ? saidOf[what] : "";
+
+        set("leader", () => { if (tag.HasLeader != hasLeader) tag.HasLeader = hasLeader; });
+        if (hasLeader)
+        {
+            set("condition", () =>
             {
                 if (tag.LeaderEndCondition != condition && tag.CanLeaderEndConditionBeAssigned(condition))
                     tag.LeaderEndCondition = condition;
-                if (freeEnd != null && !setLeaderEnd(tag, freeEnd)) asked.Add("leader end (no member takes it here)");
-                if (elbow != null && !setElbow(tag, elbow)) asked.Add("elbow (no member takes it here)");
-            }
-            if (tag.TagOrientation != orientation) tag.TagOrientation = orientation;
-            if (rotation != null && rotationProperty.CanWrite) rotationProperty.SetValue(tag, rotation, null);
-            // Last, so nothing above can have moved it.
-            tag.TagHeadPosition = head;
+            });
+            if (freeEnd != null)
+                set("end", () => { if (!setLeaderEnd(tag, freeEnd)) saidOf["end"] = " (no member takes it here)"; });
+            if (elbow != null)
+                set("elbow", () => { if (!setElbow(tag, elbow)) saidOf["elbow"] = " (no member takes it here)"; });
         }
-        catch (Exception ex)
-        {
-            asked.Add("a leader or head setting Revit refused (" + ex.Message + ")");
-        }
+        set("orientation", () => { if (tag.TagOrientation != orientation) tag.TagOrientation = orientation; });
+        // Revit takes an angle only on a tag whose orientation is free, and the
+        // name of that one is not in 2020 or 2021 - so it is met by its text.
+        if (rotation != null && rotationProperty.CanWrite && orientation.ToString() == "AnyModelDirection")
+            set("rotation", () =>
+            {
+                if (Math.Abs((double)rotationProperty.GetValue(tag, null) - (double)rotation) > 1e-9)
+                    rotationProperty.SetValue(tag, rotation, null);
+            });
+        // Last, so nothing above can have moved it.
+        set("head", () => { tag.TagHeadPosition = head; });
 
         // ---- read back, after Revit has worked the tag out ----
         try { doc.Regenerate(); } catch { }
 
-        var differs = new List<string>(asked);
-        try { if (tag.TagHeadPosition.DistanceTo(head) > tolerance) differs.Add("head position"); }
-        catch { differs.Add("head position (unreadable)"); }
-        try { if (tag.HasLeader != hasLeader) differs.Add("leader " + (hasLeader ? "on" : "off")); }
+        var differs = new List<string>();
+        try { if (tag.TagHeadPosition.DistanceTo(head) > tolerance) differs.Add("head position" + saying("head")); }
+        catch { differs.Add("head position (unreadable)" + saying("head")); }
+        try { if (tag.HasLeader != hasLeader) differs.Add("leader " + (hasLeader ? "on" : "off") + saying("leader")); }
         catch { }
-        try { if (tag.TagOrientation != orientation) differs.Add("orientation " + orientation); }
+        try { if (tag.TagOrientation != orientation) differs.Add("orientation " + orientation + saying("orientation")); }
         catch { }
         try
         {
@@ -543,22 +583,22 @@ foreach (var pair in usable)
             {
                 var was = (double)rotation;
                 var now = (double)rotationProperty.GetValue(tag, null);
-                if (Math.Abs(was - now) > 1e-6) differs.Add("rotation");
+                if (Math.Abs(was - now) > 1e-6) differs.Add("rotation" + saying("rotation"));
             }
         }
         catch { }
         if (hasLeader)
         {
-            try { if (tag.LeaderEndCondition != condition) differs.Add("leader end " + condition); }
+            try { if (tag.LeaderEndCondition != condition) differs.Add("leader end " + condition + saying("condition")); }
             catch { }
             if (freeEnd != null)
             {
                 try
                 {
                     var end = leaderEndOf(tag);
-                    if (end == null || end.DistanceTo(freeEnd) > tolerance) differs.Add("leader end point");
+                    if (end == null || end.DistanceTo(freeEnd) > tolerance) differs.Add("leader end point" + saying("end"));
                 }
-                catch { differs.Add("leader end point (unreadable)"); }
+                catch { differs.Add("leader end point (unreadable)" + saying("end")); }
             }
             if (elbow != null)
             {
@@ -566,11 +606,11 @@ foreach (var pair in usable)
                 {
                     var now = elbowOf(tag);
                     if (now == null || now.DistanceTo(elbow) > tolerance)
-                        differs.Add(condition == LeaderEndCondition.Attached
+                        differs.Add((condition == LeaderEndCondition.Attached
                             ? "elbow (Revit keeps an attached leader's shape; the end was left attached)"
-                            : "elbow");
+                            : "elbow") + saying("elbow"));
                 }
-                catch { differs.Add("elbow (unreadable)"); }
+                catch { differs.Add("elbow (unreadable)" + saying("elbow")); }
             }
         }
 
@@ -584,6 +624,44 @@ foreach (var pair in usable)
             issue(viewId, text);
         }
     }
+
+    // A new element clear of its old one: its tags are at the old one's place.
+    // Told by the two boxes not meeting, so a family with another origin, or
+    // one moved a little, is not named.
+    if (made > madeBefore)
+    {
+        try
+        {
+            var from = doc.GetElement(localIdsOf(olds[0]).First(id => id.ToString() == pair.Key)).get_BoundingBox(null);
+            var to = target.get_BoundingBox(null);
+            if (from != null && to != null
+                && (from.Max.X < to.Min.X || to.Max.X < from.Min.X || from.Max.Y < to.Min.Y || to.Max.Y < from.Min.Y
+                    || from.Max.Z < to.Min.Z || to.Max.Z < from.Min.Z))
+                standsApart.Add(targetKey + " (" + Math.Round(((from.Min + from.Max) / 2).DistanceTo((to.Min + to.Max) / 2)
+                    / MmToFeet) + " mm from old " + pair.Key + ")");
+        }
+        catch { }
+    }
+}
+
+// ---- why not one tag was made, when that was a no ------------------------
+//
+// NOT EVERY ZERO IS A NO. Every tag already there from an earlier run, or an old
+// element with no tag on it, is nothing to do, and `refused` stays empty.
+
+if (made == 0 && refused.Length == 0)
+{
+    if (notCopied.Count > 0)
+        refused = "NOTHING was made - " + notCopied.Count + " tag(s) could not be copied: "
+            + string.Join("; ", whyNot.Take(3))
+            + (whyNot.Count > 3 ? "; and " + (whyNot.Count - 3) + " more, in the report" : "");
+    else if (newFor.Count == 0)
+        refused = "NOTHING was made - the file holds no pair. Its first line is read as a header; each line "
+            + "after it is an old id, a comma and the new id"
+            + (badRows > 0 ? ". " + badRows + " line(s) were not that" : "");
+    else if (usable.Count == 0)
+        refused = "NOTHING was made - not one of the " + newFor.Count + " new id(s) in the file is among the "
+            + "elements handed in: " + string.Join(", ", newFor.Values.Distinct().Take(10));
 }
 
 // ---- the report ----------------------------------------------------------
@@ -594,6 +672,10 @@ foreach (var pair in usable)
 var summary = new List<string>();
 summary.Add("Made " + made + " tag(s) on the new elements, across " + viewOrder.Count + " view(s). "
     + "No old tag was deleted - deleting the old element removes them.");
+if (standsApart.Count > 0)
+    summary.Add("CHECK WHERE THEY STAND: " + standsApart.Count + " new element(s) do not stand where the old one "
+        + "does, and their tags were made at the OLD one's place: " + string.Join(", ", standsApart.Take(10))
+        + (standsApart.Count > 10 ? ", and " + (standsApart.Count - 10) + " more" : "") + ".");
 if (!fileRead) summary.Add("The pairs file was not read.");
 summary.Add("Pairs read " + newFor.Count + ", usable " + usable.Count + ", unmatched " + rowsUnmatched
     + ", bad rows " + badRows + ".");

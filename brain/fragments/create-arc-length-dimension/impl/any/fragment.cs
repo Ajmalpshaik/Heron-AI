@@ -1,6 +1,6 @@
 // NOT STANDALONE. Assumes `doc`, `view`, `elements`, `arc`, `face`,
 // `dimensionType` and `offsetMm` are in scope; leaves `created`, `measured`,
-// `typeUsed`, `refused` and `findings`.
+// `typeUsed`, `notShown`, `refused` and `findings`.
 //
 // ASSUMES AN OPEN TRANSACTION (Golden Rule 16).
 //
@@ -25,10 +25,14 @@
 //              copy - the same rule CREATE_LINEAR_DIMENSION keeps
 //
 // READ BACK: the length Revit measured, and the type the dimension carries.
+//
+// VERSION 2 (row 5b-2700): a wall, a beam or a line this view does not show is
+// refused before anything is drawn, and its id is in `notShown`.
 
 const double MmPerFoot = 304.8;
 var created = ElementId.InvalidElementId;
 var measured = "";
+var notShown = new List<ElementId>();
 var typeUsed = "";
 string refused = null;
 var findings = new List<string>();
@@ -136,6 +140,36 @@ if (view != null && !view.IsTemplate)
         && Math.Abs(measuredArc.Normal.Normalize().DotProduct(view.ViewDirection.Normalize())) < 0.999)
         viewProblem = label + "'s arc does not lie flat in \"" + view.Name + "\" - the view sees it edge-on or at a "
             + "slant, so there is no curve on the drawing to measure along. A curved wall or beam is dimensioned in a plan.";
+}
+
+// DOES THIS VIEW SHOW IT (version 2). Asked before anything is drawn. A
+// stacked wall is shown when a wall of its stack is; a wall or beam the view
+// shows as PARTS, and a view that would not list what it shows, cannot be
+// told - then the dimension is drawn and the answer says so.
+var shownNotTold = false;
+if (view != null && !view.IsTemplate && !doc.IsFamilyDocument && viewProblem == null && measuredArc != null)
+{
+    try
+    {
+        var listedHere = new HashSet<ElementId>(
+            new FilteredElementCollector(doc, view.Id).WhereElementIsNotElementType().ToElementIds());
+        if (!listedHere.Contains(target.Id))
+        {
+            var stacked = target as Wall;
+            var memberSeen = stacked != null && stacked.IsStackedWall
+                && stacked.GetStackedWallMemberIds().Any(memberId => listedHere.Contains(memberId));
+            if (!memberSeen && PartUtils.HasAssociatedParts(doc, target.Id)
+                && PartUtils.GetAssociatedParts(doc, target.Id, true, true).Any(partId => listedHere.Contains(partId)))
+                shownNotTold = true;
+            else if (!memberSeen)
+            {
+                notShown.Add(target.Id);
+                viewProblem = "Not shown in '" + view.Name + "': " + label + " - on another floor, cut away or hidden. A "
+                    + "dimension there would belong to that view and never be seen. Name the view that shows it.";
+            }
+        }
+    }
+    catch (Exception) { shownNotTold = true; }
 }
 
 // ---- THE DIMENSION TYPE ----------------------------------------------------
@@ -353,6 +387,9 @@ if (refused == null)
                 findings.Add("Arc length dimension drawn on '" + view.Name + "' along " + label
                     + (what == "line" ? "" : " (" + side + " face)") + ", reading " + measured + ", type '" + typeUsed
                     + "', id " + created + " - read back.");
+                if (shownNotTold)
+                    findings.Add("It could NOT BE TOLD whether '" + view.Name + "' shows " + label + " - it is shown as "
+                        + "parts, or Revit would not list what the view shows. Look at the view.");
             }
         }
     }

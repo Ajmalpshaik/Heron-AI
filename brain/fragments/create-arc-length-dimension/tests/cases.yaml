@@ -45,6 +45,10 @@ positive:
     expect: one dimension along the beam's outer curved face, reading back a length
 
 negative:
+  # VERSION 2 (row 5b-2700). NOT RUN.
+  - given: a curved wall the plan's crop leaves out
+    expect: REFUSED, "Not shown in", the wall in `notShown`, nothing drawn
+
   - given: >
       W2 - the straight wall - selected instead, with the same plan. THE FIRST
       CASE TO RUN: a fragment that dimensioned whatever it was handed shows here

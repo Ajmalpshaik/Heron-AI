@@ -200,8 +200,10 @@ contract:
       type: bool
     - name: legendsInView
       # The colour fill legends for the category the views carry afterwards,
-      # counted again.
+      # counted again. `state` (row 5b-2746, words only): a legend that stood
+      # there before is counted beside a refusal too.
       role: result
+      state: true
       type: int
     - name: legendAtMm
       # Where each view's legend sits, read off the legend: millimetres on the

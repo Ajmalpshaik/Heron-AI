@@ -179,13 +179,13 @@ purpose: |
         Category and Parameters, proved by Revit's lighting API finding the
         light source; a family already ticked reads "already as asked".
   2. The FAMILY'S light source, typeName empty.
-     -> SET_FAMILY_LIGHT_SOURCE (PROVEN): the shape and its size; the
+     -> SET_FAMILY_LIGHT_SOURCE (DRAFT): the shape and its size; the
         distribution - spot angles, or the IES file and its tilt;
         `position` below the opening, touching no geometry - a point in
         millimetres or "plane <reference plane> offset -10"; and `aim`,
         "tilt 15 about x" for an asymmetric fitting. Every type takes these.
   3. EACH TYPE'S values, every type or one by `typeName`.
-     -> SET_FAMILY_LIGHT_SOURCE (PROVEN): the lumens - or the datasheet's
+     -> SET_FAMILY_LIGHT_SOURCE (DRAFT): the lumens - or the datasheet's
         wattage with its lumens, "4500 lm at 35.5 W", or its efficacy, "35.5
         W at 127 lm/W" - the colour temperature, the light loss factor, the
         dimming colour shift and a colour filter. Each family type is made
@@ -237,7 +237,7 @@ purpose: |
   family-creation Stage 12 holds, and hosted-family-creation Stage 12 for a
   hosted fixture.
   1. Load it into a scratch test project and place it on its host.
-     -> LOAD_FAMILY (PROVEN); PLACE_HOSTED_FAMILY (DRAFT) or
+     -> LOAD_FAMILY (DRAFT); PLACE_HOSTED_FAMILY (DRAFT) or
         PLACE_FAMILY_ON_FACE (PROVEN) for a hosted fixture,
         PLACE_FAMILY_INSTANCES (DRAFT) for a free-standing one; or the
         modeller places it by hand.
@@ -253,7 +253,7 @@ purpose: |
 
   STAGE 13 - FINAL SAVE AND DELIVERY
   family-creation Stage 13 holds, its SAVE RULE above all: SAVE_DOCUMENT
-  (PROVEN, Publish), then the file's time checked. Many types:
+  (DRAFT, Publish), then the file's time checked. Many types:
   REPORT_FAMILY_TYPE_CATALOG (DRAFT).
 
 

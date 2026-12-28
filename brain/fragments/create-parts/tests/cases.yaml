@@ -6,6 +6,10 @@ positive:
       madeFrom 1 and three part ids, read back
 
 negative:
+  - given: version 2 (row 5b-2744, NOT RUN - Group VH) - one door alone
+    expect: >
+      REFUSED, `refused` reading the door's id and "Revit will not make parts of
+      it"; madeFrom 0
   - given: the same wall straight after
     expect: >
       madeFrom 0 and alreadyParts 1 - nothing made twice

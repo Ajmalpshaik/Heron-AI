@@ -142,3 +142,7 @@ if (keptBack.Count > 0)
         + ". Closing the last open view of a project closes the PROJECT, and this one may hold "
         + "unsaved work. Close it yourself if that is really what you want.");
 }
+
+// Why no tab was closed, in words (version 2, row 5b-2744) - only when none of
+// the tabs named was closed already.
+var refused = closed == 0 && notOpen.Count == 0 && openCount > 0 ? string.Join(" ", findings) : "";

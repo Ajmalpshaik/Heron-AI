@@ -181,8 +181,8 @@ def the_cards_own_no():
     print()
     print("2. Every road that ends not activated gives its reason (fault 2)")
     cs = read(os.path.join(CARD, "impl", "any", "fragment.cs"))
-    check(card_line("version") == "5" and card_line("heron-status") == "DRAFT",
-          "the card is version 5 and DRAFT - its C# moved, so version 4's proof is "
+    check(card_line("version") == "6" and card_line("heron-status") == "DRAFT",
+          "the card is version 6 and DRAFT - its C# moved, so version 4's proof is "
           "only its record (D-30)")
     for reason in ("no path", "no file", "never saved", "ambiguous title",
                    "Revit did not bring it forward"):

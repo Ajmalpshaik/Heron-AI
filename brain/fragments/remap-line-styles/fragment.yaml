@@ -63,14 +63,16 @@ contract:
     - name: placedFound
       # Lines on the style that a selection CAN reach - model and detail lines
       # placed in views. Half of the answer to why a style still will not
-      # purge.
-      role: result
+      # purge. ACCOUNTING since row 5b-2746 (2026-12-28, words only), with
+      # `sketchFound`: both are counted before anything is moved, and a run that
+      # moved no line and said why read KEPT.
+      role: accounting
       type: int
     - name: sketchFound
       # Lines inside SKETCHES - a floor boundary, a ceiling edge, a stair
       # riser - owned by a sketch and selectable in no view. THE USUAL REASON
       # A STYLE WILL NOT PURGE after somebody moved everything.
-      role: result
+      role: accounting
       type: int
     - name: regionsSet
       role: result

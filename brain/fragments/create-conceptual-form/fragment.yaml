@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-FAM-012
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,9 +9,17 @@ semantic-identity: "make a surface, an extrusion, a loft, a sweep or a revolve o
 kind: action
 domain: revit.families
 capability: CREATE_CONCEPTUAL_FORM
-version: 3
+version: 4
 source: OFFICIAL
 risk: MODIFY
+
+# VERSION 4 (2026-12-28, row 5b-2793) - A LINE BY EITHER ID. `profiles`, `path`
+# and `axis` took UniqueIds only, and answered of the plain element number a
+# run record prints that it "is not the id of a line in this family that a form
+# can be built on" - which was untrue. The number is taken too, and an id that
+# names something else is said to be what it is. What is made is version 3's
+# exactly. DRAFT: the proof below is version 3's, kept as its record
+# (NEEDS-CHECKING VJ4).
 
 # VERSION 3 (2026-12-04) - ITS REFUSAL NAMES THE LIVE TOOL. Rows 5b-1363 and
 # 5b-1365 (GitHub #950): in a classic family the refusal sent the modeller to
@@ -86,7 +94,8 @@ contract:
   needs:
     - name: doc
       type: Document
-    # Curve ids, commas between, `|` between profiles.
+    # Curve ids, commas between, `|` between profiles - each a line's unique id
+    # or its plain element number, in `path` and `axis` too.
     - name: profiles
       type: string
       source: request

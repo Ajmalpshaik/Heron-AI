@@ -23,7 +23,9 @@ capability: REMOVE_SCHEDULE_FIELDS
 # VERSION 4 (2026-12-28, row 5b-2577): a column hidden before the call is named in
 # `alreadyHidden` and not counted as hidden. A second run of one call read KEPT with
 # nothing changed (Revit 2024, UU26). Seen right there the same day; not a proof.
-version: 4
+# VERSION 5 (2026-12-28, row 5b-2831): the rules that use a column are counted in the
+# answer - "2 filter rules" - and not listed one by one. What it removes did not change.
+version: 5
 source: OFFICIAL
 risk: MODIFY
 

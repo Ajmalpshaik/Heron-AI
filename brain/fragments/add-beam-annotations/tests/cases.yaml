@@ -47,10 +47,27 @@ positive:
   - given: the first case again, after it was KEPT
     expect: >
       tagged 0; newSpots empty; alreadyTagged B1 and B2, each named "already
-      carries a tag" - no second tag and no second pair of spots
+      carries a tag", and each spot "already at the start" and "at the end" - no
+      second tag and no second pair of spots; notAnnotated empty
 
   - given: B1 with tagAt "none"
     expect: tagged 0 and newTags empty, newSpots 2 - spots only, as asked
+
+  # VERSION 2 - rows 5b-2796 and 5b-2797. Both FAIL on version 1.
+  # tests/test_beam_annotations.py runs them on a stand-in.
+  - given: a beam standing alone, joined to nothing, everything left out
+    expect: >
+      tagged 1 and newSpots 2, each spot reading the beam's top level. Version 1
+      placed the tag and had both spots refused, "Spot Dimension does not lie on
+      its reference"
+
+  - given: >
+      the same beam, its tag placed and KEPT with spotsAt "none"; then
+      everything left out; then the same with tagAt "none"
+    expect: >
+      the second: tagged 0, alreadyTagged the beam, newSpots 2. The third:
+      newSpots empty, both spots "already" there, no second pair. Version 1
+      answered "no tag and no spot elevation placed"
 
 negative:
   - given: >

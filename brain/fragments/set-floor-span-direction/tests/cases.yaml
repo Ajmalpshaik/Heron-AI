@@ -46,6 +46,12 @@ positive:
 
 negative:
   - given: >
+      version 3 (row 5b-2744, NOT RUN - Group VH) - one floor with Structural
+      not ticked, angleDegrees 90
+    expect: >
+      REFUSED, `refused` naming the floor and Structural in its Properties;
+      changed 0
+  - given: >
       the walls of Level 1 instead - FILTER_ELEMENTS_BY_CATEGORY with Walls - with
       the same along "grid 1"
     expect: >

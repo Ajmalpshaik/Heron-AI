@@ -13,6 +13,14 @@ negative:
   - given: a view family type id that is not a 3D view type
     expect: refused is true and viewId stays invalid - no half-made view left behind
 
+  # VERSION 2 (2026-12-28, row 5b-2509). FAILS on version 1, which gave "named
+  # False" or "refused True" and no reason. NOT RUN.
+  - given: VERSION 2 - the two cases above again
+    expect: >
+      the name in use - the view made, `refusedWhy` one line with the name it has,
+      the name asked for and Revit's words. The wrong type - `refusedWhy` "no 3D
+      view was made" and Revit's words. A view made with its name leaves it empty
+
   - given: somebody who said "make me a 3D view like the one I am in"
     expect: >
       this is the WRONG fragment - it carries none of that view's settings.

@@ -222,11 +222,22 @@ def the_library():
 
 # EACH WAS READ IN ITS C# on 2026-12-27: `problem` is filled only where nothing
 # was changed. One more card here is one more to read, not a number to raise.
-SAY_NO_IN_PROBLEM = ["ADD_DATUM_LEADERS", "CREATE_FLOOR", "CREATE_PIPE_SEGMENT", "DIMENSION_ROOMS",
-                     "FLIP_ELEMENTS", "OFFSET_PART_FACES", "PLACE_HOSTED_FAMILY",
-                     "SET_ROUTING_PREFERENCE", "SNAP_TO_GRID", "WRITE_FAMILY_SIZE_TABLE"]
+# SET_VIEW_SECTION_BOX was read on 2026-12-28 (row 5b-2744): `refusalReasons` is
+# filled for no view, a view that takes no box, or nothing to enclose, and each of
+# those ends before the box is set.
+SAY_NO_IN_PROBLEM = ["ADD_DATUM_LEADERS", "CREATE_FLOOR", "CREATE_PIPE_SEGMENT",
+                     "DIMENSION_ELEMENT_FACES", "DIMENSION_ROOMS", "EXPORT_MODEL_TO_NWC",
+                     "FLIP_ELEMENTS", "GROUP_ELEMENTS", "HIDE_ELEMENTS", "OFFSET_PART_FACES",
+                     "PLACE_HOSTED_FAMILY", "SET_ROUTING_PREFERENCE", "SET_VIEW_SECTION_BOX",
+                     "SNAP_TO_GRID", "WRITE_FAMILY_SIZE_TABLE"]
+# The same, under the name `refusal`, read on 2026-12-28 (row 5b-2690).
+SAY_NO_IN_REFUSAL = ["ATTACH_COLUMNS", "ATTACH_WALLS", "COPY_ELEMENTS_BETWEEN_DOCUMENTS",
+                     "CREATE_RAILING", "CREATE_WIRES", "DIVIDE_PARTS", "EDIT_RAILING",
+                     "EDIT_SLAB_SHAPE", "EDIT_TOPOSOLID", "IMPORT_CAD", "PAINT_FACES",
+                     "PLACE_WALL_SWEEPS", "SET_FAMILY_LABEL_LAYOUT", "SET_RAILING_TYPE",
+                     "SET_SHEET_REVISIONS", "SYNC_SPACES_WITH_LINKED_ROOMS"]
 # Where `problem` can stand beside work done, or it is not certain that it cannot.
-LEFT_ALONE = ["ACTIVATE_DOCUMENT", "EXPORT_MODEL_TO_NWC", "OPEN_FAMILY_FOR_EDITING"]
+LEFT_ALONE = ["OPEN_FAMILY_FOR_EDITING"]
 
 
 def a_no_by_its_role():
@@ -259,13 +270,16 @@ def a_no_by_its_role():
                      if not any(p.get("name") == "refused" for p in f.provides())
                      and any(p.get("role") == "refusal" and p.get("type") == "string"
                              for p in f.provides()))
-    check(by_role == SAY_NO_IN_PROBLEM, "the cards that say no so are the ones read - found %r"
-          % by_role)
+    read = sorted(SAY_NO_IN_PROBLEM + SAY_NO_IN_REFUSAL)
+    check(by_role == read, "the cards that say no so are the ones read - unlisted %r, gone %r"
+          % (sorted(set(by_role) - set(read)), sorted(set(read) - set(by_role))))
     for name in SAY_NO_IN_PROBLEM + LEFT_ALONE:
         provides = [p for p in cards[name].provides() if p.get("name")]
         no = dict((p["name"], nothing_of(p.get("type"))) for p in provides)
         # By its role, whatever the card calls it; the ones left alone have a `problem`.
-        said_in = next((p["name"] for p in provides if p.get("role") == "refusal"), "problem")
+        # A list with that role is what was passed over, HIDE_ELEMENTS' ids among them.
+        said_in = next((p["name"] for p in provides if p.get("role") == "refusal"
+                        and p.get("type") == "string"), "problem")
         no[said_in] = NO
         want = "REFUSED" if name in SAY_NO_IN_PROBLEM else "NOTHING CHANGED"
         check(word(provides, no) == want, "%s, its `%s` filled and nothing done: %s"
@@ -283,6 +297,17 @@ def a_no_by_its_role():
     held.update(rowsBefore="9", rowsAfter="9", problem=NO)
     check(word(table, held) == "REFUSED",
           "a refused import into a family that has a table, 9 rows before and 9 after: REFUSED")
+
+    # Row 5b-2870: the reply still carries the yes/no the card leaves behind, listed or not.
+    group = [p for p in cards["GROUP_ELEMENTS"].provides() if p.get("name")]
+    one = {"groupId": "(null)", "grouped": "0", "groupName": "", "refused": "true",
+           "refusalReason": "Only one element was given.", "findings": "0 item(s)"}
+    made = {"groupId": "1 item(s) [id 9001]", "grouped": "3", "groupName": "Group 1", "refused": "false",
+            "refusalReason": "", "findings": "1 item(s) [Grouped 3 elements]"}
+    check(word(group, one) == "REFUSED", "one element handed to GROUP_ELEMENTS: REFUSED, not NOTHING CHANGED")
+    check(word(group, made) is None, "and a group it made: KEPT")
+    counted = {"events": 1, "unreadable": 0, "witnessed": True, "total": 1}
+    check(word(group, one, counted) is None, "and a refusal Revit could not take back whole: KEPT")
 
 
 def a_wrong_name_is_refused():
