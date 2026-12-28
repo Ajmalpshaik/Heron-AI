@@ -43,10 +43,18 @@ negative:
       says nothing was hidden. The schedule - `problem` with its name and kind
 
   - given: >
-      VERSION 2 - elements that are all hidden in the view already
+      VERSION 2 - two floors in a plan, the same hide TWICE; once with permanent
+      false, once with permanent true
     expect: >
-      hidden 0, `refusedWhy` says "hidden in this view already" with their ids, and
-      `problem` is empty - NOTHING CHANGED, not REFUSED. NOT RUN
+      the second call each time - hidden 0, `refusedWhy` says "hidden in this view
+      already" with both ids, `problem` empty, and Revit reports no change - NOTHING
+      CHANGED, not KEPT and not REFUSED. FAILED on Revit 2024, 2026-12-28, where
+      `CanBeHidden` answered true for a hidden element; repaired since, NOT RUN
+
+  - given: >
+      VERSION 2 - a floor hidden with permanent false, then again with permanent true
+    expect: >
+      hidden 1 - hiding for good what was hidden for now is a real change. NOT RUN
 
   - given: >
       a permanent hide that was NOT asked for

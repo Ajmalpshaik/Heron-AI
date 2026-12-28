@@ -108,6 +108,7 @@ namespace HeronReason.Stand
     public enum BuiltInParameter { ELEM_PARTITION_PARAM, CURTAIN_WALL_PANELS_WIDTH, CURTAIN_WALL_PANELS_HEIGHT }
     public enum StorageType { None, Integer, Double, String, ElementId }
     public enum ViewType { FloorPlan, Schedule, DrawingSheet, ThreeD }
+    public enum TemporaryViewMode { TemporaryHideIsolate }
     public enum CheckoutStatus { OwnedByCurrentUser, OwnedByOtherUser, NotOwned }
     public class Category { public ElementId Id; public string Name; }
     public class Definition { public string Name; public ForgeTypeId Kind; public ForgeTypeId GetDataType() { return Kind; } }
@@ -136,7 +137,8 @@ namespace HeronReason.Stand
             set { if (PinWords != null) throw new InvalidOperationException(PinWords); if (!PinDeaf) IsPinned = value; }
         }
         public ElementId GetTypeId() { return TypeId; }
-        public bool CanBeHidden(View view) { return !NoHide && !Hidden; }
+        // TRUE for one that is hidden already, as Revit answers (2024, 2026-12-28).
+        public bool CanBeHidden(View view) { return !NoHide; }
         public bool IsHidden(View view) { return Hidden; }
         public Parameter get_Parameter(BuiltInParameter which) { return which == BuiltInParameter.ELEM_PARTITION_PARAM ? Workset : null; }
         public IList<Parameter> GetParameters(string name) { List<Parameter> found; return Held.TryGetValue(name ?? "", out found) ? found : new List<Parameter>(); }
@@ -184,7 +186,9 @@ namespace HeronReason.Stand
     {
         public bool IsTemplate, NoOverrides, NoTemporary; public string TemplateWords, NameWords; public bool TemplateDeaf; public ViewType ViewType = ViewType.FloorPlan;
         private ElementId _template = ElementId.InvalidElementId; private string _name = "";
-        public HashSet<string> Coloured = new HashSet<string>();
+        public HashSet<string> Coloured = new HashSet<string>(), ForNow = new HashSet<string>();
+        public bool IsInTemporaryViewMode(TemporaryViewMode mode) { return ForNow.Count > 0; }
+        public bool IsElementVisibleInTemporaryViewMode(TemporaryViewMode mode, ElementId id) { return !ForNow.Contains(id.ToString()); }
         public override string Name { get { return _name; } set { if (Document != null && Document.Model.Values.OfType<View>().Any(v => v != this && v.ViewType == ViewType && v.Name == value)) throw new InvalidOperationException("Name must be unique.\r\nParameter name: name"); _name = value; } }
         public ElementId ViewTemplateId
         {
@@ -195,7 +199,7 @@ namespace HeronReason.Stand
         public bool CanUseTemporaryVisibilityModes() { return !NoTemporary; }
         public bool AreGraphicsOverridesAllowed() { return !NoOverrides; }
         public void HideElements(ICollection<ElementId> ids) { foreach (var id in ids) Document.GetElement(id).Hidden = true; }
-        public void HideElementsTemporary(ICollection<ElementId> ids) { HideElements(ids); }
+        public void HideElementsTemporary(ICollection<ElementId> ids) { foreach (var id in ids) ForNow.Add(id.ToString()); }
         public OverrideGraphicSettings GetElementOverrides(ElementId id) { return new OverrideGraphicSettings(); }
         public void SetElementOverrides(ElementId id, OverrideGraphicSettings how)
         {
@@ -450,7 +454,8 @@ namespace HeronReason
                     {
                         said = card == "template" ? Cards.Template(doc, given.Cast<View>().ToList(), new ElementId(22))
                             : card == "3d" ? Cards.Isometric(doc, new ElementId(long.Parse(way.Split('|')[0])), way.Split('|')[1])
-                            : card == "hide" ? Cards.Hide(doc, view(way), given, false)
+                            // "20|now|good": hidden for now first, then for good. The last call answers.
+                            : card == "hide" ? way.Split('|').Skip(1).Select(how => Cards.Hide(doc, view(way.Split('|')[0]), given, how == "good")).ToList().Last()
                             : card == "pin" ? Cards.Pin(doc, given, true)
                             : card == "workset" ? Cards.ToWorkset(doc, given, 7)
                             : card == "look" ? Cards.Look(doc, view("20"), given, new OverrideGraphicSettings { Halftone = true }, way == "links")
@@ -483,12 +488,16 @@ CASES = {
         ["the 3D view was made and is called '3D View 1', not 'Services 3D' - Revit refused it: Name must be unique"], ["Parameter name"], ""),
     "3D view, of a type that is not one": (["3d", "", "20|Coordination 3D"], 0, "",
         ["no 3D view was made - Revit refused it: The ElementId viewFamilyTypeId is not a three-dimensional view family type"], [], ""),
-    "hide, two ducts and one that cannot be": (["hide", "1,2,3", "20"], 2, "3", ["1 element(s) not hidden - Revit does not let it be hidden in this view (Ducts): id 3"], [], ""),
-    "hide, on a sheet, its title block and a duct": (["hide", "25,1", "24"], 1, "1", ["it is not drawn on this sheet"], [], ""),
-    "hide, on a sheet, ducts alone": (["hide", "1,2", "24"], 0, "1,2", ["2 element(s) not hidden", "id 1, 2"], [], "Nothing was hidden in 'Sheet' - not one of the 2"),
-    "hide for now, in a schedule": (["hide", "1", "21"], 0, "", [], [], "'Duct Schedule' is a view of the kind Schedule, which takes no temporary hide"),
-    "hide, one that is hidden already": (["hide", "7", "20"], 0, "7", ["1 element(s) not hidden - it is hidden in this view already: id 7"], [], ""),
-    "hide nothing": (["hide", "", "20"], 0, "", [], [], ""),
+    "hide, two ducts and one that cannot be": (["hide", "1,2,3", "20|now"], 2, "3", ["1 element(s) not hidden - Revit does not let it be hidden in this view (Ducts): id 3"], [], ""),
+    "hide, on a sheet, its title block and a duct": (["hide", "25,1", "24|now"], 1, "1", ["it is not drawn on this sheet"], [], ""),
+    "hide, on a sheet, ducts alone": (["hide", "1,2", "24|now"], 0, "1,2", ["2 element(s) not hidden", "id 1, 2"], [], "Nothing was hidden in 'Sheet' - not one of the 2"),
+    "hide for now, in a schedule": (["hide", "1", "21|now"], 0, "", [], [], "'Duct Schedule' is a view of the kind Schedule, which takes no temporary hide"),
+    "hide, one that is hidden already": (["hide", "7", "20|now"], 0, "7", ["1 element(s) not hidden - it is hidden in this view already: id 7"], [], ""),
+    "hide for now, twice": (["hide", "1,2", "20|now|now"], 0, "1,2", ["2 element(s) not hidden - it is hidden in this view already: id 1, 2"], [], ""),
+    "hide for good, twice": (["hide", "1,2", "20|good|good"], 0, "1,2", ["2 element(s) not hidden - it is hidden in this view already: id 1, 2"], [], ""),
+    "hide for good what is hidden for now": (["hide", "1,2", "20|now|good"], 2, "", [], [], ""),
+    "hide for now, one of the two hidden already": (["hide", "2,7", "20|now"], 1, "7", ["hidden in this view already: id 7"], [], ""),
+    "hide nothing": (["hide", "", "20|now"], 0, "", [], [], ""),
     "pin, one Revit refuses and one that does not hold it": (["pin", "1,3,5", ""], 1, "3,5",
         ["1 element(s) not pinned - Revit refused it: This element cannot be pinned: id 3", "still not pinned when it is read back: id 5"], ["Parameter name"], ""),
     "workset, a colleague's, a refused and a deaf one": (["workset", "1,3,4,5", ""], 1, "3,4,5",

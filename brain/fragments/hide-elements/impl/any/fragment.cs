@@ -81,6 +81,12 @@ else
     // equal the sheet's. It costs one comparison and needs no geometry.
     var onASheet = view is ViewSheet;
 
+    // What the view hides FOR NOW counts on the temporary road only: hiding it for
+    // good is still a change, and is done.
+    var hidesForNow = false;
+    try { hidesForNow = !permanent && view.IsInTemporaryViewMode(TemporaryViewMode.TemporaryHideIsolate); }
+    catch (Exception) { }
+
     var ids = new List<ElementId>();
     foreach (var element in elements)
     {
@@ -92,13 +98,26 @@ else
             continue;
         }
 
+        // HIDDEN ALREADY IS ASKED FIRST. `CanBeHidden` answers TRUE for an element
+        // that is hidden already, so asked after it this was never reached: the
+        // same hide twice read KEPT both times (Revit 2024, 2026-12-28).
+        var already = false;
+        try { already = element.IsHidden(view); } catch (Exception) { }
+        if (!already && hidesForNow)
+        {
+            try { already = !view.IsElementVisibleInTemporaryViewMode(TemporaryViewMode.TemporaryHideIsolate, element.Id); }
+            catch (Exception) { }
+        }
+        if (already)
+        {
+            refuse(element.Id, isAlready);
+            continue;
+        }
+
         if (!element.CanBeHidden(view))
         {
-            var already = false;
-            try { already = element.IsHidden(view); } catch (Exception) { }
-            refuse(element.Id, already ? isAlready
-                : "Revit does not let it be hidden in this view ("
-                    + (element.Category == null ? "no category" : element.Category.Name) + ")");
+            refuse(element.Id, "Revit does not let it be hidden in this view ("
+                + (element.Category == null ? "no category" : element.Category.Name) + ")");
             continue;
         }
         ids.Add(element.Id);
