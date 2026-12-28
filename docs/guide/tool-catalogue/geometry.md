@@ -719,7 +719,7 @@ Other ways to ask: *"chain these off that unit"* · *"which order should these f
 
 ### Probe around elements
 
-**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet.
+**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 3's and is kept as the record. Version 4 finds what is behind an element's own faces and version 5 (row 5b-2904) says that nothing met is no proof, so the C# moved. It is owed a run in Revit, NEEDS-CHECKING Group VO among them, before it is signed and promoted.
 
 **What it does:** what is around this thing, and how far away.
 

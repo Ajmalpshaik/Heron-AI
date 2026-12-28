@@ -1748,7 +1748,7 @@ purpose: |
   3. Check hosting behaviour.
      -> PLACE_FAMILY_INSTANCES (DRAFT) for a level- or work-plane-based
         family; PLACE_HOSTED_FAMILY (DRAFT) into a wall, floor, ceiling or
-        roof; PLACE_FAMILY_ON_FACE (PROVEN) for a face-based one;
+        roof; PLACE_FAMILY_ON_FACE (DRAFT) for a face-based one;
         PLACE_LINE_BASED_FAMILY (DRAFT) for a line-based one. Moving or
         changing the host by hand and watching the family follow: no Heron
         tool yet - say what was seen.
