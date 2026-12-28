@@ -289,6 +289,12 @@ else
                 end.X * MillimetresPerFoot, end.Y * MillimetresPerFoot);
         }
 
+        // Every edge by its number, for a refusal that names what to ask next.
+        var listed = new List<string>();
+        for (var i = 0; i < count; i++)
+            listed.Add(string.Format("edge {0}, {1:F0} mm{2}, {3}",
+                i + 1, lengthMm[i], curves[i] is Line ? "" : ", curved", where[i]));
+
         // THE PLAN FOR THIS ROOF: which edges slope, and what each one is.
         var slopes = new bool[count];
         var roles = new string[count];
@@ -307,11 +313,6 @@ else
             // VERSION 2. THE EDGES THE MODELLER NAMED, BY NUMBER; THE REST
             // UPRIGHT. With no number, or one past the last edge, nothing is
             // changed and every edge is listed so the next ask can name them.
-            var listed = new List<string>();
-            for (var i = 0; i < count; i++)
-                listed.Add(string.Format("edge {0}, {1:F0} mm{2}, {3}",
-                    i + 1, lengthMm[i], curves[i] is Line ? "" : ", curved", where[i]));
-
             var pastLast = new List<int>();
             foreach (var number in chosen)
                 if (number > count) pastLast.Add(number);
@@ -460,8 +461,8 @@ else
                     if (!twoPairs)
                     {
                         cannot = "its four sides are not two pairs of parallel sides, so which two "
-                            + "are the eaves is not clear. Use hip, or tick Defines Slope on the eave "
-                            + "lines in Edit Footprint";
+                            + "are the eaves is not clear. Use hip, or ask again with roofShape=edges and "
+                            + "edgeNumbers naming the eaves. Its edges are: " + string.Join("; ", listed);
                     }
                     else
                     {
@@ -471,11 +472,20 @@ else
 
                         if (Math.Abs(firstPair - secondPair) * MillimetresPerFoot <= 1.0)
                         {
+                            // VERSION 4 (row 5b-3093): the two ways a ridge can run,
+                            // each as the edge numbers this same card takes.
+                            Func<int, int, string> pair = (one, other) => string.Join(", ",
+                                Enumerable.Range(0, count)
+                                    .Where(i => side[i] == sideIds[one] || side[i] == sideIds[other])
+                                    .Select(i => (i + 1).ToString()));
                             cannot = string.Format(
                                 "all four sides are {0:F0} mm, so neither pair is the long one and "
-                                + "which way the ridge runs is a design choice. Tick Defines Slope on "
-                                + "the two eave lines in Edit Footprint, or use hip",
-                                firstPair * MillimetresPerFoot);
+                                + "which way the ridge runs is a design choice. Ask again with "
+                                + "roofShape=edges and edgeNumbers=\"{1}\", or edgeNumbers=\"{2}\" for a "
+                                + "ridge the other way: the ridge runs along the edges named and the other "
+                                + "two stand upright as the gable ends. Its edges are: {3}. Or use hip",
+                                firstPair * MillimetresPerFoot, pair(0, partner[0]),
+                                pair(otherSide, partner[otherSide]), string.Join("; ", listed));
                         }
                         else
                         {

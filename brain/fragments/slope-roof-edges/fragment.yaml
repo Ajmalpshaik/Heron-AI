@@ -9,9 +9,14 @@ semantic-identity: "slope the edges of this roof to make it a gable, a hip, or s
 kind: action
 domain: revit.elements
 capability: SLOPE_ROOF_EDGES
-version: 3
+version: 4
 source: OFFICIAL
 risk: MODIFY
+
+# VERSION 4 (2026-12-28, row 5b-3093) - A SQUARE ROOF IS ANSWERED WITH THE NEXT ASK.
+# A gable on four equal sides is refused as before; the refusal sent the modeller to
+# Edit Footprint by hand, though `edges` does it. It now gives the edge numbers of
+# each way the ridge can run and where every edge lies. Nothing written differs.
 
 # VERSION 2 (2026-11-16) - THE EDGES THE MODELLER CHOOSES, and back to DRAFT.
 # FRAGMENT-ISSUES row 5b-1670 (issue #852, #853 items A3 and B1, Villa 2,
@@ -67,7 +72,7 @@ purpose: >
   Anything else is REFUSED with the reason and that roof is not touched - an
   L-shaped outline has six sides and no single pair of eaves, a square has no
   LONG pair, and a curved edge is no eave. Heron does not choose two edges for
-  the modeller.
+  the modeller; for a square it gives the numbers to ask `edges` with.
 
   **HIP: EVERY EDGE SLOPES**, straight or curved, whatever the outline.
 
