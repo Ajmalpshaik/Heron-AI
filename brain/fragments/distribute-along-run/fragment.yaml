@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-FAM-012
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,9 +9,19 @@ semantic-identity: "put one of these every so many metres along that run"
 kind: action
 domain: revit.geometry
 capability: DISTRIBUTE_ALONG_RUN
-version: 1
+version: 2
 source: OFFICIAL
 risk: MODIFY
+
+# VERSION 2 (2026-12-28, FRAGMENT-ISSUES rows 5b-2640 and 5b-2641) - THE COUNT,
+# THE HEIGHT, AND NOTHING LEFT HALF MADE. Seen on Revit 2024: a spacing that fits
+# exactly placed one too few and called a whole space left over; a family that
+# sits on a level stood on the floor under a duct at 3000 mm with no word of it;
+# up a riser five came out on one spot and were told as placed; and a failure
+# half way said the pieces were undone while the call was kept. The count allows
+# a hundredth of a millimetre, each one's height is written and read back, several
+# on one spot is taken back and refused, and so is a failure. `refused` is new and
+# holds why nothing was placed. NOT RUN in Revit.
 
 purpose: >
   Places instances of one family at a fixed spacing along a linear element -
@@ -24,7 +34,7 @@ purpose: >
   actually arrives: nobody places the first hanger and then arrays it.
 
   **THE SPACING IS NOT STRETCHED TO FIT, AND THE REMAINDER IS REPORTED.** A run
-  of 7.3 m at 2 m centres takes three, with 1.3 m left over. Quietly using
+  of 7.3 m at 2 m centres takes four, with 1.3 m left over. Quietly using
   1.825 m to come out even is a different instruction from the one given, and
   it is the kind of helpfulness that puts a support somewhere a drawing says it
   is not. The leftover is stated so the decision stays with whoever asked.
@@ -63,12 +73,21 @@ contract:
       type: IList<ElementId>
     - name: leftoverMm
       # The length left over at the end of the run, stated so the decision
-      # stays with whoever asked. It is the WHOLE run length when nothing
-      # could be placed, so it must never read as work (D-52).
+      # stays with whoever asked. 0 when the spacing fits exactly, and when
+      # nothing was placed. Never read as work (D-52).
       role: accounting
       type: double
+    - name: refused
+      # VERSION 2. Why nothing was placed, in plain words; null when something was.
+      role: refusal
+      type: string
     - name: findings
       type: IList<string>
+
+proof-held: >
+  the proof below is version 1's and is kept as the record. Version 2 moved the
+  C#, so it is DRAFT until NEEDS-CHECKING Group UY is run in Revit (D-30) - rows
+  5b-2640 and 5b-2641.
 
 proof:
   date: '2026-09-14'
