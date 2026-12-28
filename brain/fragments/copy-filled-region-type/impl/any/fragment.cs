@@ -8,11 +8,18 @@
 //
 // ONE FILLED REGION TYPE, FROM AN OPEN PROJECT INTO THE FAMILY IN FRONT. Revit's
 // API has no FilledRegionType.Create, and DUPLICATE_TYPE needs a type to start
-// from - so a family that holds NONE (seen 2026-12-15, a fire extinguisher's
-// plan symbol, Revit 2024) could draw no filled region at all. A copy between
-// two open documents, ElementTransformUtils.CopyElements, brings a type as
-// readily as an element: the shape TRANSFER_PROJECT_STANDARDS uses, which
-// copies into a PROJECT only and refuses a family.
+// from - so a family that holds NONE could draw no filled region at all.
+//
+// THE TYPE COMES ON A DRAWN REGION (version 2, row 5b-3152). Version 1 handed the
+// type itself to CopyElements, document to document, and into a family Revit
+// refuses that every time ("Copying one or more elements failed"; seen on Revit
+// 2024, 2026-12-28, a detail item and a generic model, the type and its pattern
+// alike). What Revit takes is a drawn region of that type, copied from its VIEW
+// into a view of the family: the type arrives with it. The copy of the region is
+// then deleted and the type stays.
+//
+// A 3D FAMILY HOLDS NO FILLED REGION TYPE. Revit offers a masking region alone
+// there, and refused this copy too; it is refused here before anything is tried.
 //
 // THE NAME IS CHECKED FIRST. The name it will have here, and the source's own
 // name, are both looked for in the family before anything is copied: either
@@ -153,6 +160,16 @@ else
         var sourceTypes = new FilteredElementCollector(source).OfClass(typeof(FilledRegionType))
             .Cast<FilledRegionType>().OrderBy(t => nameOf(t), StringComparer.OrdinalIgnoreCase).ToList();
 
+        // The regions drawn in the source, in a flat view a copy can be taken from.
+        Func<Document, ElementId, View> flatView = delegate (Document d, ElementId id)
+        {
+            var v = id == null || id == ElementId.InvalidElementId ? null : d.GetElement(id) as View;
+            return v == null || v.IsTemplate || v is View3D || v is ViewSchedule ? null : v;
+        };
+        var drawn = new FilteredElementCollector(source).OfClass(typeof(FilledRegion)).ToElements()
+            .Where(r => flatView(source, r.OwnerViewId) != null)
+            .OrderBy(r => r.GroupId == ElementId.InvalidElementId ? 0 : 1).ToList();
+
         FilledRegionType chosen = null;
         string howChosen = "";
         if (askedType.Length > 0)
@@ -165,6 +182,9 @@ else
         if (chosen == null && byDefault)
         {
             var solidOnes = sourceTypes.Where(t => !t.IsMasking && isSolid(source, t.ForegroundPatternId)).ToList();
+            // Only a type drawn somewhere can come over, so one that is goes before one that is not.
+            var drawnOnes = solidOnes.Where(t => drawn.Any(r => r.GetTypeId() == t.Id)).ToList();
+            if (drawnOnes.Count > 0) solidOnes = drawnOnes;
             chosen = solidOnes.FirstOrDefault(t => string.Equals(nameOf(t), "Solid Black", StringComparison.OrdinalIgnoreCase));
             if (chosen != null) howChosen = "by default - \"Solid Black\", whose foreground is the solid fill";
             else if (solidOnes.Count > 0)
@@ -215,57 +235,99 @@ else
                 bool sourceSolid = isSolid(source, chosen.ForegroundPatternId);
                 int typesBefore = hereTypes.Count;
 
+                // A 2D family is a detail item or an annotation, a title block with it.
+                Category familyKind = null;
+                try { familyKind = doc.OwnerFamily.FamilyCategory; } catch { }
+                bool flatFamily = familyKind != null && (familyKind.CategoryType == CategoryType.Annotation ||
+                                                         familyKind.Id == new ElementId(BuiltInCategory.OST_DetailComponents));
+                var ofChosen = drawn.Where(r => r.GetTypeId() == chosen.Id).Take(5).ToList();
+                // Where the region lands: the view in front if it is a flat one, else a plan, else any.
+                var into = new FilteredElementCollector(doc).OfClass(typeof(View)).Cast<View>()
+                    .Where(v => flatView(doc, v.Id) != null && v.ViewType != ViewType.ProjectBrowser &&
+                                v.ViewType != ViewType.SystemBrowser && v.ViewType != ViewType.Internal && v.ViewType != ViewType.Undefined)
+                    .OrderBy(v => doc.ActiveView != null && v.Id == doc.ActiveView.Id ? 0 : v is ViewPlan ? 1 : 2)
+                    .ThenBy(v => nameOf(v), StringComparer.Ordinal).Take(4).ToList();
+
+                if (!flatFamily && typesBefore == 0)
+                    refused = "Revit keeps no filled region type in a 3D family" + (familyKind == null ? "" : " (this one is " + familyKind.Name + ")") +
+                              ": it offers a masking region alone there, and refuses the copy. Put the fill in a Detail Item " +
+                              "family, copy \"" + fromName + "\" into that one, and nest it in this family. NOTHING WAS COPIED.";
+                else if (ofChosen.Count == 0)
+                    refused = "\"" + fromName + "\" is in '" + source.Title + "' but no region of it is drawn there, and Revit " +
+                              "brings a filled region type into a family only on a drawn region. Draw one small region of it in that " +
+                              "project - CREATE_FILLED_REGION does it - then ask again, and delete it after. Types drawn there now: " +
+                              (drawn.Count == 0 ? "none" : string.Join(", ", sourceTypes.Where(t => drawn.Any(r => r.GetTypeId() == t.Id)).Select(t => nameOf(t)).Take(30))) +
+                              ". NOTHING WAS COPIED.";
+                else if (into.Count == 0)
+                    refused = "This family has no plan, sheet or other flat view for the region to land in. NOTHING WAS COPIED.";
+                else
+                {
+
                 // The family's fill patterns before the copy. CopyElements hands
                 // back the copies of the ids passed in, not what they drag along,
                 // so what came with the type is found by the difference.
                 var patternsBefore = new HashSet<ElementId>(
                     new FilteredElementCollector(doc).OfClass(typeof(FillPatternElement)).ToElementIds());
 
+                // The line styles too: a region brings the style of its outline, and that stays.
+                Func<List<string>> lineStyles = delegate
+                {
+                    var names = new List<string>();
+                    try { foreach (Category s in doc.Settings.Categories.get_Item(BuiltInCategory.OST_Lines).SubCategories) names.Add(s.Name); } catch { }
+                    return names;
+                };
+                var stylesBefore = lineStyles();
+
                 var options = new CopyPasteOptions();
                 if (duplicateTypes != null) options.SetDuplicateTypeNamesHandler(duplicateTypes);
-                var ids = new List<ElementId>();
-                ids.Add(chosen.Id);
+                var typesHere = new HashSet<ElementId>(hereTypes.Select(t => t.Id));
 
-                ICollection<ElementId> arrived = null;
-                try
-                {
-                    arrived = ElementTransformUtils.CopyElements(source, ids, doc, Transform.Identity, options);
-                }
-                catch (Exception ex)
-                {
-                    if (ex.GetType().Name == "OperationCanceledException")
-                        throw new InvalidOperationException("Revit asked about a type name already in the family while " +
-                            "copying \"" + fromName + "\", and the question was declined - NOTHING IS KEPT.");
-                    throw new InvalidOperationException("Revit refused to copy \"" + fromName + "\" from '" + source.Title +
-                        "' into this family: " + ex.Message + " NOTHING IS KEPT.");
-                }
-
-                // What arrived: the one type, and whatever it brought.
+                // One region after another, each into one view after another, until one arrives.
+                // A try Revit refuses is rolled back on its own, so nothing of it stays.
                 FilledRegionType landed = null;
-                int landedCount = 0;
-                if (arrived != null)
+                string viewTaken = "";
+                string lastWords = "";
+                foreach (var region in ofChosen)
                 {
-                    foreach (var id in arrived)
+                    foreach (var view in into)
                     {
-                        if (id == null || id == ElementId.InvalidElementId) continue;
-                        var back = doc.GetElement(id);
-                        if (back == null) continue;
-                        var asType = back as FilledRegionType;
-                        if (asType != null) { landed = asType; landedCount++; continue; }
-                        alsoCopied.Add(back.GetType().Name + " \"" + nameOf(back) + "\"");
+                        using (var attempt = new SubTransaction(doc))
+                        {
+                            attempt.Start();
+                            try
+                            {
+                                var arrived = ElementTransformUtils.CopyElements(flatView(source, region.OwnerViewId),
+                                    new List<ElementId> { region.Id }, view, Transform.Identity, options);
+                                var copies = arrived.Where(id => doc.GetElement(id) is FilledRegion).ToList();
+                                if (copies.Count > 0) doc.Delete(copies);
+                                landed = new FilteredElementCollector(doc).OfClass(typeof(FilledRegionType)).Cast<FilledRegionType>()
+                                    .FirstOrDefault(t => !typesHere.Contains(t.Id));
+                                if (landed == null) lastWords = "the copy was made and no filled region type came with it";
+                            }
+                            catch (Exception ex)
+                            {
+                                if (ex.GetType().Name == "OperationCanceledException")
+                                    throw new InvalidOperationException("Revit asked about a type name already in the family while " +
+                                        "copying \"" + fromName + "\", and the question was declined - NOTHING IS KEPT.");
+                                landed = null;
+                                lastWords = ex.Message;
+                            }
+                            if (landed != null) { attempt.Commit(); viewTaken = nameOf(view); } else attempt.RollBack();
+                        }
+                        if (landed != null) break;
                     }
+                    if (landed != null) break;
                 }
-                foreach (var pid in new FilteredElementCollector(doc).OfClass(typeof(FillPatternElement)).ToElementIds())
-                {
-                    if (patternsBefore.Contains(pid)) continue;
-                    if (arrived != null && arrived.Contains(pid)) continue;
-                    alsoCopied.Add("fill pattern " + patternSaid(doc, pid));
-                }
+
                 if (landed == null)
-                    throw new InvalidOperationException("Revit reported the copy of \"" + fromName + "\" done, but no filled " +
-                        "region type arrived in this family. NOTHING IS KEPT.");
-                if (landedCount > 1)
-                    throw new InvalidOperationException(landedCount + " filled region types arrived for one asked. NOTHING IS KEPT.");
+                    refused = "Revit would not copy a drawn region of \"" + fromName + "\" from '" + source.Title + "' into this family, in " +
+                              ofChosen.Count + " region(s) and " + into.Count + " view(s) tried: " + lastWords + " NOTHING WAS COPIED.";
+                else
+                {
+                foreach (var pid in new FilteredElementCollector(doc).OfClass(typeof(FillPatternElement)).ToElementIds())
+                    if (!patternsBefore.Contains(pid)) alsoCopied.Add("fill pattern " + patternSaid(doc, pid));
+                foreach (var style in lineStyles())
+                    if (!stylesBefore.Contains(style)) alsoCopied.Add("line style \"" + style + "\"");
 
                 if (askedNew.Length > 0 && !string.Equals(nameOf(landed), askedNew, StringComparison.Ordinal))
                 {
@@ -316,7 +378,7 @@ else
 
                 findings.Add("Copied \"" + fromName + "\" from '" + source.Title + "' into the family '" + doc.Title + "'" +
                              (askedNew.Length > 0 ? " as \"" + gotName + "\"" : "") + " - read back: " + copiedType + ".");
-                findings.Add("Taken " + howChosen + ".");
+                findings.Add("Taken " + howChosen + ". It came on a region drawn there, copied into \"" + viewTaken + "\"; the copy of the region is deleted again.");
                 findings.Add(alsoCopied.Count == 0
                     ? "No new fill pattern came with it - its foreground " + patternSaid(doc, fg) + " is one the family already had."
                     : "Came with it: " + string.Join(", ", alsoCopied.ToArray()) + ".");
@@ -329,6 +391,8 @@ else
                 }
                 findings.Add("DRAW_FAMILY_FILLED_REGION can now draw with regionType \"" + gotName + "\". '" +
                              source.Title + "' was only read.");
+                }
+                }
             }
         }
     }
