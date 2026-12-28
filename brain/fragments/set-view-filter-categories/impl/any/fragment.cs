@@ -64,7 +64,9 @@
 // number is read in the project's unit or the one written, a yes/no takes yes or
 // no, a level or a type is found by its name, and "is greater than", "is less
 // than" and their "or equal to" - or > >= < <= - work on numbers and levels.
-// What cannot be read as that kind is refused and nothing is changed. A text
+// What cannot be read as that kind is refused and nothing is changed, but a name
+// no type or level has today still makes the rule, on the name as text, and a
+// name two types share takes both, each named in the answer. A text
 // parameter is as it was. Two number rules are the same only when the number
 // is: until now "Width equals 300" and "Width equals 600" had one key, so the
 // second read as already so.
@@ -826,10 +828,11 @@ Func<string, IEnumerable<string>, string> nearNames = (said, all) =>
     return string.Join(", ", offered.Take(20)) + (offered.Count > 20 ? ", ..." : "");
 };
 
-// The one element a name means, among what the parameter holds and the others
-// of that kind - a level with nothing on it, a type nobody has placed. Item2 is
-// why not.
-Func<ElementId, string, Tuple<ElementId, string>> elementCalled = (pid, said) =>
+// Every element a name means, among what the parameter holds and the others of
+// that kind - a level with nothing on it, a type nobody has placed. Two types
+// can share one name, and then both are meant. Item2 says which they are, or
+// that there is none.
+Func<ElementId, string, Tuple<List<ElementId>, string>> elementCalled = (pid, said) =>
 {
     var parameter = builtInNameOf(pid);
     var family = parameter == "ELEM_FAMILY_PARAM";
@@ -874,13 +877,14 @@ Func<ElementId, string, Tuple<ElementId, string>> elementCalled = (pid, said) =>
         {
             var found = shown.Keys.Where(id => string.Equals((way(id) ?? "").Trim(), said.Trim(), compare)).ToList();
             if (found.Count == 0) continue;
-            if (found.Count == 1) return Tuple.Create(found[0], (string)null);
-            return Tuple.Create((ElementId)null, string.Format("{0} of them are called '{1}', so which was meant cannot be "
-                + "told: {2}. {3}", found.Count, said.Trim(), string.Join(", ", found.Select(fullName).Take(20)),
-                family ? "Test 'Family Name' instead, which is text and takes the family once"
-                    : "Give it as family: type"));
+            if (found.Count == 1) return Tuple.Create(found, (string)null);
+            return Tuple.Create(found, string.Format("{0} of them are called '{1}', and every one is meant: {2}. One made later "
+                + "is not among them. {3}", found.Count, said.Trim(),
+                string.Join(", ", found.Select(fullName).Take(20)) + (found.Count > 20 ? ", ..." : ""),
+                family ? "'Family Name' is text, and takes the family with every type it gets"
+                    : "For one alone, give it as family: type"));
         }
-    return Tuple.Create((ElementId)null, string.Format("nothing it can hold is called '{0}'. {1}: {2}", said.Trim(),
+    return Tuple.Create(new List<ElementId>(), string.Format("nothing it can hold is called '{0}' today. {1}: {2}", said.Trim(),
         shown.Count == 0 ? "This model has" : "There are", nearNames(said, shown.Values)));
 };
 
@@ -995,20 +999,26 @@ Func<ElementId, string, Tuple<string, string>> orderIn = (pid, said) =>
     return null;
 };
 
-// A typed value as a rule of the kind the parameter holds. Null is no, and
-// factoryProblem says why.
-Func<ElementId, string, string, FilterRule> ruleFor = (pid, op, said) =>
+Func<FilterRule, ElementFilter> asTest = rule => rule == null ? null : new ElementParameterFilter(rule);
+// A name no element has, by parameter and name: what is said of it.
+var notCalled = new Dictionary<string, string>();
+
+// A typed value as a test of the kind the parameter holds - one rule, or for a
+// name several elements share one rule for each, held together as one test so
+// that nothing beside it comes between them. Null is no, and factoryProblem
+// says why.
+Func<ElementId, string, string, ElementFilter> ruleFor = (pid, op, said) =>
 {
     foreach (var form in orderForms) if (form[0] == op) { op = form[1]; break; }
     var held = heldBy(pid);
     var kind = held.Item1;
-    if (noTextOperators.Contains(op)) return textRule(pid, op, said);
+    if (noTextOperators.Contains(op)) return asTest(textRule(pid, op, said));
     if (kind == "text")
     {
         if (comparesOrder(op))
             valueNotes.Add(string.Format("'{0}' holds text, so '{1}' goes by the letters and not by the amount - as text, "
                 + "10 comes before 9", labelOf(pid), op));
-        return textRule(pid, op, said);
+        return asTest(textRule(pid, op, said));
     }
 
     var where = "'" + labelOf(pid) + "' holds " + kind;
@@ -1029,7 +1039,7 @@ Func<ElementId, string, string, FilterRule> ruleFor = (pid, op, said) =>
                 .WhereElementIsNotElementType().WherePasses(new ElementParameterFilter(positive)).GetElementCount() > 0;
         }
         catch (Exception) { }
-        if (catches) return textRule(pid, op, said);
+        if (catches) return asTest(textRule(pid, op, said));
         factoryProblem = string.Format("{0} - a type, a level or the like - and Revit finds nothing there today by that part of "
             + "a name, '{1} {2}'. Use equals or does not equal with the whole name. {3}", where, plain, said,
             held.Item3.Count == 0 ? "Nothing in these categories holds one now" : "It holds: " + nearNames(said, shows.Count > 0 ? shows : held.Item3.Values.ToList()));
@@ -1051,20 +1061,57 @@ Func<ElementId, string, string, FilterRule> ruleFor = (pid, op, said) =>
     if (kind == "an element")
     {
         var called = elementCalled(pid, said);
-        if (called.Item1 == null) { factoryProblem = "'" + labelOf(pid) + "' - " + called.Item2; return null; }
-        if (comparesOrder(op) && !(doc.GetElement(called.Item1) is Level))
+        var meant = called.Item1;
+        var note = "'" + labelOf(pid) + "' - " + called.Item2;
+        if (comparesOrder(op))
         {
-            factoryProblem = string.Format("'{0}' does not hold a level, and only levels are above or below one another. "
-                + "It takes equals, does not equal or has no value", labelOf(pid));
+            // Above and below need one level that is there.
+            if (meant.Count == 1 && doc.GetElement(meant[0]) is Level) return asTest(typedRule(pid, op, meant[0]));
+            factoryProblem = meant.Count == 0 || meant.All(id => doc.GetElement(id) is Level) ? note
+                : string.Format("'{0}' does not hold a level, and only levels are above or below one another. "
+                    + "It takes equals, does not equal or has no value", labelOf(pid));
             return null;
         }
-        return typedRule(pid, op, called.Item1);
+        if (meant.Count == 0)
+        {
+            // A NAME NOTHING HAS TODAY: a filter made for later, which only the
+            // name as text can be - there is no element to point at. Whether
+            // Revit will find one by it is asked with a name it holds now.
+            var byName = textRule(pid, op, said);
+            if (byName == null) { factoryProblem = note + ". " + factoryProblem; return null; }
+            var known = held.Item3.Values.Where(w => w.Length > 0).Distinct().Take(3).ToList();
+            var finds = false;
+            foreach (var name in known)
+                try
+                {
+                    var sample = textRule(pid, "equals", name);
+                    finds = finds || sample != null && new FilteredElementCollector(doc)
+                        .WherePasses(new ElementMulticategoryFilter(new List<ElementId>(lookIn))).WhereElementIsNotElementType()
+                        .WherePasses(new ElementParameterFilter(sample)).GetElementCount() > 0;
+                }
+                catch (Exception) { }
+            var does = op == "equals" ? "catch" : "leave out";
+            note += finds ? string.Format(". The rule goes by the name, so it will {0} one that gets it later", does)
+                : known.Count > 0 ? string.Format(". The rule goes by the name, and Revit finds nothing there by a name it does hold "
+                    + "either, so it will NOT {0} one made later - set the rule again then", does)
+                : ". The rule goes by the name, and with none there now it could not be tried whether Revit finds one by it";
+            notCalled[pid + "\n" + said] = note;
+            valueNotes.Add(note);
+            return asTest(byName);
+        }
+        var each = meant.Select(id => typedRule(pid, op, id)).ToList();
+        if (each.Any(r => r == null)) return null;
+        if (each.Count == 1) return asTest(each[0]);
+        // ONE NAME, SEVERAL ELEMENTS: any of them for equals, none of them for
+        // does not equal. The rules of one parameter filter are all to be met.
+        valueNotes.Add(note);
+        return op == "equals" ? (ElementFilter)new LogicalOrFilter(each.Select(r => asTest(r)).ToList()) : new ElementParameterFilter(each);
     }
     if (kind != "a number")
     {
         var whole = wholeCalled(pid, said);
         if (whole.Item1 == null) { factoryProblem = "'" + labelOf(pid) + "' - " + whole.Item2; return null; }
-        return typedRule(pid, op, whole.Item1.Value);
+        return asTest(typedRule(pid, op, whole.Item1.Value));
     }
 
     var unit = unitOf(pid);
@@ -1103,7 +1150,7 @@ Func<ElementId, string, string, FilterRule> ruleFor = (pid, op, said) =>
                 + "'{4}' goes by the number, not by what shows", alike.Count, labelOf(pid), shownAs,
                 string.Join(", ", alike.Take(3).Select(h => printed(pid, h, true))), op));
     }
-    return typedRule(pid, op, number);
+    return asTest(typedRule(pid, op, number));
 };
 
 // A rule Revit holds on a number, a whole number or an element, in the Filters
@@ -1126,7 +1173,10 @@ Func<FilterRule, bool, string> typedWords = (rule, inverted) =>
     if (asId != null)
     {
         var target = doc.GetElement(asId.RuleValue);
-        return verb + " '" + (target == null ? "(id " + asId.RuleValue + ")" : target.Name) + "'";
+        // A type with its family: two families can have a type of one name.
+        var type = target is MEPSystemType ? null : target as ElementType;
+        return verb + " '" + (target == null ? "(id " + asId.RuleValue + ")"
+            : type != null && !string.IsNullOrEmpty(type.FamilyName) ? type.FamilyName + ": " + type.Name : target.Name) + "'";
     }
     var asWhole = rule as FilterIntegerRule;
     if (asWhole == null) return null;
@@ -1146,11 +1196,17 @@ Func<FilterRule, bool, string> typedWords = (rule, inverted) =>
 
 // What to say of a filter that catches nothing while its categories have
 // elements: a wrong value reads just like a filter made for later. "" is nothing.
-Func<string, ElementId, string> caughtNothing = (filterCalled, pid) =>
+Func<string, ElementId, string, string> caughtNothing = (filterCalled, pid, said) =>
 {
     var there = new FilteredElementCollector(doc).WherePasses(new ElementMulticategoryFilter(new List<ElementId>(lookIn)))
         .WhereElementIsNotElementType().GetElementCount();
     if (there == 0) return "";
+    var absent = "";
+    if (pid != null && notCalled.TryGetValue(pid + "\n" + said, out absent))
+    {
+        valueNotes.Remove(absent);
+        return string.Format("'{0}' CATCHES NOTHING TODAY, though this model has {1} element(s) in its categories: {2}", filterCalled, there, absent);
+    }
     var held = pid == null ? null : heldBy(pid);
     var reads = held == null ? new List<string>()
         : held.Item1 == "a number" ? held.Item5.Keys.OrderBy(h => h).Select(h => printed(pid, h, false)).Distinct().ToList()
@@ -1281,6 +1337,8 @@ ruleWords = (held, exact, top) =>
         parts.Add(held.GetType().Name);
     }
 
+    // The order of the rules in a group means nothing, so the key has none.
+    if (exact) parts.Sort(StringComparer.Ordinal);
     var said = parts.Count == 0 ? "NONE"
         : parts.Count == 1 ? parts[0]
         : top ? string.Join(join, parts)
@@ -1321,6 +1379,7 @@ var leftOutOf = new Dictionary<string, List<string>>();
 var leftOutOrder = new List<string>();
 // One rule per parameter, so filters testing the same one share it.
 var builtRule = new Dictionary<ElementId, ElementFilter>();
+var builtOn = new Dictionary<ElementId, string>();   // the value each was built on
 
 if (refused.Length == 0 && targets.Count > 0)
 {
@@ -1434,13 +1493,14 @@ if (refused.Length == 0 && targets.Count > 0)
                 {
                     // The order operators, now that the parameter is known (version 4).
                     var order = ruleText == ruleValue ? orderIn(ruleParameter, ruleValue) : null;
-                    FilterRule made = null;
+                    ElementFilter made = null;
                     if (order != null && order.Item2.Length == 0)
                         factoryProblem = string.Format("'{0}' is an operator with nothing after it - write what it should "
                             + "compare with, \"{0} 300\"", ruleValue);
                     else
                         made = ruleFor(ruleParameter, order == null ? ruleOperator : order.Item1, order == null ? ruleText : order.Item2);
-                    builtRule[ruleParameter] = made == null ? null : new ElementParameterFilter(made);
+                    builtRule[ruleParameter] = made;
+                    builtOn[ruleParameter] = order == null ? ruleText : order.Item2;
                     if (made == null)
                     {
                         refusals.Add(string.Format("'{0}' - {1}", filter.Name, factoryProblem));
@@ -1686,7 +1746,7 @@ if (refused.Length == 0 && targets.Count > 0)
             {
                 ElementId only = null;
                 foreach (var parameterId in filter.GetElementFilterParameters()) only = parameterId;
-                var empty = caughtNothing(filter.Name, only);
+                var empty = caughtNothing(filter.Name, only, only != null && builtOn.ContainsKey(only) ? builtOn[only] : "");
                 if (empty.Length > 0) valueNotes.Insert(0, empty);
             }
         }

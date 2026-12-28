@@ -42,5 +42,7 @@ Made once in Revit 2026 and once in Revit 2024 (the same steps).
 
 **Matched to the recorded proofs, 2026-12-03 (R7, a cloud session with no Revit; issue #993).** `report-wall-attachments` has no proof block - it is DRAFT at version 1 and no night run touched it - so QD1 to QD5, which need Revit 2026 and 2024, are all still owed and none is struck. QD6 is the one item a cloud session can partly answer: see it. Nothing here is a re-run and nothing is obsolete.
 
+**Idle run 2026-12-07, Revit 2024 (build 24.3.50.51, add-in 0.2.0.0), session 18416, on a modeller's practice model (12,515 elements before and after; its file name holds personal data, so it is not written here), read through `revit_read`.** Not QD5 as written, which wants the made walls A to D, so nothing is struck - but the same reading on a real model, its 7 roofs selected. `report-wall-attachments` version 1: `wallsRead` 188, `attachedToRoof` EMPTY, `attachedTargetUnread` 121, `notAttached` 67, `unread` 0; the first finding says 121 of the 188 walls have a top or base attached, *BUT BEFORE REVIT 2025 REVIT DOES NOT SAY WHAT A WALL IS ATTACHED TO*. That is what QD5 expects on 2024. **No proof can follow from a 2024 run:** the card's one `role: result`, `attachedToRoof`, is always empty there, so QD2 and QD3 need Revit 2025 or later.
+
 **Closing:** once QD2 and QD3 pass and Ajmal PS signs the proof, the card's `proof:` block is written and it leaves
 DRAFT; row 5b-1924's walls-to-roof part names the release, model and date; each id here struck at both ends.
