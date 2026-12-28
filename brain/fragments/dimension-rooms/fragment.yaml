@@ -29,7 +29,8 @@ risk: MODIFY
 # WALL LOST THAT DIRECTION, inside and outside alike, with no word why: the face
 # was looked for at the middle of the wall, where the door leaves a hole in it. A
 # flat face is now judged by its plane. `findings` is new and names every room and
-# direction not dimensioned, with its wall and why. NOT RUN in Revit.
+# direction not dimensioned, with its wall and why. Two rooms with doors ran right on
+# Revit 2024 the same day (Group VR); a room with a separation line is owed.
 
 purpose: >
   Draws real Revit dimensions across each room - its overall width and depth,

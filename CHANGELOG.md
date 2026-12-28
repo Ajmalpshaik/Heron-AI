@@ -21,6 +21,20 @@ DRAFT again until it is proved again; it still runs in a chat, saying DRAFT
 ([D-249](docs/decisions/D-249.md)). What was found and not repaired is in rows 5b-2328 to 5b-2352, each with
 its issue.
 
+### A door in the middle of a wall, open ends that are named, and a level for each piece, 28 December 2026 (partly run on Revit 2024)
+
+The checks owed are [Group VR](docs/needs-checking/group-vr.md). Each tool named here is DRAFT and says so when it runs.
+
+- **Dimension Rooms** finds the face of a wall with a door or window in its middle, and names each size it could not make, with the wall
+  and why (row 5b-2930).
+- **Find Dead Ends** names an open end on a run that does serve something too, with its place and level, and counts open ends. An unwired
+  electrical connector is said apart, not counted (rows 5b-2931, 5b-2634).
+- **Report Connectors** no longer counts insulation or lining as a joint, and writes sizes and places in the project's units (row 5b-2932).
+- **Place Hosted Family** needs only the points: room points, hinge points, sill and rotation may be left out, and the answer says what
+  Revit gave (row 5b-2933).
+- **Distribute Along Run** puts each piece on the run's own level, or the nearest at or below it, at the same height (row 5b-2934).
+- **Tag Elements In View** says how many of the new tags print nothing or only a question mark, and of which tag type (row 5b-2935).
+
 ### A no that reads as a no, links that have a place, and a room's own height, 28 December 2026 (partly run on Revit 2024)
 
 The checks owed are [Group VN](docs/needs-checking/group-vn.md). Each tool named here is DRAFT and says so when it runs.

@@ -20,7 +20,8 @@ risk: READ
 # `findings` says every count and names each open end with where it is; an unwired
 # electrical connector and an open side port are said and not counted; `stubLength`
 # may be left out. For a run that reaches nothing `deadEnds` and `stubs` answer as
-# before. NOT RUN in Revit.
+# before. Run on Revit 2024 the same day (Group VR): a loose pipe and a supply duct
+# with diffusers; equipment and an unwired connector are owed.
 
 purpose: >
   Finds runs that end at nothing - a duct stopping in mid-air, a branch left

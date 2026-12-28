@@ -33,8 +33,9 @@ risk: MODIFY
 # had no level, so no schedule or filter by level showed it. Each is given the run's
 # own level, or, with none, the nearest at or below it, at the same height as before,
 # read back and moved if off. One that will not stand there on a level is placed as
-# version 3 did, if that stands nearer. `onLevel` is new and names the level, or says NO LEVEL and why.
-# NOT RUN in Revit.
+# version 3 did, if that stands nearer. `onLevel` is new and names the level, or says
+# NO LEVEL and why. Run on Revit 2024 the same day (Group VR): diffusers along a duct
+# and up a riser, on their level; a desk stays on the floor of that level, and is told.
 
 purpose: >
   Places instances of one family at a fixed spacing along a linear element -

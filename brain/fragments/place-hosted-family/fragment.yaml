@@ -35,7 +35,8 @@ risk: MODIFY
 # were given", and the card told a caller to send the points three times. The room
 # points, the hinge points, the sill and the rotation may each be left out; Revit's
 # own answer is kept, read back and said. A call that gives all four answers as
-# before. NOT RUN in Revit.
+# before. A window and a door ran right on Revit 2024 the same day (Group VR); a
+# skylight from its point alone is owed.
 
 # VERSION 9 (2026-12-28, FRAGMENT-ISSUES row 5b-2814) - A WINDOW IS NOT COUNTED AS
 # SWINGING. A window with no room at its toRoomAt was counted as "swinging into the
@@ -461,9 +462,8 @@ proof-held: >
   the proof below is version 5's and is kept as the record. Version 6 says when
   the wall at a point is curved, version 7 activates the type later, and version 10
   takes a call with the points alone, so its C# moved. It is DRAFT until the last is
-  run - row 5b-2933, NEEDS-CHECKING Group VR - and until a type never used before is placed once and refused
-  once - row 5b-2486 - and until a door in a
-  straight wall and one asked for in a curved wall are run in Revit - issue
+  run - row 5b-2933, NEEDS-CHECKING Group VR - and until a type never used before is
+  placed once and refused once - row 5b-2486 - and until a door in a straight wall and one asked for in a curved wall are run in Revit - issue
   #2172 (D-30).
 
 proof:

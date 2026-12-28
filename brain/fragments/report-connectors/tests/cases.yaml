@@ -20,7 +20,7 @@ positive:
       disagrees, the wrong profile branch was taken. (Until version 7 the line
       gave the radius in feet)
 
-  # VERSION 7 (row 5b-2932). NOT RUN.
+  # VERSION 7 (row 5b-2932). RUN on Revit 2024 (Group VR, VR8).
   - given: VERSION 7. An insulated 600 x 300 duct in a millimetre project, joined at one end and open at the other
     expect: >
       `openConnectors` 1. The open end's line reads "600 mm x 300 mm", its place in

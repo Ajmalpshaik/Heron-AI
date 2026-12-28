@@ -1,5 +1,5 @@
 positive:
-  # VERSION 4 (2026-12-28, row 5b-2934). NOT RUN (Group VR).
+  # VERSION 4 (2026-12-28, row 5b-2934). RUN on Revit 2024 (Group VR, VR17).
   - given: >
       version 4 - a duct at 3500 mm whose reference level stands at 3000 mm, and a
       family that takes a height

@@ -54,7 +54,8 @@ capability: REPORT_CONNECTORS
 # <id>", and never counted. The fact lines give each size and place in the
 # project's own units, as Revit writes them, where they gave feet; a round
 # connector gives its diameter, not its radius. `connectorMeasurements` is
-# unchanged. NOT RUN in Revit - NEEDS-CHECKING Group VR.
+# unchanged. Run on Revit 2024 the same day, on insulated ducts and the insulation
+# itself - NEEDS-CHECKING Group VR; a project in inches is owed.
 version: 7
 source: OFFICIAL
 risk: READ

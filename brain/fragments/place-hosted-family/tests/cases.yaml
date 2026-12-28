@@ -87,7 +87,7 @@ positive:
       empty. Sill Height in Properties reads 900 on both, and a section
       through the wall shows each opening's bottom 900 mm above the level
 
-  # VERSION 10 (row 5b-2933). NOT RUN.
+  # VERSION 10 (row 5b-2933). RUN on Revit 2024 (Group VR, VR11 and VR12).
   - given: >
       VERSION 10. A window type, one point on a wall between two rooms, and
       nothing else but the level; then a door type the same way at another point

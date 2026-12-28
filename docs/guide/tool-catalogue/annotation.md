@@ -383,7 +383,7 @@ Other ways to ask: *"put a note here"* · *"add a note to the view"*
 
 ### Dimension rooms
 
-**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 1's and is kept as the record. Version 2 refuses a word it does not know and says why a room was not dimensioned; version 3 leaves out a room whose walls the view does not show. So its C# moved. It is DRAFT until all three are run in Revit - FRAGMENT-ISSUES rows 5b-2341 and 5b-2700, NEEDS-CHECKING Group VB (D-30).
+**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 1's and is kept as the record. Version 2 refuses a word it does not know and says why a room was not dimensioned; version 3 leaves out a room whose walls the view does not show; version 4 finds the face of a wall with a door in its middle and names what it left out. So its C# moved. It is DRAFT until all are run in Revit - FRAGMENT-ISSUES rows 5b-2341, 5b-2700 and 5b-2930, NEEDS-CHECKING Groups VB and VR (D-30).
 
 **What it does:** put the room sizes on the plan as real dimensions.
 
