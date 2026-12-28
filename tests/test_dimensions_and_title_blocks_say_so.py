@@ -13,8 +13,8 @@ Dimensions, tags in a stack, title blocks and three view tools say what they did
     python tests/test_dimensions_and_title_blocks_say_so.py
 
 WHY IT EXISTS - rows 5b-2700 to 5b-2707, all seen on Revit 2024 on 2026-12-28.
-A dimension was drawn in a plan that does not show its walls; two parallel walls
-were called runs without a centreline; four tags lay on each other and nothing
+A dimension was drawn in a plan that does not show its walls; two walls such a
+plan does not show were called runs without a centreline; four tags lay on each other and nothing
 was said; a title block was deleted where Revit would have changed it; a section
 was made and never named; a preset missed its silhouettes; display settings were
 "copied" and nothing moved; one layer of bars was told under two names.
@@ -194,17 +194,28 @@ def never_refused_where_it_is_seen():
               "%s: a view that lists no reference plane is not read as hiding one" % name)
 
 
+def how_two_are_parted():
+    for name in ("create-linear-dimension", "create-angular-dimension"):
+        check(tight("In between, a bar | parts") in code(name), "%s: a list that did not split is told what parts it" % name)
+
+
 def walls_are_said_as_walls():
     print("3. Two walls are told they are walls, and what measures them (row 5b-2701)")
     text = code("create-dimension")
-    check(in_order(text, "var wallsHanded = runElements.OfType<Wall>().ToList();",
-                   "a wall has no centreline this can measure to",
+    check(in_order(text, "foreach (var element in runElements)", "if (!viewShows(element)) continue;",
+                   "element.get_Geometry(options)"),
+          "create-dimension: a wall is asked about the view as a run is, before its geometry is read")
+    check(tight("a wall has no centreline") not in text,
+          "create-dimension: it is not said that a wall has no centreline - where the view shows it, a straight one has")
+    check(in_order(text, "var wallsWithoutLine = noCentreline.OfType<Wall>()", "wall(s) gave no centreline in this view",
                    'CREATE_LINEAR_DIMENSION measures from wall to wall - between=\\"wall " + wallsLeft[0] + " exterior | wall "'),
           "create-dimension: the walls' own ids are in the call it names")
     check("DIMENSION_ELEMENT_FACES" in text, "create-dimension: and the tool for the layers of one wall")
     check(tight("hand them in on their own with") not in text,
           "create-dimension: walls are no longer sent to the route for equipment")
-    check(word("create-dimension", refused="2 item(s) [1, 2]", problem="2 wall(s) were handed in") == "REFUSED",
+    check(tight(".IsStackedWall)") in text and tight("CurtainGrid.GetPanelIds()") in text,
+          "create-dimension: a stacked wall and a curtain wall are looked for in their pieces")
+    check(word("create-dimension", refused="2 item(s) [1, 2]", problem="2 wall(s) gave no centreline in this view") == "REFUSED",
           "create-dimension: such a reply reads REFUSED")
 
 
@@ -234,6 +245,18 @@ def tags_on_each_other():
     check(in_order(text, "trial.Start();", "elementTag.HasLeader = false;", "doc.Regenerate();",
                    "one.get_BoundingBox(view)", "trial.RollBack();"),
           "stack-tags: the box is read without the leader, and nothing of that is kept")
+    # A stand-in model cannot show what Revit did here on 2026-12-28: the roll back
+    # of the reading took back moves that were not regenerated, and "stacked 4" was
+    # said over tags that had not moved. The ORDER is what is read.
+    check(tight("doc.Regenerate(); using (var trial = new SubTransaction(doc)) { trial.Start();") in text,
+          "stack-tags: what was moved is regenerated just before the sub-transaction that is rolled back")
+    check(in_order(text, "headBoxes = measureHeads(placedColumns.SelectMany(c => c));", "var standsAt = headOf(tag);",
+                   "stacked--;", "refused.Add(tag.Id)", "do NOT stand there when read again"),
+          "stack-tags: every head is read once more after that, and one that is not there is not counted")
+    check(in_order(text, "do NOT stand there when read again", "tag(s) parked -"),
+          "stack-tags: and how many were parked is said after it")
+    check(tight("if (gapWorkedOut && !edges) gap = gapThatClears(movable") in text,
+          "stack-tags: the edges road's gap is not worked out again from an empty list")
     check(tight("double gap = gapWorkedOut ? 0 : gapMm * MmToFeet * scale;") in text,
           "stack-tags: a gap that is given does what it always did")
     gap = [need for need in load("stack-tags").data["contract"]["needs"] if need.get("name") == "gapMm"][0]
@@ -260,6 +283,9 @@ def the_title_block_stays():
           "set-sheet-title-block: the values are read before the change, and the ones with no place are named")
     check(in_order(text, "stoodThere = standingOn(sheet);", "onThisSheet.ChangeTypeId(symbol.Id)", "gone from the sheet"),
           "set-sheet-title-block: what went from the sheet is counted, not taken as nothing")
+    check(in_order(text, "placedSchedule.IsTitleblockRevisionSchedule ? InsideTheBlock", "s.Value != InsideTheBlock",
+                   "the old title block's own revision schedule"),
+          "set-sheet-title-block: a revision schedule inside the title block's family is not said as one lost")
     check(word("set-sheet-title-block", familyChanged="1 item(s) [sheet 1: 'A' changed to 'B' in place]") == "KEPT",
           "set-sheet-title-block: a family changed in place reads KEPT")
     check(word("set-sheet-title-block", refused="1 item(s) [sheet 1: no]") == "REFUSED",
@@ -307,6 +333,8 @@ def display_settings_that_move():
               "copy-graphic-display-options: %s is one of them" % part)
     check(in_order(text, "if (viewsCopied + viewsPartly.Count == 0)", "refused =", "took anything from"),
           "copy-graphic-display-options: none that took anything is refused")
+    check(in_order(text, "is the source itself - name another view", "No view named can take", "skipped.Take(10)"),
+          "copy-graphic-display-options: a view named as its own target is told that it is the source")
     check(word("copy-graphic-display-options", refused="Not one of the 1 view(s) took anything",
                readBack="From 'A' to 0 of 1 view(s)", sunCopied="1") == "REFUSED",
           "copy-graphic-display-options: such a reply reads REFUSED")
@@ -330,6 +358,7 @@ def one_name_for_one_layer():
 
 a_dimension_nobody_can_see()
 never_refused_where_it_is_seen()
+how_two_are_parted()
 walls_are_said_as_walls()
 tags_on_each_other()
 the_title_block_stays()

@@ -21,14 +21,15 @@ DRAFT again until it is proved again; it still runs in a chat, saying DRAFT
 ([D-249](docs/decisions/D-249.md)). What was found and not repaired is in rows 5b-2328 to 5b-2352, each with
 its issue.
 
-### Dimensions, stacked tags, title blocks and view tools say what they do, 28 December 2026 (not run in Revit)
+### Dimensions, stacked tags, title blocks and view tools say what they do, 28 December 2026 (partly run on Revit 2024)
 
 Each tool named here is DRAFT and says so when it runs. The checks owed are [Group VB](docs/needs-checking/group-vb.md).
 
 - **What the view does not show takes no dimension**, and is named: between walls, grids, planes, lines, faces and families, angles,
   arcs, wall layers, runs, equipment and rooms. In a plan cropped away from the walls they were drawn there unseen (#2519).
-- **Two walls given to the run dimension tool are told what measures them**, with the call and their own ids; asked for in plain words, a
-  dimension between two walls and one across a room now reach the tools that draw them (#2520).
+- **Walls given to the run dimension tool** in a view that does not show them are told so, no longer that they are not parallel. In a view
+  that shows them they are dimensioned centre to centre, as before. Asked for in plain words, a dimension between two walls and one
+  across a room now reach the tools that draw them (#2520).
 - **Stacked tags that touch or overlap are named, with the smallest gap that clears them** (`STACK_TAGS`). The gap is measured from one
   tag's head to the next, as it always was. Left out, it is now worked out from the tags (#2521).
 - **A title block of another family is changed in place**, the same element, no longer deleted and placed again. A value that the new
