@@ -21,6 +21,16 @@ DRAFT again until it is proved again; it still runs in a chat, saying DRAFT
 ([D-249](docs/decisions/D-249.md)). What was found and not repaired is in rows 5b-2328 to 5b-2352, each with
 its issue.
 
+### What uses a value is worked out again, and a refusal says what is known, 28 December 2026 (not run in Revit)
+
+The checks owed are [Group VM](docs/needs-checking/group-vm.md).
+
+- **Set Family Type Values** works out again every formula that uses what it wrote, and names each with what it gives. A size looked
+  up in a size table kept the old table's size. A text naming no table the family holds is refused (row 5b-2578).
+- **Group Elements** answers REFUSED for one element alone, where it said that nothing changed (row 5b-2870).
+- **Set Category Visibility** names the view template as the reason only when the template holds that setting (row 5b-2871).
+- **Tag Areas** and **Set Air Terminal Flow** say why an area got no tag or a terminal no flow (row 5b-2509).
+
 ### Schedule filters by type, level and number, and answers that say what is so, 28 December 2026 (partly run on Revit 2024)
 
 The checks owed are [Group UV](docs/needs-checking/group-uv.md).

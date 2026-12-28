@@ -2154,3 +2154,7 @@ Step 6 is finished, and not before. At that point:
 ## Group UW - a picture of a family's parts shows only those parts, and a pick inside a link is named - BUILT, NOT RUN IN REVIT (2026-12-28)
 
 **Its own file:** [`needs-checking/group-uw.md`](needs-checking/group-uw.md)
+
+## Group VM - what uses a value is worked out again, and a refusal says what is known - BUILT, NOT RUN IN REVIT (2026-12-28)
+
+**Its own file:** [`needs-checking/group-vm.md`](needs-checking/group-vm.md)
