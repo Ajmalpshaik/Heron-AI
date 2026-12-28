@@ -44,7 +44,8 @@ capability: CREATE_ANALYTICAL_ELEMENTS
 # made afterwards by ASSOCIATE_ANALYTICAL_ELEMENTS is a change Revit does not count,
 # so Heron took it back: no way led from a new beam to its analytical member. With
 # beams, braces, columns, walls, floors or foundation slabs handed in and no points,
-# version 2 draws one on each and ties it in the same change. An element left out is
+# version 2 draws one on each and ties it in the same change. Typed corners all
+# under 300 mm apart are refused as metres (row 5b-2651). An element left out is
 # named with why: tied already, borrowed, a curtain, stacked, slanted or attached
 # wall, a floor whose top is not flat. Points typed are drawn as before.
 # NOT RUN IN REVIT.
