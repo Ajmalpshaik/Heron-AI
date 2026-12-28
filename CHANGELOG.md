@@ -58,6 +58,28 @@ The checks owed are [Group UU](docs/needs-checking/group-uu.md).
 - **A floor or ceiling given a new outline no longer reports Revit's own sketch dimensions as lost** (#2467).
 - **Hiding a schedule column that is hidden already** is told as that, and reads *NOTHING CHANGED*, not *KEPT* (#2468).
 
+### Pictures of family parts, a pick inside a link, and refusals that say which, 28 December 2026 (not tested in Revit)
+
+All are in the add-in: they work once this build is installed with Revit closed. The checks owed are
+[Group UW](docs/needs-checking/group-uw.md).
+
+- **A picture of chosen parts of a family is framed on those parts again** (`revit_view_image`, with `elements` or with `around` in an
+  elevation). On Revit 2024 the family's connectors and the parts round them stayed in, so a small part came out small or cut.
+- **It names as hidden only what is not in the picture.** It had named three parts that were drawn. What Revit would not hide is
+  named as still drawn, connectors too. A picture in a project is as it was (row 5b-2610, #2208).
+- **Something picked inside a linked model is no longer called *nothing selected*.** Heron says how many are picked in which link,
+  that the tool takes only this model's own elements, and what can be done. With own and linked elements picked together the tool
+  runs on its own ones, and the reply says the linked ones were left out (row 5b-2612). Revit 2020 to 2022 cannot tell Heron about
+  such a pick, and there the reply says so.
+- **A value that is empty or wrong is named.** With two lists of points and one of them empty, the answer was *No points were given*. It
+  now says which: *'toRoomAt' was given empty*. The same for numbers, lines, colours, names and every other value (row 5b-2614).
+- **A revision is found by its description, its number or its date**, and not by its full name alone. *Revision 4* works too. Two that
+  match are both named and nothing is chosen (row 5b-2615).
+- **A name that is not found lists the names there are**: at most ten, the nearest first. For revisions, levels, types, materials,
+  phases and linked models. What is chosen does not change (row 5b-2615).
+- **A tool that needs a 3D view takes *ThreeD: 3D Ortho***, as Heron writes it, and the view's element id. It took the
+  plain name alone. A view template is no longer taken as a 3D view (row 5b-2616).
+
 ### A heat map that runs, and an earlier tool's answer used as asked, 27 December 2026 (partly run on Revit 2024)
 
 The checks owed are [Group UN](docs/needs-checking/group-un.md).

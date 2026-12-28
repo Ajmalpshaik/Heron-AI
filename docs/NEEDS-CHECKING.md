@@ -2150,3 +2150,7 @@ Step 6 is finished, and not before. At that point:
 ## Group UV - schedule filters by type, level and number, and answers that say what is so, repaired on 2026-12-28 - PARTLY RUN ON REVIT 2024 (2026-12-28)
 
 **Its own file:** [`needs-checking/group-uv.md`](needs-checking/group-uv.md)
+
+## Group UW - a picture of a family's parts shows only those parts, and a pick inside a link is named - BUILT, NOT RUN IN REVIT (2026-12-28)
+
+**Its own file:** [`needs-checking/group-uw.md`](needs-checking/group-uw.md)
