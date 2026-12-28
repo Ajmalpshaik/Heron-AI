@@ -129,7 +129,7 @@ purpose: |
   8. A curtain wall drawn inside a basic wall that must cut it -
      Automatically Embed on its type, which changes every wall of that type.
      Whether the box is ticked now is REPORT_CURTAIN_WALL_TYPE's to read.
-     -> SET_CURTAIN_WALL_EMBED (PROVEN).
+     -> SET_CURTAIN_WALL_EMBED (DRAFT).
   9. Verify - lines each way, mullions and panels by type, measured off the
      wall. The calls not failing is not the proof; the wall is.
      -> REPORT_CURTAIN_ELEMENTS (DRAFT); revit_view_image.

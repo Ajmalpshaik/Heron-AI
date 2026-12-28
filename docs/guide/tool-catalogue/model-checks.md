@@ -339,7 +339,7 @@ Other ways to ask: *"check every toilet has an extract"* · *"what is missing fr
 
 ### Check sleeve size
 
-**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 4's and is kept as the record. Version 5 sizes a service that crosses its sleeve on a slant and reads a sleeve's size from its type, so its C# moved. It is DRAFT until NEEDS-CHECKING Group VT is run in Revit (rows 5b-2972 and 5b-2978, D-30).
+**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 4's and is kept as the record. Version 5 sizes a service that crosses its sleeve on a slant and reads a sleeve's size from its type, so its C# moved. It is DRAFT until NEEDS-CHECKING Group VT is run in Revit (rows 5b-2972 and 5b-2978, D-30). Version 6 asks the placed sleeve every name before its type any, and takes what a find left: Group VY.
 
 **What it does:** are the sleeves the right size for what passes through them.
 

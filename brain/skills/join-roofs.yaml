@@ -65,7 +65,7 @@ purpose: |
        profile edited so its top follows the underside of the roof above,
        measured along the wall (Revit 2022 on) - the top is a sketch and
        does not follow the roof if it moves.
-       -> SHAPE_WALL_TOPS_TO_ROOF (PROVEN).
+       -> SHAPE_WALL_TOPS_TO_ROOF (DRAFT).
        Or the wall tops attached to the roof as Attach Top/Base does (Revit
        2025 on).
        -> ATTACH_WALLS (DRAFT).

@@ -249,7 +249,7 @@ purpose: |
   5. A Realistic view with shadows shows in seconds what a render shows in
      minutes - fix the picture there first.
      -> SET_VIEW_PROPERTIES (PROVEN) visual style Realistic, and
-     -> SET_GRAPHIC_DISPLAY_OPTIONS (PROVEN) for sun and shadow intensity
+     -> SET_GRAPHIC_DISPLAY_OPTIONS (DRAFT) for sun and shadow intensity
         and smooth lines.
      * Cast Shadows and Show Ambient Shadows (ambient occlusion - the soft
        dark where surfaces meet) have NO member in Revit's API on any
