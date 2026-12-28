@@ -55,7 +55,8 @@ word the answer opens with. Revit 2024 first, then 2020, then 2027.
 
 ### Run on Revit 2024, 2026-12-28
 
-By the parent session through Heron, in a scratch project, at 25d0f95408. Revit 2020 and Revit 2027: NOT RUN.
+By the parent session through Heron, in a scratch project, at 25d0f95408, and VR19 to VR21 at 52b18f110, each change taken
+back. After VR19 the sentence it answers with got the words *or the type holds no text at all*; nothing else moved. Revit 2020 and Revit 2027: NOT RUN.
 
 | ID | Result |
 |---|---|
@@ -77,9 +78,9 @@ By the parent session through Heron, in a scratch project, at 25d0f95408. Revit 
 | VR16 | **PASS.** Five on the level's floor at 3600, *5 of 5 do NOT stand at the run's height*, five pieces in five places. The riser: REFUSED, none left |
 | VR17 | **PASS.** Five at 3500 on a level at 3600, Elevation from Level -100. The riser: 100, 850, 1600, 2350 and 3100, all on that level |
 | VR18 | NOT RUN |
-| VR19 | NOT RUN |
-| VR20 | NOT RUN |
-| VR21 | NOT RUN |
+| VR19 | **PASS.** Two ducts, a tag type that prints the system abbreviation: *2 of the 2 tag(s) placed*, with the type and Ducts |
+| VR20 | **PASS,** both: the same two ducts with a size tag, and two rooms with a room tag. No such line |
+| VR21 | 15 ducts, all the plan holds: 7.7 to 9.1 seconds, against 8.3 and 8.6 with version 12. No real difference. 40 ducts: NOT RUN |
 
 **Four tools that read the same lists were looked at in the same run and are right:** `REPORT_SPACE_ENVELOPE` told every outside door and window, the
 ones in the middle of their wall too. `CHECK_FLOW_DIRECTION` on three insulated ducts counted their six joints and no insulation.

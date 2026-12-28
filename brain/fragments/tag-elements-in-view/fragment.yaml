@@ -70,7 +70,8 @@ capability: TAG_ELEMENTS_IN_VIEW
 # Version 13 (2026-12-28, row 5b-2935): after placing, what each new tag prints is
 # read once, and `findings` says how many print nothing or only "?", of which tag
 # type and on what. They are kept. The default duct tag printed "?" on a sheet with
-# no word of it. NOT RUN in Revit.
+# no word of it. Seen right on Revit 2024 the same day (Group VR): two ducts whose
+# tag prints a question mark, and a size tag and a room tag with nothing to say.
 version: 13
 source: OFFICIAL
 risk: MODIFY

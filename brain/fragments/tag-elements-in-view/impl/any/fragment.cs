@@ -1261,7 +1261,7 @@ if (newTags.Count > 0)
     if (blankOf.Count > 0)
         findings.Add("PRINTS NOTHING, or only a question mark: " + blankOf.Values.Sum() + " of the " + newTags.Count
             + " tag(s) placed - " + string.Join(", ", blankOf.Select(b => b.Value + " of type " + b.Key))
-            + ". What that type prints is empty on those elements. The tags are kept: fill the value in, or give another tag type");
+            + ". What that type prints is empty on those elements, or the type holds no text at all. The tags are kept: fill the value in, or give another tag type");
     if (textNotRead > 0)
         findings.Add("What they print was NOT READ for " + textNotRead + " of the " + newTags.Count + " tag(s) placed - "
             + (drawnUp ? "Revit gives no text for them" : "the time was up, or Revit would not draw them up")

@@ -1,7 +1,8 @@
 # D-30: the negative case is what catches "succeeded and did nothing".
 
 positive:
-  # VERSION 13 (2026-12-28, row 5b-2935). NOT RUN (Group VR).
+  # VERSION 13 (2026-12-28, row 5b-2935). RUN on Revit 2024 (Group VR, VR19, VR20),
+  # with a tag blank on all of them; blank on some only is NOT RUN.
   - given: >
       version 13 - ducts in a plan, tagged with a type that prints a parameter which
       is blank on some of them
