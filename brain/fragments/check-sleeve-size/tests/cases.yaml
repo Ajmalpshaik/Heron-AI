@@ -73,6 +73,26 @@ positive:
       each row reads the run's Width - 400 and 300 - exactly as version 3 did
       by name; never the box's middle extent, and no row changed
 
+  # VERSION 5, added 2026-12-28 - row 5b-2972. NOT RUN IN REVIT - Group VT. The
+  # numbers are run without Revit by tests/test_openings_on_a_slant.py.
+  - given: >
+      a 200 mm sleeve, 200 long, set square in a wall, with a 150 mm pipe through
+      it at 60 degrees to the wall, annularClearance 0
+    expect: >
+      UNDERSIZED: needs 288.7 mm - 150/cos(30) + 200 x tan(30) - and "30 degrees
+      off the sleeve's own line". Version 4 said ok, 50 mm spare
+
+  - given: the same pipe in a sleeve laid along it, not hosted on the wall
+    expect: ok, 50 mm spare, and no word about an angle - version 4's row
+
+  # Row 5b-2978. NOT RUN IN REVIT - Group VT. Version 4 called this one unreadable.
+  - given: >
+      an opening family whose Width and Height, 610, are TYPE parameters, a 150 pipe
+      (outside 152) square through it, then one at 25 degrees in a 200 wall
+    expect: >
+      "Width on its type = 610 mm" both times; needs 152 square, and 261 at 25 degrees -
+      152/cos(25) + 200 x tan(25). With a Width on the placed one as well, that one is read
+
 negative:
   - given: a sleeve with no service passing through it
     expect: >
@@ -84,7 +104,8 @@ negative:
   - given: a sleeve family whose size parameter is called something unusual
     expect: >
       counted in unreadable WITH the names that were tried. A version that
-      returns zero and moves on reports a wrong sleeve as checked
+      returns zero and moves on reports a wrong sleeve as checked. Version 5: and with
+      the lengths over 0 it does have, 8 at most on it and 8 on its type (row 5b-2978)
 
   - given: a service that carries no insulation at all
     expect: >

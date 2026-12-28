@@ -1,4 +1,25 @@
 positive:
+  # VERSION 4, added 2026-12-28 - row 5b-2971. NOT RUN IN REVIT - NEEDS-CHECKING
+  # Group VT. Each FAILS on version 3, which said OK whenever two boxes met. Run
+  # without Revit by tests/test_openings_on_a_slant.py.
+  - given: a 350 x 200 duct at 19.8 degrees through a 450 x 300 cut void in a 200 wall
+    expect: >
+      "TOO SMALL: needs 1589 x 200 mm where it crosses ... the hole is 450 x 300
+      mm", and the opening's id in `notFitting`
+
+  - given: a 350 x 200 duct square through a 450 x 300 hole, 80 mm off its middle
+    expect: >
+      "TOUCHES THE EDGE ... goes out 30 mm past one side of it", in `notFitting`
+
+  - given: the same duct in the middle of that hole
+    expect: "OK ... it fits: 50 mm left at the smallest side"
+
+  - given: two pipes in one hole, one of them over its edge
+    expect: COMBINED as before, and each of the two judged on its own
+
+  - given: a riser through a floor opening drawn as an L, over its inside corner
+    expect: TOUCHES THE EDGE - the outline is measured, not its box
+
   # VERSION 3, added 2026-12-26 (row 5b-2342). NOT RUN.
   - given: >
       one opening with twelve pipes through it
@@ -30,6 +51,18 @@ positive:
       checked by picking the wall in the link with Tab
 
 negative:
+  # VERSION 4, added 2026-12-28 - row 5b-2971. NOT RUN IN REVIT - Group VT.
+  - given: an opening in a curved wall, or a void family that keeps no size
+    expect: >
+      "SIZE NOT READ" and why, the id in `fitNotRead` - never OK and never in
+      `notFitting`
+
+  - given: a hole with only a flex duct through it
+    expect: judged like any run. Version 3 read it STALE
+
+  - given: a hole nothing runs through
+    expect: STALE exactly as version 3, and in neither new list
+
   # VERSION 3, added 2026-12-26 (row 5b-2342). NOT RUN.
   - given: >
       one opening with exactly six pipes through it

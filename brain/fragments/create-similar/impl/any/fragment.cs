@@ -506,6 +506,46 @@ var stripsCame = 0;
 var unjoined = 0;
 var unlikeNames = new HashSet<string>();
 var markSame = 0;
+// ---- KEEPS ITS SYSTEM: begin (tests/test_copies_keep_their_system.py)
+// VERSION 2 (2026-12-28, row 5b-2976). Revit leaves a pipe copied without what it was
+// joined to on System Type "Undefined", with no System Name; so did an insulated duct.
+// The new one is given the original's again: 1 and the words when it took it, -1 and the
+// words when it did not, 0 when there was nothing to do.
+var systemBack = 0;
+var systemLost = 0;
+Func<Element, Parameter> systemOf = run => run is Pipe || run is FlexPipe ? run.get_Parameter(BuiltInParameter.RBS_PIPING_SYSTEM_TYPE_PARAM)
+    : run is Duct || run is FlexDuct ? run.get_Parameter(BuiltInParameter.RBS_DUCT_SYSTEM_TYPE_PARAM) : null;
+Func<Element, KeyValuePair<int, string>> keepSystem = made =>
+{
+    Parameter was = systemOf(original), now = systemOf(made);
+    if (was == null || now == null || was.AsElementId() == ElementId.InvalidElementId || now.AsElementId() == was.AsElementId())
+        return new KeyValuePair<int, string>(0, "");
+    var name = "'" + doc.GetElement(was.AsElementId()).Name + "'";
+    // Joined to something that was here before, it takes that one's system, and setting it
+    // would set the other too.
+    var on = ((MEPCurve)made).ConnectorManager.Connectors.Cast<Connector>().SelectMany(c => c.AllRefs.Cast<Connector>())
+        .Where(c => (c.ConnectorType & ConnectorType.Physical) != 0 && c.Owner != null && c.Owner.Id != made.Id
+            && !(c.Owner is MEPSystem) && !(c.Owner is InsulationLiningBase)).Select(c => c.Owner.Id).FirstOrDefault();
+    if (on != null)
+        return new KeyValuePair<int, string>(-1, "ITS SYSTEM TYPE IS NOT " + name + " as on the original: it is joined to id " + on
+            + ", which was here before, and was left on that one's");
+    var why = "";
+    try
+    {
+        if (made is Pipe) ((Pipe)made).SetSystemType(was.AsElementId());
+        else if (made is Duct) ((Duct)made).SetSystemType(was.AsElementId());
+        else if (now.IsReadOnly) why = "its System Type cannot be written";
+        else now.Set(was.AsElementId());
+    }
+    catch (Exception ex) { why = ex.Message; }
+    rebuild();
+    now = systemOf(made);
+    return now != null && now.AsElementId() == was.AsElementId()
+        ? new KeyValuePair<int, string>(1, "its system, lost in Revit's copy, set back to " + name)
+        : new KeyValuePair<int, string>(-1, "ITS SYSTEM TYPE IS NOT " + name + " as on the original, and Revit did not take it back"
+            + (why.Length > 0 ? " (" + why + ")" : ""));
+};
+// ---- KEEPS ITS SYSTEM: end
 var count = refused.Length > 0 ? 0 : (places != null ? places.Count : lines.Count);
 
 for (var i = 0; i < count; i++)
@@ -682,6 +722,8 @@ for (var i = 0; i < count; i++)
             }
 
             // THE SETTINGS, and what does not travel.
+            var system = keepSystem(made);
+            if (system.Key != 0) said.Add(system.Value);
             var settings = compared(made);
             foreach (var name in settings.Item2) unlikeNames.Add(name);
             said.Add(settings.Item1 + " settings the same" + (settings.Item2.Count == 0 ? ""
@@ -757,6 +799,8 @@ for (var i = 0; i < count; i++)
             takenOut += outOfThis;
             stripsCame += stripsOfThis;
             if (open) unjoined++;
+            if (system.Key > 0) systemBack++;
+            if (system.Key < 0) systemLost++;
             // HOW FAR FROM THE ORIGINAL is said each time: one place typed in metres is a
             // real place, and only this number shows it.
             told.Add("id " + made.Id + " at " + label + ", " + apart(inMm(first), inMm(stands)).ToString("0", invariant)
@@ -787,6 +831,10 @@ else
     if (left.Count > 0) findings.Add(left.Count + " LEFT OUT, each with its reason in leftOut.");
     if (unlikeNames.Count > 0)
         findings.Add("Not the same as on the original: " + string.Join(", ", unlikeNames.OrderBy(n => n, StringComparer.Ordinal)) + ".");
+    if (systemBack > 0)
+        findings.Add(systemBack + " new one(s) had lost their system in Revit's copy and were set back to the original's System Type.");
+    if (systemLost > 0)
+        findings.Add(systemLost + " new one(s) are NOT on the original's System Type - why is in eachNew.");
     if (markSame > 0)
         findings.Add(markSame + " new one(s) carry the original's Mark. Heron leaves a Mark as Revit gives it - give them their own.");
     if (takenOut > 0)
