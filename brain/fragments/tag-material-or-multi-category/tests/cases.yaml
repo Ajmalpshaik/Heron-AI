@@ -40,6 +40,12 @@ positive:
       alreadyTaggedHere - no second material tag stacked on the first
 
 negative:
+  # VERSION 2 (row 5b-2544). NOT RUN.
+  - given: a wall of Level 1 and a wall of Level 2 only, with the plan of Level 1 and the positive's type
+    expect: >
+      tagged 1, on the Level 1 wall; the other in `notShown`, and findings "1 not
+      shown in this view". The Level 2 wall alone is REFUSED, "None of the 1
+      element(s) given is shown", nothing placed and the tag type not activated
   - given: >
       the ROOMS of Level 1 instead - FILTER_ELEMENTS_BY_CATEGORY with
       category=Rooms, levelId=Level 1 - with the same view and the same

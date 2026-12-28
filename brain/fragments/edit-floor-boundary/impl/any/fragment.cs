@@ -459,10 +459,14 @@ if (refused == "")
                 + string.Join("; ", outside.Take(4)) + (outside.Count > 4 ? " and " + (outside.Count - 4) + " more" : "") + ". Move them first";
 
         // Everything else that goes when it goes: slab edges, dimensions, tags.
+        // VERSION 3 (row 5b-2576): not Revit's own Automatic Sketch Dimensions, which it
+        // makes and removes with the sketch. By id, or by its English name (D-228).
+        var automatic = new ElementId(BuiltInCategory.OST_WeakDims);
         foreach (var id in host.GetDependentElements(null))
         {
             var one = doc.GetElement(id);
             if (one == null || id == host.Id || one.Category == null || one is Sketch || one is SketchPlane || one is CurveElement) continue;
+            if (one.Category.Id == automatic || one.Category.Name == "Automatic Sketch Dimensions") continue;
             // Notes on the drawing, and dimensions inside the sketch itself.
             if (one is Dimension || one.OwnerViewId != ElementId.InvalidElementId) notes.Add(id);
             else if (one.Category.CategoryType == CategoryType.Model) dependants[id] = nameOf(one);

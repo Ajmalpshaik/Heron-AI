@@ -1,6 +1,6 @@
 // NOT STANDALONE. Assumes `doc`, `view`, `elements`, `spotType`, `at` and
 // `leaderOffsetMm` are in scope, and leaves `placed`, `newSpots`, `notPlaced`,
-// `typesLoaded`, `report`, `refused` and `findings` behind.
+// `notShown`, `typesLoaded`, `report`, `refused` and `findings` behind.
 //
 // ASSUMES AN OPEN TRANSACTION (Golden Rule 16). One view of spots is one undo
 // entry, and the caller owns it; nothing here opens or commits one.
@@ -30,6 +30,11 @@
 //
 // EVERY SPOT IS READ BACK - its type, its view, and the text Revit shows - and
 // one that reads back wrong is removed again inside the same undo.
+//
+// VERSION 2 (row 5b-2544) - WHAT THE VIEW DOES NOT SHOW TAKES NO SPOT, an element
+// and a floor under grids alike. One on another floor, cut away or hidden is held
+// in `notShown`: its spot would belong to this view and never be seen. None shown
+// is REFUSED.
 
 const double MillimetresPerFoot = 304.8;
 const double OneMillimetre = 1.0 / MillimetresPerFoot;
@@ -37,6 +42,7 @@ const double OneMillimetre = 1.0 / MillimetresPerFoot;
 var placed = 0;
 var newSpots = new List<ElementId>();
 var notPlaced = new List<ElementId>();
+var notShown = new List<ElementId>();
 var typesLoaded = new List<string>();
 var lines = new List<string>();
 var findings = new List<string>();
@@ -219,6 +225,21 @@ if (refused.Length == 0)
         try { if (spot.Origin != null) already.Add(spot.Origin); } catch { }
     }
 
+    // What this view shows, asked once and before any spot is made. An assembly, a
+    // group or a beam system is shown when one of its members is; whether Revit
+    // lists the thing itself has not been seen.
+    var inView = new HashSet<ElementId>(
+        new FilteredElementCollector(doc, view.Id).WhereElementIsNotElementType().ToElementIds());
+    Func<Element, bool> isShown = element =>
+    {
+        if (inView.Contains(element.Id)) return true;
+        IEnumerable<ElementId> members = null;
+        if (element is AssemblyInstance) members = ((AssemblyInstance)element).GetMemberIds();
+        else if (element is Group) members = ((Group)element).GetMemberIds();
+        else if (element is BeamSystem) members = ((BeamSystem)element).GetBeamIds();
+        return members != null && members.Any(id => inView.Contains(id));
+    };
+
     var options = new Options();
     options.ComputeReferences = true;
     options.DetailLevel = ViewDetailLevel.Fine;
@@ -372,6 +393,12 @@ if (refused.Length == 0)
                 lines.Add(describe(element) + ": of another model - left alone.");
                 continue;
             }
+            if (!isShown(element))
+            {
+                notShown.Add(element.Id);
+                lines.Add(describe(element) + ": not shown in this view - left alone.");
+                continue;
+            }
 
             var face = facingViewer(facesOf(element));
             if (face == null)
@@ -440,6 +467,12 @@ if (refused.Length == 0)
                 lines.Add(describe(host) + ": of another model - not used.");
                 continue;
             }
+            if (!isShown(host))
+            {
+                notShown.Add(host.Id);
+                lines.Add(describe(host) + ": not shown in this view - not used.");
+                continue;
+            }
             foreach (var face in facesOf(host))
                 if (face.FaceNormal.DotProduct(toViewer) > 0.9) hostFaces.Add(face);
         }
@@ -502,7 +535,14 @@ if (refused.Length == 0)
     findings.Add(placed + " spot coordinate(s) placed in \"" + view.Name + "\" as \"" + typeLabel(chosenType)
         + "\", " + (gridMode ? "at grid intersections" : wantCorners ? "at the corners" : "at the centre")
         + ". Not placed: " + alreadyCount + " already shown there, " + refusedByRevit + " refused by Revit, "
-        + readWrong + " read back wrong and removed, " + notPlaced.Count + " element(s) given none.");
+        + readWrong + " read back wrong and removed, " + notPlaced.Count + " element(s) given none"
+        + (notShown.Count > 0 ? ", " + notShown.Count + " not shown in this view, so given none" : "") + ".");
+    if (notShown.Count > 0 && notShown.Count == others.Count && placed == 0)
+    {
+        refused = "None of the " + notShown.Count + " element(s) given is shown in \"" + view.Name + "\", so nothing "
+            + "was placed. A spot there would belong to that view and never be seen. Name the view that shows them.";
+        findings.Add(refused);
+    }
 
     if (noText > 0)
         findings.Add(noText + " spot(s) placed gave back no text through the API, so their north and east are "
