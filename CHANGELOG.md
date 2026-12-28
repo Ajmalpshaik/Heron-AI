@@ -21,12 +21,15 @@ DRAFT again until it is proved again; it still runs in a chat, saying DRAFT
 ([D-249](docs/decisions/D-249.md)). What was found and not repaired is in rows 5b-2328 to 5b-2352, each with
 its issue.
 
-### A no that reads as a no, links that have a place, and a room's own height, 28 December 2026 (not run in Revit)
+### A no that reads as a no, links that have a place, and a room's own height, 28 December 2026 (partly run on Revit 2024)
 
 The checks owed are [Group VN](docs/needs-checking/group-vn.md). Each tool named here is DRAFT and says so when it runs.
 
 - **Copy Routing Preferences**, **Select By Workset**, **Select By Phase**, **Extract CAD Curves**, **Place Reinforcement Symbols** and
   **Move Elements** answer REFUSED when they could do nothing and say why. A routing copy already the same changes nothing (row 5b-2880).
+- **Move Elements**, asked to raise a wall, names the Base Offset to set, and says so when only the sideways part of a move was done.
+- **Copy Routing Preferences** takes the source as *Family: Type* too, and says which one it used (row 5b-2880).
+- **Count By Spatial Container** leaves out what is below a room's floor on the lowest level too (row 5b-2886).
 - **Attach Walls**, **Paint Faces**, **Place Wall Sweeps**, **Edit Railing** and **Edit Toposolid** answer REFUSED when nothing they were
   given can be used, and name what they left (row 5b-2697).
 - **Maximize Datum Extents** leaves a grid or level already at full extent alone, and says why one was not lengthened (rows 5b-2696, 5b-2509).

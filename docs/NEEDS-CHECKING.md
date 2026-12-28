@@ -2191,7 +2191,7 @@ Step 6 is finished, and not before. At that point:
 
 **Its own file:** [`needs-checking/group-vm.md`](needs-checking/group-vm.md)
 
-## Group VN - a no that reads as a no, links that have a place, and a room's own height, repaired on 2026-12-28 - BUILT, NOT RUN IN REVIT (2026-12-28)
+## Group VN - a no that reads as a no, links that have a place, and a room's own height, repaired on 2026-12-28 - PARTLY RUN ON REVIT 2024 (2026-12-28)
 
 **Its own file:** [`needs-checking/group-vn.md`](needs-checking/group-vn.md)
 
