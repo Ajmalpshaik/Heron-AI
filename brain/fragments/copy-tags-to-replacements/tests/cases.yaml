@@ -19,7 +19,22 @@ positive:
   - given: an old tag with a FREE leader end
     expect: the new tag's leader end free, at the same point within half a paper millimetre
 
+  # VERSION 2 (row 5b-2771). NOT RUN in Revit; tests/test_copied_tags_run.py
+  # runs the C# without it.
+  - given: >
+      version 2, Revit 2022 or later - a horizontal tag with no leader, a vertical one, and
+      one on *Any Model Direction* turned 30 degrees, on one old element
+    expect: >
+      made 3, `notReproduced` empty, each head on the old one's. No line says that a
+      leader or head setting was refused; version 1 said it of every tag that was not free,
+      with .NET's words and not Revit's. The third tag's angle reads 30 degrees
+
 negative:
+  - given: version 2 - a csvPath where no file is
+    expect: >
+      REFUSED, `refused` saying there is no file there and NOTHING was made. Version 1
+      read NOTHING CHANGED
+
   - given: >
       a pair whose OLD element carries no tag anywhere in the model - an untagged unit C,
       with "C,B" in the file. THIS IS THE FIRST NEGATIVE TO RUN
@@ -28,13 +43,15 @@ negative:
       it anywhere so nothing was made. B gains no tag
 
   - given: a pair whose new id is not among the elements handed in
-    expect: rowsUnmatched 1, made 0, and the report naming the pair
+    expect: rowsUnmatched 1, made 0, and the report naming the pair. Version 2 - REFUSED
 
   - given: a file line "A,A", or "A" alone, or "A,B" twice
     expect: badRows counting each, nothing made for them
 
   - given: the new element hidden in one of the views the old tag is in
-    expect: that old tag in refused, the report saying the new element is not seen there
+    expect: >
+      that old tag in `notCopied` (`refused` in version 1), the report saying the new
+      element is not seen there
 
 second_route:
   - >

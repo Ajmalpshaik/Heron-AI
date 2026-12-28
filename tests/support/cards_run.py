@@ -43,11 +43,18 @@ _SPEC = importlib.util.spec_from_file_location("delete_reply", os.path.join(TEST
 RUNNER = importlib.util.module_from_spec(_SPEC)
 _SPEC.loader.exec_module(RUNNER)
 
-check = RUNNER.check
 FAILURES = RUNNER.FAILURES
 COULD_NOT_RUN = RUNNER.COULD_NOT_RUN
 CouldNotBuild = RUNNER.CouldNotBuild
 ROOT = RUNNER.ROOT
+
+
+def check(ok, what, saw=None):
+    """One line, and what was seen when it is not so."""
+    RUNNER.check(ok, what)
+    if not ok and saw is not None:
+        print("        saw: %s" % (saw,))
+
 
 sys.path.insert(0, os.path.join(ROOT, "brain"))
 import heron_fragment as HF                                       # noqa: E402
