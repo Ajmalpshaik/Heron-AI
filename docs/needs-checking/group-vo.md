@@ -65,7 +65,7 @@ By the parent session through Heron, on a scratch copy of a sample project of 13
 what ran of VO11 to VO17 and VO26 at acdd744ff. **Revit 2020: NOT RUN.** Nothing was signed. The C# behind VO24 and
 VO25 moved after they ran: a name that is nowhere is now refused. Only VO26 was run on that.
 The C# of `PLACE_ACCESSORY_ON_RUN` moved after VO18 to VO22 too: it reads the insertion point back, not the transform's origin, which stood
-852 mm away in one family of the model. **Those five are not yet run on it.**
+852 mm away in a desk of the model. VO18 and VO19 were run again on that, at d95be9c08; VO20 to VO22 were not.
 
 | ID | Result |
 |---|---|
@@ -86,8 +86,8 @@ The C# of `PLACE_ACCESSORY_ON_RUN` moved after VO18 to VO22 too: it reads the in
 | VO15 | **PASS** |
 | VO16 | **PASS** |
 | VO17 | **PASS** |
-| VO18 | **PASS.** To the millimetre where version 8 put it; version 8 gave no level. The family with moved planes: NOT RUN |
-| VO19 | **PASS,** both. Joined, on its level; where it stood against version 8 was not read |
+| VO18 | **PASS,** twice. To the millimetre where version 8 put it; version 8 gave no level. At d95be9c08: a pipe at 6000, on the level at 3600, 2400 above it, both ends joined. A family whose origin planes were moved: NOT RUN, the model has no such pipe or duct accessory |
+| VO19 | **PASS,** both, twice. At d95be9c08: a riser from 4000 to 7000, the valve 1900 above the level at 3600, so at 5500, the middle. The side-ended one refused, the riser not cut |
 | VO20 | **PASS** |
 | VO21 | **PASS** |
 | VO22 | **PASS** |
