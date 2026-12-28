@@ -43,7 +43,7 @@ negative:
   # Row 5b-3152, added 2026-12-28 for VERSION 2. NOT RUN IN REVIT.
   - given: 'typeName "Diagonal Up", of which no region is drawn in the source'
     expect: >
-      REFUSED - draw one small region of it with CREATE_FILLED_REGION, then ask
+      REFUSED - draw one small region of it with DRAW_FAMILY_FILLED_REGION, then ask
       again; the types drawn there named; nothing copied
 
   - given: 'a new Generic Model family in front, typeName "Solid Black"'

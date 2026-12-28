@@ -361,7 +361,7 @@ CASES = {
 
     "a type a region of which is drawn": (region(), KEPT, ['"Solid Black": foreground "<Solid fill>" (solid fill)', 'copied into "Ref. Level"', 'line style "Fine Outline"'], [], "Solid Black|0"),
     "under a new name": (region(new="My Solid"), KEPT, ['"My Solid": foreground'], [], "My Solid|0"),
-    "a type no region of which is drawn": (region(drawn="Dots"), NO, ["no region of it is drawn there", "CREATE_FILLED_REGION", "Types drawn there now: Dots"], [], "|0"),
+    "a type no region of which is drawn": (region(drawn="Dots"), NO, ["no region of it is drawn there", "DRAW_FAMILY_FILLED_REGION", "Types drawn there now: Dots"], [], "|0"),
     "the solid one, by default, that is drawn": (region(drawn="Dots,Solid Grey", name="solid fill"), KEPT, ['"Solid Grey": foreground'], [], "Solid Grey|0"),
     "a 3D family": (region(kind="model"), NO, ["no filled region type in a 3D family (this one is Generic Models)", "Detail Item", "nest it"], [], "|0"),
     "a project in front": (region(kind="project"), NO, ["TRANSFER_PROJECT_STANDARDS"], [], "|0"),

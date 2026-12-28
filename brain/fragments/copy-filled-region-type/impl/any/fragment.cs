@@ -255,7 +255,7 @@ else
                 else if (ofChosen.Count == 0)
                     refused = "\"" + fromName + "\" is in '" + source.Title + "' but no region of it is drawn there, and Revit " +
                               "brings a filled region type into a family only on a drawn region. Draw one small region of it in that " +
-                              "project - CREATE_FILLED_REGION does it - then ask again, and delete it after. Types drawn there now: " +
+                              "project - DRAW_FAMILY_FILLED_REGION does it there too - then ask again, and delete it after. Types drawn there now: " +
                               (drawn.Count == 0 ? "none" : string.Join(", ", sourceTypes.Where(t => drawn.Any(r => r.GetTypeId() == t.Id)).Select(t => nameOf(t)).Take(30))) +
                               ". NOTHING WAS COPIED.";
                 else if (into.Count == 0)
