@@ -22,7 +22,14 @@ capability: DIMENSION_ELEMENT_FACES
 # so a plan refused all three. One that runs into the view, and everything else, is
 # as version 3. A round one has no flat side, and the answer now says that. Seen on
 # Revit 2024, not a proof (Group VP).
-version: 4
+#
+# VERSION 5 (2026-12-28, row 5b-3135): `outside` and `inside` ask for a room at nine
+# points along the wall, not at its middle alone, where a partition hid the rooms and
+# the string was drawn inside. A side no room told apart is named in `findings` as a
+# guess. withOverall over two references draws no second dimension with the same
+# number. A wall that meets another at an end is said to be measured to its own end
+# faces. NOT RUN IN REVIT.
+version: 5
 source: OFFICIAL
 risk: MODIFY
 

@@ -23,8 +23,31 @@ positive:
       one string on each, 500 and 300; in the section 200. Version 3 refused the
       plan, "the asked direction runs into the view"
 
+  # VERSION 5 (row 5b-3135). NOT RUN in Revit; stand-ins in
+  # tests/test_dimensions_stand_where_asked_run.py.
+  - given: >
+      VERSION 5. side=outside, direction along, on an outside wall with rooms along
+      its inner side and a partition meeting it at its exact middle
+    expect: >
+      the string OUTSIDE; `sideUsed` says a room on one side only. Version 4 found
+      "no room on either side" and could draw it inside
+
+  - given: >
+      VERSION 5. A plain wall 5000 long with no opening, direction along,
+      withOverall true, offsetMm 500
+    expect: >
+      ONE dimension, 5000, and the wall's line says why there is no overall. Version
+      4 drew 5000 twice
+
 negative:
   # VERSION 4 (2026-12-28, row 5b-2915). Run in part on Revit 2024 - Group VP.
+  # VERSION 5 (row 5b-3135). NOT RUN in Revit.
+  - given: >
+      VERSION 5. side=outside on a wall with no room on either side
+    expect: >
+      the string drawn, and `findings` naming the wall: no room told the sides apart,
+      so the side is a guess
+
   - given: >
       VERSION 4. direction left out in a plan, on a vertical duct; then on a
       straight horizontal pipe; then on a floor
